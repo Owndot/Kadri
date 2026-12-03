@@ -242,9 +242,24 @@ function typeProbeKnown(key) {
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET',
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
+// Erstkontext (NO-GO B-2): Die Sitzung der Seite geht nur mit, wenn der Browser selbst bestätigt, dass das anfragende
+// Dokument das Hauptfenster seines Tabs ist (frameId 0), keine opake Herkunft hat (Sandbox: origin 'null'), aktiv ist
+// und dieselbe Site mit demselben Schema hat wie die Adresse des Tabs. Eingebettete Dokumente erhalten vom Browser je
+// nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen andere Cookies; das bildet Kadri nicht nach, sondern
+// sendet dort keine Sitzung (fail closed). Alle Angaben stammen vom Browser (runtime.Port.sender), nie von der Seite.
+function firstPartyContext(sender, from) {
+  if (!sender || sender.id !== api.runtime.id || !sender.tab) return false;
+  if (sender.frameId !== 0) return false;
+  if (sender.origin === 'null') return false;
+  if (sender.documentLifecycle && sender.documentLifecycle !== 'active') return false;
+  let a, t;
+  try { a = new URL(from); t = new URL(sender.tab.url || ''); } catch (e) { return false; }
+  return a.protocol === t.protocol && baseDomain(a.hostname) === baseDomain(t.hostname);
+}
 // → Grund, wenn keine angemeldete Typprobe stattfinden darf; sonst ''. (Nach guard: m.anonymous/m.site gesetzt.)
 function typeProbeRefusal(m, sender, from) {
   if (!sender || sender.id !== api.runtime.id || !sender.tab) return 'kein Dokument';
+  if (!firstPartyContext(sender, from)) return 'kein Erstkontext';
   let a, b;
   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
@@ -297,6 +312,8 @@ api.runtime.onConnect.addListener((port) => {
     if (probe) m = typeProbeRequest(m);   // fester Vertrag, nichts vom Absender übernehmen
     const from = (port.sender && (port.sender.url || (port.sender.tab && port.sender.tab.url))) || '';
     const no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
+    // player-resolve (2-Byte-Abruf zur Weiterleitungsauflösung) außerhalb des Erstkontexts: nur anonym (B-2)
+    if (!no && m.purpose === 'player-resolve' && !m.anonymous && !firstPartyContext(port.sender, from)) m.anonymous = true;
     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
     const probeKey = probe ? noHash(m.url) : '';
     // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),
