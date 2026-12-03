@@ -90,6 +90,16 @@ def run(page):
     page.evaluate('() => { k.state() && k.closePlayer(); }')
     check('B-3 statisch: genau eine angemeldete Probe, für die beim Tipp festgehaltene Adresse', got == [cands[0]], dict(calls=len(got)))
 
+    # Mehrfachauslösung derselben Adresse innerhalb eines Vorgangs (Kandidaten, die sich nur im Fragment unterscheiden,
+    # haben denselben Schlüssel): das Budget erlaubt dennoch genau eine Probe
+    base = MS + 'f/frag.mp4?delay=60'
+    setup(page, base + '#a', [''])
+    page.evaluate('b => { ' + TAP + '; const st = k.state(); if (st) ["#b", "#c", "#d", "#e"].forEach((f) => st.sources.push(b + f)); }', base)
+    page.wait_for_timeout(5000)
+    n = calls(page)
+    page.evaluate('() => { k.state() && k.closePlayer(); }')
+    check('B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden) – höchstens eine angemeldete Probe', n <= 1, dict(hookCalls=n))
+
     # Auswahl nach dem Tipp geändert: die neue Adresse erhält keine angemeldete Probe
     setup(page, cands[0], [''], delay=0)
     page.evaluate('c => { ' + TAP + '; v.src = c[1]; const st = k.state(); if (st) st.sources.push(c[1]); }', cands)
