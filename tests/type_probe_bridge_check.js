@@ -9,14 +9,24 @@ const file = process.argv[2] || path.join(__dirname, '..', 'chrome', 'background
 let onConnect = null;
 const ev = () => ({ addListener() {} });
 const rules = new Map();
+const session = new Map();   // nachgebauter chrome.storage.session (überlebt das Neuladen des Hintergrunds)
+let storeFail = false;
+const sessionApi = {
+  get: async (k) => { if (storeFail) throw new Error('Speicher'); const o = {}; (Array.isArray(k) ? k : [k]).forEach((x) => { if (session.has(x)) o[x] = JSON.parse(session.get(x)); }); return o; },
+  set: async (o) => { if (storeFail) throw new Error('Speicher'); Object.keys(o).forEach((x) => session.set(x, JSON.stringify(o[x]))); },
+  remove: async (k) => { (Array.isArray(k) ? k : [k]).forEach((x) => session.delete(x)); },
+};
+let clockShift = 0;
+const RealDate = Date;
+class FakeDate extends RealDate { static now() { return RealDate.now() + clockShift; } }
 const calls = [];
 let respond = null;   // (url, opts) => Antwort
 const chrome = { runtime: { id: 'x', getURL: (p) => 'chrome-extension://x/' + p, onConnect: { addListener: (f) => { onConnect = f; } }, onMessage: ev(), onInstalled: ev(), onStartup: ev() },
-  action: { onClicked: ev() }, tabs: { onRemoved: ev(), sendMessage() {} }, storage: { local: { get: async () => ({}), set: async () => {} }, session: { get: async () => ({}), set: async () => {} } },
+  action: { onClicked: ev() }, tabs: { onRemoved: ev(), sendMessage() {} }, storage: { local: { get: async () => ({}), set: async () => {} }, session: sessionApi },
   declarativeNetRequest: {
     updateSessionRules: async (o) => { (o.removeRuleIds || []).forEach((id) => rules.delete(id)); (o.addRules || []).forEach((r) => rules.set(r.id, JSON.parse(JSON.stringify(r)))); },
     getSessionRules: async () => Array.from(rules.values()).map((r) => JSON.parse(JSON.stringify(r))) }, scripting: {} };
-const ctx = { chrome, globalThis: null, console, URL, AbortController, setTimeout, clearTimeout, btoa, atob, TextEncoder, TextDecoder,
+const ctx = { chrome, globalThis: null, console, URL, AbortController, setTimeout, clearTimeout, btoa, atob, TextEncoder, TextDecoder, crypto: globalThis.crypto, Date: FakeDate,
   fetch: (u, o) => {
     const strip = rules.get(80);
     const c = { u, o: Object.assign({}, o, { signal: undefined }), excluded: (strip && strip.condition.excludedRequestDomains) || [], signal: o.signal };
@@ -28,6 +38,14 @@ vm.createContext(ctx);
 const PSL = path.join(path.dirname(file), '..', 'vendor', 'psl.js');
 ctx.importScripts = (...fl) => fl.forEach((f) => { if (!/^channel\//.test(f)) vm.runInContext(fs.readFileSync(f === 'psl.js' ? PSL : f, 'utf8'), ctx); });
 vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
+// Neustart des Service Workers: frischer Kontext (Speicher im Arbeitsspeicher verloren), Sitzungsspeicher und Regeln bleiben
+function restartWorker() {
+  const c2 = Object.assign({}, ctx, { globalThis: null });
+  c2.globalThis = c2;
+  vm.createContext(c2);
+  c2.importScripts = (...fl) => fl.forEach((f) => { if (!/^channel\//.test(f)) vm.runInContext(fs.readFileSync(f === 'psl.js' ? PSL : f, 'utf8'), c2); });
+  vm.runInContext(fs.readFileSync(file, 'utf8'), c2);
+}
 
 // Antwortkörper als Strom: n Stücke zu je size Bytes, Kopf head; zählt gelesene Stücke und Abbruch
 function body(head, size, n, stats) {
@@ -172,14 +190,91 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
     await new Promise((r) => setTimeout(r, 50));
     respond = answer(206, enc('#EXTM3U\n'));
     const again = await req(tab('https://other.example.com/'), probe(url + '#t=1'));
-    const want = first[0] && first[0].t === 'type' ? first[0].type : 'unknown';
-    ok('Gedächtnis %s: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, gleiches Ergebnis'.replace('%s', label),
+    // B-1: das Gedächtnis drosselt nur – ein früheres 'file' wird nie zurückgegeben (sonst gäbe es einen fremden Vorgang frei)
+    const want = first[0] && first[0].t === 'type' && (first[0].type === 'hls' || first[0].type === 'dash') ? first[0].type : 'unknown';
+    ok('Gedächtnis %s: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file'.replace('%s', label),
       calls.length === n0 + 1 && again.length === 1 && !!again[0] && again[0].t === 'type' && again[0].type === want, { fetched: calls.length - n0, first, again });
   }
   respond = answer(206, FTYP);
   n0 = calls.length;
   await req(tab('https://www.other.net/'), probe('https://cdn.example.com/once-ok.mp4'));
   ok('Gedächtnis ersetzt nicht die Site-Prüfung: fremdes Dokument erhält keinen Abruf und keinen gemerkten Typ', calls.length === n0, {});
+
+  // ---------- B-1: restriktives Gedächtnis bleibt verschärfend ----------
+  respond = answer(206, enc('#EXTM3U\n'));
+  n0 = calls.length;
+  await req(tab('https://www.example.com/'), probe('https://cdn.example.com/mem-hls.mp4'));
+  respond = answer(206, FTYP);
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/mem-hls.mp4'));
+  ok('B-1 Gedächtnis hls: zweiter Versuch ohne Abruf liefert hls (verschärfend), nie file', calls.length === n0 + 1 && msgs[0] && msgs[0].type === 'hls', msgs);
+
+  // ---------- B-4: Drosselung im Sitzungsspeicher, Neustart, Parallelität, Fehler, TTL ----------
+  respond = answer(206, FTYP);
+  n0 = calls.length;
+  await req(tab('https://www.example.com/'), probe('https://cdn.example.com/restart.mp4?sig=geheim'));
+  restartWorker();
+  await new Promise((r) => setTimeout(r, 50));
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/restart.mp4?sig=geheim'));
+  ok('B-4 Neustart des Service Workers: kein zweiter Abruf innerhalb der Sperrzeit, Ergebnis unknown', calls.length === n0 + 1 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0, msgs });
+  const stored = JSON.stringify(Array.from(session.entries()));
+  ok('B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ', !/restart|geheim|example|file|cookie/i.test(stored) && stored.length > 2, stored.slice(0, 200));
+  // parallel
+  respond = (u, o, c) => new Promise((res) => setTimeout(() => res(answer(206, FTYP)(u, o, c)), 300));
+  n0 = calls.length;
+  const par = await Promise.all([1, 2, 3, 4].map(() => req(tab('https://www.example.com/'), probe('https://cdn.example.com/par.mp4'), 2000)));
+  ok('B-4 vier gleichzeitige Anfragen derselben Adresse: genau ein Abruf', calls.length === n0 + 1 && par.filter((m) => m[0] && m[0].type === 'file').length === 1,
+    { fetched: calls.length - n0, types: par.map((m) => m[0] && m[0].type) });
+  // Speicherfehler: kein Abruf
+  respond = answer(206, FTYP);
+  storeFail = true;
+  n0 = calls.length;
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/storefail.mp4'));
+  storeFail = false;
+  ok('B-4 Speicherfehler: kein Abruf, unknown (das Limit öffnet sich nicht)', calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0, msgs });
+  // TTL
+  n0 = calls.length;
+  await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
+  clockShift = 599000;
+  await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
+  const before = calls.length - n0;
+  clockShift = 601000;
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
+  clockShift = 0;
+  ok('B-4 Sperrzeit: nach 9:59 kein Abruf, nach 10:01 ein neuer zulässiger Versuch', before === 1 && calls.length - n0 === 2 && msgs[0] && msgs[0].type === 'file', { before, total: calls.length - n0 });
+  // voll: aktive Einträge werden nicht verdrängt
+  respond = answer(403, FTYP);
+  for (let i = 0; i < 300; i++) await req(tab('https://www.example.com/'), probe('https://cdn.example.com/full/' + i + '.mp4'), 200);
+  respond = answer(206, FTYP);
+  n0 = calls.length;
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/full/0.mp4'));
+  ok('B-4 volle Sperrliste: ältester aktiver Eintrag bleibt gesperrt (kein Verdrängen), kein Abruf', calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0 });
+  session.clear();
+
+  // ---------- B-2: nur Erstkontext; player-resolve aus eingebetteten Dokumenten anonym ----------
+  const frame = (url, top, extra) => Object.assign({ url, tab: { id: 7, url: top }, id: 'x', frameId: 3 }, extra || {});
+  for (const [label, sender] of [
+    ['iframe derselben Site unter fremder Hauptseite', frame('https://www.example.com/v', 'https://www.other.net/')],
+    ['iframe derselben Site unter Hauptseite derselben Site (verschachtelt nicht nachweisbar)', frame('https://www.example.com/v', 'https://www.example.com/')],
+    ['Hauptfenster mit opaker Herkunft (Sandbox)', Object.assign(tab('https://www.example.com/'), { origin: 'null' })],
+    ['Hauptfenster, Tab-Adresse anderer Site (Navigation)', { url: 'https://www.example.com/', tab: { id: 7, url: 'https://www.other.net/' }, id: 'x', frameId: 0 }],
+    ['Dokument nicht aktiv (z. B. Vorab-Rendering)', Object.assign(tab('https://www.example.com/'), { documentLifecycle: 'prerender' })],
+  ]) {
+    respond = answer(206, FTYP);
+    n0 = calls.length;
+    msgs = await req(sender, probe('https://cdn.example.com/b2-' + label.length + '.mp4'));
+    ok('B-2 Typprobe abgelehnt ohne Abruf: ' + label, calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0, msgs });
+  }
+  respond = (u, o, cc) => Promise.resolve({ status: 206, statusText: '', url: u, headers: new Map([['content-type', 'video/mp4']]), text: async () => 'x' });
+  for (const [label, sender, want] of [
+    ['player-resolve aus iframe unter fremder Hauptseite: anonym', frame('https://www.example.com/v', 'https://www.other.net/'), 'omit'],
+    ['player-resolve aus Hauptfenster derselben Site: angemeldet', tab('https://www.example.com/'), 'include'],
+    ['player-resolve aus opakem Hauptfenster: anonym', Object.assign(tab('https://www.example.com/'), { origin: 'null' }), 'omit'],
+  ]) {
+    n0 = calls.length;
+    await req(sender, { t: 'req', method: 'GET', url: 'https://cdn.example.com/res.mp4', headers: { Range: 'bytes=0-1' }, purpose: 'player-resolve' });
+    c = lastSince(n0);
+    ok('B-2 ' + label, calls.length === n0 + 1 && c.o.credentials === want, { cred: c.o.credentials });
+  }
 
   // ---------- Normale Aufrufer unverändert ----------
   respond = (u, o, cc) => Promise.resolve({ status: 200, statusText: 'OK', url: u, headers: new Map([['content-type', 'text/plain']]), text: async () => 'ok' });

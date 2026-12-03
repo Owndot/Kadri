@@ -14,8 +14,15 @@ Pfade:
   /m/<n>.mp4              HLS-Hauptliste (eine abspielbare Variante /hls2/a/index.m3u8); auth= wie oben
   /hls2/...               tests/web/hls2
   /r/<n>?to=URL&code=302  Weiterleitung (code 302/307)
+  /sw2/<n>.mp4            sitzungsabhängig: mit Cookie sess2 echte MP4, ohne einen HLS-Master (Content-Type video/mp4,
+                          kein CORS) mit der Variante /v2/<n>.m3u8
+  /v2/<n>.m3u8            Variante: CORS-Leser (Origin vorhanden) erhalten MPD-Text, native Abrufe die echte Medienplaylist
+                          (tests/web/hls2/a, Stücke unter /v2/)
+  /top?frame=URL[&sandbox=1]   Hauptseite mit iframe (Drittkontext); sandbox=1: sandbox="allow-scripts" (opake Herkunft)
+  /multi?src=URL&alt=URL,URL...  Seite mit <video src> und weiteren <source>-Kandidaten
+  /page?…&mark=URL,URL    die Seite liest diese Adressen per CORS-fetch (page.js meldet sie Kadri)
 """
-import http.server, os, ssl, subprocess, tempfile, threading, time, urllib.parse
+import http.server, json, os, ssl, subprocess, tempfile, threading, time, urllib.parse
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parent / 'web'
@@ -94,7 +101,37 @@ class H(http.server.BaseHTTPRequestHandler):
                 pass
             return
         if u.path == '/page':
-            return self.out(200, (PAGE % q.get('src', '').replace('"', '%22')).encode(), 'text/html; charset=utf-8')
+            body = PAGE % q.get('src', '').replace('"', '%22')
+            marks = [m for m in q.get('mark', '').split(',') if m]
+            if marks:
+                body = body.replace('</script>', 'window.marked = false; Promise.all(%s.map((x) => fetch(x).then((r) => r.text()))).then(() => { marked = true; }, () => { marked = "fehler"; });</script>' % json.dumps(marks))
+            return self.out(200, body.encode(), 'text/html; charset=utf-8')
+        if u.path == '/top':
+            sb = ' sandbox="allow-scripts"' if q.get('sandbox') == '1' else ''
+            body = ('<!doctype html><title>top</title><body style="margin:0"><iframe%s allow="autoplay; fullscreen" '
+                    'style="width:100%%;height:600px;border:0" src="%s"></iframe></body>') % (sb, q.get('frame', '').replace('"', '%22'))
+            return self.out(200, body.encode(), 'text/html; charset=utf-8')
+        if u.path == '/multi':
+            alts = ''.join('<source src="%s" type="video/mp4">' % a.replace('"', '%22') for a in q.get('alt', '').split(',') if a)
+            body = (PAGE % q.get('src', '').replace('"', '%22')).replace('></video>', '>' + alts + '</video>')
+            return self.out(200, body.encode(), 'text/html; charset=utf-8')
+        if u.path.startswith('/sw2/'):
+            if 'sess2' not in names:   # abgemeldet: HLS-Master, als video/mp4 ausgeliefert, ohne CORS
+                base = '%s://%s' % ('https' if self.server.server_port == HTTPS_PORT else 'http', self.headers.get('Host'))
+                name = u.path[5:].rsplit('.', 1)[0]
+                t = ('#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-STREAM-INF:BANDWIDTH=150000,RESOLUTION=320x180,CODECS="vp09.00.10.08,opus"\n'
+                     '%s/v2/%s.m3u8\n' % (base, name)).encode()
+                return self.out(200, t, 'video/mp4', cors=False)
+            u = urllib.parse.urlsplit('/videos/' + u.path[5:] + ('?' + u.query if u.query else ''))
+        if u.path.startswith('/v2/'):
+            if u.path.endswith('.m3u8'):
+                if origin:   # Leser mit CORS (die Seite): MPD-Text
+                    return self.out(200, MPD, 'application/dash+xml', True)
+                return self.out(200, (WEB / 'hls2/a/index.m3u8').read_bytes(), 'application/vnd.apple.mpegurl', cors=False)
+            f = (WEB / 'hls2/a' / u.path.rsplit('/', 1)[1]).resolve()
+            if str(f).startswith(str(WEB / 'hls2')) and f.is_file():
+                return self.out(200, f.read_bytes(), 'video/mp4', cors=False)
+            return self.out(404, b'', 'text/plain')
         if u.path.startswith('/r/'):
             return self.out(int(q.get('code', '302')), b'', 'text/plain', True, {'Location': q.get('to', '/')})
         if u.path.startswith('/hls2/'):

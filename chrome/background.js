@@ -226,19 +226,54 @@ function b64(u8) {
 //  - Antwort an das Inhaltsskript nur { t: 'type', type: 'file' | 'hls' | 'dash' | 'unknown' } – keine Köpfe, Bytes,
 //    Adressen oder Cookies
 const TYPE_PROBE_BYTES = 4096, TYPE_PROBE_TIMEOUT_MS = 10000;
-// Höchstens ein angemeldeter Versuch je Adresse (ohne Fragment) in 10 Minuten – auch nach 401/403, Fehler oder
-// Zeitüberschreitung und über Neuladen und Tabs hinweg (256 Einträge, nur im Speicher dieses Service Workers; nach
-// dessen Neustart beginnt das Gedächtnis leer). Abgelehnte Anfragen (fremde Site, Schema …) werden nicht gemerkt.
-const TYPE_PROBE_TTL_MS = 600000, typeProbeSeen = new Map();
-function typeProbeRemember(key, type) {
-  typeProbeSeen.delete(key); typeProbeSeen.set(key, { type, at: Date.now() });
-  if (typeProbeSeen.size > 256) typeProbeSeen.delete(typeProbeSeen.keys().next().value);
+// Höchstens ein angemeldeter Versuch je Adresse (ohne Fragment) in 10 Minuten – auch nach 401/403, Fehler, Abbruch oder
+// Zeitüberschreitung, über Neuladen, Tabs und Neustarts des Service Workers hinweg (NO-GO B-4): Die Sperre liegt im
+// Sitzungsspeicher des Browsers (chrome.storage.session, nur vertrauenswürdige Kontexte der Erweiterung, bestehende
+// Berechtigung „storage“). Er endet mit der Browsersitzung; ein Browserneustart beginnt also leer.
+// Gespeichert wird je Versuch nur ein zweckgebundener SHA-256-Schlüssel der Adresse (keine Adresse, keine Query, kein
+// Cookie, kein Antwortinhalt) mit Zeitpunkt und höchstens einem einschränkenden Ergebnis (hls/dash) – nie 'file' (B-1).
+// Die Reservierung erfolgt serialisiert VOR dem Abruf. Ist die Tabelle mit 256 gültigen Einträgen voll, gibt es keinen
+// neuen Versuch (kein Verdrängen aktiver Sperren). Jeder Speicher- oder Hashfehler: kein Abruf (die Sperre öffnet nie).
+const TYPE_PROBE_TTL_MS = 600000, TYPE_PROBE_SLOTS = 256, TYPE_PROBE_STORE = 'kadriTypeProbeThrottle';
+let typeProbeChain = Promise.resolve();
+function typeProbeSerial(fn) { const p = typeProbeChain.then(fn, fn); typeProbeChain = p.catch(() => {}); return p; }
+async function typeProbeKey(url) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kadri-media-type-probe\n' + noHash(url)));
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
 }
-function typeProbeKnown(key) {
-  const hit = typeProbeSeen.get(key);
-  if (!hit) return '';
-  if (Date.now() - hit.at > TYPE_PROBE_TTL_MS) { typeProbeSeen.delete(key); return ''; }
-  return hit.type;
+async function typeProbeTable() {
+  const store = api.storage && api.storage.session;
+  if (!store || typeof store.get !== 'function' || typeof store.set !== 'function') throw new Error('kein Sitzungsspeicher');
+  const all = (await store.get(TYPE_PROBE_STORE))[TYPE_PROBE_STORE];
+  const now = Date.now(), t = {};
+  if (all && typeof all === 'object') {
+    for (const k of Object.keys(all)) {
+      const e = all[k];
+      if (e && typeof e.at === 'number' && now - e.at >= 0 && now - e.at <= TYPE_PROBE_TTL_MS) t[k] = e;
+    }
+  }
+  return { store, t };
+}
+// → { ok: true, key } (Versuch reserviert) oder { ok: false, type } (gedrosselt/Fehler: kein Abruf)
+function typeProbeReserve(url) {
+  return typeProbeSerial(async () => {
+    const key = await typeProbeKey(url);
+    const { store, t } = await typeProbeTable();
+    const hit = t[key];
+    if (hit) return { ok: false, type: hit.t === 'hls' || hit.t === 'dash' ? hit.t : 'unknown' };
+    if (Object.keys(t).length >= TYPE_PROBE_SLOTS) return { ok: false, type: 'unknown' };
+    t[key] = { at: Date.now() };
+    await store.set({ [TYPE_PROBE_STORE]: t });
+    return { ok: true, key };
+  }).catch(() => ({ ok: false, type: 'unknown' }));
+}
+// Nach dem Abruf nur ein einschränkendes Ergebnis vermerken; die Sperre selbst bleibt in jedem Fall bestehen.
+function typeProbeNote(key, type) {
+  if (!key || (type !== 'hls' && type !== 'dash')) return Promise.resolve();
+  return typeProbeSerial(async () => {
+    const { store, t } = await typeProbeTable();
+    if (t[key]) { t[key].t = type; await store.set({ [TYPE_PROBE_STORE]: t }); }
+  }).catch(() => {});
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET',
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
@@ -315,11 +350,14 @@ api.runtime.onConnect.addListener((port) => {
     // player-resolve (2-Byte-Abruf zur Weiterleitungsauflösung) außerhalb des Erstkontexts: nur anonym (B-2)
     if (!no && m.purpose === 'player-resolve' && !m.anonymous && !firstPartyContext(port.sender, from)) m.anonymous = true;
     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
-    const probeKey = probe ? noHash(m.url) : '';
     // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),
     // nie ein früheres 'file' – das gehörte einem anderen Dokument, Öffnungsvorgang oder Anmeldezustand.
-    if (probe && typeProbeKnown(probeKey)) { const t = typeProbeKnown(probeKey); post({ t: 'type', type: t === 'hls' || t === 'dash' ? t : 'unknown' }); return; }
-    if (probe) typeProbeRemember(probeKey, 'unknown');   // ab jetzt gilt der Versuch als unternommen
+    let probeKey = '';
+    if (probe) {
+      const r = await typeProbeReserve(m.url);   // Reservierung vor dem Abruf, übersteht Neustarts (B-4)
+      if (!r.ok) { post({ t: 'type', type: r.type }); return; }
+      probeKey = r.key;
+    }
     const headers = Object.assign({}, m.headers || {});
     let ref = '';
     Object.keys(headers).forEach((k) => { if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } });
@@ -358,7 +396,7 @@ api.runtime.onConnect.addListener((port) => {
       await resetHeaders();   // fetch resolved at final headers, before consuming the response body
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}
-      if (probe) { const type = await typeProbeRead(res, ac); typeProbeRemember(probeKey, type); post({ t: 'type', type }); return; }
+      if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
       const hdr = [];
       res.headers.forEach((v, k) => hdr.push(k + ': ' + v));
       const head = { status: res.status, statusText: res.statusText, finalUrl: res.url || m.url, headers: hdr.join('\r\n'), type: res.headers.get('content-type') || '' };
