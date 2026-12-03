@@ -1,4 +1,7 @@
-  function openBrowserPlayer(orig) {
+  // opts.userTap: nur onPlayerTap setzt es, und nur für einen vom Browser als echt gemeldeten Tipp (isTrusted) im
+  // Hauptfenster. Davon hängt die angemeldete Typprobe ab (B-3): höchstens eine je Öffnungsvorgang, nur für die beim
+  // Tipp festgehaltene Adresse des Originals – spätere Änderungen an orig.src durch die Seite erweitern das nicht.
+  function openBrowserPlayer(orig, opts) {
     if (!orig) return;
     if (vp) closePlayer();
     ui();
@@ -16,6 +19,7 @@
       actx: null, gain: null, srcNode: null, boostWarned: false,
       framed: IN_FRAME, rfs: false, fsWait: null,   // eingebettetes Fenster: Hauptseite übernimmt Vollbild/Drehen
     };
+    st.authProbe = opts && opts.userTap === true && !IN_FRAME ? { key: mediaEvidenceKey(srcOf(orig)), left: 1 } : null;
     vp = st;
     const playbackCtx = () => mediaRegistry.contextFor(orig);
     // Gemeinsamer Quellenbestand: Kontext des Originals und Kennungen der zulässigen Wiedergabekandidaten.

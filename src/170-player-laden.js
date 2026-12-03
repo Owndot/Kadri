@@ -153,11 +153,14 @@
         const rev = st.sourceRevision;
         const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own';
         const again = () => { if (current()) tryNext(); };
-        // Leere eigene Probe: angemeldete Typprobe nur für die Adresse, die das Original-Element selbst lädt (diese
-        // Wiedergabe nach dem Tipp), nie für weitere Kandidaten der Liste und nur, solange dieser Ladeschritt gilt.
+        // Leere eigene Probe: angemeldete Typprobe nur mit dem Budget dieses Öffnungsvorgangs (B-3: eins, nur nach echtem
+        // Tipp, nur für die beim Tipp festgehaltene Adresse des Originals, verbraucht VOR jeder asynchronen Arbeit – die
+        // Seite kann es durch Umschreiben von orig.src, Quellwechsel oder erneutes Auslösen nicht auffüllen) und nur,
+        // solange dieser Ladeschritt gilt.
         const viaSession = (t) => {
-          const os = srcOf(orig);
-          if (t || !current() || !os || dashUrlKey(os) !== dashUrlKey(u)) return t;
+          const ap = st.authProbe;
+          if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
+          ap.left = 0;
           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
           return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = mediaEvidenceKey(u); return r; });
         };

@@ -278,7 +278,8 @@
   }
 
   // Tipp auf "Player": eingebauter Player (Standard) oder externe App
-  function onPlayerTap() {
+  // trusted: der Tipp kam als echtes Nutzerereignis (isTrusted) auf Kadris Knopf in diesem Fenster (src/100)
+  function onPlayerTap(trusted) {
     tapAt = performance.now();
     const v = active;
     if (!v) return;
@@ -287,7 +288,7 @@
       if (toastEl) toastEl.classList.remove('on');
       // Sofort öffnen – nicht auf die HD-Suche warten. Kommt Facebook-HD danach noch, wechselt der Player nahtlos.
       const p = META && (!FB_MIRROR || FB_TRY_OWN) ? fetchHD(v) : PH ? phMp4() : null;
-      openBrowserPlayer(v);
+      openBrowserPlayer(v, { userTap: trusted === true });
       if (p && META) p.then(() => { if (vp && vp.orig === v && vp.upgrade) vp.upgrade(); }, () => {});
     };
     // Facebook direkt nach dem Scrollen: noch unklar, welches Video läuft (Nachbarvideos werden vorgeladen)?
