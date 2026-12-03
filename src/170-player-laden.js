@@ -139,7 +139,7 @@
       // Ladeweg nach belegtem Typ, nicht nach Schreibweise (src/040 mediaTypeOf): HLS nur über den bewachten hls.js-Loader.
       // Ohne Beleg zuerst die eigene Typprobe; direkte native Wiedergabe nur mit eigenem Dateibeleg ('file'). Eine
       // Dateiendung ('claimed-file') ist kein Beleg – ohne lesbare Probe wird die Quelle nicht nativ geladen.
-      const type = mediaTypeOf(u);
+      const type = mediaTypeFor(st, u);
       if (type === 'dash') { tryNext(); return; }
       if (type !== 'hls' && type !== 'file' && !PLAYLIST_RE.test(u) && !(st.probed && st.probed.has(u))) {
         // Während der Probe gibt es noch keine Typentscheidung: der Ladetimer ruht (sonst begänne er vor dem Ergebnis
@@ -157,7 +157,9 @@
         // Wiedergabe nach dem Tipp), nie für weitere Kandidaten der Liste und nur, solange dieser Ladeschritt gilt.
         const viaSession = (t) => {
           const os = srcOf(orig);
-          return t || !current() || !os || dashUrlKey(os) !== dashUrlKey(u) ? t : mediaAuthProbe(u);
+          if (t || !current() || !os || dashUrlKey(os) !== dashUrlKey(u)) return t;
+          // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
+          return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = mediaEvidenceKey(u); return r; });
         };
         mediaProbe(u).then(viaSession, () => '').then(again, again);
         return;

@@ -299,7 +299,9 @@ api.runtime.onConnect.addListener((port) => {
     const no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
     const probeKey = probe ? noHash(m.url) : '';
-    if (probe && typeProbeKnown(probeKey)) { post({ t: 'type', type: typeProbeKnown(probeKey) }); return; }
+    // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),
+    // nie ein früheres 'file' – das gehörte einem anderen Dokument, Öffnungsvorgang oder Anmeldezustand.
+    if (probe && typeProbeKnown(probeKey)) { const t = typeProbeKnown(probeKey); post({ t: 'type', type: t === 'hls' || t === 'dash' ? t : 'unknown' }); return; }
     if (probe) typeProbeRemember(probeKey, 'unknown');   // ab jetzt gilt der Versuch als unternommen
     const headers = Object.assign({}, m.headers || {});
     let ref = '';

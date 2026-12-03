@@ -38,7 +38,7 @@
     // Kleinste Qualität desselben Videos (lädt viel schneller); Streams nutzen ohnehin die kleinste Stufe
     // Natives Laden in die Vorschau: dieselbe Entscheidung wie beim Hauptplayer (src/170) – zulässige Adresse mit eigenem
     // Dateibeleg; unmittelbar vor jeder Zuweisung neu geprüft. Sonst nur Zeit bzw. die bewachte hls.js-Vorschau.
-    const prevDirectOk = (u) => !!u && playbackAllowed(u) && mediaTypeOf(u) === 'file';
+    const prevDirectOk = (u) => !!u && playbackAllowed(u) && mediaTypeFor(st, u) === 'file';
     function previewSrc(key) {
       if (st.mode !== 'own') return key;
       if (st.hls) return st.cur;

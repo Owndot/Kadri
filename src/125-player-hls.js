@@ -160,7 +160,7 @@
   function hlsNativeStartAllowed(st, url) {
     if (!url) return true;   // keine prüfbare Adresse (MediaSource/Blob der Seite): keine Typentscheidung möglich
     const rec = st.hlsMasters ? st.hlsMasters.get(dashUrlKey(url)) : null;
-    const type = mediaTypeOf(url);
+    const type = mediaTypeFor(st, url);   // dokumentweite Belege plus der angemeldete Dateibeleg nur dieses Vorgangs
     if (type === 'dash') return false;
     if (!rec && type !== 'hls') return type === 'file';
     if (st.noNativeHlsStart || !rec) return false;

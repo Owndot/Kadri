@@ -35,7 +35,7 @@ def run(page):
     u = MS + 'f/k1.mp4'
     setup(page, u, 'file', 9500)
     since = len(S.LOG)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(9200)
     early = snap(page)
     n_early = calls(page)
@@ -51,7 +51,7 @@ def run(page):
     # Später HLS-Beleg sticht den Dateibeleg: keine Rückgabe
     u = MS + 'f/k1b.mp4'
     setup(page, u, 'file')
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     ok = wait(page, 'decoded()', timeout=15000)
     page.evaluate("u => { k.noteMediaType(u, 'hls'); log.plays = 0; k.closePlayer(); }", u)
     page.wait_for_timeout(1200)
@@ -65,7 +65,7 @@ def run(page):
         setup(page, u, 'hls')
         mark_kids(page)
         since = len(S.LOG)
-        page.evaluate('() => { log.plays = 0; log.seeks = 0; k.openBrowserPlayer(v); }')
+        page.evaluate('() => { log.plays = 0; log.seeks = 0; k.openBrowserPlayer(v, { userTap: true }); }')
         page.wait_for_timeout(close_after)
         page.evaluate('() => { k.state() && k.closePlayer(); }')
         page.wait_for_timeout(4500)
@@ -74,7 +74,7 @@ def run(page):
         check('K2 %s: HLS-Beleg – 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart/-Seek' % label,
               kids(since) == 0 and native == 0 and s['plays'] == 0 and s['seeks'] == 0 and calls(page) == 1,
               dict(kids=kids(since), native=native, calls=calls(page), **s))
-        page.evaluate('() => { log.plays = 0; k.openBrowserPlayer(v); }')
+        page.evaluate('() => { log.plays = 0; k.openBrowserPlayer(v, { userTap: true }); }')
         page.wait_for_timeout(3000)
         page.evaluate('() => { k.state() && k.closePlayer(); }')
         page.wait_for_timeout(2000)
@@ -86,7 +86,7 @@ def run(page):
     u = MS + 'm/k3.mp4'
     setup(page, u, 'dash')
     since = len(S.LOG)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(3000)
     page.evaluate('() => { log.plays = 0; k.state() && k.closePlayer(); }')
     page.wait_for_timeout(1500)
@@ -98,7 +98,7 @@ def run(page):
         page.evaluate('''async ([n, media]) => { for (let i = 0; i < n; i++) k.noteMediaType(location.origin + '/fl/' + n + '/' + i + '.mp4', 'hls');
           for (let i = 0; i < 257; i++) await k.mediaProbe(media + 'f/ev.mp4?cors=1&n=' + n + '&i=' + i); }''', [n, S.MEDIA])
         since = len(S.LOG)
-        page.evaluate('() => { log.plays = 0; k.openBrowserPlayer(v); }')
+        page.evaluate('() => { log.plays = 0; k.openBrowserPlayer(v, { userTap: true }); }')
         page.wait_for_timeout(2500)
         page.evaluate('() => { k.state() && k.closePlayer(); }')
         page.wait_for_timeout(1200)
@@ -109,7 +109,7 @@ def run(page):
 
     # ---------- K4 kein Hook-Aufruf: andere Site, restriktiver Beleg, Alternativquelle, Vorschau ----------
     setup(page, MX + 'f/k4.mp4', 'file')
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(2500)
     s = snap(page)
     page.evaluate('() => { k.state() && k.closePlayer(); }')
@@ -117,14 +117,14 @@ def run(page):
     u = MS + 'f/k4b.mp4'
     setup(page, u, 'file')
     page.evaluate("u => k.noteMediaType(u, 'hls')", u)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(2500)
     s = snap(page)
     page.evaluate('() => { k.state() && k.closePlayer(); }')
     check('K4: restriktiver HLS-Beleg vorhanden – kein Hook-Aufruf, keine Freigabe', calls(page) == 0 and s['ownSrc'] == 0, dict(calls=calls(page), **s))
     u, alt = MS + 'f/k4c.mp4', MS + 'f/k4alt.mp4'
     setup(page, u, '', 1500)
-    page.evaluate('a => { k.openBrowserPlayer(v); k.state() && k.state().sources.push(a); }', alt)
+    page.evaluate('a => { k.openBrowserPlayer(v, { userTap: true }); k.state() && k.state().sources.push(a); }', alt)
     page.wait_for_timeout(5000)
     got = page.evaluate('__auth.calls')
     s = snap(page)
@@ -133,7 +133,7 @@ def run(page):
           got == [u] and s['ownSrc'] == 0, dict(calls=[g[len(MS) - 1:] for g in got], **s))
     main, alt = MS + 'f/k4m.mp4', MS + 'f/k4p.mp4'
     setup(page, main, 'file', preload='auto')
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     ok = wait(page, 'decoded()', timeout=15000)
     page.evaluate('''a => { const st = k.state(); if (!st) return; st.sources.push(a); st.srcRes[a] = 180; st.srcRes[st.cur] = 640; log.prev = []; st.prevWarm(); }''', alt)
     page.wait_for_timeout(2500)
@@ -145,35 +145,40 @@ def run(page):
     # ---------- K5 Schließen und Wiederöffnen während der angemeldeten Probe ----------
     u = MS + 'f/k5.mp4'
     setup(page, u, 'file', 5000)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(1000)
     page.evaluate('() => { log.plays = 0; log.seeks = 0; k.closePlayer(); }')
     page.wait_for_timeout(6000)
     s = snap(page)
     check('K5: Schließen während der Probe – kein späterer eigener Start, kein Originalstart/-Seek', not s['open'] and s['ownSrc'] == 0 and
           s['plays'] == 0 and s['seeks'] == 0 and s['hlsMade'] == 0, s)
+    # (NO-GO B-1: eine Antwort des ersten Vorgangs darf den zweiten nicht autorisieren. Der zweite Vorgang fragt selbst;
+    # der Hintergrund drosselt ihn – hier wie im Produkt nachgebildet: zweite Antwort leer. Frühere Erwartung „Start mit
+    # dem Beleg des ersten Vorgangs“ widerspricht der Invariante und ist bewusst verschärft.)
     u = MS + 'f/k5b.mp4'
     setup(page, u, 'file', 4000)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(1000)
-    page.evaluate('() => { k.state() && k.closePlayer(); }')
+    page.evaluate("() => { k.state() && k.closePlayer(); __auth.type = ''; }")
     page.wait_for_timeout(500)   # (Schließen endet nach der Animation; erst dann ist ein neuer Tipp möglich)
-    page.evaluate('k.openBrowserPlayer(v)')
-    ok = wait(page, 'decoded()', timeout=15000)
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
+    page.wait_for_timeout(7000)
+    s = snap(page)
     page.evaluate('() => { k.state() && k.closePlayer(); }')
-    check('K5: zweiter Tipp während der Probe – ein Hook-Aufruf, danach Start mit dem Beleg', ok and calls(page) == 1, dict(decoded=ok, calls=calls(page)))
+    check('K5: zweiter Tipp während der Probe – eigener Hook-Aufruf, die Antwort des ersten Vorgangs gibt den zweiten nicht frei',
+          calls(page) == 2 and s['ownSrc'] == 0, dict(calls=calls(page), ownSrc=s['ownSrc']))
 
     # ---------- K6 Hook antwortet nie / unzulässige Antwort ----------
     u = MS + 'f/k6.mp4'
     setup(page, u, 'file', never=True)
-    page.evaluate('k.openBrowserPlayer(v)')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(14000)
     s = snap(page)
     check('K6: Hook antwortet nie – nach der Zeitgrenze beendet, kein eigenes natives Laden', not s['open'] and s['ownSrc'] == 0, s)
     for bad in ('file ', 'FILE', 'unknown', 'hls;file'):
         u = MS + 'f/k6b.mp4?b=' + str(len(bad)) + bad[:1]
         setup(page, u, bad)
-        page.evaluate('k.openBrowserPlayer(v)')
+        page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
         page.wait_for_timeout(2500)
         s = snap(page)
         page.evaluate('() => { k.state() && k.closePlayer(); }')

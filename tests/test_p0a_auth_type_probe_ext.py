@@ -122,15 +122,18 @@ def run(ctx, sw, helper):
               picked and ctrl and len(hh) == 1 and not hh[0]['cookies'] and not hh[0]['auth'] and not hh[0]['ref'] and still and
               not pg.evaluate('() => !!document.querySelector("a[download]")'), dict(picked=picked, ctrl=ctrl, helper=S.cls(hh), playing=still))
         close(pg)
-        # Wiederöffnen: Beleg vorhanden, kein zweiter angemeldeter Abruf
+        # Wiederöffnen (NO-GO B-1): ein früheres 'file' gibt keinen neuen Öffnungsvorgang frei; die Drosselung verhindert
+        # einen zweiten angemeldeten Abruf -> kein aktueller Beleg, kein eigener Start (bewusster Funktionsverlust)
         i2 = len(S.LOG)
         tap(pg)
-        ok2 = decoded(pg, 15)
+        ok2 = decoded(pg, 6)
+        own2 = own_src(pg)
         close(pg)
-        check('E1: Wiederöffnen dekodiert ohne weiteren angemeldeten Abruf', ok2 and not ext(i2), dict(decoded=ok2, ext=S.cls(ext(i2))))
+        check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', not ok2 and not own2 and not ext(i2),
+              dict(decoded=ok2, own=bool(own2), ext=S.cls(ext(i2))))
     else:   # ohne Start sind Helper-Download und Wiederöffnen im Player nicht erreichbar: ausdrücklich nicht erfüllt
         check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter', False, 'Player nicht gestartet')
-        check('E1: Wiederöffnen dekodiert ohne weiteren angemeldeten Abruf', False, 'Player nicht gestartet')
+        check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', False, 'Player nicht gestartet')
 
     # ---------- E2 öffentliche MP4 ohne CORS, gleiche Site (anderer Port) ----------
     open_page(pg, B + 'mp4.html?src=' + urllib.parse.quote('/videos/pubnc.mp4?nocors=1'))
@@ -293,9 +296,10 @@ def run(ctx, sw, helper):
     time.sleep(0.3)
     pg.wait_for_function('() => !!%s' % q(OPEN), timeout=10000)
     tap(pg)
-    ok = decoded(pg, 15)
+    ok = decoded(pg, 9)
     close(pg)
-    check('E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, danach Start mit dem Beleg', ok and len(ext(i)) == 1,
+    # (NO-GO B-1: die verzögerte Antwort des ersten Vorgangs autorisiert den zweiten nicht; der zweite wird gedrosselt)
+    check('E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, kein Start mit der Antwort des ersten Vorgangs', not ok and len(ext(i)) == 1,
           dict(decoded=ok, ext=len(ext(i))))
     src = CA + 'videos/slow3.mp4?auth=lax&ext=delay&ms=5000'
     open_page(pg, page_for(src))
