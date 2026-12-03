@@ -380,9 +380,9 @@
     });
     btn.addEventListener('pointercancel', () => { clearTimeout(pressTimer); longPressed = false; });
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       if (longPressed) { longPressed = false; return; }
-      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap(!!(e && e.isTrusted));
+      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap();
     });
 
     ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((t) =>
