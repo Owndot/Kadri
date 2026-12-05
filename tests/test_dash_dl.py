@@ -158,7 +158,7 @@ with sync_playwright() as p:
     def close_sheet():
         pg.evaluate(js('const b = r.querySelector(".dlm .dlx"); if (b) b.click(); return true;')); time.sleep(0.3)
     def player_menu():
-        pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\"Im Videoplayer öffnen\"]").click(); return true;'))
+        pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Im Videoplayer öffnen\\"]").click(); return true;'))
         pg.wait_for_function(js('return !!r.querySelector("button[aria-label^=Herunterladen]");'))
         pg.evaluate(js('r.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", {bubbles: true})); return true;'))
         return pg.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent);')) or []

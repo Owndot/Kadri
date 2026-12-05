@@ -62,7 +62,9 @@ for k in ('u1', 'u2', 'u3', 'u5'): mk(k, mpd_up(BASE_MPD))
 mk('u4', mpd_up(mpd_base(BASE_MPD, 'http://%s/m/u4/' % FRONT, 'http://%s/m/u4/' % OTHER)))
 mk('u6', mpd_up(BASE_MPD, 'urn:mpeg:dash:urlparam:2016', 'ExtUrlQueryInfo'))
 NEEDQ = {'u1': 'tok=s4a-token', 'u2': 'tok=s4a-token', 'u3': 'tok=s4a-tokenB', 'u4': 'tok=s4a-token'}
-SEGDELAY = {'f1cad': 3.0}   # Stücke dieses Szenarios kommen 3 s verspätet an mk('g1', BASE_MPD); mk('h3', BASE_MPD.replace('mp4a.40.2', 'mp4a.40.5'))
+SEGDELAY = {'f1cad': 3.0}   # Stücke dieses Szenarios kommen 3 s verspätet an
+# P0-B NO-GO F-T-4: g1 und h3 standen hinter dem Kommentar oben und wurden nie erzeugt (Szenarien nie geprüft)
+mk('g1', BASE_MPD); mk('h3', BASE_MPD.replace('mp4a.40.2', 'mp4a.40.5'))
 if fx('sb'): mk('e1', fx('sb'), d=os.path.join(FX, 'sb'))
 if fx('wm'): mk('h1', fx('wm'), d=os.path.join(FX, 'wm'))
 if fx('vm'): mk('h2', fx('vm'), d=os.path.join(FX, 'vm'))
