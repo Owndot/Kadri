@@ -158,8 +158,11 @@ try:
                 newSheets: k.sheetCount() - sheets, oldEpoch: x.ctx.mediaEpoch < k.mediaRegistry.contextFor(v).mediaEpoch,
                 still: k.dashOfferStill(old, bind)};
         }""")
+        # P0-B B2 (geplante Erwartungsänderung): die Frische wird jetzt schon VOR dashplan geprüft – die ungebundene alte
+        # Auswahl erreicht den Helfer nicht mehr (plan 0 statt 1). Der Fall „Antwort kommt nach dem Wechsel“ mit gesendetem
+        # Plan ist in tests/dash_fresh_check.js mit gebundener Ausgangslage geprüft (dashplan 1, dashstart 0).
         check('Vorbereiteter Plan: verspätete Antwort nach Medienwechsel und wiederholte Auswahl starten nichts',
-              delayed == {'plan': 1, 'start': 0, 'newSheets': 0, 'oldEpoch': True, 'still': False}, delayed)
+              delayed == {'plan': 0, 'start': 0, 'newSheets': 0, 'oldEpoch': True, 'still': False}, delayed)
 
         page.set_content('<iframe src="/direct.html"></iframe>')
         page.locator('iframe').content_frame.locator('video').wait_for(state='attached')

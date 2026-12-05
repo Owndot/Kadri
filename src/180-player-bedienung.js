@@ -414,6 +414,9 @@
       if (!d || st.hdl.busy) return;
       const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
       if (!sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return; }
+      // P0-B B2: derselbe Player mit demselben Original und eigener Kandidat frisch – unmittelbar vor dashplan
+      const scope = () => vp === st && st.orig === d.v;
+      if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }
       st.hdl.busy = true;
       toast('Helfer-App prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(d.x, d.offer.url), { stream: true, dash: true, stage: 'dashplan' });
@@ -425,8 +428,9 @@
         if (!r) { toast('Helfer-App nicht erreichbar'); return; }
         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
         const p = r.value;
+        // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines laufenden Auftrags
+        if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
         if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
-        if (!dashOfferStill(d, sel.bind)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
         const its = dashOptionItems(p, d.offer.gate);
         if (!its.length) { toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }
         const dur = p.duration > 0 ? fmtTime(p.duration) + ' · ' : '';
@@ -438,7 +442,8 @@
     }
     function dashGo(u, planId, x, o, d, bind) {
       if (st.hdl.busy) return;
-      if (!dashOfferStill(d, bind)) { toast(DASH_CHANGED); return; }   // unmittelbar vor dashstart erneut: sonst nichts senden
+      // unmittelbar vor dashstart erneut (P0-B B2: derselbe Player mit demselben Original): sonst nichts senden
+      if (!dashOfferStill(d, bind, () => vp === st && st.orig === d.v)) { toast(DASH_CHANGED); return; }
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stream: true, dash: true, planned: true, stage: 'dashstart' });
@@ -504,7 +509,7 @@
       // P0-A: DASH-Kandidaten liefern eine Diagnose, aber keine Downloadaktion.
       let dashD = null;
       try { if (st.hdl.ok && st.media && st.media.orig) dashD = dashOfferFor(dashList(), dashFromOf(orig), { reachable: true, dash: st.hdl.dash, dashAlt: st.hdl.dashAlt, dashUrlq: st.hdl.dashUrlq }); } catch (e) { dashD = null; }
-      if (dashD && dashD.offer) dashD.v = orig;   // (für die Nachprüfung vor Auswahl und Start)
+      if (dashD && dashD.offer) dashOfferPin(dashD, orig);   // (für die Nachprüfung vor Plan, Auswahl und Start)
       const dashOk = dashD && dashD.offer ? dashD : null;
       // S4b: Warum kein DASH-Angebot? Dieselben Ebenen wie Webseiten-Knopf und Diagnose (src/046)
       let dashItem = null, dashRead = false, dashMatch = false;

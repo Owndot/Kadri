@@ -97,26 +97,52 @@
     out.sort((p, q) => Number(q.o.played) - Number(p.o.played) || q.o.height - p.o.height || audio.indexOf(p.a) - audio.indexOf(q.a));
     return out;
   }
-  // S3c-Fix: Ist das geplante Angebot noch genau dasselbe? Geprüft nach der (asynchronen) Planantwort und unmittelbar vor
-  // dashstart: Player-Kontext und Medien-Epoche gültig, dieselbe Quelle in derselben Revision, weiterhin sicher gebunden
-  // und als EINZIGES MPD (kein konkurrierendes gebunden), dieselbe Adresse und derselbe Fingerabdruck,
-  // dieselbe Bindung {player, gen, rev}. Sonst false – der Aufrufer sendet nichts und meldet DASH_CHANGED.
+  // S3c-Fix / P0-B B2: Ist das geplante Angebot noch genau dasselbe UND der eigene Kandidat aktuell? Geprüft am Angebot,
+  // unmittelbar vor dashplan, nach der (asynchronen) Planantwort vor JEDER Nutzung (auch eines gemeldeten laufenden
+  // Auftrags) und unmittelbar vor dashstart. Alles muss gelten, sonst false (der Aufrufer sendet nichts, meldet DASH_CHANGED):
+  //  - Ablauf/Oberfläche noch gültig (scopeOk des Aufrufers: Ablaufkennung bzw. derselbe Player mit demselben Original)
+  //  - Originalelement noch im selben Dokument; dieselbe Medienepoche wie beim Angebot (dashOfferPin)
+  //  - dieselbe Quelle in derselben Registry-Revision, dieselbe Adresse, derselbe Fingerabdruck, dieselbe Alternative
+  //  - die AKTUELLE Entscheidung (src/060 dashBindingFor) bindet GENAU das eigene MPD (bound) mit derselben Alternative –
+  //    eine frische Folge eines anderen MPD ersetzt die eigene Frische nie; kein anderes MPD gebunden oder in Konkurrenz
+  //  - dieselbe Bindung {player, gen, rev}
+  // Unter P0-A liefert selectDashStreams nie „attemptable“: im Produkt bleibt jeder DASH-Plan/-Start gesperrt (A1/A2).
+  // Diese Prüfung ist KEIN Freigabebeweis; sie entzieht nur veralteten Kandidaten jede weitere Verwendung.
   const DASH_CHANGED = 'Quelle hat sich geändert – erneut auswählen';
-  function dashOfferStill(d, bind) {
+  // Angebot an das Element und seine Medienepoche heften (beim Angebot, für alle späteren Prüfzeitpunkte)
+  function dashOfferPin(d, v) {
+    if (!d || !d.offer) return d;
+    d.v = v;
+    try { const ep = dashEpochOf(v); d.epoch = ep.at; d.epochBy = ep.by; } catch (e) { d.epoch = NaN; }
+    try { d.doc = v.ownerDocument; } catch (e) { d.doc = null; }
+    return d;
+  }
+  function dashOfferStill(d, bind, scopeOk) {
     if (!d || !d.x || !d.offer || !d.v || !bind) return false;
+    if (typeof scopeOk === 'function') { try { if (!scopeOk()) return false; } catch (e) { return false; } }
+    let ep = null;
+    try {
+      if (!d.v.isConnected || d.v.ownerDocument !== document || d.doc !== document) return false;
+      ep = dashEpochOf(d.v);
+    } catch (e) { return false; }
+    if (!ep || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;   // neue Medienepoche (Quellen-/Medienwechsel)
     let now = null;
     try {
       dashObserveFor(d.v, d.x.ctx);   // aktuelle Netz-Kandidaten nachtragen
       const list = selectDashStreams(mediaRegistry.snapshot(d.x.ctx)).map((o) => Object.assign({ ctx: d.x.ctx }, o));
-      now = dashOfferFor(list, dashFromOf(d.v));
+      now = dashOfferFor(list, ep.from);
     } catch (e) { return false; }
     if (!now || !now.offer || now.x.sourceId !== d.x.sourceId || now.x.revision !== d.x.revision) return false;
     if (now.offer.url !== d.offer.url || now.offer.fp !== d.offer.fp || (now.offer.alt || '') !== (d.offer.alt || '')) return false;   // (S4b-6: auch dieselbe Alternative)
-    // kein anderes MPD inzwischen an dieses Video gebunden oder mit ihm in Konkurrenz (dieselben Stücke beschrieben) – die
-    // Registry hält nur Bindungen; eine Konkurrenz zeigt allein die aktuelle Entscheidung (src/060 dashBindingFor)
+    // eigene aktuelle Entscheidung: genau das eigene MPD gebunden, mit derselben Alternative; kein anderes MPD gebunden oder
+    // in Konkurrenz (die Registry hält nur Bindungen; Konkurrenz und Verfall zeigt allein die aktuelle Entscheidung)
     try {
       const mine = dashInfo.get(dashUrlKey(new URL(d.offer.url).href)), b = dashBindingFor(d.v);
-      if (!mine || b.list.some((e) => e.p !== mine && b.res[e.key] && (b.res[e.key].state === 'bound' || b.res[e.key].reason === 'konkurrenz'))) return false;
+      const own = mine ? b.list.filter((e) => e.p === mine) : [];
+      if (own.length !== 1) return false;
+      const r = b.res[own[0].key];
+      if (!r || r.state !== 'bound' || (r.alt || '') !== (d.offer.alt || '')) return false;
+      if (b.list.some((e) => e.p !== mine && b.res[e.key] && (b.res[e.key].state === 'bound' || b.res[e.key].reason === 'konkurrenz'))) return false;
     } catch (e) { return false; }
     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
     return !!(sel.ok && sel.bind.player === bind.player && sel.bind.gen === bind.gen && sel.bind.rev === bind.rev);
@@ -137,7 +163,7 @@
     const allD = selectDashStreams(snap).map((o) => Object.assign({ ctx: ctx }, o));
     let dashOffer = null;
     try { dashOffer = dashOfferFor(allD, dashFromOf(v), caps); } catch (e) { dashOffer = null; }
-    if (dashOffer && dashOffer.offer) dashOffer.v = v;   // (für die Nachprüfung vor Auswahl und Start)
+    if (dashOffer && dashOffer.offer) dashOfferPin(dashOffer, v);   // (für die Nachprüfung vor Plan, Auswahl und Start)
     // S4b: dieselbe Ebenen-Entscheidung wie Player-Menü und Diagnose (src/046)
     let dashLv = null;
     try { dashLv = dashLevelsFor(v, [snap], dashCapsOf(caps && 'reachable' in caps ? caps : null), dashOffer); } catch (e) { dashLv = null; }
@@ -353,6 +379,9 @@
     fuiLog(rid, 'plan:start', '');
     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
     if (!sel.ok) { fuiLog(rid, 'plan:ende', 'quelle-geaendert'); toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
+    // P0-B B2: Ablauf gültig (rid) und eigener Kandidat frisch – unmittelbar vor dashplan
+    const scope = () => pageDlFlowOk(rid);
+    if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(d.x), { stream: true, dash: true, stage: 'dashplan' });
     toast('Helfer-App prüft den Stream …');
     fuiLog(rid, 'plan:helfer-send', '');
@@ -362,8 +391,9 @@
     if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
     const p = r.value;
+    // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines gemeldeten laufenden Auftrags
+    if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
     if (p.job && pageDlActive(p.job)) { fuiLog(rid, 'plan:ende', 'laeuft-schon'); hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = d.offer.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
-    if (!dashOfferStill(d, sel.bind)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
     const items = dashOptionItems(p, d.offer.gate);
     fuiLog(rid, 'plan:optionen', 'n=' + items.length);
     if (!items.length) { hdlDiagFailure(info, { ok: false, error: { kind: 'plan', reason: 'ambiguous' } }); toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }
@@ -371,11 +401,12 @@
     pageDlMenu('DASH-Stream speichern', items.slice(0, 12).map((it) => ({
       label: it.label,
       sub: [it.o.played ? tr('läuft gerade') : '', dur, it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s' : '', 'H.264 + AAC'].filter(Boolean).join(' · '),
-      fn: () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind) })));
+      fn: () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind, rid) })));
   }
-  async function pageDlDashGo(u, planId, o, x, d, bind) {
+  async function pageDlDashGo(u, planId, o, x, d, bind, planRid) {
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
-    if (!dashOfferStill(d, bind)) { toast(DASH_CHANGED); return; }   // unmittelbar vor dashstart erneut: sonst nichts senden
+    // unmittelbar vor dashstart erneut (P0-B B2: auch dieselbe Ablaufkennung wie beim Plan): sonst nichts senden
+    if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind, () => pageDlFlowOk(planRid))) { toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart' });
     toast('Helfer-App startet den Download …');
     pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName() }), u, info, null, rid);
