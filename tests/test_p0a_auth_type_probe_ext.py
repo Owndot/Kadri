@@ -8,7 +8,7 @@ Werte), Authorization/Referer ja/nein, Status, gesendete Bytes. Original-Element
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import B, R, ChannelHelper, check, done, launch, pair_helper, results, shutdown, sync_playwright
+from common import B, R, ChannelHelper, check, done, exit_code, guarded, launch, pair_helper, results, shutdown, sync_playwright
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -83,6 +83,19 @@ def refused(pg, src, label, page=None, wait=6):
     return ok, e, o0, o1, i
 
 
+def positive_control(pg, url, path, secs=25):
+    """Gegenkontrolle: frisches Dokument, neue Medienadresse (eigene Drossel), ein Tipp – (dekodiert?, angemeldete Probes)."""
+    open_page(pg, url)
+    i = len(S.LOG)
+    tap(pg)
+    ok = decoded(pg, secs)
+    time.sleep(0.5)
+    auth = ext(i, path=path)
+    close(pg)
+    report('Gegenkontrolle ' + path, ownDecoded=ok, auth=S.cls(auth))
+    return ok, auth
+
+
 def run(ctx, sw, helper):
     ext_id = sw.url.split('/')[2]
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -128,9 +141,16 @@ def run(ctx, sw, helper):
         tap(pg)
         ok2 = decoded(pg, 6)
         own2 = own_src(pg)
+        e2 = ext(i2)   # (vor der Gegenkontrolle festhalten – deren Probe gehört nicht zu diesem Fall)
         close(pg)
-        check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', not ok2 and not own2 and not ext(i2),
-              dict(decoded=ok2, own=bool(own2), ext=S.cls(ext(i2))))
+        # Positive Gegenkontrolle (Re-Audit E1): derselbe Ablauf mit NEUER Medienadresse (eigene Drossel) muss wieder genau
+        # eine angemeldete Probe auslösen und starten – sonst ist das Negativergebnis oben kein Beleg (ungültig, nicht PASS)
+        pos_ok, pos_auth = positive_control(pg, B + 'mp4.html?login=1&src=' + urllib.parse.quote('/videos/login2.mp4?auth=1&token=T'), '/videos/login2.mp4')
+        guarded('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', not ok2 and not own2 and not e2,
+                pos_ok, dict(decoded=ok2, own=bool(own2), ext=S.cls(e2), control=dict(decoded=pos_ok, auth=S.cls(pos_auth))),
+                why='positive Gegenkontrolle (neue Adresse) nicht erfüllt: decoded=%s, auth=%d' % (pos_ok, len(pos_auth)))
+        check('E1 Gegenkontrolle: neue Medienadresse – genau eine angemeldete Probe (Cookie sess), eigener Player dekodiert', pos_ok and len(pos_auth) == 1
+              and pos_auth[0]['cookies'] == ['sess'], dict(decoded=pos_ok, auth=S.cls(pos_auth)))
     else:   # ohne Start sind Helper-Download und Wiederöffnen im Player nicht erreichbar: ausdrücklich nicht erfüllt
         check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter', False, 'Player nicht gestartet')
         check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', False, 'Player nicht gestartet')
@@ -299,8 +319,15 @@ def run(ctx, sw, helper):
     ok = decoded(pg, 9)
     close(pg)
     # (NO-GO B-1: die verzögerte Antwort des ersten Vorgangs autorisiert den zweiten nicht; der zweite wird gedrosselt)
-    check('E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, kein Start mit der Antwort des ersten Vorgangs', not ok and len(ext(i)) == 1,
-          dict(decoded=ok, ext=len(ext(i))))
+    n13 = len(ext(i))
+    # Positive Gegenkontrolle (Re-Audit E13): neue Medienadresse mit derselben Verzögerung, ein Tipp ohne Schließen – der
+    # Ablauf muss starten und genau eine angemeldete Probe zeigen; sonst ist „kein Start“ oben kein Beleg
+    pos_ok, pos_auth = positive_control(pg, page_for(CA + 'videos/slow2pos.mp4?auth=lax&ext=delay&ms=5000'), '/videos/slow2pos.mp4', secs=12)
+    guarded('E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, kein Start mit der Antwort des ersten Vorgangs', not ok and n13 == 1,
+            pos_ok and len(pos_auth) == 1, dict(decoded=ok, ext=n13, control=dict(decoded=pos_ok, auth=S.cls(pos_auth))),
+            why='positive Gegenkontrolle (neue Adresse, gleiche Verzögerung) nicht erfüllt: decoded=%s, auth=%d' % (pos_ok, len(pos_auth)))
+    check('E13 Gegenkontrolle: neue Medienadresse mit verzögerter Probe – genau eine angemeldete Probe, eigener Player dekodiert',
+          pos_ok and len(pos_auth) == 1, dict(decoded=pos_ok, auth=S.cls(pos_auth)))
     src = CA + 'videos/slow3.mp4?auth=lax&ext=delay&ms=5000'
     open_page(pg, page_for(src))
     i = len(S.LOG)
@@ -344,4 +371,4 @@ finally:
     S.stop()
     shutdown()
 done()
-raise SystemExit(0 if all(results) else 1)
+raise SystemExit(exit_code())

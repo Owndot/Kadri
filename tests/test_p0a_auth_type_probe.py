@@ -10,7 +10,7 @@ import os
 
 import nocors_servers as S
 import type_evidence_lib as L
-from common import check, done, results, shutdown, sync_playwright
+from common import check, done, exit_code, guarded, results, shutdown, sync_playwright
 from type_evidence_lib import kids, mark_kids, snap, wait
 
 MS = 'http://127.0.0.1:%d/' % S.MEDIA_PORT   # gleiche Site wie die Seite (IP), andere Herkunft (Port)
@@ -24,6 +24,14 @@ def setup(page, src, typ='file', delay=0, never=False, preload='none'):
     page.evaluate('''([t, d, n]) => { window.__auth = {calls: [], type: t, delay: d};
       window.__authHook = (u) => { __auth.calls.push(u); if (n) return new Promise(() => {});
         return new Promise((r) => setTimeout(() => r(__auth.type), __auth.delay)); }; }''', [typ, delay, never])
+
+
+def plan(page, src, answers, preload='none'):
+    """Hook mit Antwort und Verzögerung JE AUFRUF ([[typ, ms], …]; danach die letzte); protokolliert jede gelieferte Antwort."""
+    L.setup(page, src, preload=preload)
+    page.evaluate('''(a) => { window.__auth = {calls: [], plan: a, delivered: []};
+      window.__authHook = (u) => { const [t, d] = __auth.plan[Math.min(__auth.calls.length, __auth.plan.length - 1)]; __auth.calls.push(u);
+        return new Promise((r) => setTimeout(() => { __auth.delivered.push({v: t, at: Date.now()}); r(t); }, d)); }; }''', answers)
 
 
 def calls(page):
@@ -152,21 +160,44 @@ def run(page):
     s = snap(page)
     check('K5: Schließen während der Probe – kein späterer eigener Start, kein Originalstart/-Seek', not s['open'] and s['ownSrc'] == 0 and
           s['plays'] == 0 and s['seeks'] == 0 and s['hlsMade'] == 0, s)
-    # (NO-GO B-1: eine Antwort des ersten Vorgangs darf den zweiten nicht autorisieren. Der zweite Vorgang fragt selbst;
-    # der Hintergrund drosselt ihn – hier wie im Produkt nachgebildet: zweite Antwort leer. Frühere Erwartung „Start mit
-    # dem Beleg des ersten Vorgangs“ widerspricht der Invariante und ist bewusst verschärft.)
+    # (NO-GO B-1: eine Antwort des ersten Vorgangs darf den zweiten nicht autorisieren. Re-Audit K5: die verspätete erste
+    # Antwort muss tatsächlich 'file' liefern – der erste Vorgang wird geschlossen und der zweite geöffnet, BEVOR sie
+    # eintrifft. Der zweite Vorgang fragt selbst; der Hintergrund drosselt ihn – hier je Aufruf nachgebildet: zweite
+    # Antwort sofort leer. Gezählt wird, was der Hook tatsächlich zurückgegeben hat und wann.)
     u = MS + 'f/k5b.mp4'
-    setup(page, u, 'file', 4000)
+    plan(page, u, [['file', 4000], ['', 0]])
     page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
     page.wait_for_timeout(1000)
-    page.evaluate("() => { k.state() && k.closePlayer(); __auth.type = ''; }")
+    page.evaluate("() => { k.state() && k.closePlayer(); }")
     page.wait_for_timeout(500)   # (Schließen endet nach der Animation; erst dann ist ein neuer Tipp möglich)
-    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
+    page.evaluate('() => { log.plays = 0; log.seeks = 0; k.openBrowserPlayer(v, { userTap: true }); __auth.second = Date.now(); }')
     page.wait_for_timeout(7000)
     s = snap(page)
+    d = page.evaluate('() => __auth.delivered.map((x) => [x.v, x.at - __auth.second])')
     page.evaluate('() => { k.state() && k.closePlayer(); }')
-    check('K5: zweiter Tipp während der Probe – eigener Hook-Aufruf, die Antwort des ersten Vorgangs gibt den zweiten nicht frei',
-          calls(page) == 2 and s['ownSrc'] == 0, dict(calls=calls(page), ownSrc=s['ownSrc']))
+    first_late = [x for x in d if x[0] == 'file' and x[1] > 0]
+    guarded('K5: zweiter Tipp während der Probe – eigener Hook-Aufruf; die danach eingetroffene positive Antwort des ersten '
+            'Vorgangs (file) gibt den zweiten nicht frei', calls(page) == 2 and s['ownSrc'] == 0 and s['plays'] == 0 and s['hlsMade'] == 0,
+            len(first_late) == 1, dict(calls=calls(page), ownSrc=s['ownSrc'], plays=s['plays'], delivered=d),
+            why='Voraussetzung: erste Antwort file nach dem zweiten Öffnen tatsächlich geliefert (%r)' % d)
+    # Gleiche Adresse, früherer Vorgang erhielt 'file' WÄHREND er aktuell war (gestartet, geschlossen): der neue Vorgang
+    # erbt diesen Beleg nicht (MA2: Weitergabe von authFile an die nächste Öffnung). Neuer Vorgang gedrosselt (spät leer).
+    u = MS + 'f/k5c.mp4'
+    plan(page, u, [['file', 200], ['', 3000]])
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
+    ok1 = wait(page, 'decoded()', timeout=15000)
+    page.evaluate("() => { k.state() && k.closePlayer(); }")
+    page.wait_for_timeout(800)
+    page.evaluate('() => { log.own = []; log.plays = 0; log.seeks = 0; k.openBrowserPlayer(v, { userTap: true }); }')
+    page.wait_for_timeout(1500)
+    early = snap(page)
+    page.wait_for_timeout(3500)
+    s = snap(page)
+    page.evaluate('() => { k.state() && k.closePlayer(); }')
+    guarded('K5: früherer, während seines Vorgangs gültiger Dateibeleg gibt den neuen Vorgang derselben Adresse nicht frei '
+            '(weder vor noch nach dessen eigener, gedrosselter Antwort)', early['ownSrc'] == 0 and s['ownSrc'] == 0 and calls(page) == 2,
+            ok1, dict(firstDecoded=ok1, ownSrcEarly=early['ownSrc'], ownSrc=s['ownSrc'], calls=calls(page)),
+            why='Voraussetzung: erster Vorgang mit file dekodiert')
 
     # ---------- K6 Hook antwortet nie / unzulässige Antwort ----------
     u = MS + 'f/k6.mp4'
@@ -197,4 +228,4 @@ finally:
     S.stop()
     shutdown()
 done()
-raise SystemExit(0 if all(results) else 1)
+raise SystemExit(exit_code())

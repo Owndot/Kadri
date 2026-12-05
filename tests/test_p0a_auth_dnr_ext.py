@@ -13,7 +13,7 @@ Nicht prüfbar hier: Browserabsturz, natürliche Leerlaufbeendigung (unter CDP b
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import R, check, done, launch, results, shutdown, sync_playwright
+from common import R, check, done, exit_code, launch, results, shutdown, sync_playwright
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -93,6 +93,21 @@ def run(ctx, sw):
             pg.wait_for_timeout(50)
     time.sleep(2)
     while_stopped = rules(xp)
+    # Re-Audit MA5: Neustart des Service Workers OHNE weiteren Kadri-Abruf (harmlose Nachricht der Erweiterungsseite weckt
+    # ihn). Danach muss der Start-netGuard die Ausnahme selbst entfernt haben – gemessen am Regelzustand, bevor irgendein
+    # neuer Abruf (dessen finally die Regel ebenfalls zurücksetzen würde) stattfindet.
+    i0 = len(S.LOG)
+    try:
+        xp.evaluate('() => new Promise((r) => { try { chrome.runtime.sendMessage({ t: "p0b-wake" }, () => { void chrome.runtime.lastError; r(); }); } catch (e) { r(); } setTimeout(r, 1500); })')
+    except Exception:
+        pass
+    time.sleep(1.5)
+    woke = rules(xp)
+    quiet = not [e for e in S.LOG[i0:] if e['origin'] == 'ext']
+    report('SW-Neustart ohne Abruf', afterWake=woke, noKadriRequest=quiet)
+    check('MA5: nach dem Neustart des Service Workers (ohne weiteren Kadri-Abruf) ist die Ausnahme der Kopfphase entfernt',
+          stopped and during['excluded'] == ['kadri-a.test'] and quiet and woke['excluded'] == [] and not woke['temp'],
+          dict(stopped=stopped, during=during, afterWake=woke, quiet=quiet))
     # Neustart des SW durch einen neuen Kadri-Ablauf, der eine liegengebliebene Ausnahme für kadri-a.test nutzen KÖNNTE:
     # Seite von Site B, Video auf cdn.kadri-b.test, das auf cdn.kadri-a.test weiterleitet. Kadris angemeldeter
     # 2-Byte-Abruf (player-resolve, gleiche Site B) folgt der Weiterleitung; dort muss Regel 80 die A-Cookies entfernen.
@@ -126,4 +141,4 @@ finally:
     S.stop()
     shutdown()
 done()
-raise SystemExit(0 if all(results) else 1)
+raise SystemExit(exit_code())

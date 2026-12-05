@@ -9,7 +9,7 @@ Kadri-Knopf, kein Probeversuch, wo einer nötig wäre), wird als ungültig gemel
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import R, check, done, launch, results, shutdown, sync_playwright
+from common import R, check, done, exit_code, invalid, launch, results, shutdown, sync_playwright
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -189,7 +189,7 @@ def run(ctx, sw):
             # (Sandbox-iframe: Kadri bietet dort keinen Knopf an – kein Prüffall, nur protokolliert, nicht gewertet)
             report(label, reached=False)
             if 'Sandbox' not in label:
-                check(label + ' – Kadri-Knopf im Hauptfenster erreicht (sonst ungültig)', False, 'kein Knopf')
+                invalid(label + ' – Kadri-Knopf im Hauptfenster nicht erreicht (Fall nicht prüfbar)', 'kein Knopf')
             return None
         fr = [f for f in pg.frames if f != pg.main_frame][-1]
         try:
@@ -212,7 +212,7 @@ def run(ctx, sw):
         browser_cookies = sorted(set(sum((e['cookies'] for e in nat), [])))
         report(label, ownDecoded=ok, nativeCookies=browser_cookies, pageProbe=len(page_probe), probe=S.cls(auth), resolve=S.cls(resolve))
         if not page_probe and not auth and not resolve and not ok:
-            check(label + ' – Kadri-Ladeweg im eingebetteten Dokument erreicht (sonst ungültig)', False, 'weder Probe noch Wiedergabe')
+            invalid(label + ' – Kadri-Ladeweg im eingebetteten Dokument nicht erreicht (Fall nicht prüfbar)', 'weder Probe noch Wiedergabe')
             return None
         return ok, auth, resolve
 
@@ -308,4 +308,4 @@ finally:
     S.stop()
     shutdown()
 done()
-raise SystemExit(0 if all(results) else 1)
+raise SystemExit(exit_code())

@@ -11,9 +11,13 @@ const ev = () => ({ addListener() {} });
 const rules = new Map();
 const session = new Map();   // nachgebauter chrome.storage.session (überlebt das Neuladen des Hintergrunds)
 let storeFail = false;
+// Re-Audit MA6: chrome.storage.session ist in Chrome asynchron (IPC). storeDelay > 0 bildet diese Latenz nach – ein sofort
+// antwortender Mock deckt fehlende Serialisierung der Reservierung nicht auf.
+let storeDelay = 0;
+const lag = () => (storeDelay > 0 ? new Promise((r) => setTimeout(r, storeDelay)) : null);
 const sessionApi = {
-  get: async (k) => { if (storeFail) throw new Error('Speicher'); const o = {}; (Array.isArray(k) ? k : [k]).forEach((x) => { if (session.has(x)) o[x] = JSON.parse(session.get(x)); }); return o; },
-  set: async (o) => { if (storeFail) throw new Error('Speicher'); Object.keys(o).forEach((x) => session.set(x, JSON.stringify(o[x]))); },
+  get: async (k) => { await lag(); if (storeFail) throw new Error('Speicher'); const o = {}; (Array.isArray(k) ? k : [k]).forEach((x) => { if (session.has(x)) o[x] = JSON.parse(session.get(x)); }); return o; },
+  set: async (o) => { await lag(); if (storeFail) throw new Error('Speicher'); Object.keys(o).forEach((x) => session.set(x, JSON.stringify(o[x]))); },
   remove: async (k) => { (Array.isArray(k) ? k : [k]).forEach((x) => session.delete(x)); },
 };
 let clockShift = 0;
@@ -224,6 +228,15 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
   const par = await Promise.all([1, 2, 3, 4].map(() => req(tab('https://www.example.com/'), probe('https://cdn.example.com/par.mp4'), 2000)));
   ok('B-4 vier gleichzeitige Anfragen derselben Adresse: genau ein Abruf', calls.length === n0 + 1 && par.filter((m) => m[0] && m[0].type === 'file').length === 1,
     { fetched: calls.length - n0, types: par.map((m) => m[0] && m[0].type) });
+  // Re-Audit MA6: dieselbe Gleichzeitigkeit mit asynchronem Speicher (15 ms je Zugriff) und vier bzw. acht Reservierungen
+  for (const k of [4, 8]) {
+    storeDelay = 15;
+    n0 = calls.length;
+    const parA = await Promise.all(Array.from({ length: k }, () => req(tab('https://www.example.com/'), probe('https://cdn.example.com/par-async-' + k + '.mp4'), 2500)));
+    storeDelay = 0;
+    ok('B-4 %d gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort'.replace('%d', k),
+      calls.length === n0 + 1 && parA.filter((m) => m[0] && m[0].type === 'file').length === 1, { fetched: calls.length - n0, types: parA.map((m) => m[0] && m[0].type) });
+  }
   // Speicherfehler: kein Abruf
   respond = answer(206, FTYP);
   storeFail = true;
@@ -248,6 +261,19 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
   n0 = calls.length;
   msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/full/0.mp4'));
   ok('B-4 volle Sperrliste: ältester aktiver Eintrag bleibt gesperrt (kein Verdrängen), kein Abruf', calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0 });
+  session.clear();
+
+  // ---------- Re-Audit MA5: Regel 80 nach hartem Stopp in der Kopfphase – der neue Hintergrund bereinigt die Ausnahme ----------
+  // (Geprüft wird der Regelzustand selbst, nicht nur das Fehlen eines Folgeabrufs.)
+  respond = answer(206, FTYP, { never: true });
+  req(tab('https://www.example.com/'), probe('https://cdn.example.com/hardstop.mp4'), 300);
+  await new Promise((r) => setTimeout(r, 100));
+  const duringStop = strip().slice();
+  respond = answer(206, FTYP);
+  restartWorker();
+  await new Promise((r) => setTimeout(r, 100));
+  ok('MA5 Regel 80: Ausnahme der Kopfphase stand (Voraussetzung) und ist nach dem Start des neuen Hintergrunds entfernt',
+    duringStop.length === 1 && strip().length === 0 && temp().length === 0, { during: duringStop, after: strip(), temp: temp() });
   session.clear();
 
   // ---------- B-2: nur Erstkontext; player-resolve aus eingebetteten Dokumenten anonym ----------

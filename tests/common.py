@@ -17,8 +17,33 @@ HDR_HITS = []      # Anfragen an /hdr?tag=…: welche Header kamen tatsächlich 
 def check(name, ok, info=''):
     results.append(bool(ok))
     print(('OK   ' if ok else 'FAIL ') + name + ('  – ' + str(info) if info != '' else ''), flush=True)
+# P0-B (Re-Audit, INVALID-Status): ein Fall, dessen Voraussetzung oder notwendige Positivkontrolle nicht erreicht wurde, ist
+# weder bestanden noch durchgefallen. Er wird getrennt gezählt (nicht im Nenner von PASS/FAIL) und macht den Lauf ungültig
+# (Exitcode 2, wenn nichts durchgefallen ist). Nicht ausgeführte Fälle (Abschnitt übersprungen) ebenso getrennt.
+INVALID = []
+NOT_RUN = []
+def invalid(name, info=''):
+    INVALID.append(name)
+    print('INVALID ' + name + ('  – ' + str(info) if info != '' else ''), flush=True)
+def not_run(name, info=''):
+    NOT_RUN.append(name)
+    print('NICHT AUSGEFÜHRT ' + name + ('  – ' + str(info) if info != '' else ''), flush=True)
+def guarded(name, ok, precondition, info='', why=''):
+    """check() nur, wenn die Voraussetzung bzw. notwendige Positivkontrolle erfüllt ist – sonst INVALID (nie PASS)."""
+    if not precondition:
+        invalid(name, why or info)
+        return None
+    check(name, ok, info)
+    return bool(ok)
 def done():
     print('ERGEBNIS: %d von %d' % (sum(results), len(results)), flush=True)
+    if INVALID or NOT_RUN:
+        print('STATUS: PASS %d, FAIL %d, INVALID %d, NICHT AUSGEFÜHRT %d' % (sum(results), len(results) - sum(results), len(INVALID), len(NOT_RUN)), flush=True)
+def exit_code():
+    """0 nur, wenn alles bestanden und nichts ungültig ist; 1 bei FAIL; 2 bei ungültigem Lauf ohne FAIL."""
+    if not all(results): return 1
+    if INVALID or not results: return 2
+    return 0
 
 # ---------- Webserver (mit Range – Videos sollen springen können) ----------
 class Q(http.server.SimpleHTTPRequestHandler):
