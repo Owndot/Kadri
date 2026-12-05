@@ -207,7 +207,7 @@
     try {
       recentRes.forEach((x) => {
         const st = resAt(x);
-        if (st === null || st < from) return;   // (unbekannter Anfragebeginn: nicht der aktuellen Epoche zugerechnet)
+        if (st === null || st <= from) return;   // (unbekannter Anfragebeginn: nicht der aktuellen Epoche zugerechnet)
         // (Medienabrufe der Seite: nur xhr/fetch/Medien-Element – „other“ sind u. a. Worker-Skripte, Beacons)
         if (/^(xmlhttprequest|fetch|video|audio)$/.test(x.it || '')) media++;
         if (cand && cand.p.dashIdx) { const k = dashDiagClassify(cand.p.dashIdx, x.k); if (k in cls) cls[k]++; }

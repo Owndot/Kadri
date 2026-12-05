@@ -308,6 +308,9 @@ with sync_playwright() as p:
         def playing():
             if sid in ('f1c', 'r1', 'r2'): return pg.evaluate('() => window.S4A && S4A.players.length === 2 && S4A.players[1].segs >= 3 && document.getElementById("v0").currentTime > 2')
             if sid in ('f1', 'f1b'): return pg.evaluate('() => window.S4A && S4A.players.length === 2 && S4A.players[1].segs >= 3 && document.getElementById("v0").currentTime > 2')
+            # P0-B B3: p1 lädt Init und Stück 1–2 VOR dem loadstart (Vorladen) – die zählen nicht mehr (keine Rückdatierung);
+            # die Netzfolge entsteht aus den danach geladenen Stücken 3–5 (Vorlauf 8 s) – warten, bis diese geladen sind
+            if sid == 'p1': return pg.evaluate('() => window.S4A && S4A.players.length === 1 && S4A.players[0].segs >= 5') and any(v[0] > 6 for v in vids())
             return any(v[0] > 6 for v in vids())
         r['plays'] = wait(playing, 45)
         for f in pg.frames:

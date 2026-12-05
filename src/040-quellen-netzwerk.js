@@ -741,7 +741,7 @@
     if (!p || !p.dash || p.dash.error || !p.dashFp) return null;
     if (p.dashFp.error) return { error: p.dashFp.error };
     const n = new Map();
-    (p.dashHits || []).forEach((h) => { const st = resAt(h); if (st !== null && st >= (from || 0) && Number.isInteger(h.rep) && h.rep >= 0 && h.rep <= 4095) n.set(h.rep, (n.get(h.rep) || 0) + 1); });
+    (p.dashHits || []).forEach((h) => { const st = resAt(h); if (st !== null && st > (from || 0) && Number.isInteger(h.rep) && h.rep >= 0 && h.rep <= 4095) n.set(h.rep, (n.get(h.rep) || 0) + 1); });
     const played = Array.from(n.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 8).map((x) => x[0]);
     // (urlq, S4b-8: ein Annex-I-Descriptor wirkt – nur ein Helfer mit dashdl.urlq bildet die Adressen gleich)
     const urlq = !!p.dashFp.urlq;

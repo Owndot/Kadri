@@ -49,13 +49,15 @@ const C = %s, v = document.getElementById("v");
 const get = async (u) => (await fetch(u)).arrayBuffer();
 (async () => {
   for (const m of C.mpd) await (await fetch(m)).text();
-  if (C.segs) {   // Stücke der 360p-Darstellung und des Tons in Folge (wie ein DASH-Player)
-    await get(C.segs + "init-1.m4s"); await get(C.segs + "init-2.m4s");
-    for (let i = 1; i <= 5; i++) { await get(C.segs + "chunk-1-0000" + i + ".m4s"); await get(C.segs + "chunk-2-0000" + i + ".m4s"); }
-  }
   // sichtbares Video per MSE (VP9 – Chromium ohne H.264), 4 × 5,12 s ≈ Länge des MPD
   const ms = new MediaSource(); v.src = URL.createObjectURL(ms);
   ms.addEventListener("sourceopen", async () => {
+    // P0-B B3: Stücke erst nach dem loadstart dieses Mediums (wie ein DASH-Player nach dem Anhängen der MediaSource) –
+    // vor dem loadstart angefragte Stücke gehören keiner Epoche dieses Elements an
+    if (C.segs) {   // Stücke der 360p-Darstellung und des Tons in Folge (wie ein DASH-Player)
+      await get(C.segs + "init-1.m4s"); await get(C.segs + "init-2.m4s");
+      for (let i = 1; i <= 5; i++) { await get(C.segs + "chunk-1-0000" + i + ".m4s"); await get(C.segs + "chunk-2-0000" + i + ".m4s"); }
+    }
     const sb = ms.addSourceBuffer('video/mp4; codecs="vp09.00.10.08,opus"');
     const app = (b) => new Promise((res) => { sb.addEventListener("updateend", res, { once: true }); sb.appendBuffer(b); });
     await app(await get("/p/init.mp4"));

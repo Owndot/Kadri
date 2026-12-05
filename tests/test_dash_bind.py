@@ -33,7 +33,10 @@ CASES = {
     'prefix':  {'mpd': ['/y/p/manifest'], 'play': 'num:/y/segs/'},
     'hlsurl':  {'mpd': ['/y/h/stream.m3u8'], 'play': 'num:/y/segs/'},
     'compete': {'mpd': ['/y/k1/manifest.mpd', '/y/k2/manifest.mpd'], 'play': 'num:/y/segs/'},
-    'few':     {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'extra': ['/y/f/seg000.m4s', '/y/f/seg001.m4s']},
+    # P0-B B3: 'few' lädt die zwei Stücke NACH dem loadstart des Videos (zur Epoche gehörig); 'fewpre' VOR dem loadstart –
+    # solche Abrufe gehören zu keinem Medium dieses Elements und zählen nicht (früher nur dank 500 ms Rückdatierung gezählt)
+    'few':     {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'extraAfter': ['/y/f/seg000.m4s', '/y/f/seg001.m4s']},
+    'fewpre':  {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'extra': ['/y/f/seg000.m4s', '/y/f/seg001.m4s']},
     'worker':  {'mpd': ['/y/w/manifest'], 'play': 'num:/y/segs/', 'worker': True},
     'notmpd':  {'mpd': ['/y/n/feed'], 'play': 'num:/y/segs/'},
     'switch':  {'mpd': ['/y/c/manifest'], 'play': 'num:/y/segs/', 'switch': 'num:/y/z/'},
@@ -74,6 +77,7 @@ const play = (p) => new Promise((done) => {
   for (const m of C.mpd) await (await fetch(m)).text();
   for (const x of (C.extra || [])) await (await fetch(x)).arrayBuffer();
   await play(C.play);
+  for (const x of (C.extraAfter || [])) await (await fetch(x)).arrayBuffer();
   window.__played = 1;
   if (C.switch) { await new Promise((r) => setTimeout(r, 4500)); await play(C["switch"]); window.__played = 2; }
 })();
@@ -184,6 +188,10 @@ with sync_playwright() as p:
     open_case('few'); it = hint(); dg = diag()
     check('nur 2 Stücke des MPD geladen: ambiguous (zu-wenig-folge), kein Angebot', not any(x in it for x in OFFERS) and 'Ergebnis ambiguous (zu-wenig-folge)' in dg
           and re.search(r'Treffer 2 · Darstellungen mit Treffern 1 · längste Folge 2', dg), (it, lines(dg)))
+    open_case('fewpre'); it = hint(); dg = diag()
+    check('P0-B B3: dieselben 2 Stücke VOR dem loadstart angefragt: der Epoche nicht zugerechnet (Treffer 0, keine-treffer), kein Angebot',
+          not any(x in it for x in OFFERS) and 'Ergebnis ambiguous (keine-treffer)' in dg
+          and re.search(r'Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0', dg), (it, lines(dg)))
     open_case('worker'); it = hint(); dg = diag()
     check('Stücke aus einem Web-Worker (in diesem Fenster unsichtbar): keine Treffer → ambiguous, nie gebunden', not any(x in it for x in OFFERS) and 'Ergebnis ambiguous (keine-treffer)' in dg
           and 'Bindung bound(' not in dg, (it, lines(dg)))

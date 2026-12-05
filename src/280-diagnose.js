@@ -168,7 +168,7 @@
           recentRes.forEach((x) => {
             const st = resAt(x);
             if (st === null) { unk++; return; }   // S4b-6 P1: Anfragebeginn unbekannt – nicht zugerechnet, eigens gezählt
-            if (st < from) return;
+            if (st <= from) return;
             n++;
             let k = 'none';
             try { if (e.p.dashIdx) k = dashDiagClassify(e.p.dashIdx, x.k); } catch (er) {}
@@ -190,7 +190,7 @@
       obsRes.log.forEach((x) => {
         const st = resAt(x);
         if (st === null) { unkObs++; return; }
-        if (st < from) return;
+        if (st <= from) return;
         ns++;
         const k = x.a + ':' + x.x;
         since[k] = (since[k] || 0) + 1;

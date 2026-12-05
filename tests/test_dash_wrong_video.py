@@ -255,10 +255,12 @@ try:
 
         # Audit-Gegenproben B2–B4: synthetische Zeitwerte unterhalb der weiterhin gesperrten Produktentscheidung.
         fixture = (ROOT / 'tests/web/dash/gate/g02-number-duration.mpd').read_text(encoding='utf-8')
-        for name, reason, level in (
-            ('B2', 'nicht-aktiv', 'E2/stale'),
-            ('B3', 'stueckfolge', 'E2/element-unproven'),
-            ('B4', 'stueckfolge', 'E2/element-unproven'),
+        # P0-B (geplante Erwartungsänderung): B3 – vor dem Epochenbeginn angefragte Stücke zählen nicht mehr; es entsteht
+        # gar kein DASH-Kandidat (vorher: Kandidat mit 'stueckfolge', nur durch die P0-A-Sperre gehalten).
+        for name, reason, level, cand, assoc in (
+            ('B2', 'nicht-aktiv', 'E2/stale', 'candidate', 'ambiguous'),
+            ('B3', 'keine-treffer', 'E2/none', 'none', 'none'),
+            ('B4', 'stueckfolge', 'E2/element-unproven', 'candidate', 'ambiguous'),
         ):
             page.goto(B)
             page.set_content('<video id="v"></video>')
@@ -278,23 +280,25 @@ try:
                 const caps = {reachable: true, supported: true, dash: true};
                 k.pageDlOptions(v, caps);
                 const ctx = k.mediaRegistry.contextFor(v), source = k.mediaRegistry.snapshot(ctx).find(x => x.kind === 'dash');
-                if (!source) throw Error('DASH-Kandidat fehlt');
-                const bind = {player: ctx.playerId, gen: ctx.mediaEpoch, rev: source.revision};
-                const offer = k.dashOfferOf(u, k.dashFromOf(v)), old = {v, x: {...source, ctx}, offer};
+                // P0-B B3/B4: ohne der Epoche bzw. dem Plan zugerechnete Stücke entsteht kein DASH-Kandidat (kein Abbruch,
+                // sondern Ergebnis 'none'); Plan und Start werden dann mit der letzten Auswahl ohne Kandidat versucht
+                const bind = source ? {player: ctx.playerId, gen: ctx.mediaEpoch, rev: source.revision} : {player: ctx.playerId, gen: ctx.mediaEpoch, rev: 0};
+                const offer = k.dashOfferOf(u, k.dashFromOf(v)), old = {v, x: {...(source || {kind: 'dash', url: u}), ctx}, offer};
                 if (name === 'B2') now += 30000;
                 const opts = k.pageDlOptions(v, caps);
                 const selection = k.selectDashStreams(k.mediaRegistry.snapshot(ctx))[0];
                 const labels = (await k.open(v)).concat(k.playerMenuFor(v).labels);
                 await k.pageDlDashPlan(old);
                 await k.pageDlDashGo(u, 'a'.repeat(32), {id: 'b'.repeat(24)}, old.x, old, bind);
-                return {reason: k.dashBindingFor(v).res[k.dashUrlKey(u)].reason, level: opts.dashLv?.code,
-                    candidate: selection?.state, association: source.association.state,
+                const r = k.dashBindingFor(v).res[k.dashUrlKey(u)];
+                return {reason: r ? r.reason : 'none', level: opts.dashLv?.code,
+                    candidate: selection?.state || 'none', association: source ? source.association.state : 'none',
                     gate: offer?.gate?.ok, action: !!opts.dashOffer?.offer || labels.some(x => x.includes('DASH-Stream mit Helper')),
                     sends: k.commands.filter(op => op === 'dashplan' || op === 'dashstart')};
             }""", [name, fixture])
             check(name + ' bleibt trotz Netzbeobachtung an der Produktgrenze gesperrt',
-                  outcome == dict(reason=reason, level=level, candidate='candidate',
-                                  association='ambiguous', gate=True, action=False, sends=[]), outcome)
+                  outcome == dict(reason=reason, level=level, candidate=cand,
+                                  association=assoc, gate=True, action=False, sends=[]), outcome)
         browser.close()
 finally:
     shutdown()

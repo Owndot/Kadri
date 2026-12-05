@@ -454,9 +454,12 @@
     (c.manifests || []).forEach((m) => {
       // S4b-4: zur Medien-Epoche gehört ein Abruf, der nach ihrem Beginn ANGEFRAGT wurde (s). S4b-6 P1: ohne bekannten
       // Anfragebeginn (s fehlt/null) ist die Zugehörigkeit nicht belegt – solche Abrufe zählen NIE (nur als start-unknown)
-      const known = (h) => typeof h.s === 'number' && isFinite(h.s) && h.s > 0;
+      // P0-B B3: Anfragebeginn STRENG NACH dem Epochenbeginn (s > from; s == from mangels gesicherter gemeinsamer Zeitachse
+      // kein Beleg); ein Anfragebeginn nach der Ankunft oder in der Zukunft (unklarer Uhrenbezug) zählt nicht
+      const known = (h) => typeof h.s === 'number' && isFinite(h.s) && h.s > 0 && typeof h.t === 'number' && h.s <= h.t && h.s <= now + 1000;
       const valid = (m.hits || []).filter((h) => Number.isInteger(h.idx));
-      const hs = valid.filter((h) => known(h) && h.s >= from);
+      const hs = valid.filter((h) => known(h) && h.s > from);
+      // (nur Diagnose für start-unknown: Abrufe ohne verwertbaren Anfragebeginn, angekommen ab der Grenze – nie ein Treffer)
       const unknown = valid.filter((h) => !known(h) && h.t >= from).length;
       const by = new Map();
       hs.forEach((h) => { if (!by.has(h.rep)) by.set(h.rep, new Set()); by.get(h.rep).add(h.idx); });

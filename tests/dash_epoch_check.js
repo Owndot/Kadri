@@ -1,6 +1,7 @@
 'use strict';
 // S4b-4: Medien-Epoche je Videoelement (src/060 dashEpochNote/dashEpochOf, chrome/page.js „kadri-ls“) mit den echten Quelltexten.
-//  - selbst gesehenes loadstart: Beginn = loadstart − 500 ms; gilt vor einer Meldung von page.js
+//  - selbst gesehenes loadstart: Beginn = GENAU loadstart (P0-B B3: keine 500-ms-Rückdatierung mehr); gilt vor einer
+//    Meldung von page.js
 //  - nicht gesehen: page.js-Meldung (nur echte Ereignisse, plausible Zeit), sonst Beobachtungsbeginn; kein Seitenstart-Rückgriff
 //  - Quellwechsel ohne gesehenes loadstart: neuer Beginn
 //   node tests/dash_epoch_check.js [ROOT]
@@ -33,22 +34,22 @@ const video = (src) => ({ tagName: 'VIDEO', currentSrc: src || '' });
   const t0 = w.clock.t;
   w.clock.t += 5000;
   const e = w.E.dashEpochOf(v);
-  check('loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart − 500 ms', e.by === 'loadstart' && e.from === t0 - 500, e);
+  check('loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart (ohne Rückdatierung)', e.by === 'loadstart' && e.from === t0, e);
   w.d.fire('kadri-ls', v, { detail: t0 - 60000 });
-  check('… eine (frühere) Meldung von page.js ändert nichts daran', w.E.dashEpochOf(v).from === t0 - 500);
+  check('… eine (frühere) Meldung von page.js ändert nichts daran', w.E.dashEpochOf(v).from === t0);
   w.clock.t += 1000; w.d.fire('loadstart', v);
-  check('neues loadstart (neue MediaSource im selben Element): neuer Beginn', w.E.dashEpochOf(v).from === w.clock.t - 500);
+  check('neues loadstart (neue MediaSource im selben Element): neuer Beginn', w.E.dashEpochOf(v).from === w.clock.t);
 }
 {
   const w = world(0), v = video('blob:b');
   w.clock.t += 2000;
   w.d.fire('kadri-ls', v, { detail: w.clock.t - 1500 });
   const e = w.E.dashEpochOf(v);
-  check('loadstart verpasst, page.js meldet es: Epoche „seite-loadstart“ mit dessen Zeit − 500 ms', e.by === 'seite-loadstart' && e.from === w.clock.t - 1500 - 500, e);
+  check('loadstart verpasst, page.js meldet es: Epoche „seite-loadstart“ mit genau dessen Zeit', e.by === 'seite-loadstart' && e.from === w.clock.t - 1500, e);
   w.d.fire('kadri-ls', v, { detail: w.clock.t + 60000 });
-  check('… Meldung aus der Zukunft verworfen', w.E.dashEpochOf(v).by === 'seite-loadstart' && w.E.dashEpochOf(v).from === w.clock.t - 2000, w.E.dashEpochOf(v));
+  check('… Meldung aus der Zukunft verworfen', w.E.dashEpochOf(v).by === 'seite-loadstart' && w.E.dashEpochOf(v).from === w.clock.t - 1500, w.E.dashEpochOf(v));
   w.d.fire('kadri-ls', v, { detail: 'x' });
-  check('… unlesbare Meldung verworfen', w.E.dashEpochOf(v).from === w.clock.t - 2000);
+  check('… unlesbare Meldung verworfen', w.E.dashEpochOf(v).from === w.clock.t - 1500);
 }
 {
   const w = world(5e11), v = video('blob:c');
