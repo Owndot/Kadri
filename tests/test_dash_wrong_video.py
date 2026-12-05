@@ -255,12 +255,13 @@ try:
 
         # Audit-Gegenproben B2–B4: synthetische Zeitwerte unterhalb der weiterhin gesperrten Produktentscheidung.
         fixture = (ROOT / 'tests/web/dash/gate/g02-number-duration.mpd').read_text(encoding='utf-8')
-        # P0-B (geplante Erwartungsänderung): B3 – vor dem Epochenbeginn angefragte Stücke zählen nicht mehr; es entsteht
-        # gar kein DASH-Kandidat (vorher: Kandidat mit 'stueckfolge', nur durch die P0-A-Sperre gehalten).
+        # P0-B (geplante Erwartungsänderung): B3 – vor dem Epochenbeginn angefragte Stücke zählen nicht mehr, B4 – Stücke
+        # außerhalb des Planfensters zählen nicht mehr; in beiden Fällen entsteht gar kein DASH-Kandidat (vorher: Kandidat
+        # mit 'stueckfolge', nur durch die P0-A-Sperre gehalten).
         for name, reason, level, cand, assoc in (
             ('B2', 'nicht-aktiv', 'E2/stale', 'candidate', 'ambiguous'),
             ('B3', 'keine-treffer', 'E2/none', 'none', 'none'),
-            ('B4', 'stueckfolge', 'E2/element-unproven', 'candidate', 'ambiguous'),
+            ('B4', 'keine-treffer', 'E2/number', 'none', 'none'),
         ):
             page.goto(B)
             page.set_content('<video id="v"></video>')

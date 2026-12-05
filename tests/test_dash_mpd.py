@@ -7,7 +7,9 @@ from common import *   # noqa: E402
 
 ROOT = os.path.join(HERE, '..')
 FIX = os.path.join(WEB, 'dash')
-SRC = open(os.path.join(ROOT, 'src', '038-dash-manifest.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ROOT, 'src', '045-media-source.js'), encoding='utf-8').read()
+# P0-B B4: der Stückindex braucht die Planfenster aus src/039 (wie im Produkt, wo 038 und 039 immer zusammen gebaut werden)
+SRC = (open(os.path.join(ROOT, 'src', '038-dash-manifest.js'), encoding='utf-8').read() + '\n' + open(os.path.join(ROOT, 'src', '039-dash-fingerprint.js'), encoding='utf-8').read()
+       + '\n' + open(os.path.join(ROOT, 'src', '045-media-source.js'), encoding='utf-8').read())
 def fx(n): return open(os.path.join(FIX, n), encoding='utf-8').read()
 
 with sync_playwright() as p:
@@ -123,7 +125,9 @@ with sync_playwright() as p:
     check('geerbte Zeitleiste trotz eigener Vorlage der Darstellung; Template mit fester Dauer (Number, Standard-Start 1)',
           r['m'][0] == {'rep': 0, 'idx': 1} and r['m'][1] == {'rep': 1, 'idx': 2} and r['m'][2] in ({'rep': 2, 'idx': 2}, {'rep': 3, 'idx': 2}), r)
     r = idx('live-dynamic.mpd', M, ['https://cdn.example/v/V300/41.m4s'])
-    check('Live: $Number$ mit startNumber 0 erkannt (Bindung möglich; Download später ohnehin nicht)', r['m'][0] == {'rep': 0, 'idx': 41}, r)
+    # P0-B B4 (geplante Erwartungsänderung): ein Live-MPD hat kein festes Planfenster (die Expansion des Helfer-Modells
+    # endet ohne Fenster) – ohne sichere Planmitgliedschaft wird nichts indiziert (fail-closed; Download ohnehin nicht)
+    check('Live: $Number$ mit startNumber 0 – ohne Planfenster nicht prüfbar (kein Treffer, nicht indiziert)', r['reps'] == 0 and r['m'][0] is None, r)
     r = idx('vod-ondemand-segmentbase.mpd', M, ['https://cdn.example/v/video_1080.mp4'])
     check('SegmentBase/Einzeldatei: keine Stückfolge prüfbar (0 Darstellungen im Index, als „single“ gezählt), kein Treffer',
           r['reps'] == 0 and r['single'] == 2 and r['m'][0] is None, r)

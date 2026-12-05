@@ -608,7 +608,7 @@
         try { info.dashFmt = dashRawFormats(parsed); } catch (e) { info.dashFmt = null; }   // S4b: Formatnamen für die Meldungen (src/046)
         // S3c: Strukturfingerabdruck (kadri-dash-fp/1) und S3-Vorprüfung gegen die finale Adresse des MPD (src/039) – für
         // den Plan beim Helfer; nie in Registry, Diagnose oder Speicher (nur Hex und feste Gründe, privat in diesem Fenster)
-        let uq = null;
+        let uq = null, win = null;
         try {
           const doc = new URL(base, location.href).href.split('#')[0];
           const f = dashFingerprint(text, parsed, doc);
@@ -617,8 +617,10 @@
           if (f && f.fp && f.multi) info.dashSrc = { text: text, parsed: parsed, doc: doc };
           // S4b-8: Annex-I-Query je Darstellung aus derselben Auswertung (Gleichlauf mit dem Helfer) – für den Index
           uq = f && f.fp ? (f.urlq || { reps: [] }) : { error: (f && f.error) || 'fp' };
+          // P0-B B4: Planfenster aus derselben Expansion wie Abdruck und Vorprüfung (ohne Abdruck: keine → nicht prüfbar)
+          win = f && f.fp && Array.isArray(f.win) ? f.win : null;
         } catch (e) { info.dashFp = { error: 'fp' }; uq = { error: 'fp' }; }
-        try { info.dashIdx = dashSegmentIndex(parsed, base, uq); } catch (e) { info.dashIdx = null; }
+        try { info.dashIdx = dashSegmentIndex(parsed, base, uq, win); } catch (e) { info.dashIdx = null; }
         info.dashHits = []; info.dashInit = 0;
         for (const key of keys) { dashInfo.delete(key); dashInfo.set(key, info); }
         while (dashInfo.size > 40) dashInfo.delete(dashInfo.keys().next().value);

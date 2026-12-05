@@ -230,9 +230,15 @@
   // aus derselben Auswertung wie Abdruck und Helfer (src/039, dort auch die Prüfung der Query). Angehängt wird die Query der
   // MPD-Adresse (mpdUrl: die endgültige nach Weiterleitungen, wie dort). Nennt das MPD einen Annex-I-Descriptor und liegt keine
   // gültige Auswertung vor, wird nichts indiziert (urlparam: fester Grund) – nie ohne die Query.
-  function dashSegmentIndex(parsed, mpdUrl, uq) {
-    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '' };
+  // P0-B B4: win – Planfenster je Darstellung ([{ first, count } | null], src/039 dashFingerprint(…).win bzw. dashPlanWindows):
+  // ein Stück zählt nur, wenn seine Position in [first, first+count) liegt. Ohne sichere Planmitgliedschaft (keine Fenster,
+  // Darstellung ausgeschlossen) wird die Darstellung nicht indiziert (nicht prüfbar) – keine eigene Dauerschätzung hier.
+  // win undefined: Fenster aus demselben Modell berechnen (dashPlanWindows), sonst nicht prüfbar.
+  function dashSegmentIndex(parsed, mpdUrl, uq, win) {
+    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '', noplan: 0 };
     if (!parsed || !parsed.root || typeof mpdUrl !== 'string') return out;
+    if (win === undefined) win = typeof dashPlanWindows === 'function' ? dashPlanWindows(parsed, mpdUrl) : null;
+    if (!Array.isArray(win)) win = [];
     const root = parsed.root;
     let upq = null, upQuery = '';
     if (dashHasUrlParam(root)) {
@@ -276,6 +282,9 @@
             if (out.reps.length >= DASH_IDX.records) { out.overflow = true; return; }
             const rec = dashIndexRep(r, a, per, alt.base, g, gs, alt.sel.join(';'), out, upq && upq[g] === true ? upQuery : null);
             if (!rec) return;
+            const w = win[g];
+            if (!w || !Number.isSafeInteger(w.first) || !Number.isSafeInteger(w.count) || w.first < 0 || w.count <= 0) { out.noplan++; return; }
+            rec.lo = w.first; rec.hi = w.first + w.count;   // Planfenster [lo, hi)
             // gleiche Adressen über verschiedene Alternativen: einmal (die erste Alternative in Dokumentreihenfolge)
             const sig = rec.mode === 'list' ? 'L|' + Array.from(rec.list.keys()).join('\n') + '|' + rec.init : rec.re.source + '|' + rec.init;
             if (seen.has(sig)) return;
@@ -384,7 +393,9 @@
   }
   function dashMatchOne(r, key) {
     {
-      const w = (x) => (r.alt ? Object.assign(x, { alt: r.alt }) : x);   // (Alternative nur, wenn das MPD welche hat)
+      // P0-B B4: Stücke nur innerhalb des Planfensters [lo, hi) – außerhalb (vor first, ab first+count) kein Treffer
+      const inPlan = (n) => Number.isSafeInteger(r.lo) && Number.isSafeInteger(r.hi) && n >= r.lo && n < r.hi;
+      const w = (x) => (x.init || inPlan(x.idx) ? (r.alt ? Object.assign(x, { alt: r.alt }) : x) : null);   // (Alternative nur, wenn das MPD welche hat)
       if (r.init && r.init === key) return w({ rep: r.i, init: true });
       if (r.mode === 'list') { const k = r.list.get(key); if (k !== undefined) return w({ rep: r.i, idx: k }); return null; }
       if (!r.re || key.indexOf(r.prefix) !== 0) return null;

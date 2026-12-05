@@ -56,7 +56,9 @@ with sync_playwright() as p:
     check('Querprüfung: %d Abdrücke identisch mit dem Helper, %d vom Helper abgelehnte MPDs auch hier ohne Abdruck' % (n_ok, n_err),
           len(rows) == 116 and n_ok == 74 and n_err == 42 and not diff, diff[:5])
     r = fp(fx('vod-timeline-avc-aac.mpd'))
-    check('Ergebnis enthält nur Abdruck (64 Hex), Vorprüfung und Kennzeichen „Alternativen“/„Annex I“ (ohne Descriptor: keins) – keine Adresse, keine Kennung', set(r.keys()) <= {'fp', 'gate', 'text', 'multi', 'urlq'} and r.get('urlq') is None and len(r['fp']) == 64
+    check('Ergebnis enthält nur Abdruck (64 Hex), Vorprüfung und Kennzeichen „Alternativen“/„Annex I“ (ohne Descriptor: keins) – keine Adresse, keine Kennung', set(r.keys()) <= {'fp', 'gate', 'text', 'multi', 'urlq', 'win'} and r.get('urlq') is None and len(r['fp']) == 64
+          # P0-B B4: win = Planfenster je Darstellung, nur ganze Zahlen (first/count) oder null
+          and all(w is None or (set(w) == {'first', 'count'} and all(isinstance(w[k], int) for k in w)) for w in (r.get('win') or []))
           and 'http' not in json.dumps(r) and 'cdn.example' not in json.dumps(r), r)
     big = '<?xml version="1.0"?><MPD xmlns="%s" type="static" mediaPresentationDuration="PT9999S"><Period><SegmentList timescale="1" duration="1">%s</SegmentList><AdaptationSet mimeType="video/mp4">%s</AdaptationSet></Period></MPD>' % (
         NS, ''.join('<SegmentURL media="s%d"/>' % i for i in range(20000)), ''.join('<Representation id="r%d" bandwidth="1"><BaseURL>b%d/</BaseURL></Representation>' % (i, i) for i in range(120)))
@@ -64,22 +66,30 @@ with sync_playwright() as p:
     check('geerbte Liste je Darstellung neu aufgelöst über der Grenze (20000 × 120): kein Abdruck (limits), ohne Hängen (%.1f s)' % dt, r.get('error') == 'limits' and dt < 20, r)
 
     # ---------- Erkennungsindex (src/038) ----------
-    def tpl(media, rep='<Representation id="v1" bandwidth="64000"/>', extra=''):
-        return ('<?xml version="1.0"?><MPD xmlns="%s" type="static" mediaPresentationDuration="PT40S"><Period><AdaptationSet mimeType="video/mp4">%s'
-                '<SegmentTemplate timescale="1" duration="4" startNumber="1" initialization="init.mp4" media="%s"/>%s</AdaptationSet></Period></MPD>') % (NS, extra, media, rep)
+    def tpl(media, rep='<Representation id="v1" bandwidth="64000"/>', extra='', dur='PT40S', start=1):
+        return ('<?xml version="1.0"?><MPD xmlns="%s" type="static" mediaPresentationDuration="%s"><Period><AdaptationSet mimeType="video/mp4">%s'
+                '<SegmentTemplate timescale="1" duration="4" startNumber="%d" initialization="init.mp4" media="%s"/>%s</AdaptationSet></Period></MPD>') % (NS, dur, extra, start, media, rep)
     B = 'https://cdn.example/v/'
     r = idx(tpl('b$Bandwidth%08d$/s$Number$.m4s'), [B + 'b00064000/s3.m4s', B + 'b64000/s3.m4s'])
     check('$Bandwidth%08d$: Stück unter b00064000/ erkannt, b64000/ nicht (vorher wurde das Format ignoriert)', r['m'][0] == {'rep': 0, 'idx': 2} and r['m'][1] is None, r)
-    r = idx(tpl('s$Number%05d$.m4s'), [B + 's00012.m4s', B + 's12.m4s', B + 's123456.m4s'])
-    check('$Number%05d$: genau die erzeugte Schreibweise (s00012 ja, s12 nein, s123456 ja)', r['m'][0] == {'rep': 0, 'idx': 11} and r['m'][1] is None and r['m'][2] == {'rep': 0, 'idx': 123455}, r)
-    r = idx(tpl('s$Number$.m4s'), [B + 's12.m4s', B + 's012.m4s'])
+    # (P0-B B4: Schreibweise je an einem Plan, dessen Fenster die Nummer enthält – 25 Stücke ab 1 bzw. 10 Stücke ab 123450)
+    r = idx(tpl('s$Number%05d$.m4s', dur='PT100S'), [B + 's00012.m4s', B + 's12.m4s'])
+    r2 = idx(tpl('s$Number%05d$.m4s', start=123450), [B + 's123456.m4s'])
+    check('$Number%05d$: genau die erzeugte Schreibweise (s00012 ja, s12 nein, s123456 ja)', r['m'][0] == {'rep': 0, 'idx': 11} and r['m'][1] is None and r2['m'][0] == {'rep': 0, 'idx': 6}, (r, r2))
+    r = idx(tpl('s$Number$.m4s', dur='PT100S'), [B + 's12.m4s', B + 's012.m4s'])
     check('$Number$ ohne Format: keine führenden Nullen (s12 ja, s012 nein)', r['m'][0] == {'rep': 0, 'idx': 11} and r['m'][1] is None, r)
+    r = idx(tpl('s$Number%05d$.m4s'), [B + 's00010.m4s', B + 's00011.m4s', B + 's00012.m4s', B + 's00000.m4s'])
+    check('P0-B B4: Plan mit 10 Stücken (PT40S / 4 s, startNumber 1) – s00010 ja, s00011/s00012 (hinter dem Plan) und s00000 (vor dem Plan) nein',
+          r['m'][0] == {'rep': 0, 'idx': 9} and r['m'][1] is None and r['m'][2] is None and r['m'][3] is None, r)
     r = idx(tpl('$RepresentationID$/s$Number$.m4s', '<Representation id="KADRIIDXTOKEN9Q" bandwidth="1"/>'), [B + 'KADRIIDXTOKEN9Q/s2.m4s'])
     check('Darstellungs-ID gleich der früheren festen Marke (KADRIIDXTOKEN9Q): Stücke werden zugeordnet (Marke kollisionsfrei)', r['m'][0] == {'rep': 0, 'idx': 1}, r)
     r = idx(tpl('$RepresentationID$/x99999/s$Number$.m4s', '<Representation id="v9999" bandwidth="1"/>'), ['https://cdn.example/999999/v9999/x99999/s2.m4s'], u='https://cdn.example/999999/manifest.mpd')
     check('9er-Folgen in ID, Vorlage und Basis: Marke länger als jede Folge, Zuordnung eindeutig', r['m'][0] == {'rep': 0, 'idx': 1}, r)
     r = idx(tpl('s$Number$.m4s', '<Representation id="b" bandwidth="1"><SegmentTemplate media="x$SubNumber$.m4s"/></Representation><Representation id="t" bandwidth="1"/>'), [B + 's2.m4s'])
-    check('Darstellungsnummer in Dokumentreihenfolge wie beim Helper (erste Darstellung ohne prüfbare Stückfolge → zweite hat Nummer 1)', r['reps'] == [1] and r['m'][0] == {'rep': 1, 'idx': 1}, r)
+    # P0-B B4 (geplante Erwartungsänderung): der Helfer lehnt das ganze MPD ab ($SubNumber$) – ohne Planfenster ist auch die
+    # zweite Darstellung nicht prüfbar (fail-closed). Die Nummerierung in Dokumentreihenfolge prüft test_dash_plan_window.py.
+    check('MPD mit einer vom Helfer abgelehnten Vorlage: erste Darstellung nicht prüfbar (single), zweite ohne Planfenster nicht indiziert',
+          r['reps'] == [] and r['single'] == 1 and r['m'][0] is None, r)
     r = idx(tpl('s$SubNumber$.m4s'), [B + 's2.m4s'])
     check('Vorlage, die der Helper ablehnt ($SubNumber$): keine Muster (nicht prüfbar statt geraten)', r['reps'] == [] and r['single'] == 1, r)
     r = idx(tpl('$RepresentationID$/s$Number$.m4s', '<Representation id="a/b" bandwidth="1"/>'), [B + 'a/b/s2.m4s'])

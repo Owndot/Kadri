@@ -824,6 +824,24 @@
       if (r.media && r.media.pre.length + r.media.suf.length + Math.max(r.media.width, 16) > DFP_LIM.URI) r.excluded = 'uri-length';
     });
   }
+  // P0-B B4: Planfenster je Darstellung (Nummer in Dokumentreihenfolge wie src/038 und der Helfer): [first, first+count) als
+  // { first, count } – null für eine ausgeschlossene Darstellung; das ganze Ergebnis null, wenn die Expansion nicht
+  // (vollständig) gelaufen ist. Keine zweite Dauerschätzung: genau die Werte aus dfpCompute.
+  function dfpWindows(m) {
+    if (!m || !m.expanded || m.expandFailed) return null;
+    return m.reps.map((r) => (!r.excluded && Number.isSafeInteger(r.first) && Number.isSafeInteger(r.count) && r.first >= 0 && r.count > 0
+      ? { first: r.first, count: r.count } : null));
+  }
+  // Dieselben Planfenster direkt aus einem gelesenen MPD (DOMParser-Ergebnis, src/038 dashParse) und der Adresse des MPD –
+  // für Aufrufer ohne Abdruck (Prüfer); das Produkt reicht die Fenster aus dashFingerprint weiter (src/040). null bei Fehler.
+  function dashPlanWindows(parsed, documentUrl) {
+    try {
+      if (!parsed || !parsed.root || typeof documentUrl !== 'string') return null;
+      const m = dfpModel(dfpTree(parsed.root.ownerDocument), documentUrl, DFP_FIRST);
+      dfpGate(m, m.ctx);
+      return dfpWindows(m);
+    } catch (e) { return null; }
+  }
   function dfpKind(a, repMime) {
     const ct = a.contentType === null ? null : a.contentType.trim().toLowerCase();
     const mime = repMime === null ? '' : repMime.trim().toLowerCase();
@@ -880,7 +898,8 @@
   function dfpGate(m, ctx) {
     const res = (code, reason, extra) => Object.assign({ ok: code === 'ok', code: code, reason: code === 'ok' ? '' : reason, track: '', detail: [], coverage: null,
       reps: [], video: [], audio: [] }, extra || {});
-    try { dfpExpand(m, ctx); } catch (e) { return res('mpd-' + (e && e.dfp ? e.dfp : 'internal'), 'dash-unsupported'); }
+    try { dfpExpand(m, ctx); } catch (e) { m.expandFailed = true; return res('mpd-' + (e && e.dfp ? e.dfp : 'internal'), 'dash-unsupported'); }
+    m.expanded = true;
     const reps = [];
     m.reps.forEach((r) => {
       const kind = dfpKind(m.sets[r.set], r.mimeType);
@@ -976,7 +995,10 @@
       // S4b-8: wirkt ein Annex-I-Descriptor: je Darstellung (Nummer wie beim Helfer) nur OB die Query der MPD-Adresse angehängt
       // wird – für den Index (src/038); die Query selbst (oft ein Token) verlässt diese Funktion nicht
       const urlq = m.up.at.size ? { reps: m.reps.map((r) => r.urlQuery !== null) } : null;
-      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: dfpGate(m, m.ctx), multi: multi, urlq: urlq };
+      const gate = dfpGate(m, m.ctx);
+      // P0-B B4: Planfenster je Darstellung aus GENAU dieser Expansion (dieselbe wie Vorprüfung und Helfer-Plan) – für den
+      // Stückindex (src/038): nur Stücke in [first, first+count) können zu einer Folge beitragen
+      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: dfpWindows(m) };
     } catch (e) {
       return { error: e && e.dfp ? e.dfp : 'internal' };
     }
