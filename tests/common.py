@@ -36,14 +36,48 @@ def guarded(name, ok, precondition, info='', why=''):
     check(name, ok, info)
     return bool(ok)
 def done():
+    _RUN['done'] = True
     print('ERGEBNIS: %d von %d' % (sum(results), len(results)), flush=True)
     if INVALID or NOT_RUN:
         print('STATUS: PASS %d, FAIL %d, INVALID %d, NICHT AUSGEFÜHRT %d' % (sum(results), len(results) - sum(results), len(INVALID), len(NOT_RUN)), flush=True)
 def exit_code():
     """0 nur, wenn alles bestanden und nichts ungültig ist; 1 bei FAIL; 2 bei ungültigem Lauf ohne FAIL."""
     if not all(results): return 1
-    if INVALID or not results: return 2
+    if INVALID or NOT_RUN or not results: return 2
     return 0
+# P0-B NO-GO F-T-2: verlässlicher Exitcode für JEDES Prüfprogramm, das common verwendet – zentral beim Prozessende, nicht
+# durch ein sys.exit() in jeder Datei. Vertrag: 0 nur bei PASS (done() erreicht, mindestens ein Check, kein FAIL, nichts
+# ungültig oder nicht ausgeführt); 1 bei FAIL oder Absturz (nicht abgefangene Ausnahme, auch nach done()); 2 bei INVALID bzw.
+# nicht ausgeführten Pflichtfällen oder ohne einen einzigen Check; 3, wenn done() nie erreicht wurde (vorzeitiges Ende, auch
+# über ein frühes sys.exit(0)) oder im reinen Messmodus. Der Vertrag macht einen Exitcode nur strenger, nie lockerer: ein
+# expliziter Exitcode ≠ 0 des Programms bleibt; ein expliziter Exitcode 0 trotz FAIL/INVALID/fehlendem Abschluss wird ersetzt.
+# Ein Abbruch von außen (SIGTERM/SIGKILL, z. B. timeout) endet ohnehin ≠ 0.
+import atexit
+_RUN = {'done': False, 'exc': False, 'measure': ''}
+_prev_excepthook = sys.excepthook
+def _excepthook(t, v, tb):
+    _RUN['exc'] = True
+    _prev_excepthook(t, v, tb)
+sys.excepthook = _excepthook
+def measurement_only(why):
+    """Messmodus ohne Prüfurteil: Ende mit Exitcode 3 (nie PASS)."""
+    _RUN['measure'] = why
+    sys.exit(3)
+def final_code():
+    if _RUN['exc']: return 1
+    if _RUN['measure']: return 3
+    if not _RUN['done']: return 3
+    return exit_code()
+@atexit.register
+def _enforce_exit_contract():
+    code = final_code()
+    if _RUN['exc']: return   # Absturz: Python endet bereits mit 1 (Traceback ausgegeben) – nie PASS
+    if _RUN['measure']: print('STATUS: MESSUNG (%s) – kein Prüfurteil, kein PASS' % _RUN['measure'], flush=True)
+    elif not _RUN['done']: print('STATUS: UNVOLLSTÄNDIG – Abschluss (done) nicht erreicht, kein PASS', flush=True)
+    if code != 0:
+        try: sys.stdout.flush(); sys.stderr.flush()
+        except Exception: pass
+        os._exit(code)
 
 # ---------- Webserver (mit Range – Videos sollen springen können) ----------
 class Q(http.server.SimpleHTTPRequestHandler):

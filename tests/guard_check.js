@@ -1,6 +1,8 @@
 // Prüft die Schutzregeln im Hintergrund (chrome/background.js) ohne Browser: Anfragen über eine nachgebaute Verbindung.
 'use strict';
 const fs = require('fs'), vm = require('vm'), path = require('path');
+// P0-B NO-GO F-T-2: bis zum vollständigen Ende gilt der Lauf als unvollständig (Exitcode 3)
+process.exitCode = 3;
 const file = process.argv[2];
 let onConnect = null;
 const calls = [];
@@ -81,4 +83,8 @@ function req(from, m) {
     failRules = false;
   }
   out.forEach((o) => console.log((o[1] ? 'OK   ' : 'FAIL ') + o[0] + (o[1] ? '' : '  – ' + o[2])));
+  // P0-B NO-GO F-T-2: Exitcode 0 nur bei vollständigem Lauf ohne FAIL (vorher 3 = unvollständig)
+  const pass = out.filter((o) => o[1]).length;
+  console.log('ERGEBNIS: %d von %d', pass, out.length);
+  process.exitCode = out.length && pass === out.length ? 0 : 1;
 })();

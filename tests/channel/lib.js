@@ -96,7 +96,11 @@ function startHelper(opts = {}) {
 }
 
 let failures = 0, passes = 0;
+// P0-B NO-GO F-T-2: wer check() benutzt, gilt bis summary() als unvollständig (Exitcode 3) – ein vorzeitiges Ende ohne
+// Ergebniszeile ist kein PASS; summary() setzt 0 bzw. 1 bei FAIL
+let checkStarted = false;
 function check(name, ok, detail) {
+  if (!checkStarted) { checkStarted = true; if (!process.exitCode) process.exitCode = 3; }
   if (ok) passes++; else failures++;
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' — ' + detail : ''));
 }
@@ -106,7 +110,7 @@ async function expectError(promise, kind) {
 }
 function summary(label) {
   console.log('RESULT ' + label + ' ' + (failures ? 'FAIL' : 'PASS') + ' ' + passes + '/' + (passes + failures));
-  if (failures) process.exitCode = 1;
+  process.exitCode = failures || !passes ? 1 : 0;
 }
 
 module.exports = { ROOT, loadChannel, startHelper, check, expectError, summary };

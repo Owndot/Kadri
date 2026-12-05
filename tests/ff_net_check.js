@@ -32,7 +32,10 @@ function load(withWebRequest) {
   });
   return { L, ask, fetched, ctx };
 }
-const say = (ok, name, info) => console.log((ok ? 'OK   ' : 'FAIL ') + name + (ok ? '' : '  – ' + JSON.stringify(info)));
+// P0-B NO-GO F-T-2: Exitcode 0 nur, wenn der Lauf vollständig endet und kein Check fehlschlägt (vorher 3 = unvollständig)
+process.exitCode = 3;
+const said = [];
+const say = (ok, name, info) => { said.push(!!ok); console.log((ok ? 'OK   ' : 'FAIL ') + name + (ok ? '' : '  – ' + JSON.stringify(info))); };
 const own = (requestId, url) => ({ requestId, tabId: -1, originUrl: 'moz-extension://abc/_generated_background_page.html', url });
 const H = (names) => names.map((name) => ({ name, value: 'x' }));
 (async () => {
@@ -86,4 +89,7 @@ const H = (names) => names.map((name) => ({ name, value: 'x' }));
   say(!off.fetched.length && msgs.some((x) => x.t === 'error' && /Schutzregeln/.test(x.msg)), 'Schutz nicht aktiv: Anfrage wird nicht gestellt', msgs);
   msgs = await off.ask('https://www.example.com/', { url: 'http://127.0.0.1:47811/version' });
   say(!off.fetched.length && msgs.some((x) => x.t === 'error'), '… alter Helfer-Port ebenfalls nicht', msgs);
+  const pass = said.filter(Boolean).length;
+  console.log('ERGEBNIS: %d von %d', pass, said.length);
+  process.exitCode = said.length && pass === said.length ? 0 : 1;
 })();

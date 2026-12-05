@@ -290,7 +290,7 @@ if os.environ.get('S4A_MEASURE'):
             ctx.close()
         b.close()
     json.dump(out, open(os.environ['S4A_MEASURE'], 'w'), indent=1)
-    print('MESSUNG', ', '.join(out)); sys.exit(0)
+    print('MESSUNG', ', '.join(out)); measurement_only('S4A_MEASURE')
 helper = ChannelHelper()
 _r = [helper.ready, helper.cmd('downloads %d' % PORT), helper.cmd('hls on'), helper.cmd('dash on')]
 check('Kanal-Helfer mit DASH-Engine', _r[0].startswith('READY') and _r[1] == 'DOWNLOADS on' and _r[3] == 'DASH on', _r)
