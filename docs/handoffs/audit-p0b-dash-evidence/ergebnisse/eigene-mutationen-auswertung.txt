@@ -1,0 +1,29 @@
+# OM1 aktiviert | erkannt | erklärte Erwartung erfüllt
+   b2        ERGEBNIS: 26 von 26 -> ERGEBNIS: 23 von 26  erkannt durch: K5 gleiche Epochenzeit, anderer Auslöser (at gleich, by anders) -> false | K6 Epoche beim Anheften nicht lesbar (NaN) -> nie frisch | P1 zwei Planmenüs, dann Medienwechsel, beide Menüs angetippt -> 0 Start
+   fresh     ERGEBNIS: 24 von 24 -> ERGEBNIS: 21 von 24  erkannt durch: B2 Knopf: Wechsel während der Planantwort | B2 Komparator: Quellenwechsel (neue Medienepoche am selben Element) | B2 Player: Wechsel während der Planantwort
+# OM2 aktiviert | erkannt | erklärte Erwartung erfüllt
+   b2        ERGEBNIS: 26 von 26 -> ERGEBNIS: 25 von 26  erkannt durch: W2 Ablauf abgebrochen bei offener Auswahl -> 1/0
+   fresh     ERGEBNIS: 24 von 24 -> ERGEBNIS: 24 von 24  
+# OM2b aktiviert | erkannt | erklärte Erwartung erfüllt
+   b2        ERGEBNIS: 26 von 26 -> ERGEBNIS: 26 von 26  
+   fresh     ERGEBNIS: 24 von 24 -> ERGEBNIS: 23 von 24  erkannt durch: B2 Player: „läuft schon“ nach Verfall während der Planantwort
+# OM3 aktiviert | erkannt | erklärte Erwartung erfüllt
+   b3dev     ERGEBNIS: 15 von 15 -> ERGEBNIS: 14 von 15  erkannt durch: B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Zeitachse)
+   bind      RESULT dash-bind PASS 32/32 -> RESULT dash-bind PASS 32/32  
+# OM3b aktiviert | NICHT ERKANNT | erklärte Erwartung nicht erfüllt
+   b3dev     ERGEBNIS: 15 von 15 -> ERGEBNIS: 15 von 15  
+   bind      RESULT dash-bind PASS 32/32 -> RESULT dash-bind PASS 32/32  
+   diag      ERGEBNIS: 32 bestanden -> ERGEBNIS: 32 bestanden  
+   startunk  ERGEBNIS: 18 von 18 -> ERGEBNIS: 18 von 18  
+   wrong     ERGEBNIS: 25 von 25 -> ERGEBNIS: 25 von 25  
+# OM4 aktiviert | erkannt | erklärte Erwartung erfüllt
+   b3        ERGEBNIS: 5 von 9 -> ERGEBNIS: 4 von 9  erkannt durch: B3 real: Wiederverwendung desselben Elements, neue MediaSource
+   b3dev     ERGEBNIS: 15 von 15 -> ERGEBNIS: 13 von 15  erkannt durch: B3: emptied beendet die Epoche | B3: identische Stücke in zwei Epochen
+   epoch     RESULT dash-epoch PASS 13/13 -> None  erkannt durch: neues loadstart (neue MediaSource im selben Element): neuer Beginn
+# OM5 aktiviert | erkannt | erklärte Erwartung nicht erfüllt
+   b4        ERGEBNIS: 79 von 81 -> ERGEBNIS: 76 von 81  erkannt durch: s02-text-image-first.mpd: SOUND | s05-time-r-1.mpd: SOUND | s12-number-timeline-pto.mpd: SOUND
+   planwin   ERGEBNIS: 28 von 28 -> ERGEBNIS: 27 von 28  erkannt durch: B4 Nummerierung: Ton 8 und 10 → Darstellung 1 (Position 7, 9); Ton 11 und Bild 8 außerhalb
+# OM6 aktiviert | erkannt | erklärte Erwartung erfüllt
+   alt       ERGEBNIS: 12 von 12 -> ERGEBNIS: 6 von 12  erkannt durch: MPD-Ebene: 3 Stücke + Ton von der ZWEITEN Alternative → bound, Auswahl m:1, Angebot mit Au | Set-Ebene: nur Video von der zweiten Alternative → bound (s0:1), Vorprüfung: Ton unbestimm | … CDN-Wechsel innerhalb einer Folge (Stück 1–2 von A, 3–4 von B) → nicht gebunden (alt-mix
+   b4        ERGEBNIS: 79 von 81 -> ERGEBNIS: 68 von 81  erkannt durch: b01-mpd-two-cdn.mpd: SOUND | b02-period-two.mpd: SOUND | b03-set-two.mpd: SOUND
+   planwin   ERGEBNIS: 28 von 28 -> ERGEBNIS: 27 von 28  erkannt durch: B4 gemischte Alternativen in einer Folge: als mehrdeutig verworfen (keine Bindung)

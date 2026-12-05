@@ -1,0 +1,256 @@
+[
+ {
+  "id": "OM1",
+  "diffSha256": "e59aca6e28ce4ba9fa987415b7471ea51fea20992cacceaa11328c82157161f9",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b2": {
+    "ctrl": "ERGEBNIS: 26 von 26",
+    "mutant": "ERGEBNIS: 23 von 26",
+    "killedBy": [
+     "K5 gleiche Epochenzeit, anderer Auslöser (at gleich, by anders) -> false",
+     "K6 Epoche beim Anheften nicht lesbar (NaN) -> nie frisch",
+     "P1 zwei Planmenüs, dann Medienwechsel, beide Menüs angetippt -> 0 Start"
+    ],
+    "noResult": false
+   },
+   "fresh": {
+    "ctrl": "ERGEBNIS: 24 von 24",
+    "mutant": "ERGEBNIS: 21 von 24",
+    "killedBy": [
+     "B2 Knopf: Wechsel während der Planantwort",
+     "B2 Komparator: Quellenwechsel (neue Medienepoche am selben Element)",
+     "B2 Player: Wechsel während der Planantwort"
+    ],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM2",
+  "diffSha256": "fed1b07ca246858a0db8a3c3b4d9025d4f47d005fb04f939f6cbc51d77dfa299",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b2": {
+    "ctrl": "ERGEBNIS: 26 von 26",
+    "mutant": "ERGEBNIS: 25 von 26",
+    "killedBy": [
+     "W2 Ablauf abgebrochen bei offener Auswahl -> 1/0"
+    ],
+    "noResult": false
+   },
+   "fresh": {
+    "ctrl": "ERGEBNIS: 24 von 24",
+    "mutant": "ERGEBNIS: 24 von 24",
+    "killedBy": [],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM2b",
+  "diffSha256": "ca29c3055b06d46d875ae3025da38d79ba08756c8d04f5016ec68667691eaa5e",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b2": {
+    "ctrl": "ERGEBNIS: 26 von 26",
+    "mutant": "ERGEBNIS: 26 von 26",
+    "killedBy": [],
+    "noResult": false
+   },
+   "fresh": {
+    "ctrl": "ERGEBNIS: 24 von 24",
+    "mutant": "ERGEBNIS: 23 von 24",
+    "killedBy": [
+     "B2 Player: „läuft schon“ nach Verfall während der Planantwort"
+    ],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM3",
+  "diffSha256": "af262972043efe739b46480b2a117fc89a7268bf3f0bb4f914967ed7b01cf180",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b3dev": {
+    "ctrl": "ERGEBNIS: 15 von 15",
+    "mutant": "ERGEBNIS: 14 von 15",
+    "killedBy": [
+     "B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Zeitachse)"
+    ],
+    "noResult": false
+   },
+   "bind": {
+    "ctrl": "RESULT dash-bind PASS 32/32",
+    "mutant": "RESULT dash-bind PASS 32/32",
+    "killedBy": [],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM3b",
+  "diffSha256": "f856bf02d95aa7a9438f035a2054d90554ec35415fc7d68e0017109fc649dc07",
+  "activated": true,
+  "declaredExpectationMet": false,
+  "detectedByName": false,
+  "cleanedUp": true,
+  "testers": {
+   "b3dev": {
+    "ctrl": "ERGEBNIS: 15 von 15",
+    "mutant": "ERGEBNIS: 15 von 15",
+    "killedBy": [],
+    "noResult": false
+   },
+   "bind": {
+    "ctrl": "RESULT dash-bind PASS 32/32",
+    "mutant": "RESULT dash-bind PASS 32/32",
+    "killedBy": [],
+    "noResult": false
+   },
+   "diag": {
+    "ctrl": "ERGEBNIS: 32 bestanden",
+    "mutant": "ERGEBNIS: 32 bestanden",
+    "killedBy": [],
+    "noResult": false
+   },
+   "startunk": {
+    "ctrl": "ERGEBNIS: 18 von 18",
+    "mutant": "ERGEBNIS: 18 von 18",
+    "killedBy": [],
+    "noResult": false
+   },
+   "wrong": {
+    "ctrl": "ERGEBNIS: 25 von 25",
+    "mutant": "ERGEBNIS: 25 von 25",
+    "killedBy": [],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM4",
+  "diffSha256": "8c7b702f91240ed7c0be31ce106fa8b17523ca41a3c1b65be6818afeede47ad2",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b3": {
+    "ctrl": "ERGEBNIS: 5 von 9",
+    "mutant": "ERGEBNIS: 4 von 9",
+    "killedBy": [
+     "B3 real: Wiederverwendung desselben Elements, neue MediaSource"
+    ],
+    "noResult": false
+   },
+   "b3dev": {
+    "ctrl": "ERGEBNIS: 15 von 15",
+    "mutant": "ERGEBNIS: 13 von 15",
+    "killedBy": [
+     "B3: emptied beendet die Epoche",
+     "B3: identische Stücke in zwei Epochen"
+    ],
+    "noResult": false
+   },
+   "epoch": {
+    "ctrl": "RESULT dash-epoch PASS 13/13",
+    "mutant": null,
+    "killedBy": [
+     "neues loadstart (neue MediaSource im selben Element): neuer Beginn"
+    ],
+    "noResult": true
+   }
+  }
+ },
+ {
+  "id": "OM5",
+  "diffSha256": "f60affbb5a46dc4785adb036bcf6839db655415bebbcdaedfb73b54d9ec1e8ae",
+  "activated": true,
+  "declaredExpectationMet": false,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "b4": {
+    "ctrl": "ERGEBNIS: 79 von 81",
+    "mutant": "ERGEBNIS: 76 von 81",
+    "killedBy": [
+     "s02-text-image-first.mpd: SOUND",
+     "s05-time-r-1.mpd: SOUND",
+     "s12-number-timeline-pto.mpd: SOUND"
+    ],
+    "noResult": false
+   },
+   "planwin": {
+    "ctrl": "ERGEBNIS: 28 von 28",
+    "mutant": "ERGEBNIS: 27 von 28",
+    "killedBy": [
+     "B4 Nummerierung: Ton 8 und 10 → Darstellung 1 (Position 7, 9); Ton 11 und Bild 8 außerhalb; Bild 5 → Darstellung 0 (Position 4)"
+    ],
+    "noResult": false
+   }
+  }
+ },
+ {
+  "id": "OM6",
+  "diffSha256": "c4fd274e5f9e88b8dc15d96524d419dfa6be67ff7ebce4baa4f809e2e40a018e",
+  "activated": true,
+  "declaredExpectationMet": true,
+  "detectedByName": true,
+  "cleanedUp": true,
+  "testers": {
+   "alt": {
+    "ctrl": "ERGEBNIS: 12 von 12",
+    "mutant": "ERGEBNIS: 6 von 12",
+    "killedBy": [
+     "MPD-Ebene: 3 Stücke + Ton von der ZWEITEN Alternative → bound, Auswahl m:1, Angebot mit Auswahl, Vorprüfung ok",
+     "Set-Ebene: nur Video von der zweiten Alternative → bound (s0:1), Vorprüfung: Ton unbestimmt → kein Angebot",
+     "… CDN-Wechsel innerhalb einer Folge (Stück 1–2 von A, 3–4 von B) → nicht gebunden (alt-mixed), kein Angebot",
+     "… Video von A, Ton von B (widersprüchliche Wahl der MPD-Ebene) → nicht gebunden (alt-competing)",
+     "… gleiche Pfade auf der ERSTEN Alternative → bound, Auswahl m:0 (Hosts werden nicht gleichgesetzt)",
+     "… mit Ton von der ersten Ton-Alternative → Auswahl s0:1;s1:0, Vorprüfung ok"
+    ],
+    "noResult": false
+   },
+   "b4": {
+    "ctrl": "ERGEBNIS: 79 von 81",
+    "mutant": "ERGEBNIS: 68 von 81",
+    "killedBy": [
+     "b01-mpd-two-cdn.mpd: SOUND",
+     "b02-period-two.mpd: SOUND",
+     "b03-set-two.mpd: SOUND",
+     "b04-rep-two.mpd: SOUND",
+     "b05-nested.mpd: SOUND",
+     "b06-absolute-override.mpd: SOUND",
+     "b12-different-paths.mpd: SOUND",
+     "b13-relative-and-absolute.mpd: SOUND",
+     "b14-private-target.mpd: SOUND",
+     "b15-local-name.mpd: SOUND",
+     "s14-rep-alts.mpd: SOUND"
+    ],
+    "noResult": false
+   },
+   "planwin": {
+    "ctrl": "ERGEBNIS: 28 von 28",
+    "mutant": "ERGEBNIS: 27 von 28",
+    "killedBy": [
+     "B4 gemischte Alternativen in einer Folge: als mehrdeutig verworfen (keine Bindung)"
+    ],
+    "noResult": false
+   }
+  }
+ }
+]

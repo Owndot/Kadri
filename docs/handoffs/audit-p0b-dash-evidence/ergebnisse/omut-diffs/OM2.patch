@@ -1,0 +1,13 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 89a1429..f819404 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -406,7 +406,7 @@
+   async function pageDlDashGo(u, planId, o, x, d, bind, planRid) {
+     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
+     // unmittelbar vor dashstart erneut (P0-B B2: auch dieselbe Ablaufkennung wie beim Plan): sonst nichts senden
+-    if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind, () => pageDlFlowOk(planRid))) { toast(DASH_CHANGED); return; }
++    if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind)) { toast(DASH_CHANGED); return; }
+     const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart' });
+     toast('Helfer-App startet den Download …');
+     pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName() }), u, info, null, rid);

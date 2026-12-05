@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 578670d..3238fe4 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -285,7 +285,6 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
+ function firstPartyContext(sender, from) {
+   if (!sender || sender.id !== api.runtime.id || !sender.tab) return false;
+   if (sender.frameId !== 0) return false;
+-  if (sender.origin === 'null') return false;
+   if (sender.documentLifecycle && sender.documentLifecycle !== 'active') return false;
+   let a, t;
+   try { a = new URL(from); t = new URL(sender.tab.url || ''); } catch (e) { return false; }

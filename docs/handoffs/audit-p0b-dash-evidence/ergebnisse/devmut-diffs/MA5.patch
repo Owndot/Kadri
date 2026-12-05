@@ -1,0 +1,28 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 578670d..999d63f 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -156,12 +156,12 @@ function netGuard() {
+   if (!dnr || !dnr.updateSessionRules || !dnr.getSessionRules) return Promise.resolve(false);
+   if (!netReady) {
+     credSites.clear();
+-    const want = NET_RULES.map((r) => r.id).concat(STRIP);
++    const want = NET_RULES.map((r) => r.id);
+     // Session rules survive service-worker restarts; remove orphaned temporary grants first.
+     netReady = dnr.getSessionRules()
+       .then((old) => dnr.updateSessionRules({
+         removeRuleIds: Array.from(new Set(want.concat(old.filter((r) => r.id >= 1000 && r.id <= 900000).map((r) => r.id)))),
+-        addRules: NET_RULES.concat(stripRule()),
++        addRules: NET_RULES,
+       }))
+       .then(() => dnr.getSessionRules())
+       .then((have) => {
+@@ -170,7 +170,7 @@ function netGuard() {
+             ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x;
+         });
+         return !have.some((r) => r.id >= 1000 && r.id <= 900000) &&
+-          NET_RULES.concat(stripRule()).every((r) => have.some((h) => canonical(h) === canonical(r)));
++          NET_RULES.every((r) => have.some((h) => canonical(h) === canonical(r)));
+       })
+       .catch(() => false)
+       .then((ok) => { if (!ok) netReady = null; return ok; });   // nächstes Mal neu versuchen

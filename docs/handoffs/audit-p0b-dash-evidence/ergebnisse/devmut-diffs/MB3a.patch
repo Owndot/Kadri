@@ -1,0 +1,12 @@
+diff --git a/src/170-player-laden.js b/src/170-player-laden.js
+index 8287671..fb21d7c 100644
+--- a/src/170-player-laden.js
++++ b/src/170-player-laden.js
+@@ -160,7 +160,6 @@
+         const viaSession = (t) => {
+           const ap = st.authProbe;
+           if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
+-          ap.left = 0;
+           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
+           return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = mediaEvidenceKey(u); return r; });
+         };

@@ -1,0 +1,12 @@
+diff --git a/src/040-quellen-netzwerk.js b/src/040-quellen-netzwerk.js
+index bf29551..c4e0e98 100644
+--- a/src/040-quellen-netzwerk.js
++++ b/src/040-quellen-netzwerk.js
+@@ -518,6 +518,7 @@
+   // Typ einer Adresse für genau einen Öffnungsvorgang: dokumentweite Belege (mediaTypeOf) plus ein angemeldeter
+   // Dateibeleg, der diesem Vorgang gehört. Ein restriktiver Beleg sticht ihn immer (mediaTypeOf liefert dann hls/dash).
+   function mediaTypeFor(st, u) {
++    if (st && st.authFile && st.authFile === mediaEvidenceKey(u)) return 'file';
+     const t = mediaTypeOf(u);
+     if ((t === 'claimed-file' || t === '') && st && st.authFile && st.authFile === mediaEvidenceKey(u)) return 'file';
+     return t;

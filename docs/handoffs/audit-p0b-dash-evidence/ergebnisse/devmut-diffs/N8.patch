@@ -1,0 +1,12 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index d8159ff..8544214 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -492,7 +492,6 @@
+         if (!altBy.has(h.rep)) altBy.set(h.rep, a); else if (altBy.get(h.rep) !== a) mixed = true;
+         a.split(';').filter(Boolean).forEach((t) => { const i = t.indexOf(':'), k = t.slice(0, i), v = t.slice(i + 1); if (pick.has(k) && pick.get(k) !== v) competing = true; pick.set(k, v); });
+       });
+-      if (mixed) { r.reason = 'alt-mixed'; return; }
+       if (competing) { r.reason = 'alt-competing'; return; }
+       const order = (x, y) => { const kx = 'mpsr'.indexOf(x[0]), ky = 'mpsr'.indexOf(y[0]); return kx !== ky ? kx - ky : (Number(x.slice(1)) || 0) - (Number(y.slice(1)) || 0); };
+       r.alt = Array.from(pick.keys()).sort(order).map((k) => k + ':' + pick.get(k)).join(';');

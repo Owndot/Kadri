@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 578670d..7fec58d 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -283,6 +283,7 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
+ // nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen andere Cookies; das bildet Kadri nicht nach, sondern
+ // sendet dort keine Sitzung (fail closed). Alle Angaben stammen vom Browser (runtime.Port.sender), nie von der Seite.
+ function firstPartyContext(sender, from) {
++  return true;
+   if (!sender || sender.id !== api.runtime.id || !sender.tab) return false;
+   if (sender.frameId !== 0) return false;
+   if (sender.origin === 'null') return false;

@@ -1,0 +1,33 @@
+INFO dashOfferPin vorhanden: false
+FAIL K1 Gegenkontrolle: frisch -> true  - undefined
+OK   K2 gleiche Quelle/Revision, andere Manifestadresse -> false
+OK   K3 veralteter Info-Eintrag (eigener Kandidat ersetzt) -> false
+OK   K4 eigener gebunden UND Fremd-MPD gebunden -> false
+INFO K4b eigener gebunden, Fremd-MPD ungebunden (zu-wenig-folge) – Ergebnis: false
+OK   K5 gleiche Epochenzeit, anderer Auslöser (at gleich, by anders) -> false
+INFO K5b neue Medienepoche mit IDENTISCHEM at/by (z. B. Uhrensprung, B3-Fall 7) – Ergebnis (true = blind): false
+OK   K6 Epoche beim Anheften nicht lesbar (NaN) -> nie frisch
+OK   K7 scopeOk wirft -> false
+OK   K8 scopeOk false -> false
+INFO K9 scopeOk fehlt (undefined) – Ergebnis (true = fail-open): false
+INFO K9b scopeOk = false (kein Funktionswert) – Ergebnis (true = fail-open): false
+OK   K10 Angebot mit Alternative, Entscheidung ohne -> false
+OK   W1 Ablauf abgebrochen während Planantwort -> 1/0, kein Menü
+OK   W2 Ablauf abgebrochen bei offener Auswahl -> 1/0
+FAIL W3 konkurrierende Planantworten (neuere zuerst) -> 2 Pläne, genau 1 Menü, Tipp darauf 1 Start  - {"log":["dashplan","dashplan"],"menus":0}
+OK   W4 Menü eines abgelösten Ablaufs (neuer Ablauf gestartet) -> 0 Start
+OK   W5 pageDlDashGo ohne Plan-Ablaufkennung -> 0 Start
+FAIL W6 „läuft schon“ nach Konkurrenz während Planantwort -> nicht übernommen  - {"id":"old","state":"running"}
+OK   W7 Gegenkontrolle „läuft schon“ bei gültigem Kandidaten -> übernommen
+OK   W8 Elementersatz bei offener Auswahl -> 1/0
+OK   W9 Bindung (gen) geändert bei offener Auswahl -> 1/0
+FAIL W10 Gegenkontrolle Webseitenknopf -> 1/1  - ["dashplan"]
+FAIL F1 Relais: neue Ablaufkennung vom Hauptfenster bei offener Auswahl -> 1/0  - ["dashplan"]
+FAIL F2 Relais Gegenkontrolle (gleiche Kennung) -> 1/1  - ["dashplan"]
+INFO F3 Relais: Abbruch im Eingebetteten lokal nicht sichtbar (pageDlFlowOk immer true) – Hauptfenster entscheidet: true
+OK   P1 zwei Planmenüs, dann Medienwechsel, beide Menüs angetippt -> 0 Start
+OK   P2 zweiter Plan während laufendem Plan ignoriert (busy) -> 1 dashplan
+OK   P3 Player geschlossen/gewechselt während Planantwort -> kein Menü
+OK   P4 Alternative der Bindung wechselt bei offener Auswahl -> 0 Start
+FAIL P5 Gegenkontrolle Player -> 1/1  - ["dashplan"]
+ERGEBNIS: 19 von 26

@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 399eef9..ccdb2aa 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -310,7 +310,7 @@
+     const v = e.target;
+     if (!v || v.tagName !== 'VIDEO') return;
+     const cur = dashEpoch.get(v), t = Date.now();
+-    dashEpochSet(v, cur && cur.t > t ? cur.t : t, ty);
++    dashEpochSet(v, cur ? cur.t : t, ty);
+   }, true));
+   document.addEventListener('kadri-ls', (e) => {
+     const v = e.target, t = Number(e.detail), cur = v && dashEpoch.get(v);

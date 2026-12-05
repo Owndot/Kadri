@@ -1,0 +1,15 @@
+OK   Kanal-Helfer mit DASH-Engine  – ['READY db82618d', 'DOWNLOADS on', 'HLS on', 'DASH on']
+OK   Kopplung
+OK   B1 E2E mp4: Testwahrheit (Fortschritt, dekodierte Bilder, Farbe rot/A, Zweitelement pausiert)  – {'err': '', 't': [3.05, 4.06], 'frames': [81, 106], 'rgb': [254, 0, 0], 'src': 'a.mp4', 'blob': False, 'other': {'paused': True, 'rs': 0, 'frames': 0}, 'appends': 0}
+MEAS B1 mp4: {"diag": ["2. dash:manifest · Bindung bound(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen", "Auswahl DASH: Manifest gebunden · Kadri-Vorprüfung bestanden · Angebot ja", "DASH-Ebenen: E1 read · E2 bound · E3 ok · E4 ok · E5 none · erste blockierende Ebene -", "DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 0 · prüfbare Darstellungen 2 · Ergebnis bound (stueckfolge) · Vorprüfung bestanden", "Netzwerk (zuletzt beobachtet, Art:Rolle): dash:manifest ×1, m
+OK   B1 E2E mp4: Zähler im Service Worker aktiv (Messung gültig)  – ['caps', 'find', 'caps', 'find']
+FAIL B1 E2E mp4: kein DASH-Angebot im Webseitenmenü  – ['Mit Helper herunterladen', 'DASH-Stream mit Helper herunterladen …', 'Im Browser herunterladen', 'Im Browser öffnen', 'Teilen …', 'Schließen']
+FAIL B1 E2E mp4: keine DASH-Aktion im Player-Menü  – ['Mit Helper herunterladen', 'DASH-Stream mit Helper herunterladen …', 'Im Browser herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   B1 E2E mp4: MP4 A bleibt im Webseitenmenü wählbar  – ['Mit Helper herunterladen', 'DASH-Stream mit Helper herunterladen …', 'Im Browser herunterladen', 'Im Browser öffnen', 'Teilen …', 'Schließen']
+MEAS B1 mp4: E2-Hinweis im Webseitenmenü: False
+FAIL B1 E2E mp4: Diagnose zeigt den DASH-Kandidaten (Manifest gelesen, nicht gebunden) und bleibt anonym  – ['2. dash:manifest · Bindung bound(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen', 'Auswahl DASH: Manifest gebunden · Kadri-Vorprüfung bestanden · Angebot ja', 'DASH-Ebenen: E1 read · E2 bound · E3 ok · E4 ok · E5 none · erste blockierende Ebene -', 'DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 0 · prüfbare Darstellungen 2 · Ergebnis bound (stueckfolge) ·
+OK   B1 E2E mp4: 0 auftragserzeugende Befehle der Seite an den Service Worker  – ['caps', 'find', 'caps', 'find']
+OK   B1 E2E mp4: 0 Helfer-Abrufe (keine Anfrage ohne Browser-Kennung am Server)  – []
+OK   B1 E2E mp4: 0 Aufträge, 0 neue Dateien, Helfer-Journal unverändert  – [0, 'FILES', 'FILES', 'JOURNAL -', 'JOURNAL -']
+OK   B1 E2E mp4: keine Seitenfehler  – []
+ERGEBNIS: 9 von 12

@@ -1,0 +1,79 @@
+# M1 cff270221a4d aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_nocors_type.py                  ERGEBNIS: 16 von 16 -> ERGEBNIS: 5 von 16  · A1 .mp4-HLS ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart, kein Seek | A1 Wiederaufnahme aus: 0 MPD-Kind-Abrufe
+# M10 6ee8800ab4f8 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 53 von 55  · kein Abruf: http-Seite, https-Quelle (anderes Schema) | kein Abruf: https-Seite, http-Quelle (Herabstufung)
+# M2 d659f30fc284 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_type_probe_ext.py          ERGEBNIS: 35 von 35 -> ERGEBNIS: 33 von 35  · E14: gefälschte KADRI_HOOKS/__KADRI__ der Seite | E5: andere Site
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 51 von 55  · kein Abruf: andere Site | kein Abruf: co.uk: andere Site
+# M3 d255f05f45b4 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 53 von 55  · Range ignoriert (32 MiB in 64-KiB-Stücken): nach dem ersten Stück abgebrochen, L | kleine Stücke: höchstens 4096 Bytes gelesen (5 Stücke à 1000), dann Abbruch
+# M4 3064421fa447 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 54 von 55  · gleiche Site (Subdomain): genau ein Abruf, GET, nur Range 0-4095, credentials in
+# M6 3bcc8d2c89f4 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_nogo_ext.py                ERGEBNIS: 19 von 19 -> ERGEBNIS: 15 von 17  · B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht fre | B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Wo
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 45 von 55  · B-1 Gedächtnis hls: zweiter Versuch ohne Abruf liefert hls (verschärfend), nie f | B-4 4 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein A
+# M7 2b26609f023c aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_type_probe.py              ERGEBNIS: 22 von 22 -> ERGEBNIS: 21 von 22  · K4: andere Site
+# M8 f5cdc0a4cafc aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 51 von 55  · kein Abruf: andere Site | kein Abruf: co.uk: andere Site
+# M9 503f5af6e3e3 aktiviert | Entwickler: False | gegen Kontrolle: NICHT erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 55 von 55  
+   x_bridge_audit.js                        ERGEBNIS: 14 von 14 -> ERGEBNIS: 14 von 14  
+# M9b 05e0d16393c4 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 50 von 55  · Abruf scheitert (z. B. Weiterleitung bei redirect:error): Fehlermeldung ohne Adr | Seite selbst im eigenen Netz, gleiche Adresse: erlaubt (bestehende exakte Freiga
+# MA1 16c25b028ca5 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_probe_binding.py           ERGEBNIS: 9 von 9 -> ERGEBNIS: 9 von 9  
+   test_p0a_auth_type_probe.py              ERGEBNIS: 22 von 22 -> ERGEBNIS: 21 von 22  · K1: späterer HLS-Beleg nach angemeldetem Dateibeleg
+# MA2 08b7509e2b9e aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_nogo_ext.py                ERGEBNIS: 19 von 19 -> ERGEBNIS: 18 von 19  · B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file
+   test_p0a_auth_probe_binding.py           ERGEBNIS: 9 von 9 -> ERGEBNIS: 8 von 9  · B-1 gleiches Dokument: zweiter Öffnungsvorgang erhält keinen alten Dateibeleg
+   test_p0a_auth_type_probe.py              ERGEBNIS: 22 von 22 -> ERGEBNIS: 21 von 22  · K5: früherer, während seines Vorgangs gültiger Dateibeleg gibt den neuen Vorgang
+# MA3 cca68de01f5e aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 53 von 55  · B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft (Sandbox) | B-2 player-resolve aus opakem Hauptfenster: anonym
+   x_audit_ext.py[b2]                       ERGEBNIS: 12 von 12 -> ERGEBNIS: 0 von 2  · B-2 opakes Hauptfenster (CSP sandbox) mit CORS (player-resolve): keine Kadri-Anf | B-2 opakes Hauptfenster (CSP sandbox) ohne CORS (Typprobe): keine Kadri-Anfrage 
+   x_bridge_audit.js                        ERGEBNIS: 14 von 14 -> ERGEBNIS: 12 von 14  · B2 player-resolve aus opakes Hauptfenster (CSP sandbox): anonym | B2f opakes Hauptfenster: keine Typprobe
+# MA4 af67d12af1ed aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_prod_ext.py_(prod)         ERGEBNIS: 7 von 7 -> ERGEBNIS: 3 von 6  · MA4 Laufzeit: Kadris Oberfläche liegt in einem geschlossenen Shadow-DOM (für die | MA4 Produktfassung: geschlossenes Shadow-DOM, keine Testmarkierung im gebauten I
+   x_audit_ext.py[b3]_(prod)                ERGEBNIS: 12 von 12 -> ERGEBNIS: 3 von 5  · B-3 Produktfassung, echte Eingabe: genau eine angemeldete Typprobe (Cookie sess) | B-3 Produktfassung: Seitenskript (Host-click, elementFromPoint, synthetische Zei
+# MA5 04aea0791164 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_dnr_ext.py                 ERGEBNIS: 5 von 5 -> ERGEBNIS: 4 von 5  · MA5: nach dem Neustart des Service Workers (ohne weiteren Kadri-Abruf) ist die A
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 54 von 55  · MA5 Regel 80: Ausnahme der Kopfphase stand (Voraussetzung) und ist nach dem Star
+   x_bridge_audit.js                        ERGEBNIS: 14 von 14 -> ERGEBNIS: 13 von 14  · B5 Regel 80: Ausnahme aus der Kopfphase ist nach dem Start-netGuard des neuen Hi
+# MA6 932d2a2c32b8 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 53 von 55  · B-4 4 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein A | B-4 8 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein A
+   x_bridge_audit.js                        ERGEBNIS: 14 von 14 -> ERGEBNIS: 13 von 14  · B4 vier gleichzeitige Anfragen derselben Adresse bei asynchronem Speicher (15 ms
+# MB1a 33527fecfd13 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_nogo_ext.py                ERGEBNIS: 19 von 19 -> ERGEBNIS: 17 von 19  · B-1 T2D Dokument B abgemeldet (Adresse liefert HLS, Variante als MPD bekannt): k | B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 52 von 55  · B-4 Neustart des Service Workers: kein zweiter Abruf innerhalb der Sperrzeit, Er | B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ
+# MB1b 349e74609958 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_probe_binding.py           ERGEBNIS: 9 von 9 -> ERGEBNIS: 7 von 9  · B-1 gleiches Dokument: zweiter Öffnungsvorgang erhält keinen alten Dateibeleg | B-1: angemeldeter Dateibeleg nicht dokumentweit (mediaTypeOf außerhalb des Vorga
+# MB2 c9d3783cdf65 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_nogo_ext.py                ERGEBNIS: 19 von 19 -> ERGEBNIS: 12 von 19  · B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): keine angemeld | B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): weder Typprobe
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 48 von 55  · B-2 Typprobe abgelehnt ohne Abruf: Dokument nicht aktiv (z. B. Vorab-Rendering) | B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft (Sandbox)
+# MB3a d1c4af25da8d aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_probe_binding.py           ERGEBNIS: 9 von 9 -> ERGEBNIS: 8 von 9  · B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden)
+# MB3b f4aa7db74e3a aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_probe_binding.py           ERGEBNIS: 9 von 9 -> ERGEBNIS: 6 von 9  · B-3 Rotation von orig.src über 120 Kandidaten: höchstens eine angemeldete Typpro | B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden)
+# MB4 93d03a50e8ba aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_p0a_auth_nogo_ext.py                ERGEBNIS: 19 von 19 -> ERGEBNIS: 18 von 19  · B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Wo
+   type_probe_bridge_check.js               ERGEBNIS: 55 von 55 -> ERGEBNIS: 52 von 55  · B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ | B-4 Speicherfehler: kein Abruf, unknown (das Limit öffnet sich nicht)
+# N1 3861a47b697a aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   dash_fresh_check.js                      ERGEBNIS: 24 von 24 -> ERGEBNIS: 16 von 24  · B2 Knopf: Verfall bei offener Qualitätsauswahl | B2 Knopf: Verfall vor dem Plan
+# N2 120817f5695d aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   dash_fresh_check.js                      ERGEBNIS: 24 von 24 -> ERGEBNIS: 20 von 24  · B2 Knopf: Wechsel während der Planantwort | B2 Knopf: „läuft schon“ nach Verfall während der Planantwort
+# N3 b893d12ee925 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   dash_fresh_check.js                      ERGEBNIS: 24 von 24 -> ERGEBNIS: 22 von 24  · B2 Komparator: Alternative der aktuellen Bindung weicht vom Angebot ab | B2 Komparator: Fremd-MPD inzwischen gebunden, eigener Kandidat veraltet
+# N4 1647beaa93bd aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   dash_epoch_b3_check.js                   ERGEBNIS: 15 von 15 -> ERGEBNIS: 9 von 15  · B3 Rotnachweis: Epochenbeginn 10000, Anfragen 9600/9700/9800 (+50) | B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Ze
+   dash_epoch_check.js                      RESULT dash-epoch PASS 13/13 -> OHNE ERGEBNIS  · loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart (ohne Rückdatie
+# N5 9b596bfb4a00 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   dash_bind_check.js                       RESULT dash-bind PASS 32/32 -> OHNE ERGEBNIS  · Epoche: vor Beginn angefragt, danach angekommen → zählt nicht (keine-treffer)
+   dash_epoch_b3_check.js                   ERGEBNIS: 15 von 15 -> ERGEBNIS: 10 von 15  · B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Ze | B3: Anfragebeginn vor, Antwort nach der Grenze
+# N6 baf1b6f956a6 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_dash_fp.py                          ERGEBNIS: 31 von 31 -> ERGEBNIS: 30 von 31  · P0-B B4: Plan mit 10 Stücken (PT40S / 4 s, startNumber 1)
+   test_dash_plan_window.py                 ERGEBNIS: 28 von 28 -> ERGEBNIS: 19 von 28  · B4 $Time$ mit PTO: nur Zeiten 8, 12, 16 im Plan; 0, 4, 20 nicht | B4 BaseURL-Alternative b: 6 außerhalb des Plans
+# N7 dfeb9a06696b aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_dash_plan_window.py                 ERGEBNIS: 28 von 28 -> ERGEBNIS: 25 von 28  · B4 $Time$ mit PTO: nur Zeiten 8, 12, 16 im Plan; 0, 4, 20 nicht | B4 Periodenfenster first>0 (PTO 8, startNumber 10): nur 12, 13, 14 im Plan; 10, 
+# N8 b020b3cbbfe4 aktiviert | Entwickler: True | gegen Kontrolle: erkannt | aufgeräumt True
+   test_dash_alt.py                         ERGEBNIS: 12 von 12 -> ERGEBNIS: 11 von 12  · … CDN-Wechsel innerhalb einer Folge (Stück 1–2 von A, 3–4 von B) → nicht gebunde
+   test_dash_plan_window.py                 ERGEBNIS: 28 von 28 -> ERGEBNIS: 28 von 28  

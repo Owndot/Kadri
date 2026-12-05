@@ -1,0 +1,4 @@
+--- prod/content.js (nach dem Bau)
++++ prod/content.js (mutiert)
+-root = hostEl.attachShadow({ mode: 'closed' });
++root = hostEl.attachShadow({ mode: 'open' });

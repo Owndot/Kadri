@@ -1,0 +1,17 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 89a1429..1f82cca 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -138,11 +138,7 @@
+     // in Konkurrenz (die Registry hält nur Bindungen; Konkurrenz und Verfall zeigt allein die aktuelle Entscheidung)
+     try {
+       const mine = dashInfo.get(dashUrlKey(new URL(d.offer.url).href)), b = dashBindingFor(d.v);
+-      const own = mine ? b.list.filter((e) => e.p === mine) : [];
+-      if (own.length !== 1) return false;
+-      const r = b.res[own[0].key];
+-      if (!r || r.state !== 'bound' || (r.alt || '') !== (d.offer.alt || '')) return false;
+-      if (b.list.some((e) => e.p !== mine && b.res[e.key] && (b.res[e.key].state === 'bound' || b.res[e.key].reason === 'konkurrenz'))) return false;
++      if (!b.list.some((e) => b.res[e.key] && b.res[e.key].state === 'bound')) return false;
+     } catch (e) { return false; }
+     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
+     return !!(sel.ok && sel.bind.player === bind.player && sel.bind.gen === bind.gen && sel.bind.rev === bind.rev);

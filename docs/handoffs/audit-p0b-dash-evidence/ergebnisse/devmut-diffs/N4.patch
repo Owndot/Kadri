@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 399eef9..7f0589a 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -332,7 +332,7 @@
+   function dashEpochOf(v) {
+     dashEpochNote(v);
+     const r = dashEpoch.get(v) || { t: Date.now(), by: 'beobachtet' };
+-    return { from: Math.max(navAt, r.t), by: r.by, at: r.t };
++    return { from: Math.max(navAt, dashEpochSeen(r.by) || r.by === 'seite-loadstart' ? r.t - 500 : r.t), by: r.by, at: r.t };
+   }
+   // Zeitpunkt, ab dem (streng danach angefragte) Abrufe zum aktuellen Medium dieses Videos zählen (Bindung, Angebot, Diagnose)
+   const dashFromOf = (v) => dashEpochOf(v).from;

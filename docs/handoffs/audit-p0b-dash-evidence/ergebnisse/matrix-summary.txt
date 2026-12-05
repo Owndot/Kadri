@@ -1,0 +1,12 @@
+start 17:23:12 load 0.64 0.54 0.72
+MATRIX basex full exit=0 7 ERGEBNIS: 324 von 331 17:29:29
+MATRIX end full exit=0 7 ERGEBNIS: 324 von 331 17:35:48
+MATRIX basex p1-2 exit=0 0 ERGEBNIS: 11 von 11 17:36:02
+MATRIX end p1-2 exit=0 0 ERGEBNIS: 11 von 11 17:36:16
+MATRIX basex p1-3 exit=0 0 ERGEBNIS: 11 von 11 17:36:30
+MATRIX end p1-3 exit=0 0 ERGEBNIS: 11 von 11 17:36:43
+MATRIX basex p1-4 exit=0 0 ERGEBNIS: 11 von 11 17:36:57
+MATRIX end p1-4 exit=0 0 ERGEBNIS: 11 von 11 17:37:12
+MATRIX basex p1-5 exit=0 0 ERGEBNIS: 11 von 11 17:37:25
+MATRIX end p1-5 exit=0 0 ERGEBNIS: 11 von 11 17:37:39
+MATRIX FERTIG 17:37:39

@@ -1,0 +1,22 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 578670d..4efa2a4 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -260,7 +260,7 @@ function typeProbeReserve(url) {
+     const key = await typeProbeKey(url);
+     const { store, t } = await typeProbeTable();
+     const hit = t[key];
+-    if (hit) return { ok: false, type: hit.t === 'hls' || hit.t === 'dash' ? hit.t : 'unknown' };
++    if (hit) return { ok: false, type: hit.t || 'unknown' };
+     if (Object.keys(t).length >= TYPE_PROBE_SLOTS) return { ok: false, type: 'unknown' };
+     t[key] = { at: Date.now() };
+     await store.set({ [TYPE_PROBE_STORE]: t });
+@@ -269,7 +269,7 @@ function typeProbeReserve(url) {
+ }
+ // Nach dem Abruf nur ein einschränkendes Ergebnis vermerken; die Sperre selbst bleibt in jedem Fall bestehen.
+ function typeProbeNote(key, type) {
+-  if (!key || (type !== 'hls' && type !== 'dash')) return Promise.resolve();
++  if (!key || (type !== 'hls' && type !== 'dash' && type !== 'file')) return Promise.resolve();
+   return typeProbeSerial(async () => {
+     const { store, t } = await typeProbeTable();
+     if (t[key]) { t[key].t = type; await store.set({ [TYPE_PROBE_STORE]: t }); }

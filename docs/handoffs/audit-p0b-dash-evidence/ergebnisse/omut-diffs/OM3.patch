@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index d8159ff..f33ae98 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -469,7 +469,7 @@
+       // kein Beleg); ein Anfragebeginn nach der Ankunft oder in der Zukunft (unklarer Uhrenbezug) zählt nicht
+       const known = (h) => typeof h.s === 'number' && isFinite(h.s) && h.s > 0 && typeof h.t === 'number' && h.s <= h.t && h.s <= now + 1000;
+       const valid = (m.hits || []).filter((h) => Number.isInteger(h.idx));
+-      const hs = valid.filter((h) => known(h) && h.s > from);
++      const hs = valid.filter((h) => known(h) && h.s >= from);
+       // (nur Diagnose für start-unknown: Abrufe ohne verwertbaren Anfragebeginn, angekommen ab der Grenze – nie ein Treffer)
+       const unknown = valid.filter((h) => !known(h) && h.t >= from).length;
+       const by = new Map();

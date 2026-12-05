@@ -1,0 +1,13 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 89a1429..9b7e0f0 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -125,7 +125,7 @@
+       if (!d.v.isConnected || d.v.ownerDocument !== document || d.doc !== document) return false;
+       ep = dashEpochOf(d.v);
+     } catch (e) { return false; }
+-    if (!ep || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;   // neue Medienepoche (Quellen-/Medienwechsel)
++    if (!ep) return false;   // neue Medienepoche (Quellen-/Medienwechsel)
+     let now = null;
+     try {
+       dashObserveFor(d.v, d.x.ctx);   // aktuelle Netz-Kandidaten nachtragen

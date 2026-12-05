@@ -1,0 +1,144 @@
+OK   echter Kanal-Helfer mit Download-Engine
+OK   ohne Kopplung: kein Eintrag „Mit Helper herunterladen“; fremder Server: nur „Im Browser öffnen“, kein „Im Browser herunterladen“  – ['Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   ohne Kopplung: Grund im Menü statt stillem Weglassen („nicht gekoppelt“)  – ['Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … nichts beim Helfer angefragt
+OK   Kopplung über die Einstellungsseite
+OK   nach der Kopplung: Menü fragt erneut, „Mit Helper herunterladen“ erscheint ohne Neuöffnen des Players  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   gekoppelt: Eintrag „Mit Helper herunterladen“ im Download-Menü  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … Unterzeile „diese Wiedergabe“ (genau diese Datei hat der Browser im Player geladen)  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Tipp auf ⬇ öffnet nur die Auswahl – kein automatischer Download  – ['Mit Helper herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   öffentliche MP4: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Tipp auf den Eintrag startet (Hinweis)  – ['Helfer-App startet den Download …']
+OK   Fertig: Hinweis „Gespeichert in Download/Video-Assistent“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … Datei beim Helfer, volle Größe, Name = Seitentitel  – ['Testclip_MP4.mp4:341917']
+OK   … genau eine Anfrage des Helfers, ohne Cookie, Authorization, Referer  – [{'path': '/videos/pub.mp4', 'query': 'sig=SECRET-A', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   … Video läuft weiter
+OK   Seek-Vorschau: beim Ziehen sichtbares Vorschaubild (kleines Bild, gekoppelter Helfer, fremde MP4)  – {'cls': 'vprev img on', 'n': 25, 'pvReady': 4, 'pvErr': 0}
+OK   … Spulen selbst: nach dem Loslassen springt das Video (getrennt von der Vorschau)  – [5.9285, 10.4396]
+OK   Testaufbau: eigene MP4-Anfrage angehalten, Seite war bereits geladen
+OK   Ungeladener MP4-Kandidat: kein Helfer-Eintrag trotz sichtbarer Seiten-Brücke  – [0, [['Helfer-App: keine speicherbare Quelle erkannt', 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]]
+OK   … kein automatischer Helfer-Abruf
+OK   Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … auch dann nur Angebot, kein Download ohne Tipp
+OK   Dreifachtipp: genau ein Download beim Helfer  – 1
+OK   Fortschritt im Player-Menü (Prozent, MB) und Abbrechen angeboten  – [['Helfer-App: Lädt …', '27 % · 0,0 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … statt „Mit Helper herunterladen“ (kein zweiter Start möglich)
+OK   Kadri-Menü: „Downloads über die Helfer-App“ mit Name und Fortschritt  – Downloads über die Helfer-AppTestclip MP4Lädt … · 31 % · 0,1 / 0,3 MBAbbrechen
+OK   … ohne Adresse  – Downloads über die Helfer-AppTestclip MP4Lädt … · 31 % · 0,1 / 0,3 MBAbbrechen
+OK   Popup zeigt keine früheren Erfolge
+OK   Hintergrund: Start nur aus Kadris Inhaltsskript, nur feste Felder (Menü, Zusatzfelder, falsche Kennung abgelehnt)  – [{'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}]
+OK   Service Worker beendet (MV3) während des Downloads
+OK   … danach weiter mit echtem Stand (neuer Service Worker fragt dlstatus)  – [['Helfer-App: Lädt …', '53 % · 0,1 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Abbruch: Startvoraussetzung – Tipp auf „Download abbrechen“ ausgeführt
+OK   Abbruch: Hinweis „Abgebrochen“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Wird abgebrochen … · 62 % · 0,2 / 0,3 MB', 'Abgebrochen']
+OK   … Teil-Datei beim Helfer entfernt, keine Datei veröffentlicht  – ['Testclip_MP4.mp4:341917']
+OK   … danach wieder „Mit Helper herunterladen“ (bewusst neu starten)  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Verbindungsabbruch: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Verbindungsabbruch: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Kanal des Helfers neu gestartet
+OK   … Download wird trotzdem fertig gemeldet (Sitzung neu, dlstatus)  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … ein einziger Abruf
+OK   Helfer-Neustart: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Helfer-Neustart: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Helfer-Prozess neu gestartet (Kopplung, Journal und Download-Modus aus dem Zustand)
+OK   … Hinweis „Unterbrochen (Helfer neu gestartet)“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Unterbrochen – öffne die Helfer-App (setzt bis zu 6 h automatisch fort) oder starte erneut']
+OK   … keine Teil-Datei, nicht automatisch neu gestartet
+OK   Browser-Neustart: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Browser-Neustart: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Browser neu gestartet: Player zeigt den laufenden Auftrag (aus dem Speicher, Stand vom Helfer)  – [['Helfer-App: Lädt …', '32 % · 0,1 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … fertig gemeldet  – ['Gespeichert in Download/Video-Assistent']
+OK   … kein zweiter Start (ein Abruf)
+OK   Speicherberechtigung: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Speicherberechtigung: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   ohne Speicherberechtigung: verständlicher Hinweis  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Helfer-App: Speicherzugriff fehlt – in der App erlauben']
+OK   Anmeldung: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Anmeldung: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Anmeldung verlangt: Hinweis, direkter Download nicht möglich  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Server verlangt Anmeldung – direkter Download nicht möglich']
+OK   … Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN  – [{'path': '/videos/login.mp4', 'query': 'auth=1&token=SECRET-C', 'browser': True, 'cookie': 'sess=browser-session-cookie', 'auth': '', 'ref': 'http://127.0.0.1:8790/', 'range': 'bytes=0-'}, {'path': '/videos/login.mp4', 'query': 'auth=1&token=SECRET-C', 'browser': True, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8790/', 'range': 'bytes=0-4095'}, {'path': '/videos/login.mp4', 'query': 'auth=1&token=SECRET-C', 'browser': True, 'cookie': 'sess=browser-session-cookie', 'auth': '', 'ref': '', 'range': 'bytes=0-4095'}
+OK   … kein Wechsel auf einen anderen Weg (keine weitere Anfrage, kein Browser-Download)
+OK   … Wiedergabe unverändert
+OK   HTTP 404: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   HTTP 404: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   HTTP 404: Datei nicht gefunden  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Datei nicht gefunden']
+OK   HTTP 404: Diagnose trennt Helfer- und Browserantwort (Helfer 404, Browser ohne Sitzung 200)  – Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Refer
+OK   HTTP 404: Vergleichsabrufe genau zweimal (A, B), nie Cookie, Authorization oder Range; A ohne Referer; ein Referer höchstens die Seite; C ohne Bestätigung nicht ausgeführt (Seite hatte ein Sitzungs-Cookie)  – [{'path': '/videos/missing404.mp4', 'query': 'missing=404', 'browser': True, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}, {'path': '/videos/missing404.mp4', 'query': 'missing=404', 'browser': True, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   HTTP 404: Diagnose ohne Adresse  – Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausg
+OK   HTTP 404: Diagnose belegt die Browser-Wiedergabe genau dieser Datei (dekodiertes Bild, Höhe beobachtet)  – Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 �
+OK   HTTP 410: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   HTTP 410: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   HTTP 410: Datei nicht gefunden  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Datei nicht gefunden']
+OK   HTTP 410: Diagnose trennt Helfer- und Browserantwort (Helfer 410, Browser ohne Sitzung 200)  – Typ mp4 · Zustand failed · Grund http_410 nach 2 s · HTTP 410 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Refer
+OK   HTTP 410: Vergleichsabrufe genau zweimal (A, B), nie Cookie, Authorization oder Range; A ohne Referer; ein Referer höchstens die Seite; C ohne Bestätigung nicht ausgeführt (Seite hatte ein Sitzungs-Cookie)  – [{'path': '/videos/missing410.mp4', 'query': 'missing=410', 'browser': True, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}, {'path': '/videos/missing410.mp4', 'query': 'missing=410', 'browser': True, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   HTTP 410: Diagnose ohne Adresse  – Typ mp4 · Zustand failed · Grund http_410 nach 2 s · HTTP 410 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausg
+OK   HTTP 410: Diagnose belegt die Browser-Wiedergabe genau dieser Datei (dekodiertes Bild, Höhe beobachtet)  – Typ mp4 · Zustand failed · Grund http_410 nach 2 s · HTTP 410 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 �
+OK   Popup: zwei echte HTTP-Fehler statt vermeintlich fehlender lokaler Dateien
+OK   Journal unterscheidet HTTP 404 und 410
+OK   Nur gewählter Fehler ausgeblendet
+OK   Ausblenden bleibt nach erneutem Öffnen erhalten
+OK   Schließen verändert weder Downloadjournal noch Fehlerursachen
+OK   spätes HTTP 404: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   spätes HTTP 404: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Diagnosefenster zeigt beim Öffnen die anonymisierte Fassung (ohne Adressteile)  – [[], 'Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30\nBrowser: Chrome 158 · Fenster: Hauptseite · Videos auf der']
+OK   R3: Fehler nach Schließen des Players erscheint in der Diagnose (Helfer 404, Vergleich ohne Sitzung)  – ['Helfer-Download: Typ mp4 · Zustand failed · Grund http_404 nach 4 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Re
+OK   R3: Wiedergabe-Beleg vom Start bleibt; Nachbeobachtung bei geschlossenem Player: nicht prüfbar  – ['Helfer-Download: Typ mp4 · Zustand failed · Grund http_404 nach 4 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer 
+OK   Anonymisierte Diagnose: Zustand, Grundcode und Vergleich enthalten  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+OK   Anonymisierte Diagnose: keine Hosts, Ports, Pfade, Abfragen, Token, Dateinamen oder Seitentitel  – []
+OK   Diagnosefenster zeigt beim Öffnen die anonymisierte Fassung (ohne Adressteile)  – [[], 'Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30\nBrowser: Chrome 158 · Fenster: Hauptseite · Videos auf der']
+OK   Anonymisierte Diagnose mit offenem Player: Quellen als Art/Rolle/Bindung, ohne Adressteile  – [[], 'Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30\nBrowser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 3\nFenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0\nVideo-Element: Quelle mp4 · pausiert · Bereitschaft 4 · Auflösung 360p · gepuffert 12 s · DRM nein\nHelfer-Fähigkeiten: MP4 ja · HLS nein · DASH nein · abgefragt vor 2 s\nQuellen am Video (1):\n 1. mp4:unknown · Bindung bound(element-src,element-playing
+OK   … die interne Diagnose enthält dagegen Adressteile (Kontrolle des Tests)
+OK   HTTP 404 auch ohne Sitzung: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   HTTP 404 auch ohne Sitzung: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Ohne Sitzung auch im Browser 404: Diagnose zeigt es  – Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 404 · B mit Referer, ohne Cookies HTTP 404 · C mit Brows
+OK   R3: Ergebnis der passiven Nachbeobachtung (Browser lud weiter / keine neuen Daten / Medienfehler)  – ['Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 1 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 404 · B m
+OK   … Nachbeobachtung ohne zusätzlichen Abruf (kein Helfer-, kein Vergleichsabruf)
+OK   … danach kein weiterer Abruf des Helfers
+OK   Hauptframe ohne Video, Wiedergabe im Cross-Origin-iframe
+OK   Eigener Player spielt die direkte MP4
+OK   C3-Angebot auch im iframe; noch kein Download gestartet  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   iframe: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Popup bestätigt gerade abgeschlossenen iframe-Download
+OK   Bestätigung verschwindet automatisch
+OK   Interne abgeschlossene Aufträge bleiben gespeichert
+OK   Popup öffnet ohne Erfolgshistorie
+OK   Iframe-Download: einmal und ohne Cookie, Authorization oder Referer  – [{'path': '/videos/frame.mp4', 'query': 'rate=30000', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   HLS im iframe spielt, C3-MP4-Eintrag bleibt ausgeschlossen  – [['Helfer-App: Stream erkannt', 'Diese Helfer-App-Version speichert keine Streams']]
+OK   HLS verursacht keinen automatischen Helfer-Download
+OK   HLS-Seite: eigener Player spielt den Stream (hls.js), nicht eine der MP4  – blob:
+OK   Bei laufendem HLS: genau die zwei gebundenen MP4 angeboten (720p, 360p)  – [['Mit Helper herunterladen', 'MP4 · 720p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft'], ['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']]
+OK   … Init des Streams (als <source type=video/mp4>), JSON-LD-MP4 und Quelle eines anderen Videos nicht angeboten  – ['MP4 · 720p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']
+OK   … beide als „laut Seite, Länge/Inhalt ungeprüft“ – nicht als die laufende Wiedergabe ausgegeben  – ['MP4 · 720p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']
+OK   … Menü öffnen lädt nichts (kein Helfer- oder Browserabruf der MP4)  – []
+OK   HLS-Seite: Startvoraussetzung – Tipp auf „Mit Helper herunterladen · 720p“ ausgeführt
+OK   … gespeichert (Hinweis)  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … genau ein Abruf der gewählten MP4, ohne Cookie, Authorization, Referer  – [{'path': '/videos/alt720.mp4', 'query': 'sig=ALT-A&x=2&x=1&h=a%2Fb', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   … Adresse unverändert (Reihenfolge, doppelte Parameter, %-Escapes)  – sig=ALT-A&x=2&x=1&h=a%2Fb
+OK   … keine andere Qualität, kein anderes Video, keine Seitendaten-MP4 abgerufen  – []
+OK   … Datei vollständig beim Helfer (Name = Seitentitel)  – ['Frame_host.mp4:341917', 'HLS_mit_MP4-Alternativen.mp4:341917', 'Testclip_MP4_(1).mp4:341917', 'Testclip_MP4_(2).mp4:341917', 'Testclip_MP4.mp4:341917']
+OK   … Wiedergabe bleibt beim HLS-Stream und läuft weiter (keine Umschaltung, kein Sprung zurück)  – ['blob:', 5.048871, 7.317353]
+OK   Medienwechsel: Auswahl vorher angeboten  – [['Mit Helper herunterladen', 'MP4 · 720p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft'], ['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']]
+OK   … Tipp auf den alten Eintrag: verweigert mit Hinweis, kein Start  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent', 'Die Quelle hat sich geändert – bitte erneut auswählen']
+OK   … danach keine Geister-Einträge aus dem alten Medium  – [['Helfer-App: Stream erkannt', 'Diese Helfer-App-Version speichert keine Streams']]
+OK   Testseite: eigener Player spielt den HLS-Stream  – blob:
+OK   Testseite: zwei Einträge 360p und 180p, beide „laut Seite“  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft'], ['Mit Helper herunterladen', 'MP4 · 180p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']]
+OK   Testseite: Tipp auf 360p ausgeführt
+OK   … 360p vollständig beim Helfer (1176524 Bytes = 60-s-Testdatei)  – [['Frame_host.mp4:341917', 'HLS_mit_MP4-Alternativen.mp4:341917', 'Kadri_C3__HLS_mit_zwei_MP4-Alternativen.mp4:1176524', 'Testclip_MP4_(1).mp4:341917', 'Testclip_MP4_(2).mp4:341917', 'Testclip_MP4.mp4:341917'], ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung'], 'Typ mp4 · Zustand running · Phase unbekannt · Aufruf start · Quelle mp4/unknown 360p · Herkunft element/element-source · Bindung bound:element-source · im Player geladen nein · Identit
+OK   … 360p: Auftrag abgeschlossen (Zustand done)
+OK   … 360p: genau ein Helfer-Abruf, ohne Cookie, Authorization, Referer  – [{'path': '/public/clip-360-h264.mp4', 'query': '', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   Testseite: Tipp auf 180p ausgeführt
+OK   … 180p vollständig beim Helfer (753098 Bytes = 60-s-Testdatei)  – [['Frame_host.mp4:341917', 'HLS_mit_MP4-Alternativen.mp4:341917', 'Kadri_C3__HLS_mit_zwei_MP4-Alternativen_(1).mp4:753098', 'Kadri_C3__HLS_mit_zwei_MP4-Alternativen.mp4:1176524', 'Testclip_MP4_(1).mp4:341917', 'Testclip_MP4_(2).mp4:341917', 'Testclip_MP4.mp4:341917'], ['Gespeichert in Download/Video-Assistent', 'Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung'], 'Typ mp4 · Zustand running · Phase unbekannt · Aufruf start · Quelle mp4/unknown 180p · 
+OK   … 180p: Auftrag abgeschlossen (Zustand done)
+OK   … 180p: genau ein Helfer-Abruf, ohne Cookie, Authorization, Referer  – [{'path': '/public/clip-180-h264.mp4', 'query': '', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   Testseite: HLS läuft währenddessen weiter
+OK   Cross-Origin-iframe: dieselben zwei MP4 des Videos im Fenster angeboten, nichts aus dem Werbe-iframe  – [['Mit Helper herunterladen', 'MP4 · 720p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft'], ['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · laut Seite, Länge/Inhalt ungeprüft']]
+OK   … Tipp startet genau diese Datei (360p)  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … Werbung nie an den Helfer
+OK   Ohne Dateiendung: „Mit Helper herunterladen“ aus der eigenen Wiedergabe (Typ prüft die Helfer-App, diese Wiedergabe)  – [['Mit Helper herunterladen', 'Video (Typ prüft die Helfer-App) · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … kein Browser-Download-Angebot für eine Datei eines anderen Servers  – [['Mit Helper herunterladen', 'Video (Typ prüft die Helfer-App) · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … Tipp startet einen Helfer-Auftrag, Datei fertig  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … genau ein Helfer-Abruf, kein neuer Tab, keine Navigation  – (1, 1, True)
+OK   Pfad …/123.mp4/: „Mit Helper herunterladen“ mit MP4  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Speicher der Erweiterung ohne URL, Pfad oder Token  – []
+OK   Hinweise ohne URL oder Token  – []
+OK   alter Klartext-Port 47811 nie angesprochen  – []
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 143 von 143

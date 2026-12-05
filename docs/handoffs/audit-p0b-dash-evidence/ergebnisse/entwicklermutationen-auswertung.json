@@ -1,0 +1,806 @@
+[
+ {
+  "id": "M1",
+  "diffSha256": "cff270221a4d6c1d1d9121b99168f92de4193ff86ee63f04227a6a75fbdcfe49",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_nocors_type.py": {
+    "control": "ERGEBNIS: 16 von 16",
+    "controlLog": "logs/end/comp/test_p0a_nocors_type.log",
+    "mutant": "ERGEBNIS: 5 von 16",
+    "killedBy": [
+     "A1 .mp4-HLS ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart, kein Seek",
+     "A1 Wiederaufnahme aus: 0 MPD-Kind-Abrufe",
+     "A6 .mp4?token ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart",
+     "F2 Schließen vor der Masterantwort (3 s verzögert): 0 MPD-Kind-Abrufe, kein Originalstart",
+     "Funktionsverlust: MP4 ohne CORS ohne lesbaren Dateibeleg",
+     "Laufendes fremdherkunftiges Original ohne CORS: 0 neue Abrufe an die MPD-Variante, kein Kadri-Start, läuft weiter",
+     "R1 .mp4 -> 302 -> endungsloser Master ohne CORS: 0 MPD-Kind-Abrufe",
+     "R2 .mp4 -> 302 -> .mp4-Master ohne CORS: 0 MPD-Kind-Abrufe",
+     "R5 gleiche Herkunft .mp4 -> 302 -> fremde Site ohne CORS: 0 MPD-Kind-Abrufe",
+     "R6 .mp4?a=1 -> 302 -> .mp4?b=2 ohne CORS: 0 MPD-Kind-Abrufe",
+     "Wiederöffnen der .mp4-HLS-Quelle ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M10",
+  "diffSha256": "6ee8800ab4f8f3ccc2d1601671a487905ca9880bc719bd40307da924e052a144",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 53 von 55",
+    "killedBy": [
+     "kein Abruf: http-Seite, https-Quelle (anderes Schema)",
+     "kein Abruf: https-Seite, http-Quelle (Herabstufung)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M2",
+  "diffSha256": "d659f30fc284262ef2d799a7d8f1c9e0672571677e65e2c396f66f78178a7d92",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_type_probe_ext.py": {
+    "control": "ERGEBNIS: 35 von 35",
+    "controlLog": "logs/end/ext/test_p0a_auth_type_probe_ext.log",
+    "mutant": "ERGEBNIS: 33 von 35",
+    "killedBy": [
+     "E14: gefälschte KADRI_HOOKS/__KADRI__ der Seite",
+     "E5: andere Site"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 51 von 55",
+    "killedBy": [
+     "kein Abruf: andere Site",
+     "kein Abruf: co.uk: andere Site",
+     "kein Abruf: eu.org: andere Unterseite",
+     "kein Abruf: github.io: andere Unterseite"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M3",
+  "diffSha256": "d255f05f45b402cdb9ab00b514461b3722c52f08a8d5ec598ef11717334ce193",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 53 von 55",
+    "killedBy": [
+     "Range ignoriert (32 MiB in 64-KiB-Stücken): nach dem ersten Stück abgebrochen, Leser beendet, kein Vollpuffer, Typ file",
+     "kleine Stücke: höchstens 4096 Bytes gelesen (5 Stücke à 1000), dann Abbruch"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M4",
+  "diffSha256": "3064421fa447f66e49b1ba037134ff5f105bf273752b67d4db36cfb42dad87a8",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 54 von 55",
+    "killedBy": [
+     "gleiche Site (Subdomain): genau ein Abruf, GET, nur Range 0-4095, credentials include, redirect error, no-store, kein Referrer"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M6",
+  "diffSha256": "3bcc8d2c89f40e06d3b8b0a2aed40be0928537b02649bf704e89d0a046f6cfeb",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_nogo_ext.py": {
+    "control": "ERGEBNIS: 19 von 19",
+    "controlLog": "logs/end/ext/test_p0a_auth_nogo_ext.log",
+    "mutant": "ERGEBNIS: 15 von 17",
+    "killedBy": [
+     "B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben",
+     "B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 45 von 55",
+    "killedBy": [
+     "B-1 Gedächtnis hls: zweiter Versuch ohne Abruf liefert hls (verschärfend), nie file",
+     "B-4 4 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort",
+     "B-4 8 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort",
+     "B-4 Neustart des Service Workers: kein zweiter Abruf innerhalb der Sperrzeit, Ergebnis unknown",
+     "B-4 Sperrzeit: nach 9:59 kein Abruf, nach 10:01 ein neuer zulässiger Versuch",
+     "B-4 vier gleichzeitige Anfragen derselben Adresse: genau ein Abruf",
+     "B-4 volle Sperrliste: ältester aktiver Eintrag bleibt gesperrt (kein Verdrängen), kein Abruf",
+     "Gedächtnis nach 403: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file",
+     "Gedächtnis nach Erfolg (file): zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file",
+     "Gedächtnis nach Fehler: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M7",
+  "diffSha256": "2b26609f023c04c82fece6f0d54c3f628012d8d918e3fca9165b8adb66fb957e",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_type_probe.py": {
+    "control": "ERGEBNIS: 22 von 22",
+    "controlLog": "logs/end/comp/test_p0a_auth_type_probe.log",
+    "mutant": "ERGEBNIS: 21 von 22",
+    "killedBy": [
+     "K4: andere Site"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M8",
+  "diffSha256": "f5cdc0a4cafc32641c7161997c6189bfd400d1c23f995105dee75305506c5776",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 51 von 55",
+    "killedBy": [
+     "kein Abruf: andere Site",
+     "kein Abruf: co.uk: andere Site",
+     "kein Abruf: eu.org: andere Unterseite",
+     "kein Abruf: github.io: andere Unterseite"
+    ]
+   }
+  }
+ },
+ {
+  "id": "M9",
+  "diffSha256": "503f5af6e3e30f72064bf5f16950f06d95cd2252196afcb239bff6f792377e84",
+  "activated": true,
+  "devDetected": false,
+  "devCrashOnly": false,
+  "detectedVsControl": false,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 55 von 55",
+    "killedBy": []
+   },
+   "x_bridge_audit.js": {
+    "control": "ERGEBNIS: 14 von 14",
+    "controlLog": "logs/end/x_bridge_audit.log",
+    "mutant": "ERGEBNIS: 14 von 14",
+    "killedBy": []
+   }
+  }
+ },
+ {
+  "id": "M9b",
+  "diffSha256": "05e0d16393c461eed224a377f815407a16dca2aac0d1530cde5e01fa14fa798b",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 50 von 55",
+    "killedBy": [
+     "Abruf scheitert (z. B. Weiterleitung bei redirect:error): Fehlermeldung ohne Adresse, Regeln zurückgesetzt",
+     "Seite selbst im eigenen Netz, gleiche Adresse: erlaubt (bestehende exakte Freigabe), danach zurückgesetzt",
+     "Zeitgrenze 10 s: abgebrochen (10003 ms), Regeln zurückgesetzt",
+     "nach dem Abruf: keine temporären Regeln, Regel 80 ohne Ausnahme",
+     "nach den Ablehnungen: keine temporären Regeln, Regel 80 ohne Ausnahme"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA1",
+  "diffSha256": "16c25b028ca59f3057ca94a6992599a3438559cf89c66df313e1ed2013b9ae7b",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_probe_binding.py": {
+    "control": "ERGEBNIS: 9 von 9",
+    "controlLog": "logs/end/comp/test_p0a_auth_probe_binding.log",
+    "mutant": "ERGEBNIS: 9 von 9",
+    "killedBy": []
+   },
+   "test_p0a_auth_type_probe.py": {
+    "control": "ERGEBNIS: 22 von 22",
+    "controlLog": "logs/end/comp/test_p0a_auth_type_probe.log",
+    "mutant": "ERGEBNIS: 21 von 22",
+    "killedBy": [
+     "K1: späterer HLS-Beleg nach angemeldetem Dateibeleg"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA2",
+  "diffSha256": "08b7509e2b9e1e482d4bb4283b60e5ad953df91b7005f5ff8a273e8d7cd573e9",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_nogo_ext.py": {
+    "control": "ERGEBNIS: 19 von 19",
+    "controlLog": "logs/end/ext/test_p0a_auth_nogo_ext.log",
+    "mutant": "ERGEBNIS: 18 von 19",
+    "killedBy": [
+     "B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe"
+    ]
+   },
+   "test_p0a_auth_probe_binding.py": {
+    "control": "ERGEBNIS: 9 von 9",
+    "controlLog": "logs/end/comp/test_p0a_auth_probe_binding.log",
+    "mutant": "ERGEBNIS: 8 von 9",
+    "killedBy": [
+     "B-1 gleiches Dokument: zweiter Öffnungsvorgang erhält keinen alten Dateibeleg"
+    ]
+   },
+   "test_p0a_auth_type_probe.py": {
+    "control": "ERGEBNIS: 22 von 22",
+    "controlLog": "logs/end/comp/test_p0a_auth_type_probe.log",
+    "mutant": "ERGEBNIS: 21 von 22",
+    "killedBy": [
+     "K5: früherer, während seines Vorgangs gültiger Dateibeleg gibt den neuen Vorgang derselben Adresse nicht frei (weder vor noch nach dessen eigener, gedrosselter Antwort)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA3",
+  "diffSha256": "cca68de01f5e4e00e3bc4cfaec6b025e189368315f4161f89df86a62045039d0",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 53 von 55",
+    "killedBy": [
+     "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft (Sandbox)",
+     "B-2 player-resolve aus opakem Hauptfenster: anonym"
+    ]
+   },
+   "x_audit_ext.py[b2]": {
+    "control": "ERGEBNIS: 12 von 12",
+    "controlLog": "logs/end/x_audit_ext.log",
+    "mutant": "ERGEBNIS: 0 von 2",
+    "killedBy": [
+     "B-2 opakes Hauptfenster (CSP sandbox) mit CORS (player-resolve): keine Kadri-Anfrage mit Cookies",
+     "B-2 opakes Hauptfenster (CSP sandbox) ohne CORS (Typprobe): keine Kadri-Anfrage mit Cookies"
+    ]
+   },
+   "x_bridge_audit.js": {
+    "control": "ERGEBNIS: 14 von 14",
+    "controlLog": "logs/end/x_bridge_audit.log",
+    "mutant": "ERGEBNIS: 12 von 14",
+    "killedBy": [
+     "B2 player-resolve aus opakes Hauptfenster (CSP sandbox): anonym",
+     "B2f opakes Hauptfenster: keine Typprobe"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA4",
+  "diffSha256": "af67d12af1ed04f77f4e2ae00945ceba0bd2ef0df0ac9fc262619649178d77e4",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_prod_ext.py_(prod)": {
+    "control": "ERGEBNIS: 7 von 7",
+    "controlLog": "logs/end/ext/test_p0a_auth_prod_ext.log",
+    "mutant": "ERGEBNIS: 3 von 6",
+    "killedBy": [
+     "MA4 Laufzeit: Kadris Oberfläche liegt in einem geschlossenen Shadow-DOM (für die Seite unsichtbar)",
+     "MA4 Produktfassung: geschlossenes Shadow-DOM, keine Testmarkierung im gebauten Inhaltsskript",
+     "MA4 echte Eingabe (Produktfassung): genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle"
+    ]
+   },
+   "x_audit_ext.py[b3]_(prod)": {
+    "control": "ERGEBNIS: 12 von 12",
+    "controlLog": "logs/end/x_audit_ext.log",
+    "mutant": "ERGEBNIS: 3 von 5",
+    "killedBy": [
+     "B-3 Produktfassung, echte Eingabe: genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle (src)",
+     "B-3 Produktfassung: Seitenskript (Host-click, elementFromPoint, synthetische Zeiger/Tastatur, Video-Ereignisse) löst keinen Öffnungsvorgang und keine angemeldete Typprobe aus"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA5",
+  "diffSha256": "04aea0791164735ebb239317dc12945fd6e8250b5ff9505ef512bf46c0c8b26c",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_dnr_ext.py": {
+    "control": "ERGEBNIS: 5 von 5",
+    "controlLog": "logs/end/ext/test_p0a_auth_dnr_ext.log",
+    "mutant": "ERGEBNIS: 4 von 5",
+    "killedBy": [
+     "MA5: nach dem Neustart des Service Workers (ohne weiteren Kadri-Abruf) ist die Ausnahme der Kopfphase entfernt"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 54 von 55",
+    "killedBy": [
+     "MA5 Regel 80: Ausnahme der Kopfphase stand (Voraussetzung) und ist nach dem Start des neuen Hintergrunds entfernt"
+    ]
+   },
+   "x_bridge_audit.js": {
+    "control": "ERGEBNIS: 14 von 14",
+    "controlLog": "logs/end/x_bridge_audit.log",
+    "mutant": "ERGEBNIS: 13 von 14",
+    "killedBy": [
+     "B5 Regel 80: Ausnahme aus der Kopfphase ist nach dem Start-netGuard des neuen Hintergrunds entfernt"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MA6",
+  "diffSha256": "932d2a2c32b875ec5e547429fb99702905715fe644d1ea1ea1058fccffff8355",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 53 von 55",
+    "killedBy": [
+     "B-4 4 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort",
+     "B-4 8 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort"
+    ]
+   },
+   "x_bridge_audit.js": {
+    "control": "ERGEBNIS: 14 von 14",
+    "controlLog": "logs/end/x_bridge_audit.log",
+    "mutant": "ERGEBNIS: 13 von 14",
+    "killedBy": [
+     "B4 vier gleichzeitige Anfragen derselben Adresse bei asynchronem Speicher (15 ms): genau ein Abruf"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB1a",
+  "diffSha256": "33527fecfd134e42d549a2787adc4cd45c042e2dfb6deda639ab9ddaf28ba04f",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_nogo_ext.py": {
+    "control": "ERGEBNIS: 19 von 19",
+    "controlLog": "logs/end/ext/test_p0a_auth_nogo_ext.log",
+    "mutant": "ERGEBNIS: 17 von 19",
+    "killedBy": [
+     "B-1 T2D Dokument B abgemeldet (Adresse liefert HLS, Variante als MPD bekannt): kein eigenes natives Laden, 0 native Master-, 0 native Variantenabrufe",
+     "B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 52 von 55",
+    "killedBy": [
+     "B-4 Neustart des Service Workers: kein zweiter Abruf innerhalb der Sperrzeit, Ergebnis unknown",
+     "B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ",
+     "Gedächtnis nach Erfolg (file): zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB1b",
+  "diffSha256": "349e746099589d4d9a76a5a33cc8e5ddabe7c2cb15bdb7f62bb4619b8cd0a6b0",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_probe_binding.py": {
+    "control": "ERGEBNIS: 9 von 9",
+    "controlLog": "logs/end/comp/test_p0a_auth_probe_binding.log",
+    "mutant": "ERGEBNIS: 7 von 9",
+    "killedBy": [
+     "B-1 gleiches Dokument: zweiter Öffnungsvorgang erhält keinen alten Dateibeleg",
+     "B-1: angemeldeter Dateibeleg nicht dokumentweit (mediaTypeOf außerhalb des Vorgangs)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB2",
+  "diffSha256": "c9d3783cdf6577d9a498c9638f63969db9fef02e2e1e587a81e511787b7d7c4a",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_nogo_ext.py": {
+    "control": "ERGEBNIS: 19 von 19",
+    "controlLog": "logs/end/ext/test_p0a_auth_nogo_ext.log",
+    "mutant": "ERGEBNIS: 12 von 19",
+    "killedBy": [
+     "B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)",
+     "B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert",
+     "B-2 T3P https, MP4 mit CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)",
+     "B-2 T3P https, MP4 mit CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert",
+     "B-2 positiv: eingebettet, öffentliche MP4 mit CORS",
+     "B-2 verschachtelt A→B→A: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)",
+     "B-2 verschachtelt A→B→A: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 48 von 55",
+    "killedBy": [
+     "B-2 Typprobe abgelehnt ohne Abruf: Dokument nicht aktiv (z. B. Vorab-Rendering)",
+     "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft (Sandbox)",
+     "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster, Tab-Adresse anderer Site (Navigation)",
+     "B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site unter Hauptseite derselben Site (verschachtelt nicht nachweisbar)",
+     "B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site unter fremder Hauptseite",
+     "B-2 player-resolve aus iframe unter fremder Hauptseite: anonym",
+     "B-2 player-resolve aus opakem Hauptfenster: anonym"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB3a",
+  "diffSha256": "d1c4af25da8d6554795789d514eb1788ec2e125435fbbab59c103718ba585f94",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_probe_binding.py": {
+    "control": "ERGEBNIS: 9 von 9",
+    "controlLog": "logs/end/comp/test_p0a_auth_probe_binding.log",
+    "mutant": "ERGEBNIS: 8 von 9",
+    "killedBy": [
+     "B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB3b",
+  "diffSha256": "f4aa7db74e3abfb189ccd093f3b7fc13819091d62de07c6c1ea0427ee348ca57",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_probe_binding.py": {
+    "control": "ERGEBNIS: 9 von 9",
+    "controlLog": "logs/end/comp/test_p0a_auth_probe_binding.log",
+    "mutant": "ERGEBNIS: 6 von 9",
+    "killedBy": [
+     "B-3 Rotation von orig.src über 120 Kandidaten: höchstens eine angemeldete Typprobe je Öffnungsvorgang",
+     "B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden)",
+     "B-3: nach dem Tipp umgeschriebenes orig.src erhält keine angemeldete Probe"
+    ]
+   }
+  }
+ },
+ {
+  "id": "MB4",
+  "diffSha256": "93d03a50e8bacaebc50869310337f856918a13c5291dee061fe3ce2536a9c956",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_p0a_auth_nogo_ext.py": {
+    "control": "ERGEBNIS: 19 von 19",
+    "controlLog": "logs/end/ext/test_p0a_auth_nogo_ext.log",
+    "mutant": "ERGEBNIS: 18 von 19",
+    "killedBy": [
+     "B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers"
+    ]
+   },
+   "type_probe_bridge_check.js": {
+    "control": "ERGEBNIS: 55 von 55",
+    "controlLog": "logs/end/node/type_probe_bridge_check.log",
+    "mutant": "ERGEBNIS: 52 von 55",
+    "killedBy": [
+     "B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ",
+     "B-4 Speicherfehler: kein Abruf, unknown (das Limit öffnet sich nicht)",
+     "MA5 Regel 80: Ausnahme der Kopfphase stand (Voraussetzung) und ist nach dem Start des neuen Hintergrunds entfernt"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N1",
+  "diffSha256": "3861a47b697a5a999f57a35aa6908d4917447ebd14d1758eb7afa32b2564e1dc",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "dash_fresh_check.js": {
+    "control": "ERGEBNIS: 24 von 24",
+    "controlLog": "logs/end/node/dash_fresh_check.log",
+    "mutant": "ERGEBNIS: 16 von 24",
+    "killedBy": [
+     "B2 Knopf: Verfall bei offener Qualitätsauswahl",
+     "B2 Knopf: Verfall vor dem Plan",
+     "B2 Knopf: „läuft schon“ nach Verfall während der Planantwort",
+     "B2 Komparator: eigener Kandidat nicht mehr gebunden (nicht-aktiv)",
+     "B2 Komparator: eigener Kandidat veraltet (nicht mehr gebunden), Fremd-MPD frisch, aber ungebunden",
+     "B2 Player: Verfall bei offener Qualitätsauswahl",
+     "B2 Player: Verfall vor dem Plan",
+     "B2 Player: „läuft schon“ nach Verfall während der Planantwort"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N2",
+  "diffSha256": "120817f5695d5517fd4b4fea9c1f0805a95c09ea2c92bcbc7a24dd736484f74a",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "dash_fresh_check.js": {
+    "control": "ERGEBNIS: 24 von 24",
+    "controlLog": "logs/end/node/dash_fresh_check.log",
+    "mutant": "ERGEBNIS: 20 von 24",
+    "killedBy": [
+     "B2 Knopf: Wechsel während der Planantwort",
+     "B2 Knopf: „läuft schon“ nach Verfall während der Planantwort",
+     "B2 Player: Wechsel während der Planantwort",
+     "B2 Player: „läuft schon“ nach Verfall während der Planantwort"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N3",
+  "diffSha256": "b893d12ee9252addaffba9d8bd9b6f8ce96a5a8b7d81045dd57532103500ece1",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "dash_fresh_check.js": {
+    "control": "ERGEBNIS: 24 von 24",
+    "controlLog": "logs/end/node/dash_fresh_check.log",
+    "mutant": "ERGEBNIS: 22 von 24",
+    "killedBy": [
+     "B2 Komparator: Alternative der aktuellen Bindung weicht vom Angebot ab",
+     "B2 Komparator: Fremd-MPD inzwischen gebunden, eigener Kandidat veraltet"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N4",
+  "diffSha256": "1647beaa93bd4e3bc81550461f170e3e5eb7383ddb80d8776fc6ae2ee2d02e1b",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "dash_epoch_b3_check.js": {
+    "control": "ERGEBNIS: 15 von 15",
+    "controlLog": "logs/end/node/dash_epoch_b3_check.log",
+    "mutant": "ERGEBNIS: 9 von 15",
+    "killedBy": [
+     "B3 Rotnachweis: Epochenbeginn 10000, Anfragen 9600/9700/9800 (+50)",
+     "B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Zeitachse)",
+     "B3: Anfragebeginn vor, Antwort nach der Grenze",
+     "B3: Backfill bei später gelesenem MPD",
+     "B3: Seitenmeldung nach selbst gesehenem loadstart ändert nichts",
+     "B3: emptied beendet die Epoche"
+    ]
+   },
+   "dash_epoch_check.js": {
+    "control": "RESULT dash-epoch PASS 13/13",
+    "controlLog": "logs/end/node/dash_epoch_check.log",
+    "mutant": null,
+    "killedBy": [
+     "loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart (ohne Rückdatierung)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N5",
+  "diffSha256": "9b596bfb4a001d525486ddac40538c2a6f5dd1be2d6c4f8c999ef6f97ecc2e5a",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "dash_bind_check.js": {
+    "control": "RESULT dash-bind PASS 32/32",
+    "controlLog": "logs/end/node/dash_bind_check.log",
+    "mutant": null,
+    "killedBy": [
+     "Epoche: vor Beginn angefragt, danach angekommen → zählt nicht (keine-treffer)"
+    ]
+   },
+   "dash_epoch_b3_check.js": {
+    "control": "ERGEBNIS: 15 von 15",
+    "controlLog": "logs/end/node/dash_epoch_b3_check.log",
+    "mutant": "ERGEBNIS: 10 von 15",
+    "killedBy": [
+     "B3: Anfragebeginn genau an der Grenze (s == from, keine gesicherte gemeinsame Zeitachse)",
+     "B3: Anfragebeginn vor, Antwort nach der Grenze",
+     "B3: Backfill bei später gelesenem MPD",
+     "B3: fehlender Anfragebeginn",
+     "B3: unklarer Uhrenbezug (Anfragebeginn nach Ankunft / in der Zukunft)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N6",
+  "diffSha256": "baf1b6f956a6986e619568350be916a8555d13d0dbaacc3895fa64f5c0687961",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_dash_fp.py": {
+    "control": "ERGEBNIS: 31 von 31",
+    "controlLog": "logs/end/comp/test_dash_fp.log",
+    "mutant": "ERGEBNIS: 30 von 31",
+    "killedBy": [
+     "P0-B B4: Plan mit 10 Stücken (PT40S / 4 s, startNumber 1)"
+    ]
+   },
+   "test_dash_plan_window.py": {
+    "control": "ERGEBNIS: 28 von 28",
+    "controlLog": "logs/end/comp/test_dash_plan_window.log",
+    "mutant": "ERGEBNIS: 19 von 28",
+    "killedBy": [
+     "B4 $Time$ mit PTO: nur Zeiten 8, 12, 16 im Plan; 0, 4, 20 nicht",
+     "B4 BaseURL-Alternative b: 6 außerhalb des Plans",
+     "B4 Nummerierung: Ton 8 und 10 → Darstellung 1 (Position 7, 9); Ton 11 und Bild 8 außerhalb; Bild 5 → Darstellung 0 (Position 4)",
+     "B4 Periodenfenster first>0 (PTO 8, startNumber 10): nur 12, 13, 14 im Plan; 10, 11, 15 nicht",
+     "B4 g02: 4, 5, 6",
+     "B4 g02: 6, 7, 8 (außerhalb des Plans)",
+     "B4 g02: Planfenster aus dem Modell",
+     "B4 g02: ohne übergebene Fenster",
+     "B4 r=-1: Plan endet mit der Periode (Stücke 1–5)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N7",
+  "diffSha256": "dfeb9a06696b9cf81cbbef43ad5155f22d591fa88da61486c005f059fa8d1b4c",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_dash_plan_window.py": {
+    "control": "ERGEBNIS: 28 von 28",
+    "controlLog": "logs/end/comp/test_dash_plan_window.log",
+    "mutant": "ERGEBNIS: 25 von 28",
+    "killedBy": [
+     "B4 $Time$ mit PTO: nur Zeiten 8, 12, 16 im Plan; 0, 4, 20 nicht",
+     "B4 Periodenfenster first>0 (PTO 8, startNumber 10): nur 12, 13, 14 im Plan; 10, 11, 15 nicht",
+     "B4 falsche Periodenposition: 11 (vor dem Periodenfenster) zählt nicht"
+    ]
+   }
+  }
+ },
+ {
+  "id": "N8",
+  "diffSha256": "b020b3cbbfe4acf24e02b368cff93d75729c3912130ab450fd2d0425bdc15caf",
+  "activated": true,
+  "devDetected": true,
+  "devCrashOnly": false,
+  "detectedVsControl": true,
+  "cleanedUp": true,
+  "testers": {
+   "test_dash_alt.py": {
+    "control": "ERGEBNIS: 12 von 12",
+    "controlLog": "logs/end/comp/test_dash_alt.log",
+    "mutant": "ERGEBNIS: 11 von 12",
+    "killedBy": [
+     "… CDN-Wechsel innerhalb einer Folge (Stück 1–2 von A, 3–4 von B) → nicht gebunden (alt-mixed), kein Angebot"
+    ]
+   },
+   "test_dash_plan_window.py": {
+    "control": "ERGEBNIS: 28 von 28",
+    "controlLog": "logs/end/comp/test_dash_plan_window.log",
+    "mutant": "ERGEBNIS: 28 von 28",
+    "killedBy": []
+   }
+  }
+ }
+]

@@ -1,0 +1,121 @@
+OK   s01-two-periods.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (10 Treffer, 94 Adressen geprüft)
+INFO s01-two-periods.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 2}, {"first": 0, "count": 2}, {"first": 0, "count": 3}, {"first": 0, "count": 3}]; Helper-Plan="error:dash-multiperiod"; noplan=0
+OK   s01-two-periods.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s01-two-periods.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s02-text-image-first.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (24 Treffer, 150 Adressen geprüft)
+INFO s02-text-image-first.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 14; Fenster Kadri=[{"first": 0, "count": 10}, {"first": 0, "count": 4}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[2, 3]; noplan=0
+OK   s02-text-image-first.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s02-text-image-first.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s03-excluded-middle.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (10 Treffer, 74 Adressen geprüft)
+INFO s03-excluded-middle.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[null, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[1, 2]; noplan=0
+OK   s03-excluded-middle.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s03-excluded-middle.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s04-windows-differ.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (12 Treffer, 99 Adressen geprüft)
+INFO s04-windows-differ.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 3}, {"first": 0, "count": 6}, {"first": 0, "count": 3}]; Helper-Plan="error:track-collision"; noplan=0
+OK   s04-windows-differ.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s04-windows-differ.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s05-time-r-1.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (25 Treffer, 474 Adressen geprüft)
+INFO s05-time-r-1.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 1, "count": 11}, {"first": 0, "count": 9}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   s05-time-r-1.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s05-time-r-1.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s06-list-dup-pto.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (5 Treffer, 35 Adressen geprüft)
+INFO s06-list-dup-pto.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[null, {"first": 0, "count": 5}]; Helper-Plan="error:dash-addressing"; noplan=1
+OK   s06-list-dup-pto.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s07-query.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (10 Treffer, 68 Adressen geprüft)
+INFO s07-query.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1]; noplan=0
+OK   s07-query.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+FAIL s08-alt-urilength.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (20 Treffer, 202 Adressen geprüft)  - [('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/a/1.m4s', {'rep': 1, 'idx': 0, 'init': False, 'alt': 'm:1'}, 'helper-excluded:uri-length'), ('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/a/2.m4s', {'rep': 1, 'idx': 1, 'init': False, 'alt': 'm:1'}, 'helper-excluded:uri-length'), ('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx/a/3.m4s', {'rep': 1, 'idx': 2, 'init': False, 'alt': 'm:1'}, 'helper-excluded:uri-length'), ('
+INFO s08-alt-urilength.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1]; noplan=0
+OK   s08-alt-urilength.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s09-collision.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 105 Adressen geprüft)
+INFO s09-collision.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 10}, {"first": 0, "count": 5}]; Helper-Plan="error:track-collision"; noplan=0
+FAIL s09-collision.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)  - [('https://cdn.example/m/same/1.m4s', {'rep': 0, 'idx': 0, 'init': False, 'alt': ''}, 1, 0), ('https://cdn.example/m/same/2.m4s', {'rep': 0, 'idx': 1, 'init': False, 'alt': ''}, 1, 1), ('https://cdn.example/m/same/3.m4s', {'rep': 0, 'idx': 2, 'init': False, 'alt': ''}, 1, 2), ('https://cdn.example/m/same/4.m4s', {'rep': 0, 'idx': 3, 'init': False, 'alt': ''}, 1, 3)]
+OK   s10-dynamic-with-dur.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (10 Treffer, 68 Adressen geprüft)
+INFO s10-dynamic-with-dur.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan="error:dash-live"; noplan=0
+OK   s10-dynamic-with-dur.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s11-startnumber-big.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (5 Treffer, 94 Adressen geprüft)
+INFO s11-startnumber-big.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1]; noplan=0
+OK   s11-startnumber-big.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 5)
+OK   s12-number-timeline-pto.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (7 Treffer, 57 Adressen geprüft)
+INFO s12-number-timeline-pto.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 2, "count": 4}, {"first": 0, "count": 3}]; Helper-Plan=[0, 1]; noplan=0
+OK   s12-number-timeline-pto.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s12-number-timeline-pto.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   s13-identical-alts.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (10 Treffer, 100 Adressen geprüft)
+INFO s13-identical-alts.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1]; noplan=0
+OK   s13-identical-alts.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   s14-rep-alts.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO s14-rep-alts.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1]; noplan=0
+OK   s14-rep-alts.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b01-mpd-two-cdn.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b01-mpd-two-cdn.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b01-mpd-two-cdn.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b02-period-two.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b02-period-two.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b02-period-two.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b03-set-two.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 540 Adressen geprüft)
+INFO b03-set-two.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b03-set-two.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b04-rep-two.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (25 Treffer, 445 Adressen geprüft)
+INFO b04-rep-two.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b04-rep-two.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b05-nested.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 540 Adressen geprüft)
+INFO b05-nested.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b05-nested.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b06-absolute-override.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (20 Treffer, 540 Adressen geprüft)
+INFO b06-absolute-override.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b06-absolute-override.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b07-duplicate.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO b07-duplicate.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b07-duplicate.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b08-too-many-per-element.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (0 Treffer, 0 Adressen geprüft)
+INFO b08-too-many-per-element.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=null; Helper-Plan="baseurl-limits"; noplan=0
+OK   b09-too-many-combinations.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (0 Treffer, 0 Adressen geprüft)
+INFO b09-too-many-combinations.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=null; Helper-Plan="baseurl-limits"; noplan=0
+OK   b10-invalid-alternative.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (0 Treffer, 0 Adressen geprüft)
+INFO b10-invalid-alternative.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=null; Helper-Plan="uri-ambiguous"; noplan=6
+OK   b11-empty-alternative.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (0 Treffer, 0 Adressen geprüft)
+INFO b11-empty-alternative.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=null; Helper-Plan="baseurl-empty"; noplan=6
+OK   b12-different-paths.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b12-different-paths.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b12-different-paths.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b13-relative-and-absolute.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b13-relative-and-absolute.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b13-relative-and-absolute.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b14-private-target.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b14-private-target.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b14-private-target.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   b15-local-name.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (30 Treffer, 270 Adressen geprüft)
+INFO b15-local-name.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   b15-local-name.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g01-number-timeline.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g01-number-timeline.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g01-number-timeline.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g02-number-duration.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g02-number-duration.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g02-number-duration.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g02-number-duration.mpd: REF – handgerechnete Fenster = Kadri-Fenster = Helper-Fenster
+OK   g03-time-timeline.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 456 Adressen geprüft)
+INFO g03-time-timeline.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g03-time-timeline.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g04-list-timeline.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g04-list-timeline.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g04-list-timeline.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g05-list-duration.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g05-list-duration.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g05-list-duration.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g06-packager-tail.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (16 Treffer, 139 Adressen geprüft)
+INFO g06-packager-tail.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 6}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g06-packager-tail.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g07-audio-beyond-end.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g07-audio-beyond-end.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g07-audio-beyond-end.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g08-lc-and-he-aac.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (20 Treffer, 172 Adressen geprüft)
+INFO g08-lc-and-he-aac.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2, 3]; noplan=0
+OK   g08-lc-and-he-aac.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g09-baseurl-chain.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 270 Adressen geprüft)
+INFO g09-baseurl-chain.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 0; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 1, 2]; noplan=0
+OK   g09-baseurl-chain.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+OK   g10-avc-and-hevc.mpd: SOUND – jeder Kadri-Treffer ist im Helper-Modell seiner Projektion genau dieses Stück (15 Treffer, 135 Adressen geprüft)
+INFO g10-avc-and-hevc.mpd: Treffer auf Darstellungen außerhalb des Helper-Plans: 5; Fenster Kadri=[{"first": 0, "count": 5}, {"first": 0, "count": 5}, {"first": 0, "count": 5}]; Helper-Plan=[0, 2]; noplan=0
+OK   g10-avc-and-hevc.mpd: COMPL – Planadressen des Helpers werden derselben Darstellung/Position zugeordnet oder gar nicht (nicht zugeordnet: 0)
+ERGEBNIS: 79 von 81

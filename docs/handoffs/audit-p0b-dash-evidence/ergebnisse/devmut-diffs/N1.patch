@@ -1,0 +1,13 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 89a1429..ca8cc08 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -141,7 +141,7 @@
+       const own = mine ? b.list.filter((e) => e.p === mine) : [];
+       if (own.length !== 1) return false;
+       const r = b.res[own[0].key];
+-      if (!r || r.state !== 'bound' || (r.alt || '') !== (d.offer.alt || '')) return false;
++      if (!r || (r.alt || '') !== (d.offer.alt || '')) return false;
+       if (b.list.some((e) => e.p !== mine && b.res[e.key] && (b.res[e.key].state === 'bound' || b.res[e.key].reason === 'konkurrenz'))) return false;
+     } catch (e) { return false; }
+     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
