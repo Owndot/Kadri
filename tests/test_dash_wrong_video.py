@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from common import B, check, done, results, shutdown, sync_playwright
+from common import B, check, done, exit_code, guarded, results, shutdown, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 # Gemeinsamer Prüfstand für Resource Timing, Manifestanalyse und Netzfolge wie beim Annex-I-Test.
@@ -194,6 +194,62 @@ try:
               relay['relayId'] == '12345678' and relay['pick'] == {'ok': False} and relay['primary'] == '' and not relay['shown'] and
               not any('DASH-Stream mit Helper' in x['label'] for x in relay['items']) and
               not {'dashplan', 'dashstart'} & set(relay['commands']), relay)
+        # P0-B B1-Zusatzkontrollen: Video A spielt nachweislich (Testwahrheit: currentSrc/paused am Element, nicht der
+        # Produktentscheider); Stücke des DASH-MPD B lädt ein Testskript (nicht A). B darf höchstens Kandidat sein – kein
+        # auswählbares DASH-Angebot, kein dashplan/dashstart/Helferauftrag, MP4 A bleibt (wo A eine MP4 ist) wählbar.
+        g02 = (ROOT / 'tests/web/dash/gate/g02-number-duration.mpd').read_text(encoding='utf-8')
+        drm = g02.replace('<AdaptationSet id="0" contentType="video">', '<AdaptationSet id="0" contentType="video"><ContentProtection '
+                          'schemeIdUri="urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"/>', 1)
+        for name, kind, texts in (
+            ('Blob-Video A', 'blob', [g02]),
+            ('gleiche Dauer (A 20 s, B 20 s)', 'mp4', [g02]),
+            ('gemeinsame Tonspur zweier MPDs', 'mp4', [g02, g02.replace('<Period id="0">', '<BaseURL>/b1-audio/</BaseURL><Period id="0">', 1)]),
+            ('DRM/ContentProtection', 'mp4', [drm]),
+        ):
+            page.goto(B)
+            page.set_content('<video id="v" muted loop></video><video id="other" preload="none" muted></video>')
+            page.route('**/clip-*.mp4', lambda route: route.fulfill(path=str(clip), content_type='video/mp4'))
+            page.add_script_tag(content=src)
+            outcome = page.evaluate("""async ([kind, texts]) => {
+                const k = __k;
+                if (kind === 'blob') { const b = await (await fetch('/clip-a.mp4')).blob(); v.src = URL.createObjectURL(b); }
+                else v.src = '/clip-a.mp4';
+                await v.play();
+                await new Promise(r => setTimeout(r, 300));
+                const urls = texts.map((t, i) => new URL(i ? '/b1-other/manifest.mpd' : '/b1-audio/manifest.mpd', location.href).href);
+                texts.forEach((t, i) => k.notePlaylist(urls[i], urls[i], t));
+                // Testskript lädt Stücke von B (Bild 1–3 bzw. bei geteilter Tonspur Ton 1–3), angefragt nach Beginn von A
+                const audio = texts.length > 1;
+                for (let i = 1; i <= 3; i++) {
+                    const seg = new URL((audio ? 'a/a0/' : 'v/v0/') + String(i).padStart(5, '0') + '.m4s', urls[0]).href;
+                    const t = Date.now();
+                    k.seeUrl(seg, t + 20, 'fetch', t);
+                    await new Promise(r => setTimeout(r, 30));
+                }
+                const caps = {reachable: true, supported: true, dash: true};
+                const opts = k.pageDlOptions(v, caps);
+                const ctx = k.mediaRegistry.contextFor(v), snap = k.mediaRegistry.snapshot(ctx);
+                const sel = k.selectDashStreams(snap);
+                const res = k.dashBindingFor(v).res;
+                const labels = (await k.open(v)).concat(k.playerMenuFor(v).labels);
+                return {truth: !v.paused && other.paused && (kind === 'blob' ? /^blob:/.test(v.currentSrc) : v.currentSrc.endsWith('/clip-a.mp4')),
+                    duration: Math.round(v.duration), decisions: Object.values(res).map(r => r.state + '/' + r.reason),
+                    states: sel.map(x => x.state), offer: !!opts.dashOffer?.offer, level: opts.dashLv?.code, gate: opts.dashLv?.e3?.code,
+                    action: labels.some(x => x.includes('DASH-Stream mit Helper')), mp4: labels.includes('Mit Helper herunterladen'),
+                    // (Helferbefehle, die einen Plan oder Auftrag erzeugen; caps/find sind reine Abfragen)
+                    commands: k.commands.filter(op => ['dashplan', 'dashstart', 'start', 'hlsplan', 'hlsstart', 'hlsresume'].includes(op)), diag: k.diag()};
+            }""", [kind, texts])
+            check('B1 ' + name + ': Testwahrheit – A spielt, Zweitvideo pausiert', outcome['truth'], outcome)
+            # (ohne Testwahrheit ist die Aussage ungültig, nicht grün)
+            guarded('B1 ' + name + ': B höchstens Kandidat, kein DASH-Angebot, keine DASH-Aktion, kein Plan-/Auftragsbefehl an den Helfer',
+                    not outcome['offer'] and not outcome['action'] and outcome['commands'] == [] and
+                    'attemptable' not in outcome['states'], outcome['truth'], outcome, 'Testwahrheit nicht hergestellt')
+            if kind == 'mp4':
+                check('B1 ' + name + ': MP4 A bleibt wählbar', outcome['mp4'], outcome)
+            check('B1 ' + name + ': Diagnose anonym (keine Adresse, kein Pfad)',
+                  not any(x in outcome['diag'] for x in ('://', 'clip-a', 'b1-audio', 'b1-other', 'manifest.mpd')), outcome['diag'][:300])
+            print('MEAS B1 %s: %s' % (name, {k_: outcome[k_] for k_ in ('duration', 'decisions', 'states', 'level', 'gate')}), flush=True)
+
         # Audit-Gegenproben B2–B4: synthetische Zeitwerte unterhalb der weiterhin gesperrten Produktentscheidung.
         fixture = (ROOT / 'tests/web/dash/gate/g02-number-duration.mpd').read_text(encoding='utf-8')
         for name, reason, level in (
@@ -240,4 +296,4 @@ try:
 finally:
     shutdown()
 done()
-raise SystemExit(0 if all(results) else 1)
+raise SystemExit(exit_code())
