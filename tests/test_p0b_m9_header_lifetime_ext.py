@@ -15,6 +15,9 @@ Fälle:
   C  Abbruch: Tab während der Kopfphase geschlossen
   D  Zeitlimit: Kopf erst nach 13 s (> Probenzeitlimit 10 s) + konkurrierende Probe während der Wartezeit
   E  Worker-Stopp während der Kopfphase (CDP), danach Wecken ohne Kadri-Abruf
+  F  Körper verzögert (5 s) + konkurrierende Probe während des Body-Reads (Gate-Belegung im Body-Read)
+  G  Abbruch (Tab geschlossen) während des Body-Reads + danach konkurrierende Probe
+  H  Worker-Stopp während des Body-Reads, danach Wecken ohne Kadri-Abruf
 Ausgabe je Fall: MEAS-Zeile mit allen Zeitpunkten (ms relativ zur Ankunft der Anfrage) und Prüfungen der Obergrenzen.
 """
 import json, time, urllib.parse
@@ -297,6 +300,123 @@ def case_e(ctx, xp, sw):
     pg.close()
 
 
+def wait_rec(path, since, timeout=15):
+    """Serverprotokoll der Typprobe auf path abwarten, bis ihr Kopf gesendet ist (th)."""
+    t_end = time.time() + timeout
+    while time.time() < t_end:
+        r = probe(path, since)
+        if r and r.get('th'):
+            return r
+        time.sleep(0.02)
+    return probe(path, since)
+
+
+def case_f(ctx, xp):
+    """Körper verzögert (5 s) + konkurrierende Probe während des Body-Reads: das Gate ist ab dem Kopf frei."""
+    i0 = len(S.LOG)
+    poll_start(xp)
+    pa = ctx.new_page()
+    open_and_tap(pa, page_for(CA + 'videos/m9h.mp4?auth=lax&ext=slowbody&ms=5000'))
+    ra = wait_rec('/videos/m9h.mp4', i0)
+    pb = ctx.new_page()
+    open_and_tap(pb, page_for(CB + 'videos/m9i.mp4?auth=bsess&ext=delay&ms=300', base=B))
+    tb_click = time.time() * 1000
+    time.sleep(6.0)
+    tl = poll_take(xp)
+    rb = probe('/videos/m9i.mp4', i0)
+    t0 = ra['t'] * 1000 if ra else None
+    body_end = ra['th'] * 1000 + 5000 if ra and ra.get('th') else None
+    m = dict(headA=rel(ra and ra.get('th') and ra['th'] * 1000, t0), bodyEndA=rel(body_end, t0), clickB=rel(tb_click, t0),
+             arrivalB=rel(rb and rb['t'] * 1000, t0), exclA=[[rel(a, t0), rel(b, t0)] for a, b in spans(tl, 'kadri-a.test')],
+             exclB=[[rel(a, t0), rel(b, t0)] for a, b in spans(tl, 'kadri-b.test')],
+             reqsA=req_view(i0, 'kadri-a.test', t0), reqsB=req_view(i0, 'kadri-b.test', t0))
+    report('F Körper verzögert + konkurrierend', **m)
+    ok_pre = bool(ra and ra.get('th') and rb and tb_click < body_end - 1500)
+    check('F Voraussetzung: angemeldete Probe A im Body-Read (Kopf gesendet), konkurrierende Probe B während des Body-Reads getippt', ok_pre, m)
+    if ok_pre:
+        check('F Gate während des Body-Reads frei: konkurrierende Probe B erreicht den Server vor dem Ende des verzögerten Körpers von A',
+              rb['t'] * 1000 < body_end - 500, m)
+        check('F jede gesehene Ausnahme liegt in der Kopfphase eines angemeldeten Kadri-Abrufs (keine Ausnahme über den Body-Read von A)',
+              not uncovered(tl, 'kadri-a.test', i0, 'kadri-a.test') and not uncovered(tl, 'kadri-b.test', i0, 'kadri-b.test'), m)
+    pa.close()
+    pb.close()
+
+
+def case_g(ctx, xp):
+    """Abbruch (Tab geschlossen) während des Body-Reads; danach konkurrierende Probe."""
+    i0 = len(S.LOG)
+    poll_start(xp)
+    pa = ctx.new_page()
+    open_and_tap(pa, page_for(CA + 'videos/m9j.mp4?auth=lax&ext=slowbody&ms=6000'))
+    ra = wait_rec('/videos/m9j.mp4', i0)
+    time.sleep(1.0)
+    tc = time.time() * 1000
+    pa.close()
+    pb = ctx.new_page()
+    open_and_tap(pb, page_for(CB + 'videos/m9k.mp4?auth=bsess&ext=delay&ms=300', base=B))
+    tb_click = time.time() * 1000
+    time.sleep(2.5)
+    tl = poll_take(xp)
+    rb = probe('/videos/m9k.mp4', i0)
+    t0 = ra['t'] * 1000 if ra else None
+    m = dict(headA=rel(ra and ra.get('th') and ra['th'] * 1000, t0), close=rel(tc, t0), clickB=rel(tb_click, t0), arrivalB=rel(rb and rb['t'] * 1000, t0),
+             exclA=[[rel(a, t0), rel(b, t0)] for a, b in spans(tl, 'kadri-a.test')], reqsA=req_view(i0, 'kadri-a.test', t0), reqsB=req_view(i0, 'kadri-b.test', t0))
+    report('G Abbruch im Body-Read', **m)
+    ok_pre = bool(ra and ra.get('th') and tc > ra['th'] * 1000 + 500 and tc < ra['th'] * 1000 + 6000 and rb)
+    check('G Voraussetzung: Tab während des Body-Reads geschlossen, danach konkurrierende Probe gestellt', ok_pre, m)
+    if ok_pre:
+        check('G keine Ausnahme kadri-a.test nach dem Kopf (auch nicht nach dem Abbruch)',
+              all('kadri-a.test' not in ex.split(',') for t, ex, _ in tl if t > ra['th'] * 1000 + SLACK), m)
+        check('G Gate frei nach dem Abbruch: konkurrierende Probe B höchstens 1500 ms nach dem Tipp am Server und vor dem Körperende von A',
+              rb['t'] * 1000 - tb_click <= 1500 and rb['t'] * 1000 < ra['th'] * 1000 + 6000, m)
+    pb.close()
+
+
+def case_h(ctx, xp, sw):
+    """Worker-Stopp während des Body-Reads, danach Wecken ohne Kadri-Abruf."""
+    i0 = len(S.LOG)
+    poll_start(xp)
+    pg = ctx.new_page()
+    cdp, versions = sw_versions(ctx, pg)
+    open_and_tap(pg, page_for(CA + 'videos/m9l.mp4?auth=lax&ext=slowbody&ms=8000'))
+    r = wait_rec('/videos/m9l.mp4', i0)
+    time.sleep(1.0)
+    c = [v for v in versions if v.get('scriptURL') == sw.url and v.get('status') == 'activated']
+    stopped, tstop = False, None
+    if c:
+        tstop = time.time() * 1000
+        cdp.send('ServiceWorker.stopWorker', {'versionId': c[-1]['versionId']})
+        for _ in range(100):
+            if any(v.get('scriptURL') == sw.url and v.get('runningStatus') == 'stopped' for v in versions):
+                stopped = True
+                break
+            pg.wait_for_timeout(50)
+    time.sleep(2.0)
+    i1 = len(S.LOG)
+    twake = time.time() * 1000
+    try:
+        xp.evaluate('() => new Promise((r) => { try { chrome.runtime.sendMessage({ t: "p0b-wake" }, () => { void chrome.runtime.lastError; r(); }); } catch (e) { r(); } setTimeout(r, 1500); })')
+    except Exception:
+        pass
+    time.sleep(1.5)
+    tl = poll_take(xp)
+    last = tl[-1] if tl else None
+    quiet = not [e for e in S.LOG[i1:] if e['origin'] == 'ext' or e['range'] == 'bytes=0-1']
+    t0 = r['t'] * 1000 if r else None
+    m = dict(head=rel(r and r.get('th') and r['th'] * 1000, t0), stopped=stopped, stop=rel(tstop, t0), wake=rel(twake, t0),
+             excl=[[rel(a, t0), rel(b, t0)] for a, b in spans(tl, 'kadri-a.test')], quiet=quiet, last=last and [rel(last[0], t0), last[1], last[2]],
+             reqs=req_view(i0, 'kadri-a.test', t0))
+    report('H Worker-Stopp im Body-Read', **m)
+    ok_pre = bool(r and r.get('th') and stopped and tstop > r['th'] * 1000 + 500)
+    check('H Voraussetzung: Worker während des Body-Reads gestoppt (nach dem Kopf), Stopp bestätigt', ok_pre, m)
+    if ok_pre:
+        check('H keine Ausnahme nach dem Kopf – weder im Body-Read noch im gestoppten Zustand noch nach dem Wecken',
+              all('kadri-a.test' not in ex.split(',') for t, ex, _ in tl if t > r['th'] * 1000 + SLACK), m)
+        check('H nach dem Wecken: Regel 80 ohne Ausnahme, keine temporären Regeln, kein weiterer Kadri-Abruf',
+              quiet and last is not None and last[1] == '' and last[2] == 0, m)
+    pg.close()
+
+
 def run(ctx, sw):
     ext_id = sw.url.split('/')[2]
     xp = ctx.new_page()
@@ -308,6 +428,9 @@ def run(ctx, sw):
     case_c(ctx, xp)
     case_d(ctx, xp)
     case_e(ctx, xp, sw)
+    case_f(ctx, xp)
+    case_g(ctx, xp)
+    case_h(ctx, xp, sw)
     xp.evaluate('() => clearInterval(window.__poll)')
 
 
