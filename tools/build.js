@@ -92,6 +92,11 @@ function write(dir, target, test) {
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(dir, 'LICENSE'));
   for (const s of [16, 32, 48, 128]) fs.copyFileSync(path.join(SRC, 'icons', s + '.png'), path.join(dir, 'icons', s + '.png'));
   if (target === 'chrome') copyChannel(dir);
+  // H1 P3-1: Produktfassungen ohne jede Test-Öffnung (offenes Shadow-DOM, Markierung, Seitenbrücke) – sonst Abbruch
+  if (!test) {
+    const bad = require(path.join(__dirname, 'artifact-guard.js')).productProblems(dir);
+    if (bad.length) { rmrf(dir); console.error('Bau abgebrochen: Produktfassung ' + dir + ' enthält Test-Öffnungen (Ausgabe entfernt):\n  ' + bad.join('\n  ')); process.exit(1); }
+  }
   // Syntax prüfen (alle Skripte)
   for (const f of fs.readdirSync(dir).filter((x) => /\.js$/.test(x) && x !== 'hls.min.js').concat(target === 'chrome' ? CHANNEL_JS.map((x) => path.join('channel', x)) : [])) {
     try { execFileSync(process.execPath, ['--check', path.join(dir, f)], { stdio: 'pipe' }); }
