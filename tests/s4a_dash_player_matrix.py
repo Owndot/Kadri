@@ -176,9 +176,9 @@ MATCH = {'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b'
          'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
+M_NONE = 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen'
 LV = {k: ('E2/element-unproven', M_E2, r'Passende Stücke im Netzwerk') for k in MATCH}
 LV.update({
-    'b1': ('E1/unread-invisible', M_E1, r'verdeckt'), 'b2': ('E1/unread-invisible', M_E1, r'verdeckt'), 'c2': ('E1/unread-invisible', M_E1, r'verdeckt'),
     'd2': ('E2/host', M_E2, r'anderen Server'), 'd4': ('E2/query', M_E2, r'Zusatzparameter'),
     'u5': ('E2/query', M_E2, r'Zusatzparameter'), 'u6': ('E2/urlparam', 'DASH-Stream erkannt – nicht speicherbar', r'Adressparameter \(UrlQueryInfo\)'),
     'd8': ('E2/alt-mixed', M_E2, r'verschiedenen Server-Alternativen \(CDN-Wechsel\)'),
@@ -186,8 +186,16 @@ LV.update({
     'f2': ('E2/multi-video', M_E2, r'Mehrere Videos'),
     'r2': ('E2/competing', M_E2, r'Werbung'),
     's1': ('E2/epoch-late', M_E2, r'erst seit kurzem'),
-    'g1': (None, 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', None),
+    'g1': (None, M_NONE, None),
 })
+# P0-B NO-GO §8 (Diagnosevertrag b1/b2/c2): Worker-fetch (b1), MediaSource im Worker (b2) und srcdoc-Player (c2) laden MPD und
+# Stücke für Kadri unsichtbar (S4B-7A Punkt 1). Ohne Hooks, Worker-Instrumentierung oder eigene Netzanfragen gibt es dort KEIN
+# DASH-Signal (kein MPD-Text, kein DASH-Quelleneintrag); „MSE läuft, kein Abruf sichtbar“ allein belegt kein DASH (ebenso HLS
+# oder jeder andere MSE-Player). Vertrag: keine DASH-Aussage – keine DASH-Ebenen-Zeile, allgemeiner Hinweis, keine Bindung,
+# kein Angebot, kein Helfer-Plan (wie g1). Die frühere Erwartung E1/unread-invisible („DASH vermutet“) setzte ein Signal
+# voraus, das es hier nicht gibt; sie war schon an der Basis 085c79d nie erfüllt.
+INVISIBLE = {'b1', 'b2', 'c2'}
+LV.update({k: (None, M_NONE, None) for k in INVISIBLE})
 LV.update({k: ('E2/no-plan', 'DASH-Stream erkannt – Zuordnung hier nicht möglich', r'Kein speicherbarer Download-Plan') for k in NOPLAN})
 PROFILE = {'e3': 'coverage', 'h1': 'format', 'h2': 'format', 'h3': 'audio-he-aac'}
 
@@ -423,6 +431,9 @@ with sync_playwright() as p:
                 check('[%s] Menü: „%s“' % (sid, want_msg), m0[0] == want_msg and (not want_sub or re.search(want_sub, m0[1])), m0)
                 hint = next((l for l in allg.split('\n') if 'Hinweis im Menü: ' in l), '').split('Hinweis im Menü: ', 1)[-1]
                 check('[%s] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)' % sid, hint == (m0[0] + (' – ' + m0[1] if m0[1] else '')), [hint, m0])
+        if sid in INVISIBLE:
+            check('[%s] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)' % sid,
+                  not any('DASH' in (x[0] + x[1]) for x in it) and not re.search(r'^\s*(DASH-Ebenen|DASH-Stückprüfung|DASH-Manifest):', allg, re.M), [it, [l for l in allg.split('\n') if 'DASH' in l][:4]])
         check('[%s] Menü ohne „derzeit nicht unterstützt“' % sid, not any('derzeit nicht unterstützt' in (x[0] + x[1]) for x in it), it)
         if 'longpress' in r:
             lp = r['longpress']

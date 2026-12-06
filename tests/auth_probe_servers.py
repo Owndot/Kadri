@@ -10,7 +10,8 @@ Pfade:
   /page?src=URL           Testseite: <video autoplay loop src=URL> (hörbar), zählt play/seeking am Original
   /videos/<n>.mp4         MP4 (tests/web/clip.mp4, Range). Query: auth=<Cookie>|1 (ohne Cookie 403), nocors=1,
                           once=1 (nur der erste Abruf gelingt), big=1 (32 MiB, Kopf = clip.mp4), norange=1,
-                          ext=<mpd|hls|401|500|drop|delay> (nur für Anfragen mit Erweiterungs-Origin), ms=<Verzögerung>
+                          ext=<mpd|hls|401|500|drop|delay|slowbody> (nur für Anfragen mit Erweiterungs-Origin), ms=<Verzögerung>
+                          (delay: vor dem Kopf; slowbody: Kopf sofort, Körper erst nach ms)
   /m/<n>.mp4              HLS-Hauptliste (eine abspielbare Variante /hls2/a/index.m3u8); auth= wie oben
   /hls2/...               tests/web/hls2
   /r/<n>?to=URL&code=302  Weiterleitung (code 302/307)
@@ -57,6 +58,7 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header(k, v)
         self.end_headers()
         self.rec['status'] = code
+        self.rec['th'] = time.time()   # Zeitpunkt, zu dem der Kopf gesendet wurde (M9)
 
     def body(self, data, chunk=65536):
         try:
@@ -173,6 +175,12 @@ class H(http.server.BaseHTTPRequestHandler):
         if code == 206:
             extra['Content-Range'] = 'bytes %d-%d/%d' % (a, b, total)
         self.head(code, 'video/mp4', b - a + 1, cors, extra)
+        if ext == 'slowbody':
+            try:
+                self.wfile.flush()
+            except Exception:
+                pass
+            time.sleep(int(q.get('ms', '5000')) / 1000)
         if q.get('big') == '1':
             # Kopf = echte MP4, dahinter Nullen; in 64-KiB-Stücken senden und mitzählen, bis der Empfänger abbricht
             pos = a
