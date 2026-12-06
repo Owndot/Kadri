@@ -95,7 +95,12 @@ with sync_playwright() as p:
     check('$Time$ über SegmentTimeline (r-Wiederholungen): Zeit → Stücknummer; Zeit außerhalb der Zeitleiste: kein Treffer',
           r['m'][0] == {'rep': 0, 'idx': 0} and r['m'][1] == {'rep': 0, 'idx': 1} and r['m'][2] == {'rep': 2, 'idx': 2} and r['m'][3] is None
           and r['m'][4] == {'rep': 3, 'idx': 1}, r)
-    r = idx('vod-segmentlist.mpd', M, ['https://cdn.example/v/media/v360/seg-2.m4s', 'https://cdn.example/v/media/a/seg-3.m4s', 'https://cdn.example/v/media/v360/init.mp4'])
+    # P0-B NO-GO B4: nur Darstellungen eines zulässigen Helper-Plans werden indiziert. Die Fixture ist HE-AAC (Helper: keine
+    # Download-Option) – Gegenprobe: nichts zugeordnet; die Mechanik (Reihenfolge der SegmentURL) an derselben Fixture mit AAC-LC
+    r = pg.evaluate('([t, u, k]) => window.__idx(t, u, k)', [fx('vod-segmentlist.mpd'), M, ['https://cdn.example/v/media/v360/seg-2.m4s']])
+    check('P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC (kein zulässiger Helper-Plan) – nichts indiziert, kein Treffer', r['reps'] == 0 and r['m'][0] is None, r)
+    SL = fx('vod-segmentlist.mpd').replace('mp4a.40.5', 'mp4a.40.2')
+    r = pg.evaluate('([t, u, k]) => window.__idx(t, u, k)', [SL, M, ['https://cdn.example/v/media/v360/seg-2.m4s', 'https://cdn.example/v/media/a/seg-3.m4s', 'https://cdn.example/v/media/v360/init.mp4']])
     check('SegmentList mit BaseURL der MPD-Ebene: Reihenfolge der SegmentURL = Stücknummer; Init erkannt',
           r['m'][0] == {'rep': 0, 'idx': 1} and r['m'][1] == {'rep': 1, 'idx': 2} and r['m'][2] == {'rep': 0, 'init': True}, r)
     r = idx('vod-baseurl-chain.mpd', M, ['https://cdn2.example/content/p1/video/720/7.jpg', 'https://cdn2.example/content/p1/lowres/360/2.jpg',
@@ -105,9 +110,12 @@ with sync_playwright() as p:
           r['m'][0] == {'rep': 0, 'idx': 6} and r['m'][1] == {'rep': 1, 'idx': 1} and r['m'][2] == {'rep': 2, 'idx': 5}
           and r['m'][3] == {'rep': 0, 'init': True} and r['m'][4] is None and r['m'][5] is None, r)
     # ---------- Identität über die Query (S2-Korrektur): bedeutungstragende Parameter werden nicht ignoriert ----------
-    QV = ('<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT60S"><Period><AdaptationSet mimeType="video/mp4">'
+    # (P0-B NO-GO B4: helperzulässig – Video avc1 und eine AAC-LC-Tonspur unter aud/; geprüft wird die Videodarstellung 0)
+    QV = ('<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT60S"><Period><AdaptationSet mimeType="video/mp4" codecs="avc1.42c01e">'
           '<SegmentTemplate media="seg$Number%03d$.m4s?video=A" initialization="init.mp4?video=A" startNumber="0" duration="4" timescale="1"/>'
-          '<Representation id="v" bandwidth="1" width="640" height="360"/></AdaptationSet></Period></MPD>')
+          '<Representation id="v" bandwidth="1" width="640" height="360"/></AdaptationSet>'
+          '<AdaptationSet mimeType="audio/mp4" codecs="mp4a.40.2"><SegmentTemplate media="aud/$Number$.m4s" initialization="aud/init.mp4" startNumber="0" duration="4" timescale="1"/>'
+          '<Representation id="a" bandwidth="1"/></AdaptationSet></Period></MPD>')
     def idxt(text, url, keys): return pg.evaluate('([t, u, k]) => window.__idx(t, u, k)', [text, url, keys])
     r = idxt(QV, M, ['https://cdn.example/v/seg001.m4s?video=A', 'https://cdn.example/v/seg001.m4s?video=B', 'https://cdn.example/v/seg001.m4s',
                      'https://cdn.example/v/seg001.m4s?video=A&x=1', 'https://cdn.example/v/init.mp4?video=A', 'https://cdn.example/v/init.mp4?video=B'])
@@ -120,8 +128,14 @@ with sync_playwright() as p:
     check('Stücknummer als Query-Parameter (?v=A&n=$Number$): erkannt; andere Identität, umsortierte Parameter oder keine Zahl: kein Treffer',
           r['m'][0] == {'rep': 0, 'idx': 4} and r['m'][1] is None and r['m'][2] is None and r['m'][3] is None, r)
     r = idxt(QV.replace('seg$Number%03d$.m4s?video=A', 'seg$Number$.m4s?a=$Number$'), M, ['https://cdn.example/v/seg1.m4s?a=1'])
+    # (der Helper lehnt das MPD mit zwei Platzhaltern ab – auch die Tonspur wird dann nicht indiziert)
     check('zwei Zahlen-Platzhalter in einer Vorlage: Stücknummer nicht eindeutig → nicht prüfbar', r['reps'] == 0 and r['single'] == 1 and r['m'][0] is None, r)
-    r = idx('vod-av1-hevc-inherit.mpd', M, ['https://cdn.example/v/av1-1080/4000.m4s', 'https://cdn.example/v/hevc/8000.m4s', 'https://cdn.example/v/a/3.m4s'])
+    # (P0-B NO-GO B4: AV1/HEVC sind keine Download-Optionen des Helpers – Gegenprobe am Original, Mechanik mit avc1-Kennzeichnung;
+    #  E-AC-3 bleibt ausgeschlossen, die gleichlautende AAC-LC-Darstellung 3 trägt die Tonstücke)
+    r = idx('vod-av1-hevc-inherit.mpd', M, ['https://cdn.example/v/av1-1080/4000.m4s', 'https://cdn.example/v/hevc/8000.m4s'])
+    check('P0-B NO-GO B4: AV1/HEVC (keine Download-Option des Helpers) – kein Treffer', r['m'] == [None, None], r)
+    AH = fx('vod-av1-hevc-inherit.mpd').replace('av01.0.08M.08', 'avc1.640028').replace('hvc1.2.4.L150.90', 'avc1.640033')
+    r = idxt(AH, M, ['https://cdn.example/v/av1-1080/4000.m4s', 'https://cdn.example/v/hevc/8000.m4s', 'https://cdn.example/v/a/3.m4s'])
     check('geerbte Zeitleiste trotz eigener Vorlage der Darstellung; Template mit fester Dauer (Number, Standard-Start 1)',
           r['m'][0] == {'rep': 0, 'idx': 1} and r['m'][1] == {'rep': 1, 'idx': 2} and r['m'][2] in ({'rep': 2, 'idx': 2}, {'rep': 3, 'idx': 2}), r)
     r = idx('live-dynamic.mpd', M, ['https://cdn.example/v/V300/41.m4s'])
@@ -146,7 +160,7 @@ with sync_playwright() as p:
                                                C + 'video/9/0.m4s', C + 'audio/de/init.mp4?s=2'])
     check('Diagnose-Abgleich $Time$ + Zeitleiste: Zeit nicht in der Zeitleiste → „Nummer/Zeitleiste abweichend“; Query, Host; unbekannte Darstellung → kein Treffer',
           r == ['exact', 'number', 'query', 'host', 'none', 'init-query'], r)
-    r = cls(fx('vod-segmentlist.mpd'), M, [C + 'media/v360/seg-2.m4s', C + 'media/v360/seg-2.m4s?x=1', 'https://cdn2.example/v/media/v360/seg-2.m4s', C + 'media/v360/seg-99.m4s'])
+    r = cls(SL, M, [C + 'media/v360/seg-2.m4s', C + 'media/v360/seg-2.m4s?x=1', 'https://cdn2.example/v/media/v360/seg-2.m4s', C + 'media/v360/seg-99.m4s'])
     check('Diagnose-Abgleich SegmentList: exakt / nur Query / anderer Host; nicht gelistete Datei → kein Treffer', r == ['exact', 'query', 'host', 'none'], r)
     r = cls(QV, M, [C + 'seg001.m4s?video=A', C + 'seg001.m4s?video=B', C + 'seg001.m4s', C + 'init.mp4?video=B'])
     check('Diagnose-Abgleich Identität in der Query (?video=A): andere oder fehlende Query nur „Query abweichend“, Init ebenso', r == ['exact', 'query', 'query', 'init-query'], r)

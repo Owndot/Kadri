@@ -56,6 +56,8 @@
     if (/^image\//.test(m)) return 'image';
     return 'other';
   }
+  // nicht negative ganze Zahl bis 2^53−1 (wie dfpU in src/039: führende Nullen erlaubt) – sonst null
+  const dashSafeU = (x) => { const t = String(x).trim(); if (!/^[0-9]{1,40}$/.test(t)) return null; const v = t.replace(/^0+(?=\d)/, ''); if (v.length > 16) return null; const n = Number(v); return Number.isSafeInteger(n) ? n : null; };
   const dashInt = (s, lo, hi) => { if (s == null || !/^\d{1,10}$/.test(String(s).trim())) return null; const n = parseInt(s, 10); return n >= lo && n <= hi ? n : null; };
   function dashIsoDur(s) {
     const m = /^\s*P(?:(\d+(?:\.\d+)?)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?\s*$/.exec(String(s || ''));
@@ -230,15 +232,20 @@
   // aus derselben Auswertung wie Abdruck und Helfer (src/039, dort auch die Prüfung der Query). Angehängt wird die Query der
   // MPD-Adresse (mpdUrl: die endgültige nach Weiterleitungen, wie dort). Nennt das MPD einen Annex-I-Descriptor und liegt keine
   // gültige Auswertung vor, wird nichts indiziert (urlparam: fester Grund) – nie ohne die Query.
-  // P0-B B4: win – Planfenster je Darstellung ([{ first, count } | null], src/039 dashFingerprint(…).win bzw. dashPlanWindows):
-  // ein Stück zählt nur, wenn seine Position in [first, first+count) liegt. Ohne sichere Planmitgliedschaft (keine Fenster,
-  // Darstellung ausgeschlossen) wird die Darstellung nicht indiziert (nicht prüfbar) – keine eigene Dauerschätzung hier.
-  // win undefined: Fenster aus demselben Modell berechnen (dashPlanWindows), sonst nicht prüfbar.
+  // P0-B B4: win – Ergebnis von src/039 dashFingerprint(…).win bzw. dashPlanWindows: ein Stück zählt nur, wenn seine Position in
+  // [first, first+count) des Planfensters liegt. P0-B NO-GO B4: maßgeblich ist allein win.plan (zulässige Planmitgliedschaft je
+  // Darstellung und Teil-Auswahl der BaseURL-Kette über alle zulässigen Helper-Projektionen). Ohne sichere Planmitgliedschaft
+  // (kein plan, Darstellung nicht in den Download-Optionen, Projektion abgelehnt, Fenster widersprüchlich) wird der Eintrag
+  // nicht indiziert (nicht prüfbar) – keine eigene Dauerschätzung hier.
+  // win undefined: aus demselben Modell berechnen (dashPlanWindows), sonst nicht prüfbar.
   function dashSegmentIndex(parsed, mpdUrl, uq, win) {
-    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '', noplan: 0 };
+    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '', noplan: 0, planLimit: false, planNone: false };
     if (!parsed || !parsed.root || typeof mpdUrl !== 'string') return out;
     if (win === undefined) win = typeof dashPlanWindows === 'function' ? dashPlanWindows(parsed, mpdUrl) : null;
-    if (!Array.isArray(win)) win = [];
+    // P0-B NO-GO B4: Fenster NUR aus der zulässigen Planmitgliedschaft (src/039 dfpPlanAdmit, win.plan) – je Darstellung UND
+    // Teil-Auswahl der BaseURL-Kette; ein bloßes Manifestfenster (ohne plan) genügt nicht (fail-closed)
+    const admit = win && win.plan && win.plan.admit instanceof Map ? win.plan.admit : null;
+    if (win && win.plan && win.plan.limit) out.planLimit = true;
     const root = parsed.root;
     let upq = null, upQuery = '';
     if (dashHasUrlParam(root)) {
@@ -282,7 +289,7 @@
             if (out.reps.length >= DASH_IDX.records) { out.overflow = true; return; }
             const rec = dashIndexRep(r, a, per, alt.base, g, gs, alt.sel.join(';'), out, upq && upq[g] === true ? upQuery : null);
             if (!rec) return;
-            const w = win[g];
+            const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;
             if (!w || !Number.isSafeInteger(w.first) || !Number.isSafeInteger(w.count) || w.first < 0 || w.count <= 0) { out.noplan++; return; }
             rec.lo = w.first; rec.hi = w.first + w.count;   // Planfenster [lo, hi)
             // gleiche Adressen über verschiedene Alternativen: einmal (die erste Alternative in Dokumentreihenfolge)
@@ -294,6 +301,9 @@
         });
       });
     });
+    // P0-B NO-GO B4: Stückfolgen wären erkennbar, aber keine Darstellung gehört zu einem zulässigen Helper-Plan (Format, Aufbau,
+    // Grenzen, zu viele Projektionen): eigener Grund statt „nicht prüfbar“/„keine Treffer“ (src/046 E2/no-plan)
+    out.planNone = out.reps.length === 0 && out.noplan > 0;
     return out;
   }
   // Eintrag einer Darstellung für EINE Basis (src/038 vor S4b-6: die einzige) – null, wenn keine Stückfolge erkennbar
@@ -331,7 +341,10 @@
               if (ux.origin.indexOf(tok) < 0) { rep.dOrigin = ux.origin; rep.dPath = new RegExp('^' + dashEsc(ux.pathname).replace(tok, '(\\d{1,20})') + '$'); rep.dQuery = new RegExp('^' + dashEsc(ux.search).replace(tok, '(\\d{1,20})') + '$'); }
             } catch (e) {}
             rep.mode = hasNum ? 'number' : 'time';
-            rep.start = hasNum ? (dashInt(tplAttr(chain, 'startNumber'), 0, 1e9) ?? 1) : 0;
+            // (P0-B NO-GO B4: startNumber im Wertebereich des Helpers – bis 2^53−1; ungültig → nicht indiziert, nie stillschweigend 1)
+            const sn = tplAttr(chain, 'startNumber');
+            rep.start = !hasNum ? 0 : sn == null ? 1 : dashSafeU(sn);
+            if (rep.start === null) { out.single++; return null; }
             if (hasTime) {
               const tl = tplTimeline(chain);
               if (tl) {
@@ -375,10 +388,12 @@
     }
   }
   // Ein beobachteter Abruf (Schlüssel dashUrlKey: volle Adresse ohne #) → { rep, idx } oder null; init → { rep, init: true }
-  // S4b-6: jede Alternative ist ein eigener Eintrag. Passt eine Adresse zu Einträgen VERSCHIEDENER Alternativen, die
-  // verschiedene Darstellungen bzw. Stücke beschreiben, ist sie kein Beleg (null – keine eindeutige Alternative). Dieselbe
-  // Darstellung/dasselbe Stück über mehrere Alternativen: die erste (Dokumentreihenfolge). Innerhalb derselben Alternative wie
-  // bisher der erste Eintrag (unverändert gegenüber S3c).
+  // S4b-6: jede Alternative ist ein eigener Eintrag. Passt eine Adresse zu Einträgen, die verschiedene Darstellungen bzw.
+  // Stücke beschreiben, ist sie kein Beleg (null). Dieselbe Darstellung/dasselbe Stück über mehrere Alternativen: die erste
+  // (Dokumentreihenfolge).
+  // P0-B NO-GO B4: kein first-wins mehr – passt eine Adresse zu mehreren Einträgen (auch derselben Alternative) mit
+  // verschiedener Darstellung/Position/Init-Art, ist sie mehrdeutig (null). Äquivalente Einträge (gleiche Darstellung und
+  // Position über mehrere Alternativen): die erste Alternative in Dokumentreihenfolge wird gemeldet.
   function dashMatchSegment(index, key) {
     if (!index || !key) return null;
     let hit = null;
@@ -386,7 +401,6 @@
       const m = dashMatchOne(index.reps[i], key);
       if (!m) continue;
       if (!hit) { hit = m; continue; }
-      if ((hit.alt || '') === (m.alt || '')) continue;
       if (hit.rep !== m.rep || hit.idx !== m.idx || !!hit.init !== !!m.init) return null;
     }
     return hit;
@@ -506,6 +520,7 @@
       const r = { state: 'ambiguous', reason: '', hits: n, reps: by.size, run: co.recent, last: last, unknownStart: unknown };
       res[m.key] = r;
       if (m.urlparam) { r.reason = 'urlparam'; return; }   // S4b-8: Annex I nicht (sicher) auswertbar – keine Bindung
+      if (m.noplan) { r.reason = 'kein-plan'; return; }   // P0-B NO-GO B4: kein zulässiger Helper-Plan – keine Planfenster
       if (!m.checkable || m.overflow) { r.reason = 'nicht-pruefbar'; return; }
       if (!fromOk || !isFinite(now)) { r.reason = 'epoche-unsicher'; return; }   // keine sichere Medienepoche: nicht prüfbar
       if (!n) { r.reason = unknown ? 'start-unknown' : 'keine-treffer'; return; }

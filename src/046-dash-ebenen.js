@@ -46,7 +46,7 @@
   }
 
   const DASH_LV_E2 = { stueckfolge: 'element-unproven', 'keine-treffer': 'none', 'zu-wenig-folge': 'few', 'nicht-aktiv': 'stale', 'mehrere-videos': 'multi-video',
-    konkurrenz: 'competing', 'dauer-abweicht': 'duration', 'nicht-pruefbar': 'uncheckable', 'start-unknown': 'start-unknown',
+    konkurrenz: 'competing', 'dauer-abweicht': 'duration', 'nicht-pruefbar': 'uncheckable', 'kein-plan': 'no-plan', 'start-unknown': 'start-unknown',
     // S4b-6: mehrere BaseURL – Wechsel der Alternative innerhalb einer Folge bzw. widersprüchliche Alternativen
     'alt-mixed': 'alt-mixed', 'alt-competing': 'alt-competing',
     // S4b-8: Annex-I-Descriptor (UrlQueryInfo) vorhanden, aber nicht (sicher) auswertbar – nichts indiziert
@@ -141,6 +141,8 @@
       'E2/competing': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen'],
       'E2/duration': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Länge des Streams passt nicht zum Video'],
       'E2/uncheckable': ['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Stream-Form (Byte-Bereiche einer Datei) erlaubt keinen sicheren Nachweis'],
+      // P0-B NO-GO B4: keine Darstellung in einem zulässigen Download-Plan des Helfers (Format/Aufbau/Grenzen; Grund unter E3)
+      'E2/no-plan': ['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet'],
       'E2/changed': ['DASH-Stream erkannt – Quelle hat sich geändert', 'Erneut tippen'],
       'E2/epoch-late': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Kadri sieht dieses Video erst seit kurzem – einige Sekunden weiterlaufen lassen und erneut tippen'],
       'E2/alt-mixed': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen'],

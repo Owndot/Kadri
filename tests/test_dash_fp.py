@@ -66,10 +66,17 @@ with sync_playwright() as p:
     check('geerbte Liste je Darstellung neu aufgelöst über der Grenze (20000 × 120): kein Abdruck (limits), ohne Hängen (%.1f s)' % dt, r.get('error') == 'limits' and dt < 20, r)
 
     # ---------- Erkennungsindex (src/038) ----------
-    def tpl(media, rep='<Representation id="v1" bandwidth="64000"/>', extra='', dur='PT40S', start=1):
-        return ('<?xml version="1.0"?><MPD xmlns="%s" type="static" mediaPresentationDuration="%s"><Period><AdaptationSet mimeType="video/mp4">%s'
-                '<SegmentTemplate timescale="1" duration="4" startNumber="%d" initialization="init.mp4" media="%s"/>%s</AdaptationSet></Period></MPD>') % (NS, dur, extra, start, media, rep)
+    # P0-B NO-GO B4: der Stückindex zählt nur Darstellungen eines ZULÄSSIGEN Helper-Plans (H.264 + AAC-LC, Ton Pflicht). Die
+    # Schreibweisen-Fälle verwenden darum ein helperzulässiges MPD (Video avc1 + eine AAC-LC-Tonspur unter aud/); geprüft wird
+    # unverändert die Videodarstellung 0. Gegenprobe unten: dasselbe MPD ohne Ton (vom Helper abgelehnt) ordnet nichts zu.
+    AUD = ('<AdaptationSet mimeType="audio/mp4" codecs="mp4a.40.2"><SegmentTemplate timescale="1" duration="4" startNumber="1" initialization="ainit.mp4"'
+           ' media="aud/$Number$.m4s"/><Representation id="a1" bandwidth="64000"/></AdaptationSet>')
+    def tpl(media, rep='<Representation id="v1" bandwidth="64000"/>', extra='', dur='PT40S', start=1, aud=True):
+        return ('<?xml version="1.0"?><MPD xmlns="%s" type="static" mediaPresentationDuration="%s"><Period><AdaptationSet mimeType="video/mp4" codecs="avc1.42c01e">%s'
+                '<SegmentTemplate timescale="1" duration="4" startNumber="%d" initialization="init.mp4" media="%s"/>%s</AdaptationSet>%s</Period></MPD>') % (NS, dur, extra, start, media, rep, AUD if aud else '')
     B = 'https://cdn.example/v/'
+    r = idx(tpl('b$Bandwidth%08d$/s$Number$.m4s', aud=False), [B + 'b00064000/s3.m4s'])
+    check('P0-B NO-GO B4: dasselbe MPD ohne Tonspur (Helper: kein Plan) – nichts indiziert, kein Treffer', r['reps'] == [] and r['m'][0] is None, r)
     r = idx(tpl('b$Bandwidth%08d$/s$Number$.m4s'), [B + 'b00064000/s3.m4s', B + 'b64000/s3.m4s'])
     check('$Bandwidth%08d$: Stück unter b00064000/ erkannt, b64000/ nicht (vorher wurde das Format ignoriert)', r['m'][0] == {'rep': 0, 'idx': 2} and r['m'][1] is None, r)
     # (P0-B B4: Schreibweise je an einem Plan, dessen Fenster die Nummer enthält – 25 Stücke ab 1 bzw. 10 Stücke ab 123450)

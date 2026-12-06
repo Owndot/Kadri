@@ -133,11 +133,14 @@ with sync_playwright() as p:
     LQ = '?t=' + 'x' * 1997
     PJS = """([t, u]) => { const K = window.__k, R = {}; let a = performance.now(); const pp = K.dashParse(t); const f = K.dashFingerprint(t, pp, u); R.fp = performance.now() - a; R.err = f.error || '';
       R.urlq = f.urlq ? f.urlq.reps.filter((x) => x).length : 0; a = performance.now(); K.notePlaylist(u, u, t); R.note = performance.now() - a;
-      const p = K.dashInfo.get(K.dashUrlKey(u)); R.records = p && p.dashIdx ? p.dashIdx.reps.length : -1; R.up = p && p.dashIdx ? p.dashIdx.urlparam : '?'; return R; }"""
+      const p = K.dashInfo.get(K.dashUrlKey(u)); R.records = p && p.dashIdx ? p.dashIdx.reps.length : -1; R.up = p && p.dashIdx ? p.dashIdx.urlparam : '?';
+      R.planNone = !!(p && p.dashIdx && p.dashIdx.planNone); return R; }"""
     pg.goto(B); pg.add_script_tag(content=SRC)
     r = pg.evaluate(PJS, [big, P + 'manifest.mpd' + LQ])
-    check('Leistung: 4096 Darstellungen + Descriptor + Query 2000 Zeichen: Abdruck < 3 s, Lesen samt Index < 4 s, Index begrenzt (64 Darstellungen), alle Darstellungen mit Query',
-          not r['err'] and r['urlq'] == 4096 and r['fp'] < 3000 and r['note'] < 4000 and 0 < r['records'] <= 64 and r['up'] == '', r)
+    # P0-B NO-GO B4 (geplante Erwartungsänderung): 4095 × 1 Optionen > 256 (Helper: options-limit) – kein zulässiger Plan, darum
+    # nichts indiziert (planNone; vorher bis zu 64 Einträge aus dem Manifestfenster). Laufzeitgrenzen und Query-Auswertung unverändert.
+    check('Leistung: 4096 Darstellungen + Descriptor + Query 2000 Zeichen: Abdruck < 3 s, Lesen samt Index < 4 s, Plan abgelehnt (options-limit) → nichts indiziert, alle Darstellungen mit Query',
+          not r['err'] and r['urlq'] == 4096 and r['fp'] < 3000 and r['note'] < 4000 and r['records'] == 0 and r['planNone'] and r['up'] == '', r)
     r = pg.evaluate(PJS, [big.replace(UQ, UQ * 17), P + 'manifest.mpd' + LQ])
     check('… 17 Descriptoren: kontrolliert abgelehnt (urlparam-limits), nichts indiziert', r['err'] == 'urlparam-limits' and r['records'] == 0 and r['up'] == 'urlparam-limits', r)
     br.close()

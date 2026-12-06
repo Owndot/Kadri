@@ -837,10 +837,65 @@
   function dashPlanWindows(parsed, documentUrl) {
     try {
       if (!parsed || !parsed.root || typeof documentUrl !== 'string') return null;
-      const m = dfpModel(dfpTree(parsed.root.ownerDocument), documentUrl, DFP_FIRST);
-      dfpGate(m, m.ctx);
-      return dfpWindows(m);
+      const tree = dfpTree(parsed.root.ownerDocument);
+      const m = dfpModel(tree, documentUrl, DFP_FIRST);
+      const gate = dfpGate(m, m.ctx);
+      return dfpWithPlan(dfpWindows(m), dfpPlanAdmit(tree, documentUrl, m, gate));
     } catch (e) { return null; }
+  }
+  // P0-B NO-GO B4 (F-B4-1..4): Planmitgliedschaft wie der gepinnte Helper. Ein Stück kann nur zu einer Folge beitragen, wenn
+  // seine Darstellung in einer ZULÄSSIGEN vollständigen BaseURL-Projektion zu den Download-Optionen des Helpers gehört
+  // (dfpGate ok: DashPlan baut, DashEngine.options – Ton Pflicht, nur AAC-LC, Journalgrenze, Größe; also nie Text/Bild, HEVC,
+  // HE-AAC, eine abgelehnte Projektion, Mehrperioden, Live, Kollision, ungeeignete Adressierung) und seine Position im
+  // Planfenster dieser Projektion liegt. Schlüssel: '<Darstellung>|<Teil-Auswahl der Kette>' (nur Elemente mit mehreren
+  // BaseURL, Format wie src/038 dashSegmentIndex: 'm:0;s1:1'); Wert { first, count }, null bei widersprüchlichen Fenstern.
+  // Mehr als DFP_PROJ vollständige Projektionen: konservativ KEINE Fenster (limit) – nichts zählt, dokumentiert.
+  const DFP_PROJ = 64;
+  function dfpPlanAdmit(tree, documentUrl, m0, gate0) {
+    const admit = new Map(), out = { admit: admit, projections: 0, admitted: 0, limit: false };
+    const keys = [];
+    if (m0.baseAlts) keys.push(['m', m0.baseAlts.length]);
+    m0.periods.forEach((p) => { if (p.baseAlts) keys.push(['p' + p.index, p.baseAlts.length]); });
+    m0.sets.forEach((a) => { if (a.baseAlts) keys.push(['s' + a.index, a.baseAlts.length]); });
+    m0.reps.forEach((r) => { if (r.baseAlts) keys.push(['r' + r.index, r.baseAlts.length]); });
+    keys.sort((a, b) => dfpSelOrder(a[0], b[0]));
+    let total = 1;
+    for (const k of keys) { total *= k[1]; if (total > DFP_PROJ) { out.limit = true; out.projections = total; return out; } }
+    out.projections = total;
+    // Teil-Auswahl der Kette einer Darstellung (Schlüssel in der Reihenfolge m, p, s, r)
+    const chainOf = (m, r, pick) => {
+      const ks = ['m', 'p' + r.period, 's' + r.set, 'r' + r.index];
+      return ks.filter((k) => pick.has(k)).map((k) => k + ':' + pick.get(k)).join(';');
+    };
+    const take = (m, gate, pick) => {
+      if (!gate || !gate.ok) return;
+      const wins = dfpWindows(m);
+      if (!wins) return;
+      out.admitted++;
+      gate.video.concat(gate.audio).forEach((o) => {
+        const w = wins[o.index], r = m.reps[o.index];
+        if (!w || !r) return;
+        const key = o.index + '|' + chainOf(m, r, pick);
+        if (!admit.has(key)) admit.set(key, w);
+        else { const q = admit.get(key); if (q && (q.first !== w.first || q.count !== w.count)) admit.set(key, null); }
+      });
+    };
+    if (!keys.length) { take(m0, gate0, new Map()); return out; }
+    const idx = keys.map(() => 0);
+    for (let n = 0; n < total; n++) {
+      const pick = new Map(keys.map((k, i) => [k[0], idx[i]]));
+      const sel = keys.map((k, i) => k[0] + ':' + idx[i]).join(';');
+      try { const m = dfpModel(tree, documentUrl, dfpSelection(sel)); take(m, dfpGate(m, m.ctx), pick); } catch (e) { /* Projektion abgelehnt */ }
+      for (let i = keys.length - 1; i >= 0; i--) { if (++idx[i] < keys[i][1]) break; idx[i] = 0; }
+    }
+    return out;
+  }
+  // Planfenster (Manifest, FIRST-Projektion – Diagnose/Abgleich) mit der zulässigen Planmitgliedschaft als nicht aufzählbarer
+  // Eigenschaft „plan“; der Stückindex (src/038) verwendet AUSSCHLIESSLICH plan (ohne plan: keine Fenster, fail-closed)
+  function dfpWithPlan(win, plan) {
+    if (!win && plan && plan.admit.size) win = [];
+    if (win) Object.defineProperty(win, 'plan', { value: plan, enumerable: false });
+    return win;
   }
   function dfpKind(a, repMime) {
     const ct = a.contentType === null ? null : a.contentType.trim().toLowerCase();
@@ -997,8 +1052,9 @@
       const urlq = m.up.at.size ? { reps: m.reps.map((r) => r.urlQuery !== null) } : null;
       const gate = dfpGate(m, m.ctx);
       // P0-B B4: Planfenster je Darstellung aus GENAU dieser Expansion (dieselbe wie Vorprüfung und Helfer-Plan) – für den
-      // Stückindex (src/038): nur Stücke in [first, first+count) können zu einer Folge beitragen
-      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: dfpWindows(m) };
+      // Stückindex (src/038): nur Stücke in [first, first+count) können zu einer Folge beitragen.
+      // P0-B NO-GO B4: dazu die zulässige Planmitgliedschaft über alle vollständigen BaseURL-Projektionen (win.plan)
+      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: dfpWithPlan(dfpWindows(m), dfpPlanAdmit(root, documentUrl, m, gate)) };
     } catch (e) {
       return { error: e && e.dfp ? e.dfp : 'internal' };
     }

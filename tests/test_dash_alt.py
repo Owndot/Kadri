@@ -119,14 +119,17 @@ with sync_playwright() as p:
         NS, T, ''.join('<Representation id="v%d" bandwidth="%d" width="320" height="180">%s</Representation>' % (i, 90000 + i, ''.join('<BaseURL>https://cdn-%d.example/x/</BaseURL>' % j for j in range(8))) for i in range(4095)), T)
     over = big.replace('<BaseURL>https://cdn-0.example/x/</BaseURL>', '<BaseURL>https://cdn-0.example/x/</BaseURL><BaseURL>https://cdn-9.example/x/</BaseURL>', 1)
     PJS = """([t, u]) => { const R = {}; let a = performance.now(); const pp = dashParse(t); const f = dashFingerprint(t, pp, u); R.fp = performance.now() - a; R.err = f.error || ''; R.multi = !!f.multi;
-      a = performance.now(); const ix = dashSegmentIndex(pp, u); R.idx = performance.now() - a; R.records = ix.reps.length; R.overflow = ix.overflow;
+      a = performance.now(); const ix = dashSegmentIndex(pp, u); R.idx = performance.now() - a; R.records = ix.reps.length; R.overflow = ix.overflow; R.planLimit = !!ix.planLimit; R.planNone = !!ix.planNone;
       a = performance.now(); for (let i = 0; i < 200; i++) dashMatchSegment(ix, 'https://cdn-1.example/x/v' + i + '/1.m4s'); R.match = performance.now() - a;
       a = performance.now(); R.gate = dashGateFor(t, pp, u, 'r0:1').code; R.alt = performance.now() - a; return R; }"""
     pg.goto(B); pg.add_script_tag(content=SRC.replace('window.__k = {', 'window.__k = { dashParse, dashFingerprint, dashSegmentIndex, dashMatchSegment, dashGateFor, ', 1))
     pg.evaluate("() => { for (const k of ['dashParse', 'dashFingerprint', 'dashSegmentIndex', 'dashMatchSegment', 'dashGateFor']) window[k] = window.__k[k]; }")
     r = pg.evaluate(PJS, [big, 'https://media.example/s4b6/manifest.mpd'])
-    check('Groß: 4096 Darstellungen × 8 BaseURL (1,7 MB): Abdruck < 2 s, Index begrenzt (256 Einträge, dann nicht prüfbar), 200 Abgleiche < 0,2 s, Vorprüfung einer Auswahl < 2 s',
-          not r['err'] and r['multi'] and r['fp'] < 2000 and r['idx'] < 1000 and r['records'] == 256 and r['overflow'] and r['match'] < 200 and r['alt'] < 2000, r)
+    # P0-B NO-GO B4 (geplante Erwartungsänderung): mehr als 64 vollständige BaseURL-Projektionen (hier 8^4095) und mehr als 256
+    # Optionen (Helper: options-limit) – keine zulässige Planmitgliedschaft, darum nichts indiziert (fail-closed, planLimit);
+    # vorher 256 Einträge aus dem bloßen Manifestfenster. Laufzeitgrenzen unverändert.
+    check('Groß: 4096 Darstellungen × 8 BaseURL (1,7 MB): Abdruck < 2 s, Index < 1 s ohne Planfenster (Projektionsgrenze, nichts indiziert), 200 Abgleiche < 0,2 s, Vorprüfung einer Auswahl < 2 s',
+          not r['err'] and r['multi'] and r['fp'] < 2000 and r['idx'] < 1000 and r['records'] == 0 and r['planLimit'] and r['planNone'] and r['match'] < 200 and r['alt'] < 2000, r)
     r = pg.evaluate(PJS, [over, 'https://media.example/s4b6/manifest.mpd'])
     check('… mit 9 BaseURL an einer Darstellung: kontrolliert abgelehnt (baseurl-limits), nichts indiziert und angeboten', r['err'] == 'baseurl-limits', r)
     br.close()

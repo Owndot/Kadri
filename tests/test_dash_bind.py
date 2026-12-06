@@ -15,10 +15,16 @@ HITS = []
 VID = 'http://127.0.0.1:8791'
 N, SEG = 12, 5.12
 NS = 'urn:mpeg:dash:schema:mpd:2011'
+# P0-B NO-GO B4: der Stückindex zählt nur Darstellungen eines ZULÄSSIGEN Helper-Plans (H.264 + AAC-LC, Ton Pflicht). Die
+# Wiedergabe bleibt VP9/Opus (eigener MSE-Player, eigene codecs-Angabe); das MPD deklariert für Kadri H.264 und eine AAC-LC-
+# Tonspur (aud/, eigene Endung, kollisionsfrei, von der Seite nie abgerufen) – geprüft werden weiterhin die Videostücke.
+# Vorher: VP9 im MPD (Helper: kein Plan) – seit B4 korrekt ohne Treffer (E2/no-plan), siehe dash_plan_helper_check.py.
+AUDIO = ('<{p}AdaptationSet mimeType="audio/mp4" codecs="mp4a.40.2"><{p}SegmentTemplate initialization="aud/init.mp4" media="aud/$Number$.m4a"'
+         ' startNumber="0" duration="5120" timescale="1000"/><{p}Representation id="a" bandwidth="64000"/></{p}AdaptationSet>')
 def mpd(body, base='', prefix=''):
     p = prefix + ':' if prefix else ''
     x = ('<?xml version="1.0"?><{p}MPD xmlns{c}="{ns}" type="static" mediaPresentationDuration="PT61.44S" minBufferTime="PT2S">' + ('<{p}BaseURL>' + base + '</{p}BaseURL>' if base else '') +
-         '<{p}Period><{p}AdaptationSet mimeType="video/mp4" codecs="vp09.00.10.08">' + body + '</{p}AdaptationSet></{p}Period></{p}MPD>')
+         '<{p}Period><{p}AdaptationSet mimeType="video/mp4" codecs="avc1.4d401e">' + body + '</{p}AdaptationSet>' + AUDIO + '</{p}Period></{p}MPD>')
     return x.replace('{p}', p).replace('{c}', ':' + prefix if prefix else '').replace('{ns}', NS).encode()
 TPL_NUM = '<SegmentTemplate initialization="init.mp4" media="seg$Number%03d$.m4s" startNumber="0" duration="5120" timescale="1000"/><Representation id="v" bandwidth="400000" width="640" height="360"/>'
 TPL_TIME = ('<SegmentTemplate initialization="init.mp4" media="$Time$.m4s" timescale="1000"><SegmentTimeline><S t="0" d="5120" r="11"/></SegmentTimeline></SegmentTemplate>'
@@ -127,7 +133,7 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-# S4b: Ebenen (src/046) – Fixtures VP9/Opus: gebunden → Format-Ebene; nicht gebunden → Zuordnungs-Ebene
+# S4b: Ebenen (src/046) – nicht gebunden → Zuordnungs-Ebene (Wiedergabe VP9/Opus, MPD deklariert H.264 + AAC-LC, siehe oben)
 DS = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 OFFERS = ('Mit Helper herunterladen', 'Stream mit Helper herunterladen …', 'DASH-Stream mit Helper herunterladen …')
 

@@ -95,4 +95,11 @@ check('zusammenhängende Serie nur früher, jetzt nur ein Einzelstück: ambiguou
   const both = run([man('ALT', late), man('NEU', inEp)], {}, FROM);
   check('Epoche: Vorspann (vorher angefragt) konkurriert nicht mehr mit dem Hauptvideo', both.NEU.state === 'bound' && both.ALT.state === 'ambiguous', both);
 }
+// P0-B NO-GO B4: kein zulässiger Helper-Plan (Index ohne Planfenster) – eigener Grund, nie gebunden, auch mit Stückfolge
+{
+  const r = run([man('NP', hits(0, [10, 11, 12]), { noplan: true, checkable: false })]);
+  check('kein zulässiger Helper-Plan: ambiguous (kein-plan), auch mit Folge', r.NP.state === 'ambiguous' && r.NP.reason === 'kein-plan', r.NP);
+  const r2 = run([man('OK', hits(0, [10, 11, 12]), { noplan: false })]);
+  check('… Kontrolle mit Plan: bound', r2.OK.state === 'bound', r2.OK);
+}
 console.log('RESULT dash-bind PASS ' + passed + '/' + passed);

@@ -168,8 +168,12 @@ SCN = [
     ('h3', 'H Codec', 'eigener Player · AAC als mp4a.40.5 (HE-AAC) gekennzeichnet'),
 ]
 # Die am Auditstand positiven Bindungsfälle bleiben positive Kandidatenfälle.
-MATCH = {'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'e3', 'f1', 'f1b', 'f1c', 'p1', 'r1',
-         'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'h1', 'h2', 'h3', 'u1', 'u2', 'u3', 'u4'}
+# P0-B NO-GO B4 (geplante Erwartungsänderung): e3 (Abdeckung), h1/h2 (VP9/Opus) und h3 (HE-AAC) haben keinen zulässigen
+# Helper-Plan – keine Planfenster, kein Stücknachweis mehr (vorher „Netzfolge passt“ aus dem bloßen Manifestfenster); sie
+# melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE).
+NOPLAN = {'e3', 'h1', 'h2', 'h3'}
+MATCH = {'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
+         'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 LV = {k: ('E2/element-unproven', M_E2, r'Passende Stücke im Netzwerk') for k in MATCH}
@@ -184,6 +188,7 @@ LV.update({
     's1': ('E2/epoch-late', M_E2, r'erst seit kurzem'),
     'g1': (None, 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', None),
 })
+LV.update({k: ('E2/no-plan', 'DASH-Stream erkannt – Zuordnung hier nicht möglich', r'Kein speicherbarer Download-Plan') for k in NOPLAN})
 PROFILE = {'e3': 'coverage', 'h1': 'format', 'h2': 'format', 'h3': 'audio-he-aac'}
 
 HITS = []

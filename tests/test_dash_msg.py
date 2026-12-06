@@ -12,10 +12,13 @@ from common import *   # noqa: E402
 HLSDIR = os.path.join(WEB, 'hls')
 HITS = []
 TOP, VID = 'http://localhost:8793', 'http://127.0.0.1:8791'
+# P0-B NO-GO B4: Stücknachweise nur für Darstellungen eines zulässigen Helper-Plans (H.264 + AAC-LC, Ton Pflicht). Die Wiedergabe
+# bleibt VP9/Opus (eigener MSE-Player); das MPD deklariert für Kadri H.264 und eine AAC-LC-Tonspur (aud/, nie abgerufen).
 MPD = ('<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT61.44S" minBufferTime="PT2S">'
        '<Period><AdaptationSet mimeType="video/mp4" segmentAlignment="true"><SegmentTemplate initialization="init.mp4" media="seg$Number%03d$.m4s" '
-       'startNumber="0" duration="5120" timescale="1000"/><Representation id="v" bandwidth="400000" width="640" height="360" codecs="vp09.00.10.08"/>'
-       '</AdaptationSet></Period></MPD>').encode()
+       'startNumber="0" duration="5120" timescale="1000"/><Representation id="v" bandwidth="400000" width="640" height="360" codecs="avc1.4d401e"/>'
+       '</AdaptationSet><AdaptationSet mimeType="audio/mp4"><SegmentTemplate initialization="aud/init.mp4" media="aud/$Number$.m4a" '
+       'startNumber="0" duration="5120" timescale="1000"/><Representation id="a" bandwidth="64000" codecs="mp4a.40.2"/></AdaptationSet></Period></MPD>').encode()
 MSE = '''<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>MSE</title></head>
 <body style="margin:0;background:#000"><video id=v muted autoplay playsinline style="width:100%%;height:100vh;display:block"></video><script>
 const v = document.getElementById("v"), mpd = %s, base = %s;
@@ -152,13 +155,14 @@ with sync_playwright() as p:
         got = ['']
         wait(lambda: got.__setitem__(0, pg.evaluate('() => navigator.clipboard.readText()')) or got[0].startswith('Kadri – anonymisierte Diagnose'), 8)
         return got[0]
-    MAN = ('DASH-Manifest: VOD · Perioden 1 · AdaptationSets 1 · Darstellungen 1 · Video 1 (vp9 ×1; mp4; bis 360p) · Audio 0 · Text 0 · Bild 0'
+    # (P0-B NO-GO B4: MPD deklariert H.264 + AAC-LC, siehe oben)
+    MAN = ('DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 2 · Video 1 (avc ×1; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0'
            ' · Adressierung template-duration · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)')
     for m, bind in (('a', r'ambiguous\(start-timing\)'), ('b', r'ambiguous\([^)]*dash-segments')):
         dg = anon_diag(m)
         lines = [l for l in dg.split('\n') if 'dash:' in l or 'DASH-Manifest' in l or 'Listen gelesen' in l]
         check('Diagnose (%s): Eintrag dash:manifest mit Bindung %s' % ('zeitnah' if m == 'a' else 'Netzfolge', bind), re.search(r'dash:manifest · Bindung ' + bind, dg), lines)
-        check('… Manifest eingeordnet (VOD, 1 Periode, vp9/mp4 bis 360p, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)', MAN in dg, lines)
+        check('… Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)', MAN in dg, lines)
         check('… Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden', 'davon DASH-Manifeste 1' in dg and 'Download siehe DASH-Ebenen' in dg and 'stream-not-supported' not in dg and 'DASH-Ebenen: E1 read' in dg and 'Angebot nein' in dg and 'derzeit nicht unterstützt' not in dg, lines)
         check('… anonym: keine Adresse, kein Host, kein Pfad', not re.search(r'://|127\.0\.0|localhost|/x/|manifest\.mpd|seg0', dg), dg[:300])
     check('keine Seitenfehler', not errs, errs)
