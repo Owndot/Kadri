@@ -380,9 +380,11 @@
     });
     btn.addEventListener('pointercancel', () => { clearTimeout(pressTimer); longPressed = false; });
     btn.addEventListener('contextmenu', (e) => e.preventDefault());
-    btn.addEventListener('click', () => {
+    // (H1 P3-1: nur ein vom Browser als echt gemeldeter Tipp – isTrusted – darf die angemeldete Typprobe freigeben;
+    //  zweite Linie neben dem geschlossenen Shadow-DOM. Synthetische Klicks öffnen den Player höchstens ohne sie.)
+    btn.addEventListener('click', (e) => {
       if (longPressed) { longPressed = false; return; }
-      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap();
+      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap(!!e && e.isTrusted === true);
     });
 
     ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((t) =>

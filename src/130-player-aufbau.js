@@ -1,4 +1,4 @@
-  // opts.userTap: nur onPlayerTap setzt es (Tipp auf Kadris Knopf, src/260). Davon hängt die angemeldete Typprobe ab
+  // opts.userTap: nur onPlayerTap setzt es (echter Tipp – isTrusted – auf Kadris Knopf, src/100/260). Davon hängt die angemeldete Typprobe ab
   // (B-3): höchstens eine je Öffnungsvorgang, nur im Hauptfenster, nur für die beim Tipp festgehaltene Adresse des
   // Originals – spätere Änderungen an orig.src durch die Seite erweitern das nicht.
   function openBrowserPlayer(orig, opts) {

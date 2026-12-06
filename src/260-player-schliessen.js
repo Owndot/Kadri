@@ -281,8 +281,9 @@
   // Einziger Auslöser eines Öffnungsvorgangs: Kadris Knopf (src/100) bzw. dessen Tipp im Hauptfenster für ein
   // eingebettetes Video (src/035, vom Hintergrund weitergereicht). Der Knopf liegt im Produkt in einem geschlossenen
   // Shadow-DOM, sein Listener in der isolierten Welt der Erweiterung: die Seite erreicht weder ihn noch diese Funktion.
-  // (isTrusted wird bewusst nicht verlangt: die unveränderten Prüfstände lösen den Knopf im Test-Bau programmatisch aus.)
-  function onPlayerTap() {
+  // trusted (H1 P3-1, zweite Linie): nur true, wenn der Browser den Klick auf Kadris Knopf als echte Nutzereingabe meldet
+  // (Event.isTrusted). Alle anderen Aufrufer (Relais eingebetteter Fenster, src/035) übergeben nichts → kein Budget.
+  function onPlayerTap(trusted) {
     tapAt = performance.now();
     const v = active;
     if (!v) return;
@@ -291,7 +292,7 @@
       if (toastEl) toastEl.classList.remove('on');
       // Sofort öffnen – nicht auf die HD-Suche warten. Kommt Facebook-HD danach noch, wechselt der Player nahtlos.
       const p = META && (!FB_MIRROR || FB_TRY_OWN) ? fetchHD(v) : PH ? phMp4() : null;
-      openBrowserPlayer(v, { userTap: true });
+      openBrowserPlayer(v, { userTap: trusted === true });
       if (p && META) p.then(() => { if (vp && vp.orig === v && vp.upgrade) vp.upgrade(); }, () => {});
     };
     // Facebook direkt nach dem Scrollen: noch unklar, welches Video läuft (Nachbarvideos werden vorgeladen)?
