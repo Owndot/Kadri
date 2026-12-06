@@ -442,8 +442,32 @@
   // DASH_RECENT ms. Drei irgendwann beobachtete benachbarte Nummern (alt + neu) binden nicht. Sonst ambiguous mit Grund.
   // Zeitliche Nähe allein bindet nie. (Sehr lange Stücke – über ~20 s – können so ambiguous bleiben: bewusst vorsichtig.)
   const DASH_RUN = 3, DASH_RECENT = 20000, DASH_SPAN = 45000;
+  // P0-B NO-GO B3: EINE dokumentbezogene, monotone Zeitachse für Medienepochen und Stückabrufe – dieselbe wie Resource Timing
+  // (timeOrigin + startTime/responseEnd). Die Wanduhr (Date.now) wird für DASH-Evidenz nie verwendet und nie mit dieser Achse
+  // gemischt. Läuft die Achse (Testuhr, Fehler der Umgebung) je zurück oder ist sie nicht lesbar, gilt für dieses Dokument
+  // keine Epoche mehr als sicher (dashClockBroken; src/060 dashEpochOf) – fail-closed, ohne Kappung auf alte Werte.
+  let dashClockHi = 0, dashClockBroken = false;
+  function dashNow() {
+    let t = NaN;
+    try { t = performance.timeOrigin + performance.now(); } catch (e) { t = NaN; }
+    if (typeof t !== 'number' || !isFinite(t) || t <= 0) { dashClockBroken = true; return NaN; }
+    if (t < dashClockHi) dashClockBroken = true; else dashClockHi = t;
+    return t;
+  }
+  // Gemeinsamer Evidenzvertrag für ALLE Verbraucher (Bindung, Angebot/played, Diagnose, Ebenen, Live/Backfill): ein Abruf h
+  // { s: Anfragebeginn, t: Antwortende } gehört zur Epoche mit Grenze from genau dann, wenn beide Zeiten endlich sind,
+  // s STRENG NACH der Grenze liegt (s == from ist kein Beleg), s ≤ t und t ≤ now (keine Zukunftstoleranz). Ohne gültige Grenze
+  // (keine/unsichere Epoche: from 0, NaN oder Infinity) zählt nichts.
+  const dashFromValid = (x) => typeof x === 'number' && isFinite(x) && x > 0;
+  function dashHitAdmit(h, from, now) {
+    if (!h || !dashFromValid(from) || typeof now !== 'number' || !isFinite(now)) return false;
+    const s = h.s, t = h.t;
+    return typeof s === 'number' && isFinite(s) && s > 0 && typeof t === 'number' && isFinite(t) && s > from && s <= t && t <= now;
+  }
+  // c.now wird nicht mehr verwendet: „jetzt“ ist immer dashNow() (dieselbe Achse wie die Abrufe)
   function dashBindDecision(c) {
-    const res = {}, now = c.now, from = c.from || 0, vid = c.video || {};
+    const res = {}, now = dashNow(), from = c.from, vid = c.video || {};
+    const fromOk = dashFromValid(from);
     const runOf = (xs) => { let best = 0, cur = 0, prev = -2; xs.forEach((x) => { cur = x === prev + 1 ? cur + 1 : 1; prev = x; if (cur > best) best = cur; }); return best; };
     // längste Folge je Darstellung innerhalb eines Zeitfensters [Ende − DASH_SPAN, Ende]; Enden = Abrufzeiten.
     // any: über alle Fenster; recent: nur Fenster, deren Ende höchstens DASH_RECENT zurückliegt
@@ -467,11 +491,12 @@
       // Anfragebeginn (s fehlt/null) ist die Zugehörigkeit nicht belegt – solche Abrufe zählen NIE (nur als start-unknown)
       // P0-B B3: Anfragebeginn STRENG NACH dem Epochenbeginn (s > from; s == from mangels gesicherter gemeinsamer Zeitachse
       // kein Beleg); ein Anfragebeginn nach der Ankunft oder in der Zukunft (unklarer Uhrenbezug) zählt nicht
-      const known = (h) => typeof h.s === 'number' && isFinite(h.s) && h.s > 0 && typeof h.t === 'number' && h.s <= h.t && h.s <= now + 1000;
+      // P0-B NO-GO: Zugehörigkeit nur über den gemeinsamen Vertrag dashHitAdmit (eine Achse, keine Zukunftstoleranz)
       const valid = (m.hits || []).filter((h) => Number.isInteger(h.idx));
-      const hs = valid.filter((h) => known(h) && h.s > from);
-      // (nur Diagnose für start-unknown: Abrufe ohne verwertbaren Anfragebeginn, angekommen ab der Grenze – nie ein Treffer)
-      const unknown = valid.filter((h) => !known(h) && h.t >= from).length;
+      const hs = fromOk ? valid.filter((h) => dashHitAdmit(h, from, now)) : [];
+      // (nur Diagnose für start-unknown: Abrufe ohne Anfragebeginn, angekommen nach der Grenze – nie ein Treffer)
+      const noStart = (h) => !(typeof h.s === 'number' && isFinite(h.s) && h.s > 0);
+      const unknown = fromOk ? valid.filter((h) => noStart(h) && dashHitAdmit({ s: h.t, t: h.t }, from, now)).length : 0;
       const by = new Map();
       hs.forEach((h) => { if (!by.has(h.rep)) by.set(h.rep, new Set()); by.get(h.rep).add(h.idx); });
       let n = 0;
@@ -482,6 +507,7 @@
       res[m.key] = r;
       if (m.urlparam) { r.reason = 'urlparam'; return; }   // S4b-8: Annex I nicht (sicher) auswertbar – keine Bindung
       if (!m.checkable || m.overflow) { r.reason = 'nicht-pruefbar'; return; }
+      if (!fromOk || !isFinite(now)) { r.reason = 'epoche-unsicher'; return; }   // keine sichere Medienepoche: nicht prüfbar
       if (!n) { r.reason = unknown ? 'start-unknown' : 'keine-treffer'; return; }
       // S4b-6: Alternative (BaseURL) der Treffer – je Darstellung genau eine (kein stiller CDN-Wechsel in einer Folge),
       // über alle Darstellungen widerspruchsfrei (gleiche Wahl für gemeinsame Ebenen); daraus die Auswahl für den Helfer

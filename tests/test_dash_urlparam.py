@@ -26,7 +26,7 @@ STUBS = '''
   const sources = [], hostOf = (u) => { try { return new URL(u).hostname; } catch (e) { return ''; } }, isMedia = () => false,
     addSource = () => {}, anonExt = () => 'stueck', allVideos = () => [], tr = (s) => s, rankPlaylists = (x) => x, scanText = () => {};
 '''
-EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, dashParse, dashFingerprint, dashLevels, dashDiagClassify, dashUrlKey };\n'
+EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashEpochNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, dashParse, dashFingerprint, dashLevels, dashDiagClassify, dashUrlKey };\n'
 SRC = '(() => {\n' + STUBS + '\n'.join(PARTS) + EXPORT + '})();'
 
 
@@ -60,9 +60,11 @@ with sync_playwright() as p:
         pg.goto(B)
         pg.evaluate('() => Object.defineProperty(document.getElementById("v"), "duration", { value: 20 })')
         pg.add_script_tag(content=SRC)
-        pg.evaluate("() => document.getElementById('v').dispatchEvent(new Event('loadstart'))"); time.sleep(0.2)
+        # P0-B NO-GO B3: Epochenbeginn über Kadris eigene Beobachtung (synthetisches loadstart wäre unsicher); Dokumentachse,
+        # Abrufe vollständig in der Vergangenheit
+        pg.evaluate("() => window.__k.dashEpochNote(document.getElementById('v'))"); time.sleep(0.2)
         pg.evaluate('([u, f, t]) => window.__k.notePlaylist(u, f, t)', [mpd, final or mpd, text])
-        pg.evaluate("""(us) => { const K = window.__k, now = Date.now(); us.forEach((u, i) => K.seeUrl(u, now + 10 + i * 10, 'fetch', now + i * 10)); }""", urls)
+        pg.evaluate("""(us) => { const K = window.__k, now = performance.timeOrigin + performance.now() - 150; us.forEach((u, i) => K.seeUrl(u, now + 10 + i * 10, 'fetch', now + i * 10)); }""", urls)
         st = pg.evaluate(STATE, mpd)
         if cls is not None:
             st['cls'] = pg.evaluate("""([m, u]) => { const K = window.__k, p = K.dashInfo.get(K.dashUrlKey(m)); return K.dashDiagClassify(p.dashIdx, K.dashUrlKey(u)); }""", [final or mpd, urls[0]])

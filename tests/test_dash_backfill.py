@@ -31,7 +31,7 @@ STUBS = '''
   const sources = [], hostOf = (u) => { try { return new URL(u).hostname; } catch (e) { return ''; } }, isMedia = () => false,
     addSource = () => {}, anonExt = () => 'stueck', allVideos = () => [], tr = (s) => s, rankPlaylists = (x) => x, scanText = () => {};
 '''
-EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
+EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashEpochNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
 SRC = '(() => {\n' + STUBS + '\n'.join(PARTS) + EXPORT + '})();'
 
 MPD = rd('tests', 'web', 'dash', 'vod-timeline-avc-aac.mpd')   # Darstellung 0 = 360p, 1 = 720p; Stücke video/<id>/<Zeit>.m4s
@@ -74,8 +74,9 @@ with sync_playwright() as p:
               const req = performance.timeOrigin + performance.now();
               const ps = segs.map((s) => fetch(b + 'v/' + s, { cache: 'no-store' }).then((r) => r.arrayBuffer()));
               await new Promise((r) => setTimeout(r, 1000));
-              const ls = Date.now(); document.getElementById('v').dispatchEvent(new Event('loadstart'));
-              await Promise.all(ps); const arr = Date.now();
+              // P0-B NO-GO B3: Epochenbeginn über Kadris eigene Beobachtung (ein synthetisches loadstart wäre unsicher), Dokumentachse
+              const ls = performance.timeOrigin + performance.now(); window.__k.dashEpochNote(document.getElementById('v'));
+              await Promise.all(ps); const arr = performance.timeOrigin + performance.now();
               await new Promise((r) => setTimeout(r, 300));   // Beobachter liefert die Einträge
               const txt = await (await fetch(b + 'v/manifest.mpd', { cache: 'no-store' })).text();
               window.__k.notePlaylist(b + 'v/manifest.mpd', b + 'v/manifest.mpd', txt);
@@ -83,8 +84,8 @@ with sync_playwright() as p:
             }''', [B, [seg(1, i) for i in range(3)]])
             check('A: Abfolge wie verlangt – Anfrage ≥ 0,9 s vor dem Epochenwechsel, Antworten danach', t['ls'] - t['req'] >= 900 and t['arr'] > t['ls'], t)
         else:
-            pg.evaluate('''([b, segs]) => { const K = window.__k, now = Date.now();
-              document.getElementById('v').dispatchEvent(new Event('loadstart'));   // Epoche ab now − 500 ms
+            pg.evaluate('''([b, segs]) => { const K = window.__k, now = performance.timeOrigin + performance.now();
+              K.dashEpochNote(document.getElementById('v'));   // Epoche ab jetzt (B3: eigene Beobachtung, Dokumentachse)
               segs.forEach((s, i) => K.seeUrl(b + 'v/' + s, now + 200 + i * 10, 'fetch', now - 2000 + i * 10));   // vorher angefragt, danach angekommen
             }''', [B, [seg(1, i) for i in range(3)]])
             time.sleep(0.4)
@@ -99,7 +100,7 @@ with sync_playwright() as p:
             pg.evaluate('''async ([b, segs]) => { for (const s of segs) await (await fetch(b + 'v/' + s, { cache: 'no-store' })).arrayBuffer();
               await new Promise((r) => setTimeout(r, 300)); }''', [B, [seg(0, i) for i in range(3, 6)]])
         else:
-            pg.evaluate('''([b, segs]) => { const K = window.__k, now = Date.now();
+            pg.evaluate('''([b, segs]) => { const K = window.__k, now = performance.timeOrigin + performance.now() - 50;   // (Antwortende nicht in der Zukunft)
               segs.forEach((s, i) => K.seeUrl(b + 'v/' + s, now + i * 10, 'fetch', now - 100 + i * 10)); }''', [B, [seg(0, i) for i in range(3, 6)]])
         st = pg.evaluate(STATE, mpd)
         check('%s: 3 nach Epochenbeginn angefragte Stücke binden weiterhin (bound, 3 Treffer, Folge 3)' % way,
@@ -113,7 +114,7 @@ with sync_playwright() as p:
             check('A: Beobachter-Zählung (obsNote) speichert den Anfragebeginn aus Resource Timing (je Eintrag, s ≤ t)', o['n'] >= 7 and o['withS'] == o['n'] and o['bad'] == 0, o)
             check('A: … identisch mit dem Zeitpunkt, den die Bindung (recentRes/dashHit) verwendet', o['same'], o)
         if way == 'B':
-            f = pg.evaluate('''(b) => { const K = window.__k, T = Date.now() - 50, L = K.obsRes.log, R = K.recentRes, at = K.resAt || ((x) => NaN);
+            f = pg.evaluate('''(b) => { const K = window.__k, T = performance.timeOrigin + performance.now() - 50, L = K.obsRes.log, R = K.recentRes, at = K.resAt || ((x) => NaN);
               K.obsNote(b + 'v/x1.m4s', 'fetch', T, 0); const o0 = L[L.length - 1];
               K.obsNote(b + 'v/x2.m4s', 'fetch', T, T + 5); const o1 = L[L.length - 1];
               K.obsNote(b + 'v/x3.m4s', 'fetch', T, T - 700); const o2 = L[L.length - 1];
@@ -133,7 +134,10 @@ srv.shutdown()
 
 # ---------- Rückfall auf die Ankunft nur, wo der Anfragebeginn wirklich unbekannt ist; Diagnose = Bindung ----------
 check('Rückfüllen in notePlaylist übergibt den Anfragebeginn (dashHit(info, x.k, x.t, x.s))', 'recentRes.forEach((x) => dashHit(info, x.k, x.t, x.s))' in S040)
-check('ein Zeitpunkt für alle: resAt (Anfragebeginn, sonst ausdrücklich Ankunft) in dashOfferOf, src/046 und der Diagnose; kein „x.s || x.t“ mehr',
-      'const resAt = ' in S040 and not re.search(r'\.s \|\| \w+\.t', S040 + rd('src', '046-dash-ebenen.js') + rd('src', '280-diagnose.js'))
-      and rd('src', '280-diagnose.js').count('resAt(') >= 4 and 'resAt(' in rd('src', '046-dash-ebenen.js'))
+# (P0-B NO-GO B3: der gemeinsame Vertrag ist dashHitAdmit aus src/038 – Anfragebeginn streng nach der Grenze, Antwortende nicht
+#  in der Zukunft; er ersetzt resAt in dashOfferOf, src/046 und den Evidenzstellen der Diagnose. Ausführlich geprüft in
+#  tests/dash_evidence_contract_check.js)
+check('ein Vertrag für alle: dashHitAdmit (src/038) in dashOfferOf, src/046 und der Diagnose; kein „x.s || x.t“ mehr',
+      'function dashHitAdmit(' in rd('src', '038-dash-manifest.js') and not re.search(r'\.s \|\| \w+\.t', S040 + rd('src', '046-dash-ebenen.js') + rd('src', '280-diagnose.js'))
+      and rd('src', '280-diagnose.js').count('dashHitAdmit(') >= 3 and 'dashHitAdmit(' in rd('src', '046-dash-ebenen.js') and 'dashHitAdmit(' in S040)
 done()

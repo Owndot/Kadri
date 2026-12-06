@@ -28,7 +28,7 @@ STUBS = '''
   const sources = [], hostOf = (u) => { try { return new URL(u).hostname; } catch (e) { return ''; } }, isMedia = () => false,
     addSource = () => {}, anonExt = () => 'stueck', allVideos = () => [], tr = (s) => s, rankPlaylists = (x) => x, scanText = () => {};
 '''
-EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
+EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashEpochNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
 SRC = '(() => {\n' + STUBS + '\n'.join(PARTS) + EXPORT + '})();'
 SRC = SRC.replace('window.__k = {', 'window.__k = { dashLevels, ', 1)
 
@@ -63,7 +63,7 @@ CASES = [
     ('Anfragebeginn UNBEKANNT (undefined)', 'undefined', 'now + 200 + i * 10', 'ambiguous', 'start-unknown', 0, 3),
     ('Anfragebeginn UNBEKANNT (null)', 'null', 'now + 200 + i * 10', 'ambiguous', 'start-unknown', 0, 3),
     ('Anfragebeginn UNBEKANNT, Ankunft unbekannt (Beobachter ohne Zeiten)', '0', '0', 'ambiguous', 'start-unknown', 0, 3),
-    ('beim Absenden erfasst (Mitleser), nach der Epoche', 'Date.now()', '0', 'bound', 'stueckfolge', 3, 0),
+    ('beim Absenden erfasst (Mitleser), nach der Epoche', 'performance.timeOrigin + performance.now()', '0', 'bound', 'stueckfolge', 3, 0),
     ('Anfragebeginn bekannt, nach der Epoche', 'now + 100 + i * 10', 'now + 200 + i * 10', 'bound', 'stueckfolge', 3, 0),
 ]
 with sync_playwright() as p:
@@ -78,11 +78,13 @@ with sync_playwright() as p:
         sent = 'Mitleser' in name
         if sent:
             # Mitleser: seeUrl beim Absenden (nach dem Epochenbeginn), Ankunft unbekannt, Anfragebeginn = jetzt – genau wie src/040
-            pg.evaluate("() => document.getElementById('v').dispatchEvent(new Event('loadstart'))"); time.sleep(0.2)
-            pg.evaluate("""([b, segs]) => { const K = window.__k; segs.forEach((s) => K.seeUrl(b + 'v/' + s, 0, '', Date.now())); }""", [B, [seg(1, i) for i in range(3)]])
+            # P0-B NO-GO B3: Epochenbeginn über Kadris eigene Beobachtung (synthetisches loadstart wäre unsicher); Dokumentachse
+            pg.evaluate("() => window.__k.dashEpochNote(document.getElementById('v'))"); time.sleep(0.2)
+            pg.evaluate("""([b, segs]) => { const K = window.__k; segs.forEach((s) => K.seeUrl(b + 'v/' + s, 0, '', performance.timeOrigin + performance.now())); }""", [B, [seg(1, i) for i in range(3)]])
         else:
-            pg.evaluate("""([b, segs]) => { const K = window.__k, now = Date.now();
-              document.getElementById('v').dispatchEvent(new Event('loadstart'));
+            pg.evaluate("""async ([b, segs]) => { const K = window.__k, now = performance.timeOrigin + performance.now();
+              K.dashEpochNote(document.getElementById('v'));   // (B3: eigene Beobachtung, Dokumentachse)
+              await new Promise((r) => setTimeout(r, 5));   // (Grenze exklusiv: eine erst jetzt festgestellte Ankunft liegt danach)
               segs.forEach((s, i) => K.seeUrl(b + 'v/' + s, %s, 'fetch', %s)); }""" % (arrived, started), [B, [seg(1, i) for i in range(3)]])
         time.sleep(0.5)
         pg.evaluate('([u, t]) => window.__k.notePlaylist(u, u, t)', [mpd, MPD])
@@ -96,7 +98,7 @@ with sync_playwright() as p:
             lv = pg.evaluate('(g) => window.__k.dashLevels({ read: true, bound: false, bindReason: "start-unknown", cls: {}, gate: null, fmt: { video: [], audio: [], container: [] }, caps: { known: false } })', None)
             check('… Ebenen E2/start-unknown mit verständlicher Meldung', lv['code'] == 'E2/start-unknown' and 'Ladebeginn' in lv['sub'], [lv['code'], lv['main'], lv['sub']])
             # danach kommen drei Stücke mit bekanntem Beginn nach der Epoche: Bindung wie bisher (unbekannte zählen weiter nicht)
-            pg.evaluate("""([b, segs]) => { const K = window.__k, now = Date.now(); segs.forEach((s, i) => K.seeUrl(b + 'v/' + s, now + i * 10, 'fetch', now - 100 + i * 10)); }""", [B, [seg(0, i) for i in range(3, 6)]])
+            pg.evaluate("""([b, segs]) => { const K = window.__k, now = performance.timeOrigin + performance.now() - 50; segs.forEach((s, i) => K.seeUrl(b + 'v/' + s, now + i * 10, 'fetch', now - 100 + i * 10)); }""", [B, [seg(0, i) for i in range(3, 6)]])
             st2 = pg.evaluate(STATE, mpd)
             check('… danach 3 Stücke mit bekanntem Beginn nach der Epoche: bound wie bisher, gespielt nur [0]', st2['state'] == 'bound' and st2['hits'] == 3 and st2['played'] == [0], st2)
         check('%s: keine Fehler der Seite' % name, not errs, errs)

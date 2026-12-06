@@ -27,7 +27,7 @@ STUBS = '''
   const sources = [], hostOf = (u) => { try { return new URL(u).hostname; } catch (e) { return ''; } }, isMedia = () => false,
     addSource = () => {}, anonExt = () => 'stueck', allVideos = () => [], tr = (s) => s, rankPlaylists = (x) => x, scanText = () => {};
 '''
-EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
+EXPORT = '\n  window.__k = { seeUrl, notePlaylist, obsNote, dashEpochNote, dashBindingFor, dashOfferOf, dashFromOf, dashEpochOf, recentRes, obsRes, dashInfo, resAt: typeof resAt === "function" ? resAt : null };\n'
 SRC = '(() => {\n' + STUBS + '\n'.join(PARTS) + EXPORT + '})();'
 
 MPD = rd('tests', 'web', 'dash', 'vod-timeline-avc-aac.mpd')   # Darstellung 0 = 360p, 1 = 720p; Stücke video/<id>/<Zeit>.m4s
@@ -73,9 +73,12 @@ with sync_playwright() as p:
         pg.goto(B)
         pg.evaluate('() => Object.defineProperty(document.getElementById("v"), "duration", { value: 20 })')
         pg.add_script_tag(content=SRC)
-        pg.evaluate("() => document.getElementById('v').dispatchEvent(new Event('loadstart'))"); time.sleep(0.2)
+        # P0-B NO-GO B3: ein synthetisches loadstart (isTrusted false) macht die Epoche unsicher; der Epochenbeginn wird hier über
+        # Kadris eigene Beobachtung gesetzt ('beobachtet', sicher). Zeiten auf der Dokumentachse (performance.timeOrigin + now),
+        # Abrufe vollständig in der Vergangenheit (Antwortende nicht in der Zukunft).
+        pg.evaluate("() => window.__k.dashEpochNote(document.getElementById('v'))"); time.sleep(0.2)
         pg.evaluate('([u, t]) => window.__k.notePlaylist(u, u, t)', [mpd, text])
-        pg.evaluate("""(us) => { const K = window.__k, now = Date.now(); us.forEach((u, i) => K.seeUrl(u, now + 10 + i * 10, 'fetch', now + i * 10)); }""", urls)
+        pg.evaluate("""(us) => { const K = window.__k, now = performance.timeOrigin + performance.now() - 150; us.forEach((u, i) => K.seeUrl(u, now + 10 + i * 10, 'fetch', now + i * 10)); }""", urls)
         st = pg.evaluate(STATE2, mpd)
         ok = all(st.get(k) == v if not isinstance(v, dict) else all((st.get(k) or {}).get(kk) == vv for kk, vv in v.items()) for k, v in want.items())
         check(name, ok and not errs, [st, errs])

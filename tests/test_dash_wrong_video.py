@@ -62,7 +62,7 @@ export = '''
     return {labels, primary: hdlPrimary(), shown: hdlShown()};
   }
   Object.assign(window.__k, {
-    mediaRegistry, pageDlOptions, dashOfferStill, pageDlDashGo, pageDlDashPlan, selectDashStreams, dashEpochSet,
+    mediaRegistry, pageDlOptions, dashOfferStill, pageDlDashGo, pageDlDashPlan, selectDashStreams, dashEpochNote,
     open: async v => { active = v; await onPageDownload(); return menu.map(x => x.label); },
     playerMenuFor,
     diag: () => { const lines = []; diagFrameSources(lines); return anonScrub(lines.join('\\n')); },
@@ -225,7 +225,7 @@ try:
                 const audio = texts.length > 1;
                 for (let i = 1; i <= 3; i++) {
                     const seg = new URL((audio ? 'a/a0/' : 'v/v0/') + String(i).padStart(5, '0') + '.m4s', urls[0]).href;
-                    const t = Date.now();
+                    const t = performance.timeOrigin + performance.now();   // (P0-B NO-GO B3: Dokumentachse)
                     k.seeUrl(seg, t + 20, 'fetch', t);
                     await new Promise(r => setTimeout(r, 30));
                 }
@@ -268,12 +268,19 @@ try:
             page.add_script_tag(content=src)
             outcome = page.evaluate("""async ([name, text]) => {
                 const k = __k, u = new URL('/audit-check/manifest.mpd', location.href).href;
-                let now = 10400;
-                Date.now = () => now;
+                // P0-B NO-GO B3: Testuhr auf der Dokumentachse (performance.timeOrigin + performance.now()), Versatz O vor die
+                // echte Zeit gelegt (monoton). Epochenbeginn bei O + 10000 durch ein ECHTES loadstart des Browsers (Quelle ohne
+                // Inhalt, isTrusted) statt des entfernten Testzugangs dashEpochSet
+                const O = Math.ceil(performance.timeOrigin + performance.now()) + 5000;
+                let now = O + 10000;
+                performance.now = () => now - performance.timeOrigin; Date.now = () => now;
                 Object.defineProperty(v, 'duration', {value: 20});
+                await new Promise((r) => { v.addEventListener('loadstart', r, {once: true}); v.src = '/b2b4-keine-quelle.mp4'; });
+                const ep0 = k.dashEpochOf(v);
+                if (ep0.by !== 'loadstart' || ep0.from !== O + 10000) return {epoch: ep0};
+                now = O + 10400;
                 k.notePlaylist(u, u, text);
-                k.dashEpochSet(v, 10000, 'loadstart');
-                const first = name === 'B4' ? 6 : 1, start = name === 'B3' ? 9600 : 10100;
+                const first = name === 'B4' ? 6 : 1, start = O + (name === 'B3' ? 9600 : 10100);
                 for (let i = 0; i < 3; i++) {
                     const segment = new URL('v/v0/' + String(first + i).padStart(5, '0') + '.m4s', u).href;
                     k.seeUrl(segment, start + i * 100 + 50, 'fetch', start + i * 100);

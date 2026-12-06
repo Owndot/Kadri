@@ -5,14 +5,17 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 let passed = 0;
 function check(name, value, info) { assert.ok(value, name + (info === undefined ? '' : ' – ' + JSON.stringify(info))); passed++; console.log('PASS ' + name); }
-const ctx = { console, URL, Map, Set, Math, Number, String, Array, Object, JSON, isFinite };
+// P0-B NO-GO B3: „jetzt“ ist in dashBindDecision immer dashNow() (Dokumentachse performance.timeOrigin + performance.now()),
+// nicht mehr c.now. Die Testuhr CLK wird je Aufruf auf das bisherige „now“ gestellt – die Erwartungen bleiben unverändert.
+const CLK = { v: 0 };
+const ctx = { console, URL, Map, Set, Math, Number, String, Array, Object, JSON, isFinite, performance: { timeOrigin: 0, now: () => CLK.v } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'src/038-dash-manifest.js'), 'utf8') + '\nglobalThis.D = dashBindDecision;', ctx);
 const D = ctx.D, NOW = 1e6;
 // (S4b-6 P1: jeder Treffer trägt seinen Anfragebeginn s – hier kurz vor der Ankunft; ohne s zählt ein Treffer nie, siehe unten)
 const hits = (rep, idxs, t) => idxs.map((i, k) => ({ rep, idx: i, t: (t || NOW - 5000) + k * 100, s: (t || NOW - 5000) + k * 100 - 50 }));
 const man = (key, hs, extra) => Object.assign({ key, hits: hs, duration: 600, checkable: true }, extra || {});
-const run = (ms, video, from) => D({ manifests: ms, from: from === undefined ? NOW - 60000 : from, now: NOW, video: Object.assign({ duration: 600, othersPlaying: false }, video || {}) });
+const run = (ms, video, from) => (CLK.v = NOW, D)({ manifests: ms, from: from === undefined ? NOW - 60000 : from, now: NOW, video: Object.assign({ duration: 600, othersPlaying: false }, video || {}) });
 
 let r = run([man('A', hits(0, [10, 11, 12]))]);
 check('3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich: bound (stueckfolge)', r.A.state === 'bound' && r.A.reason === 'stueckfolge' && r.A.run === 3 && r.A.hits === 3, r.A);
@@ -53,7 +56,8 @@ r = run([man('A', hits(0, [10, 11, 12])), man('B', [])]);
 check('zweites Manifest ohne Treffer stört nicht: A bound, B keine-treffer', r.A.state === 'bound' && r.B.reason === 'keine-treffer', r);
 // ---------- zeitliche Kohärenz der Folge (S2-Korrektur) ----------
 const at = (rep, pairs) => pairs.map(([idx, t]) => ({ rep, idx, t, s: t - 50 }));
-const runAt = (hs, now, from) => D({ manifests: [man('A', hs)], from: from || 0, now: now, video: { duration: 600, othersPlaying: false } }).A;
+// (B3: eine Grenze ≤ 0 ist keine gültige Epoche mehr → „epoche-unsicher“; „ohne Grenze“ heißt hier: Grenze 1 ms nach Dokumentbeginn)
+const runAt = (hs, now, from) => (CLK.v = now, D)({ manifests: [man('A', hs)], from: from || 1, now: now, video: { duration: 600, othersPlaying: false } }).A;
 r = runAt(at(0, [[0, 5000], [1, 6000], [2, 98000]]), 100000);
 check('Stück 0 bei 5 s, 1 bei 6 s, 2 bei 98 s (jetzt 100 s): KEINE Bindung – keine zusammenhängende Serie (zu-wenig-folge)', r.state === 'ambiguous' && r.reason === 'zu-wenig-folge' && r.run < 3, r);
 r = run([man('A', at(0, [[11, NOW - 3000], [10, NOW - 2900], [12, NOW - 2800]]))]);

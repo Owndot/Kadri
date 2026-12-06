@@ -683,7 +683,8 @@
     try { k = dashUrlKey(new URL(u, location.href).href); } catch (e) { return; }
     if (!k) return;
     // arrived: Antwortende (Beobachter) oder 0 (unbekannt, z. B. Mitleser beim Absenden) · started: Anfragebeginn oder fehlt
-    const t = arrived > 0 ? arrived : Date.now();
+    // P0-B NO-GO B3: beide auf der Dokumentachse (Resource Timing bzw. dashNow, src/038) – nie Date.now
+    const t = arrived > 0 ? arrived : dashNow();
     const s = typeof started === 'number' && isFinite(started) && started > 0 && started <= t ? started : null;
     recentRes.push({ k: k, t: t, s: s, it: typeof it === 'string' ? it : '' });
     if (recentRes.length > 800) recentRes.shift();
@@ -743,7 +744,9 @@
     if (!p || !p.dash || p.dash.error || !p.dashFp) return null;
     if (p.dashFp.error) return { error: p.dashFp.error };
     const n = new Map();
-    (p.dashHits || []).forEach((h) => { const st = resAt(h); if (st !== null && st > (from || 0) && Number.isInteger(h.rep) && h.rep >= 0 && h.rep <= 4095) n.set(h.rep, (n.get(h.rep) || 0) + 1); });
+    // P0-B NO-GO: derselbe Evidenzvertrag wie die Bindung (src/038 dashHitAdmit); ohne gültige Grenze zählt nichts
+    const now = dashNow();
+    (p.dashHits || []).forEach((h) => { if (dashHitAdmit(h, from, now) && Number.isInteger(h.rep) && h.rep >= 0 && h.rep <= 4095) n.set(h.rep, (n.get(h.rep) || 0) + 1); });
     const played = Array.from(n.entries()).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 8).map((x) => x[0]);
     // (urlq, S4b-8: ein Annex-I-Descriptor wirkt – nur ein Helfer mit dashdl.urlq bildet die Adressen gleich)
     const urlq = !!p.dashFp.urlq;
@@ -752,7 +755,7 @@
     // bekanntem Anfragebeginn ab der Epoche, je Darstellung eine Alternative, widerspruchsfrei); Vorprüfung dieser Projektion
     let alt = '', why = '';
     try {
-      const r = dashBindDecision({ manifests: [{ key: 'x', hits: p.dashHits || [], duration: 0, checkable: true }], from: from || 0, now: Date.now(), video: {} }).x;
+      const r = dashBindDecision({ manifests: [{ key: 'x', hits: p.dashHits || [], duration: 0, checkable: true }], from: from, video: {} }).x;
       if (r.reason === 'alt-mixed' || r.reason === 'alt-competing') why = r.reason; else alt = r.alt || '';
     } catch (e) { why = 'alt-unknown'; }
     if (!alt) return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, altError: why || 'baseurl-undetermined', gate: null, played: played, urlq: urlq };
@@ -791,7 +794,7 @@
       list.getEntries().forEach((e) => {
         const t = e.responseEnd > 0 && performance.timeOrigin ? performance.timeOrigin + e.responseEnd : 0;
         const s = performance.timeOrigin && e.startTime > 0 ? performance.timeOrigin + e.startTime : 0;
-        try { obsNote(e.name, e.initiatorType, t || Date.now(), s); } catch (x) {}
+        try { obsNote(e.name, e.initiatorType, t || dashNow(), s); } catch (x) {}
         seeUrl(e.name, t, e.initiatorType, s);
       });
     }).observe({ type: 'resource', buffered: true });
@@ -828,7 +831,7 @@
       window.fetch = function (input) {
         let u = '';
         // (beim Absenden: der Anfragebeginn ist JETZT – ausdrücklich übergeben, nicht aus der Ankunft geschätzt)
-        try { u = typeof input === 'string' ? input : (input && input.url) || ''; seeUrl(u, 0, '', Date.now()); } catch (e) {}
+        try { u = typeof input === 'string' ? input : (input && input.url) || ''; seeUrl(u, 0, '', dashNow()); } catch (e) {}
         const p = of.apply(this, arguments);
         if (PLAYLIST_RE.test(u)) p.then((res) => { if (res && res.ok) readCapped(res, 4e6).then((t) => { if (t) notePlaylist(u, res.url, t); }, () => {}); }, () => {});
         if (META && API_RE.test(u)) {
@@ -841,7 +844,7 @@
     XMLHttpRequest.prototype.open = function (m, url) {
       try {
         const u = String(url);
-        seeUrl(u, 0, '', Date.now());   // (beim Öffnen/Absenden: Anfragebeginn jetzt)
+        seeUrl(u, 0, '', dashNow());   // (beim Öffnen/Absenden: Anfragebeginn jetzt, Dokumentachse)
         if (PLAYLIST_RE.test(u)) {
           this.addEventListener('load', function () {
             try { if (this.status < 400 && (!this.responseType || this.responseType === 'text')) notePlaylist(new URL(u, location.href).href, this.responseURL, this.responseText); } catch (e) {}
@@ -868,7 +871,7 @@
   let lastHref = hrefKey(), hrefSeenAt = Date.now();
   function checkNav() {
     const now = Date.now(), h = hrefKey();
-    if (h !== lastHref) { lastHref = h; navAt = Math.max(navAt, hrefSeenAt - 300); }
+    if (h !== lastHref) { lastHref = h; navAt = Math.max(navAt, hrefSeenAt - 300); try { dashNavMark(); } catch (e) {} }   // (DASH: neue Epochengeneration, src/060)
     hrefSeenAt = now;
   }
   addEventListener('popstate', () => setTimeout(checkNav, 0));

@@ -23,9 +23,9 @@ window.__prod = (t, u, keys, opt) => {
   const win = 'win' in opt ? opt.win : (f && f.fp && Array.isArray(f.win) ? f.win : null);
   const ix = opt.noWinArg ? dashSegmentIndex(pp, u, uq) : dashSegmentIndex(pp, u, uq, win);
   const m = keys.map((k) => dashMatchSegment(ix, dashUrlKey(k)));
-  const now = 1e6, hits = [];
+  const now = performance.timeOrigin + performance.now(), hits = [];
   m.forEach((x, i) => { if (x && !x.init) hits.push({ rep: x.rep, idx: x.idx, t: now - 3000 + i * 100, s: now - 3050 + i * 100, alt: x.alt || '' }); });
-  const r = dashBindDecision({ manifests: [{ key: 'A', hits: hits, duration: 0, checkable: ix.reps.length > 0, overflow: ix.overflow }], from: 0, now: now,
+  const r = dashBindDecision({ manifests: [{ key: 'A', hits: hits, duration: 0, checkable: ix.reps.length > 0, overflow: ix.overflow }], from: 1, now: now,
     video: { duration: NaN, othersPlaying: false } }).A;
   return { fpErr: f && f.error || '', win: f && f.win, reps: ix.reps.length, noplan: ix.noplan, m: m.map((x) => (x ? (x.init ? 'init' : x.rep + ':' + x.idx) : null)),
     state: r.state, reason: r.reason, hits: r.hits, run: r.run };

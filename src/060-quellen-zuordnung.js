@@ -280,61 +280,86 @@
   document.addEventListener('loadstart', (e) => { const v = e.target; if (v && v.tagName === 'VIDEO') startAt.set(v, Date.now()); }, true);
   document.addEventListener('play', (e) => { const v = e.target; if (v && v.tagName === 'VIDEO' && !startAt.has(v)) startAt.set(v, Date.now()); }, true);
   // ---------- DASH (S2): Bindung eines gelesenen MPD an dieses Video – nur über Stückfolgen (src/038 dashBindDecision) ----------
-  // Gezählt werden Abrufe dieses Fensters seit dem Start des aktuellen Mediums (loadstart/erstes play; nach Seitenwechsel neu),
+  // Gezählt werden Abrufe dieses Fensters seit dem Beginn der aktuellen Medienepoche (loadstart/emptied, Beobachtung, Quellwechsel;
+  // nach Seitenwechsel neu),
   // die genau auf die Stück-Adressen einer Darstellung passen. Grenzen (bewusst nicht umgangen):
   //  - Abrufe aus Web-Workern erscheinen nicht in der Ressourcen-Zeitleiste dieses Fensters → keine Treffer → ambiguous.
   //  - Getarnte Stücke (andere Endung, z. B. .jpg) zählen nur, wenn das MPD genau diese Adressen beschreibt; liefert die Seite
   //    Stücke unter anderen Adressen (eigene Umleitung, Blob, Proxy) → keine Treffer → ambiguous.
   //  - SegmentBase/Einzeldatei (Byte-Bereiche derselben Datei): keine Stückfolge erkennbar → ambiguous (nicht-pruefbar).
-  //  - Kein Startzeitpunkt bekannt (Kadri erst nach dem Laden im Fenster gestartet): gezählt wird ab dem letzten Seitenwechsel.
+  //  - Kein Startzeitpunkt bekannt (Kadri erst nach dem Laden im Fenster gestartet): gezählt wird erst ab dem Beobachtungsbeginn
+  //    (P0-B NO-GO B3, siehe Medien-Epoche unten) – nie ab dem Seitenstart.
   // ---------- S4b-4: Medien-Epoche je Videoelement (Beginn des aktuellen Mediums) ----------
   // Ein neues Medium im Element (neue MediaSource/Blob-Quelle, neue Datei) beginnt mit loadstart. Gemessen (Desktop-Chromium,
   // eigener Player, dash.js, Shaka, auch im iframe): jedes Init-/Medienstück wird 0–78 ms NACH dem loadstart seines Mediums
   // angefragt, keines davor. Darum zählen für die Bindung nur Abrufe, die nach dem Epochenbeginn ANGEFRAGT wurden
   // (Anfragebeginn, nicht Antwortende – ein vorher begonnener, verspätet eintreffender Abruf gehört zum alten Medium).
-  //  - loadstart bzw. emptied selbst gesehen ('loadstart'/'emptied') oder von page.js gemeldet ('seite-loadstart', eingebettete
-  //    Fenster, in denen Kadri erst danach startet): Beginn = GENAU dieser Zeitpunkt (P0-B B3: keine Rückdatierung – die
-  //    frühere Toleranz von 500 ms ließ Abrufe des alten Mediums kurz vor der Grenze zählen)
-  //  - nicht gesehen (Shadow-DOM, Firefox ohne page.js, späte Injektion): Beginn = seit wann Kadri dieses Element mit dieser
-  //    Quelle beobachtet ('beobachtet'); ändert sich die Quelle ohne gesehenes loadstart: neuer Beginn ('quellwechsel').
-  //    Frühere Abrufe zählen dann nie (kein Rückgriff auf den Seitenstart) – vorsichtig, nie lockerer.
-  //  - P0-B B3: eine Meldung der Seite (kadri-ls, seitengesteuert) verschiebt eine bestehende Grenze NIE nach vorn (früher),
-  //    auch nicht den Beobachtungsbeginn: fehlende Beobachtbarkeit ist kein Grund zur Rückdatierung.
-  //  Zugehörigkeit (src/038 dashBindDecision): nur Abrufe mit bekanntem Anfragebeginn STRENG NACH der Grenze (s > from);
-  //  s == from gilt mangels gesicherter gemeinsamer Zeitachse (Resource Timing vs. Ereigniszeit) nicht als Beleg.
-  const dashEpoch = new WeakMap();
-  const dashEpochSet = (v, t, by) => dashEpoch.set(v, { t: t, by: by, src: '' });
-  const dashEpochSeen = (by) => by === 'loadstart' || by === 'emptied';
-  // emptied (Medium verworfen, z. B. neue MediaSource/neue Quelle per load()) und loadstart: jeweils neue Grenze, nie früher
-  ['loadstart', 'emptied'].forEach((ty) => document.addEventListener(ty, (e) => {
+  // P0-B NO-GO B3: Identität und Zeit einer Epoche sind getrennt.
+  //  - Identität: monotone Generation (dashGenSeq) – JEDE neue Epoche erhält eine neue Generation, auch bei gleicher
+  //    Millisekunde, gleicher Quelle oder zurückgestellter Uhr. Zeitstempel (at/by) sind nie die Identität.
+  //  - Zeit: dokumentbezogene monotone Achse dashNow() (src/038) – dieselbe wie Resource Timing; nie Date.now.
+  //  - safe: nur eine Epoche, deren Beginn der Browser selbst belegt (vertrauenswürdiges loadstart/emptied) oder Kadri selbst
+  //    beobachtet hat (Beobachtungsbeginn, Quellwechsel, Seitenwechsel), erlaubt POSITIVE Evidenz. Synthetische Ereignisse der
+  //    Seite (isTrusted false) beenden die laufende Epoche (restriktiv), erlauben aber keine Treffer, bis ein echtes Ereignis
+  //    oder ein beobachteter Quellwechsel folgt. Eine gebrochene Zeitachse macht jede Epoche des Dokuments unsicher.
+  //  - Grenze: loadstart/emptied → genau dieser Zeitpunkt; nicht gesehen (Shadow-DOM, unterdrückt, späte Injektion) →
+  //    Beobachtungsbeginn ('beobachtet') bzw. erster Blick auf eine geänderte Quelle ('quellwechsel', auch '' → Quelle);
+  //    gefundene Elemente erhalten eigene Listener (Ereignisse im Shadow-DOM erreichen das Dokument nicht).
+  //  - kadri-ls (page.js, seitengesteuert) ist NUR Diagnose: keine Rückdatierung, keine Übernahme, nie ein Treffer.
+  //  - Seitenwechsel (src/040 checkNav → dashNavMark): neue Generation 'navigation' ab dem Erkennen.
+  //  Zugehörigkeit eines Abrufs: src/038 dashHitAdmit (Anfragebeginn streng nach der Grenze, Antwortende nicht in der Zukunft).
+  const dashEpoch = new WeakMap(), dashEpochLs = new WeakMap(), dashEpochEv = new WeakSet(), dashEpochEl = new WeakSet();
+  let dashGenSeq = 0, dashNavGen = 0, dashNavT = 0;
+  const dashSrcOf = (v) => { try { return String(v.currentSrc || ''); } catch (e) { return ''; } };
+  function dashEpochNew(v, by, safe, src) {
+    const broken0 = dashClockBroken, t = dashNow();
+    const r = { gen: ++dashGenSeq, t: t, by: by, src: src, nav: dashNavGen, safe: !!safe && isFinite(t) && !broken0 && !dashClockBroken };
+    dashEpoch.set(v, r);
+    return r;
+  }
+  function dashEpochEvent(e) {
+    const v = e && e.target;
+    if (!v || v.tagName !== 'VIDEO' || dashEpochEv.has(e)) return;
+    dashEpochEv.add(e);
+    // synthetisch (dispatchEvent der Seite): nur restriktiv – neue Generation, keine positive Evidenz
+    if (e.isTrusted === false) dashEpochNew(v, 'seite-' + e.type, false, dashSrcOf(v));
+    else dashEpochNew(v, e.type, true, dashSrcOf(v));
+  }
+  ['loadstart', 'emptied'].forEach((ty) => document.addEventListener(ty, dashEpochEvent, true));
+  // Listener am Element selbst (Shadow-DOM: nicht komponierte Medienereignisse erreichen das Dokument nicht)
+  function dashEpochWatch(v) {
+    if (dashEpochEl.has(v)) return;
+    dashEpochEl.add(v);
+    try { ['loadstart', 'emptied'].forEach((ty) => v.addEventListener(ty, dashEpochEvent, false)); } catch (e) {}
+  }
+  document.addEventListener('kadri-ls', (e) => {
     const v = e.target;
     if (!v || v.tagName !== 'VIDEO') return;
-    const cur = dashEpoch.get(v), t = Date.now();
-    dashEpochSet(v, cur && cur.t > t ? cur.t : t, ty);
-  }, true));
-  document.addEventListener('kadri-ls', (e) => {
-    const v = e.target, t = Number(e.detail), cur = v && dashEpoch.get(v);
-    if (!v || v.tagName !== 'VIDEO' || !isFinite(t) || t > Date.now() + 1000 || t < navAt) return;
-    if (cur && dashEpochSeen(cur.by)) return;   // selbst gesehen: das gilt
-    if (!cur || t > cur.t) dashEpochSet(v, t, 'seite-loadstart');   // nur später, nie früher (auch nicht vor 'beobachtet')
+    const d = dashEpochLs.get(v) || { n: 0 };
+    d.n++;
+    dashEpochLs.set(v, d);   // nur Diagnose (Anzahl der Seitenmeldungen), nie für die Epoche
   }, true);
   try { document.dispatchEvent(new Event('kadri-ls-hello')); } catch (e) {}
+  // Seitenwechsel (src/040 checkNav): ab jetzt gilt für jedes Element eine neue Generation
+  function dashNavMark() { dashNavGen++; dashNavT = dashNow(); }
   // Element gesehen (laufendes Video, src/110 tick): Beobachtungsbeginn bzw. unbemerkten Quellwechsel festhalten
   function dashEpochNote(v) {
     if (!v || v.tagName !== 'VIDEO') return;
-    let cur = '';
-    try { cur = v.currentSrc || ''; } catch (e) {}
-    const r = dashEpoch.get(v);
-    if (!r) { dashEpoch.set(v, { t: Date.now(), by: 'beobachtet', src: cur }); return; }
-    if (!r.src) { r.src = cur; return; }
-    if (cur && cur !== r.src) dashEpoch.set(v, { t: Math.max(Date.now(), r.t), by: 'quellwechsel', src: cur });
+    dashEpochWatch(v);
+    const cur = dashSrcOf(v), r = dashEpoch.get(v);
+    if (!r) { dashEpochNew(v, 'beobachtet', true, cur); return; }
+    if (cur !== r.src) dashEpochNew(v, 'quellwechsel', true, cur);
   }
   function dashEpochOf(v) {
     dashEpochNote(v);
-    const r = dashEpoch.get(v) || { t: Date.now(), by: 'beobachtet' };
-    return { from: Math.max(navAt, r.t), by: r.by, at: r.t };
+    let r = dashEpoch.get(v);
+    if (!r) r = { gen: 0, t: NaN, by: 'unbekannt', src: '', nav: dashNavGen, safe: false };
+    else if (r.nav !== dashNavGen) r = dashEpochNew(v, 'navigation', true, r.src);
+    const safe = r.safe && !dashClockBroken && isFinite(r.t) && r.t > 0;
+    return { from: safe ? r.t : Infinity, by: r.by, at: r.t, gen: r.gen, safe: safe };
   }
-  // Zeitpunkt, ab dem (streng danach angefragte) Abrufe zum aktuellen Medium dieses Videos zählen (Bindung, Angebot, Diagnose)
+  // Grenze, ab der (streng danach angefragte) Abrufe zum aktuellen Medium dieses Videos zählen (Bindung, Angebot, Diagnose);
+  // Infinity = keine sichere Epoche (nichts zählt)
   const dashFromOf = (v) => dashEpochOf(v).from;
   function dashBindingFor(v) {
     const list = [], seen = new Set();
@@ -345,7 +370,7 @@
     const res = dashBindDecision({
       manifests: list.map((e) => ({ key: e.key, hits: e.p.dashHits || [], duration: e.p.dash.type === 'static' ? e.p.dash.duration : 0,
         checkable: !!(e.p.dashIdx && e.p.dashIdx.reps.length), overflow: !!(e.p.dashIdx && e.p.dashIdx.overflow), urlparam: (e.p.dashIdx && e.p.dashIdx.urlparam) || '' })),
-      from: dashFromOf(v), now: Date.now(), video: { duration: v.duration, othersPlaying: others } });
+      from: dashFromOf(v), video: { duration: v.duration, othersPlaying: others } });
     return { list: list, res: res };
   }
   function timingMatch(v) {

@@ -50,7 +50,9 @@
     // S4b-6: mehrere BaseURL – Wechsel der Alternative innerhalb einer Folge bzw. widersprüchliche Alternativen
     'alt-mixed': 'alt-mixed', 'alt-competing': 'alt-competing',
     // S4b-8: Annex-I-Descriptor (UrlQueryInfo) vorhanden, aber nicht (sicher) auswertbar – nichts indiziert
-    urlparam: 'urlparam' };
+    urlparam: 'urlparam',
+    // P0-B NO-GO B3: keine sichere Medienepoche (synthetisches Ereignis der Seite, gebrochene Zeitachse) – nicht prüfbar
+    'epoche-unsicher': 'epoch-unsafe' };
   const DASH_LV_E3 = { 'dash-live': 'live', 'dash-type': 'live', 'dash-protected': 'protected', 'dash-multiperiod': 'multiperiod',
     'dash-duration-unknown': 'duration-unknown', 'dash-duration-limit': 'duration-limit', 'dash-no-audio': 'no-audio', 'dash-no-video': 'no-video',
     'dash-addressing': 'addressing', 'dash-codec': 'format', 'dash-audio-codec': 'audio-codec', 'dash-unsupported': 'unsupported',
@@ -144,6 +146,7 @@
       'E2/alt-mixed': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen'],
       'E2/alt-competing': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke passen zu verschiedenen Server-Alternativen – keine eindeutige Auswahl'],
       'E2/start-unknown': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Ladebeginn der Stücke nicht feststellbar – kein sicherer Nachweis möglich'],
+      'E2/epoch-unsafe': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Beginn des aktuellen Videos nicht sicher feststellbar – kein sicherer Nachweis möglich'],
       'E2/baseurl-multiple': ['DASH-Stream erkannt – nicht speicherbar', 'Manifest nennt mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt'],
       'E2/urlparam': ['DASH-Stream erkannt – nicht speicherbar', 'Manifest verlangt Adressparameter (UrlQueryInfo) in einer nicht unterstützten Form'],
       'E3/format': ['DASH-Stream zugeordnet – Format wird noch nicht gespeichert', null],
@@ -203,11 +206,11 @@
     const r = cand ? (b.res[cand.key] || {}) : {};
     const cls = { host: 0, query: 0, number: 0 };
     let media = 0;
-    const from = v ? dashFromOf(v) : 0;
+    // P0-B NO-GO: derselbe Evidenzvertrag wie die Bindung (src/038 dashHitAdmit); ohne Video/sichere Epoche zählt nichts
+    const from = v ? dashFromOf(v) : Infinity, now = dashNow();
     try {
       recentRes.forEach((x) => {
-        const st = resAt(x);
-        if (st === null || st <= from) return;   // (unbekannter Anfragebeginn: nicht der aktuellen Epoche zugerechnet)
+        if (!dashHitAdmit(x, from, now)) return;   // (unbekannter Anfragebeginn, Grenze, Zukunft: nicht der Epoche zugerechnet)
         // (Medienabrufe der Seite: nur xhr/fetch/Medien-Element – „other“ sind u. a. Worker-Skripte, Beacons)
         if (/^(xmlhttprequest|fetch|video|audio)$/.test(x.it || '')) media++;
         if (cand && cand.p.dashIdx) { const k = dashDiagClassify(cand.p.dashIdx, x.k); if (k in cls) cls[k]++; }
@@ -218,14 +221,14 @@
     const fp = cand ? cand.p.dashFp : null, oc = offer && offer.code ? offer.code : '';
     // S4b-6: mehrere BaseURL – Auswahl und Vorprüfung aus der Bindung, auch wenn (noch) kein Angebot besteht (Helfer unbekannt)
     let multiOffer = null;
-    try { if (fp && fp.multi && !fp.error) multiOffer = dashOfferOf(fp.url, v ? dashFromOf(v) : 0); } catch (e) { multiOffer = null; }
+    try { if (fp && fp.multi && !fp.error) multiOffer = dashOfferOf(fp.url, v ? dashFromOf(v) : Infinity); } catch (e) { multiOffer = null; }
     let job = null;
     try { job = hdlDiags.find((d) => d.dash === true || d.type === 'dash') || null; } catch (e) {}
     const lv = dashLevels({
       read: b.list.length > 0, invalid: !b.list.length && Object.keys(dashRejected).length > 0, invisible: mse && media === 0,
       gone: oc === 'manifest-gone', changed: oc === 'source-changed',
       bindReason: r.reason || '', cls: cls,
-      epochLate: (() => { try { const ep = v ? dashEpochOf(v) : null; return !!ep && (ep.by === 'beobachtet' || ep.by === 'quellwechsel') && Date.now() - ep.at < 30000; } catch (e) { return false; } })(),
+      epochLate: (() => { try { const ep = v ? dashEpochOf(v) : null; return !!ep && (ep.by === 'beobachtet' || ep.by === 'quellwechsel' || ep.by === 'navigation') && dashNow() - ep.at < 30000; } catch (e) { return false; } })(),
       protectedSource: oc === 'protected' || ents.some((s) => s.protection === 'encrypted' || s.protection === 'drm'),
       // S4b-6: mehrere BaseURL – Vorprüfung der Projektion der gebundenen Auswahl (dashOfferOf), nicht die der ersten Alternative
       gate: fp && !fp.error ? (fp.multi ? (multiOffer ? multiOffer.gate : null) : fp.gate) : null,
