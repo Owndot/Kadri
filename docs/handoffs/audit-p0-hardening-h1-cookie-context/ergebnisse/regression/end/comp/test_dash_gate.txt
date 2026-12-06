@@ -1,0 +1,123 @@
+OK   dash-gate/1: 109 Vektoren über 94 Fixtures, jede Fixture mindestens einmal  – 109
+OK   dash-gate/1: Fixtures unverändert (SHA-256 wie in der Vektortabelle)  – []
+OK   g01-number-timeline → ok  – {}
+OK   g02-number-duration → ok  – {}
+OK   g03-time-timeline → ok  – {}
+OK   g04-list-timeline → ok  – {}
+OK   g05-list-duration → ok  – {}
+OK   g06-packager-tail → ok  – {}
+OK   g07-audio-beyond-end → ok  – {}
+OK   g08-lc-and-he-aac → ok  – {}
+OK   g09-baseurl-chain → ok  – {}
+OK   g10-avc-and-hevc → ok  – {}
+OK   n01-list-audio-24s → dash_addressing (audio: coverage-mismatch)  – {}
+OK   n02-timeline-gap → dash_addressing (video: timeline-gap)  – {}
+OK   n03-timeline-overlap → dash_addressing (video: timeline-overlap)  – {}
+OK   n04-video-12s → dash_addressing (video: coverage-mismatch)  – {}
+OK   n05-audio-16s → dash_addressing (audio: coverage-mismatch)  – {}
+OK   n06-init-missing → dash_addressing (video: init-missing)  – {}
+OK   n07-segmentbase → dash_addressing (video: byte-range)  – {}
+OK   n08-time-without-timeline → dash_addressing (video: time-without-timeline)  – {}
+OK   n09-hevc → dash_codec (video: codec)  – {}
+OK   n10-opus-in-mp4 → dash_codec (audio: codec)  – {}
+OK   n11-muxed → dash_codec (video: muxed)  – {}
+OK   n12-he-aac-only → audio_codec  – {}
+OK   n13-no-audio → dash_no_audio  – {}
+OK   n14-dynamic → dash_live  – {}
+OK   n15-multiperiod → dash_multiperiod  – {}
+OK   n16-drm → dash_protected  – {}
+OK   n17-duration-and-timeline → mpd_addressing_ambiguous  – {}
+OK   n18-addressing-mixed → mpd_addressing_mixed  – {}
+OK   n19-baseurl-multiple → mpd_baseurl_multiple  – {}
+OK   n20-segments-per-track → dash_addressing (video: segments)  – {}
+OK   n21-expansion-limit → mpd_limits  – {}
+OK   n22-zero-duration → dash_addressing (video: zero-duration)  – {}
+OK   n23-timeline-repeat → dash_addressing (video: timeline-repeat)  – {}
+OK   n24-segment-over-1h → dash_addressing (video: segment-duration)  – {}
+OK   n25-track-collision → track_collision  – {}
+OK   n26-options-limit → options_limit  – {}
+OK   n27-size-limit → size_limit  – {}
+OK   n28-journal-limit → segments_limit  – {}
+OK   n29-duration-unknown → dash_duration_unknown  – {}
+OK   n30-type-unknown → dash_type  – {}
+OK   n31-essential-unknown → dash_unsupported (video: set-essential)  – {}
+OK   n19-baseurl-multiple [m:1] → ok  – {}
+OK   b01-mpd-two-cdn → mpd_baseurl_multiple  – {}
+OK   b01-mpd-two-cdn [m:1] → ok  – {}
+OK   b01-mpd-two-cdn [m:0] → ok  – {}
+OK   b01-mpd-two-cdn [m:2] → mpd_alt_invalid  – {}
+OK   b01-mpd-two-cdn [s0:0] → mpd_baseurl_undetermined  – {}
+OK   b02-period-two → mpd_baseurl_multiple  – {}
+OK   b02-period-two [p0:1] → ok  – {}
+OK   b03-set-two [s0:1;s1:0] → ok  – {}
+OK   b03-set-two [s1:0] → dash_baseurl_undetermined (video: baseurl-undetermined)  – {}
+OK   b03-set-two [s0:1] → dash_baseurl_undetermined (audio: baseurl-undetermined)  – {}
+OK   b04-rep-two [r1:1;r2:0] → ok  – {}
+OK   b04-rep-two [r2:0] → ok  – {}
+OK   b04-rep-two [r0:0;r1:1;r2:0] → mpd_alt_invalid  – {}
+OK   b04-rep-two [r1:1;r2:0;r9:0] → mpd_alt_invalid  – {}
+OK   b05-nested [m:1;p0:0] → ok  – {}
+OK   b05-nested [m:1] → mpd_baseurl_undetermined  – {}
+OK   b06-absolute-override [m:1] → ok  – {}
+OK   b07-duplicate [m:1] → ok  – {}
+OK   b08-too-many-per-element [m:1] → mpd_baseurl_limits  – {}
+OK   b09-too-many-combinations [m:1;p0:0] → mpd_baseurl_limits  – {}
+OK   b10-invalid-alternative [m:0] → mpd_uri_ambiguous  – {}
+OK   b11-empty-alternative [m:0] → mpd_baseurl_empty  – {}
+OK   b12-different-paths [m:1] → ok  – {}
+OK   b13-relative-and-absolute [m:1] → ok  – {}
+OK   b14-private-target [m:1] → ok  – {}
+OK   b14-private-target [m:0] → ok  – {}
+OK   b15-local-name [m:1] → ok  – {}
+OK   u01-mpd-essential ?tok=abc123 → ok  – {}
+OK   u01-mpd-essential → ok  – {}
+OK   u02-mpd-supplemental ?tok=abc123 → ok  – {}
+OK   u03-no-descriptor ?tok=abc123 → ok  – {}
+OK   u04-period-supplemental ?tok=abc123 → ok  – {}
+OK   u05-period-essential ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u06-set-video-only ?tok=abc123 → ok  – {}
+OK   u07-rep-level ?tok=abc123 → ok  – {}
+OK   u08-template-query ?tok=abc123 → ok  – {}
+OK   u09-duplicate-param ?tok=new&tok=new2 → ok  – {}
+OK   u10-segmentlist ?tok=abc123 → ok  – {}
+OK   u11-order-percent ?b=2&a=1&c=%2F%3D~ → ok  – {}
+OK   u12-query-bad-percent ?a=%zz → mpd_urlparam_query  – {}
+OK   u13-template-query-param ?tok=abc123 → mpd_urlparam_template  – {}
+OK   u14-template-missing ?tok=abc123 → mpd_urlparam_template  – {}
+OK   u15-usempd-false ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u16-querystring ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u17-ext-2016 ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u18-no-child ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u19-two-levels ?tok=abc123 → mpd_urlparam_conflict  – {}
+OK   u20-two-on-element ?tok=abc123 → mpd_urlparam_conflict  – {}
+OK   u21-too-many ?tok=abc123 → mpd_urlparam_limits  – {}
+OK   u22-many-params ?p1=1&p2=1&p3=1&p4=1&p5=1&p6=1&p7=1&… → mpd_urlparam_limits  – {}
+OK   u23-multi-baseurl [m:1] ?tok=abc123 → ok  – {}
+OK   u23-multi-baseurl ?tok=abc123 → mpd_baseurl_multiple  – {}
+OK   u24-value-attr ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u25-foreign-attr ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u26-xlink ?tok=abc123 → mpd_xlink  – {}
+OK   u27-state-scheme ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u28-subrepresentation ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u29-empty-query ? → ok  – {}
+OK   u30-too-long ?t=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → dash_addressing (video: uri-length)  – {}
+OK   u31-scheme-2016-urlqueryinfo ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u32-two-children ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u33-ext-child-2014 ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u34-foreign-sibling ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   u35-query-too-long ?t=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → mpd_urlparam_limits  – {}
+OK   u36-shared-list ?tok=abc123 → ok  – {}
+OK   u37-long-init ?t=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx… → dash_addressing (video: uri-length)  – {}
+OK   u38-child-of-queryinfo ?tok=abc123 → mpd_urlparam_unsupported  – {}
+OK   Fingerabdruck aller 95 Fixtures/Dokumentadressen (mit allen BaseURL-Alternativen und Annex-I-Query) identisch mit dem Helfer  – []
+OK   e3/n01: Abdeckungsfehler mit Zahlen aus dem MPD: Tonspur beschreibt 24 s, Periode 20 s  – {'track': 'audio', 'described': '24', 'period': '20'}
+OK   e3/n01: Ebenen E3/coverage – „DASH-Stream zugeordnet – nicht speicherbar“ · „Manifest widersprüchlich: Tonspur 24 s statt 20 s“  – ['E3/coverage', 'DASH-Stream zugeordnet – nicht speicherbar', 'Manifest widersprüchlich: Tonspur 24 s statt 20 s']
+OK   e3/n01: kein Angebot (gate.ok false, keine Video-/Tonoption für den Plan)  – dash-addressing
+OK   d5/n19: zugeordnet → E3/baseurl-multiple „mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt“  – ['E3/baseurl-multiple', 'Manifest nennt mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt']
+OK   d5/n19: nicht zugeordnet (Stücke der zweiten BaseURL) → E2/baseurl-multiple, derselbe Grund statt „anderer Server“  – ['E2/baseurl-multiple', 'Manifest nennt mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt']
+OK   anderer Lesefehler (n17) bleibt E3/unchecked  – E3/unchecked
+OK   S3c-Fixture vod-timeline-avc-aac.mpd: weiterhin angeboten  – {'code': 'ok', 'ok': True, 'track': '', 'detail': [], 'reps': [{'index': 0, 'id': '0', 'kind': 'video', 'addressing': 'TIME_TIMELINE', 'alts': 1, 'count': 921, 'covered': '5525.12'}, {'index': 1, 'id': '1', 'kind': 'video', 'addressing': 'TIME_TIMELINE', 'alts': 1, 'count': 921, 'covered': '5525.12'}, {'index': 2, 'id': '2', 'kind': 'video', 'addressing': 'TIME_TIMELINE', 'alts': 1, 'count': 921, 'covered': '5525.12'}, {'index': 3, 'id': '3', 'kind': 'audio', 'addressing': 'TIME_TIMELINE', 'alts': 1, 'count': 919, 'covered': '5525.12'}, {'index': 4, 'id': '4', 'kind': 'audio', 'addressing': 'TIME_TIMELINE', 'alts': 1, 'count': 919, 'covered': '5525.12'}], 'anzeige': '-', 'coverage': None, 'video': [0, 1, 2], 'audio': [3, 4]}
+OK   S3c-Fixture vod-number-ffmpeg.mpd: weiterhin angeboten  – {'code': 'ok', 'ok': True, 'track': '', 'detail': [], 'reps': [{'index': 0, 'id': '0', 'kind': 'video', 'addressing': 'NUMBER_DURATION', 'alts': 1, 'count': 291, 'covered': '1450.5'}, {'index': 1, 'id': '1', 'kind': 'audio', 'addressing': 'NUMBER_DURATION', 'alts': 1, 'count': 291, 'covered': '1450.5'}], 'anzeige': '-', 'coverage': None, 'video': [0], 'audio': [1]}
+OK   S3c-Fixture vod-segmentlist.mpd: wie bisher nicht angeboten (nur HE-AAC) – Grund jetzt wie dashplan: audio_codec  – {'code': 'audio_codec', 'ok': False, 'track': '', 'detail': [], 'reps': [{'index': 0, 'id': 'v360', 'kind': 'video', 'addressing': 'LIST_DURATION', 'alts': 1, 'count': 3, 'covered': '30'}, {'index': 1, 'id': 'a', 'kind': 'audio', 'addressing': 'LIST_DURATION', 'alts': 1, 'count': 3, 'covered': '30'}], 'anzeige': 'dash-audio-codec', 'coverage': None, 'video': [], 'audio': []}
+OK   S3d-Testseite (Matrix-Grundlage): angeboten, 2 Video × AAC-LC, Ton 20,053 s statt 20 s innerhalb der Toleranz  – {'code': 'ok', 'ok': True, 'track': '', 'detail': [], 'reps': [{'index': 0, 'id': '0', 'kind': 'video', 'addressing': 'NUMBER_TIMELINE', 'alts': 1, 'count': 5, 'covered': '20'}, {'index': 1, 'id': '1', 'kind': 'video', 'addressing': 'NUMBER_TIMELINE', 'alts': 1, 'count': 5, 'covered': '20'}, {'index': 2, 'id': '2', 'kind': 'audio', 'addressing': 'NUMBER_TIMELINE', 'alts': 1, 'count': 6, 'covered': '20'}], 'anzeige': '-', 'coverage': None, 'video': [0, 1], 'audio': [2]}
+ERGEBNIS: 122 von 122

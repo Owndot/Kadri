@@ -1,0 +1,13 @@
+diff --git a/src/100-knopf-oberflaeche.js b/src/100-knopf-oberflaeche.js
+index a0b1d4e..ed3d1c6 100644
+--- a/src/100-knopf-oberflaeche.js
++++ b/src/100-knopf-oberflaeche.js
+@@ -384,7 +384,7 @@
+     //  zweite Linie neben dem geschlossenen Shadow-DOM. Synthetische Klicks öffnen den Player höchstens ohne sie.)
+     btn.addEventListener('click', (e) => {
+       if (longPressed) { longPressed = false; return; }
+-      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap(!!e && e.isTrusted === true);
++      if (fuiTop.cur) fuiTopAct('player'); else onPlayerTap(true);
+     });
+ 
+     ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach((t) =>

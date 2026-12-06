@@ -1,0 +1,8 @@
+OK   Stallwächter: nach MPD-Klassifikation kein weiterer Seek oder Play  – {'known': True, 'firstPlays': 1, 'latePlays': 0, 'lateSeeks': 0}
+OK   Positivkontrolle: zulässige stockende MP4 wird einmal angestoßen (Seek + Play)  – {'latePlays': 1, 'lateSeeks': 1}
+OK   Medienwechsel: alter Wächter stößt das neue Medium nicht an  – {'latePlays': 0, 'lateSeeks': 0}
+OK   Elementersatz: kein Seek oder Play an altem oder neuem Element  – {'latePlays': 0, 'lateSeeks': 0}
+OK   Dokumentwechsel: alter Wächter endet ohne Seek oder Play  – {'latePlays': 0, 'lateSeeks': 0}
+OK   Neu geöffneter Player: alter Wächter stößt das Original nicht an  – {'during': []}
+OK   Zweites Schließen: genau ein Start und ein Anstoß des neuen Wächters  – {'late': [('seek', False), ('play', False), ('seek', False), ('play', False)]}
+ERGEBNIS: 7 von 7

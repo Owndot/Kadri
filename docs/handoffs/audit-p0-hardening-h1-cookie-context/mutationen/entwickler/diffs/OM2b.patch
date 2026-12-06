@@ -1,0 +1,14 @@
+diff --git a/src/180-player-bedienung.js b/src/180-player-bedienung.js
+index fc96d1d..852e689 100644
+--- a/src/180-player-bedienung.js
++++ b/src/180-player-bedienung.js
+@@ -429,8 +429,8 @@
+         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
+         const p = r.value;
+         // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines laufenden Auftrags
+-        if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
+         if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
++        if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
+         const its = dashOptionItems(p, d.offer.gate);
+         if (!its.length) { toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }
+         const dur = p.duration > 0 ? fmtTime(p.duration) + ' · ' : '';

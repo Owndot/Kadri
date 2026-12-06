@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..8d497dd 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -331,7 +331,7 @@ function sessionAllowed(m, sender) {
+   if (!firstPartyContext(sender)) return false;
+   let d, u;
+   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+-  if (u.protocol !== d.protocol || u.username || u.password) return false;
++  if (u.username || u.password) return false;
+   const site = baseDomain(d.hostname);
+   return !!site && site === baseDomain(u.hostname);
+ }

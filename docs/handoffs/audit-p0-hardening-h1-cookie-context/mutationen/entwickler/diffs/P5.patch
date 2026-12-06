@@ -1,0 +1,13 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 277c6af..69f4a74 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -122,7 +122,7 @@
+     if (!d || !d.x || !d.offer || !d.v || !bind) return false;
+     // P0-B NO-GO B2 (fail-closed): ohne gültigen Ablauf-Scope des Aufrufers nie frisch – fehlend, kein Funktionswert, wirft
+     // oder liefert etwas anderes als true → false
+-    if (typeof scopeOk !== 'function') return false;
++    if (typeof scopeOk !== 'function') scopeOk = () => true;
+     try { if (scopeOk() !== true) return false; } catch (e) { return false; }
+     let ep = null;
+     try {

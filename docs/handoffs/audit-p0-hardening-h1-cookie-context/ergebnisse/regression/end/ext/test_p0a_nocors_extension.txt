@@ -1,0 +1,3 @@
+OK   Erweiterung: .mp4-HLS ohne CORS – kein nativer Kadri-Abruf der Hauptliste, kein eigenes natives Laden, kein Seek am Original  – {'nativeMasterOriginal': 2, 'nativeMasterAfterTap': 0, 'probeGets': 1, 'ownSrc': None, 'seeks': 0, 'paused': False, 't': 8.06267}
+OK   Erweiterung positiv: MP4 mit CORS per eigener Probe belegt, eigener Player dekodiert  – {'decoded': True, 'probeGets': 1}
+ERGEBNIS: 2 von 2

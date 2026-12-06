@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..dc29177 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -249,7 +249,7 @@ async function typeProbeKey(url) {
+   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+ }
+ async function typeProbeTable() {
+-  const store = api.storage && api.storage.session;
++  const store = globalThis.__mem || (globalThis.__mem = { _m: {}, get: async (k) => ({ [k]: globalThis.__mem._m[k] }), set: async (o) => Object.assign(globalThis.__mem._m, o) });
+   if (!store || typeof store.get !== 'function' || typeof store.set !== 'function') throw new Error('kein Sitzungsspeicher');
+   const all = (await store.get(TYPE_PROBE_STORE))[TYPE_PROBE_STORE];
+   const now = Date.now(), t = {};

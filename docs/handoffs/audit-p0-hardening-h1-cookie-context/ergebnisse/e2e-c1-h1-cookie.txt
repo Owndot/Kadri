@@ -1,0 +1,208 @@
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck subtitle → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck attachment-probe → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck browser-download → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck helper-pull → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "player-resolve": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck player-resolve → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck diagnose → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: Hauptfenster https (Erstkontext), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke Hauptfenster https (Erstkontext) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: Hauptfenster https (Erstkontext), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+OK   P2-2: Hauptfenster https (Erstkontext), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck subtitle → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck attachment-probe → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck browser-download → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck helper-pull → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "player-resolve": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck player-resolve → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck diagnose → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: Hauptfenster http (Erstkontext), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke Hauptfenster http (Erstkontext) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: Hauptfenster http (Erstkontext), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+OK   P2-2: Hauptfenster http (Erstkontext), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "subtitle" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "attachment-probe" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "browser-download" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "helper-pull" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "player-resolve": {"answer": 200, "cookies": [], "requests": 1}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "player-resolve" → keine Cookies beim Server  – {'requests': 1, 'cookies': [], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (https) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (https), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "subtitle" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "attachment-probe" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "browser-download" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "helper-pull" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "player-resolve": {"answer": 200, "cookies": [], "requests": 1}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "player-resolve" → keine Cookies beim Server  – {'requests': 1, 'cookies': [], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 1, 'cookies': ['lax', 'strict']}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+MEAS Brücke iframe A unter fremder Hauptseite B (http) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "strict"], "requests": 1}
+FAIL P2-2: iframe A unter fremder Hauptseite B (http), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'strict'], 'answer': 200}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "subtitle" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "attachment-probe" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "browser-download" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "helper-pull" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "player-resolve": {"answer": 200, "cookies": [], "requests": 1}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "player-resolve" → keine Cookies beim Server  – {'requests': 1, 'cookies': [], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke verschachtelt A→B→A (https) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: verschachtelt A→B→A (https), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+OK   P2-2: verschachtelt A→B→A (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "subtitle" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "attachment-probe" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "browser-download" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "helper-pull" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "player-resolve": {"answer": 200, "cookies": [], "requests": 1}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "player-resolve" → keine Cookies beim Server  – {'requests': 1, 'cookies': [], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke iframe derselben Site, andere Origin (https) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: iframe derselben Site, andere Origin (https), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+OK   P2-2: iframe derselben Site, andere Origin (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "subtitle": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "subtitle" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "attachment-probe": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "attachment-probe" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "browser-download": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "browser-download" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "helper-pull": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "helper-pull" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "player-resolve": {"answer": 200, "cookies": [], "requests": 1}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "player-resolve" → keine Cookies beim Server  – {'requests': 1, 'cookies': [], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "diagnose": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+MEAS Brücke opakes Hauptfenster (CSP sandbox, https) Zweck "irgendwas": {"answer": 200, "cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "irgendwas" → keine Cookies beim Server  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict'], 'answer': 200}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+MEAS Weiterleitung https → http derselben Site (Herabstufung): {"final": [["lax", "strict"]], "first": [["lax", "nonesec", "strict"]]}
+OK   P2-2 Weiterleitung https → http derselben Site (Herabstufung): erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+FAIL P2-2 Weiterleitung https → http derselben Site (Herabstufung): Zielschritt mit genau []  – ['lax', 'strict']
+MEAS Weiterleitung https → https fremde Site: {"final": [[]], "first": [["lax", "nonesec", "strict"]]}
+OK   P2-2 Weiterleitung https → https fremde Site: erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+OK   P2-2 Weiterleitung https → https fremde Site: Zielschritt mit genau []  – []
+MEAS Weiterleitung https → https derselben Site (Positivkontrolle): {"final": [["lax", "nonesec", "strict"]], "first": [["lax", "nonesec", "strict"]]}
+OK   P2-2 Weiterleitung https → https derselben Site (Positivkontrolle): erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+OK   P2-2 Weiterleitung https → https derselben Site (Positivkontrolle): Zielschritt mit genau ['lax', 'nonesec', 'strict']  – ['lax', 'nonesec', 'strict']
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 55654)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ssl.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2663)
+----------------------------------------
+MEAS Navigation während wartender Anfrage: {"held": 1, "queued": []}
+OK   P3-2 Navigation zwischen Port/Anfrage und Abruf: die wartende Anfrage des alten Dokuments geht nicht (oder ohne Cookies) hinaus  – []
+OK   P3-2 Tabwechsel: Hauptfenster A im Hintergrund-Tab bleibt Erstkontext (mit Sitzung, Positivkontrolle)  – ['lax', 'nonesec', 'strict']
+OK   P3-2 Tabwechsel: Tab B (andere Site) → Anfrage an Site A ohne Cookies  – []
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 49474)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+MEAS UI Player Hauptfenster https (Positivkontrolle): {"playerIn": "Hauptfenster"}
+MEAS UI Untertitel Hauptfenster https (Positivkontrolle): {"cookies": ["lax", "nonesec", "strict"], "requests": 1}
+OK   P2-2 UI Untertitel Hauptfenster https (Positivkontrolle): Cookies beim Server = ['lax', 'nonesec', 'strict']  – ['lax', 'nonesec', 'strict']
+MEAS UI Hier speichern Hauptfenster https (Positivkontrolle): {"cookies": ["lax", "nonesec", "strict"], "picked": true, "requests": 1}
+OK   P2-2 UI „Hier speichern“ Hauptfenster https (Positivkontrolle): Cookies beim Server = ['lax', 'nonesec', 'strict']  – ['lax', 'nonesec', 'strict']
+MEAS UI Player iframe A unter fremder Hauptseite B (https): {"playerIn": "eingebettetes Fenster"}
+MEAS UI Untertitel iframe A unter fremder Hauptseite B (https): {"cookies": ["lax", "nonesec", "strict"], "requests": 1}
+FAIL P2-2 UI Untertitel iframe A unter fremder Hauptseite B (https): Cookies beim Server = []  – ['lax', 'nonesec', 'strict']
+MEAS UI Hier speichern iframe A unter fremder Hauptseite B (https): {"cookies": ["lax", "nonesec", "strict"], "picked": true, "requests": 1}
+FAIL P2-2 UI „Hier speichern“ iframe A unter fremder Hauptseite B (https): Cookies beim Server = []  – ['lax', 'nonesec', 'strict']
+OK   danach keine hängenden Ausnahmen (keine temporären Regeln, keine Regel 81, Regel 80 ohne Ausnahme)  – {'temp': []}
+MEAS Drittanbieter-Sperre/CHIPS: Cookies des iframes selbst (Bezug): {"cookies": ["part"]}
+FAIL P2-2 Drittanbieter-Cookies gesperrt (Browser schickt dem iframe kein nonesec): Kadri aus dem iframe ohne Cookies  – ['nonesec']
+OK   P2-2 partitioniertes Cookie (Partition B) aus dem iframe: Kadri sendet es nicht  – ['nonesec']
+MEAS Drittanbieter-Sperre/CHIPS: Kadri im Erstkontext A: {"cookies": ["nonesec"]}
+OK   P2-2 Erstkontext bei Drittanbieter-Sperre: Sitzung (nonesec) bleibt, ohne das partitionierte Cookie der Partition B  – ['nonesec']
+ERGEBNIS: 37 von 80
+EXIT 1

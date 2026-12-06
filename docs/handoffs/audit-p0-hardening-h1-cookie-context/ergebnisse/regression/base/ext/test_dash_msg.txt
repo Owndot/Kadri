@@ -1,0 +1,31 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   echter Kanal-Helfer mit MP4- und HLS-Engine
+OK   Kopplung über die Einstellungsseite
+OK   schwebendes Menü, DASH nur vermutet (Manifest ohne Endung, Stücke anderswo): „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Schließen']
+OK   … kein Angebot, kein generischer Hinweis  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Schließen']
+OK   schwebendes Menü, DASH-Netz-Kandidat (Stücke aus dem Ordner des Manifests): „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Schließen']
+OK   … kein Angebot  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Schließen']
+OK   Gegenprobe ohne Manifest: bisheriger Hinweis „keine speicherbare Videodatei“, kein DASH-Hinweis  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', 'Schließen']
+OK   nichts beim Helfer angefragt (kein Plan, kein Download)  – []
+OK   eigener Player, DASH nur vermutet: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   … kein Angebot, kein generischer Hinweis  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   eigener Player, DASH-Netz-Kandidat: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   … kein Angebot  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   eigener Player, Gegenprobe ohne Manifest: bisheriger Hinweis, kein DASH-Hinweis  – ['Helfer-App: keine speicherbare Quelle erkannt']
+OK   nichts beim Helfer angefragt  – []
+FAIL Diagnose (zeitnah): Eintrag dash:manifest mit Bindung ambiguous\(start-timing\)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+FAIL … Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+FAIL … Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+OK   … anonym: keine Adresse, kein Host, kein Pfad  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 1
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60
+OK   Diagnose (Netzfolge): Eintrag dash:manifest mit Bindung ambiguous\([^)]*dash-segments  – [' 1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen', '    DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 2 · Video 1 (avc ×1; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-duration · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)', 'Netzwerk (zuletzt beobachtet, Art:Rolle): dash:manifest ×1 · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+OK   … Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)  – [' 1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen', '    DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 2 · Video 1 (avc ×1; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-duration · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)', 'Netzwerk (zuletzt beobachtet, Art:Rolle): dash:manifest ×1 · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+OK   … Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden  – [' 1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen', '    DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 2 · Video 1 (avc ×1; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-duration · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)', 'Netzwerk (zuletzt beobachtet, Art:Rolle): dash:manifest ×1 · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Listen 0']
+OK   … anonym: keine Adresse, kein Host, kein Pfad  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60
+OK   keine Seitenfehler  – []
+ERGEBNIS: 20 von 23

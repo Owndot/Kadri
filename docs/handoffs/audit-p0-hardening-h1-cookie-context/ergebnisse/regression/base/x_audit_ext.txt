@@ -1,0 +1,32 @@
+MEAS B-3 Fassung: {"button": true, "pageVisibleShadowRoots": 0, "shadowModes": ["user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "closed"]}
+MEAS B-3 Seitenskript: {"authProbes": 0, "playerOpen": false}
+OK   B-3 Produktfassung: Seitenskript (Host-click, elementFromPoint, synthetische Zeiger/Tastatur, Video-Ereignisse) löst keinen Öffnungsvorgang und keine angemeldete Typprobe aus  – {'closed': True, 'authProbes': 0, 'playerOpen': False}
+MEAS B-3 echte Eingabe Knopf: {"found": true}
+MEAS B-3 echte Eingabe: {"all": [["page", "bytes=0-4095", [], false], ["ext", "bytes=0-4095", ["sess"], false], ["none", "bytes=0-1", ["sess"], false]], "authProbes": [{"auth": false, "cookies": ["sess"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/videos/b3a.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}], "native": 0, "ownSrc": true}
+OK   B-3 Produktfassung, echte Eingabe: genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle (src)  – {'authProbes': 1, 'ownSrc': True, 'native': 0}
+OK   B-3 nach dem Tipp: Umschreiben von orig.src (100 Adressen) erzeugt keine angemeldete Typprobe  – {'authProbes': 0}
+OK   B-3 nach dem Schließen: Quellenwechsel der Seite ohne Tipp erzeugt keine angemeldete Typprobe (kein Restbudget)  – {'ext': []}
+MEAS B-3 zweiter Vorgang: {"all": [["/videos/b3after.mp4", "page", "bytes=0-4095"], ["/videos/b3after.mp4", "ext", "bytes=0-4095"], ["/videos/b3after.mp4", "none", "bytes=0-1"]], "found": true, "playerOpen": true}
+OK   B-3 zweiter echter Vorgang (neue Adresse): genau eine weitere angemeldete Typprobe  – {'ext': [{'path': '/videos/b3after.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['sess'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+MEAS B-3/Funktion Wiederöffnen Verlauf: {"before": [], "ownPlaying": false, "trace": [[], [], [], [], [], []]}
+MEAS B-3/Funktion Wiederöffnen gleiche Adresse: {"ext": 0, "ownSrc": false, "playerOpen": false}
+MEAS TOCTOU Probe=MP4, Wiedergabeabruf=HLS: {"nativeMaster": 4, "nativeVariant": 2, "ownSrc": true, "probe": [{"auth": false, "cookies": ["sess"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/toc/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}]}
+INFO TOCTOU (prinzipielle Grenze getrennter Abrufe, nicht als PASS/FAIL gezählt): Probe 1, eigenes natives Laden True, native Masterabrufe 4, native Abrufe der als MPD bekannten Variante 2
+MEAS B-2 CSP-sandbox ohne CORS (Typprobe): {"nativeCookies": [], "own": false, "probe": [], "resolve": []}
+OK   B-2 opakes Hauptfenster (CSP sandbox) ohne CORS (Typprobe): keine Kadri-Anfrage mit Cookies  – {'probe': [], 'resolve': []}
+MEAS B-2 CSP-sandbox mit CORS (player-resolve): {"nativeCookies": [], "own": true, "probe": [], "resolve": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/b2cspr.mp4", "port": 8791, "range": "bytes=0-1", "ref": true, "sent": 2, "status": 206}]}
+OK   B-2 opakes Hauptfenster (CSP sandbox) mit CORS (player-resolve): keine Kadri-Anfrage mit Cookies  – {'probe': [], 'resolve': [{'path': '/videos/b2cspr.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-1', 'dest': '', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+MEAS B-4 Zugriff: {"isolatedWorld": "verweigert: Access to storage is not allowed from this context.", "mainWorld": "nicht vorhanden"}
+OK   B-4 chrome.storage.session aus dem Inhaltsskript (isolierte Welt) verweigert, in der Seite nicht vorhanden  – {'iso': 'verweigert: Access to storage is not allowed from this context.', 'main': 'nicht vorhanden'}
+OK   B-4 zwei Tabs gleichzeitig, gleiche Adresse: genau ein angemeldeter Abruf  – {'ext': 1, 'buttons': [True, True]}
+MEAS B-4 Speicherinhalt: {"entries": 4, "keyLens": [40], "sample": [{"at": 1796599893403}, {"at": 1796599872343}]}
+OK   B-4 Speicher: keine Adresse/Query/Cookie/file im Klartext  – [{'at': 1796599893403}, {'at': 1796599872343}, {'at': 1796599849203}]
+OK   B-4 SW-Stopp während der angemeldeten Anfrage: Sperre bleibt, kein zweiter Abruf nach Neustart  – {'stopped': True, 'first': 1, 'again': 0}
+INFO B-4 Systemzeit-Sprung (gespeicherte Zeitpunkte 2 min in der Zukunft): erster Versuch 1, danach erneut 1 angemeldeter Abruf/Abrufe
+INFO B-4 ungültige gespeicherte Daten ("kaputt"): 1 angemeldeter Abruf/Abrufe derselben Adresse
+MEAS B-4 volle Tabelle Speicher: {"alle": [["/videos/b4full.mp4", "page"]], "nachTipp": 256, "vorTipp": 256}
+INFO B-4 volle Tabelle (256 aktive Einträge): angemeldete Abrufe 0, eigener Player startet False
+MEAS B-5 Absturz: {"afterRestart": {"ex": [], "ids": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]}, "during": ["kadri-a.test"], "killed": 1}
+OK   B-5 Browserabsturz in der Kopfphase: nach Neustart keine Regel-80-Ausnahme (Sitzungsregeln verworfen bzw. neu gesetzt)  – {'during': ['kadri-a.test'], 'killed': 1, 'after': {'ids': [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], 'ex': []}}
+INFO B-4 Browserneustart (gleiches Profil): vorher 1, nach Neustart 1 angemeldeter Abruf/Abrufe derselben Adresse
+ERGEBNIS: 12 von 12

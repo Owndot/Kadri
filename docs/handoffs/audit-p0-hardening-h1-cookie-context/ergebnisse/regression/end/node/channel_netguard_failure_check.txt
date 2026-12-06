@@ -1,0 +1,6 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+PASS Schutzregeln nicht setzbar: Kopplung und Befehle scheitern — {"pair":"unreachable","check":"unpaired","bright":"unpaired"}
+PASS Regel 40 fehlt tatsächlich (Testaufbau)
+PASS Keine Anfrage hat den Helfer erreicht
+PASS Kopplungscode wurde nicht verbraucht (Gegenprobe koppelt damit) — true
+RESULT channel-netguard-failure PASS 4/4

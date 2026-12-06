@@ -1,0 +1,460 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   echter Kanal-Helfer mit MP4- und HLS-Engine
+OK   Knopfleiste: [▶ Player] [⬇ Video speichern]  – ['Im Videoplayer öffnen', 'Video speichern']
+OK   Ohne Kopplung: Erklärung „nicht gekoppelt“ statt eines funktionslosen Knopfs  – [['Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“', ''], ['Schließen', '']]
+OK   … nichts beim Helfer angefragt, Kadri-Player nicht geöffnet
+OK   Kopplung über die Einstellungsseite
+OK   HLS: Tipp zeigt zuerst die Auswahl („Stream mit Helper herunterladen …“ oben), keine Anfrage beim Helfer  – [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · läuft gerade (Stücke geladen)'], ['Schließen', '']]
+OK   … keine Navigation, kein neuer Tab, kein Browser-Angebot für den Stream (MSE)  – ('http://127.0.0.1:8791/d/hls.html?n=eins', 1, [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · läuft gerade (Stücke geladen)'], ['Schließen', '']])
+OK   HLS: auch bei einer Qualität erst die Auswahl (Qualität und Ton), noch kein Segment  – ('Stream speichern', [['360p', 'Ton im Stream · 1:00 · 400 kbit/s · Format wird beim Laden geprüft'], ['Schließen', '']])
+OK   HLS: Start erst nach Tipp auf die Option  – ['Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung']
+OK   HLS: Datei fertig beim Helfer  – ['Direkt_HLS_eins.mp4:2288503']
+OK   HLS: Kadri-Player nie geöffnet, Video der Seite läuft weiter
+OK   HLS: Helfer lud Listen und alle 12 Segmente, ohne Cookie/Authorization, Referer nur die Seitenherkunft  – [('/d/s/master.m3u8', 'http://127.0.0.1:8791/'), ('/d/s/index.m3u8', 'http://127.0.0.1:8791/'), ('/d/s/master.m3u8', 'http://127.0.0.1:8791/'), ('/d/s/index.m3u8', 'http://127.0.0.1:8791/'), ('/d/s/seg000.m4s', 'http://127.0.0.1:8791/'), ('/d/s/init.mp4', 'http://127.0.0.1:8791/'), ('/d/s/seg002.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg001.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg003.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg004.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg005.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg006.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg007.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg009.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg008.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg010.m4s', 'http://127.0.0.1:8791/'), ('/d/s/seg011.m4s', 'http://127.0.0.1:8791/')]
+OK   Keine Adresse oder Token in Hinweisen  – ['Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung']
+OK   MP4: Tipp zeigt die Auswahl, „Mit Helper herunterladen“ zuerst (MP4 · Qualität), Browser (gleiche Herkunft)/Öffnen/Teilen als Alternativen, nichts gestartet  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Teilen …', 'an eine andere App'], ['Schließen', '']]
+OK   MP4: Einträge unterscheiden Herunterladen und bloßes Öffnen  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Teilen …', 'an eine andere App'], ['Schließen', '']]
+OK   MP4: keine Navigation zur Videodatei, kein neuer Tab  – ('http://127.0.0.1:8791/d/mp4.html?n=eins', 1)
+OK   MP4: Start erst nach Tipp auf den Helfer-Eintrag  – ['Helfer-App startet den Download …', 'Helfer-App lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung']
+OK   MP4: Datei fertig  – ['Direkt_HLS_eins.mp4:2288503', 'Direkt_MP4_eins.mp4:341917']
+OK   MP4: genau ein Abruf der Datei durch den Helfer, ohne Cookie, Referer nur die Seitenherkunft  – [{'path': '/d/clip.mp4', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'ok': True}]
+OK   MP4: Video der Seite läuft weiter, Player zu
+OK   MP4 GET: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+Video-Element: Quelle mp4 · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 12 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 2 s
+Quellen am Video (1):
+ 1. mp4:unknown · Bindung bound(element-src,element-playing) · 360p (observed) · Browser loaded · Herkunft element:element-src + element:element-playing · Download attemptable
+Auswahl MP4: attemptable ×1 · Auswahl Stream: -
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 1 (video ×1) · seit Videostart 0 (Art:Endung: -) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): video:mp4 ×1 · Zeitleiste 1
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): mp4:unknown ×1 · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0
+Relay-Spur (3): +0ms - blatt:auf(n=4 hist=eigen) | +206ms - blatt:zu(selbst nach-aktion hist=eigen) | +208ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft element/element-src+element/element-playing · Bindung bound:element-src,element-playing · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) · nach dem Fehler: wird 20 s beobachtet
+OK   MP4 GET: source identity/age present, page keeps playing without Kadri player
+OK   MP4 GET: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+Video-Element: Quelle mp4 · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 12 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 2 s
+Quellen am Video (1):
+ 1. mp4:unknown · Bindung bound(element-src,element-playing) · 360p (observed) · Browser loaded · Herkunft element:element-src + element:element-playing · Download attemptable
+Auswahl MP4: attemptable ×1 · Auswahl Stream: -
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 1 (video ×1) · seit Videostart 0 (Art:Endung: -) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): video:mp4 ×1 · Zeitleiste 1
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): mp4:unknown ×1 · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0
+Relay-Spur (3): +0ms - blatt:auf(n=4 hist=eigen) | +206ms - blatt:zu(selbst nach-aktion hist=eigen) | +208ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft element/element-src+element/element-playing · Bindung bound:element-src,element-playing · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) · nach dem Fehler: wird 20 s beobachtet
+OK   MP4 GET: no publication after HTTP 404
+OK   MP4 GET: protocol capture proves 404 and excludes credentials  – [{'path': '/d/clip.mp4', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   MP4 redirect: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+Video-Element: Quelle mp4 · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 12 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 2 s
+Quellen am Video (1):
+ 1. mp4:unknown · Bindung bound(element-src,element-playing) · 360p (observed) · Browser loaded · Herkunft element:element-src + element:element-playing · Download attemptable
+Auswahl MP4: attemptable ×1 · Auswahl Stream: -
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 1 (video ×1) · seit Videostart 0 (Art:Endung: -) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): video:mp4 ×1 · Zeitleiste 1
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): mp4:unknown ×1 · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0
+Relay-Spur (3): +0ms - blatt:auf(n=4 hist=eigen) | +203ms - blatt:zu(selbst nach-aktion hist=eigen) | +206ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft element/element-src+element/element-playing · Bindung bound:element-src,element-playing · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) · nach dem Fehler: wird 20 s beobachtet
+OK   MP4 redirect: source identity/age present, page keeps playing without Kadri player
+OK   MP4 redirect: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+Video-Element: Quelle mp4 · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 12 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 2 s
+Quellen am Video (1):
+ 1. mp4:unknown · Bindung bound(element-src,element-playing) · 360p (observed) · Browser loaded · Herkunft element:element-src + element:element-playing · Download attemptable
+Auswahl MP4: attemptable ×1 · Auswahl Stream: -
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 1 (video ×1) · seit Videostart 0 (Art:Endung: -) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): video:mp4 ×1 · Zeitleiste 1
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): mp4:unknown ×1 · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0
+Relay-Spur (3): +0ms - blatt:auf(n=4 hist=eigen) | +203ms - blatt:zu(selbst nach-aktion hist=eigen) | +206ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft element/element-src+element/element-playing · Bindung bound:element-src,element-playing · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) · nach dem Fehler: wird 20 s beobachtet
+OK   MP4 redirect: no publication after HTTP 404
+OK   MP4 redirect: protocol capture proves 404 and excludes credentials  – [{'path': '/d/gone', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS plan media: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 0 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (4): +0ms - blatt:auf(n=1 hist=eigen) | +203ms e6e4a329 blatt:wartet | +228ms e6e4a329 blatt:zu(selbst ergebnis hist=eigen) | +230ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand rejected · Grund http_404 nach 0 s · HTTP 404 · Phase hlsplan · Aufruf hlsplan · Planungsschritt video_fetch · Listen verarbeitet 1 · Medienabrufe noch nicht begonnen · Planung unbekannt · Ressourcen 0 (Planung) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja
+OK   HLS plan media: source identity/age present, page keeps playing without Kadri player
+OK   HLS plan media: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 0 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (4): +0ms - blatt:auf(n=1 hist=eigen) | +203ms e6e4a329 blatt:wartet | +228ms e6e4a329 blatt:zu(selbst ergebnis hist=eigen) | +230ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand rejected · Grund http_404 nach 0 s · HTTP 404 · Phase hlsplan · Aufruf hlsplan · Planungsschritt video_fetch · Listen verarbeitet 1 · Medienabrufe noch nicht begonnen · Planung unbekannt · Ressourcen 0 (Planung) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja
+OK   HLS plan media: no publication after HTTP 404
+OK   HLS plan media: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/index.m3u8', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS plan media: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 0 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (4): +0ms - blatt:auf(n=1 hist=eigen) | +203ms e6e4a329 blatt:wartet | +228ms e6e4a329 blatt:zu(selbst ergebnis hist=eigen) | +230ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand rejected · Grund http_404 nach 0 s · HTTP 404 · Phase hlsplan · Aufruf hlsplan · Planungsschritt video_fetch · Listen verarbeitet 1 · Medienabrufe noch nicht begonnen · Planung unbekannt · Ressourcen 0 (Planung) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja
+OK   HLS start master: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +203ms aa57b040 blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +409ms - blatt:zu(selbst nach-aktion hist=eigen) | +411ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsstart · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Hauptliste · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Hauptliste: A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS start master: source identity/age present, page keeps playing without Kadri player
+OK   HLS start master: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +203ms aa57b040 blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +409ms - blatt:zu(selbst nach-aktion hist=eigen) | +411ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsstart · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Hauptliste · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Hauptliste: A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS start master: no publication after HTTP 404
+OK   HLS start master: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/master.m3u8', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS start master: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +203ms aa57b040 blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +409ms - blatt:zu(selbst nach-aktion hist=eigen) | +411ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsstart · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Hauptliste · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Hauptliste: A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS start media: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +196ms ce76a8fb blatt:wartet | +213ms - blatt:auf(n=1 hist=eigen) | +405ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Video-Medienliste (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Medienliste (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS start media: source identity/age present, page keeps playing without Kadri player
+OK   HLS start media: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +196ms ce76a8fb blatt:wartet | +213ms - blatt:auf(n=1 hist=eigen) | +405ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Video-Medienliste (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Medienliste (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS start media: no publication after HTTP 404
+OK   HLS start media: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/index.m3u8', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS start media: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +196ms ce76a8fb blatt:wartet | +213ms - blatt:auf(n=1 hist=eigen) | +405ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/0 (inkl. Init) · Fehlerort Video-Medienliste (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Medienliste (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS init: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 121db4eb blatt:wartet | +214ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS init: source identity/age present, page keeps playing without Kadri player
+OK   HLS init: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 121db4eb blatt:wartet | +214ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS init: no publication after HTTP 404
+OK   HLS init: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/init.mp4', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS init: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 121db4eb blatt:wartet | +214ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 0/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS first segment: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +199ms 10f95aed blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +412ms - blatt:zu(selbst nach-aktion hist=eigen) | +414ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 1/13 (inkl. Init) · Fehlerort Video-Segment 1 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 1 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS first segment: source identity/age present, page keeps playing without Kadri player
+OK   HLS first segment: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +199ms 10f95aed blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +412ms - blatt:zu(selbst nach-aktion hist=eigen) | +414ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 1/13 (inkl. Init) · Fehlerort Video-Segment 1 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 1 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS first segment: no publication after HTTP 404
+OK   HLS first segment: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/seg000.m4s', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS first segment: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +199ms 10f95aed blatt:wartet | +218ms - blatt:auf(n=1 hist=eigen) | +412ms - blatt:zu(selbst nach-aktion hist=eigen) | +414ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 1/13 (inkl. Init) · Fehlerort Video-Segment 1 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 1 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS later segment: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +195ms b15f3b49 blatt:wartet | +209ms - blatt:auf(n=1 hist=eigen) | +404ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 11/13 (inkl. Init) · Fehlerort Video-Segment 11 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 11 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS later segment: source identity/age present, page keeps playing without Kadri player
+OK   HLS later segment: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +195ms b15f3b49 blatt:wartet | +209ms - blatt:auf(n=1 hist=eigen) | +404ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 11/13 (inkl. Init) · Fehlerort Video-Segment 11 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 11 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS later segment: no publication after HTTP 404
+OK   HLS later segment: protocol capture proves 404 and excludes credentials  – [{'path': '/d/s/seg010.m4s', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS later segment: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +195ms b15f3b49 blatt:wartet | +209ms - blatt:auf(n=1 hist=eigen) | +404ms - blatt:zu(selbst nach-aktion hist=eigen) | +408ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 11/13 (inkl. Init) · Fehlerort Video-Segment 11 (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Segment 11 (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS redirect: anonymous diagnostic contains actual helper HTTP 404  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 6182feb9 blatt:wartet | +211ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 10/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS redirect: source identity/age present, page keeps playing without Kadri player
+OK   HLS redirect: no confidential URL, token, job id or title  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 6182feb9 blatt:wartet | +211ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 10/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   HLS redirect: no publication after HTTP 404
+OK   HLS redirect: protocol capture proves 404 and excludes credentials  – [{'path': '/d/gone', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': 'bytes=0-0', 'status': 404}, {'path': '/d/gone', 'browser': False, 'cookie': '', 'auth': '', 'ref': 'http://127.0.0.1:8791/', 'range': '', 'status': 404}]
+OK   HLS redirect: error stage honest; no master used as failed-segment probe  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: MP4 ja · HLS ja · DASH nein · abgefragt vor 3 s
+Quellen am Video (2):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×1
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 17 (other ×1, script ×1, xhr ×15) · seit Videostart 15 (Art:Endung: other:bild ×1, xhr:liste ×1, xhr:mp4 ×1, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 13 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): other:bild ×1, xhr:liste ×2, xhr:mp4 ×1, xhr:stueck ×12 · Zeitleiste 17
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×1 · Listen gelesen 2 (davon DASH-Manifeste 0) · Rollen aus Listen 14
+Relay-Spur (5): +0ms - blatt:auf(n=1 hist=eigen) | +198ms 6182feb9 blatt:wartet | +211ms - blatt:auf(n=1 hist=eigen) | +406ms - blatt:zu(selbst nach-aktion hist=eigen) | +407ms - blatt:popstate(eigenes-zurueck eintrag=seite)
+Helfer-Downloads (jüngste zuerst): 
+ 1. Typ hls · Zustand interrupted · Grund http_404 nach 2 s · HTTP 404 · Phase unbekannt · Aufruf hlsresume · Planung erfolgreich (erste Option) · Ressourcen 10/13 (inkl. Init) · Fehlerort Video-Init (Variante 1) · Quelle hls/master · Herkunft network/segments-loaded · Bindung bound:segments-loaded · im Player geladen nein · Identität laut Seite · Alter beim Start 0 s · Auftrag bestand schon · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): Ressource Video-Init (Variante 1): A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)
+OK   WebM: klarer Grund („Keine speicherbare Videodatei …“), kein Start  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ''], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Teilen …', 'an eine andere App'], ['Schließen', '']]
+OK   … keine Anfrage an den Helfer
+OK   Seite verlassen + Tab-Wechsel direkt nach dem Start: Download wird trotzdem fertig  – (['Direkt_HLS_diag.mp4:2288503', 'Direkt_HLS_eins.mp4:2288503', 'Direkt_MP4_eins.mp4:341917'], (['Helfer-App prüft den Stream …', 'Helfer-App setzt den Download fort …', 'Läuft schon: Lädt … · 3/13 Teile · 0,5 MB geladen'], []), [('done', 'Gespeichert in Download/Video-Assistent', '2,1 MB'), ('failed', 'Datei nicht gefunden', ''), ('failed', 'Datei nicht gefunden', '')])
+OK   Flugmodus: ⬇ zeigt „Wartet auf Internet – setzt automatisch fort“ (kein zweiter Start)  – [['Helfer-App: Wartet auf Internet – setzt automatisch fort', '8/13 Teile · 1,2 MB geladen'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Schließen', '']]
+OK   Flugmodus: keine Anfrage des Helfers ohne Netz  – 0
+OK   Netz zurück: ohne Nutzeraktion fertig  – ['Direkt_HLS_diag.mp4:2288503', 'Direkt_HLS_eins.mp4:2288503', 'Direkt_HLS_flugmodus.mp4:2288503', 'Direkt_MP4_eins.mp4:341917']
+OK   … verifizierte Segmente nicht neu geladen (höchstens das beim Abriss laufende)  – 12
+OK   Abbruch im Warten: über ⬇ „Download abbrechen“  – [['Helfer-App: Wartet auf Internet – setzt automatisch fort', '6/13 Teile · 0,9 MB geladen'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Schließen', '']]
+OK   … vom Helfer als abgebrochen bestätigt  – cancelled
+OK   … nach Netz zurück kein weiterer Versuch, keine Datei  – (0, ['Direkt_HLS_diag.mp4:2288503', 'Direkt_HLS_eins.mp4:2288503', 'Direkt_HLS_flugmodus.mp4:2288503', 'Direkt_MP4_eins.mp4:341917'])
+OK   Service Worker mitten im Download beendet
+OK   … Download läuft im Helfer weiter und wird fertig  – ['Direkt_HLS_diag.mp4:2288503', 'Direkt_HLS_eins.mp4:2288503', 'Direkt_HLS_flugmodus.mp4:2288503', 'Direkt_HLS_worker.mp4:2288503', 'Direkt_MP4_eins.mp4:341917']
+OK   … Liste nach Worker-Neustart zeigt den Auftrag als fertig  – [('done', 'Gespeichert in Download/Video-Assistent'), ('cancelled', 'Abgebrochen'), ('done', 'Gespeichert in Download/Video-Assistent')]
+OK   keine Seitenfehler  – []
+OK   Browser-Neustart: fertige und abgebrochene Downloads bleiben erkennbar (ohne Adresse)  – ['done', 'cancelled', 'done', 'done', 'failed', 'failed', 'done', 'done']
+ERGEBNIS: 87 von 87

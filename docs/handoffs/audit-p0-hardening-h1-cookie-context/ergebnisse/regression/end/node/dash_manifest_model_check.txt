@@ -1,0 +1,36 @@
+PASS Rolle „manifest“ gehört zum Modell
+PASS MPD (*.mpd) mit Rolle manifest und Zusammenfassung: gültig
+PASS MPD nur per Content-Type erkannt (#kadri.mpd): gültig
+PASS Adresse ohne Endung, Art dash aus dem gelesenen Inhalt: gültig
+PASS Zusammenfassung abgelehnt an einer HLS-Liste
+PASS Zusammenfassung abgelehnt an einer MP4-Datei
+PASS Zusammenfassung abgelehnt ohne Rolle manifest
+PASS Zusammenfassung abgelehnt an einem Stück (Rolle segment)
+PASS Zusammenfassung abgelehnt mit unbekanntem Feld
+PASS Zusammenfassung abgelehnt mit Adresse in einer Spur
+PASS Zusammenfassung abgelehnt mit „unverschlüsselt“-Behauptung (Feld clear)
+PASS Zusammenfassung abgelehnt Fehlercode mit Angaben
+PASS Zusammenfassung abgelehnt als Text statt Objekt
+PASS Fehlercode ohne Angaben (nicht auswertbar): gültig
+PASS Beobachtung ohne Zusammenfassung: wie bisher gültig (Feld manifest bleibt leer)
+PASS alte Beobachtung (Rolle media-playlist) angelegt
+PASS gelesenes Manifest ersetzt die geratene Rolle; Zusammenfassung und Dauer (claimed) übernommen
+PASS neu geladenes Manifest: neueste Zusammenfassung gilt
+PASS … dieselbe Zusammenfassung erneut: keine neue Revision
+PASS angegebener Schutz bleibt (drm), auch wenn eine spätere Fassung keinen angibt – nie herabgestuft
+PASS Rolle: ein späteres „Stück“ schlägt das Manifest (bestehende Regel „Rolle schlägt Endung“) – Manifest-Daten bleiben gespeichert
+PASS Manifest (auch gebunden): Downloadstatus unavailable(stream-not-supported)
+PASS … weder in der MP4- noch in der Stream-Auswahl (kein neues Angebot)
+PASS … DASH-Hinweis meldet einen Kandidaten, auch bei altem bound-Eintrag
+PASS Stück mit Art dash (ehemals Manifest, jetzt Rolle segment): kein DASH-Hinweis
+PASS zuerst nach Adresse vermutet: hls:master (Stream-Auswahl sähe eine HLS-Liste)
+PASS … dann gültiges MPD unter derselben Adresse gelesen: dash:manifest mit Zusammenfassung (Art und Rolle konsistent)
+PASS … kein HLS-/MP4-Angebot mehr, Download unavailable(stream-not-supported), Schutz drm bleibt
+PASS … eine spätere bloße Adress-Vermutung (HLS) macht das gelesene MPD nicht wieder zu HLS
+PASS Stück bleibt Stück: keine Manifest-Rolle, keine Zusammenfassung
+PASS Init-Datei bleibt Init-Datei
+PASS nicht auswertbares MPD (nur Fehlercode) überstimmt eine HLS-Einstufung nicht
+PASS HLS-Hauptliste und MP4 wie bisher: Rollen, keine Manifest-Daten, beide auswählbar
+PASS Frühere direkte Datei und HLS-Liste bleiben mit gültigen Belegen auswählbar
+PASS Nach Erkennung als MPD sind alte MP4- und HLS-Auswahlen lokal gesperrt
+RESULT dash-manifest-model PASS 35/35

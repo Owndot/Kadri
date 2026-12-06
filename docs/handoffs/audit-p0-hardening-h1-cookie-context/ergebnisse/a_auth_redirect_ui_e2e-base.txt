@@ -1,0 +1,9 @@
+OK   Kontrolle: Anmeldungen im Browser hinterlegt (B https, A http)
+INFO U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["https", "cdn.audit-b.test", [], true]]
+OK   U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+FAIL U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: Weiterleitungsschritt ohne Cookies und ohne Authorization  – {"scheme": "https", "host": "cdn.audit-b.test", "path": "/auth", "tag": "u1", "cookies": [], "auth": true, "t": 1796595641.856}
+INFO U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["http", "cdn.audit-a.test", ["dflt", "lax", "strict"], true]]
+OK   U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+FAIL U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: Weiterleitungsschritt ohne Cookies und ohne Authorization  – {"scheme": "http", "host": "cdn.audit-a.test", "path": "/auth", "tag": "u2", "cookies": ["dflt", "lax", "strict"], "auth": true, "t": 1796595645.602}
+ERGEBNIS: 3 von 5 (INFO 2, INVALID 0)
+EXIT 1

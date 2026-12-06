@@ -1,0 +1,34 @@
+OK   B-1 T2D Dokument A angemeldet: genau eine angemeldete Probe (Cookie sess2, 206), eigener Player dekodiert (positive Kontrolle)  – {'decoded': True, 'ext': [{'path': '/sw2/t2d.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'sess2', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+MEAS B-1 T2D Dokument B: {"ext": [], "nativeMaster": 0, "nativeVariant": 0, "ownSrc": false}
+OK   B-1 T2D Dokument B abgemeldet (Adresse liefert HLS, Variante als MPD bekannt): kein eigenes natives Laden, 0 native Master-, 0 native Variantenabrufe  – {'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0, 'ext': 0}
+MEAS B-1 gleiches Dokument: {"ext": [], "firstDecoded": true, "nativeMaster": 0, "nativeVariant": 0, "ownSrc": false}
+OK   B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe  – {'first': True, 'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0}
+OK   B-1 Kontrolle (leeres Gedächtnis, abgemeldet): Probe erkennt HLS, kein eigenes natives Laden, 0/0  – {'ext': [{'path': '/sw2/t2c.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 200, 'sent': 148}], 'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0}
+MEAS B-1 verzögert + Dokumentwechsel: {"ext": [{"auth": false, "cookies": ["lax", "sess2", "strict"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/sw2/t2late.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 0, "status": 206}], "nativeMaster": 2, "ownSrc": false}
+OK   B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben  – {'ownSrc': False, 'ext': 1, 'nativeMaster': 2}
+MEAS B-2 T3 http, MP4 ohne CORS: {"nativeCookies": [], "ownDecoded": false, "pageProbe": 1, "probe": [], "resolve": []}
+OK   B-2 T3 http, MP4 ohne CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3 http, MP4 ohne CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+MEAS B-2 T3 https, MP4 ohne CORS: {"nativeCookies": ["nonesec"], "ownDecoded": false, "pageProbe": 1, "probe": [], "resolve": []}
+OK   B-2 T3 https, MP4 ohne CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3 https, MP4 ohne CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+MEAS B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): {"reached": false}
+INVALID B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve) – Kadri-Knopf im Hauptfenster nicht erreicht (Fall nicht prüfbar)  – kein Knopf
+MEAS B-2 T3P https, MP4 mit CORS: {"nativeCookies": ["nonesec"], "ownDecoded": true, "pageProbe": 1, "probe": [], "resolve": [{"auth": false, "cookies": [], "dest": "empty", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/t3ps.mp4", "port": 8443, "range": "bytes=0-1", "ref": true, "sent": 2, "status": 206}]}
+OK   B-2 T3P https, MP4 mit CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': [{'path': '/videos/t3ps.mp4', 'host': 'cdn.kadri-a.test', 'port': 8443, 'range': 'bytes=0-1', 'dest': 'empty', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+OK   B-2 T3P https, MP4 mit CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': [{'path': '/videos/t3ps.mp4', 'host': 'cdn.kadri-a.test', 'port': 8443, 'range': 'bytes=0-1', 'dest': 'empty', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+MEAS B-2 verschachtelt A→B→A: {"nativeCookies": [], "ownDecoded": true, "pageProbe": 1, "probe": [], "resolve": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/t3n.mp4", "port": 8791, "range": "bytes=0-1", "ref": true, "sent": 2, "status": 206}]}
+OK   B-2 verschachtelt A→B→A: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': [{'path': '/videos/t3n.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-1', 'dest': '', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+OK   B-2 verschachtelt A→B→A: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': [{'path': '/videos/t3n.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-1', 'dest': '', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+MEAS B-2 Sandbox-iframe derselben Site (opake Herkunft): {"reached": false}
+OK   B-2 positiv: Hauptfenster derselben Site – eine angemeldete Probe, dekodiert  – {'decoded': True, 'ext': [{'path': '/videos/t3top.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+MEAS B-2 positiv: eingebettet, öffentliche MP4 mit CORS (anonym): {"nativeCookies": [], "ownDecoded": true, "pageProbe": 1, "probe": [], "resolve": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/t3anon.mp4", "port": 8791, "range": "bytes=0-1", "ref": true, "sent": 2, "status": 206}]}
+OK   B-2 positiv: eingebettet, öffentliche MP4 mit CORS – eigener Player dekodiert ohne angemeldeten Abruf  – {'result': {'decoded': True, 'probe': []}}
+MEAS B-3 E2E Rotation: {"authProbes": 1, "candidatesProbed": 1}
+MEAS B-4 SW gestoppt: {"stopped": true}
+MEAS B-4 T5: {"attempts": [1, 0, 0]}
+OK   B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers  – {'attempts': [1, 0, 0], 'stopped': True}
+OK   Danach keine hängenden Ausnahmen (keine temporären Regeln, Regel 80 ohne Ausnahme-Domains)  – {'temp': []}
+ERGEBNIS: 17 von 17
+STATUS: PASS 17, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0
+EXIT 2

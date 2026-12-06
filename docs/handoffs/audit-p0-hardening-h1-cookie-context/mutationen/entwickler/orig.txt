@@ -1,0 +1,45 @@
+{
+ "M8": [
+  {
+   "file": "chrome/background.js",
+   "original": "if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname))",
+   "countInEnd": 1
+  },
+  {
+   "file": "chrome/background.js",
+   "original": "credentials: m.anonymous ? 'omit' : 'include'",
+   "countInEnd": 0
+  }
+ ],
+ "MB2": [
+  {
+   "file": "chrome/background.js",
+   "original": "function firstPartyContext(sender, from) {\n",
+   "countInEnd": 0
+  }
+ ],
+ "MA3": [
+  {
+   "file": "chrome/background.js",
+   "original": "  if (sender.origin === 'null') return false;\n",
+   "countInEnd": 0
+  }
+ ],
+ "MA5": [
+  {
+   "file": "chrome/background.js",
+   "original": "    const want = NET_RULES.map((r) => r.id).concat(STRIP);",
+   "countInEnd": 0
+  },
+  {
+   "file": "chrome/background.js",
+   "original": "        addRules: NET_RULES.concat(stripRule()),\n",
+   "countInEnd": 1
+  },
+  {
+   "file": "chrome/background.js",
+   "original": "          NET_RULES.concat(stripRule()).every(",
+   "countInEnd": 1
+  }
+ ]
+}

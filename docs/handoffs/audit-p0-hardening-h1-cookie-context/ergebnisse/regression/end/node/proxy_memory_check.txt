@@ -1,0 +1,4 @@
+PASS: actual GM size probes abort at headers for known/unknown and ignored-Range responses
+PASS: bytes, 200/206/chunked, malformed framing/ranges, If-Range/changed validators, abort and timeout
+MEASUREMENT {"payloadBytes":67108864,"concurrentResponses":2,"peakNodeArrayBuffersBytes":134234351,"nodeRssBytes":178077696,"note":"GM callback fixture; ArrayBuffers are external to V8 old-space, not a browser RSS guarantee"}
+PASS: eight 64MiB transfers across two jobs keep at most two complete bodies active through upload; exact SHA-256

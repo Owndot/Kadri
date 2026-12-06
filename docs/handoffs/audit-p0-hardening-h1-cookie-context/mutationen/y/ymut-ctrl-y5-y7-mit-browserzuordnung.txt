@@ -1,0 +1,24 @@
+{"id": "CTRL", "diffSha256": null, "activation": null, "detected": null, "expected": null, "cleanedUp": true}
+   b3dev     exit 0 None 
+   contract  exit 0 None 
+   fresh     exit 0 ERGEBNIS: 32 von 32 
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   xb3       exit 0 ERGEBNIS: 9 von 9 
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   yb2       exit 0 ERGEBNIS: 29 von 29 
+   yb3       exit 1 ERGEBNIS: 14 von 16 | FAIL C6b Vertragsprüfung: restriktiv invalidierte Epoche wird ohne vertrauenswürdiges Medienereignis/Quellwechsel NICHT wieder positiv (Navigation per pushState)  - {"e": {"from": 1796594696764.6, "by": "navigation", "at
+   yb4       exit 1 ERGEBNIS: 21 von 22 | FAIL y01 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion  - [{'reps': [0, 1], 'alts': ['s0:0', 's1:0'], 'bound': 's0:0;s1:0', 'gate': {'ok': False, 'code': 'track-collision', 'reason': 'da
+{"id": "Y5", "diffSha256": "9dcdc27797806c312386372e57ba03468d202e47791d95e00420808304782dec", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": true, "expected": [{"tester": "yb4", "assertion": "y03 Grenze", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb4       exit 1 ERGEBNIS: 19 von 22 | FAIL y01 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion  - [{'reps': [0, 1], 'alts': ['s0:0', 's1:0'], 'bound': 's0:0;s1:0', 'gate': {'ok': False, 'code': 'track-collision', 'reason': 'da
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   neue FAILs ggü. Kontrolle: {"yb4": 2}
+{"id": "Y6", "diffSha256": "02b449a1afbef53b179a9b1bed74ecd391cd74ab49a957eeafbffb3082f84427", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": true, "expected": [{"tester": "yb4", "assertion": "y01 SCHLUESSEL", "okInControl": true, "failInMutant": true}, {"tester": "yb4", "assertion": "y02 SCHLUESSEL", "okInControl": true, "failInMutant": true}, {"tester": "yb4", "assertion": "y07 SCHLUESSEL", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb4       exit 1 ERGEBNIS: 18 von 22 | FAIL y01 SCHLUESSEL Kadri == Helper-abgeleitet (4)  - {'nurKadri': {'0|': (0, 5), '1|': (0, 5)}, 'nurHelper': {'0|s0:0': (0, 5), '1|s1:1': (0, 5), '0|s0:1': (0, 5), '1|s1:0': (0, 5)}}
+   planhelper exit 1 ERGEBNIS: 546 von 565 | FAIL s08-alt-urilength.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 10)  – [('https://cdn1.example/b/v/1.m4s', [(0, 0)]), ('https://cdn1.example/b/v/2.m4s', [(0, 1)]), ('https://cdn1.ex
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   neue FAILs ggü. Kontrolle: {"yb4": 4, "planhelper": 19}
+{"id": "Y7", "diffSha256": "463c2cc4ea1050c13e84772c8e7fe03254aeaec7c21c07987cfbdae7e251e835", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": true, "expected": [{"tester": "yb4", "assertion": "y01 FIRST", "okInControl": true, "failInMutant": true}, {"tester": "yb4", "assertion": "y01 SCHLUESSEL", "okInControl": true, "failInMutant": false}, {"tester": "yb4", "assertion": "y07 SCHLUESSEL", "okInControl": true, "failInMutant": false}], "cleanedUp": true}
+   yb4       exit 1 ERGEBNIS: 20 von 22 | FAIL y01 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion  - [{'reps': [0, 1], 'alts': ['s0:0', 's1:0'], 'bound': 's0:0;s1:0', 'gate': {'ok': False, 'code': 'track-collision', 'reason': 'da
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   neue FAILs ggü. Kontrolle: {"yb4": 1}

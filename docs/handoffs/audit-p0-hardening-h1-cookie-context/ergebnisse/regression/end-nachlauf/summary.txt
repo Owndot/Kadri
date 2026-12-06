@@ -1,0 +1,22 @@
+== end-nachlauf dc5ddf799fb6cf28dc35cb31f4c8da82510191cc 23:33:26 dist/test/content.js 8fc7aa1f1319a7d4
+-- x_b1 (82ffe8c, Blob f8a5fe1)
+x_b1 exit=0 ERGEBNIS: 70 von 70
+-- test_p0a_auth_type_probe_ext.py Wiederholung 1
+x_b1 exit=0 ERGEBNIS: 70 von 70
+-- test_p0a_auth_type_probe_ext.py Wiederholung 1
+test_p0a_auth_type_probe_ext.py              exit=1     275s fail=1   ERGEBNIS: 33 von 34
+-- test_p0a_auth_type_probe_ext.py Wiederholung 2
+test_p0a_auth_type_probe_ext.py              exit=1     275s fail=1   ERGEBNIS: 33 von 34
+-- test_p0a_auth_type_probe_ext.py Wiederholung 2
+test_p0a_auth_type_probe_ext.py              exit=0     249s fail=0   ERGEBNIS: 35 von 35
+-- test_p0a_auth_type_probe_ext.py Wiederholung 3
+test_p0a_auth_type_probe_ext.py              exit=0     249s fail=0   ERGEBNIS: 35 von 35
+-- test_p0a_auth_type_probe_ext.py Wiederholung 3
+test_p0a_auth_type_probe_ext.py              exit=0     250s fail=0   ERGEBNIS: 35 von 35
+-- Playermatrix (voll, npm-pack-Aufbau)
+test_p0a_auth_type_probe_ext.py              exit=0     250s fail=0   ERGEBNIS: 35 von 35
+-- Playermatrix (voll, npm-pack-Aufbau)
+matrix exit=0 fail=0 ERGEBNIS: 346 von 346
+== FERTIG 23:53:52
+matrix exit=0 fail=0 ERGEBNIS: 346 von 346
+== FERTIG 23:53:53

@@ -1,0 +1,16 @@
+OK   same URL parallel redirect isolated
+OK   parallel B credentials do not authorize A redirect
+OK   bodies run concurrently after grants removed
+OK   queued abort removed
+OK   worker startup purges orphaned session grant
+OK   cleanup failure closes queue
+OK   initialization failure is closed
+OK   queue timeout and disconnect do not reach network
+OK   setup failure recovers only after verified baseline
+OK   cleanup failure recovers with orphan grants removed
+OK   player resolution precedes queued background work
+OK   active network abort releases gate after cleanup
+OK   delayed headers time out without a body deadline
+OK   two 8 MiB binary downloads stream concurrently
+OK   baseline verification checks rule contents and retries
+OK   legacy helper port refused without a fetch

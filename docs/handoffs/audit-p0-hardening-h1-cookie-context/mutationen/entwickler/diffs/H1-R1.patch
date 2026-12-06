@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..11a79ed 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -153,7 +153,7 @@ const plainRule = (sites) => ({ id: STRIP_PLAIN, priority: 31, condition: Object
+ let stripChain = Promise.resolve();
+ const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(() => {
+   const plain = Array.from(credSites).filter((e) => e[1] === 'https:').map((e) => e[0]);
+-  return api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN], addRules: [stripRule()].concat(plain.length ? [plainRule(plain)] : []) });
++  return api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN], addRules: [stripRule()] });
+ }));
+ // Schutzregeln setzen und prüfen, ob sie wirklich stehen. Klappt das nicht, gehen KEINE Anfragen hinaus (auch nicht
+ // der Kanal zur Helfer-App) – lieber kein Untertitel als ein ungeschützter Zugriff.

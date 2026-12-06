@@ -1,0 +1,35 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..1ecb79e 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -331,7 +331,7 @@ function sessionAllowed(m, sender) {
+   if (!firstPartyContext(sender)) return false;
+   let d, u;
+   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+-  if (u.protocol !== d.protocol || u.username || u.password) return false;
++  if (u.username || u.password) return false;
+   const site = baseDomain(d.hostname);
+   return !!site && site === baseDomain(u.hostname);
+ }
+@@ -343,7 +343,7 @@ function typeProbeRefusal(m, sender, from) {
+   if (!firstPartyContext(sender)) return 'kein Erstkontext';
+   let a, b;
+   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
+-  if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
++
+   if (b.username || b.password) return 'Zugangsdaten';
+   if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
+   return '';
+diff --git a/src/040-quellen-netzwerk.js b/src/040-quellen-netzwerk.js
+index 9dad3e7..81bfcc5 100644
+--- a/src/040-quellen-netzwerk.js
++++ b/src/040-quellen-netzwerk.js
+@@ -498,7 +498,7 @@
+   function authProbeSameSite(key) {
+     try {
+       const u = new URL(key);
+-      return u.protocol === location.protocol && baseDomain(u.hostname) === baseDomain(location.hostname);
++      return baseDomain(u.hostname) === baseDomain(location.hostname);
+     } catch (e) { return false; }
+   }
+   function mediaAuthProbe(u) {

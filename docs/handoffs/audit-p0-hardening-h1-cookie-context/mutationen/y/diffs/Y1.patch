@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 58d4f82..e1be582 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -322,7 +322,7 @@
+     if (!v || v.tagName !== 'VIDEO' || dashEpochEv.has(e)) return;
+     dashEpochEv.add(e);
+     // synthetisch (dispatchEvent der Seite): nur restriktiv – neue Generation, keine positive Evidenz
+-    if (e.isTrusted === false) dashEpochNew(v, 'seite-' + e.type, false, dashSrcOf(v));
++    if (e.isTrusted === 'nie') dashEpochNew(v, 'seite-' + e.type, false, dashSrcOf(v));
+     else dashEpochNew(v, e.type, true, dashSrcOf(v));
+   }
+   ['loadstart', 'emptied'].forEach((ty) => document.addEventListener(ty, dashEpochEvent, true));

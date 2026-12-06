@@ -1,0 +1,12 @@
+== base e5ec02f8c32ebb83391202638be2ab54d209f9e2 23:22:06
+Bau exit 0
+test_p0a_auth_nogo_ext.py                    exit=2     115s fail=0   ERGEBNIS: 17 von 17
+test_p0a_auth_dnr_ext.py                     exit=0      19s fail=0   ERGEBNIS: 5 von 5
+test_p0a_auth_type_probe_ext.py              exit=0     249s fail=0   ERGEBNIS: 35 von 35
+test_p0b_m9_header_lifetime_ext.py           exit=0      65s fail=0   ERGEBNIS: 27 von 27
+test_dash_msg.py                             exit=1      25s fail=3   ERGEBNIS: 20 von 23
+test_p0a_auth_prod_ext.py                    exit=0      39s fail=0   ERGEBNIS: 7 von 7
+x_bridge_audit exit=0 ERGEBNIS: 14 von 14
+x_audit_ext exit=0 ERGEBNIS: 12 von 12
+ff_net_check exit=0 ERGEBNIS: 19 von 19
+== FERTIG 23:33:14

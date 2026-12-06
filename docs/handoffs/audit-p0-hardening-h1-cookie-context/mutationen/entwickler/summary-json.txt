@@ -1,0 +1,1814 @@
+[
+ {
+  "id": "CTRL",
+  "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "activation": {},
+  "detected": null,
+  "cleanedUp": true,
+  "expected": null
+ },
+ {
+  "id": "M1",
+  "diffSha256": "cff270221a4d6c1d1d9121b99168f92de4193ff86ee63f04227a6a75fbdcfe49",
+  "activation": {
+   "src/170-player-laden.js:0": true,
+   "src/125-player-hls.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "nocors",
+    "assertion": "A1 .mp4-HLS ohne CORS",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M2",
+  "diffSha256": "bcab740de5eda4206ba2f838e5b05cf99f1bf250e70e600bab6347b14f62f244",
+  "activation": {
+   "chrome/background.js:0": true,
+   "src/040-quellen-netzwerk.js:1": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: andere Site",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "atpe",
+    "assertion": "E5: andere Site",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "M3",
+  "diffSha256": "636a34fa4447d07ee9553c70bc72ff3d317929260dc6604ab3036bf8d5f8c4f6",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "Range ignoriert (32 MiB",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M4",
+  "diffSha256": "12e58a99a8b52f7e3502b57fc76ea76b62984d10a6362850d1332314f3a9984a",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "gleiche Site (Subdomain): genau ein Abruf",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M6",
+  "diffSha256": "4c62553a5234e084e5990224bded12d5d72b05e55474e629a68bdcf16fdf95dd",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "Gedächtnis nach Erfolg (file)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "nogo",
+    "assertion": "B-1 verzögerte positive Antwort",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M7",
+  "diffSha256": "dee1fad56c8aa764d4d58c0375b0924d76210b82aa225e2e3b8f7afa72ab4448",
+  "activation": {
+   "src/040-quellen-netzwerk.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "atp",
+    "assertion": "K4: andere Site",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M8",
+  "diffSha256": "1b7874f2ff356a91c472c1e93cbe79a752eef5c8c66d535a725687745ec29666",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: andere Site",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "M9",
+  "diffSha256": "086223f26ef24a8ff272986ddda4ae45e163f6c4f214a000d3f1c238fcc55c6b",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "m9",
+    "assertion": "B Ausnahme der Probe endet mit dem Kopf",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "m9",
+    "assertion": "B nach dem Kopf keine Ausnahme mehr",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "m9",
+    "assertion": "F Gate während des Body-Reads frei",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M9b",
+  "diffSha256": "c0572ef4785be2910a15dd9a50e12e9523d962386635e3bf0e57dcf611e56045",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "nach dem Abruf: keine temporären Regeln, Regel 80 ohne Ausnahme",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "m9",
+    "assertion": "A Ausnahme A steht ab spätestens der Ankunft",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M10",
+  "diffSha256": "be07e63a38030ed51a5bf6207f984c101fe5dffcfe73dbd617a4238827d7601e",
+  "activation": {
+   "chrome/background.js:0": true,
+   "src/040-quellen-netzwerk.js:1": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: https-Seite, http-Quelle",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "MB1a",
+  "diffSha256": "b2d2c83369121c802543f6976e0d099c8d97c47171485dddf6bf7a411d649710",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "Gedächtnis nach Erfolg (file)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "nogo",
+    "assertion": "B-1 T2D",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MB1b",
+  "diffSha256": "fda5481112eb5a77930c29ebce034855a9cd08f88de53521eead653f294f9f21",
+  "activation": {
+   "src/040-quellen-netzwerk.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "apb",
+    "assertion": "B-1 gleiches Dokument: zweiter Öffnungsvorgang",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MB2",
+  "diffSha256": "5d4c3aee2d67b30e90fd67018e60fd23806813f51bb2682a6743a74ef30b0380",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "nogo",
+    "assertion": "B-2 T3P",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "iframe derselben Origin, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MB3a",
+  "diffSha256": "d1c4af25da8d6554795789d514eb1788ec2e125435fbbab59c103718ba585f94",
+  "activation": {
+   "src/170-player-laden.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "apb",
+    "assertion": "B-3: fünf Kandidaten",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MB3b",
+  "diffSha256": "f4aa7db74e3abfb189ccd093f3b7fc13819091d62de07c6c1ea0427ee348ca57",
+  "activation": {
+   "src/170-player-laden.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "apb",
+    "assertion": "B-3 Rotation",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MB4",
+  "diffSha256": "1f0ccb951a844114ff90980040d1a9a0529e9bde03c79cbab49fc36a849aeb44",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "B-4 Sitzungsspeicher ohne Adresse",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "nogo",
+    "assertion": "B-4 T5",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MA1",
+  "diffSha256": "1edb5494b5f80354bdb0171c0a791762c7ec3b9d59370b7a9224378ce5c94162",
+  "activation": {
+   "src/040-quellen-netzwerk.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "atp",
+    "assertion": "K1: späterer HLS-Beleg",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MA2",
+  "diffSha256": "1b67126514431d0d4df9e433622c8d51ea837e00b153343cef248cf74c71aec3",
+  "activation": {
+   "src/130-player-aufbau.js:0": true,
+   "src/170-player-laden.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "atp",
+    "assertion": "K5: früherer",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "apb",
+    "assertion": "B-1 gleiches Dokument: zweiter Öffnungsvorgang",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "nogo",
+    "assertion": "B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MA3",
+  "diffSha256": "d0d551519ab6bbe6064349c3a60dbdbdcdf7e277feadd6828adf27d9416d3b53",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "MA4",
+  "diffSha256": "af67d12af1ed04f77f4e2ae00945ceba0bd2ef0df0ac9fc262619649178d77e4",
+  "activation": {
+   "prodOpenShadow": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "prodext",
+    "assertion": "MA4 Produktfassung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MA5",
+  "diffSha256": "277769f5a3c13996298bef46fe0b130bdfb070ecb3051c627cb6d60e44bbb893",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true,
+   "chrome/background.js:2": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "MA5 Regel 80",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "dnr",
+    "assertion": "MA5: nach dem Neustart",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "MA6",
+  "diffSha256": "aab495bdfd10e377eed2b1945c5d8db8158c5d0e271fd6d50f96e0ece548b16c",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "B-4 4 gleichzeitige Reservierungen",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N1",
+  "diffSha256": "7c5d125108a12b841f0ee0578f4609605a2015b6eea83e34b4a84ce3a019e015",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Komparator: eigener Kandidat veraltet (nicht mehr gebunden), Fremd-MPD frisch",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N2",
+  "diffSha256": "890290d0f2a52f46ae9b98842b542c9802b70e208ea411c2eb62cef18dce827b",
+  "activation": {
+   "src/105-download-knopf.js:0": true,
+   "src/180-player-bedienung.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Knopf: Wechsel während der Planantwort",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "fresh",
+    "assertion": "B2 Player: Wechsel während der Planantwort",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N3",
+  "diffSha256": "2a0f6ac79ce318e6eed51aa58e4c61c09d41c2de1843e235d355649f7d5c6ccc",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Komparator: Fremd-MPD inzwischen gebunden",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N4",
+  "diffSha256": "bd0612276f66d5984f085bf725ea1cbd39d736db7aef8b4736361ac5a7427467",
+  "activation": {
+   "src/060-quellen-zuordnung.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "epoch",
+    "assertion": "loadstart selbst gesehen",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-01 ",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N5",
+  "diffSha256": "9b9a222806b6f2c121be050d4689ab498657f2751764f2801eccd312fd293b36",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "b3dev",
+    "assertion": "B3-02 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "bind",
+    "assertion": "Epoche: vor Beginn angefragt",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N6",
+  "diffSha256": "736c9b04978dd7992c44dcd36b97e473e37c66cc5c6539bf30a5c5f56ea37888",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planwin",
+    "assertion": "B4 g02: Planfenster aus dem Modell",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planwin",
+    "assertion": "B4 g02: 6, 7, 8",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "fp",
+    "assertion": "P0-B B4: Plan mit 10 Stücken",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: PLAN",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N7",
+  "diffSha256": "5261a5c7411b868b7222adf247a600f220e1828aef0bd002b7967c949a2511c7",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planwin",
+    "assertion": "B4 Periodenfenster first>0",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planwin",
+    "assertion": "B4 falsche Periodenposition",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: PLAN",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "N8",
+  "diffSha256": "6676aa7d45932d3fb931b56dd8871d7da4768ac2ab7f538708fbe17d6cfa1bdc",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "alt",
+    "assertion": "… CDN-Wechsel innerhalb einer Folge",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM1",
+  "diffSha256": "4b770b9eda1a8f5c0a6b5d5a251ab5ecb4822e10b065929212ccc4f50b767506",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Komparator: Quellenwechsel",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "fresh",
+    "assertion": "B2 Komparator: neue Medienepoche mit IDENTISCHEM",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM2",
+  "diffSha256": "e422456feaaa176b4e912bdac91fcc568d105919795b9d6e73fde19660a3af12",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "fresh",
+    "assertion": "B2 Knopf: durchgehend gültig (Gegenkontrolle)",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM2s",
+  "diffSha256": "7e6f0ee0d660fc11ea2ea1ae9cd9809da24034671f0e005d366d8716bbfe56af",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM2b",
+  "diffSha256": "ca29c3055b06d46d875ae3025da38d79ba08756c8d04f5016ec68667691eaa5e",
+  "activation": {
+   "src/180-player-bedienung.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Player: „läuft schon“ nach Verfall",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM3",
+  "diffSha256": "b6563a0f265e02c254b690918d66ead1c7fd5dcb736b126192312cd858c7f4f2",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "b3dev",
+    "assertion": "B3-03 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "contract",
+    "assertion": "046 Diagnose: Anfragebeginn exakt auf der Grenze",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "contract",
+    "assertion": "040 played: Stück exakt auf der Grenze",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM3b",
+  "diffSha256": "77da81c2990e183fde6ebd82ebef431b13def92f5887c67fa3b6dc279857072d",
+  "activation": {
+   "src/046-dash-ebenen.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "contract",
+    "assertion": "046 Diagnose: Anfragebeginn exakt auf der Grenze",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM4",
+  "diffSha256": "027954c148d17884f9648475e3cc9db494fe1f82773307cf69910ae88a5dcff9",
+  "activation": {
+   "src/060-quellen-zuordnung.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "epoch",
+    "assertion": "neues loadstart (neue MediaSource im selben Element)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-06 ",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM5",
+  "diffSha256": "cc059eb242f18f5d785b1c27493da43997c3599d9c770dd87dc0153dbce745e3",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planwin",
+    "assertion": "B4 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: SOUND",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: COMPL",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "OM6",
+  "diffSha256": "ea688bdc5db5636b82317b9e1fde5de2cff537fa239f2e71ad6fdfb95dfa8b0a",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "alt",
+    "assertion": "… gleiche Pfade auf der ERSTEN Alternative",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "s14-rep-alts.mpd: SOUND",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "s13-identical-alts.mpd: SOUND",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s15: eindeutige",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "P1",
+  "diffSha256": "aad2d1b6692a87da8dd335140777c27844418869ebe0931e84e2e6aa04c109d3",
+  "activation": {
+   "src/060-quellen-zuordnung.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "b3dev",
+    "assertion": "B3-14 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "epoch",
+    "assertion": "neues loadstart (neue MediaSource im selben Element)",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P2",
+  "diffSha256": "a8670e546dc5029c2fe1ae3facd0edbc74dd999d4c1bd2298a7188a911d0af45",
+  "activation": {
+   "src/060-quellen-zuordnung.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "b3dev",
+    "assertion": "B3-22 ",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-23 ",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "epoch",
+    "assertion": "loadstart verpasst, page.js meldet es",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "epoch",
+    "assertion": "… eine (frühere) Meldung von page.js",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P3a",
+  "diffSha256": "0accf49deb16eb067026bf4b014b13d0b70cbbdddde54f5302952d66bc086518",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "b3dev",
+    "assertion": "B3-12 ",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-29 ",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-30 ",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-35 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-17 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "bind",
+    "assertion": "3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P3b",
+  "diffSha256": "46e8df4bc6c7de0005f748da1bdad0f09e11cc177789b479b18d89bdc1e907c7",
+  "activation": {
+   "src/046-dash-ebenen.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "contract",
+    "assertion": "046 Diagnose: Antwortende in der Zukunft",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "contract",
+    "assertion": "statisch: src/046 dashLevelsFor ohne Date.now",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P4",
+  "diffSha256": "2718a3410833d2c1d5fe9bb58a8169abd531a1c9346db5b70b5dc9b7384697b1",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "contract",
+    "assertion": "046 Diagnose: Antwortende in der Zukunft",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "contract",
+    "assertion": "040 played: Antwortende in der Zukunft",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-29 ",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "b3dev",
+    "assertion": "B3-31 ",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P5",
+  "diffSha256": "70b80f5f09b7f21697787f94f93a83fee60252808f682f5a69f55787f2d2d8f1",
+  "activation": {
+   "src/105-download-knopf.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "fresh",
+    "assertion": "B2 Komparator: scopeOk fehlend",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P6",
+  "diffSha256": "1c864a0675e09f2d53269a0c65aaaa26fefed9aa193a90fe21af465eae6c764c",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "*: SOUND",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: PLAN",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s15",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "alt",
+    "assertion": "… gleiche Pfade auf der ERSTEN Alternative",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s08-alt-urilength: Projektion m:1",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P7a",
+  "diffSha256": "463c2cc4ea1050c13e84772c8e7fe03254aeaec7c21c07987cfbdae7e251e835",
+  "activation": {
+   "src/039-dash-fingerprint.js:0": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "*: PLAN",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: REJECT",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "fp",
+    "assertion": "P0-B NO-GO B4: dasselbe MPD ohne Tonspur",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "mpd",
+    "assertion": "P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "P7b",
+  "diffSha256": "df392111f17647e6f5aec72479632b382f62615f9752f0a9df60eb33610faf40",
+  "activation": {
+   "src/039-dash-fingerprint.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s02-text-image-first",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht g10-avc-and-hevc",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: PLAN",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P8a",
+  "diffSha256": "1823849a6b6b9102613dc9dbc2a5ed5c89e72e888935a9759e8c86d94bde1d1e",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "*: AMBIG",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s15: mehrdeutige Adresse",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "P8b",
+  "diffSha256": "b359a6b6c9becbc8b106b746b91d958f6635a3588adf51183e26f2a42fbd28fd",
+  "activation": {
+   "src/039-dash-fingerprint.js:0": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "*: AMBIG",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "*: SOUND",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s04-windows-differ",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "P9",
+  "diffSha256": "7bebb2d85b0733e2e4ce90302f04e1a48700d0be105de48375f7feec84d218ae",
+  "activation": {
+   "src/038-dash-manifest.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "planhelper",
+    "assertion": "*: REJECT",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s01-two-periods",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "planhelper",
+    "assertion": "Pflicht s09-collision",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "mpd",
+    "assertion": "P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "fp",
+    "assertion": "P0-B NO-GO B4: dasselbe MPD ohne Tonspur",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "bind",
+    "assertion": "kein zulässiger Helper-Plan",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "H1-G1",
+  "diffSha256": "daa33521f69849b54d8eb59c9e6cfa1036c66a8264b79d65f0269b78b4f0ed64",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "iframe A unter fremder Hauptseite B (A→B), Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Zweck leer aus dem Hauptfenster → anonym (omit)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2: iframe A unter fremder Hauptseite B (https), Zweck \"subtitle\" → keine Cookies beim Server",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-G2",
+  "diffSha256": "5db1be1e5f845c9bc624d1a939620661a72c49923a85c0945214384638337fcc",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Zweck leer aus dem Hauptfenster → anonym (omit)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Zweck unbekannt aus dem Hauptfenster → anonym (omit)",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2: Hauptfenster https (Erstkontext), Zweck \"\" → keine Cookies beim Server",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-G3",
+  "diffSha256": "89c5d1267d3e25b14f916b3fffef5559f01054bb1234ec22b6cf5f4260674a02",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "iframe A unter fremder Hauptseite B (A→B), Diagnose „mit Browsersitzung“ → gar keine Anfrage",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2: iframe A unter fremder Hauptseite B (https), Diagnose „mit Browsersitzung“ → keine Anfrage",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-O1",
+  "diffSha256": "4190403a48b32206c2a6088f4d8fe14a5d3fc67de6ffeff80b291f67d9a0fef0",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "opakes Hauptfenster (CSP sandbox, origin \"null\"), Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "probe",
+    "assertion": "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck \"subtitle\" → keine Cookies beim Server",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-O2",
+  "diffSha256": "2912bc9a973c6ca0e5d8a4495cd5b3d4143c20874f7b9301f38a7104107c640e",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "origin einer anderen Site als sender.url, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "origin derselben Site, andere Origin als sender.url, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-L1",
+  "diffSha256": "a762a2c4198a05d96184e79f9882c4f26965665380f52ae33f1b01feb33b1191",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "documentLifecycle prerender, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "documentLifecycle cached (Back/Forward-Cache), Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-U1",
+  "diffSha256": "bca67520ce2d23ea0dee75fc1a81e28e0873aec24246d081635e41e29de99e12",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true,
+   "chrome/background.js:2": true,
+   "chrome/background.js:3": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-T1",
+  "diffSha256": "a8c3d4a817acba2c9c7d33e953ce1e65386721e7f8b118959269d153f1f4e39a",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Tab-Adresse dieselbe Site, andere Origin, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-F1",
+  "diffSha256": "8bb3ff00a2a3b92d0a07646fe89a8cd8ec0ccc67b94d480a4eb40f60ff8aef96",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "iframe derselben Origin, Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2: verschachtelt A→B→A (https), Zweck \"subtitle\" → keine Cookies beim Server",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-R1",
+  "diffSha256": "21524bac1dd4d1e6e561d3160bbcc1092b014444344bcdf928689569e3dbe07a",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "https-Sitzung: während der Kopfphase entfernt eine Regel Cookie/Authorization für http-Schritte zur selben Site",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ck",
+    "assertion": "P2-2 Weiterleitung https → http derselben Site (Herabstufung): Zielschritt mit genau []",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-C1",
+  "diffSha256": "fef4efccf65143573bd9b539f3637d6029c72bcd123098a24717e15767fb7e05",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (iframe) werden nicht gesendet",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-N1",
+  "diffSha256": "a04bf9a7d29b7099aa09dfdb2de97d1ebc0ed73c2881a1ddb933ea79993624b8",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ck",
+    "assertion": "P3-2 Navigation zwischen Port/Anfrage und Abruf",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-FF",
+  "diffSha256": "01ff10dab63e95569aa266d4a1944a5bc8af01e799bd8565f67053d80dc82794",
+  "activation": {
+   "firefox/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctxff",
+    "assertion": "Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck \"subtitle\" → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctxff",
+    "assertion": "iframe A unter fremder Hauptseite B (A→B), Zweck attachment-probe → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-I1",
+  "diffSha256": "68494dbdede3ee82ed526ebd13bd3df471e02b23587204e96a993dfef5f8a493",
+  "activation": {
+   "src/100-knopf-oberflaeche.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1tap",
+    "assertion": "P3-1 synthetisch (offene Testoberfläche): HTMLElement.click() auf Kadris Knopf → keine angemeldete Typprobe",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1tap",
+    "assertion": "P3-1 synthetisch (offene Testoberfläche): Zeiger-/Mausfolge",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-I2",
+  "diffSha256": "30ddffa7f63a73cf2849a866eac26cef55dfc356960c8141a31c447b7fc86a47",
+  "activation": {
+   "src/260-player-schliessen.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1tap",
+    "assertion": "P3-1 synthetisch (offene Testoberfläche): HTMLElement.click() auf Kadris Knopf → keine angemeldete Typprobe",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-A1",
+  "diffSha256": "0a827c7f6f7302240ccebae5aaa224c54fd9ce6f951efb2a60171acb10527174",
+  "activation": {
+   "tools/build.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1guard",
+    "assertion": "Produktfassung dieses Arbeitsbaums: Bau gelingt",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-A2",
+  "diffSha256": "ddf4094ae1cba60dc2a22c4216f7dac582cf1901bac394d6eb19f8e8d5b6d34c",
+  "activation": {
+   "tools/build.js:0": true,
+   "tools/build.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1guard",
+    "assertion": "Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne Testmerkmale",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-A3",
+  "diffSha256": "3ce8dcc4961e7ad0662e3becd7b952b77422ddfeb574b032da420b178c15d970",
+  "activation": {
+   "tools/build.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1guard",
+    "assertion": "Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Shadow-DOM in der Quelle“",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1guard",
+    "assertion": "Bau (tools/build.js, vollständig) aus Quelle mit „offenes Shadow-DOM in der Quelle“",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-A4",
+  "diffSha256": "73e53fc853a959f464902abe159b11c5ccd469dcad8a75e46937281f14c47c15",
+  "activation": {
+   "tools/artifact-guard.js:0": true,
+   "tools/artifact-guard.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1guard",
+    "assertion": "Verunreinigung „offenes statt geschlossenes Shadow-DOM in content.js“ → Wächter meldet Befund",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1guard",
+    "assertion": "Positivkontrolle Testfassung: offenes Shadow-DOM erkannt",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-S1",
+  "diffSha256": "2871599d4cc3e4872649f6dfb373913d87de32bc036053187b2cb580e8be1cef",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": false,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel fremde Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": false
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel PSL: github.io-Nachbar → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": false
+   }
+  ]
+ },
+ {
+  "id": "H1-S1g",
+  "diffSha256": "64b040ceb3acc153ef2de52fc4a83c1f0bb15e1f2497236546fc56b093bacd6a",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel fremde Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel PSL: github.io-Nachbar → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "H1-S2",
+  "diffSha256": "61601f97e2d7dece4f977a160816e61f7ec97bbdd295b18971bfeeb479bd6990",
+  "activation": {
+   "chrome/background.js:0": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M2x",
+  "diffSha256": "181126b58d4d79299b90a6b28ddab9604353442d3a5baa9d2e6acfed04a3f360",
+  "activation": {
+   "chrome/background.js:0": true,
+   "src/040-quellen-netzwerk.js:1": true,
+   "chrome/background.js:2": true,
+   "chrome/background.js:3": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: andere Site",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "atpe",
+    "assertion": "E5: andere Site",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel fremde Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M8x",
+  "diffSha256": "fd708c09dba4185b090778ba42cfe95814d072f2c8848f4a39be355cf66bbb44",
+  "activation": {
+   "chrome/background.js:0": true,
+   "chrome/background.js:1": true,
+   "chrome/background.js:2": true,
+   "chrome/background.js:3": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: andere Site",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel fremde Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ },
+ {
+  "id": "M10x",
+  "diffSha256": "131518e1e07da0ac37f1e36007759a0a9d4f7ddd55433251389bd00f77ada757",
+  "activation": {
+   "chrome/background.js:0": true,
+   "src/040-quellen-netzwerk.js:1": true,
+   "chrome/background.js:2": true
+  },
+  "detected": true,
+  "cleanedUp": true,
+  "expected": [
+   {
+    "tester": "probe",
+    "assertion": "kein Abruf: https-Seite, http-Quelle",
+    "okInControl": true,
+    "failInMutant": true
+   },
+   {
+    "tester": "h1ctx",
+    "assertion": "Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung",
+    "okInControl": true,
+    "failInMutant": true
+   }
+  ]
+ }
+]

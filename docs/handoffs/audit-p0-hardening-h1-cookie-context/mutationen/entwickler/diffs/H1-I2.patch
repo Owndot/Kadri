@@ -1,0 +1,13 @@
+diff --git a/src/260-player-schliessen.js b/src/260-player-schliessen.js
+index 088e76c..53359c2 100644
+--- a/src/260-player-schliessen.js
++++ b/src/260-player-schliessen.js
+@@ -292,7 +292,7 @@
+       if (toastEl) toastEl.classList.remove('on');
+       // Sofort öffnen – nicht auf die HD-Suche warten. Kommt Facebook-HD danach noch, wechselt der Player nahtlos.
+       const p = META && (!FB_MIRROR || FB_TRY_OWN) ? fetchHD(v) : PH ? phMp4() : null;
+-      openBrowserPlayer(v, { userTap: trusted === true });
++      openBrowserPlayer(v, { userTap: true });
+       if (p && META) p.then(() => { if (vp && vp.orig === v && vp.upgrade) vp.upgrade(); }, () => {});
+     };
+     // Facebook direkt nach dem Scrollen: noch unklar, welches Video läuft (Nachbarvideos werden vorgeladen)?

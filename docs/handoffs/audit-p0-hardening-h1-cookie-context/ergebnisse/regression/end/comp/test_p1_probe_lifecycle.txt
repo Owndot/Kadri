@@ -1,0 +1,15 @@
+OK   Probe 9,5 s: vor dem Typentscheid kein nativer Start, danach hls.js-Weg und Dekodierung  – {'ownSrcBefore': 0, 'nativeMedia': 0, 'hlsDecoded': True, 'openBefore': True}
+OK   Probe 15 s: nach der Probegrenze kontrolliert beendet, kein nativer Start, 0 MPD-Kind-Abrufe  – {'open': False, 'ownSrc': 0, 'nativeMedia': 0, 'kids': 0, 'plays': 0}
+OK   Probe mit HTTP 500: kein nativer Start, kein Originalstart  – {'nativeMedia': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Schließen während der Probe: keine hls.js-Instanz, kein nativer Start, kein Originalstart  – {'nativeMedia': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Verzögerter Redirect auf lesbaren Master: hls.js-Weg, kein nativer Abruf  – {'hlsDecoded': True, 'nativeMedia': 0}
+OK   Eingabe 4095 Zeichen (Schlüssel 4095): Probe und bewachter hls.js-Weg  – {'nativeMedia': 0, 'probes': 2, 'kids': 0, 'hlsMade': 1, 'plays': 0}
+OK   Eingabe 4096 Zeichen (Schlüssel 4096): Probe und bewachter hls.js-Weg  – {'nativeMedia': 0, 'probes': 2, 'kids': 0, 'hlsMade': 1, 'plays': 0}
+OK   Eingabe 4097 Zeichen (Schlüssel 4097): keine Probe, keine Freigabe  – {'nativeMedia': 0, 'probes': 0, 'kids': 0, 'hlsMade': 0, 'plays': 0}
+OK   Eingabe 4096 Zeichen (Schlüssel 4066, Fragment 30): Probe und bewachter hls.js-Weg  – {'nativeMedia': 0, 'probes': 2, 'kids': 0, 'hlsMade': 1, 'plays': 0}
+OK   Eingabe 4097 Zeichen (Schlüssel 4066, Fragment 31): keine Probe, keine Freigabe  – {'nativeMedia': 0, 'probes': 0, 'kids': 0, 'hlsMade': 0, 'plays': 0}
+OK   Eingabe 4896 Zeichen (Schlüssel 4096, Fragment 800): keine Probe, keine Freigabe  – {'nativeMedia': 0, 'probes': 0, 'kids': 0, 'hlsMade': 0, 'plays': 0}
+OK   HLS-Beleg mit Fragment (Eingabe > 4096) für den Schlüssel wirksam: belegte Datei wird HLS, keine Freigabe  – {'first': 'file', 'type': 'hls', 'withFrag': 'hls', 'start': False}
+OK   Überlanger Schlüssel: kein Dateibeleg, keine Freigabe  – {'type': 'claimed-file', 'start': False}
+OK   Redirect auf überlange Master-Endadresse: bewachter hls.js-Weg, kein nativer Abruf, keine native Rückgabe  – {'hlsDecoded': True, 'nativeMedia': 0, 'plays': 0}
+ERGEBNIS: 14 von 14

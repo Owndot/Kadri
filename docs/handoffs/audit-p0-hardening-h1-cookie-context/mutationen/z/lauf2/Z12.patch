@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..bfe0cef 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -152,7 +152,7 @@ const stripRule = () => {
+ const plainRule = (sites) => ({ id: STRIP_PLAIN, priority: 31, condition: Object.assign({ regexFilter: '^http://', requestDomains: sites }, OWN()), action: STRIP_ACTION });
+ let stripChain = Promise.resolve();
+ const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(() => {
+-  const plain = Array.from(credSites).filter((e) => e[1] === 'https:').map((e) => e[0]);
++  const plain = Array.from(credSites).filter((e) => e[1] === 'http:').map((e) => e[0]);
+   return api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN], addRules: [stripRule()].concat(plain.length ? [plainRule(plain)] : []) });
+ }));
+ // Schutzregeln setzen und prüfen, ob sie wirklich stehen. Klappt das nicht, gehen KEINE Anfragen hinaus (auch nicht

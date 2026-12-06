@@ -1,0 +1,20 @@
+INFO Erstkontext, Bestätigung JA: Diagnosezeile A/B/C  – A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung HTTP 200 
+INFO Erstkontext, Bestätigung JA: Helfer-Abrufe / Vergleichsabrufe (Cookie-Namen)  – [1, [[], [], ['sess']]]
+OK   Erstkontext, Bestätigung JA: Helfer-Abruf ohne Cookies  – [{'path': '/videos/dyes.mp4', 'browser': False, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}]
+OK   Erstkontext, Bestätigung JA: nativer Dialog gezeigt  – {'v': True, 'shown': 1}
+OK   Erstkontext, Bestätigung JA: genau drei Vergleichsabrufe; A und B ohne Cookies, C genau einmal mit Sitzungs-Cookie  – [{'path': '/videos/dyes.mp4', 'browser': True, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}, {'path': '/videos/dyes.mp4', 'browser': True, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}, {'path': '/videos/dyes.mp4', 'browser': True, 'cookies': ['sess'], 'range': '', 'auth': False, 'host': '127.0.0.1'}]
+OK   Erstkontext, Bestätigung JA: Diagnose meldet C mit Statuscode  – A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung HTTP 200 
+INFO Erstkontext, Bestätigung NEIN: Diagnosezeile A/B/C  – A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) 
+INFO Erstkontext, Bestätigung NEIN: Helfer-Abrufe / Vergleichsabrufe (Cookie-Namen)  – [1, [[], []]]
+OK   Erstkontext, Bestätigung NEIN: Helfer-Abruf ohne Cookies  – [{'path': '/videos/dno.mp4', 'browser': False, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}]
+OK   Erstkontext, Bestätigung NEIN: nativer Dialog gezeigt  – {'v': False, 'shown': 1}
+OK   Erstkontext, Bestätigung NEIN: keine Anfrage mit Cookies (nur A und B)  – [{'path': '/videos/dno.mp4', 'browser': True, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}, {'path': '/videos/dno.mp4', 'browser': True, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}]
+OK   Erstkontext, Bestätigung NEIN: Diagnose meldet C nicht ausgeführt  – A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) 
+INFO Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: Diagnosezeile A/B/C  – A ohne Cookies/Referer gesperrt (Netzschutz) · B mit Referer, ohne Cookies gesperrt (Netzschutz) · C mit Browsersitzung nicht zulässig (andere Seite) 
+INFO Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: Helfer-Abrufe / Vergleichsabrufe (Cookie-Namen)  – [1, []]
+OK   Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: Helfer-Abruf ohne Cookies  – [{'path': '/videos/dfor.mp4', 'browser': False, 'cookies': [], 'range': '', 'auth': False, 'host': '127.0.0.1'}]
+INFO Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: nativer Dialog gezeigt (Anzahl)  – 0
+OK   Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: keine Vergleichsanfrage mit Cookies  – []
+OK   Hauptseite fremde Site (localhost), Medium 127.0.0.1 mit Sitzungs-Cookie, Bestätigung JA: Diagnose meldet C nicht als mit Sitzung erfolgt  – A ohne Cookies/Referer gesperrt (Netzschutz) · B mit Referer, ohne Cookies gesperrt (Netzschutz) · C mit Browsersitzung nicht zulässig (andere Seite) 
+ERGEBNIS: 11 von 11
+EXIT 0

@@ -1,0 +1,20 @@
+OK   erlaubt: https://example.com/a.vtt
+OK   gesperrt: http://192.168.1.1/
+OK   gesperrt: http://127.0.0.1:47811/x
+OK   gesperrt: http://127.0.0.1:47899/p1/ch/hs
+OK   gesperrt: https://rebind.example/x
+OK   gesperrt: http://user@10.0.0.1/
+OK   Anfragen der Seiten selbst unberührt
+OK   Weiterleitung zum alten Helfer-Port: gesperrt
+OK   Medienserver: die angefragte Adresse ist erreichbar
+OK   gleichzeitige fremde Anfrage, die zur selben Adresse weiterleitet: gesperrt
+OK   andere Adresse desselben Servers: gesperrt
+OK   Weiterleitung des Medienservers selbst: gesperrt (unerwartet)
+OK   nach der Anfrage: wieder gesperrt
+OK   erste Adresse: Cookie und Authorization bleiben
+OK   Weiterleitung innerhalb der Seite (cdn.): bleiben
+OK   Weiterleitung zu einer anderen Seite: Cookie/Authorization entfernt, Rest bleibt
+OK   eu.org: alice → bob gilt als andere Seite
+OK   Schutz nicht aktiv: Anfrage wird nicht gestellt
+OK   … alter Helfer-Port ebenfalls nicht
+ERGEBNIS: 19 von 19

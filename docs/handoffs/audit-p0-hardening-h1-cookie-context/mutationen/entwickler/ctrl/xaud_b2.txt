@@ -1,0 +1,5 @@
+MEAS B-2 CSP-sandbox ohne CORS (Typprobe): {"nativeCookies": [], "own": false, "probe": [], "resolve": []}
+OK   B-2 opakes Hauptfenster (CSP sandbox) ohne CORS (Typprobe): keine Kadri-Anfrage mit Cookies  – {'probe': [], 'resolve': []}
+MEAS B-2 CSP-sandbox mit CORS (player-resolve): {"nativeCookies": [], "own": true, "probe": [], "resolve": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/b2cspr.mp4", "port": 8791, "range": "bytes=0-1", "ref": true, "sent": 2, "status": 206}]}
+OK   B-2 opakes Hauptfenster (CSP sandbox) mit CORS (player-resolve): keine Kadri-Anfrage mit Cookies  – {'probe': [], 'resolve': [{'path': '/videos/b2cspr.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-1', 'dest': '', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 2}]}
+ERGEBNIS: 2 von 2

@@ -1,0 +1,105 @@
+PASS dashplan: op, v:1, url, fp, bind
+PASS dashplan mit played, ref, ua
+PASS dashstart: op, v:1, id, planId, option, bind, name
+PASS dashplan mit alt → v:2 und alt
+PASS abgelehnt: dashplan mit ungültigem alt ""
+PASS abgelehnt: dashplan mit ungültigem alt "m:1;"
+PASS abgelehnt: dashplan mit ungültigem alt "x:1"
+PASS abgelehnt: dashplan mit ungültigem alt "m:10"
+PASS abgelehnt: dashplan mit ungültigem alt "m:1 "
+PASS abgelehnt: dashplan mit ungültigem alt "https://cdn.example/"
+PASS abgelehnt: dashplan mit ungültigem alt "m:1;m:1;m:1;m:1;m:1;"
+PASS abgelehnt: dashplan mit ungültigem alt "1"
+PASS abgelehnt: alt bei dashstart
+PASS dashplan wird nach Sitzungswechsel wiederholt, dashstart nicht
+PASS abgelehnt: dashplan ohne Fingerabdruck
+PASS abgelehnt: dashplan Fingerabdruck groß geschrieben
+PASS abgelehnt: dashplan Fingerabdruck zu kurz
+PASS abgelehnt: dashplan ohne Bindung
+PASS abgelehnt: dashplan mit Cookie
+PASS abgelehnt: dashplan mit Headern
+PASS abgelehnt: dashplan mit Kennung
+PASS abgelehnt: dashplan URL file:
+PASS abgelehnt: dashplan URL > 2048
+PASS abgelehnt: dashplan ref mit Pfad
+PASS abgelehnt: played mit Leerzeichen
+PASS abgelehnt: played mit Wiederholung
+PASS abgelehnt: played über 4095
+PASS abgelehnt: played mehr als 8
+PASS abgelehnt: played führende Null
+PASS abgelehnt: played leer
+PASS abgelehnt: played als Zahl
+PASS abgelehnt: dashstart ohne Plan
+PASS abgelehnt: dashstart mit URL
+PASS abgelehnt: dashstart mit Fingerabdruck
+PASS abgelehnt: dashstart Option groß
+PASS abgelehnt: dashstart Name mit Anführungszeichen
+PASS played: gültige Formen
+PASS dashdl v1, Profil fmp4-avc-aac, fp kadri-dash-fp/1: fähig
+PASS ohne dashdl / v 2 / anderes Profil / anderer Abdruck: nicht fähig
+PASS Plan: Optionen ohne Adressen, played und Sprache übernommen, Fingerabdruck an den Helfer — {"planId":"d4b6f8f490075f4f83a7d7aed5b55b9b","duration":20,"options":[{"id":"1ae1b2c92b0a31ec6e371928","height":360,"width":640,"bandwidth":370838,"video":"avc1.4d401e","audio":"mp4a.40.2","lang":"","played":true},{"id":"219550b0a944bcd8183c0a91","height":180,"width":320,"bandwidth":135856,"video":"avc1.4d400c","audio":"mp4a.40.2","lang":"de","played":false}],"job":null}
+PASS Plan: noch kein Auftrag gespeichert, kein Medienabruf
+PASS Start: Auftrag kind dash, Kennung VOR dem Senden gespeichert, dieselbe Option beim Helfer — [{"id":"00000000000000000000000000000001","key":"1ec1074ffcd5229fe77f949934fe7a26ec82b7c0ffeee13648dcac12f1b0a11d","kind":"dash","name":"Mein Film","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":13,"phase":"fetch","at":1796597692085,"seen":1796597692086,"wait":"","loc":null}]
+PASS Doppelter Start derselben Quelle: derselbe Auftrag (kein zweites dashstart)
+PASS Status: failed mit festem Grund; Beschreibung ohne Adresse — {"id":"00000000000000000000000000000001","name":"Mein Film","state":"failed","bytes":0,"total":-1,"reason":"media_duration","at":1796597692085,"kind":"dash","done":0,"of":13,"phase":"fetch"}
+PASS Abweichender Fingerabdruck beim Helfer: Fehler plan mit Grund manifest_mismatch und Phase fingerprint, kein Auftrag — {"kind":"plan","reason":"manifest_mismatch","diag":{"v":1,"phase":"fingerprint"}}
+PASS … Text für den Nutzer fest, ohne Adresse
+PASS Ungültiger Fingerabdruck verlässt den Browser nicht
+PASS Ungültige Adresse verlässt den Browser nicht
+PASS Nur fMP4/H.264 + AAC-LC angeboten (HE-AAC- und HEVC-Optionen entfallen) — [{"id":"1ae1b2c92b0a31ec6e371928","height":360,"width":640,"bandwidth":370838,"video":"avc1.4d401e","audio":"mp4a.40.2","lang":"","played":true},{"id":"219550b0a944bcd8183c0a91","height":180,"width":320,"bandwidth":135856,"video":"avc1.4d400c","audio":"mp4a.40.2","lang":"de","played":false}]
+PASS Keine speicherbare Option: Protokollfehler, kein Angebot
+PASS Plan mit anderer Fingerabdruck-Version: Protokollfehler
+PASS Plan mit ungültiger Optionskennung: Protokollfehler
+PASS Helfer ohne DASH (ok:false ohne Grund): unsupported
+PASS Plan abgelehnt (dash_live): fester Grund, Diagnose nur Phase — Live-Stream – nicht speicherbar
+PASS Plan abgelehnt (dash_protected): fester Grund, Diagnose nur Phase — Stream ist verschlüsselt (DRM) – nicht speicherbar
+PASS Plan abgelehnt (dash_no_audio): fester Grund, Diagnose nur Phase — Stream ohne Ton – nicht gespeichert
+PASS Plan abgelehnt (audio_codec): fester Grund, Diagnose nur Phase — Tonformat wird nicht unterstützt
+PASS Plan abgelehnt (encrypted): fester Grund, Diagnose nur Phase — Stream ist verschlüsselt (DRM/AES) – nicht speicherbar
+PASS Plan abgelehnt (codec_mismatch): fester Grund, Diagnose nur Phase — Format weicht von den Angaben ab – nicht speicherbar
+PASS Plan abgelehnt (dash_multiperiod): fester Grund, Diagnose nur Phase — Stream-Form nicht unterstützt
+PASS Plan abgelehnt (verify_duration): fester Grund, Diagnose nur Phase — Prüfung des Ergebnisses fehlgeschlagen – nichts gespeichert
+PASS plan_stale: genau einmal neu geplant (gleiches fp, played), dieselbe Kennung, gleiche Option (180p) — [{"id":"00000000000000000000000000000001","planId":"d4b6f8f490075f4f83a7d7aed5b55b9b","option":"219550b0a944bcd8183c0a91","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"name":"x"},{"id":"00000000000000000000000000000001","planId":"f64e033e8e95b74ac794e7af80da30a0","option":"9540944ef6a9692a07e59b2b","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"name":"x"}]
+PASS Neuer Plan nicht eindeutig (zwei gleiche Optionen): plan_changed, kein Start, kein Auftrag — {"kind":"plan-rejected","reason":"plan_changed"}
+PASS Unbekannter Plan (nicht im Speicher): plan_stale ohne Senden
+PASS HLS-Plan nicht als DASH-Start verwendbar (Art des Plans geprüft)
+PASS Antwort verloren: Auftrag unbestätigt und gespeichert
+PASS Nach Antwortverlust: Status, Liste und begrenzter Timer senden ausschließlich fünf Abfragen — {"delays":[2000,6000,20000],"follow":["dlstatus","dlstatus","dlstatus","dlstatus","dlstatus"]}
+PASS unknown bleibt unbestätigt, kein neuer Auftrag und keine Neuplanung — {"status":"unconfirmed","list":"unconfirmed","journal":"unconfirmed","jobs":0}
+PASS Abbruch bei unknown bleibt vorgemerkt
+PASS Spät bekannter Altauftrag: Abbruch vor Wiederstart
+PASS Alter DASH-Journaleintrag ohne Plan bleibt bei unknown unbestätigt — {"state":"unconfirmed","sent":["dlstatus"]}
+PASS Unterbrochen mit Fehlerort video_segment/3: übernommen, Text nennt Fortsetzen in der Helfer-App — {"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_404","at":1796597692090,"kind":"dash","done":4,"of":13,"phase":"fetch","loc":{"at":"video_segment","index":3}}
+PASS Fremder Fehlerort (HLS-Code) bei DASH: verworfen; Fortschritt wie bei Streams — {"id":"00000000000000000000000000000001","name":"x","state":"running","bytes":0,"total":-1,"reason":"http_404","at":1796597692090,"kind":"dash","done":13,"of":13,"phase":"mux"}
+PASS Helfer meldet für die Kennung eine andere Art: Protokollfehler (nie die Art wechseln) — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"running","bytes":0,"total":-1,"reason":"http_404","at":1796597692090,"check":"protocol","kind":"dash","done":13,"of":13,"phase":"mux"},"reachable":false,"error":"protocol"}
+PASS Fähigkeit: dash true bei gemeldetem dashdl — {"reachable":true,"supported":true,"hls":true,"ctx":true,"dash":true,"dashAlt":false,"dashUrlq":false}
+PASS Fähigkeit: dash false ohne dashdl (alter Helfer)
+PASS Kontext nur an Helfer mit dashdl.ctx 1: ohne → ohne ref/ua
+PASS Fähigkeit: dashAlt false ohne "alt" im dashdl
+PASS dashplan mit alt an Helfer ohne alt: abgelehnt (alt_unsupported), kein dashplan gesendet — alt_unsupported
+PASS Fähigkeit: dashAlt true mit "alt":1
+PASS Fähigkeit: dashUrlq false ohne "urlq" im dashdl (Helfer vor S4b-8)
+PASS Fähigkeit: dashUrlq true mit "urlq":1
+PASS Fähigkeit: dashUrlq nie ohne dashdl
+PASS … dashplan mit alt gesendet (an den Helfer, der die Auswahl selbst prüft) — [{"op":"dashplan","a":{"url":"https://media.example/v/manifest.mpd?token=SECRET123","fp":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"alt":"m:1"}}]
+PASS … mit dashdl.ctx 1: ref (nur Herkunft) und ua gesendet
+PASS Berechtigter Tab: gültiges dashplan und wiederholtes dashstart mit altem Plan lokal abgewiesen — ["refused","refused","refused"]
+PASS Sperre: null weitergeleitete Befehle, null neue Pläne und Jobs — {"forwarded":[],"plans":1,"jobs":1}
+PASS Berechtigter Tab und Popup verwalten einen laufenden DASH-Altauftrag
+PASS Dispatcher: MP4-Start und HLS-Plan weiterhin erlaubt — {"mp4":true,"hls":true}
+PASS Route abgelehnt: ohne Tab (Menü)
+PASS Route abgelehnt: fremde Erweiterung
+PASS Route abgelehnt: Zusatzfeld cookie
+PASS Route abgelehnt: Fingerabdruck ungültig
+PASS Route abgelehnt: played ungültig
+PASS Route abgelehnt: dashstart mit URL
+PASS Registry: nur zeitlich vermutetes MPD → candidate (ambiguous), kein Angebot — [{"sourceId":"id000003","revision":1,"state":"candidate","reason":"ambiguous","role":"unknown","loaded":false}]
+PASS Alter bound + dash-segments-Snapshot: Kandidat ohne Zuordnung, auch bei fähigem Helfer — [{"sourceId":"id000003","revision":2,"state":"candidate","reason":"ambiguous","role":"unknown","loaded":false}]
+PASS Fehlende Helferfähigkeit ändert die Zuordnung nicht
+PASS Auflösung auch mit gültiger Revision und Kontext gesperrt — {"ok":false,"reason":"ambiguous"}
+PASS Auflösung mit veralteter Revision abgelehnt
+PASS Zwei alte Netzzuordnungen: beide bleiben Kandidaten ohne Freigabe — [{"sourceId":"id000003","revision":2,"state":"candidate","reason":"ambiguous","role":"unknown","loaded":false},{"sourceId":"id000004","revision":1,"state":"candidate","reason":"ambiguous","role":"unknown","loaded":false}]
+PASS MPD am Element (Beleg element-src, keine Stückfolge): nicht angeboten
+PASS Gebunden, aber als geschützt bekannt: nicht angeboten (protected)
+PASS HLS- und MP4-Auswahl bieten DASH weiterhin nie an
+RESULT dash-unit PASS 104/104

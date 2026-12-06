@@ -1,0 +1,36 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+PASS Kadris Service Worker läuft (mit Kanal)
+PASS CSP erlaubt nur WASM zusätzlich (kein unsafe-eval)
+PASS Keine neuen Berechtigungen
+PASS Anfangs nicht gekoppelt (Einstellungsseite)
+PASS Ohne Kopplung: Befehl ohne Netzwerk abgelehnt
+PASS CSP der Erweiterungsseiten: eingeschleuste Inline-Skripte gesperrt
+PASS Kopplung über die Einstellungsseite — Connected
+PASS Einstellungsseite zeigt die Kopplung
+PASS Code-Feld nach dem Koppeln geleert
+PASS Status über den Kanal (Downloads aus) — {"ok":true,"value":{"ok":true,"v":3,"dl":false,"dash":false,"proxy":false,"app":"harness","overlay":true,"write":false,"vol":0.4,"volStep":6,"volMax":15,"bright":0.5}}
+PASS Helligkeit und Lautstärke kommen am Gerät an — {"bright":0.25,"overriding":true,"volStep":3,"beats":1,"ends":0,"brights":1,"vols":1}
+PASS end gibt die Helligkeit zurück
+PASS Menü zeigt „verbunden“ (über den Kanal) — Helper app: connected
+PASS Menü darf nicht koppeln oder entkoppeln
+PASS Kanal-Freigabe (Regel 40): nur POST an die vier Pfade, nur Kadris eigene Anfragen — {"action":{"type":"allow"},"condition":{"initiatorDomains":["ciioeokigjhlopilmhaahflffeahljpo"],"regexFilter":"^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$","requestMethods":["post"],"tabIds":[-1]},"id":40,"priority":10}
+PASS Alte Freigabe für Port 47811 (Regel 50) entfernt; Schutzregeln 51–58, 70, 80 bestehen — 40,51,52,53,54,55,56,57,58,70,80
+PASS Hintergrund erreicht weder den alten Port noch andere Wege zum Kanal-Port — {"legacy":"blocked","legacyPost":"blocked","getChannel":"blocked","otherPath":"blocked"}
+PASS Nach Worker-Neustart: gespeicherte Kopplung, neuer Handshake, Befehl kommt an — {"ok":true,"value":{"ok":true,"v":3,"dl":false,"dash":false,"proxy":false,"app":"harness","overlay":true,"write":false,"vol":0.2,"volStep":3,"volMax":15,"bright":0.5}}
+PASS Widerruf wird respektiert ("rejected"), Befehle abgelehnt — {"kind":"rejected","message":"Der Helfer erkennt diese Kopplung nicht (mehr) an – widerrufen oder Helfer zurückgesetzt. Neu koppeln."}
+PASS Widerruf: kein automatisches Neukoppeln
+PASS Bewusste Neukopplung nach Widerruf
+PASS Fremder Dienst: erkannt, Befehl nicht ausgeführt — [{"ok":false,"error":{"kind":"tampered","message":"Antwort manipuliert oder ungültig – Sitzung beendet (Malformed)"}},{"kind":"identity-mismatch","message":"Antwort stammt nicht vom gekoppelten Helfer (fremder Dienst auf dem Port oder neue Helfer-Identität). Nichts übertragen; Kopplung unverändert."}]
+PASS Fremder Dienst sah keinen Klartext; echter Helfer wieder erreichbar ohne neue Kopplung — READY 1f863ab1 plaintextHits=0 seen={POST /p1/ch/hs HTTP/1.1=1, POST /p1/ch/rec HTTP/1.1=1}
+PASS Webseite: kein Zugriff auf die Erweiterung, Preflight blockiert — {"runtime":"undefined","preflighted":"blocked","simple":"sent-opaque"}
+PASS Webseite: einfache Anfrage vom Helfer-Gate abgewiesen — GATE_REJECT preflight | GATE_REJECT content-type
+PASS Content-Script: Verwaltung (status/check/pair/forget) abgewiesen — {"admin-status":"refused","admin-check":"refused","admin-pair":"refused","admin-forget":"refused","validStatus":"ALLOWED","extraField":"rejected","cookie":"rejected","download":"rejected","ping":"rejected","brightRange":"rejected","brightString":"rejected","storageKeys":[],"idb":[],"xhrChannel":"nicht erlaubt: Adresse im eigenen Netz","xhrLegacy":"nicht erlaubt: Adresse im eigenen Netz"}
+PASS Content-Script: gültiger Steuerbefehl erlaubt — ALLOWED
+PASS Content-Script: fremde Felder (URL, Cookie), fremde Befehle und falsche Werte abgewiesen — {"admin-status":"refused","admin-check":"refused","admin-pair":"refused","admin-forget":"refused","validStatus":"ALLOWED","extraField":"rejected","cookie":"rejected","download":"rejected","ping":"rejected","brightRange":"rejected","brightString":"rejected","storageKeys":[],"idb":[],"xhrChannel":"nicht erlaubt: Adresse im eigenen Netz","xhrLegacy":"nicht erlaubt: Adresse im eigenen Netz"}
+PASS Content-Script: keine Kanal-Daten in storage.local, Kanal-IndexedDB unerreichbar — [[],[]]
+PASS Content-Script: Kadris Anfrage-Weg erlaubt weder POST an den Kanal noch den alten Port — nicht erlaubt: Adresse im eigenen Netz / nicht erlaubt: Adresse im eigenen Netz
+PASS Kopplung nach dem Angriff unverändert nutzbar
+PASS Neue Helfer-Identität: Hinweis ohne Bestätigungsaufforderung — Connected – New helper identity. If you did not reset the helper yourself, remove the pairing and check the connection.
+PASS Kopplung entfernen (Einstellungsseite)
+PASS Alter Klartext-Port wurde nie erreicht — hits=0
+RESULT channel-browser PASS 34/34

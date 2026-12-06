@@ -1,0 +1,13 @@
+diff --git a/src/039-dash-fingerprint.js b/src/039-dash-fingerprint.js
+index 2061334..9f8b746 100644
+--- a/src/039-dash-fingerprint.js
++++ b/src/039-dash-fingerprint.js
+@@ -850,7 +850,7 @@
+   // Planfenster dieser Projektion liegt. Schlüssel: '<Darstellung>|<Teil-Auswahl der Kette>' (nur Elemente mit mehreren
+   // BaseURL, Format wie src/038 dashSegmentIndex: 'm:0;s1:1'); Wert { first, count }, null bei widersprüchlichen Fenstern.
+   // Mehr als DFP_PROJ vollständige Projektionen: konservativ KEINE Fenster (limit) – nichts zählt, dokumentiert.
+-  const DFP_PROJ = 64;
++  const DFP_PROJ = 1e9;
+   function dfpPlanAdmit(tree, documentUrl, m0, gate0) {
+     const admit = new Map(), out = { admit: admit, projections: 0, admitted: 0, limit: false };
+     const keys = [];

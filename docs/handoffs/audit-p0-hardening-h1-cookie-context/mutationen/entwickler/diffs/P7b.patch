@@ -1,0 +1,13 @@
+diff --git a/src/039-dash-fingerprint.js b/src/039-dash-fingerprint.js
+index 2061334..a44b6e1 100644
+--- a/src/039-dash-fingerprint.js
++++ b/src/039-dash-fingerprint.js
+@@ -872,7 +872,7 @@
+       const wins = dfpWindows(m);
+       if (!wins) return;
+       out.admitted++;
+-      gate.video.concat(gate.audio).forEach((o) => {
++      m.reps.map((r, i) => ({ index: i })).forEach((o) => {
+         const w = wins[o.index], r = m.reps[o.index];
+         if (!w || !r) return;
+         const key = o.index + '|' + chainOf(m, r, pick);

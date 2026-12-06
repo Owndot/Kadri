@@ -1,0 +1,16 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..5fac7f1 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -445,10 +445,9 @@ api.runtime.onConnect.addListener((port) => {
+         credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+       });
+       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
+-      await resetHeaders();   // fetch resolved at final headers, before consuming the response body
+       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
+       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}
+-      if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
++      if (probe) { const type = await typeProbeRead(res, ac); await resetHeaders(); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
+       const hdr = [];
+       res.headers.forEach((v, k) => hdr.push(k + ': ' + v));
+       const head = { status: res.status, statusText: res.statusText, finalUrl: res.url || m.url, headers: hdr.join('\r\n'), type: res.headers.get('content-type') || '' };

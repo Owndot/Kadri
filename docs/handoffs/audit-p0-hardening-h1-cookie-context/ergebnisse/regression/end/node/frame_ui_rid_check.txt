@@ -1,0 +1,37 @@
+PASS nach unten: act mit gültiger Kennung → rid weitergereicht
+PASS nach unten: pick mit gültiger Kennung → rid weitergereicht
+PASS ungültige Kennung "DEADBEEF": weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung "deadbee": weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung "deadbeef0": weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung "xyzxyzxy": weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung 12345678: weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung {"a":1}: weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS ungültige Kennung "https://e.x/": weggelassen (nach unten und oben), Nachricht sonst unverändert
+PASS nach oben: menu und toast tragen eine gültige Kennung
+PASS Antwort an das Fenster: stale nur bei echtem true
+PASS Hauptfenster: Fenster registriert
+PASS Tipp auf Eintrag: pick mit neuer Kennung, an genau dieses Dokument
+PASS Auswahl mit der Kennung dieses Tipps: gezeigt ({ok:true})
+PASS dieselbe Kennung ein zweites Mal (doppelte Antwort): {stale:true}, nichts gezeigt
+PASS neuer Tipp ⬇: act mit eigener, anderer Kennung
+PASS Antwort auf den ÄLTEREN Tipp nach einem neueren: {stale:true}, nichts gezeigt
+PASS Antwort auf den neueren Tipp: gezeigt
+PASS ältere Antwort auch NACH der Antwort des neueren Tipps: {stale:true} (nicht „kein Tipp“ → kein Rückfall im Fenster)
+PASS Auswahl ohne Kennung: abgelehnt, nicht als veraltet markiert
+PASS Relay-Spur hält die Gründe (veraltet / ohne-kennung)
+PASS Relay-Spur ohne Adressen/Texte: nur Kennung, Schritt und kurzer Code
+PASS Auswahl mit passender Kennung, aber aus einem ANDEREN Fenster: nicht gezeigt
+PASS … aus einem unbekannten Dokument: nicht gezeigt
+PASS S4b: Auswahl nach Ablauf der Planungsfrist (45 s): nicht gezeigt UND veraltet (kein unbeabsichtigtes Blatt im Fenster)
+PASS langsame Planung (40 s) innerhalb der Frist: gezeigt
+PASS fuiTopPick gibt die Kennung des Tipps zurück (für das Warteblatt)
+PASS Fortschritts-Hinweis des aktuellen Tipps: gezeigt, Warteblatt bleibt offen
+PASS Planauswahl nach bewusstem Schließen: nicht gezeigt, {stale:true} (Fenster verwirft, kein Blatt)
+PASS später Hinweis des abgebrochenen Tipps: abgelehnt
+PASS Relay-Spur nennt den Abbruch
+PASS Hinweis eines älteren Tipps nach einem neueren: abgelehnt (veraltet)
+PASS Ergebnis-Hinweis des aktuellen Tipps: gezeigt und schließt dessen Warteblatt
+PASS Fenster: Auswahl trägt die Kennung ihres Ablaufs (nicht die des neueren Tipps)
+PASS Fenster: Antwort {stale:true} → verworfen, KEIN Rückfall auf die Auswahl im Fenster
+PASS Fenster: Antwort {ok:false} ohne stale → bisheriger kontrollierter Rückfall (Gegenstück)
+RESULT frame-ui-rid PASS 36/36

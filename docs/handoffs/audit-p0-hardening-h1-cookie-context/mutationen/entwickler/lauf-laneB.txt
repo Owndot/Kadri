@@ -1,0 +1,151 @@
+{"id": "N4", "diffSha256": "bd0612276f66d5984f085bf725ea1cbd39d736db7aef8b4736361ac5a7427467", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": false, "cleanedUp": true}
+    epoch      loadstart selbst gesehen                                     Kontrolle – · Mutant FAIL
+    b3dev      B3-01                                                        Kontrolle – · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 29/35 · OK 29 · FAIL 6
+    epoch      exit 1 None · OK 0 · FAIL 1
+{"id": "N5", "diffSha256": "9b9a222806b6f2c121be050d4689ab498657f2751764f2801eccd312fd293b36", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    b3dev      B3-02                                                        Kontrolle – · Mutant FAIL
+    bind       Epoche: vor Beginn angefragt                                 Kontrolle – · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 30/35 · OK 30 · FAIL 5
+    bind       exit 1 None · OK 25 · FAIL 1
+{"id": "N6", "diffSha256": "736c9b04978dd7992c44dcd36b97e473e37c66cc5c6539bf30a5c5f56ea37888", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planwin    B4 g02: Planfenster aus dem Modell                           Kontrolle – · Mutant FAIL
+    planwin    B4 g02: 6, 7, 8                                              Kontrolle – · Mutant FAIL
+    fp         P0-B B4: Plan mit 10 Stücken                                 Kontrolle – · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle – · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 19 von 28 · OK 19 · FAIL 9
+    fp         exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+    planhelper exit 1 ERGEBNIS: 516 von 565 · OK 516 · FAIL 49
+{"id": "N7", "diffSha256": "5261a5c7411b868b7222adf247a600f220e1828aef0bd002b7967c949a2511c7", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planwin    B4 Periodenfenster first>0                                   Kontrolle – · Mutant FAIL
+    planwin    B4 falsche Periodenposition                                  Kontrolle – · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle – · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 25 von 28 · OK 25 · FAIL 3
+    planhelper exit 1 ERGEBNIS: 563 von 565 · OK 563 · FAIL 2
+{"id": "N8", "diffSha256": "6676aa7d45932d3fb931b56dd8871d7da4768ac2ab7f538708fbe17d6cfa1bdc", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    alt        … CDN-Wechsel innerhalb einer Folge                          Kontrolle – · Mutant FAIL
+    planwin    exit 0 ERGEBNIS: 28 von 28 · OK 28 · FAIL 0
+    alt        exit 1 ERGEBNIS: 11 von 12 · OK 11 · FAIL 1
+{"id": "OM1", "diffSha256": "4b770b9eda1a8f5c0a6b5d5a251ab5ecb4822e10b065929212ccc4f50b767506", "activation": {"src/105-download-knopf.js:0": true}, "detected": false, "cleanedUp": true}
+    fresh      B2 Komparator: Quellenwechsel                                Kontrolle – · Mutant FAIL
+    fresh      B2 Komparator: neue Medienepoche mit IDENTISCHEM             Kontrolle – · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 24 von 32 · OK 24 · FAIL 8
+{"id": "OM2", "diffSha256": "e422456feaaa176b4e912bdac91fcc568d105919795b9d6e73fde19660a3af12", "activation": {"src/105-download-knopf.js:0": true}, "detected": false, "cleanedUp": true}
+    fresh      B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)       Kontrolle – · Mutant –
+    fresh      B2 Knopf: durchgehend gültig (Gegenkontrolle)                Kontrolle – · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM2s", "diffSha256": "7e6f0ee0d660fc11ea2ea1ae9cd9809da24034671f0e005d366d8716bbfe56af", "activation": {"src/105-download-knopf.js:0": true}, "detected": false, "cleanedUp": true}
+    fresh      B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)       Kontrolle – · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM2b", "diffSha256": "ca29c3055b06d46d875ae3025da38d79ba08756c8d04f5016ec68667691eaa5e", "activation": {"src/180-player-bedienung.js:0": true}, "detected": false, "cleanedUp": true}
+    fresh      B2 Player: „läuft schon“ nach Verfall                        Kontrolle – · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM3", "diffSha256": "b6563a0f265e02c254b690918d66ead1c7fd5dcb736b126192312cd858c7f4f2", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    b3dev      B3-03                                                        Kontrolle – · Mutant FAIL
+    contract   046 Diagnose: Anfragebeginn exakt auf der Grenze             Kontrolle – · Mutant FAIL
+    contract   040 played: Stück exakt auf der Grenze                       Kontrolle – · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 33/35 · OK 33 · FAIL 2
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+{"id": "OM3b", "diffSha256": "77da81c2990e183fde6ebd82ebef431b13def92f5887c67fa3b6dc279857072d", "activation": {"src/046-dash-ebenen.js:0": true}, "detected": false, "cleanedUp": true}
+    contract   046 Diagnose: Anfragebeginn exakt auf der Grenze             Kontrolle – · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 22/23 · OK 22 · FAIL 1
+    b3dev      exit 0 RESULT B3 Medienepochen PASS 35/35 · OK 35 · FAIL 0
+{"id": "OM4", "diffSha256": "027954c148d17884f9648475e3cc9db494fe1f82773307cf69910ae88a5dcff9", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": false, "cleanedUp": true}
+    epoch      neues loadstart (neue MediaSource im selben Element)         Kontrolle – · Mutant FAIL
+    b3dev      B3-06                                                        Kontrolle – · Mutant FAIL
+    epoch      exit 1 None · OK 2 · FAIL 1
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 29/35 · OK 29 · FAIL 6
+{"id": "OM5", "diffSha256": "cc059eb242f18f5d785b1c27493da43997c3599d9c770dd87dc0153dbce745e3", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planwin    B4                                                           Kontrolle – · Mutant FAIL
+    planhelper *: SOUND                                                     Kontrolle – · Mutant –
+    planhelper *: COMPL                                                     Kontrolle – · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 27 von 28 · OK 27 · FAIL 1
+    planhelper exit 1 ERGEBNIS: 546 von 565 · OK 546 · FAIL 19
+{"id": "OM6", "diffSha256": "ea688bdc5db5636b82317b9e1fde5de2cff537fa239f2e71ad6fdfb95dfa8b0a", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    alt        … gleiche Pfade auf der ERSTEN Alternative                   Kontrolle – · Mutant FAIL
+    planhelper s14-rep-alts.mpd: SOUND                                      Kontrolle – · Mutant –
+    planhelper s13-identical-alts.mpd: SOUND                                Kontrolle – · Mutant –
+    planhelper Pflicht s15: eindeutige                                      Kontrolle – · Mutant –
+    alt        exit 1 ERGEBNIS: 6 von 12 · OK 6 · FAIL 6
+    planhelper exit 1 ERGEBNIS: 564 von 565 · OK 564 · FAIL 1
+{"id": "P1", "diffSha256": "aad2d1b6692a87da8dd335140777c27844418869ebe0931e84e2e6aa04c109d3", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": false, "cleanedUp": true}
+    b3dev      B3-14                                                        Kontrolle – · Mutant FAIL
+    epoch      neues loadstart (neue MediaSource im selben Element)         Kontrolle – · Mutant FAIL
+    fresh      exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 30/35 · OK 30 · FAIL 5
+    epoch      exit 1 None · OK 2 · FAIL 1
+{"id": "P2", "diffSha256": "a8670e546dc5029c2fe1ae3facd0edbc74dd999d4c1bd2298a7188a911d0af45", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": false, "cleanedUp": true}
+    b3dev      B3-22                                                        Kontrolle – · Mutant –
+    b3dev      B3-23                                                        Kontrolle – · Mutant –
+    epoch      loadstart verpasst, page.js meldet es                        Kontrolle – · Mutant –
+    epoch      … eine (frühere) Meldung von page.js                         Kontrolle – · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 34/35 · OK 34 · FAIL 1
+    epoch      exit 1 None · OK 1 · FAIL 1
+{"id": "P3a", "diffSha256": "0accf49deb16eb067026bf4b014b13d0b70cbbdddde54f5302952d66bc086518", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    b3dev      B3-12                                                        Kontrolle – · Mutant –
+    b3dev      B3-29                                                        Kontrolle – · Mutant –
+    b3dev      B3-30                                                        Kontrolle – · Mutant –
+    b3dev      B3-35                                                        Kontrolle – · Mutant FAIL
+    b3dev      B3-17                                                        Kontrolle – · Mutant FAIL
+    bind       3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich Kontrolle – · Mutant FAIL
+    bind       exit 1 None · OK 0 · FAIL 1
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 33/35 · OK 33 · FAIL 2
+{"id": "P3b", "diffSha256": "46e8df4bc6c7de0005f748da1bdad0f09e11cc177789b479b18d89bdc1e907c7", "activation": {"src/046-dash-ebenen.js:0": true}, "detected": false, "cleanedUp": true}
+    contract   046 Diagnose: Antwortende in der Zukunft                     Kontrolle – · Mutant FAIL
+    contract   statisch: src/046 dashLevelsFor ohne Date.now                Kontrolle – · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+{"id": "P4", "diffSha256": "2718a3410833d2c1d5fe9bb58a8169abd531a1c9346db5b70b5dc9b7384697b1", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    contract   046 Diagnose: Antwortende in der Zukunft                     Kontrolle – · Mutant FAIL
+    contract   040 played: Antwortende in der Zukunft                       Kontrolle – · Mutant FAIL
+    b3dev      B3-29                                                        Kontrolle – · Mutant FAIL
+    b3dev      B3-31                                                        Kontrolle – · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 31/35 · OK 31 · FAIL 4
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+{"id": "P5", "diffSha256": "70b80f5f09b7f21697787f94f93a83fee60252808f682f5a69f55787f2d2d8f1", "activation": {"src/105-download-knopf.js:0": true}, "detected": false, "cleanedUp": true}
+    fresh      B2 Komparator: scopeOk fehlend                               Kontrolle – · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "P6", "diffSha256": "1c864a0675e09f2d53269a0c65aaaa26fefed9aa193a90fe21af465eae6c764c", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: SOUND                                                     Kontrolle – · Mutant –
+    planhelper *: PLAN                                                      Kontrolle – · Mutant –
+    planhelper Pflicht s15                                                  Kontrolle – · Mutant –
+    alt        … gleiche Pfade auf der ERSTEN Alternative                   Kontrolle – · Mutant –
+    planhelper Pflicht s08-alt-urilength: Projektion m:1                    Kontrolle – · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 564 von 565 · OK 564 · FAIL 1
+    alt        exit 0 ERGEBNIS: 12 von 12 · OK 12 · FAIL 0
+{"id": "P7a", "diffSha256": "463c2cc4ea1050c13e84772c8e7fe03254aeaec7c21c07987cfbdae7e251e835", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: PLAN                                                      Kontrolle – · Mutant –
+    planhelper *: REJECT                                                    Kontrolle – · Mutant –
+    fp         P0-B NO-GO B4: dasselbe MPD ohne Tonspur                     Kontrolle – · Mutant –
+    mpd        P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC                Kontrolle – · Mutant –
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+    fp         exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    mpd        exit 0 ERGEBNIS: 63 von 63 · OK 63 · FAIL 0
+{"id": "P7b", "diffSha256": "df392111f17647e6f5aec72479632b382f62615f9752f0a9df60eb33610faf40", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper Pflicht s02-text-image-first                                 Kontrolle – · Mutant FAIL
+    planhelper Pflicht g10-avc-and-hevc                                     Kontrolle – · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle – · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 559 von 565 · OK 559 · FAIL 6
+    mpd        exit 1 ERGEBNIS: 62 von 63 · OK 62 · FAIL 1
+{"id": "P8a", "diffSha256": "1823849a6b6b9102613dc9dbc2a5ed5c89e72e888935a9759e8c86d94bde1d1e", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: AMBIG                                                     Kontrolle – · Mutant FAIL
+    planhelper Pflicht s15: mehrdeutige Adresse                             Kontrolle – · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 563 von 565 · OK 563 · FAIL 2
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+{"id": "P8b", "diffSha256": "b359a6b6c9becbc8b106b746b91d958f6635a3588adf51183e26f2a42fbd28fd", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: AMBIG                                                     Kontrolle – · Mutant –
+    planhelper *: SOUND                                                     Kontrolle – · Mutant –
+    planhelper Pflicht s04-windows-differ                                   Kontrolle – · Mutant –
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+{"id": "P9", "diffSha256": "7bebb2d85b0733e2e4ce90302f04e1a48700d0be105de48375f7feec84d218ae", "activation": {"src/038-dash-manifest.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: REJECT                                                    Kontrolle – · Mutant FAIL
+    planhelper Pflicht s01-two-periods                                      Kontrolle – · Mutant FAIL
+    planhelper Pflicht s09-collision                                        Kontrolle – · Mutant FAIL
+    mpd        P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC                Kontrolle – · Mutant FAIL
+    fp         P0-B NO-GO B4: dasselbe MPD ohne Tonspur                     Kontrolle – · Mutant FAIL
+    bind       kein zulässiger Helper-Plan                                  Kontrolle – · Mutant –
+    planhelper exit 1 ERGEBNIS: 499 von 565 · OK 499 · FAIL 66
+    mpd        exit 1 ERGEBNIS: 61 von 63 · OK 61 · FAIL 2
+    fp         exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0

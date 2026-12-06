@@ -1,0 +1,8 @@
+OK   2047 weitere restriktive Belege: erste, letzte und spätere Belege bleiben, keine native Freigabe  – {'first': 'hls', 'dash': 'dash', 'last': 'hls', 'late': 'hls', 'start': False, 'mpd': True}
+OK   2048 weitere restriktive Belege: erste, letzte und spätere Belege bleiben, keine native Freigabe  – {'first': 'hls', 'dash': 'dash', 'last': 'hls', 'late': 'hls', 'start': False, 'mpd': True}
+OK   2049 weitere restriktive Belege: erste, letzte und spätere Belege bleiben, keine native Freigabe  – {'first': 'hls', 'dash': 'dash', 'last': 'hls', 'late': 'hls', 'start': False, 'mpd': True}
+OK   6000 weitere restriktive Belege: erste, letzte und spätere Belege bleiben, keine native Freigabe  – {'first': 'hls', 'dash': 'dash', 'last': 'hls', 'late': 'hls', 'start': False, 'mpd': True}
+OK   Nach dem Überlauf: später HLS-Beleg sticht den Dateibeleg, keine Freigabe  – {'a': 'file', 'type': 'hls', 'start': False}
+OK   Wiederöffnen nach 6000 Belegen: 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart  – {'kids': 0, 'nativeMaster': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 2, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Positiv nach dem Überlauf: belegte MP4 dekodiert und wird zurückgegeben  – {'decoded': True, 'plays': 1, 'seeks': 0, 'hlsMade': 2, 'hlsLive': 0, 'ownSrc': 1, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': False}
+ERGEBNIS: 7 von 7

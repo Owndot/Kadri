@@ -1,0 +1,19 @@
+INFO Produktfassung zur Laufzeit (Seitenwelt)  – {"bridgeAnswered": false, "testMarker": false, "openShadowHosts": 0, "globals": [], "extraTopElements": ["X-U33LQS6"]}
+OK   Produktfassung: Seite erreicht keine Testbrücke, keine Testmarkierung, kein offenes Shadow-DOM, keine Kadri-Globale
+OK   P3-1 Tab+Enter: synthetische Seitenereignisse vor dem Tipp → keine angemeldete Probe
+INFO P3-1 Tab+Enter: Fokus auf einem Element außerhalb der Seite (Kadris Host) erreicht  – true
+INFO P3-1 Tab+Enter: Erweiterungsanfragen an das angemeldete MP4  – [{"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "same-site", "cookies": [], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796593971.1116624}, {"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796593971.1605403}, {"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1796593971.229282}]
+OK   P3-1 Tab+Enter: genau eine angemeldete Probe (Range 0-4095, Cookie lax) und tatsächliche Wiedergabe in Kadris Player
+OK   P3-1 Maus: synthetische Seitenereignisse vor dem Tipp → keine angemeldete Probe
+INFO P3-1 Maus: Erweiterungsanfragen an das angemeldete MP4  – [{"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "same-site", "cookies": [], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796593974.4955645}, {"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796593974.5117755}, {"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1796593974.577337}]
+OK   P3-1 Maus: genau eine angemeldete Probe (Range 0-4095, Cookie lax) und tatsächliche Wiedergabe in Kadris Player
+INFO Hauptfenster https (Erstkontext): Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.134386, "rs": 1, "w": 320, "src": true}, [320, 272]]
+OK   Hauptfenster https (Erstkontext): Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Hauptfenster https (Erstkontext): Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ['dflt', 'lax', 'nonesec', 'strict']
+INFO iframe A unter fremder Hauptseite B: Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.357351, "rs": 4, "w": 320, "src": true}, [320, 272]]
+OK   iframe A unter fremder Hauptseite B: Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ∅
+OK   iframe A unter fremder Hauptseite B: Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ∅
+INFO iframe derselben Origin: Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.170666, "rs": 1, "w": 320, "src": true}, [320, 272]]
+OK   iframe derselben Origin: Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ∅
+OK   iframe derselben Origin: Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ∅
+ERGEBNIS: 11 von 11 (INFO 7, INVALID 0)

@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..cf3ac28 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -408,7 +408,7 @@
+   function dashMatchOne(r, key) {
+     {
+       // P0-B B4: Stücke nur innerhalb des Planfensters [lo, hi) – außerhalb (vor first, ab first+count) kein Treffer
+-      const inPlan = (n) => Number.isSafeInteger(r.lo) && Number.isSafeInteger(r.hi) && n >= r.lo && n < r.hi;
++      const inPlan = (n) => Number.isSafeInteger(r.lo) && Number.isSafeInteger(r.hi) && n >= r.lo;
+       const w = (x) => (x.init || inPlan(x.idx) ? (r.alt ? Object.assign(x, { alt: r.alt }) : x) : null);   // (Alternative nur, wenn das MPD welche hat)
+       if (r.init && r.init === key) return w({ rep: r.i, init: true });
+       if (r.mode === 'list') { const k = r.list.get(key); if (k !== undefined) return w({ rep: r.i, idx: k }); return null; }

@@ -1,0 +1,27 @@
+OK   Produktfassung dieses Arbeitsbaums: Bau gelingt
+OK   Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne Testmerkmale, genau ein geschlossenes Shadow-DOM  – []
+OK   Produktfassung dieses Arbeitsbaums: Wächter meldet sauber  – []
+OK   Wächter-Aufruf: saubere Produktfassung → Exit 0  – 0
+OK   Testfassung: Bau gelingt (Wächter greift nur für Produktfassungen)
+OK   Positivkontrolle Testfassung: offenes Shadow-DOM erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Positivkontrolle Testfassung: Testmarkierung data-kadri-test erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Positivkontrolle Testfassung: Seitenbrücke (__kadriTestRequests, kadriTestXhr) erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Wächter-Aufruf: Testfassung als Produkt → Exit 1 mit Befund  – 1
+OK   Wächter-Aufruf ohne Verzeichnis → Exit 2  – 2
+OK   Wächter-Aufruf mit unlesbarem Verzeichnis → nicht sauber (Exit ≠ 0)  – 2
+OK   Verunreinigung „offenes statt geschlossenes Shadow-DOM in content.js“ → Wächter meldet Befund  – ["content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1)","content.js: offenes Shadow-DOM"]
+OK   Verunreinigung „zweites Shadow-DOM in content.js“ → Wächter meldet Befund  – ["content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 2, insgesamt 2)"]
+OK   Verunreinigung „Testmarkierung in content.js“ → Wächter meldet Befund  – ["content.js: Testmarkierung data-kadri-test"]
+OK   Verunreinigung „Seitenbrücke __kadriTestRequests in content.js“ → Wächter meldet Befund  – ["content.js: Testbrücke der Seite (__kadriTestRequests)"]
+OK   Verunreinigung „Seitenbrücke kadriTestXhr in content.js“ → Wächter meldet Befund  – ["content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)"]
+OK   Verunreinigung „Seitenbrücke kadriTestRes in page.js“ → Wächter meldet Befund  – ["page.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)"]
+OK   Verunreinigung „Testbrücke kadriTestAbort in background.js“ → Wächter meldet Befund  – ["background.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)"]
+OK   Verunreinigung „Testmarkierung in options.html“ → Wächter meldet Befund  – ["options.html: Testmarkierung data-kadri-test"]
+OK   Verunreinigung „offenes Shadow-DOM in channel/channel-service.js“ → Wächter meldet Befund  – ["channel/channel-service.js: offenes Shadow-DOM"]
+OK   Verunreinigung „content.js fehlt“ → Wächter meldet Befund  – ["content.js fehlt"]
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+OK   Bau (tools/build.js, vollständig) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Produktfassung, kein ZIP  – {"exit":1,"chrome":false,"zips":[]}
+OK   Gegenprobe: dieselbe Kopie ohne Verunreinigung – tools/build.js gelingt mit sauberer Produktfassung  – {"exit":0,"err":""}
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „Testmarkierung in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „Seitenbrücke in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+ERGEBNIS: 26 von 26

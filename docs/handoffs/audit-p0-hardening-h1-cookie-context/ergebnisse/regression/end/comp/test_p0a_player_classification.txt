@@ -1,0 +1,9 @@
+OK   Player /probe.m3u8: erkannt, Kandidat und Ladeaufrufe gesperrt, Kontrollen auswählbar  – {'known': True, 'blocked': True, 'controls': True, 'media': False, 'hls': False}
+OK   Echte MP4 erreicht video.src und dekodiert
+OK   Player /probe.mp4: erkannt, Kandidat und Ladeaufrufe gesperrt, Kontrollen auswählbar  – {'known': True, 'blocked': True, 'controls': True, 'media': False, 'hls': False}
+OK   Player /probe: erkannt, Kandidat und Ladeaufrufe gesperrt, Kontrollen auswählbar  – {'known': True, 'blocked': True, 'controls': True, 'media': False, 'hls': False}
+OK   Alter Qualitätseintrag bleibt nach Klassifikation und Cacheverdrängung gesperrt  – {'summaryEvicted': True, 'loaded': False, 'kept': True}
+OK   Automatischer Fallback prüft gespeicherte HLS-Kandidaten erneut  – {'stored': True, 'summaryEvicted': True, 'rejected': True, 'selected': True}
+OK   Erkannte Netzwerkquelle wird bei der Auswahl durch den echten Resolver verworfen  – {'control': True, 'blocked': True}
+OK   Eigenständiges HLS erreicht hls.loadSource und dekodiert
+ERGEBNIS: 8 von 8

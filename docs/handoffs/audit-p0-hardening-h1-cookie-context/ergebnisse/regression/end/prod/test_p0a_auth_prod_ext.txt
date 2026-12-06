@@ -1,0 +1,12 @@
+MEAS Fassung: {"closedShadow": true, "ext": "gebaut"}
+OK   MA4 Produktfassung: geschlossenes Shadow-DOM, keine Testmarkierung im gebauten Inhaltsskript  – {'closed': True}
+MEAS Laufzeit: {"button": true, "pageVisibleShadowRoots": 0, "shadowModes": ["user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "closed"]}
+OK   MA4 Laufzeit: Kadris Oberfläche liegt in einem geschlossenen Shadow-DOM (für die Seite unsichtbar)  – {'modes': ['user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'user-agent', 'closed'], 'pageVisible': 0}
+MEAS Seitenskript: {"authProbes": 0, "playerOpen": false}
+MEAS echte Eingabe: {"authProbes": [{"auth": false, "cookies": ["sess"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/videos/ma4a.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}], "found": true, "ownSrc": true}
+OK   MA4 echte Eingabe (Produktfassung): genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle  – {'tapped': True, 'authProbes': 1, 'ownSrc': True}
+OK   MA4 Seitenskript (Host-click, elementFromPoint, synthetische Zeiger/Tastatur, Video-Ereignisse): keine Öffnung, keine angemeldete Probe  – {'authProbes': 0, 'playerOpen': False}
+OK   MA4 nach dem echten Tipp: Umschreiben von orig.src (~100 Adressen) erzeugt keine angemeldete Probe  – {'authProbes': 0}
+OK   MA4 nach dem Schließen: Quellenwechsel der Seite ohne Tipp erzeugt keine angemeldete Probe  – {'ext': []}
+OK   MA4 zweiter echter Vorgang (neue Adresse): genau eine weitere angemeldete Probe  – {'tapped': True, 'ext': [{'path': '/videos/ma4after.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['sess'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+ERGEBNIS: 7 von 7

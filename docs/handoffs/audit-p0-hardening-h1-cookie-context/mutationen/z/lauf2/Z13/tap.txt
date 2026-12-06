@@ -1,0 +1,126 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42650)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+INFO P3-1 HTMLElement.click(): Kadris Player danach  – {"t": 4.951192, "rs": 4, "w": 320, "src": true}
+FAIL P3-1 synthetisch auf dem Knopf: HTMLElement.click() → keine angemeldete Probe  – [{"path": "/va.mp4", "tag": "syn0", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796595109.6121492}, {"path": "/va.mp4", "tag": "syn0", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1796595109.682475}]
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 40346)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+INFO P3-1 dispatchEvent MouseEvent click: Kadris Player danach  – {"t": 4.984809, "rs": 4, "w": 320, "src": true}
+FAIL P3-1 synthetisch auf dem Knopf: dispatchEvent MouseEvent click → keine angemeldete Probe  – [{"path": "/va.mp4", "tag": "syn1", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796595115.6466808}, {"path": "/va.mp4", "tag": "syn1", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1796595115.7048256}]
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 50112)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+INFO P3-1 Zeigerfolge pointerdown/mousedown/pointerup/mouseup/click: Kadris Player danach  – {"t": 4.98567, "rs": 4, "w": 320, "src": true}
+FAIL P3-1 synthetisch auf dem Knopf: Zeigerfolge pointerdown/mousedown/pointerup/mouseup/click → keine angemeldete Probe  – [{"path": "/va.mp4", "tag": "syn2", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1796595121.7372625}, {"path": "/va.mp4", "tag": "syn2", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1796595121.8027043}]
+INFO P3-1 Tastatur Enter/Leertaste (keydown/keyup) nach b.focus(): Kadris Player danach  – null
+OK   P3-1 synthetisch auf dem Knopf: Tastatur Enter/Leertaste (keydown/keyup) nach b.focus() → keine angemeldete Probe
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59828)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+OK   P3-1 Positivkontrolle: echter Mausklick → genau eine angemeldete Probe und Wiedergabe
+ERGEBNIS: 2 von 5 (INFO 4, INVALID 0)

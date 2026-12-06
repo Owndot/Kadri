@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..4ddc2db 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -302,7 +302,7 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
+ // Wert = Verhalten, wenn der Aufrufer eine Sitzung wollte, sie aber nicht zulässig ist: 'anon' (anonym ausführen) oder
+ // 'refuse' (nicht ausführen: anonym wäre irreführend – Typprobe, Diagnose „mit Browsersitzung“).
+ const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
+-  'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
++  'browser-download': 'anon', diagnose: 'anon', 'helper-pull': 'anon' };
+ // Adresse des anfragenden Dokuments (URL) – nur bei vollständigen, stimmigen Angaben des Browsers; sonst null.
+ function senderDocument(sender) {
+   if (!sender || sender.id !== api.runtime.id) return null;

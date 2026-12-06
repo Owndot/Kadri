@@ -1,0 +1,25 @@
+diff --git a/src/130-player-aufbau.js b/src/130-player-aufbau.js
+index 0cd8a05..1589c75 100644
+--- a/src/130-player-aufbau.js
++++ b/src/130-player-aufbau.js
+@@ -19,6 +19,7 @@
+       actx: null, gain: null, srcNode: null, boostWarned: false,
+       framed: IN_FRAME, rfs: false, fsWait: null,   // eingebettetes Fenster: Hauptseite übernimmt Vollbild/Drehen
+     };
++    st.authFile = (typeof __lastAuth !== 'undefined' && __lastAuth.f) || '';
+     st.authProbe = opts && opts.userTap === true && !IN_FRAME ? { key: mediaEvidenceKey(srcOf(orig)), left: 1 } : null;
+     vp = st;
+     const playbackCtx = () => mediaRegistry.contextFor(orig);
+diff --git a/src/170-player-laden.js b/src/170-player-laden.js
+index 8287671..2a0d6be 100644
+--- a/src/170-player-laden.js
++++ b/src/170-player-laden.js
+@@ -162,7 +162,7 @@
+           if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
+           ap.left = 0;
+           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
+-          return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = mediaEvidenceKey(u); return r; });
++          return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) { st.authFile = mediaEvidenceKey(u); globalThis.__lastAuth = { f: st.authFile }; } return r; });
+         };
+         mediaProbe(u).then(viaSession, () => '').then(again, again);
+         return;

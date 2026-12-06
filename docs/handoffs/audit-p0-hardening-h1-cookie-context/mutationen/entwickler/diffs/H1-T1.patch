@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..ba861ea 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -323,7 +323,7 @@ function firstPartyContext(sender) {
+   if (!d || sender.frameId !== 0) return false;
+   let t;
+   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
+-  return t.origin === d.origin;
++  return baseDomain(t.hostname) === baseDomain(d.hostname);
+ }
+ // Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).)
+ function sessionAllowed(m, sender) {

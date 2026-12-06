@@ -1,0 +1,30 @@
+OK   Python/common: pass                   → Exitcode 0
+OK   Python/common: fail                   → Exitcode 1
+OK   Python/common: invalid                → Exitcode 2
+OK   Python/common: not-run                → Exitcode 2
+OK   Python/common: no-checks              → Exitcode 2
+OK   Python/common: no-done                → Exitcode 3
+OK   Python/common: early-exit0            → Exitcode 3
+OK   Python/common: exit0-after-fail       → Exitcode 1
+OK   Python/common: crash-before           → Exitcode 1
+OK   Python/common: crash-after            → Exitcode 1
+OK   Python/common: syntaxerror-js         → Exitcode 1
+OK   Python/common: explicit-exit1         → Exitcode 1
+OK   Python/common: check-after-done-fail  → Exitcode 1
+OK   Python/common: measure                → Exitcode 3
+OK   Python/common: PASS-Lauf trägt die Ergebniszeile
+OK   Python/common: unvollständiger Lauf ohne Ergebniszeile, mit Statusmeldung
+OK   Node/channel-lib: pass               → Exitcode 0
+OK   Node/channel-lib: fail               → Exitcode 1
+OK   Node/channel-lib: no-summary         → Exitcode 3
+OK   Node/channel-lib: hang-free-end      → Exitcode 3
+OK   Node/channel-lib: throw              → Exitcode 1
+OK   Node/channel-lib: reject             → Exitcode 1
+OK   Node/channel-lib: no-checks-summary  → Exitcode 1
+OK   guard_check.js: Kontrolle am echten Hintergrund Exitcode 0 mit Ergebniszeile
+OK   guard_check.js: verfälschte Meldung (Text 1× ersetzt) → FAIL-Zeile und Exitcode 1
+OK   guard_check.js: fehlende Eingabe (Absturz) → Exitcode ≠ 0
+OK   ff_net_check.js: Kontrolle am echten Hintergrund Exitcode 0 mit Ergebniszeile
+OK   ff_net_check.js: verfälschte Meldung (Text 1× ersetzt) → FAIL-Zeile und Exitcode 1
+OK   ff_net_check.js: fehlende Eingabe (Absturz) → Exitcode ≠ 0
+ERGEBNIS: 29 von 29

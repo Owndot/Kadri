@@ -1,0 +1,663 @@
+FAIL Fixtures und Player vollständig (fehlende Fälle: –)  – <S>/players
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   Kanal-Helfer mit DASH-Engine  – ['READY 1a80644b', 'DOWNLOADS on', 'HLS on', 'DASH on']
+OK   Kopplung
+OK   [a1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [a1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [a1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[a1] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · In
+OK   [a1] Diagnose anonym
+OK   [a1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [a1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [a1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [a1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [a1] Langdruck auf ▶ kopiert die anonymisierte Diagnose (keine Adresse, kein Token)  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · p
+OK   [a2] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [a2] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [a2] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[a2] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [a2] Diagnose anonym
+FAIL [a2] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [a2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [a2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [a2] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [a3] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [a3] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [a3] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[a3] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [a3] Diagnose anonym
+FAIL [a3] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [a3] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [a3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [a3] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [a4] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [a4] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [a4] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[a4] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [a4] Diagnose anonym
+FAIL [a4] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [a4] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [a4] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [a4] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [a5] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [a5] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [a5] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[a5] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [a5] Diagnose anonym
+FAIL [a5] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [a5] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [a5] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [a5] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [b1] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]]
+OK   [b1] Kein Helfer-Plan, neuer Job oder Datei
+[b1] spielt=True Prüfung=[] Menü=[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [b1] Diagnose anonym
+OK   [b1] Ebenen: erste blockierende Ebene None  – (keine DASH-Ebenen-Zeile)
+OK   [b1] Menü: „Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen“  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']
+OK   [b1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [b1] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)  – [[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']], ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0']]
+OK   [b1] Menü ohne „derzeit nicht unterstützt“  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [b2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]]
+OK   [b2] Kein Helfer-Plan, neuer Job oder Datei
+[b2] spielt=True Prüfung=[] Menü=[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [b2] Diagnose anonym
+OK   [b2] Ebenen: erste blockierende Ebene None  – (keine DASH-Ebenen-Zeile)
+OK   [b2] Menü: „Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen“  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']
+OK   [b2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [b2] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)  – [[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']], ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0']]
+OK   [b2] Menü ohne „derzeit nicht unterstützt“  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [c1] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c1] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c1] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c1] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c1] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c1] Diagnose anonym
+FAIL [c1] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c1] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [c1n] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c1n] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c1n] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c1n] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c1n] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c1n] Diagnose anonym
+FAIL [c1n] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c1n] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c1n] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c1n] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [c1w] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c1w] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c1w] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c1w] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c1w] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c1w] Diagnose anonym
+FAIL [c1w] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c1w] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c1w] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c1w] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [a2w] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [a2w] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [a2w] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[a2w] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [a2w] Diagnose anonym
+FAIL [a2w] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [a2w] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [a2w] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [a2w] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [c1t] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c1t] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c1t] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c1t] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c1t] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c1t] Diagnose anonym
+FAIL [c1t] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c1t] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c1t] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c1t] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [c1x] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c1x] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c1x] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c1x] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c1x] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c1x] Diagnose anonym
+FAIL [c1x] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c1x] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c1x] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c1x] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [c2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]]
+OK   [c2] Kein Helfer-Plan, neuer Job oder Datei
+[c2] spielt=True Prüfung=[] Menü=[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [c2] Diagnose anonym
+OK   [c2] Ebenen: erste blockierende Ebene None  – (keine DASH-Ebenen-Zeile)
+OK   [c2] Menü: „Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen“  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']
+OK   [c2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [c2] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)  – [[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']], ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0', 'Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0']]
+OK   [c2] Menü ohne „derzeit nicht unterstützt“  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [c2] Langdruck auf ▶ kopiert die anonymisierte Diagnose (keine Adresse, kein Token)  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · p
+OK   [c3] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [c3] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [c3] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+FAIL [c3] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH  – []
+[c3] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+OK   [c3] Diagnose anonym
+FAIL [c3] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [c3] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+OK   [c3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['', ['', '']]
+OK   [c3] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [d1] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [d1] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [d1] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[d1] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [d1] Diagnose anonym
+FAIL [d1] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [d1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [d1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [d1] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [d2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben']]]
+OK   [d2] Kein Helfer-Plan, neuer Job oder Datei
+[d2] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stücke kommen von einem anderen Server als im Manifest angegeben
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 host · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/host)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 3 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 8 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · In
+OK   [d2] Diagnose anonym
+OK   [d2] Ebenen: erste blockierende Ebene E2/host  – DASH-Ebenen: E1 read · E2 host · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/host)
+OK   [d2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben']
+OK   [d2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stücke kommen von einem anderen Server als im Manifest angegeben', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben']]
+OK   [d2] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben']]
+OK   [d3] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [d3] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [d3] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[d3] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [d3] Diagnose anonym
+FAIL [d3] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [d3] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [d3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [d3] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [d4] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]]
+OK   [d4] Kein Helfer-Plan, neuer Job oder Datei
+[d4] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 query · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/query)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 3 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 0 · nur Query abweichend 8 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · In
+OK   [d4] Diagnose anonym
+OK   [d4] Ebenen: erste blockierende Ebene E2/query  – DASH-Ebenen: E1 read · E2 query · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/query)
+OK   [d4] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']
+OK   [d4] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+OK   [d4] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+OK   [d5] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [d5] Kein Helfer-Plan, neuer Job oder Datei
+OK   [d5] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[d5] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 6 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · In
+OK   [d5] Diagnose anonym
+OK   [d5] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [d5] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [d5] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [d5] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [d8] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen']]]
+OK   [d8] Kein Helfer-Plan, neuer Job oder Datei
+[d8] spielt=True Prüfung=[('ambiguous', 'alt-mixed', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 alt-mixed · E3 unchecked · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/alt-mixed)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 6 · Ergebnis ambiguous (alt-mixed) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · In
+OK   [d8] Diagnose anonym
+OK   [d8] Ebenen: erste blockierende Ebene E2/alt-mixed  – DASH-Ebenen: E1 read · E2 alt-mixed · E3 unchecked · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/alt-mixed)
+OK   [d8] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen']
+OK   [d8] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen']]
+OK   [d8] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kamen von verschiedenen Server-Alternativen (CDN-Wechsel) – Video weiterlaufen lassen und erneut tippen']]
+OK   [d6] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [d6] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [d6] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[d6] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [d6] Diagnose anonym
+FAIL [d6] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [d6] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [d6] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [d6] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [u1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [u1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [u1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[u1] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · In
+OK   [u1] Diagnose anonym
+OK   [u1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [u1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [u1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [u1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [u2] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [u2] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [u2] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[u2] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [u2] Diagnose anonym
+FAIL [u2] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [u2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [u2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [u2] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [u3] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [u3] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [u3] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+OK   [u3] Kein Stückabruf mit der Query der Anfrageadresse
+[u3] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [u3] Diagnose anonym
+FAIL [u3] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [u3] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [u3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [u3] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [u4] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [u4] Kein Helfer-Plan, neuer Job oder Datei
+OK   [u4] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[u4] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 6 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · In
+OK   [u4] Diagnose anonym
+OK   [u4] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [u4] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [u4] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [u4] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [u5] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]]
+OK   [u5] Kein Helfer-Plan, neuer Job oder Datei
+[u5] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 query · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/query)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 3 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 0 · nur Query abweichend 8 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · In
+OK   [u5] Diagnose anonym
+OK   [u5] Ebenen: erste blockierende Ebene E2/query  – DASH-Ebenen: E1 read · E2 query · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/query)
+OK   [u5] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']
+OK   [u5] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+OK   [u5] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stück-Adressen tragen Zusatzparameter, die das Manifest nicht nennt']]
+OK   [u6] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [u6] Kein Helfer-Plan, neuer Job oder Datei
+[u6] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [u6] Diagnose anonym
+FAIL [u6] Ebenen: erste blockierende Ebene E2/urlparam  – (keine DASH-Ebenen-Zeile)
+FAIL [u6] Menü: „DASH-Stream erkannt – nicht speicherbar“  – ['', '']
+FAIL [u6] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [u6] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [e1] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [e1] Kein Helfer-Plan, neuer Job oder Datei
+[e1] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [e1] Diagnose anonym
+FAIL [e1] Ebenen: erste blockierende Ebene E2/uncheckable  – (keine DASH-Ebenen-Zeile)
+FAIL [e1] Menü: „DASH-Stream erkannt – Zuordnung hier nicht möglich“  – ['', '']
+FAIL [e1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [e1] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [e2] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [e2] Kein Helfer-Plan, neuer Job oder Datei
+FAIL [e2] Positive Netzfolge bleibt diagnostisch sichtbar  – []
+[e2] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [e2] Diagnose anonym
+FAIL [e2] Ebenen: erste blockierende Ebene E2/element-unproven  – (keine DASH-Ebenen-Zeile)
+FAIL [e2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [e2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [e2] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [e3] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [e3] Kein Helfer-Plan, neuer Job oder Datei
+[e3] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [e3] Diagnose anonym
+FAIL [e3] E3-Profilgrund bleibt sichtbar
+FAIL [e3] Ebenen: erste blockierende Ebene E2/no-plan  – (keine DASH-Ebenen-Zeile)
+FAIL [e3] Menü: „DASH-Stream erkannt – Zuordnung hier nicht möglich“  – ['', '']
+FAIL [e3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [e3] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [f1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [f1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [f1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[f1] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · Ini
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Ini
+OK   [f1] Diagnose anonym
+OK   [f1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [f1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [f1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [f1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [f1b] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [f1b] Kein Helfer-Plan, neuer Job oder Datei
+OK   [f1b] Positive Netzfolge bleibt diagnostisch sichtbar  – [('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[f1b] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · Ini
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Ini
+OK   [f1b] Diagnose anonym
+OK   [f1b] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [f1b] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [f1b] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [f1b] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [f1c] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [f1c] Kein Helfer-Plan, neuer Job oder Datei
+OK   [f1c] Positive Netzfolge bleibt diagnostisch sichtbar  – [('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[f1c] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · Ini
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Ini
+OK   [f1c] Diagnose anonym
+OK   [f1c] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [f1c] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [f1c] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [f1c] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [p1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [p1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [p1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[p1] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 10 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 7): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · Ini
+OK   [p1] Diagnose anonym
+OK   [p1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [p1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [p1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [p1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [r1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [r1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [r1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[r1] spielt=True Prüfung=[('ambiguous', 'keine-treffer', 'Vorprüfung bestanden'), ('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · Ini
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Ini
+OK   [r1] Diagnose anonym
+OK   [r1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [r1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [r1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [r1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [r2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]]
+OK   [r2] Kein Helfer-Plan, neuer Job oder Datei
+[r2] spielt=True Prüfung=[('ambiguous', 'konkurrenz', 'Vorprüfung bestanden'), ('ambiguous', 'konkurrenz', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/competing)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 5 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (konkurrenz) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis ambiguous (konkurrenz) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 14): Stücke exakt 5 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · In
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 14): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 6 (davon xhr/fetch/other/Medien 6) · Init exakt 2 · In
+OK   [r2] Diagnose anonym
+OK   [r2] Ebenen: erste blockierende Ebene E2/competing  – DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/competing)
+OK   [r2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']
+OK   [r2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+OK   [r2] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+OK   [s1] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [s1] Kein Helfer-Plan, neuer Job oder Datei
+[s1] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [s1] Diagnose anonym
+FAIL [s1] Ebenen: erste blockierende Ebene E2/epoch-late  – (keine DASH-Ebenen-Zeile)
+FAIL [s1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['', '']
+FAIL [s1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [s1] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [f2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen']]]
+OK   [f2] Kein Helfer-Plan, neuer Job oder Datei
+[f2] spielt=True Prüfung=[('ambiguous', 'mehrere-videos', 'Vorprüfung bestanden'), ('ambiguous', 'mehrere-videos', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 multi-video · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/multi-video)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis ambiguous (mehrere-videos) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 8 · Darstellungen mit Treffern 2 · längste Folge 4 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis ambiguous (mehrere-videos) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 19): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 11 (davon xhr/fetch/other/Medien 11) · Init exakt 0 · 
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 19): Stücke exakt 8 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 2 · In
+OK   [f2] Diagnose anonym
+OK   [f2] Ebenen: erste blockierende Ebene E2/multi-video  – DASH-Ebenen: E1 read · E2 multi-video · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/multi-video)
+OK   [f2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen']
+OK   [f2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen']]
+OK   [f2] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen']]
+OK   [g1] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]]
+OK   [g1] Kein Helfer-Plan, neuer Job oder Datei
+[g1] spielt=True Prüfung=[] Menü=[['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [g1] Diagnose anonym
+OK   [g1] Ebenen: erste blockierende Ebene None  – (keine DASH-Ebenen-Zeile)
+OK   [g1] Menü: „Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen“  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']
+OK   [g1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [g1] Menü ohne „derzeit nicht unterstützt“  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '']]
+OK   [h1] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [h1] Kein Helfer-Plan, neuer Job oder Datei
+[h1] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [h1] Diagnose anonym
+FAIL [h1] E3-Profilgrund bleibt sichtbar
+FAIL [h1] Ebenen: erste blockierende Ebene E2/no-plan  – (keine DASH-Ebenen-Zeile)
+FAIL [h1] Menü: „DASH-Stream erkannt – Zuordnung hier nicht möglich“  – ['', '']
+FAIL [h1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [h1] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [h2] Produkt: keine Bindung, kein DASH-Angebot  – [[], []]
+OK   [h2] Kein Helfer-Plan, neuer Job oder Datei
+[h2] spielt=False Prüfung=[] Menü=[]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+OK   [h2] Diagnose anonym
+FAIL [h2] E3-Profilgrund bleibt sichtbar
+FAIL [h2] Ebenen: erste blockierende Ebene E2/no-plan  – (keine DASH-Ebenen-Zeile)
+FAIL [h2] Menü: „DASH-Stream erkannt – Zuordnung hier nicht möglich“  – ['', '']
+FAIL [h2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', ['', '']]
+OK   [h2] Menü ohne „derzeit nicht unterstützt“  – []
+OK   [h3] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet']]]
+OK   [h3] Kein Helfer-Plan, neuer Job oder Datei
+[h3] spielt=True Prüfung=[('ambiguous', 'kein-plan', 'Vorprüfung dash-audio-codec (Helfer audio_codec)')] Menü=[['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung hier nicht möglich – Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 no-plan · E3 audio-he-aac · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/no-plan)
+     DASH-Epoche: loadstart vor 8 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 1 (nur Diagnose)
+     DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 0 · Ergebnis ambiguous (kein-plan) · Vorprüfung dash-audio-codec (Helfer audio_codec)
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 11): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 11 (davon xhr/fetch/other/Medien 11) · Init exakt 0 · 
+OK   [h3] Diagnose anonym
+OK   [h3] E3-Profilgrund bleibt sichtbar  – DASH-Ebenen: E1 read · E2 no-plan · E3 audio-he-aac · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/no-plan)
+OK   [h3] Ebenen: erste blockierende Ebene E2/no-plan  – DASH-Ebenen: E1 read · E2 no-plan · E3 audio-he-aac · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/no-plan)
+OK   [h3] Menü: „DASH-Stream erkannt – Zuordnung hier nicht möglich“  – ['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet']
+OK   [h3] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung hier nicht möglich – Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet', ['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet']]
+OK   [h3] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet']]
+ERGEBNIS: 256 von 346

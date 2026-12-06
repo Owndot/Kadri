@@ -1,0 +1,13 @@
+diff --git a/tools/artifact-guard.js b/tools/artifact-guard.js
+index 6f8b3a2..fa2e532 100644
+--- a/tools/artifact-guard.js
++++ b/tools/artifact-guard.js
+@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
+ 
+ // Merkmale der Testfassung (aus tools/build.js content(…, test=true)); jedes einzelne ist in einer Produktfassung ein Befund.
+ const TEST_MARKERS = [
+-  ['offenes Shadow-DOM', /attachShadow\s*\(\s*\{\s*mode\s*:\s*['"`]open['"`]/],
++  ['offenes Shadow-DOM', /attachShadow\s*\(\s*\{\s*mode\s*:\s*'open'/],
+   ['Testmarkierung data-kadri-test', /data-kadri-test/],
+   ['Testbrücke der Seite (__kadriTestRequests)', /__kadriTestRequests/],
+   ['Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)', /kadriTest(?:Xhr|Abort|Res)\b/],

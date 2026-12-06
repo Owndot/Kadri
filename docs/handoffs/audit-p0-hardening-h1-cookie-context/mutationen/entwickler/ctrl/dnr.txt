@@ -1,0 +1,9 @@
+MEAS Tab geschlossen: {"after": {"excluded": [], "temp": []}, "during": {"excluded": ["kadri-a.test"], "temp": []}}
+OK   Tab in der Kopfphase geschlossen: Ausnahme stand nur während der Kopfphase (kadri-a.test) und ist danach entfernt  – {'during': {'excluded': ['kadri-a.test'], 'temp': []}, 'after': {'excluded': [], 'temp': []}}
+MEAS SW-Neustart ohne Abruf: {"afterWake": {"excluded": [], "temp": []}, "noKadriRequest": true}
+OK   MA5: nach dem Neustart des Service Workers (ohne weiteren Kadri-Abruf) ist die Ausnahme der Kopfphase entfernt  – {'stopped': True, 'during': {'excluded': ['kadri-a.test'], 'temp': []}, 'afterWake': {'excluded': [], 'temp': []}, 'quiet': True}
+MEAS SW-Stopp: {"afterRestart": {"excluded": [], "temp": []}, "during": {"excluded": ["kadri-a.test"], "temp": []}, "kadriToA": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/dnr3.mp4", "port": 8791, "range": "bytes=0-1", "ref": false, "sent": 2, "status": 206}], "stopped": true, "whileStopped": {"excluded": ["kadri-a.test"], "temp": []}}
+OK   SW in der Kopfphase hart gestoppt: Voraussetzung erfüllt (Ausnahme stand, Stopp bestätigt)  – {'stopped': True, 'during': {'excluded': ['kadri-a.test'], 'temp': []}}
+OK   Nach dem Neustart: Ausnahme entfernt, keine temporären Regeln  – {'afterRestart': {'excluded': [], 'temp': []}}
+OK   Nach dem Neustart: Kadris weitergeleiteter Abruf von Site B erreicht kadri-a.test ohne deren Cookies  – {'kadriToA': [{'path': '/videos/dnr3.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-1', 'dest': '', 'origin': 'none', 'cookies': [], 'auth': False, 'ref': False, 'status': 206, 'sent': 2}]}
+ERGEBNIS: 5 von 5

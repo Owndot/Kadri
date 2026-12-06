@@ -1,0 +1,116 @@
+INFO Browser 158.0.8127.88
+INFO Cookies im Browser (nur Namen)  – ["__Host-h@www.audit-a.test", "dflt@.audit-a.test", "hostonly@www.audit-a.test", "lax@.audit-a.test", "nonesec@.audit-a.test", "strict@.audit-a.test"]
+INFO HTTP-Anmeldung: Navigation mit Zugangsdaten → Server sah Authorization  – [false, true]
+OK   Positiv: https-Hauptfenster → https dieselbe Site (subtitle): Cookies lax/strict/dflt/nonesec, kein hostonly
+OK   Positiv anonym: anonymous true → Anfrage ohne Cookies, Antwort 200
+INFO HTTP-Anmeldung: Sitzungsanfrage an /auth (cdn.audit-a.test) → Authorization je Schritt / Status  – [[true], 200]
+OK   HTTP-Anmeldung: anonyme Anfrage an /auth → kein Authorization
+OK   Weiterleitung https→http dieselbe Site Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→http dieselbe Site Schritt 2 (http cdn.audit-a.test): Cookies ∅
+OK   Weiterleitung https→https dieselbe Site (Positiv) Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→https dieselbe Site (Positiv) Schritt 2 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→https fremde Site Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→https fremde Site Schritt 2 (https cdn.audit-b.test): Cookies ∅
+OK   Weiterleitung mehrere Weiterleitungen dieselbe Site (3 Schritte) Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung mehrere Weiterleitungen dieselbe Site (3 Schritte) Schritt 2 (https www.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung mehrere Weiterleitungen dieselbe Site (3 Schritte) Schritt 3 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung A→B→A (Rückkehr zur Site) Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung A→B→A (Rückkehr zur Site) Schritt 2 (https cdn.audit-b.test): Cookies ∅
+INFO Weiterleitung A→B→A (Rückkehr zur Site) Schritt 3 (https cdn.audit-a.test): Cookies  – ["dflt", "lax", "nonesec", "strict"]
+OK   Weiterleitung https→http→https dieselbe Site Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→http→https dieselbe Site Schritt 2 (http cdn.audit-a.test): Cookies ∅
+INFO Weiterleitung https→http→https dieselbe Site Schritt 3 (https cdn.audit-a.test): Cookies  – ["dflt", "lax", "nonesec", "strict"]
+OK   Weiterleitung https→fremd→http derselben Site Schritt 1 (https cdn.audit-a.test): Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Weiterleitung https→fremd→http derselben Site Schritt 2 (https cdn.audit-b.test): Cookies ∅
+OK   Weiterleitung https→fremd→http derselben Site Schritt 3 (http cdn.audit-a.test): Cookies ∅
+INFO HTTP-Anmeldung: https→http derselben Site, Authorization je Schritt  – [["https", true], ["http", false]]
+INFO http-Dokument: http→https derselben Site: Cookies je Schritt  – [["http", ["dflt", "lax", "strict"]], ["https", ["dflt", "lax", "nonesec", "strict"]]]
+OK   Positiv http-Dokument: http dieselbe Site → lax/strict/dflt (keine Secure-Cookies)
+OK   Aufrufer-Köpfe (fremde Site, anonymous False): Server sieht weder Cookie noch Authorization
+OK   Aufrufer-Köpfe (fremde Site, anonymous True): Server sieht weder Cookie noch Authorization
+OK   Aufrufer-Köpfe (dieselbe Site, anonym): kein Authorization (keine Ersatzsitzung)
+OK   Nebenläufigkeit (Kopfphase): Anfrage aus Tab B erreicht A ohne A-Cookies
+OK   Nebenläufigkeit (Kopfphase): Anfrage aus Tab B startet erst nach dem Kopf von A (serialisiert)
+OK   Körperphase (M9): Regeln während des Körpers ohne Ausnahme/Regel 81
+OK   Körperphase (M9): Anfrage aus Tab B erreicht A während des Körpers von A ohne A-Cookies
+OK   Körperphase (M9): Anfrage aus Tab B lief tatsächlich während des Körpers (vor dessen Ende)
+OK   nach allen Fällen: keine Regel 81, Regel 80 ohne Ausnahme, keine temporären Regeln
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53606)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 52, in do_GET
+    return self.out(200, b'held', 'text/plain')
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 64, in out
+    self.end_headers(); self.wfile.write(body)
+                        ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1286, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/local/lib/python3.13/ssl.py", line 1255, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+OK   Navigation nach fremde Site (BFCache-Kandidat): wartende Sitzungsanfrage des alten Dokuments nicht gesendet
+INFO Navigation zurück: Navigationstyp (back_forward = aus BFCache oder neu geladen)  – "back_forward"
+OK   nach Rückkehr: wartende Anfrage weiterhin nicht gesendet
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 53680)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 52, in do_GET
+    return self.out(200, b'held', 'text/plain')
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 64, in out
+    self.end_headers(); self.wfile.write(body)
+                        ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1286, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/local/lib/python3.13/ssl.py", line 1255, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+OK   Navigation nach dieselbe Origin (neues Dokument): wartende Sitzungsanfrage des alten Dokuments nicht gesendet
+INFO SW-Stopp: Regeln vor dem Stopp (Kopfphase)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+INFO SW-Stopp: Regeln bei gestopptem Worker (aus der Einstellungsseite gelesen)  – [{"id": 80, "ex": null, "dom": null}]
+INFO SW-Stopp: Sitzungsanfrage nach dem Stopp – Schritte beim Server  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/r", "tag": "swh", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": true, "t": 1796593244.456}, {"scheme": "https", "host": "cdn.audit-a.test", "path": "/h", "tag": "swh", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": true, "t": 1796593244.459}]
+OK   nach SW-Neustart: erste Anfrage (B→A) erreicht A ohne A-Cookies
+OK   nach SW-Neustart: keine hängende Regel 81/Ausnahme
+OK   SW-Stopp tatsächlich ausgelöst
+ERGEBNIS: 35 von 35 (INFO 11, INVALID 0)

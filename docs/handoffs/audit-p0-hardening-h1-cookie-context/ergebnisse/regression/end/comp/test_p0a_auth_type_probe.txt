@@ -1,0 +1,69 @@
+OK   K1: Beleg nach 9,5 s – vorher kein eigenes natives Laden, genau ein Hook-Aufruf, danach dekodiert und zurückgegeben  – {'ownSrcBefore': 0, 'openBefore': True, 'calls': 1, 'decoded': True, 'plays': 1, 'native': 1}
+OK   K1: späterer HLS-Beleg nach angemeldetem Dateibeleg – kein Originalstart  – {'decoded': True, 'plays': 0}
+OK   K2 offen 4 s: HLS-Beleg – 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart/-Seek  – {'kids': 0, 'native': 0, 'calls': 1, 'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K2 offen 4 s: Wiederöffnen – kein zweiter Hook-Aufruf, 0 MPD-Kind-Abrufe, kein Originalstart  – {'calls': 1, 'kids': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 2, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K2 Schließen vor der Masterantwort (3 s): HLS-Beleg – 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart/-Seek  – {'kids': 0, 'native': 0, 'calls': 1, 'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K2 Schließen vor der Masterantwort (3 s): Wiederöffnen – kein zweiter Hook-Aufruf, 0 MPD-Kind-Abrufe, kein Originalstart  – {'calls': 1, 'kids': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 2, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K3: DASH-Beleg – MPD-Identität, kein nativer Abruf, kein Originalstart  – {'native': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K3: nach 1024 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start  – {'calls': 1, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K3: nach 2048 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start  – {'calls': 1, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K3: nach 6000 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start  – {'calls': 1, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K4: andere Site – kein Hook-Aufruf, kein eigenes natives Laden  – {'calls': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 40006)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 37190)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+OK   K4: restriktiver HLS-Beleg vorhanden – kein Hook-Aufruf, keine Freigabe  – {'calls': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K4: Alternativquelle der Liste – Hook nur für die Adresse des Originals, Alternative nicht nativ geladen  – {'calls': ['/f/k4c.mp4'], 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K4: Vorschau – unbelegte Alternative nie nativ, kein Hook-Aufruf für sie  – {'decoded': True, 'prev': 1, 'calls': 1}
+OK   K5: Schließen während der Probe – kein späterer eigener Start, kein Originalstart/-Seek  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K5: zweiter Tipp während der Probe – eigener Hook-Aufruf; die danach eingetroffene positive Antwort des ersten Vorgangs (file) gibt den zweiten nicht frei  – {'calls': 2, 'ownSrc': 0, 'plays': 0, 'delivered': [['', 3], ['file', 2491]]}
+OK   K5: früherer, während seines Vorgangs gültiger Dateibeleg gibt den neuen Vorgang derselben Adresse nicht frei (weder vor noch nach dessen eigener, gedrosselter Antwort)  – {'firstDecoded': True, 'ownSrcEarly': 0, 'ownSrc': 0, 'calls': 2}
+OK   K6: Hook antwortet nie – nach der Zeitgrenze beendet, kein eigenes natives Laden  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K6: unzulässige Hook-Antwort 'file ' – keine Freigabe  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K6: unzulässige Hook-Antwort 'FILE' – keine Freigabe  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K6: unzulässige Hook-Antwort 'unknown' – keine Freigabe  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   K6: unzulässige Hook-Antwort 'hls;file' – keine Freigabe  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+ERGEBNIS: 22 von 22

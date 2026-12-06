@@ -1,0 +1,14 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..71f8fb6 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -267,8 +267,7 @@ function typeProbeReserve(url) {
+     const key = await typeProbeKey(url);
+     const { store, t } = await typeProbeTable();
+     const hit = t[key];
+-    if (hit) return { ok: false, type: hit.t === 'hls' || hit.t === 'dash' ? hit.t : 'unknown' };
+-    if (Object.keys(t).length >= TYPE_PROBE_SLOTS) return { ok: false, type: 'unknown' };
++
+     t[key] = { at: Date.now() };
+     await store.set({ [TYPE_PROBE_STORE]: t });
+     return { ok: true, key };

@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..a22c978 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -333,7 +333,7 @@ function sessionAllowed(m, sender) {
+   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+   if (u.protocol !== d.protocol || u.username || u.password) return false;
+   const site = baseDomain(d.hostname);
+-  return !!site && site === baseDomain(u.hostname);
++  return !!site;
+ }
+ // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
+ const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;

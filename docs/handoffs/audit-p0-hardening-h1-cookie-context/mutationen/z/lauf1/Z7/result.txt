@@ -1,0 +1,59 @@
+{
+ "id": "Z7",
+ "commit": "dc5ddf799fb6cf28dc35cb31f4c8da82510191cc",
+ "buildExit": 0,
+ "diffSha256": "030c20633db2d8aca995527ebb39a217b643dca6d99683c8d818f0206852feb2",
+ "activation": {
+  "tools/artifact-guard.js:0": {
+   "quelle": true,
+   "artefakt": null
+  }
+ },
+ "tests": {
+  "guard": {
+   "exit": 1,
+   "ergebnis": "ERGEBNIS: 18 von 19 (INFO 15)",
+   "fails": [
+    "FAIL content.js leer (0 Byte) → abgewiesen (CLI exit 0)  – {\"thrown\":\"\",\"p\":[],\"out\":\"SAUBER /tmp/aud-guard-R4IrjN/v4: geschlossenes Shadow-DOM, keine Testmarkierungen oder Testbrücken\\n\"}"
+   ],
+   "oks": [
+    "OK   Ausgangslage: frisch gebaute Produktfassung ist sauber",
+    "OK   Ausgangslage: genau eine geschlossene Shadow-Wurzel im Bau",
+    "OK   bekannt: offenes Shadow-DOM + data-kadri-test (Ersetzung aus build.js) → abgewiesen (CLI exit 1)",
+    "OK   bekannt: Seitenbrücke __kadriTestRequests angehängt → abgewiesen (CLI exit 1)",
+    "OK   content.js fehlt → abgewiesen (CLI exit 1)",
+    "OK   content.js nur Leerraum → abgewiesen (CLI exit 1)",
+    "OK   content.js ist ein Verzeichnis (unlesbar) → abgewiesen (CLI exit 1)",
+    "OK   content.js abgeschnitten (erste Hälfte, Shadow-Wurzel fehlt) → abgewiesen (CLI exit 1)",
+    "OK   offen mit doppelten Anführungszeichen mode:\"open\" → abgewiesen (CLI exit 1)",
+    "OK   offen mit weiterem Feld zuerst {delegatesFocus, mode:open} → abgewiesen (CLI exit 1)",
+    "OK   offen mit Schlüssel in Anführungszeichen {\"mode\":\"open\"} → abgewiesen (CLI exit 1)",
+    "OK   offen über Variable (const o={mode:\"open\"}; attachShadow(o)) → abgewiesen (CLI exit 1)",
+    "OK   offenes Shadow-DOM in sub.js (alle Fenster) → abgewiesen (CLI exit 1)",
+    "OK   Manifest verweist auf content-test.js (Testinhalt), content.js sauber daneben → abgewiesen (CLI exit 1)",
+    "OK   Bau 1 (sauber, --test): Exit 0, ZIPs und dist/test vorhanden",
+    "OK   Bau 2 (Quelle mit offenem Shadow-DOM): Abbruch mit Exit ≠ 0 und Meldung",
+    "OK   Bau 2: dist/chrome entfernt",
+    "OK   Bau 3 (Wächter wirft): Exit ≠ 0 (fail closed)"
+   ],
+   "invalid": []
+  }
+ },
+ "desc": "Artefaktwächter: Muster für offenes Shadow-DOM nur noch mit einfachen Anführungszeichen",
+ "expected": [
+  {
+   "tester": "guard",
+   "assertion": "offen mit doppelten Anführungszeichen mode:\"open\" → abgewiesen",
+   "okInControl": true,
+   "failInMutant": false
+  }
+ ],
+ "detected": false,
+ "incomplete": false,
+ "newFailsVsControl": {
+  "guard": [
+   "FAIL content.js leer (0 Byte) → abgewiesen (CLI exit 0)  – {\"thrown\":\"\",\"p\":[],\"out\":\"SAUBER /tmp/aud-guard-R4IrjN/v4: geschlossenes Shadow-DOM, keine Testmarkierungen oder Testbrücken\\n\"}"
+  ]
+ },
+ "cleanedUp": true
+}

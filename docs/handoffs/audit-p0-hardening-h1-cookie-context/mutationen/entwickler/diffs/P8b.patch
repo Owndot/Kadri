@@ -1,0 +1,12 @@
+diff --git a/src/039-dash-fingerprint.js b/src/039-dash-fingerprint.js
+index 2061334..91c697e 100644
+--- a/src/039-dash-fingerprint.js
++++ b/src/039-dash-fingerprint.js
+@@ -877,7 +877,6 @@
+         if (!w || !r) return;
+         const key = o.index + '|' + chainOf(m, r, pick);
+         if (!admit.has(key)) admit.set(key, w);
+-        else { const q = admit.get(key); if (q && (q.first !== w.first || q.count !== w.count)) admit.set(key, null); }
+       });
+     };
+     if (!keys.length) { take(m0, gate0, new Map()); return out; }

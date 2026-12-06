@@ -1,0 +1,567 @@
+OK   Helper-Referenz (HelperPlanRef gegen die Klassen des Helper-Harness) übersetzt
+OK   s01-two-periods.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   s01-two-periods.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s01-two-periods.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s01-two-periods.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-multiperiod) → keine Planfenster, 0 Treffer  – 0
+OK   s01-two-periods.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s01-two-periods.mpd: Laufzeit Index ≤ 1500 ms (gemessen 7.6 ms, Heap-Zuwachs -116912 B)  – 7.599999999860302
+OK   s02-text-image-first.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s02-text-image-first.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s02-text-image-first.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s02-text-image-first.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s02-text-image-first.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s02-text-image-first.mpd: Laufzeit Index ≤ 1500 ms (gemessen 3.3 ms, Heap-Zuwachs 499141 B)  – 3.300000000046566
+OK   s03-excluded-middle.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s03-excluded-middle.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s03-excluded-middle.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s03-excluded-middle.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s03-excluded-middle.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s03-excluded-middle.mpd: Laufzeit Index ≤ 1500 ms (gemessen 2.2 ms, Heap-Zuwachs 127588 B)  – 2.199999999953434
+OK   s04-windows-differ.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   s04-windows-differ.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s04-windows-differ.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s04-windows-differ.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:track-collision) → keine Planfenster, 0 Treffer  – 0
+OK   s04-windows-differ.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s04-windows-differ.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 79222 B)  – 0.8000000000465661
+OK   s05-time-r-1.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 25, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s05-time-r-1.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s05-time-r-1.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s05-time-r-1.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (25 eindeutig, fehlend 0)  – []
+OK   s05-time-r-1.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s05-time-r-1.mpd: Laufzeit Index ≤ 1500 ms (gemessen 8.3 ms, Heap-Zuwachs 1454439 B)  – 8.300000000046566
+OK   s06-list-dup-pto.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   s06-list-dup-pto.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s06-list-dup-pto.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s06-list-dup-pto.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   s06-list-dup-pto.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 73535 B)  – 1
+OK   s07-query.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s07-query.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s07-query.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s07-query.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s07-query.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.5 ms, Heap-Zuwachs 60832 B)  – 0.5
+OK   s08-alt-urilength.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/2)  – []
+OK   s08-alt-urilength.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s08-alt-urilength.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s08-alt-urilength.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s08-alt-urilength.mpd: Laufzeit Index ≤ 1500 ms (gemessen 4.9 ms, Heap-Zuwachs 466739 B)  – 4.900000000139698
+OK   s09-collision.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   s09-collision.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s09-collision.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s09-collision.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:track-collision) → keine Planfenster, 0 Treffer  – 0
+OK   s09-collision.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 83346 B)  – 0.5999999998603016
+OK   s10-dynamic-with-dur.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   s10-dynamic-with-dur.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s10-dynamic-with-dur.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s10-dynamic-with-dur.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-live) → keine Planfenster, 0 Treffer  – 0
+OK   s10-dynamic-with-dur.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 48845 B)  – 0.39999999990686774
+OK   s11-startnumber-big.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s11-startnumber-big.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s11-startnumber-big.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s11-startnumber-big.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s11-startnumber-big.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 53374 B)  – 0.5999999998603016
+OK   s12-number-timeline-pto.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 7, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   s12-number-timeline-pto.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s12-number-timeline-pto.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s12-number-timeline-pto.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (7 eindeutig, fehlend 0)  – []
+OK   s12-number-timeline-pto.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   s12-number-timeline-pto.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 54561 B)  – 0.6999999999534339
+OK   s13-identical-alts.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   s13-identical-alts.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s13-identical-alts.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s13-identical-alts.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s13-identical-alts.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 147064 B)  – 0.6999999999534339
+OK   s14-rep-alts.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   s14-rep-alts.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s14-rep-alts.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s14-rep-alts.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   s14-rep-alts.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 136166 B)  – 0.8999999999068677
+OK   s15-cross-alt-ambiguous.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 3/4)  – []
+OK   s15-cross-alt-ambiguous.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   s15-cross-alt-ambiguous.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   s15-cross-alt-ambiguous.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   s15-cross-alt-ambiguous.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.3 ms, Heap-Zuwachs 247157 B)  – 1.3000000000465661
+OK   b01-mpd-two-cdn.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b01-mpd-two-cdn.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b01-mpd-two-cdn.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b01-mpd-two-cdn.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b01-mpd-two-cdn.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.3 ms, Heap-Zuwachs 211641 B)  – 1.3000000000465661
+OK   b02-period-two.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b02-period-two.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b02-period-two.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b02-period-two.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b02-period-two.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 207680 B)  – 0.9000000001396984
+OK   b03-set-two.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 4/4)  – []
+OK   b03-set-two.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b03-set-two.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b03-set-two.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b03-set-two.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.4 ms, Heap-Zuwachs 339299 B)  – 1.3999999999068677
+OK   b04-rep-two.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 25, außerhalb 0, zulässige Projektionen 4/4)  – []
+OK   b04-rep-two.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b04-rep-two.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b04-rep-two.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (25 eindeutig, fehlend 0)  – []
+OK   b04-rep-two.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.3 ms, Heap-Zuwachs 315306 B)  – 1.3000000000465661
+OK   b05-nested.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 60, außerhalb 0, zulässige Projektionen 4/4)  – []
+OK   b05-nested.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b05-nested.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b05-nested.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (60 eindeutig, fehlend 0)  – []
+OK   b05-nested.mpd: Laufzeit Index ≤ 1500 ms (gemessen 2.3 ms, Heap-Zuwachs 435440 B)  – 2.300000000046566
+OK   b06-absolute-override.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 20, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b06-absolute-override.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b06-absolute-override.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b06-absolute-override.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (20 eindeutig, fehlend 0)  – []
+OK   b06-absolute-override.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.1 ms, Heap-Zuwachs 232133 B)  – 1.0999999998603016
+OK   b07-duplicate.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b07-duplicate.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b07-duplicate.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b07-duplicate.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   b07-duplicate.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 203188 B)  – 1
+OK   b08-too-many-per-element.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/9)  – []
+OK   b08-too-many-per-element.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b08-too-many-per-element.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b08-too-many-per-element.mpd: REJECT – Plan in jeder Projektion abgelehnt (baseurl-limits) → keine Planfenster, 0 Treffer  – 0
+OK   b08-too-many-per-element.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.2 ms, Heap-Zuwachs 15540 B)  – 0.20000000018626451
+OK   b09-too-many-combinations.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/20)  – []
+OK   b09-too-many-combinations.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b09-too-many-combinations.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b09-too-many-combinations.mpd: REJECT – Plan in jeder Projektion abgelehnt (baseurl-limits) → keine Planfenster, 0 Treffer  – 0
+OK   b09-too-many-combinations.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 33353 B)  – 0.4000000001396984
+OK   b10-invalid-alternative.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/2)  – []
+OK   b10-invalid-alternative.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b10-invalid-alternative.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b10-invalid-alternative.mpd: REJECT – Plan in jeder Projektion abgelehnt (uri-ambiguous) → keine Planfenster, 0 Treffer  – 0
+OK   b10-invalid-alternative.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.1 ms, Heap-Zuwachs 39652 B)  – 1.1000000000931323
+OK   b11-empty-alternative.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/2)  – []
+OK   b11-empty-alternative.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b11-empty-alternative.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b11-empty-alternative.mpd: REJECT – Plan in jeder Projektion abgelehnt (baseurl-empty) → keine Planfenster, 0 Treffer  – 0
+OK   b11-empty-alternative.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.5 ms, Heap-Zuwachs 31285 B)  – 0.5
+OK   b12-different-paths.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b12-different-paths.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b12-different-paths.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b12-different-paths.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b12-different-paths.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.4 ms, Heap-Zuwachs 204836 B)  – 1.3999999999068677
+OK   b13-relative-and-absolute.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b13-relative-and-absolute.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b13-relative-and-absolute.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b13-relative-and-absolute.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b13-relative-and-absolute.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.5 ms, Heap-Zuwachs 201898 B)  – 1.5
+OK   b14-private-target.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b14-private-target.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b14-private-target.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b14-private-target.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b14-private-target.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 202104 B)  – 1.1999999999534339
+OK   b15-local-name.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   b15-local-name.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   b15-local-name.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   b15-local-name.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   b15-local-name.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.9 ms, Heap-Zuwachs 200492 B)  – 1.9000000001396984
+OK   g01-number-timeline.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g01-number-timeline.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g01-number-timeline.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g01-number-timeline.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g01-number-timeline.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 82344 B)  – 1
+OK   g02-number-duration.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g02-number-duration.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g02-number-duration.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g02-number-duration.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g02-number-duration.mpd: REF – handgerechnete Fenster = Kadri-Manifestfenster = Helper-Fenster  – []
+OK   g02-number-duration.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.5 ms, Heap-Zuwachs 70216 B)  – 0.5
+OK   g03-time-timeline.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g03-time-timeline.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g03-time-timeline.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g03-time-timeline.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g03-time-timeline.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 74410 B)  – 0.6999999999534339
+OK   g04-list-timeline.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g04-list-timeline.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g04-list-timeline.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g04-list-timeline.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g04-list-timeline.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 116232 B)  – 0.8999999999068677
+OK   g05-list-duration.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g05-list-duration.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g05-list-duration.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g05-list-duration.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g05-list-duration.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 100612 B)  – 0.8000000000465661
+OK   g06-packager-tail.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 16, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g06-packager-tail.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g06-packager-tail.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g06-packager-tail.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (16 eindeutig, fehlend 0)  – []
+OK   g06-packager-tail.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 74913 B)  – 1.1999999999534339
+OK   g07-audio-beyond-end.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g07-audio-beyond-end.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g07-audio-beyond-end.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g07-audio-beyond-end.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g07-audio-beyond-end.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 73524 B)  – 0.8000000000465661
+OK   g08-lc-and-he-aac.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g08-lc-and-he-aac.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g08-lc-and-he-aac.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g08-lc-and-he-aac.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g08-lc-and-he-aac.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 96785 B)  – 0.8000000000465661
+OK   g09-baseurl-chain.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g09-baseurl-chain.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g09-baseurl-chain.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g09-baseurl-chain.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   g09-baseurl-chain.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 85784 B)  – 0.8999999999068677
+OK   g10-avc-and-hevc.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   g10-avc-and-hevc.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   g10-avc-and-hevc.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   g10-avc-and-hevc.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   g10-avc-and-hevc.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 75155 B)  – 0.8000000000465661
+OK   n01-list-audio-24s.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n01-list-audio-24s.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n01-list-audio-24s.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n01-list-audio-24s.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n01-list-audio-24s.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.4 ms, Heap-Zuwachs 97186 B)  – 1.4000000001396984
+OK   n02-timeline-gap.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n02-timeline-gap.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n02-timeline-gap.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n02-timeline-gap.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n02-timeline-gap.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 70374 B)  – 0.8999999999068677
+OK   n03-timeline-overlap.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n03-timeline-overlap.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n03-timeline-overlap.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n03-timeline-overlap.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n03-timeline-overlap.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 70265 B)  – 1.1999999999534339
+OK   n04-video-12s.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n04-video-12s.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n04-video-12s.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n04-video-12s.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n04-video-12s.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 69888 B)  – 0.8999999999068677
+OK   n05-audio-16s.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n05-audio-16s.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n05-audio-16s.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n05-audio-16s.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n05-audio-16s.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 70012 B)  – 0.8000000000465661
+OK   n06-init-missing.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n06-init-missing.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n06-init-missing.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n06-init-missing.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n06-init-missing.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 63716 B)  – 0.9000000001396984
+OK   n07-segmentbase.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n07-segmentbase.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n07-segmentbase.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n07-segmentbase.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n07-segmentbase.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 64713 B)  – 0.5999999998603016
+OK   n08-time-without-timeline.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n08-time-without-timeline.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n08-time-without-timeline.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n08-time-without-timeline.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n08-time-without-timeline.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.7 ms, Heap-Zuwachs 65596 B)  – 1.6999999999534339
+OK   n09-hevc.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n09-hevc.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n09-hevc.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n09-hevc.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-codec) → keine Planfenster, 0 Treffer  – 0
+OK   n09-hevc.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 69868 B)  – 0.4000000001396984
+OK   n10-opus-in-mp4.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n10-opus-in-mp4.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n10-opus-in-mp4.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n10-opus-in-mp4.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-codec) → keine Planfenster, 0 Treffer  – 0
+OK   n10-opus-in-mp4.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 69856 B)  – 0.6999999999534339
+OK   n11-muxed.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n11-muxed.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n11-muxed.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n11-muxed.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-codec) → keine Planfenster, 0 Treffer  – 0
+OK   n11-muxed.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 69934 B)  – 0.5999999998603016
+OK   n12-he-aac-only.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n12-he-aac-only.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n12-he-aac-only.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n12-he-aac-only.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:audio_codec) → keine Planfenster, 0 Treffer  – 0
+OK   n12-he-aac-only.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 70880 B)  – 0.5999999998603016
+OK   n13-no-audio.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n13-no-audio.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n13-no-audio.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n13-no-audio.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash_no_audio) → keine Planfenster, 0 Treffer  – 0
+OK   n13-no-audio.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 49892 B)  – 0.6999999999534339
+OK   n14-dynamic.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n14-dynamic.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n14-dynamic.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n14-dynamic.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-live) → keine Planfenster, 0 Treffer  – 0
+OK   n14-dynamic.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 66688 B)  – 0.9000000001396984
+OK   n15-multiperiod.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n15-multiperiod.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n15-multiperiod.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n15-multiperiod.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-multiperiod) → keine Planfenster, 0 Treffer  – 0
+OK   n15-multiperiod.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.5 ms, Heap-Zuwachs 130793 B)  – 1.5
+OK   n16-drm.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n16-drm.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n16-drm.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n16-drm.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-protected) → keine Planfenster, 0 Treffer  – 0
+OK   n16-drm.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 71077 B)  – 0.6999999999534339
+OK   n17-duration-and-timeline.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n17-duration-and-timeline.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n17-duration-and-timeline.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n17-duration-and-timeline.mpd: REJECT – Plan in jeder Projektion abgelehnt (addressing-ambiguous) → keine Planfenster, 0 Treffer  – 0
+OK   n17-duration-and-timeline.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 26676 B)  – 0.39999999990686774
+OK   n18-addressing-mixed.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n18-addressing-mixed.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n18-addressing-mixed.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n18-addressing-mixed.mpd: REJECT – Plan in jeder Projektion abgelehnt (addressing-mixed) → keine Planfenster, 0 Treffer  – 0
+OK   n18-addressing-mixed.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 24295 B)  – 0.39999999990686774
+OK   n19-baseurl-multiple.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   n19-baseurl-multiple.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n19-baseurl-multiple.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n19-baseurl-multiple.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   n19-baseurl-multiple.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 198660 B)  – 1.1999999999534339
+OK   n20-segments-per-track.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n20-segments-per-track.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n20-segments-per-track.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n20-segments-per-track.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n20-segments-per-track.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.8 ms, Heap-Zuwachs 69328 B)  – 0.8000000000465661
+OK   n21-expansion-limit.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n21-expansion-limit.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n21-expansion-limit.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n21-expansion-limit.mpd: REJECT – Plan in jeder Projektion abgelehnt (limits) → keine Planfenster, 0 Treffer  – 0
+OK   n21-expansion-limit.mpd: Laufzeit Index ≤ 1500 ms (gemessen 84.2 ms, Heap-Zuwachs 686490 B)  – 84.19999999995343
+OK   n22-zero-duration.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n22-zero-duration.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n22-zero-duration.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n22-zero-duration.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n22-zero-duration.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 68804 B)  – 0.9000000001396984
+OK   n23-timeline-repeat.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n23-timeline-repeat.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n23-timeline-repeat.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n23-timeline-repeat.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n23-timeline-repeat.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 70062 B)  – 0.9000000001396984
+OK   n24-segment-over-1h.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n24-segment-over-1h.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n24-segment-over-1h.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n24-segment-over-1h.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-addressing) → keine Planfenster, 0 Treffer  – 0
+OK   n24-segment-over-1h.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.5 ms, Heap-Zuwachs -732237 B)  – 1.5
+OK   n25-track-collision.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n25-track-collision.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n25-track-collision.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n25-track-collision.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:track-collision) → keine Planfenster, 0 Treffer  – 0
+OK   n25-track-collision.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 70241 B)  – 1
+OK   n26-options-limit.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n26-options-limit.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n26-options-limit.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n26-options-limit.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:options-limit) → keine Planfenster, 0 Treffer  – 0
+OK   n26-options-limit.mpd: Laufzeit Index ≤ 1500 ms (gemessen 3.0 ms, Heap-Zuwachs 540251 B)  – 3
+OK   n27-size-limit.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n27-size-limit.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n27-size-limit.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n27-size-limit.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:size-limit) → keine Planfenster, 0 Treffer  – 0
+OK   n27-size-limit.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 73786 B)  – 0.8999999999068677
+OK   n28-journal-limit.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   n28-journal-limit.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n28-journal-limit.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n28-journal-limit.mpd: Laufzeit Index ≤ 1500 ms (gemessen 6.5 ms, Heap-Zuwachs 823496 B)  – 6.5
+OK   n29-duration-unknown.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n29-duration-unknown.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n29-duration-unknown.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n29-duration-unknown.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-duration-unknown) → keine Planfenster, 0 Treffer  – 0
+OK   n29-duration-unknown.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.6 ms, Heap-Zuwachs 65904 B)  – 0.6000000000931323
+OK   n30-type-unknown.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n30-type-unknown.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n30-type-unknown.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n30-type-unknown.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-type) → keine Planfenster, 0 Treffer  – 0
+OK   n30-type-unknown.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 68839 B)  – 0.6999999999534339
+OK   n31-essential-unknown.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   n31-essential-unknown.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   n31-essential-unknown.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   n31-essential-unknown.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:dash-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   n31-essential-unknown.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 72033 B)  – 1
+OK   u01-mpd-essential.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u01-mpd-essential.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u01-mpd-essential.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u01-mpd-essential.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u01-mpd-essential.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.6 ms, Heap-Zuwachs 82413 B)  – 1.6000000000931323
+OK   u02-mpd-supplemental.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u02-mpd-supplemental.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u02-mpd-supplemental.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u02-mpd-supplemental.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u02-mpd-supplemental.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.1 ms, Heap-Zuwachs 77556 B)  – 1.1000000000931323
+OK   u03-no-descriptor.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u03-no-descriptor.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u03-no-descriptor.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u03-no-descriptor.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u03-no-descriptor.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 73660 B)  – 0.9000000001396984
+OK   u04-period-supplemental.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u04-period-supplemental.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u04-period-supplemental.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u04-period-supplemental.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u04-period-supplemental.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.4 ms, Heap-Zuwachs 78100 B)  – 1.3999999999068677
+OK   u05-period-essential.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u05-period-essential.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u05-period-essential.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u05-period-essential.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u05-period-essential.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.5 ms, Heap-Zuwachs 11432 B)  – 0.5
+OK   u06-set-video-only.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u06-set-video-only.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u06-set-video-only.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u06-set-video-only.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u06-set-video-only.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 78280 B)  – 0.6999999999534339
+OK   u07-rep-level.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u07-rep-level.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u07-rep-level.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u07-rep-level.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u07-rep-level.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 78892 B)  – 1
+OK   u08-template-query.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u08-template-query.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u08-template-query.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u08-template-query.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u08-template-query.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.0 ms, Heap-Zuwachs 80568 B)  – 1
+OK   u09-duplicate-param.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u09-duplicate-param.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u09-duplicate-param.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u09-duplicate-param.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u09-duplicate-param.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.3 ms, Heap-Zuwachs 78944 B)  – 1.2999999998137355
+OK   u10-segmentlist.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 10, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u10-segmentlist.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u10-segmentlist.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u10-segmentlist.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 0)  – []
+OK   u10-segmentlist.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.3 ms, Heap-Zuwachs 77471 B)  – 1.3000000000465661
+OK   u11-order-percent.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u11-order-percent.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u11-order-percent.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u11-order-percent.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u11-order-percent.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.1 ms, Heap-Zuwachs 78072 B)  – 1.0999999998603016
+OK   u12-query-bad-percent.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u12-query-bad-percent.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u12-query-bad-percent.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u12-query-bad-percent.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u12-query-bad-percent.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 77676 B)  – 0.9000000001396984
+OK   u13-template-query-param.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u13-template-query-param.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u13-template-query-param.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u13-template-query-param.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-template) → keine Planfenster, 0 Treffer  – 0
+OK   u13-template-query-param.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.1 ms, Heap-Zuwachs 12743 B)  – 0.09999999986030161
+OK   u14-template-missing.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u14-template-missing.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u14-template-missing.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u14-template-missing.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-template) → keine Planfenster, 0 Treffer  – 0
+OK   u14-template-missing.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.2 ms, Heap-Zuwachs 12684 B)  – 0.19999999995343387
+OK   u15-usempd-false.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u15-usempd-false.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u15-usempd-false.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u15-usempd-false.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u15-usempd-false.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12753 B)  – 0.30000000004656613
+OK   u16-querystring.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u16-querystring.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u16-querystring.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u16-querystring.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u16-querystring.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12814 B)  – 0.30000000004656613
+OK   u17-ext-2016.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u17-ext-2016.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u17-ext-2016.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u17-ext-2016.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u17-ext-2016.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12602 B)  – 0.30000000004656613
+OK   u18-no-child.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u18-no-child.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u18-no-child.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u18-no-child.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u18-no-child.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.2 ms, Heap-Zuwachs 11948 B)  – 0.20000000018626451
+OK   u19-two-levels.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u19-two-levels.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u19-two-levels.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u19-two-levels.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-conflict) → keine Planfenster, 0 Treffer  – 0
+OK   u19-two-levels.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 14576 B)  – 0.6999999999534339
+OK   u20-two-on-element.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u20-two-on-element.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u20-two-on-element.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u20-two-on-element.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-conflict) → keine Planfenster, 0 Treffer  – 0
+OK   u20-two-on-element.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 13792 B)  – 0.30000000004656613
+OK   u21-too-many.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u21-too-many.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u21-too-many.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u21-too-many.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-limits) → keine Planfenster, 0 Treffer  – 0
+OK   u21-too-many.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 25560 B)  – 0.30000000004656613
+OK   u22-many-params.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u22-many-params.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u22-many-params.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u22-many-params.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u22-many-params.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 77700 B)  – 1.1999999999534339
+OK   u23-multi-baseurl.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 30, außerhalb 0, zulässige Projektionen 2/2)  – []
+OK   u23-multi-baseurl.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u23-multi-baseurl.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u23-multi-baseurl.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (30 eindeutig, fehlend 0)  – []
+OK   u23-multi-baseurl.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.9 ms, Heap-Zuwachs 209396 B)  – 1.8999999999068677
+OK   u24-value-attr.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u24-value-attr.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u24-value-attr.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u24-value-attr.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u24-value-attr.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12572 B)  – 0.30000000004656613
+OK   u25-foreign-attr.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u25-foreign-attr.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u25-foreign-attr.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u25-foreign-attr.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u25-foreign-attr.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 12999 B)  – 0.4000000001396984
+OK   u26-xlink.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u26-xlink.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u26-xlink.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u26-xlink.mpd: REJECT – Plan in jeder Projektion abgelehnt (xlink) → keine Planfenster, 0 Treffer  – 0
+OK   u26-xlink.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.1 ms, Heap-Zuwachs 3508 B)  – 0.10000000009313226
+OK   u27-state-scheme.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u27-state-scheme.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u27-state-scheme.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u27-state-scheme.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u27-state-scheme.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 11964 B)  – 0.30000000004656613
+OK   u28-subrepresentation.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u28-subrepresentation.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u28-subrepresentation.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u28-subrepresentation.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u28-subrepresentation.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12782 B)  – 0.30000000004656613
+OK   u29-empty-query.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u29-empty-query.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u29-empty-query.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u29-empty-query.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u29-empty-query.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.7 ms, Heap-Zuwachs 76092 B)  – 0.6999999999534339
+OK   u30-too-long.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u30-too-long.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u30-too-long.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u30-too-long.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u30-too-long.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.4 ms, Heap-Zuwachs 333256 B)  – 1.4000000001396984
+OK   u31-scheme-2016-urlqueryinfo.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u31-scheme-2016-urlqueryinfo.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u31-scheme-2016-urlqueryinfo.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u31-scheme-2016-urlqueryinfo.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u31-scheme-2016-urlqueryinfo.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.2 ms, Heap-Zuwachs 12424 B)  – 0.19999999995343387
+OK   u32-two-children.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u32-two-children.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u32-two-children.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u32-two-children.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u32-two-children.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.4 ms, Heap-Zuwachs 12920 B)  – 0.4000000001396984
+OK   u33-ext-child-2014.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u33-ext-child-2014.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u33-ext-child-2014.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u33-ext-child-2014.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u33-ext-child-2014.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12504 B)  – 0.30000000004656613
+OK   u34-foreign-sibling.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u34-foreign-sibling.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u34-foreign-sibling.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u34-foreign-sibling.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u34-foreign-sibling.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12664 B)  – 0.30000000004656613
+OK   u35-query-too-long.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u35-query-too-long.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u35-query-too-long.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u35-query-too-long.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u35-query-too-long.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.9 ms, Heap-Zuwachs 77648 B)  – 0.9000000001396984
+OK   u36-shared-list.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u36-shared-list.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u36-shared-list.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u36-shared-list.mpd: REJECT – Plan in jeder Projektion abgelehnt (error:track-collision) → keine Planfenster, 0 Treffer  – 0
+OK   u36-shared-list.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.2 ms, Heap-Zuwachs 89646 B)  – 1.1999999999534339
+OK   u37-long-init.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 15, außerhalb 0, zulässige Projektionen 1/1)  – []
+OK   u37-long-init.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u37-long-init.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u37-long-init.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (15 eindeutig, fehlend 0)  – []
+OK   u37-long-init.mpd: Laufzeit Index ≤ 1500 ms (gemessen 1.1 ms, Heap-Zuwachs 294660 B)  – 1.1000000000931323
+OK   u38-child-of-queryinfo.mpd: PLAN – kein Treffer außerhalb des zulässigen Helper-Plans (Treffer 0, außerhalb 0, zulässige Projektionen 0/1)  – []
+OK   u38-child-of-queryinfo.mpd: AMBIG – keine Zuordnung mehrdeutiger Adressen (kein first-wins)  – []
+OK   u38-child-of-queryinfo.mpd: SOUND – Treffer genau an der Position des Helper-Modells  – []
+OK   u38-child-of-queryinfo.mpd: REJECT – Plan in jeder Projektion abgelehnt (urlparam-unsupported) → keine Planfenster, 0 Treffer  – 0
+OK   u38-child-of-queryinfo.mpd: Laufzeit Index ≤ 1500 ms (gemessen 0.3 ms, Heap-Zuwachs 12800 B)  – 0.30000000004656613
+OK   Pflicht s02-text-image-first: unzulässige Treffer (Text/Bild) 14 → 0  – {'hits': 10, 'offplan': 0, 'amb': 0, 'adm': 1, 'proj': 1, 'ms': 3.3, 'heap': 499141}
+OK   Pflicht g10-avc-and-hevc: unzulässige Treffer (HEVC) 5 → 0  – {'hits': 10, 'offplan': 0, 'amb': 0, 'adm': 1, 'proj': 1, 'ms': 0.8, 'heap': 75155}
+OK   Pflicht g08-lc-and-he-aac: HE-AAC (nicht in den Download-Optionen) ohne Treffer, AAC-LC/Video erhalten  – {'hits': 15, 'offplan': 0, 'amb': 0, 'adm': 1, 'proj': 1, 'ms': 0.8, 'heap': 96785}
+OK   Pflicht s01-two-periods.mpd: Plan abgelehnt → 0 Treffer (keine Planfenster)  – {'hits': 0, 'offplan': 0, 'amb': 0, 'adm': 0, 'proj': 1, 'ms': 7.6, 'heap': -116912}
+OK   Pflicht s04-windows-differ.mpd: Plan abgelehnt → 0 Treffer (keine Planfenster)  – {'hits': 0, 'offplan': 0, 'amb': 0, 'adm': 0, 'proj': 1, 'ms': 0.8, 'heap': 79222}
+OK   Pflicht s06-list-dup-pto.mpd: Plan abgelehnt → 0 Treffer (keine Planfenster)  – {'hits': 0, 'offplan': 0, 'amb': 0, 'adm': 0, 'proj': 1, 'ms': 1, 'heap': 73535}
+OK   Pflicht s09-collision.mpd: Plan abgelehnt → 0 Treffer (keine Planfenster)  – {'hits': 0, 'offplan': 0, 'amb': 0, 'adm': 0, 'proj': 1, 'ms': 0.6, 'heap': 83346}
+OK   Pflicht s10-dynamic-with-dur.mpd: Plan abgelehnt → 0 Treffer (keine Planfenster)  – {'hits': 0, 'offplan': 0, 'amb': 0, 'adm': 0, 'proj': 1, 'ms': 0.4, 'heap': 48845}
+OK   Pflicht s08-alt-urilength: Projektion m:1 (uri-length, vom Helper ausgeschlossen) – 0 Treffer  – [None, None, None, None, None, None, None, None, None, None]
+OK   Pflicht s08-alt-urilength: Kontrollprojektion m:0 – alle 10 Stücke zugeordnet  – [{'rep': 0, 'idx': 0, 'init': False, 'alt': 'm:0'}, {'rep': 0, 'idx': 1, 'init': False, 'alt': 'm:0'}, {'rep': 0, 'idx': 2, 'init': False, 'alt': 'm:0'}, {'rep': 0, 'idx': 3, 'init': False, 'alt': 'm:0'}, {'rep': 0, 'idx': 4, 'init': False, 'alt': 'm:0'}, {'rep': 1, 'idx': 0, 'init': False, 'alt': 'm:0'}, {'rep': 1, 'idx': 1, 'init': False, 'alt': 'm:0'}, {'rep': 1, 'idx': 2, 'init': False, 'alt': 'm:0'}, {'rep': 1, 'idx': 3, 'init': False, 'alt': 'm:0'}, {'rep': 1, 'idx': 4, 'init': False, 'alt': 'm:0'}]
+OK   Pflicht s15: mehrdeutige Adresse q/<n> (Video unter q, Ton unter q) – nie zugeordnet  – [None, None, None, None, None]
+OK   Pflicht s15: eindeutige p/1 (Video) und r/1 (Ton) – zugeordnet  – [{'rep': 0, 'idx': 0, 'init': False, 'alt': 'r0:0'}, {'rep': 1, 'idx': 0, 'init': False, 'alt': 'r1:1'}]
+OK   Grenzfall 256 Projektionen: Index ≤ 3000 ms, Ergebnis begrenzt (gemessen 1.9 ms, Datensätze 0, Heap-Zuwachs 381884 B)  – {'fpErr': '', 'win': [{'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}, {'first': 0, 'count': 3600}], 'reps': 0, 'noplan': 16, 'overflow': False, 'ms': 1.8999999999068677, 'heap': 381884, 'm': [None], 'norm': ['https://cdn.example/m/x0/v0/1.m4s']}
+INFO Laufzeit/Speicher je MPD: {"b01-mpd-two-cdn.mpd": {"adm": 2, "amb": 0, "heap": 211641, "hits": 30, "ms": 1.3, "offplan": 0, "proj": 2}, "b02-period-two.mpd": {"adm": 2, "amb": 0, "heap": 207680, "hits": 30, "ms": 0.9, "offplan": 0, "proj": 2}, "b03-set-two.mpd": {"adm": 4, "amb": 0, "heap": 339299, "hits": 30, "ms": 1.4, "offplan": 0, "proj": 4}, "b04-rep-two.mpd": {"adm": 4, "amb": 0, "heap": 315306, "hits": 25, "ms": 1.3, "offplan": 0, "proj": 4}, "b05-nested.mpd": {"adm": 4, "amb": 0, "heap": 435440, "hits": 60, "ms": 2.3, "offplan": 0, "proj": 4}, "b06-absolute-override.mpd": {"adm": 2, "amb": 0, "heap": 232133, "hits": 20, "ms": 1.1, "offplan": 0, "proj": 2}, "b07-duplicate.mpd": {"adm": 2, "amb": 0, "heap": 203188, "hits": 15, "ms": 1, "offplan": 0, "proj": 2}, "b08-too-many-per-element.mpd": {"adm": 0, "amb": 0, "heap": 15540, "hits": 0, "ms": 0.2, "offplan": 0, "proj": 9}, "b09-too-many-combinations.mpd": {"adm": 0, "amb": 0, "heap": 33353, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 20}, "b10-invalid-alternative.mpd": {"adm": 0, "amb": 0, "heap": 39652, "hits": 0, "ms": 1.1, "offplan": 0, "proj": 2}, "b11-empty-alternative.mpd": {"adm": 0, "amb": 0, "heap": 31285, "hits": 0, "ms": 0.5, "offplan": 0, "proj": 2}, "b12-different-paths.mpd": {"adm": 2, "amb": 0, "heap": 204836, "hits": 30, "ms": 1.4, "offplan": 0, "proj": 2}, "b13-relative-and-absolute.mpd": {"adm": 2, "amb": 0, "heap": 201898, "hits": 30, "ms": 1.5, "offplan": 0, "proj": 2}, "b14-private-target.mpd": {"adm": 2, "amb": 0, "heap": 202104, "hits": 30, "ms": 1.2, "offplan": 0, "proj": 2}, "b15-local-name.mpd": {"adm": 2, "amb": 0, "heap": 200492, "hits": 30, "ms": 1.9, "offplan": 0, "proj": 2}, "g01-number-timeline.mpd": {"adm": 1, "amb": 0, "heap": 82344, "hits": 15, "ms": 1, "offplan": 0, "proj": 1}, "g02-number-duration.mpd": {"adm": 1, "amb": 0, "heap": 70216, "hits": 15, "ms": 0.5, "offplan": 0, "proj": 1}, "g03-time-timeline.mpd": {"adm": 1, "amb": 0, "heap": 74410, "hits": 15, "ms": 0.7, "offplan": 0, "proj": 1}, "g04-list-timeline.mpd": {"adm": 1, "amb": 0, "heap": 116232, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 1}, "g05-list-duration.mpd": {"adm": 1, "amb": 0, "heap": 100612, "hits": 15, "ms": 0.8, "offplan": 0, "proj": 1}, "g06-packager-tail.mpd": {"adm": 1, "amb": 0, "heap": 74913, "hits": 16, "ms": 1.2, "offplan": 0, "proj": 1}, "g07-audio-beyond-end.mpd": {"adm": 1, "amb": 0, "heap": 73524, "hits": 15, "ms": 0.8, "offplan": 0, "proj": 1}, "g08-lc-and-he-aac.mpd": {"adm": 1, "amb": 0, "heap": 96785, "hits": 15, "ms": 0.8, "offplan": 0, "proj": 1}, "g09-baseurl-chain.mpd": {"adm": 1, "amb": 0, "heap": 85784, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 1}, "g10-avc-and-hevc.mpd": {"adm": 1, "amb": 0, "heap": 75155, "hits": 10, "ms": 0.8, "offplan": 0, "proj": 1}, "n01-list-audio-24s.mpd": {"adm": 0, "amb": 0, "heap": 97186, "hits": 0, "ms": 1.4, "offplan": 0, "proj": 1}, "n02-timeline-gap.mpd": {"adm": 0, "amb": 0, "heap": 70374, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n03-timeline-overlap.mpd": {"adm": 0, "amb": 0, "heap": 70265, "hits": 0, "ms": 1.2, "offplan": 0, "proj": 1}, "n04-video-12s.mpd": {"adm": 0, "amb": 0, "heap": 69888, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n05-audio-16s.mpd": {"adm": 0, "amb": 0, "heap": 70012, "hits": 0, "ms": 0.8, "offplan": 0, "proj": 1}, "n06-init-missing.mpd": {"adm": 0, "amb": 0, "heap": 63716, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n07-segmentbase.mpd": {"adm": 0, "amb": 0, "heap": 64713, "hits": 0, "ms": 0.6, "offplan": 0, "proj": 1}, "n08-time-without-timeline.mpd": {"adm": 0, "amb": 0, "heap": 65596, "hits": 0, "ms": 1.7, "offplan": 0, "proj": 1}, "n09-hevc.mpd": {"adm": 0, "amb": 0, "heap": 69868, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "n10-opus-in-mp4.mpd": {"adm": 0, "amb": 0, "heap": 69856, "hits": 0, "ms": 0.7, "offplan": 0, "proj": 1}, "n11-muxed.mpd": {"adm": 0, "amb": 0, "heap": 69934, "hits": 0, "ms": 0.6, "offplan": 0, "proj": 1}, "n12-he-aac-only.mpd": {"adm": 0, "amb": 0, "heap": 70880, "hits": 0, "ms": 0.6, "offplan": 0, "proj": 1}, "n13-no-audio.mpd": {"adm": 0, "amb": 0, "heap": 49892, "hits": 0, "ms": 0.7, "offplan": 0, "proj": 1}, "n14-dynamic.mpd": {"adm": 0, "amb": 0, "heap": 66688, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n15-multiperiod.mpd": {"adm": 0, "amb": 0, "heap": 130793, "hits": 0, "ms": 1.5, "offplan": 0, "proj": 1}, "n16-drm.mpd": {"adm": 0, "amb": 0, "heap": 71077, "hits": 0, "ms": 0.7, "offplan": 0, "proj": 1}, "n17-duration-and-timeline.mpd": {"adm": 0, "amb": 0, "heap": 26676, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "n18-addressing-mixed.mpd": {"adm": 0, "amb": 0, "heap": 24295, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "n19-baseurl-multiple.mpd": {"adm": 2, "amb": 0, "heap": 198660, "hits": 30, "ms": 1.2, "offplan": 0, "proj": 2}, "n20-segments-per-track.mpd": {"adm": 0, "amb": 0, "heap": 69328, "hits": 0, "ms": 0.8, "offplan": 0, "proj": 1}, "n21-expansion-limit.mpd": {"adm": 0, "amb": 0, "heap": 686490, "hits": 0, "ms": 84.2, "offplan": 0, "proj": 1}, "n22-zero-duration.mpd": {"adm": 0, "amb": 0, "heap": 68804, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n23-timeline-repeat.mpd": {"adm": 0, "amb": 0, "heap": 70062, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n24-segment-over-1h.mpd": {"adm": 0, "amb": 0, "heap": -732237, "hits": 0, "ms": 1.5, "offplan": 0, "proj": 1}, "n25-track-collision.mpd": {"adm": 0, "amb": 0, "heap": 70241, "hits": 0, "ms": 1, "offplan": 0, "proj": 1}, "n26-options-limit.mpd": {"adm": 0, "amb": 0, "heap": 540251, "hits": 0, "ms": 3, "offplan": 0, "proj": 1}, "n27-size-limit.mpd": {"adm": 0, "amb": 0, "heap": 73786, "hits": 0, "ms": 0.9, "offplan": 0, "proj": 1}, "n28-journal-limit.mpd": {"adm": 1, "amb": 0, "heap": 823496, "hits": 0, "ms": 6.5, "offplan": 0, "proj": 1}, "n29-duration-unknown.mpd": {"adm": 0, "amb": 0, "heap": 65904, "hits": 0, "ms": 0.6, "offplan": 0, "proj": 1}, "n30-type-unknown.mpd": {"adm": 0, "amb": 0, "heap": 68839, "hits": 0, "ms": 0.7, "offplan": 0, "proj": 1}, "n31-essential-unknown.mpd": {"adm": 0, "amb": 0, "heap": 72033, "hits": 0, "ms": 1, "offplan": 0, "proj": 1}, "s01-two-periods.mpd": {"adm": 0, "amb": 0, "heap": -116912, "hits": 0, "ms": 7.6, "offplan": 0, "proj": 1}, "s02-text-image-first.mpd": {"adm": 1, "amb": 0, "heap": 499141, "hits": 10, "ms": 3.3, "offplan": 0, "proj": 1}, "s03-excluded-middle.mpd": {"adm": 1, "amb": 0, "heap": 127588, "hits": 10, "ms": 2.2, "offplan": 0, "proj": 1}, "s04-windows-differ.mpd": {"adm": 0, "amb": 0, "heap": 79222, "hits": 0, "ms": 0.8, "offplan": 0, "proj": 1}, "s05-time-r-1.mpd": {"adm": 1, "amb": 0, "heap": 1454439, "hits": 25, "ms": 8.3, "offplan": 0, "proj": 1}, "s06-list-dup-pto.mpd": {"adm": 0, "amb": 0, "heap": 73535, "hits": 0, "ms": 1, "offplan": 0, "proj": 1}, "s07-query.mpd": {"adm": 1, "amb": 0, "heap": 60832, "hits": 10, "ms": 0.5, "offplan": 0, "proj": 1}, "s08-alt-urilength.mpd": {"adm": 1, "amb": 0, "heap": 466739, "hits": 10, "ms": 4.9, "offplan": 0, "proj": 2}, "s09-collision.mpd": {"adm": 0, "amb": 0, "heap": 83346, "hits": 0, "ms": 0.6, "offplan": 0, "proj": 1}, "s10-dynamic-with-dur.mpd": {"adm": 0, "amb": 0, "heap": 48845, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "s11-startnumber-big.mpd": {"adm": 1, "amb": 0, "heap": 53374, "hits": 10, "ms": 0.6, "offplan": 0, "proj": 1}, "s12-number-timeline-pto.mpd": {"adm": 1, "amb": 0, "heap": 54561, "hits": 7, "ms": 0.7, "offplan": 0, "proj": 1}, "s13-identical-alts.mpd": {"adm": 2, "amb": 0, "heap": 147064, "hits": 10, "ms": 0.7, "offplan": 0, "proj": 2}, "s14-rep-alts.mpd": {"adm": 2, "amb": 0, "heap": 136166, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 2}, "s15-cross-alt-ambiguous.mpd": {"adm": 3, "amb": 0, "heap": 247157, "hits": 10, "ms": 1.3, "offplan": 0, "proj": 4}, "u01-mpd-essential.mpd": {"adm": 1, "amb": 0, "heap": 82413, "hits": 15, "ms": 1.6, "offplan": 0, "proj": 1}, "u02-mpd-supplemental.mpd": {"adm": 1, "amb": 0, "heap": 77556, "hits": 15, "ms": 1.1, "offplan": 0, "proj": 1}, "u03-no-descriptor.mpd": {"adm": 1, "amb": 0, "heap": 73660, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 1}, "u04-period-supplemental.mpd": {"adm": 1, "amb": 0, "heap": 78100, "hits": 15, "ms": 1.4, "offplan": 0, "proj": 1}, "u05-period-essential.mpd": {"adm": 0, "amb": 0, "heap": 11432, "hits": 0, "ms": 0.5, "offplan": 0, "proj": 1}, "u06-set-video-only.mpd": {"adm": 1, "amb": 0, "heap": 78280, "hits": 15, "ms": 0.7, "offplan": 0, "proj": 1}, "u07-rep-level.mpd": {"adm": 1, "amb": 0, "heap": 78892, "hits": 15, "ms": 1, "offplan": 0, "proj": 1}, "u08-template-query.mpd": {"adm": 1, "amb": 0, "heap": 80568, "hits": 15, "ms": 1, "offplan": 0, "proj": 1}, "u09-duplicate-param.mpd": {"adm": 1, "amb": 0, "heap": 78944, "hits": 15, "ms": 1.3, "offplan": 0, "proj": 1}, "u10-segmentlist.mpd": {"adm": 1, "amb": 0, "heap": 77471, "hits": 10, "ms": 1.3, "offplan": 0, "proj": 1}, "u11-order-percent.mpd": {"adm": 1, "amb": 0, "heap": 78072, "hits": 15, "ms": 1.1, "offplan": 0, "proj": 1}, "u12-query-bad-percent.mpd": {"adm": 1, "amb": 0, "heap": 77676, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 1}, "u13-template-query-param.mpd": {"adm": 0, "amb": 0, "heap": 12743, "hits": 0, "ms": 0.1, "offplan": 0, "proj": 1}, "u14-template-missing.mpd": {"adm": 0, "amb": 0, "heap": 12684, "hits": 0, "ms": 0.2, "offplan": 0, "proj": 1}, "u15-usempd-false.mpd": {"adm": 0, "amb": 0, "heap": 12753, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u16-querystring.mpd": {"adm": 0, "amb": 0, "heap": 12814, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u17-ext-2016.mpd": {"adm": 0, "amb": 0, "heap": 12602, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u18-no-child.mpd": {"adm": 0, "amb": 0, "heap": 11948, "hits": 0, "ms": 0.2, "offplan": 0, "proj": 1}, "u19-two-levels.mpd": {"adm": 0, "amb": 0, "heap": 14576, "hits": 0, "ms": 0.7, "offplan": 0, "proj": 1}, "u20-two-on-element.mpd": {"adm": 0, "amb": 0, "heap": 13792, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u21-too-many.mpd": {"adm": 0, "amb": 0, "heap": 25560, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u22-many-params.mpd": {"adm": 1, "amb": 0, "heap": 77700, "hits": 15, "ms": 1.2, "offplan": 0, "proj": 1}, "u23-multi-baseurl.mpd": {"adm": 2, "amb": 0, "heap": 209396, "hits": 30, "ms": 1.9, "offplan": 0, "proj": 2}, "u24-value-attr.mpd": {"adm": 0, "amb": 0, "heap": 12572, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u25-foreign-attr.mpd": {"adm": 0, "amb": 0, "heap": 12999, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "u26-xlink.mpd": {"adm": 0, "amb": 0, "heap": 3508, "hits": 0, "ms": 0.1, "offplan": 0, "proj": 1}, "u27-state-scheme.mpd": {"adm": 0, "amb": 0, "heap": 11964, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u28-subrepresentation.mpd": {"adm": 0, "amb": 0, "heap": 12782, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u29-empty-query.mpd": {"adm": 1, "amb": 0, "heap": 76092, "hits": 15, "ms": 0.7, "offplan": 0, "proj": 1}, "u30-too-long.mpd": {"adm": 1, "amb": 0, "heap": 333256, "hits": 15, "ms": 1.4, "offplan": 0, "proj": 1}, "u31-scheme-2016-urlqueryinfo.mpd": {"adm": 0, "amb": 0, "heap": 12424, "hits": 0, "ms": 0.2, "offplan": 0, "proj": 1}, "u32-two-children.mpd": {"adm": 0, "amb": 0, "heap": 12920, "hits": 0, "ms": 0.4, "offplan": 0, "proj": 1}, "u33-ext-child-2014.mpd": {"adm": 0, "amb": 0, "heap": 12504, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u34-foreign-sibling.mpd": {"adm": 0, "amb": 0, "heap": 12664, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}, "u35-query-too-long.mpd": {"adm": 1, "amb": 0, "heap": 77648, "hits": 15, "ms": 0.9, "offplan": 0, "proj": 1}, "u36-shared-list.mpd": {"adm": 0, "amb": 0, "heap": 89646, "hits": 0, "ms": 1.2, "offplan": 0, "proj": 1}, "u37-long-init.mpd": {"adm": 1, "amb": 0, "heap": 294660, "hits": 15, "ms": 1.1, "offplan": 0, "proj": 1}, "u38-child-of-queryinfo.mpd": {"adm": 0, "amb": 0, "heap": 12800, "hits": 0, "ms": 0.3, "offplan": 0, "proj": 1}}
+ERGEBNIS: 565 von 565

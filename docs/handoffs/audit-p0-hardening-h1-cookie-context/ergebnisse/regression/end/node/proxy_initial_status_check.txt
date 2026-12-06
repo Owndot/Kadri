@@ -1,0 +1,1 @@
+PASS: actual proxyLoop retry initial timeout/error without re-pull, duplicate GET/upload or slot leak; confirmed terminals and three-error limit stop; other jobs proceed

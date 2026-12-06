@@ -1,0 +1,3 @@
+ok   public/clip-360-h264.mp4 shows the same 60 s clip as HLS
+ok   public/clip-180-h264.mp4 shows the same 60 s clip as HLS
+PASS: declared MP4 alternatives contain the complete HLS clip (duration, streams, picture over the whole run)

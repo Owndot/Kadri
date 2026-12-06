@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..e60114e 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -289,7 +289,7 @@
+             if (out.reps.length >= DASH_IDX.records) { out.overflow = true; return; }
+             const rec = dashIndexRep(r, a, per, alt.base, g, gs, alt.sel.join(';'), out, upq && upq[g] === true ? upQuery : null);
+             if (!rec) return;
+-            const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;
++            const w = admit && admit.size ? admit.get(g + '|' + alt.sel.join(';')) : (win && win[g]);
+             if (!w || !Number.isSafeInteger(w.first) || !Number.isSafeInteger(w.count) || w.first < 0 || w.count <= 0) { out.noplan++; return; }
+             rec.lo = w.first; rec.hi = w.first + w.count;   // Planfenster [lo, hi)
+             // gleiche Adressen über verschiedene Alternativen: einmal (die erste Alternative in Dokumentreihenfolge)

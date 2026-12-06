@@ -1,0 +1,12 @@
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-ah: Server sah Authorization bei der Navigation)
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-bs: Server sah Authorization bei der Navigation)
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-aw: Server sah Authorization bei der Navigation)
+INFO K1 https A (Sitzung) → http A /auth (Anmeldung der http-Origin hinterlegt): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["http", "cdn.audit-a.test", ["dflt", "lax", "strict"], true]]
+FAIL K1 https A (Sitzung) → http A /auth (Anmeldung der http-Origin hinterlegt): zweiter Schritt OHNE Authorization  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/r", "tag": "k1", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796595423.488}, {"scheme": "http", "host": "cdn.audit-a.test", "path": "/auth", "tag": "k1", "cookies": ["dflt", "lax", "strict"], "auth": true, "t": 1796595423.531}]
+INFO K2 https A (Sitzung) → https B /auth (Anmeldung für B hinterlegt): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["https", "cdn.audit-b.test", [], true]]
+FAIL K2 https A (Sitzung) → https B /auth (Anmeldung für B hinterlegt): zweiter Schritt OHNE Authorization  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/r", "tag": "k2", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796595423.543}, {"scheme": "https", "host": "cdn.audit-b.test", "path": "/auth", "tag": "k2", "cookies": [], "auth": true, "t": 1796595423.547}]
+INFO K3 https A (Sitzung) → https www.A /auth (dieselbe Site, Positivkontrolle): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["https", "www.audit-a.test", ["__Host-h", "dflt", "hostonly", "lax", "nonesec", "strict"], true]]
+OK   K3 https A (Sitzung) → https www.A /auth (dieselbe Site, Positivkontrolle): zweiter Schritt mit Authorization (dieselbe Site, erlaubt)
+OK   K4 direkte Anfrage an https B /auth aus A (fremde Site, anonym) → kein Authorization
+ERGEBNIS: 5 von 7 (INFO 3, INVALID 0)
+EXIT 1

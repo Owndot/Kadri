@@ -1,0 +1,99 @@
+PASS hlsplan: op, v:1, url, bind
+PASS hlsstart: op, v:1, id, planId, option, bind, name
+PASS hlsstart ohne Name
+PASS hlsplan wird nach Sitzungswechsel wiederholt, hlsstart nicht
+PASS abgelehnt: hlsplan ohne Bindung
+PASS abgelehnt: hlsplan mit Cookie
+PASS abgelehnt: hlsplan mit Referer
+PASS abgelehnt: hlsplan mit Headern
+PASS abgelehnt: hlsplan mit Kennung
+PASS abgelehnt: hlsplan URL file:
+PASS abgelehnt: hlsplan URL mit Leerzeichen
+PASS abgelehnt: hlsplan URL > 2048
+PASS abgelehnt: Bindung mit Zusatzfeld
+PASS abgelehnt: Bindung ohne rev
+PASS abgelehnt: Bindung Player mit Leerzeichen
+PASS abgelehnt: Bindung Player leer
+PASS abgelehnt: Bindung gen negativ
+PASS abgelehnt: Bindung gen Bruchzahl
+PASS abgelehnt: Bindung gen zu groß
+PASS abgelehnt: Bindung als Text
+PASS abgelehnt: hlsstart ohne Plan
+PASS abgelehnt: hlsstart Plan zu kurz
+PASS abgelehnt: hlsstart Option groß
+PASS abgelehnt: hlsstart mit URL
+PASS abgelehnt: hlsstart Name mit Anführungszeichen
+PASS abgelehnt: hlsstart Name > 120
+PASS HLS plan diagnostic preserves bounded phase/count and strips all extra fields
+PASS HLS plan rejection stores no job and causes no media request
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Old/malformed plan diagnostic omitted, existing failure retained
+PASS Actual service delivers only sanitized planning diagnostic to the content script
+PASS P4c HLS: veralteter Stand – Plan nennt keinen laufenden Auftrag — null
+PASS P4c HLS: neuer Start derselben Quelle nach dem Ende — {"job":{"id":"00000000000000000000000000000002","name":"x","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708136,"kind":"hls","done":0,"of":11,"phase":"fetch"},"existing":false}
+PASS P4c HLS (nicht angekommen): unbestätigt, Nachprüfung geplant — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"unconfirmed","bytes":0,"total":-1,"reason":"","at":1796597708137,"kind":"hls","done":0,"of":0,"phase":""},"existing":false}
+PASS P4c HLS (nicht angekommen): läuft, genau ein erneuter hlsstart mit derselben Kennung und demselben Plan — {"j":{"id":"00000000000000000000000000000001","key":"17d055e3ac5fa551ff8ecba3b7f61f690d86a8de302bb50dce568103a2d27e1a","skey":"e192544446a3b10fd022030610c82f73ca2898116ba0f37754cd1fbe1ffc7ce7","kind":"hls","name":"x","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":11,"phase":"fetch","at":1796597708137,"seen":1796597708137,"wait":"","loc":null},"ids":["00000000000000000000000000000001","00000000000000000000000000000001"]}
+PASS P4c HLS: Speicher weiterhin ohne Plan, URL oder Token
+PASS P4c HLS (angekommen): unbestätigt, Nachprüfung geplant — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"unconfirmed","bytes":0,"total":-1,"reason":"","at":1796597708158,"kind":"hls","done":0,"of":0,"phase":""},"existing":false}
+PASS P4c HLS (angekommen): läuft, kein zweiter hlsstart — {"j":{"id":"00000000000000000000000000000001","key":"17d055e3ac5fa551ff8ecba3b7f61f690d86a8de302bb50dce568103a2d27e1a","skey":"e192544446a3b10fd022030610c82f73ca2898116ba0f37754cd1fbe1ffc7ce7","kind":"hls","name":"x","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":11,"phase":"fetch","at":1796597708158,"seen":1796597708158,"wait":"","loc":null},"ids":["00000000000000000000000000000001"]}
+PASS P4c HLS: Speicher weiterhin ohne Plan, URL oder Token
+PASS Fähigkeit: HLS nur, wenn der Status es meldet — {"reachable":true,"supported":true,"hls":true,"ctx":false,"dash":false,"dashAlt":false,"dashUrlq":false}
+PASS Plan: Optionen ohne Adressen, Dauer — {"planId":"d4b6f8f490075f4f83a7d7aed5b55b9b","duration":20,"options":[{"id":"1ae1b2c92b0a31ec6e371928","height":720,"width":1280,"bandwidth":2000000,"audio":{"lang":"de","name":"Deutsch"},"codecs":"ok"},{"id":"219550b0a944bcd8183c0a91","height":360,"width":640,"bandwidth":600000,"audio":"muxed","codecs":"unknown"}],"job":null}
+PASS Plan: gesendet nur url + bind
+PASS Start: läuft, Art hls, Fortschritt Teile — {"job":{"id":"00000000000000000000000000000001","name":"Mein Stream","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708179,"kind":"hls","done":0,"of":11,"phase":"fetch"},"existing":false}
+PASS Start: Kennung VOR dem Senden gespeichert
+PASS Start: nur id, planId, option, bind, name gesendet — {"id":"00000000000000000000000000000001","planId":"d4b6f8f490075f4f83a7d7aed5b55b9b","option":"1ae1b2c92b0a31ec6e371928","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"name":"Mein Stream"}
+PASS Speicher: keine URL, kein Token, kein Plan — [{"id":"00000000000000000000000000000001","key":"17d055e3ac5fa551ff8ecba3b7f61f690d86a8de302bb50dce568103a2d27e1a","skey":"e192544446a3b10fd022030610c82f73ca2898116ba0f37754cd1fbe1ffc7ce7","kind":"hls","name":"Mein Stream","named":true,"state":"starting","bytes":0,"total":-1,"reason":"","done":0,"of":0,"phase":"","at":1796597708179,"seen":0}]
+[{"id":"00000000000000000000000000000001","key":"17d055e3ac5fa551ff8ecba3b7f61f690d86a8de302bb50dce568103a2d27e1a","skey":"e192544446a3b10fd022030610c82f73ca2898116ba0f37754cd1fbe1ffc7ce7","kind":"hls","name":"Mein Stream","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":11,"phase":"fetch","at":1796597708179,"seen":1796597708179,"wait":"","loc":null}]
+PASS Gleiche Quelle läuft: Plan nennt den Auftrag
+PASS Doppelter Start derselben Quelle: derselbe Auftrag, kein zweiter hlsstart
+PASS Status über dlstatus, Phase sichtbar — {"job":{"id":"00000000000000000000000000000001","name":"Mein Stream","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708179,"kind":"hls","done":0,"of":11,"phase":"mux"},"reachable":true}
+PASS Art wechselt in der Antwort (MP4 statt HLS): verworfen, nicht übernommen — {"job":{"id":"00000000000000000000000000000001","name":"Mein Stream","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708179,"check":"protocol","kind":"hls","done":0,"of":11,"phase":"mux"},"reachable":false,"error":"protocol"}
+PASS Abgelaufener Plan: neu geplant und gestartet — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708180,"kind":"hls","done":0,"of":11,"phase":"fetch"},"existing":false}
+PASS Abgelaufener Plan: dieselbe Kennung, gleichwertige Option des neuen Plans (gleiche Qualität) — [360]
+PASS Ablehnung: Fehler plan-rejected mit Grund, kein gespeicherter Auftrag — option_unknown
+PASS Unbekannter Plan (z. B. Hintergrund neu gestartet): nichts gesendet
+PASS Plan abgelehnt: Grund weitergegeben
+PASS Alter Helfer: MP4 ja, HLS nein — {"reachable":true,"supported":true,"hls":false,"ctx":false,"dash":false,"dashAlt":false,"dashUrlq":false}
+PASS Alter Helfer: hlsplan → unsupported
+PASS Ungültige Planantwort (Optionskennung) → protocol
+PASS Mehr als 64 Optionen → protocol
+PASS Unterbrochen: Hinweis auf Fortsetzen — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Unterbrochen ohne Fehlerort: kein Ort weitergegeben — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Fehlerort übernommen (Code und Nummern) — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch","loc":{"at":"video_segment","index":3,"variant":1,"audio":0}},"reachable":true}
+PASS Fehlerort verworfen: {"at":"https://x.invalid/seg"} — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Fehlerort verworfen: {"at":"video_segment","at_index":"x"} — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Fehlerort verworfen: {"at":"video_segment","at_index":2.5} — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Fehlerort verworfen: {"at":"video_segment","at_index":1000000000} — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Fehlerort verworfen: {"at":"video_segment","at_variant":-2} — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"interrupted","bytes":0,"total":-1,"reason":"http_403","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"reachable":true}
+PASS Neuer Plan derselben Quelle nennt den unterbrochenen Auftrag
+PASS Fortsetzen: dieselbe Kennung, läuft wieder — {"job":{"id":"00000000000000000000000000000001","name":"x","state":"running","bytes":0,"total":-1,"reason":"","at":1796597708180,"kind":"hls","done":4,"of":11,"phase":"fetch"},"existing":true}
+PASS Fortsetzen nur bei unterbrochenem Auftrag (läuft schon → abgelehnt)
+PASS Fortsetzen mit dem Plan einer anderen Quelle (anderer Pfad) → abgelehnt, nichts gesendet
+PASS Abbruch: Absicht gespeichert, auch wenn der Helfer gerade nicht antwortet
+PASS Abgebrochener Auftrag lässt sich nicht fortsetzen
+PASS Auswahl: genau die gebundene, unverschlüsselte HLS-Liste ist auswählbar — [{"sourceId":"id000003","revision":1,"state":"attemptable","reason":null,"role":"unknown","identity":"played","loaded":true},{"sourceId":"id000005","revision":1,"state":"unavailable","reason":"protected","role":"unknown","identity":"played","loaded":true},{"sourceId":"id000004","revision":1,"state":"candidate","reason":"ambiguous","role":"unknown","identity":"declared","loaded":false}]
+PASS Auswahl: unsicher zugeordnet → nur Kandidat; verschlüsselt → nicht verfügbar; DASH nicht in der HLS-Auswahl
+PASS Auswahl: ohne HLS-Fähigkeit des Helfers nichts auswählbar
+PASS DASH: nur erkannt, nie angeboten
+PASS Auflösung: Adresse unverändert und Bindung {player, gen, rev} — {"ok":true,"url":"https://cdn.example/live/master.m3u8?t=1","bind":{"player":"id000002","gen":1,"rev":1}}
+PASS Bindung passt zur strengen Nachrichtenform
+PASS Auflösung: veraltete Revision abgelehnt
+PASS Auflösung: verschlüsselter Stream abgelehnt
+PASS hlsplan mit ref/ua in genau der Helfer-Form
+PASS hlsstart mit ref abgelehnt
+PASS hlsplan mit Pfad im ref abgelehnt
+PASS HLS: Plan und Neuplanung (plan_stale) mit ref und ua — [{"url":"https://media.example/stream/master.m3u8?token=SECRET123","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"ref":"https://site.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"},{"url":"https://media.example/stream/master.m3u8?token=SECRET123","bind":{"player":"p0a1b2c3d4e5f6a7b8c9d0e1","gen":2,"rev":5},"ref":"https://site.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}]
+PASS HLS: hlsstart nie mit Kontext
+PASS HLS: Kontext nie gespeichert
+PASS HLS: Helfer ohne ctx:1 → hlsplan ohne ref/ua (bisheriger Weg)
+PASS Service: hlsplan/start mit Herkunft der Seite und Browser-UA (ohne Pfad/Query) — [["hlsplan",{"ref":"https://www.page.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}],["start",{"ref":"https://www.page.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}]]
+PASS Service: ref/ua aus der Nachricht abgelehnt
+PASS Service: Nicht-Web-Absender wie bisher abgelehnt
+RESULT hls-unit PASS 97/97

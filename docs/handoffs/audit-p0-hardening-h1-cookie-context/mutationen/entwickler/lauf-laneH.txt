@@ -1,0 +1,112 @@
+{"id": "H1-G1", "diffSha256": "daa33521f69849b54d8eb59c9e6cfa1036c66a8264b79d65f0269b78b4f0ed64", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe A unter fremder Hauptseite B (A→B), Zweck attachment- Kontrolle OK · Mutant FAIL
+    h1ctx      Zweck leer aus dem Hauptfenster → anonym (omit)              Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: iframe A unter fremder Hauptseite B (https), Zweck "su Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 64 von 209 · OK 64 · FAIL 145
+    guard      exit 1 ERGEBNIS: 19 von 23 · OK 19 · FAIL 4
+    h1ck       exit 1 ERGEBNIS: 33 von 80 · OK 33 · FAIL 47
+{"id": "H1-G2", "diffSha256": "5db1be1e5f845c9bc624d1a939620661a72c49923a85c0945214384638337fcc", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Zweck leer aus dem Hauptfenster → anonym (omit)              Kontrolle OK · Mutant FAIL
+    h1ctx      Zweck unbekannt aus dem Hauptfenster → anonym (omit)         Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: Hauptfenster https (Erstkontext), Zweck "" → keine Coo Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 205 von 209 · OK 205 · FAIL 4
+    h1ck       exit 1 ERGEBNIS: 76 von 80 · OK 76 · FAIL 4
+{"id": "H1-G3", "diffSha256": "89c5d1267d3e25b14f916b3fffef5559f01054bb1234ec22b6cf5f4260674a02", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe A unter fremder Hauptseite B (A→B), Diagnose „mit Bro Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: iframe A unter fremder Hauptseite B (https), Diagnose  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 186 von 209 · OK 186 · FAIL 23
+    h1ck       exit 1 ERGEBNIS: 75 von 80 · OK 75 · FAIL 5
+{"id": "H1-O1", "diffSha256": "4190403a48b32206c2a6088f4d8fe14a5d3fc67de6ffeff80b291f67d9a0fef0", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    h1ctx      opakes Hauptfenster (CSP sandbox, origin "null"), Zweck atta Kontrolle OK · Mutant FAIL
+    probe      B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker H Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "subti Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 181 von 209 · OK 181 · FAIL 28
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+    h1ck       exit 1 ERGEBNIS: 74 von 80 · OK 74 · FAIL 6
+{"id": "H1-O2", "diffSha256": "2912bc9a973c6ca0e5d8a4495cd5b3d4143c20874f7b9301f38a7104107c640e", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      origin einer anderen Site als sender.url, Zweck attachment-p Kontrolle OK · Mutant FAIL
+    h1ctx      origin derselben Site, andere Origin als sender.url, Zweck a Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 188 von 209 · OK 188 · FAIL 21
+{"id": "H1-L1", "diffSha256": "a762a2c4198a05d96184e79f9882c4f26965665380f52ae33f1b01feb33b1191", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      documentLifecycle prerender, Zweck attachment-probe → keine  Kontrolle OK · Mutant FAIL
+    h1ctx      documentLifecycle cached (Back/Forward-Cache), Zweck attachm Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 181 von 209 · OK 181 · FAIL 28
+{"id": "H1-U1", "diffSha256": "bca67520ce2d23ea0dee75fc1a81e28e0873aec24246d081635e41e29de99e12", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zw Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 202 von 209 · OK 202 · FAIL 7
+{"id": "H1-T1", "diffSha256": "a8c3d4a817acba2c9c7d33e953ce1e65386721e7f8b118959269d153f1f4e39a", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Tab-Adresse dieselbe Site, andere Origin, Zweck attachment-p Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 202 von 209 · OK 202 · FAIL 7
+{"id": "H1-F1", "diffSha256": "8bb3ff00a2a3b92d0a07646fe89a8cd8ec0ccc67b94d480a4eb40f60ff8aef96", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe derselben Origin, Zweck attachment-probe → keine Sitz Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: verschachtelt A→B→A (https), Zweck "subtitle" → keine  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 195 von 209 · OK 195 · FAIL 14
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    h1ck       exit 1 ERGEBNIS: 74 von 80 · OK 74 · FAIL 6
+{"id": "H1-R1", "diffSha256": "21524bac1dd4d1e6e561d3160bbcc1092b014444344bcdf928689569e3dbe07a", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      https-Sitzung: während der Kopfphase entfernt eine Regel Coo Kontrolle OK · Mutant FAIL
+    h1ck       P2-2 Weiterleitung https → http derselben Site (Herabstufung Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1
+    h1ck       exit 1 ERGEBNIS: 79 von 80 · OK 79 · FAIL 1
+{"id": "H1-C1", "diffSha256": "fef4efccf65143573bd9b539f3637d6029c72bcd123098a24717e15767fb7e05", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cook Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 206 von 209 · OK 206 · FAIL 3
+{"id": "H1-N1", "diffSha256": "a04bf9a7d29b7099aa09dfdb2de97d1ebc0ed73c2881a1ddb933ea79993624b8", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ck       P3-2 Navigation zwischen Port/Anfrage und Abruf              Kontrolle OK · Mutant FAIL
+    h1ck       exit 1 ERGEBNIS: 79 von 80 · OK 79 · FAIL 1
+{"id": "H1-FF", "diffSha256": "01ff10dab63e95569aa266d4a1944a5bc8af01e799bd8565f67053d80dc82794", "activation": {"firefox/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctxff    Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne orig Kontrolle OK · Mutant FAIL
+    h1ctxff    iframe A unter fremder Hauptseite B (A→B), Zweck attachment- Kontrolle OK · Mutant FAIL
+    h1ctxff    exit 1 ERGEBNIS: 29 von 200 · OK 29 · FAIL 171
+{"id": "H1-I1", "diffSha256": "68494dbdede3ee82ed526ebd13bd3df471e02b23587204e96a993dfef5f8a493", "activation": {"src/100-knopf-oberflaeche.js:0": true}, "detected": true, "cleanedUp": true}
+    h1tap      P3-1 synthetisch (offene Testoberfläche): HTMLElement.click( Kontrolle OK · Mutant FAIL
+    h1tap      P3-1 synthetisch (offene Testoberfläche): Zeiger-/Mausfolge  Kontrolle OK · Mutant FAIL
+    h1tap      exit 1 ERGEBNIS: 7 von 10 · OK 7 · FAIL 3
+{"id": "H1-I2", "diffSha256": "30ddffa7f63a73cf2849a866eac26cef55dfc356960c8141a31c447b7fc86a47", "activation": {"src/260-player-schliessen.js:0": true}, "detected": true, "cleanedUp": true}
+    h1tap      P3-1 synthetisch (offene Testoberfläche): HTMLElement.click( Kontrolle OK · Mutant FAIL
+    h1tap      exit 1 ERGEBNIS: 7 von 10 · OK 7 · FAIL 3
+{"id": "H1-A1", "diffSha256": "0a827c7f6f7302240ccebae5aaa224c54fd9ce6f951efb2a60171acb10527174", "activation": {"tools/build.js:0": true}, "detected": true, "cleanedUp": true}
+    h1guard    Produktfassung dieses Arbeitsbaums: Bau gelingt              Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 11 von 13 · OK 11 · FAIL 2
+{"id": "H1-A2", "diffSha256": "ddf4094ae1cba60dc2a22c4216f7dac582cf1901bac394d6eb19f8e8d5b6d34c", "activation": {"tools/build.js:0": true, "tools/build.js:1": true}, "detected": true, "cleanedUp": true}
+    h1guard    Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne  Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 19 von 26 · OK 19 · FAIL 7
+{"id": "H1-A3", "diffSha256": "3ce8dcc4961e7ad0662e3becd7b952b77422ddfeb574b032da420b178c15d970", "activation": {"tools/build.js:0": true}, "detected": true, "cleanedUp": true}
+    h1guard    Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Kontrolle OK · Mutant FAIL
+    h1guard    Bau (tools/build.js, vollständig) aus Quelle mit „offenes Sh Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 22 von 26 · OK 22 · FAIL 4
+{"id": "H1-A4", "diffSha256": "73e53fc853a959f464902abe159b11c5ccd469dcad8a75e46937281f14c47c15", "activation": {"tools/artifact-guard.js:0": true, "tools/artifact-guard.js:1": true}, "detected": true, "cleanedUp": true}
+    h1guard    Verunreinigung „offenes statt geschlossenes Shadow-DOM in co Kontrolle OK · Mutant FAIL
+    h1guard    Positivkontrolle Testfassung: offenes Shadow-DOM erkannt     Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 20 von 26 · OK 20 · FAIL 6
+{"id": "H1-S1", "diffSha256": "2871599d4cc3e4872649f6dfb373913d87de32bc036053187b2cb580e8be1cef", "activation": {"chrome/background.js:0": true}, "detected": false, "cleanedUp": true}
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant –
+    h1ctx      Ziel PSL: github.io-Nachbar → keine Sitzung                  Kontrolle OK · Mutant –
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "H1-S1g", "diffSha256": "64b040ceb3acc153ef2de52fc4a83c1f0bb15e1f2497236546fc56b093bacd6a", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel PSL: github.io-Nachbar → keine Sitzung                  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "H1-S2", "diffSha256": "61601f97e2d7dece4f977a160816e61f7ec97bbdd295b18971bfeeb479bd6990", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Ziel https-Dokument → http-Ziel derselben Site → keine Sitzu Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "M2x", "diffSha256": "181126b58d4d79299b90a6b28ddab9604353442d3a5baa9d2e6acfed04a3f360", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant FAIL
+    atpe       E5: andere Site                                              Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 51 von 55 · OK 51 · FAIL 4
+    atpe       exit 1 ERGEBNIS: 33 von 35 · OK 33 · FAIL 2
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+{"id": "M8x", "diffSha256": "fd708c09dba4185b090778ba42cfe95814d072f2c8848f4a39be355cf66bbb44", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 51 von 55 · OK 51 · FAIL 4
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+{"id": "M10x", "diffSha256": "131518e1e07da0ac37f1e36007759a0a9d4f7ddd55433251389bd00f77ada757", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true, "chrome/background.js:2": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: https-Seite, http-Quelle                         Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel https-Dokument → http-Ziel derselben Site → keine Sitzu Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1

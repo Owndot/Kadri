@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 58d4f82..a9fd892 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -323,7 +323,7 @@
+     dashEpochEv.add(e);
+     // synthetisch (dispatchEvent der Seite): nur restriktiv – neue Generation, keine positive Evidenz
+     if (e.isTrusted === false) dashEpochNew(v, 'seite-' + e.type, false, dashSrcOf(v));
+-    else dashEpochNew(v, e.type, true, dashSrcOf(v));
++    else if (!dashEpoch.get(v) || !dashEpoch.get(v).safe) dashEpochNew(v, e.type, true, dashSrcOf(v));
+   }
+   ['loadstart', 'emptied'].forEach((ty) => document.addEventListener(ty, dashEpochEvent, true));
+   // Listener am Element selbst (Shadow-DOM: nicht komponierte Medienereignisse erreichen das Dokument nicht)

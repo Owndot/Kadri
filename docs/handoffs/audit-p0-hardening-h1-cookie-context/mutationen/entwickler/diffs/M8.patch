@@ -1,0 +1,22 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..944a0d9 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -345,7 +345,7 @@ function typeProbeRefusal(m, sender, from) {
+   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
+   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
+   if (b.username || b.password) return 'Zugangsdaten';
+-  if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
++  
+   return '';
+ }
+ function typeProbeClassify(b) {
+@@ -442,7 +442,7 @@ api.runtime.onConnect.addListener((port) => {
+       if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
+       const res = await fetch(m.url, {
+         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
+-        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
++        credentials: (session || probe) ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+       });
+       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
+       await resetHeaders();   // fetch resolved at final headers, before consuming the response body

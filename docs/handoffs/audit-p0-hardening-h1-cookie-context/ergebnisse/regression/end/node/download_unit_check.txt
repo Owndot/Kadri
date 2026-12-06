@@ -1,0 +1,145 @@
+PASS dlstart mit id, url, name
+PASS dlstart ohne Name
+PASS dlstatus/dlcancel nur mit id
+PASS abgelehnt: Cookie-Feld
+PASS abgelehnt: Header-Feld
+PASS abgelehnt: Referer-Feld
+PASS abgelehnt: User-Agent-Feld
+PASS abgelehnt: dlstatus mit URL
+PASS abgelehnt: dlcancel mit Name
+PASS abgelehnt: Kennung groß geschrieben
+PASS abgelehnt: Kennung zu kurz
+PASS abgelehnt: Leerzeichen in der URL
+PASS abgelehnt: Zeilenumbruch in der URL
+PASS abgelehnt: Anführungszeichen in der URL
+PASS abgelehnt: javascript:
+PASS abgelehnt: file:
+PASS abgelehnt: ftp:
+PASS abgelehnt: URL > 2048
+PASS abgelehnt: Name mit Anführungszeichen
+PASS abgelehnt: Name mit Backslash
+PASS abgelehnt: Name mit Steuerzeichen
+PASS abgelehnt: Name mit U+2028
+PASS abgelehnt: Name mit einzelnem Surrogat
+PASS abgelehnt: Name > 120
+PASS abgelehnt: unbekannter Befehl
+PASS URL: Fragment entfernt
+PASS URL: Zugangsdaten abgelehnt
+PASS URL: Nicht-ASCII kodiert
+PASS URL: Anführungszeichen kodiert
+PASS URL: blob:/data: abgelehnt
+PASS Name: Steuerzeichen und Anführungszeichen ersetzt
+PASS Name: leer → Video
+PASS Name: höchstens 120, Surrogat-Paar nicht zerschnitten
+PASS Start: läuft beim Helfer — {"job":{"id":"00000000000000000000000000000001","name":"Mein Clip","state":"running","bytes":0,"total":1000,"reason":"","at":1796597695997},"existing":false}
+PASS Start: nur id, url, name gesendet — {"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Mein Clip"}
+PASS Start: Kennung VOR dem Senden gespeichert — [{"id":"00000000000000000000000000000001","key":"c4b2e9fa589cfbe2cab4a6b5b0e1509f19f4d789afe28fb25d80d99e7edc5dd8","name":"Mein Clip","named":true,"state":"starting","bytes":0,"total":-1,"reason":"","at":1796597695997,"seen":0}]
+PASS Speicher: keine URL, kein Host, keine Abfrage — [{"id":"00000000000000000000000000000001","key":"c4b2e9fa589cfbe2cab4a6b5b0e1509f19f4d789afe28fb25d80d99e7edc5dd8","name":"Mein Clip","named":true,"state":"starting","bytes":0,"total":-1,"reason":"","at":1796597695997,"seen":0}]
+[{"id":"00000000000000000000000000000001","key":"c4b2e9fa589cfbe2cab4a6b5b0e1509f19f4d789afe28fb25d80d99e7edc5dd8","name":"Mein Clip","named":true,"state":"running","bytes":0,"total":1000,"reason":"","at":1796597695997,"seen":1796597695997,"wait":""}]
+PASS Doppelter Start (gleiche Datei, läuft): derselbe Auftrag, kein zweiter dlstart
+PASS find: Auftrag zur Datei (z. B. nach Neustart des Players)
+PASS find: andere Datei → nichts
+PASS Fortschritt aus dlstatus — {"job":{"id":"00000000000000000000000000000001","name":"Mein Clip","state":"running","bytes":500,"total":1000,"reason":"","at":1796597695997},"reachable":true}
+PASS Fertig: Zustand done, Text ohne URL — {"job":{"id":"00000000000000000000000000000001","name":"Mein Clip","state":"done","bytes":500,"total":1000,"reason":"","at":1796597695997},"reachable":true}
+PASS Beendeter Auftrag: keine weitere Abfrage beim Helfer
+PASS Nach Abschluss: bewusster neuer Start = neuer Auftrag (neue Kennung)
+PASS Gleichzeitiger Doppeltipp: ein dlstart, ein Auftrag
+PASS P4c: veraltetes „läuft“ blockiert keinen neuen Download (Helfer meldet fertig) — {"job":{"id":"00000000000000000000000000000002","name":"Video","state":"running","bytes":0,"total":1000,"reason":"","at":1796597695998},"existing":false}
+PASS P4c: läuft wirklich noch → derselbe Auftrag, kein dritter dlstart
+PASS P4c: Helfer nicht erreichbar → lieber kein zweiter Start
+PASS P4c-3: unerreichbar → Auftrag mit Grund statt eines endlosen „Lädt …“ — [{"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":0,"total":1000,"reason":"","at":1796597695998,"check":"unreachable"},{"label":"Helfer-App nicht erreichbar – letzter bekannter Stand","progress":"0 % · 0,0 / 0,0 MB"}]
+PASS P4c-3: find bei unerreichbarem Helfer: gespeicherter Stand mit Grund (kein Fehler) — {"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":0,"total":1000,"reason":"","at":1796597695998,"check":"unreachable"}
+PASS P4c: find liefert den aktuellen Stand (fertig), nicht den veralteten — {"id":"00000000000000000000000000000002","name":"Video","state":"done","bytes":0,"total":1000,"reason":"","at":1796597695998}
+PASS P4c: unbestätigt → Nachprüfung geplant (2 s, ohne Player) — [{"ms":2000}]
+PASS P4c: Nachprüfung: Helfer hatte gestartet → läuft, kein zweiter dlstart, keine weitere Nachprüfung — {"id":"00000000000000000000000000000001","key":"c4b2e9fa589cfbe2cab4a6b5b0e1509f19f4d789afe28fb25d80d99e7edc5dd8","name":"Video","named":false,"state":"running","bytes":0,"total":1000,"reason":"","at":1796597695999,"seen":1796597695999,"wait":""}
+PASS P4c: Nachprüfung: nicht angekommen → genau ein erneuter dlstart mit derselben Kennung — ["00000000000000000000000000000001","00000000000000000000000000000001"]
+PASS P4c: Nachprüfungen begrenzt (2 s, 6 s, 20 s), Auftrag bleibt unbestätigt — [2000,6000,20000]
+PASS P4c-3: nach den Nachprüfungen kein endloses „Stand wird geprüft“, sondern der Grund — Start nicht bestätigt – Helfer-App nicht erreichbar (wird beim nächsten Öffnen geprüft)
+PASS P4c: wartet auf Internet: läuft weiter, Text „setzt automatisch fort“ — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":300,"total":1000,"reason":"","at":1796597696100,"wait":"offline"},"reachable":true}
+PASS P4c: neuer Versuch in Kürze — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":300,"total":1000,"reason":"","at":1796597696100,"wait":"retry"},"reachable":true}
+PASS P4c: unbekannter Wartegrund ignoriert — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":300,"total":1000,"reason":"","at":1796597696100},"reachable":true}
+PASS P4c: Liste zeigt den aktuellen Stand (done) ohne Abfrage durch den Player — [{"id":"00000000000000000000000000000001","name":"Video","state":"done","bytes":300,"total":1000,"reason":"","at":1796597696100}]
+PASS P4c: beendete Aufträge werden in der Liste nicht erneut abgefragt
+PASS Antwort verloren: Auftrag „unbestätigt“, nicht verworfen — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"unconfirmed","bytes":0,"total":-1,"reason":"","at":1796597696100},"existing":false}
+PASS … dlstatus klärt: Helfer hatte gestartet → läuft, kein zweiter dlstart — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":0,"total":1000,"reason":"","at":1796597696100},"reachable":true}
+PASS Nicht angekommen (Helfer kennt Kennung nicht): erneut mit derselben Kennung — ["00000000000000000000000000000001","00000000000000000000000000000001"]
+PASS Nach Neustart des Hintergrunds, Start unbekannt: „nicht bestätigt“, KEIN neuer dlstart — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"failed","bytes":0,"total":-1,"reason":"not_started","at":1796597696100},"reachable":true}
+PASS Nach Neustart des Hintergrunds, Helfer lädt: Stand übernommen
+PASS Helfer nicht erreichbar (kein Handshake): Fehler, kein Auftrag gespeichert
+PASS Nicht gekoppelt: Fehler „unpaired“, kein Auftrag, nur dieser eine Versuch (kein anderer Weg)
+PASS … fester Hinweistext
+PASS Sitzung beim Helfer abgelaufen (Neustart der App): genau einmal neu, dieselbe Kennung
+PASS Helfer ausgelastet: Fehler „helper-busy“, kein Auftrag
+PASS Alter Helfer ohne Downloads: „unsupported“
+PASS URL mit Zugangsdaten: nichts gesendet
+PASS Antwort für fremde Kennung: nicht übernommen (unbestätigt)
+PASS Fremder Grund-Text wird nicht übernommen
+PASS Abbruch: dlcancel gesendet, Zustand abgebrochen — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"cancelled","bytes":0,"total":1000,"reason":"","at":1796597696101},"reachable":true}
+PASS … dlstatus bestätigt „cancelled“
+PASS Abbruch, Helfer nicht erreichbar: Absicht dauerhaft gespeichert
+PASS Abbruchabsicht VOR dem Netzwerkaufruf gespeichert
+PASS Erneuter Tipp überholt ausstehenden Abbruch nicht
+PASS Nach Neustart zuerst Status, dann erforderlichen Abbruch zustellen
+PASS Abbruch eines unbestätigten Starts ohne Verbindung: „wird abgebrochen“
+PASS … Verbindung wieder da, Helfer lädt: dlcancel nachgeholt, abgebrochen — {"job":{"id":"00000000000000000000000000000001","name":"Video","state":"cancelled","bytes":0,"total":9,"reason":"","at":1796597696101},"reachable":true}
+PASS … und kein erneuter dlstart
+PASS Unbekannte Kennung ist keine Abbruchbestätigung
+PASS unknown nach Neustart: Abbruch bleibt, kein dlstart trotz erneuter URL
+PASS Verspäteter Start wird beim nächsten Abgleich abgebrochen
+PASS Abbruchantwort verloren: terminalen Helperstatus übernehmen, kein zweiter Abbruch nötig
+PASS Ausstehender Abbruch: eindeutiger Terminalzustand done gewinnt
+PASS Ausstehender Abbruch: eindeutiger Terminalzustand failed gewinnt
+PASS Ausstehender Abbruch: eindeutiger Terminalzustand interrupted gewinnt
+PASS Noch running nach dlcancel bestätigt keinen Abbruch
+PASS Wiederholter Statusfehler löscht Abbruchabsicht nicht
+PASS Höchstens 20 Aufträge gespeichert (älteste beendete fallen heraus)
+PASS Fähigkeit: Helfer mit Downloads
+PASS Fähigkeit: alter Helfer → nicht unterstützt
+PASS Fähigkeit: nicht gekoppelt → nicht erreichbar, nicht unterstützt
+PASS Text: 401/403 → Anmeldung verlangt, kein anderer Weg
+PASS Text: private Adresse
+PASS Text: Speicherberechtigung (Android 8–9)
+PASS Text: unbekannter Grund → allgemein
+PASS P4c-3: unterbrochen übernommen — {"id":"00000000000000000000000000000001","name":"Video","state":"interrupted","bytes":0,"total":1000,"reason":"","at":1796597696105}
+PASS P4c-3: vom Helfer fortgesetzt → wieder „läuft“ (unterbrochen ist nicht endgültig) — {"id":"00000000000000000000000000000001","name":"Video","state":"running","bytes":0,"total":1000,"reason":"","at":1796597696105}
+PASS P4c-3: erneuter Tipp, während der Helfer fortsetzt → derselbe Auftrag, kein zweiter dlstart
+PASS P4c-3: Menüliste fragt auch unterbrochene ab — [{"id":"00000000000000000000000000000001","name":"Video","state":"done","bytes":0,"total":1000,"reason":"","at":1796597696105}]
+PASS P4c-3: MP4 Prozent aus exakter Länge
+PASS P4c-3: MP4 Zähler über Nenner → kein Prozent, kein „von“, nicht auf 100 % abgeschnitten — 5,0 MB geladen
+PASS P4c-3: MP4 ohne Größe → nur geladene MB
+PASS P4c-3: HLS „12/25 Teile · 5,5 MB geladen“ — 12/25 Teile · 5,5 MB geladen
+PASS P4c-3: HLS nie Prozent oder Gesamtgröße (auch wenn ein alter Helfer eine Schätzung schickt) — 3/25 Teile · 5,0 MB geladen
+PASS P4c-3: HLS mehr fertige als alle Teile → keine Teilangabe (Fehler nicht verdeckt) — 1,0 MB geladen
+PASS P4c-3: HLS Phasen
+PASS P4c-3: fertig mit exakter Größe der gespeicherten Datei — {"label":"Gespeichert in Download/Video-Assistent","progress":"0,4 MB"}
+PASS P4c-3: abgerundet (nie mehr als vorhanden)
+PASS P4c-3: Startet mit gescheiterter Abfrage → Grund statt „Startet …“
+PASS P4c-3: ohne Grund bleibt „Startet …“ (Antwort steht noch aus)
+PASS Kontext: nur Herkunft (Pfad, Query, Fragment entfernt; Host klein)
+PASS Kontext: Zugangsdaten entfernt, Port bleibt
+PASS Kontext: Standardport entfällt
+PASS Kontext: nur http(s)
+PASS Kontext: IP-v6-Literal → kein Referer
+PASS Kontext: UA mit Anführungszeichen/Backslash/Steuerzeichen/Nicht-ASCII/fremder Form entfällt
+PASS dlstart mit ref/ua in genau der Helfer-Form
+PASS abgelehnt: ref mit Pfad
+PASS abgelehnt: ref mit Query
+PASS abgelehnt: ref ohne Schrägstrich
+PASS abgelehnt: ref mit Zugangsdaten
+PASS abgelehnt: ref groß geschrieben
+PASS abgelehnt: ref Port 0
+PASS abgelehnt: ref Port > 65535
+PASS abgelehnt: ref ftp
+PASS abgelehnt: ua fremde Form
+PASS abgelehnt: ua mit Zeilenumbruch
+PASS abgelehnt: ref bei dlstatus
+PASS abgelehnt: ua bei dlcancel
+PASS MP4: Helfer mit ctx:1 bekommt ref und ua — [{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip","ref":"https://site.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}},{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip","ref":"https://site.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}}]
+PASS MP4: erneutes dlstart (Antwort verloren) mit derselben Kennung UND demselben Kontext
+PASS MP4: dlstatus ohne Kontext
+PASS MP4: Kontext nie gespeichert
+PASS MP4: ohne ctx-Feld → dlstart ohne ref/ua (bisheriger Weg) — [{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}},{"op":"dlstatus","a":{"id":"00000000000000000000000000000001"}},{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}}]
+PASS MP4: alter Helfer ohne hls → dlstart ohne ref/ua (bisheriger Weg) — [{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}},{"op":"dlstatus","a":{"id":"00000000000000000000000000000001"}},{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}}]
+PASS MP4: Status-Fehler → dlstart ohne ref/ua (bisheriger Weg) — [{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}},{"op":"dlstatus","a":{"id":"00000000000000000000000000000001"}},{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}}]
+PASS MP4: kein Status → dlstart ohne ref/ua (bisheriger Weg) — [{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}},{"op":"dlstatus","a":{"id":"00000000000000000000000000000001"}},{"op":"dlstart","a":{"id":"00000000000000000000000000000001","url":"https://media.example/videos/clip.mp4?sig=SECRET123","name":"Clip"}}]
+RESULT download_unit PASS 143/143

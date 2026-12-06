@@ -1,0 +1,14 @@
+OK   Datei: eigener Player spielt die Datei, Seitenvideo angehalten  – ['clip.webm', False, True]
+OK   Stream: Player spielt über hls.js der Erweiterung  – ['blob:', 60]
+OK   Diagnose über das Kadri-Symbol: Fenster offen, beim Öffnen nur die ANONYMISIERTE Fassung im Feld (mit Version)  – ['Kadri · Diagnose', 'Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30']
+OK   … vor der ausdrücklichen Auswahl keine Adresse der Seite im Feld  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 1
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+Video-Element: Quelle blob · pausiert · Bereitschaft 4 · Auflösung 360p · gepuffert
+OK   … „Vollständige Diagnose kopieren (mit Adressen)“ zeigt erst dann die vollständige Fassung (Version zuerst)  – Kadri 1.12.18 (Basis 19.30)
+Seite: 127.0.0.1:8790/hls.html
+Video-src: blob:http://127.0.0.1:8790/3d0f…
+Ergebnis: Stream 
+OK   Einstellung bleibt gespeichert (auch nach Neuladen)  – ['10 s', '15 s', '15 s', {'skipSeconds': 15}]
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 7 von 7

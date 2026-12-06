@@ -1,0 +1,13 @@
+diff --git a/src/039-dash-fingerprint.js b/src/039-dash-fingerprint.js
+index 2061334..695df92 100644
+--- a/src/039-dash-fingerprint.js
++++ b/src/039-dash-fingerprint.js
+@@ -875,7 +875,7 @@
+       gate.video.concat(gate.audio).forEach((o) => {
+         const w = wins[o.index], r = m.reps[o.index];
+         if (!w || !r) return;
+-        const key = o.index + '|' + chainOf(m, r, pick);
++        const key = o.index + '|' + chainOf(m, r, new Map());
+         if (!admit.has(key)) admit.set(key, w);
+         else { const q = admit.get(key); if (q && (q.first !== w.first || q.count !== w.count)) admit.set(key, null); }
+       });

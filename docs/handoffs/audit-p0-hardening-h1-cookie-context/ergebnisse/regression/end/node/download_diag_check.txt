@@ -1,0 +1,103 @@
+PASS direct MP4 creates a diagnostic without opening the player
+PASS MP4 exposes helper status, GET phase, source age and played identity
+PASS comparison is three plain GETs without Range: A anonymous, B Referer without cookies, C Referer with session
+PASS comparison result differs explicitly from helper result
+PASS comparison is bounded: 15 s timeout, no body kept
+PASS source/job/title/URL sentinels never appear in shareable diagnostic
+PASS download request unchanged; no diagnostic data forwarded
+PASS single HLS quality: selection shown first, nothing started by the plan alone
+PASS direct HLS preserves HTTP 404 in interrupted state
+PASS HLS distinguishes successful planning from unknown error resource
+PASS HLS never probes the master as a substitute for the failed resource
+PASS interrupted diagnostic keeps polling and follows helper resume
+PASS cancelled remains final even on a late status reply
+PASS hlsplan rejection recorded before a job exists
+PASS plan rejection creates no job, no retry and no browser media probe
+PASS free-form helper error message excluded
+PASS HTTP 412 remains a planning rejection, with no HTTP 404 substitution or probe
+PASS Direct button anonymous diagnostic identifies source_fetch
+PASS HLS source_fetch: the selected playlist is compared (A, B; C only after confirmation)
+PASS Direct button anonymous diagnostic identifies video_fetch
+PASS HLS video_fetch: failed resource unknown, no substitute probe
+PASS Direct button anonymous diagnostic identifies audio_fetch
+PASS HLS audio_fetch: failed resource unknown, no substitute probe
+PASS Direct button anonymous diagnostic identifies audio_parse
+PASS HLS audio_parse: failed resource unknown, no substitute probe
+PASS Direct button anonymous diagnostic identifies plan_build
+PASS HLS plan_build: failed resource unknown, no substitute probe
+PASS Page boundary drops untrusted phase/count/version
+PASS Page boundary drops untrusted phase/count/version
+PASS Page boundary drops untrusted phase/count/version
+PASS Page boundary drops untrusted phase/count/version
+PASS MP4 Range failure distinct from initial GET
+PASS time to plan failure includes the actual request duration
+PASS existing job discovered while planning is not mislabelled as a plan failure
+PASS fixed channel codes with hyphens are preserved
+PASS anonymous copy preserves known helper code no_supported_variant
+PASS anonymous copy preserves known helper code av_duration_mismatch
+PASS anonymous copy preserves known helper code attributes_duplicate
+PASS anonymous copy preserves known helper code stream_inf_without_uri
+PASS anonymous copy preserves known helper code blocked_automatic_retry
+PASS anonymous copy preserves known helper code blocked_bad_argument
+PASS anonymous copy preserves known helper code blocked_body_too_large
+PASS anonymous copy preserves known helper code blocked_credential_header
+PASS anonymous copy preserves known helper code blocked_credentials_in_url
+PASS anonymous copy preserves known helper code blocked_headers_too_large
+PASS anonymous copy preserves known helper code blocked_redirect_target
+PASS anonymous copy preserves known helper code blocked_redirect_without_location
+PASS anonymous copy preserves known helper code blocked_too_many_redirects
+PASS anonymous copy still removes synthetic private value private_identifier_123456789
+PASS anonymous copy still removes synthetic private value blocked_private_identifier_123456789
+PASS anonymous copy still removes synthetic private value no_supported_variant_private
+PASS anonymous copy still removes synthetic private value private_no_supported_variant
+PASS anonymous copy still removes synthetic private value NO_SUPPORTED_VARIANT
+PASS anonymous copy still removes synthetic private value https
+PASS anonymous copy still removes synthetic private value no_supported_variant.private.invalid
+PASS other site: no session request, C reported as not permitted
+PASS no permitted Referer: B not sent, C with session but without Referer
+PASS errors become fixed codes only
+PASS status taken from response headers; no URL, Referer or token in the shareable text
+PASS C not run (no confirmation available): only anonymous A/B requests, fixed text
+PASS C not run (declined): only anonymous A/B requests, fixed text
+PASS C not run (page in background): only anonymous A/B requests, fixed text
+PASS confirmation asked once, before the session request, with a fixed text without address
+PASS no Cookie header is ever set by Kadri; no cookie text in the diagnostic
+PASS HLS segment: exactly the reported segment of the reported variant is compared (A, B, C)
+PASS HLS segment: location and per-variant result shown
+PASS HLS segment: list requests use the same request type as the variant
+PASS HLS: no address, path, file name, token or Referer value in the shareable text
+PASS HLS audio init: audio rendition list and its EXT-X-MAP
+PASS HLS master: only the master itself is requested
+PASS HLS video list: master read, then the reported variant list compared
+PASS HLS: chain stops where a list fails, per variant
+PASS HLS: index outside the page list → not reproducible, nothing guessed
+PASS HLS: C never without confirmation
+PASS HLS: C not permitted for another site
+PASS HLS: malformed location dropped at the page boundary ({"at":"https://x.invalid/seg",)
+PASS HLS: malformed location dropped at the page boundary ({"at":"video_segment","index":)
+PASS HLS: malformed location dropped at the page boundary ({"at":"video_segment","index":)
+PASS HLS: malformed location dropped at the page boundary ({"at":"video_segment","index":)
+PASS HLS: malformed location dropped at the page boundary ("video_segment")
+PASS single claimed adapter MP4: no immediate start, menu with "laut Seite"
+PASS single actually loaded MP4: selection first, no immediate start
+PASS … helper download starts only after tapping the entry
+PASS single stream: selection first, no plan request by the tap alone
+PASS loaded stream ranks before a claimed MP4 and says so
+PASS nothing loaded: previous order (MP4 before stream) unchanged
+PASS alternatives (same origin): browser download, open and share offered for the played file, nothing done before a tap
+PASS … entries say clearly: download vs. only open (new tab, no download)
+PASS … browser actions only on their own entry
+PASS … browser download only claims the hand-over, not a running download
+PASS alternatives: no browser file for stream (HLS)
+PASS alternatives: no browser file for DASH
+PASS alternatives: no browser file for MSE/blob
+PASS alternatives: no browser file for no frame yet
+PASS alternatives: no browser file for media error
+PASS alternatives: no browser file for srcObject
+PASS alternatives on Android: no browser download even for the same origin – only "Im Browser öffnen" and share
+PASS alternatives (other server): no misleading browser download – only "Im Browser öffnen" and share
+PASS helper download: started via the helper, never window.open
+PASS without helper channel: tap shows the selection (YTDLnis first), YTDLnis not opened
+PASS frame: second ⬇ during the first flow – one flow, one menu, sent with the LATEST tap id
+PASS frame: single ⬇ – menu carries the id of that tap
+RESULT download_diag PASS 102/102

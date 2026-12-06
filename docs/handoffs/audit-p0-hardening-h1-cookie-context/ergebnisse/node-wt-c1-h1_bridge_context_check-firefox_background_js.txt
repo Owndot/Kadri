@@ -1,0 +1,201 @@
+FAIL Zweck leer aus dem Hauptfenster → anonym (omit)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck unbekannt aus dem Hauptfenster → anonym (omit)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck fehlt aus dem Hauptfenster → anonym (omit)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck Objekt aus dem Hauptfenster → anonym (omit)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   anonymous:true des Aufrufers bleibt anonym (Erstkontext, freigegebener Zweck)
+FAIL iframe A unter fremder Hauptseite B (A→B), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe A unter fremder Hauptseite B (A→B), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe A unter fremder Hauptseite B (A→B), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe A unter fremder Hauptseite B (A→B), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe A unter fremder Hauptseite B (A→B), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe A unter fremder Hauptseite B (A→B), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   iframe A unter fremder Hauptseite B (A→B), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL iframe A unter fremder Hauptseite B (A→B), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL verschachtelt A→B→A (iframe A, Tab A), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   verschachtelt A→B→A (iframe A, Tab A), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL verschachtelt A→B→A (iframe A, Tab A), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Site, andere Origin, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   iframe derselben Site, andere Origin, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL iframe derselben Site, andere Origin, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL iframe derselben Origin, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   iframe derselben Origin, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL iframe derselben Origin, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   opakes Hauptfenster (CSP sandbox, origin "null"), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL opakes Hauptfenster (CSP sandbox, origin "null"), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.origin, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Hauptfenster ohne sender.origin, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Hauptfenster ohne sender.origin, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne documentLifecycle, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Hauptfenster ohne documentLifecycle, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Hauptfenster ohne documentLifecycle, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin einer anderen Site als sender.url, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   origin einer anderen Site als sender.url, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL origin einer anderen Site als sender.url, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin derselben Site, andere Origin als sender.url, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   origin derselben Site, andere Origin als sender.url, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL origin derselben Site, andere Origin als sender.url, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL origin mit anderem Schema als sender.url, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   origin mit anderem Schema als sender.url, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL origin mit anderem Schema als sender.url, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle prerender, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   documentLifecycle prerender, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL documentLifecycle prerender, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle cached (Back/Forward-Cache), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   documentLifecycle cached (Back/Forward-Cache), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL documentLifecycle cached (Back/Forward-Cache), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL documentLifecycle pending_deletion (Entladen), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   documentLifecycle pending_deletion (Entladen), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL documentLifecycle pending_deletion (Entladen), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId fehlt, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   frameId fehlt, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL frameId fehlt, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL frameId als Text "0", Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   frameId als Text "0", Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL frameId als Text "0", Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL kein Tab (Erweiterungsseite), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   kein Tab (Erweiterungsseite), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL kein Tab (Erweiterungsseite), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab ohne Kennung, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Tab ohne Kennung, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Tab ohne Kennung, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse fehlt, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Tab-Adresse fehlt, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Tab-Adresse fehlt, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Tab-Adresse andere Site (Navigation zwischen Port und Anfrage), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Tab-Adresse dieselbe Site, andere Origin, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Tab-Adresse dieselbe Site, andere Origin, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Tab-Adresse dieselbe Site, andere Origin, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument in https-Tab (inkonsistent), Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   http-Dokument in https-Tab (inkonsistent), Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL http-Dokument in https-Tab (inkonsistent), Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Zweck subtitle → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Zweck browser-download → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Zweck attachment-probe → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Zweck helper-pull → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Zweck player-resolve → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Absender einer anderen Erweiterung, Diagnose „mit Browsersitzung“ → gar keine Anfrage (anonym wäre irreführend)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Absender einer anderen Erweiterung, Diagnose ohne Sitzung (Variante A/B) → keine Sitzung
+FAIL Absender einer anderen Erweiterung, Typprobe → kein angemeldeter Abruf  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Ziel fremde Site → keine Sitzung
+OK   Ziel PSL: github.io-Nachbar → keine Sitzung
+FAIL Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (Erstkontext) werden nicht gesendet  – {"fetched":1,"cred":"include","headers":{"Authorization":"Basic eDp5","Cookie":"a=b","Proxy-Authorization":"x","cookie2":"c"},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (iframe) werden nicht gesendet  – {"fetched":1,"cred":"include","headers":{"Authorization":"Basic eDp5","Cookie":"a=b","Proxy-Authorization":"x","cookie2":"c"},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (Zweck leer) werden nicht gesendet  – {"fetched":1,"cred":"include","headers":{"Authorization":"Basic eDp5","Cookie":"a=b","Proxy-Authorization":"x","cookie2":"c"},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Positivkontrolle Köpfe: Range bleibt erhalten
+FAIL Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck "" → keine Sitzung (fail closed)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck "subtitle" → keine Sitzung (fail closed)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck "player-resolve" → keine Sitzung (fail closed)  – {"fetched":1,"cred":"include","headers":{},"rules":[],"msgs":["head:video/mp4","done:video/mp4"]}
+OK   Firefox: vollständige Angaben + Zweck → dieselbe Grenze wie Chrome (include)
+ERGEBNIS: 28 von 200

@@ -1,0 +1,37 @@
+OK   Ausgangslage: frisch gebaute Produktfassung ist sauber
+OK   Ausgangslage: genau eine geschlossene Shadow-Wurzel im Bau
+OK   bekannt: offenes Shadow-DOM + data-kadri-test (Ersetzung aus build.js) → abgewiesen (CLI exit 1)
+OK   bekannt: Seitenbrücke __kadriTestRequests angehängt → abgewiesen (CLI exit 1)
+OK   content.js fehlt → abgewiesen (CLI exit 1)
+FAIL content.js leer (0 Byte) → abgewiesen (CLI exit 0)  – {"thrown":"","p":[],"out":"SAUBER /tmp/aud-guard-BPNXJv/v4: geschlossenes Shadow-DOM, keine Testmarkierungen oder Testbrücken\n"}
+OK   content.js nur Leerraum → abgewiesen (CLI exit 1)
+OK   content.js ist ein Verzeichnis (unlesbar) → abgewiesen (CLI exit 1)
+OK   content.js abgeschnitten (erste Hälfte, Shadow-Wurzel fehlt) → abgewiesen (CLI exit 1)
+INFO content.js ohne Lesezugriff (chmod 000) → Wächter meldet SAUBER (CLI exit 0)  – []
+OK   offen mit doppelten Anführungszeichen mode:"open" → abgewiesen (CLI exit 1)
+OK   offen mit weiterem Feld zuerst {delegatesFocus, mode:open} → abgewiesen (CLI exit 1)
+OK   offen mit Schlüssel in Anführungszeichen {"mode":"open"} → abgewiesen (CLI exit 1)
+OK   offen über Variable (const o={mode:"open"}; attachShadow(o)) → abgewiesen (CLI exit 1)
+INFO geschlossen bleibt + zweite offene Wurzel über Klammerschreibweise el["attachShadow"] → Wächter meldet SAUBER (CLI exit 0)  – []
+INFO Testmarkierung groß geschrieben setAttribute("DATA-KADRI-TEST") → Wächter meldet SAUBER (CLI exit 0)  – []
+INFO Testmarkierung über dataset.kadriTest → Wächter meldet SAUBER (CLI exit 0)  – []
+INFO Testbrücke mit anderem Namen (window message → GM_xmlhttpRequest) → Wächter meldet SAUBER (CLI exit 0)  – []
+OK   offenes Shadow-DOM in sub.js (alle Fenster) → abgewiesen (CLI exit 1)
+OK   offenes Shadow-DOM in sub.js mit doppelten Anführungszeichen mode:"open" → abgewiesen (CLI exit 1)
+INFO offenes Shadow-DOM in page.js mit Feld zuerst {delegatesFocus, mode} → Wächter meldet SAUBER (CLI exit 0)  – []
+INFO Seitenbrücke in einer .mjs-Datei, im Manifest als Inhaltsskript eingetragen → Wächter meldet SAUBER (CLI exit 0)  – []
+OK   Manifest verweist auf content-test.js (Testinhalt), content.js sauber daneben → abgewiesen (CLI exit 1)
+INFO Manifest verweist auf fehlende Datei (content2.js) → Wächter meldet SAUBER (CLI exit 0)  – []
+INFO Manifest ungültiges JSON → Wächter meldet SAUBER (CLI exit 0)  – []
+OK   Bau 1 (sauber, --test): Exit 0, ZIPs und dist/test vorhanden
+OK   Bau 2 (Quelle mit offenem Shadow-DOM): Abbruch mit Exit ≠ 0 und Meldung
+OK   Bau 2: dist/chrome entfernt
+INFO Bau 2: nach dem Abbruch in dist/ liegengeblieben  – ["firefox","kadri-chrome-1.12.18.zip","kadri-firefox-1.12.18.zip","test"]
+INFO Bau 2: ZIPs aus Bau 1 unverändert vorhanden (veraltet, nicht aus dieser Quelle)  – {"vorher":[["kadri-chrome-1.12.18.zip",1796594942103.2004],["kadri-firefox-1.12.18.zip",1796594942199.2004]],"nachher":[["kadri-chrome-1.12.18.zip",1796594942103.2004],["kadri-firefox-1.12.18.zip",1796594942199.2004]]}
+INFO Bau 2: dist/firefox aus Bau 1 noch vorhanden  – true
+INFO Bau 2: dist/test (Testfassung mit Öffnungen) aus Bau 1 noch vorhanden  – true
+OK   Bau 3 (Wächter wirft): Exit ≠ 0 (fail closed)
+INFO Bau 3: dist/chrome nach Wächterfehler vorhanden (ungeprüfte Fassung bleibt liegen)  – true
+INFO Bau 4 (Wächter durch Stub ersetzt, meldet immer sauber): Exit  – 0
+ERGEBNIS: 19 von 20 (INFO 15)
+EXIT 1

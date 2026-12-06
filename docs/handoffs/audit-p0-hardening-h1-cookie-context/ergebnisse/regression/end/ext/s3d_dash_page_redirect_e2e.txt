@@ -1,0 +1,23 @@
+OK   Gegenprobe vorbereitet: genau die beiden Auflösungen ersetzt
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   Kanal-Helfer mit DASH-Engine  – ['READY ff7bb509', 'DOWNLOADS on', 'HLS on', 'DASH on']
+OK   Kopplung
+OK   Gegenprobe: Seite lädt Stücke (Stückfolge aktuell)  – Stückfolge aktuell (3 Stücke in Folge) – jetzt ⬇ antippen (noch 19 s)
+OK   Gegenprobe: jedes Stück zuerst beim Seiten-Host angefragt (über die 301-Weiterleitung)  – 8
+  DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 3 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+  DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 6 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · Init nur Query abweichend 0 · Init anderer Host 2 · für die Netzfolge zählt nur exakt
+OK   Gegenprobe: Samsung-Befund reproduziert – Stücke exakt 0, gleicher Pfad/anderer Host ≥ 6, Init anderer Host 2, sonst kein Unterschied  – DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 0 · nur Query abweichend 0 · gleicher Pfad, anderer Host 6 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · Init nur Query abweichend 0 · Init anderer Host 2 · für die Netzfolge zählt nur exakt
+OK   Gegenprobe: Bindung ambiguous (keine-treffer) – der strenge Hostvergleich bindet nicht  – DASH-Stückprüfung 1/1: Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0 · Init-Abrufe 0 · prüfbare Darstellungen 3 · Ergebnis ambiguous (keine-treffer) · Vorprüfung bestanden
+OK   Gegenprobe: kein DASH-Angebot  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke kommen von einem anderen Server als im Manifest angegeben'], ['Schließen', '']]
+OK   Seite: Stückfolge aktuell  – Stückfolge aktuell (3 Stücke in Folge) – jetzt ⬇ antippen (noch 19 s)
+OK   Seite zeigt die Hosts: MPD weitergeleitet, Stücke direkt vom Ziel-Host  – Hosts: Seite 127.0.0.1:8791 · MPD angefragt 127.0.0.1:8791 · MPD endgültig cdn.example.org:8791 · Stücke cdn.example.org:8791 (MPD weitergeleitet – Stücke direkt vom Ziel)
+OK   … alle Stücke direkt beim Ziel-Host, keines über die Weiterleitung  – ['cdn.example.org:8791']
+  DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+  DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Init nur Query abweichend 0 · Init anderer Host 0 · für die Netzfolge zählt nur exakt
+OK   Diagnose: Stücke exakt ≥ 6, Init exakt 2, kein „anderer Host“  – DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 9): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 2 · Init nur Query abweichend 0 · Init anderer Host 0 · für die Netzfolge zählt nur exakt
+OK   Diagnose: Netzfolge, Vorprüfung und fehlende Downloadfreigabe  – DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+OK   Diagnose anonym
+OK   E2 im Menü, kein DASH-Angebot  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']]
+OK   Kein weiterer MPD-/Stückabruf, kein Job, keine Datei
+OK   keine Seitenfehler  – []
+ERGEBNIS: 17 von 17

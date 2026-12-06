@@ -1,0 +1,51 @@
+{"id": "CTRL", "diffSha256": null, "activation": null, "detected": null, "expected": null, "cleanedUp": true}
+   b3dev     exit 0 None 
+   contract  exit 0 None 
+   fresh     exit 0 ERGEBNIS: 32 von 32 
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   xb3       exit 0 ERGEBNIS: 9 von 9 
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   yb2       exit 0 ERGEBNIS: 29 von 29 
+   yb3       exit 1 ERGEBNIS: 14 von 16 | FAIL C6b Vertragsprüfung: restriktiv invalidierte Epoche wird ohne vertrauenswürdiges Medienereignis/Quellwechsel NICHT wieder positiv (Navigation per pushState)  - {"e": {"from": 1796594453394.5, "by": "navigation", "at
+   yb4       exit 1 None 
+{"id": "Y1", "diffSha256": "33189b549ce2635300cfcb3eb647f4dadbf9d156d822d5a519bcbfa49f03c652", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "expected": [{"tester": "yb3", "assertion": "C6 synthetisches loadstart", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb3       exit 1 ERGEBNIS: 13 von 16 | FAIL C6 synthetisches loadstart: Epoche unsicher, danach angefragte Stücke zählen nicht (epoche-unsicher)  - {"e": {"from": 1796594459655.5, "by": "loadstart", "at": 1796594459655.5, "gen": 2, "safe": true}, "r": {"state
+   b3dev     exit 1 None | FAIL B3-19 synthetisches loadstart autorisiert keine positive Evidenz (danach angefragte Stücke binden nicht) — {"r":{"state":"bound","reason":"stueckfolge","hits":3,"reps":1,"run":3,"last":1700000050600,"unknownStart":0
+   neue FAILs ggü. Kontrolle: {"yb3": 3, "b3dev": 1}
+{"id": "Y2", "diffSha256": "b5a87f62f120a120c58cc82c5c906264fa06dddb78933e24c005f2990ee3633c", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "expected": [{"tester": "yb3", "assertion": "C8 Rücksprung der Dokumentachse", "okInControl": true, "failInMutant": true}, {"tester": "yb3", "assertion": "C9b nach dem Bruch", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb3       exit 1 ERGEBNIS: 12 von 16 | FAIL C6b Vertragsprüfung: restriktiv invalidierte Epoche wird ohne vertrauenswürdiges Medienereignis/Quellwechsel NICHT wieder positiv (Navigation per pushState)  - {"e": {"from": 1796594465068.2, "by": "navigation", "at
+   b3dev     exit 0 None 
+   xb3       exit 0 ERGEBNIS: 9 von 9 
+   neue FAILs ggü. Kontrolle: {"yb3": 4}
+{"id": "Y3", "diffSha256": "0fc2313fcf6b90f4ce5debb4177b8097d3808b261c9b1fe52a38f31e2b27340e", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "expected": [{"tester": "yb2", "assertion": "K5b-hart", "okInControl": true, "failInMutant": true}, {"tester": "yb2", "assertion": "A1 neue Generation", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb2       exit 1 ERGEBNIS: 21 von 29 | FAIL K5b-hart neue Generation bei IDENTISCHEM at/by -> false  - undefined
+   fresh     exit 1 ERGEBNIS: 28 von 32 | FAIL B2 Komparator: neue Medienepoche mit IDENTISCHEM at/by, aber neuer Generation (z. B. zwei Wechsel in derselben ms) – nicht mehr frisch  – {"before":true,"after":true}
+   neue FAILs ggü. Kontrolle: {"yb2": 8, "fresh": 4}
+{"id": "Y4", "diffSha256": "26a59ada76de87e9e40e2e3111cfd9920c893f7d722893a67311d35bdf47bedf", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "expected": [{"tester": "yb2", "assertion": "K9b-hart scopeOk liefert 1", "okInControl": true, "failInMutant": true}, {"tester": "yb2", "assertion": "K9b-hart scopeOk liefert \"true\"", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb2       exit 1 ERGEBNIS: 26 von 29 | FAIL K9b-hart scopeOk liefert 1 -> false  - undefined
+   fresh     exit 1 ERGEBNIS: 31 von 32 | FAIL B2 Komparator: scopeOk fehlend/fehlerhaft/werfend/falsch – immer abgelehnt (Kontrolle mit gültigem Scope: frisch)  – {"ctl":true,"bad":["liefert 1 (nicht true)"]}
+   neue FAILs ggü. Kontrolle: {"yb2": 3, "fresh": 1}
+{"id": "Y5", "diffSha256": "9dcdc27797806c312386372e57ba03468d202e47791d95e00420808304782dec", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "expected": [{"tester": "yb4", "assertion": "y03 Grenze", "okInControl": false, "failInMutant": false}], "cleanedUp": true}
+   yb4       exit 1 None 
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   neue FAILs ggü. Kontrolle: {}
+{"id": "Y6", "diffSha256": "02b449a1afbef53b179a9b1bed74ecd391cd74ab49a957eeafbffb3082f84427", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "expected": [{"tester": "yb4", "assertion": "y01 SCHLUESSEL", "okInControl": false, "failInMutant": false}, {"tester": "yb4", "assertion": "y02 SCHLUESSEL", "okInControl": false, "failInMutant": false}, {"tester": "yb4", "assertion": "y07 SCHLUESSEL", "okInControl": false, "failInMutant": false}], "cleanedUp": true}
+   yb4       exit 1 None 
+   planhelper exit 1 ERGEBNIS: 546 von 565 | FAIL s08-alt-urilength.mpd: COMPL – jede eindeutige Planadresse wird zugeordnet (10 eindeutig, fehlend 10)  – [('https://cdn1.example/b/v/1.m4s', [(0, 0)]), ('https://cdn1.example/b/v/2.m4s', [(0, 1)]), ('https://cdn1.ex
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   neue FAILs ggü. Kontrolle: {"planhelper": 19}
+{"id": "Y7", "diffSha256": "463c2cc4ea1050c13e84772c8e7fe03254aeaec7c21c07987cfbdae7e251e835", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "expected": [{"tester": "yb4", "assertion": "y01 FIRST", "okInControl": false, "failInMutant": false}, {"tester": "yb4", "assertion": "y01 SCHLUESSEL", "okInControl": false, "failInMutant": false}, {"tester": "yb4", "assertion": "y07 SCHLUESSEL", "okInControl": false, "failInMutant": false}], "cleanedUp": true}
+   yb4       exit 1 None 
+   xb4       exit 0 ERGEBNIS: 81 von 81 
+   planhelper exit 0 ERGEBNIS: 565 von 565 
+   neue FAILs ggü. Kontrolle: {}
+{"id": "Y8", "diffSha256": "22d5c6cff1a9aec87f5c30331b92ae4117a89cf89ba3204e784ef2c9e9422383", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "expected": [{"tester": "yb3", "assertion": "C12 Pflichtfälle", "okInControl": true, "failInMutant": true}], "cleanedUp": true}
+   yb3       exit 1 ERGEBNIS: 13 von 16 | FAIL C6b Vertragsprüfung: restriktiv invalidierte Epoche wird ohne vertrauenswürdiges Medienereignis/Quellwechsel NICHT wieder positiv (Navigation per pushState)  - {"e": {"from": 1796594572693.3, "by": "navigation", "at
+   contract  exit 1 None | FAIL 046 Diagnose: Antwortende in der Zukunft zählt nicht — {"ok":false,"code":"host"}
+   b3dev     exit 1 None | FAIL B3-29 Antwortende in der Zukunft (t > jetzt) – 0 Treffer (keine Zukunftstoleranz) — {"state":"bound","reason":"stueckfolge","hits":3,"reps":1,"run":3,"last":1700000170800,"unknownStart":0,"alt":""}
+   neue FAILs ggü. Kontrolle: {"yb3": 3, "contract": 2, "b3dev": 4}
+{"id": "Y9", "diffSha256": "c163d2f5a382bf961e30aae3bd0ba7a0d640951df4406e110675c2ea49d5e932", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": false, "expected": [{"tester": "yb3", "assertion": "C5 unterdrücktes loadstart", "okInControl": true, "failInMutant": false}], "cleanedUp": true}
+   yb3       exit 1 ERGEBNIS: 14 von 16 | FAIL C6b Vertragsprüfung: restriktiv invalidierte Epoche wird ohne vertrauenswürdiges Medienereignis/Quellwechsel NICHT wieder positiv (Navigation per pushState)  - {"e": {"from": 1796594578493.7, "by": "navigation", "at
+   xb3       exit 0 ERGEBNIS: 9 von 9 
+   b3dev     exit 1 None | FAIL B3-22 unterdrücktes loadstart + gefälschte frühe kadri-ls – keine Rückdatierung, 0 Treffer — {"r":{"state":"bound","reason":"stueckfolge","hits":3,"reps":1,"run":3,"last":1700000060350,"unknownStart":0,"alt":""},"e"
+   neue FAILs ggü. Kontrolle: {"yb3": 2, "b3dev": 1}

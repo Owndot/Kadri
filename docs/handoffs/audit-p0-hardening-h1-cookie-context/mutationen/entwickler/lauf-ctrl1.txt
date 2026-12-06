@@ -1,0 +1,29 @@
+{"id": "CTRL", "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "activation": {}, "detected": null, "cleanedUp": true}
+    alt        exit 0 ERGEBNIS: 12 von 12 · OK 12 · FAIL 0
+    apb        exit 0 ERGEBNIS: 9 von 9 · OK 9 · FAIL 0
+    atp        exit 0 ERGEBNIS: 22 von 22 · OK 22 · FAIL 0
+    atpe       exit 0 ERGEBNIS: 35 von 35 · OK 35 · FAIL 0
+    audb       exit 0 ERGEBNIS: 14 von 14 · OK 14 · FAIL 0
+    b3dev      exit 0 RESULT B3 Medienepochen PASS 35/35 · OK 35 · FAIL 0
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+    contract   exit 0 RESULT Evidenzvertrag (Verbraucher) PASS 23/23 · OK 23 · FAIL 0
+    dnr        exit 0 ERGEBNIS: 5 von 5 · OK 5 · FAIL 0
+    epoch      exit 0 RESULT dash-epoch PASS 13/13 · OK 13 · FAIL 0
+    fp         exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    fresh      exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    guard      exit 0 ERGEBNIS: 23 von 23 · OK 23 · FAIL 0
+    h1ck       exit 0 ERGEBNIS: 80 von 80 · OK 80 · FAIL 0
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+    h1ctxff    exit 0 ERGEBNIS: 200 von 200 · OK 200 · FAIL 0
+    h1guard    exit 0 ERGEBNIS: 26 von 26 · OK 26 · FAIL 0
+    h1tap      exit 0 ERGEBNIS: 10 von 10 · OK 10 · FAIL 0
+    m9         exit 0 ERGEBNIS: 27 von 27 · OK 27 · FAIL 0
+    mpd        exit 0 ERGEBNIS: 63 von 63 · OK 63 · FAIL 0
+    nocors     exit 0 ERGEBNIS: 16 von 16 · OK 16 · FAIL 0
+    nogo       exit 1 ERGEBNIS: 18 von 19 · OK 18 · FAIL 1
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+    planwin    exit 0 ERGEBNIS: 28 von 28 · OK 28 · FAIL 0
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    prodext    exit 0 ERGEBNIS: 7 von 7 · OK 7 · FAIL 0
+    xaud_b2    exit 0 ERGEBNIS: 2 von 2 · OK 2 · FAIL 0
+    xaud_b3p   exit 0 ERGEBNIS: 5 von 5 · OK 5 · FAIL 0

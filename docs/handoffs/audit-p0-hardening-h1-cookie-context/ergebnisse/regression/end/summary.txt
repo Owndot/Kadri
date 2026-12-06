@@ -1,0 +1,121 @@
+== end dc5ddf799fb6cf28dc35cb31f4c8da82510191cc 22:13:26
+Bau (dist/chrome, dist/firefox, dist/test) exit 0
+-- Komponenten (32)
+test_p0a_capture_fallback.py                 exit=0      15s fail=0   ERGEBNIS: 14 von 14
+test_p0a_frame_share_lifecycle.py            exit=0      21s fail=0   ERGEBNIS: 20 von 20
+test_p0a_hls_variant_guard.py                exit=0       8s fail=0   ERGEBNIS: 13 von 13
+test_p0a_manifest_identity.py                exit=0       5s fail=0   ERGEBNIS: 13 von 13
+test_p0a_native_hls_completeness.py          exit=0      95s fail=0   ERGEBNIS: 30 von 30
+test_p0a_nocors_type.py                      exit=0      96s fail=0   ERGEBNIS: 16 von 16
+test_p0a_page_link_budget.py                 exit=0       5s fail=0   ERGEBNIS: 12 von 12
+test_p0a_player_classification.py            exit=0       4s fail=0   ERGEBNIS: 8 von 8
+test_p0a_preview_alternative.py              exit=0       8s fail=0   ERGEBNIS: 5 von 5
+test_p0a_redirect_provenance.py              exit=0       6s fail=0   ERGEBNIS: 20 von 20
+test_p0a_source_type.py                      exit=0      68s fail=0   ERGEBNIS: 26 von 26
+test_p0a_type_eviction.py                    exit=0      60s fail=0   ERGEBNIS: 13 von 13
+test_p0a_type_overflow.py                    exit=0      14s fail=0   ERGEBNIS: 7 von 7
+test_p1_external_seek.py                     exit=0      23s fail=0   ERGEBNIS: 7 von 7
+test_p1_handback_seek.py                     exit=0      28s fail=0   ERGEBNIS: 9 von 9
+test_p1_hls_reparse.py                       exit=0      33s fail=0   ERGEBNIS: 9 von 9
+test_p1_media_playlist.py                    exit=0      17s fail=0   ERGEBNIS: 6 von 6
+test_p1_probe_lifecycle.py                   exit=0      73s fail=0   ERGEBNIS: 14 von 14
+test_p1_stall_watch.py                       exit=0      35s fail=0   ERGEBNIS: 7 von 7
+test_p2_hls_url_length.py                    exit=0      40s fail=0   ERGEBNIS: 9 von 9
+test_p2_probe_effects.py                     exit=0      44s fail=0   ERGEBNIS: 6 von 6
+test_p0a_auth_type_probe.py                  exit=0     149s fail=0   ERGEBNIS: 22 von 22
+test_p0a_auth_probe_binding.py               exit=0      45s fail=0   ERGEBNIS: 9 von 9
+test_dash_wrong_video.py                     exit=0       4s fail=0   ERGEBNIS: 25 von 25
+test_dash_mpd.py                             exit=0       2s fail=0   ERGEBNIS: 63 von 63
+test_dash_gate.py                            exit=0       2s fail=0   ERGEBNIS: 122 von 122
+test_dash_fp.py                              exit=0       2s fail=0   ERGEBNIS: 32 von 32
+test_dash_backfill.py                        exit=0       5s fail=0   ERGEBNIS: 23 von 23
+test_dash_alt.py                             exit=0       6s fail=0   ERGEBNIS: 12 von 12
+test_dash_urlparam.py                        exit=0       9s fail=0   ERGEBNIS: 32 von 32
+test_dash_start_unknown.py                   exit=0       6s fail=0   ERGEBNIS: 18 von 18
+test_dash_plan_window.py                     exit=0       1s fail=0   ERGEBNIS: 28 von 28
+-- Erweiterung (Testfassung)
+test_p0a_auth_nogo_ext.py                    exit=0     120s fail=0   ERGEBNIS: 19 von 19
+test_p0a_auth_dnr_ext.py                     exit=0      18s fail=0   ERGEBNIS: 5 von 5
+test_p0a_auth_type_probe_ext.py              exit=1     260s fail=3   ERGEBNIS: 31 von 34
+test_p0a_nocors_extension.py                 exit=0      13s fail=0   ERGEBNIS: 2 von 2
+test_basic.py                                exit=0      20s fail=0   ERGEBNIS: 7 von 7
+test_mp4.py                                  exit=0     203s fail=0   ERGEBNIS: 143 von 143
+test_hls.py                                  exit=0      17s fail=0   ERGEBNIS: 24 von 24
+test_frame_ui.py                             exit=0      41s fail=0   ERGEBNIS: 61 von 61
+test_direct_dl.py                            exit=0      65s fail=0   ERGEBNIS: 87 von 87
+test_dash_bind.py                            exit=0      43s fail=0   ERGEBNIS: 30 von 30
+test_helper.py                               exit=0      23s fail=0   ERGEBNIS: 18 von 18
+s3d_dash_page_e2e.py                         exit=0      38s fail=0   ERGEBNIS: 10 von 10
+s3d_dash_page_redirect_e2e.py                exit=0       7s fail=0   ERGEBNIS: 17 von 17
+test_dash_dl.py                              exit=0      24s fail=0   ERGEBNIS: 29 von 29
+test_p0b_m9_header_lifetime_ext.py           exit=0      66s fail=0   ERGEBNIS: 27 von 27
+test_h1_cookie_context_ext.py                exit=0      49s fail=0   ERGEBNIS: 80 von 80
+test_h1_trusted_tap_ext.py                   exit=0      43s fail=0   ERGEBNIS: 10 von 10
+test_dash_msg.py                             exit=1      26s fail=3   ERGEBNIS: 20 von 23
+-- Gegenprobe: test_mp4.py mit Basis-common.py (e5ec02f), Erweiterung des Endstands
+test_mp4.py                                  exit=1     104s fail=0   
+-- Produktfassung
+test_p0a_auth_prod_ext.py                    exit=0      40s fail=0   ERGEBNIS: 7 von 7
+-- Python-Prüfer mit eigenem Abschluss
+exit_contract_check.py                       exit=0       3s fail=0   ERGEBNIS: 29 von 29
+dash_plan_helper_check.py                    exit=0      22s fail=0   ERGEBNIS: 565 von 565
+s3d_dash_page_check.py                       exit=0       0s fail=0   
+p4_device_page_check.py                      exit=0       0s fail=0   
+media_fixture_match.py                       exit=0       7s fail=0   
+-- Auditprüfer P0-A (fee02fc, unverändert)
+x_bridge_audit exit=0 ERGEBNIS: 14 von 14
+x_audit_ext exit=0 ERGEBNIS: 12 von 12
+-- Auditprüfer P0-B (82ffe8c/4d39227, unverändert): B1–B4
+x_b1 exit=2 
+x_b2 exit=0 ERGEBNIS: 26 von 26
+x_b3 exit=0 ERGEBNIS: 9 von 9
+x_b4 exit=0 ERGEBNIS: 81 von 81
+-- Node (alle tests/*_check.js, tests/channel/*_check.js)
+confidential_names_check                 exit=0      0s PASS: no confidential site name in 1370 tracked files
+dash_bind_check                          exit=0      0s RESULT dash-bind PASS 34/34
+dash_diag_check                          exit=0      0s ERGEBNIS: 32 bestanden
+dash_download_diag_check                 exit=0      1s RESULT dash_download_diag PASS 19/19
+dash_epoch_b3_check                      exit=0      0s RESULT B3 Medienepochen PASS 35/35
+dash_epoch_check                         exit=0      0s RESULT dash-epoch PASS 13/13
+dash_evidence_contract_check             exit=0      0s RESULT Evidenzvertrag (Verbraucher) PASS 23/23
+dash_fresh_check                         exit=0      0s ERGEBNIS: 32 von 32
+dash_manifest_model_check                exit=0      0s RESULT dash-manifest-model PASS 35/35
+dash_message_check                       exit=0      0s RESULT dash-message PASS 64/64
+dl_sheet_unit_check                      exit=0      3s RESULT dl-sheet-unit PASS 20/20
+download_diag_check                      exit=0      1s RESULT download_diag PASS 102/102
+download_source_check                    exit=0      0s PASS capability probe: temporary unsuitability (caps/find), A->B->A, late/replaced/rejecte
+ff_net_check                             exit=0      0s ERGEBNIS: 19 von 19
+frame_ui_relay_check                     exit=0      0s RESULT frame-ui-relay PASS 33/33
+frame_ui_result_check                    exit=0      0s RESULT frame-ui-result PASS 42/42
+frame_ui_rid_check                       exit=0      0s RESULT frame-ui-rid PASS 36/36
+guard_check                              exit=0      1s ERGEBNIS: 23 von 23
+h1_artifact_guard_check                  exit=0      2s ERGEBNIS: 26 von 26
+h1_bridge_context_check                  exit=0      1s ERGEBNIS: 209 von 209
+header_context_check                     exit=0      0s 
+helper_route_check                       exit=0      1s PASS: direct MP4 downloads (C3) leave the content script only as kadri-download with url/n
+media_fixture_check                      exit=0      0s PASS: downloadable MP4 fixtures are Android-playable; declared alternatives match the HLS 
+media_registry_check                     exit=0      0s PASS media registry: 140 checks (schema, kinds, roles, unknown, binding, contexts, epochs,
+pip_lifecycle_check                      exit=0      0s PASS: background/return sends identical linear brightness, /end on hide, bounded heartbeat
+player_priority_check                    exit=0      0s PASS: actual player caller supplies purpose through Chrome adapter/background and overtake
+popup_downloads_check                    exit=0      0s PASS popup: history, completion lifetime, restart, individual errors, cancellation and jou
+proxy_initial_status_check               exit=0      0s PASS: actual proxyLoop retry initial timeout/error without re-pull, duplicate GET/upload o
+proxy_memory_check                       exit=0      1s PASS: eight 64MiB transfers across two jobs keep at most two complete bodies active throug
+proxy_review_check                       exit=0      0s PASS: actual rejected-upload/status cancellation drops queued batch, aborts active GET/POS
+referrer_check                           exit=0      0s PASS: Chrome/Firefox rules sanitize header values and match exact signed URLs
+type_probe_bridge_check                  exit=0     12s ERGEBNIS: 55 von 55
+channel_browser_check                    exit=0      3s RESULT channel-browser PASS 34/34
+channel_integration_check                exit=0      2s RESULT channel-integration PASS 74/74
+channel_mutation_check                   exit=0     99s CHANNEL MUTATION RESULT PASS 53 mutants
+channel_netguard_failure_check           exit=0      1s RESULT channel-netguard-failure PASS 4/4
+channel_unit_check                       exit=0      0s RESULT channel-unit PASS 45/45
+dash_integration_check                   exit=0      6s RESULT dash-integration PASS 26/26
+dash_unit_check                          exit=0      0s RESULT dash-unit PASS 104/104
+download_integration_check               exit=0      3s RESULT download-integration PASS 44/44
+download_regression_check                exit=0      0s RESULT download-predecessor PASS (durability, restart and unknown-state regressions detect
+download_unit_check                      exit=0      1s RESULT download_unit PASS 143/143
+hls_integration_check                    exit=0     12s RESULT hls-integration PASS 109/109
+hls_unit_check                           exit=0      0s RESULT hls-unit PASS 97/97
+p4_identity_check                        exit=0      0s PASS: P4 test extension identity pcccpjllneffccpenbepmfbkjedllkkf (separate from existing 
+-- Playermatrix (voll)
+matrix exit=1 fail=90 ERGEBNIS: 256 von 346
+== FERTIG 23:22:06

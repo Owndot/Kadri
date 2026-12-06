@@ -1,0 +1,33 @@
+OK   B2 Komparator: durchgehend gültig – Frischevergleich positiv (Gegenkontrolle)
+OK   B2 Komparator: eigener Kandidat veraltet (nicht mehr gebunden), Fremd-MPD frisch, aber ungebunden – nicht mehr frisch
+OK   B2 Komparator: eigener Kandidat nicht mehr gebunden (nicht-aktiv) – nicht mehr frisch
+OK   B2 Komparator: Fremd-MPD inzwischen gebunden, eigener Kandidat veraltet – fremde Frische ersetzt die eigene nicht
+OK   B2 Komparator: konkurrierende MPDs – nicht mehr frisch
+OK   B2 Komparator: Elementersatz (Originalelement nicht mehr im Dokument) – nicht mehr frisch
+OK   B2 Komparator: anderes Dokument – nicht mehr frisch
+OK   B2 Komparator: Quellenwechsel (neue Medienepoche am selben Element) – nicht mehr frisch
+OK   B2 Komparator: Alternative der aktuellen Bindung weicht vom Angebot ab – nicht mehr frisch
+OK   B2 Komparator: Registry-Revision geändert – nicht mehr frisch
+OK   B2 Komparator: Player-Generation geändert – nicht mehr frisch
+OK   B2 Komparator: neue Medienepoche mit IDENTISCHEM at/by, aber neuer Generation (z. B. zwei Wechsel in derselben ms) – nicht mehr frisch
+OK   B2 Komparator: Epoche inzwischen unsicher (z. B. Uhrbruch) – nicht mehr frisch
+OK   B2 Komparator: scopeOk fehlend/fehlerhaft/werfend/falsch – immer abgelehnt (Kontrolle mit gültigem Scope: frisch)
+OK   B2 Knopf: Verfall vor dem Plan – 0 dashplan, 0 dashstart
+OK   B2 Knopf: Wechsel während der Planantwort – 1 dashplan, 0 dashstart, keine Auswahl
+OK   B2 Knopf: „läuft schon“ nach Verfall während der Planantwort – laufender Auftrag wird nicht übernommen
+OK   B2 Knopf: Verfall bei offener Qualitätsauswahl – 1 dashplan, 0 dashstart
+OK   B2 Knopf: veraltete Ablaufkennung (rid) bei offener Auswahl – 0 dashstart
+OK   B2 Knopf: durchgehend gültig (Gegenkontrolle) – 1 dashplan, 1 dashstart
+OK   B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2) – 1 dashplan, 0 dashstart
+OK   B2 Knopf: neue Generation (identische Zeitstempel) bei offener Auswahl – 0 dashstart
+OK   B2 Knopf: konkurrierende Pläne – die verspätete Antwort des abgelösten Ablaufs startet nichts (höchstens eine Auswahl, 0 dashstart aus der alten)
+OK   B2 Knopf (Relais): neue Generation bei offener Auswahl – 0 dashstart
+OK   B2 Player: Verfall vor dem Plan – 0 dashplan, 0 dashstart
+OK   B2 Player: Wechsel während der Planantwort – 1 dashplan, 0 dashstart, keine Auswahl
+OK   B2 Player: „läuft schon“ nach Verfall während der Planantwort – laufender Auftrag wird nicht übernommen
+OK   B2 Player: Verfall bei offener Qualitätsauswahl – 1 dashplan, 0 dashstart
+OK   B2 Player: anderes Originalelement im Player bei offener Auswahl – 0 dashstart
+OK   B2 Player: anderer aktiver Player bei offener Auswahl – 0 dashstart
+OK   B2 Player: neue Generation (identische Zeitstempel) bei offener Auswahl – 0 dashstart
+OK   B2 Player: durchgehend gültig (Gegenkontrolle) – 1 dashplan, 1 dashstart
+ERGEBNIS: 32 von 32

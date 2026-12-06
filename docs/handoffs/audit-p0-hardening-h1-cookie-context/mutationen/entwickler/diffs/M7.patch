@@ -1,0 +1,13 @@
+diff --git a/src/040-quellen-netzwerk.js b/src/040-quellen-netzwerk.js
+index 9dad3e7..a7ce572 100644
+--- a/src/040-quellen-netzwerk.js
++++ b/src/040-quellen-netzwerk.js
+@@ -498,7 +498,7 @@
+   function authProbeSameSite(key) {
+     try {
+       const u = new URL(key);
+-      return u.protocol === location.protocol && baseDomain(u.hostname) === baseDomain(location.hostname);
++      return true;
+     } catch (e) { return false; }
+   }
+   function mediaAuthProbe(u) {

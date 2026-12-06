@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..cb1f026 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -411,7 +411,7 @@ api.runtime.onConnect.addListener((port) => {
+     const headers = Object.assign({}, m.headers || {});
+     let ref = '';
+     Object.keys(headers).forEach((k) => {
+-      if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } else if (CRED_HEADERS.test(k)) delete headers[k];
++      if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; }
+     });
+     let release = null, allowId = 0, headersChanged = false;
+     const resetHeaders = async () => {

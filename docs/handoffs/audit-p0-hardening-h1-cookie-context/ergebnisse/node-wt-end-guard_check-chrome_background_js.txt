@@ -1,0 +1,24 @@
+OK   gleiche Seite: mit Anmeldung
+OK   fremder Server (Video-CDN): ohne Anmeldung
+OK   github.io: fremde Unterseite bekommt keine Anmeldung
+OK   github.io: dieselbe Unterseite behält die Anmeldung
+OK   co.uk wird richtig als eine Seite erkannt
+OK   Router im eigenen Netz: abgelehnt
+OK   localhost (andere Dienste): abgelehnt
+OK   versteckt: 0x7f.1 (= 127.0.0.1): abgelehnt
+OK   versteckt: 2130706433 (= 127.0.0.1): abgelehnt
+OK   versteckt: [::ffff:192.168.0.1]: abgelehnt
+OK   alter Helfer-Port 127.0.0.1:47811: abgelehnt (auch GET)
+OK   Kanal-Port 127.0.0.1:47899 über diesen Weg: abgelehnt
+OK   POST an fremde Server: abgelehnt
+OK   file:/data: abgelehnt
+OK   Seite selbst im eigenen Netz: dorthin erlaubt
+OK   eu.org (Public Suffix List): fremde Unterseite bekommt keine Anmeldung
+OK   andere Anfragen folgen Weiterleitungen (Video-CDNs)
+OK   Schutzregeln stehen (40, 51–58, 70, 80), keine Freigabe 50 für den alten Port
+OK   Regel 40: nur POST an die vier Kanal-Pfade, nur eigene Anfragen
+OK   Regel 80 entfernt Cookie und Authorization
+OK   Medienserver: Freigabe nur für genau diese Adresse
+OK   Schutzregeln fehlen: Anfrage wird nicht gestellt
+OK   … auch nicht zum alten Helfer-Port
+ERGEBNIS: 23 von 23

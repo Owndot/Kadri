@@ -1,0 +1,21 @@
+OK   Bekanntes MPD vor doppeltem Redirect zu unknown gesperrt  – {'known': True, 'resolution': 0, 'intents': []}
+OK   Bekanntes MPD vor doppeltem Redirect zu mp4 gesperrt  – {'known': True, 'resolution': 0, 'intents': []}
+OK   Bekanntes MPD vor doppeltem Redirect zu hls gesperrt  – {'known': True, 'resolution': 0, 'intents': []}
+OK   Eigenständiges MP4 mit Redirect, HLS und Beitragslink erreichen ihre Ausgaben  – {'intents': ['intent://127.0.0.1:8790/clip.mp4', 'intent://127.0.0.1:8790/hls/master.m3u8'], 'share': ['http://127.0.0.1:8790/watch/ordinary']}
+OK   Offene Auflösung erneut geprüft: classify  – {'resolution': 1, 'intents': [], 'evicted': True}
+OK   Offene Auflösung erneut geprüft: replace  – {'resolution': 1, 'intents': [], 'evicted': True}
+OK   Offene Auflösung erneut geprüft: target  – {'resolution': 1, 'intents': [], 'evicted': True}
+OK   Vorab aufgelöstes Playerziel: /player-file.mp4  – {'requests': 1, 'intents': []}
+OK   Vorab aufgelöstes Playerziel: /clip.mp4  – {'requests': 1, 'intents': []}
+OK   Vorab aufgelöstes Playerziel: echte MP4  – {'requests': 1, 'intents': ['intent://127.0.0.1:8790/clip.mp4']}
+OK   Geöffnetes Menü blockiert nachträglich erkanntes MPD nach Cacheverdrängung  – {'items': 3, 'tabs': [], 'share': [], 'downloads': []}
+OK   Asynchrone Anhangsprobe: MPD  – {'ok': False, 'downloads': 0}
+OK   Asynchrone Anhangsprobe: Downloadkontrolle  – {'ok': True, 'downloads': 1}
+OK   Verspäteter Blob löst keinen Speicherklick aus  – []
+OK   Neue MPD-Klassifikation sperrt asynchronen Kopier-Fallback  – {'shares': 1, 'copies': []}
+OK   Verzögerte Intent-Navigation: MPD  – {'click': 1, 'navigations': 0}
+OK   Verzögerte Intent-Navigation: HLS-Kontrolle  – {'click': 1, 'navigations': 1}
+OK   Ursprungsframe sperrt bekannte MPD-Quelle am externen Knopf  – {'resolve': 0, 'intents': []}
+OK   Ursprungsframe liefert für veralteten Menüeintrag keine Ausgabe zurück  – {'ok': False}
+OK   Eigenständige MP4 im iframe erreicht den Aufruf zum Öffnen  – {'ok': True, 'tabs': ['http://127.0.0.1:8790/clip.mp4']}
+ERGEBNIS: 20 von 20

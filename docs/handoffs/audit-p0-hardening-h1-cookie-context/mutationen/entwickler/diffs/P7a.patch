@@ -1,0 +1,13 @@
+diff --git a/src/039-dash-fingerprint.js b/src/039-dash-fingerprint.js
+index 2061334..af07035 100644
+--- a/src/039-dash-fingerprint.js
++++ b/src/039-dash-fingerprint.js
+@@ -868,7 +868,7 @@
+       return ks.filter((k) => pick.has(k)).map((k) => k + ':' + pick.get(k)).join(';');
+     };
+     const take = (m, gate, pick) => {
+-      if (!gate || !gate.ok) return;
++      if (!gate) return;
+       const wins = dfpWindows(m);
+       if (!wins) return;
+       out.admitted++;

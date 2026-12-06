@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..75526ce 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -480,7 +480,7 @@
+   }
+   // c.now wird nicht mehr verwendet: „jetzt“ ist immer dashNow() (dieselbe Achse wie die Abrufe)
+   function dashBindDecision(c) {
+-    const res = {}, now = dashNow(), from = c.from, vid = c.video || {};
++    const res = {}, now = Date.now(), from = c.from, vid = c.video || {};
+     const fromOk = dashFromValid(from);
+     const runOf = (xs) => { let best = 0, cur = 0, prev = -2; xs.forEach((x) => { cur = x === prev + 1 ? cur + 1 : 1; prev = x; if (cur > best) best = cur; }); return best; };
+     // längste Folge je Darstellung innerhalb eines Zeitfensters [Ende − DASH_SPAN, Ende]; Enden = Abrufzeiten.

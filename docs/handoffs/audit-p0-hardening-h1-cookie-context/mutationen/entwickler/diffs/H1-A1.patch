@@ -1,0 +1,13 @@
+diff --git a/tools/build.js b/tools/build.js
+index 03810f4..ad5123d 100644
+--- a/tools/build.js
++++ b/tools/build.js
+@@ -52,7 +52,7 @@ function defaults() {
+ 
+ function content(target, test) {
+   let b = body;
+-  if (test) {
++  if (true) {
+     // nur für die Tests: Oberfläche von außen erreichbar (wie PRE im Userscript-Test) und markiert
+     b = swap(b, "root = hostEl.attachShadow({ mode: 'closed' });", "root = hostEl.attachShadow({ mode: 'open' }); hostEl.setAttribute('data-kadri-test', '');", 'Shadow-DOM (Test)');
+     // nur für die Tests: die Seite kann Anfragen über Kadri stellen lassen (wie das Skript es tut) – so prüfen die

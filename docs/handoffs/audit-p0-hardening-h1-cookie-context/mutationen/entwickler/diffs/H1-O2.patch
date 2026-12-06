@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..9d22a17 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -314,7 +314,6 @@ function senderDocument(sender) {
+   let d;
+   try { d = new URL(sender.url); } catch (e) { return null; }
+   if (d.protocol !== 'https:' && d.protocol !== 'http:') return null;
+-  if (d.origin !== sender.origin) return null;   // Origin mit der Adresse abgleichen (nicht nur die Site)
+   return d;
+ }
+ // Erstkontext (NO-GO B-2, H1 P3-2): Hauptfenster seines Tabs, aktives Dokument, nicht opak, Tab-Adresse mit derselben Origin.

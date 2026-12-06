@@ -1,0 +1,10 @@
+OK   Kürzere Liste nach erneutem Parsen vergisst die später als MPD erkannte Variante nicht  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Abgelehnte Variante: Ablehnung überdauert den erneuten Parse  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Veränderte Liste: früher erfasste Variante bleibt in der Entscheidung  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Unvollständige Erfassung bleibt nach vollständigem kurzem Parse unvollständig  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Registrierte Ablehnung bleibt nach zweitem zulässigem Lauf derselben Hauptliste wirksam  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Unvollständigkeit durch DEFINE bleibt nach zweitem statischem Lauf bestehen  – {'plays': 0, 'nativeMaster': 0, 'target': 0, 'hlsCalls': 2}
+OK   Positiv: neuer vollständiger Lauf nach ausstehender Antwort gibt frei  – {'plays': 1, 'nativeMaster': 1, 'target': 0, 'hlsCalls': 2}
+OK   Positiv: neuer vollständiger Lauf nach gescheitertem Lauf gibt frei  – {'plays': 1, 'nativeMaster': 1, 'target': 0, 'hlsCalls': 3}
+OK   Positiv: andere Query wird getrennt bewertet und zurückgegeben  – {'plays': 1, 'nativeMaster': 1, 'target': 0, 'hlsCalls': 1}
+ERGEBNIS: 9 von 9

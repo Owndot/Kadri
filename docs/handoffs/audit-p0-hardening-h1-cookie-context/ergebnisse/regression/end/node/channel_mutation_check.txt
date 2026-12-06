@@ -1,0 +1,55 @@
+baselines pass
+killed   R4: Pin vor der Bestätigung gespeichert
+killed   Widerruf: Pin automatisch vergessen
+killed   fremde Identität als Widerruf eingeordnet
+killed   jeder Fehler wird wiederholt
+killed   Sitzung nach Manipulation weiterverwendet
+killed   I1: jeder Befehl nach 404 wiederholt
+killed   I1: kein Befehl nach 404 wiederholt
+killed   Warteschlange unbegrenzt
+killed   Codeformat ungeprüft
+killed   Befehl: beliebige Befehle durchgelassen
+killed   Befehl: Helligkeit ohne Untergrenze
+killed   Befehl: Werte ungerundet (Exponent möglich)
+killed   Befehl: Antwort ohne ok-Prüfung
+killed   Befehl: Antwort anderer Record-Art angenommen
+killed   stille Identität neben gespeichertem Pin
+killed   Schreibfehler verschluckt
+killed   beschädigter Pin stillschweigend verworfen
+killed   Weiterleitungen werden verfolgt
+killed   Antwortgröße unbegrenzt
+killed   beliebige Pfade
+killed   keine Zeitgrenze
+killed   Download: fremde Felder (Cookie, Header, Referer) durchgelassen
+killed   Download: URL-Zeichen ungeprüft (Zeilenumbruch, Leerzeichen)
+killed   Download: Name ungeprüft
+killed   Download: dlstatus/dlcancel mit Zusatzfeldern
+killed   Verwaltung: doppelter Start nicht erkannt
+killed   Verwaltung: Kennung erst nach dem Senden gespeichert
+killed   Verwaltung: URL im Speicher
+killed   Verwaltung: Wiederholung mit neuer Kennung
+killed   Verwaltung: „sicher nicht angekommen“ ignoriert
+killed   Verwaltung: Abbruch nach Verbindungsabbruch nicht nachgeholt
+killed   Verwaltung: Abbruchabsicht vor Netzwerk nicht gespeichert
+killed   Verwaltung: laufender Auftrag verliert Abbruchabsicht
+killed   Verwaltung: unknown fälschlich als Abbruch bestätigt
+killed   Verwaltung: Grund ungefiltert übernommen
+killed   Verwaltung: Antwort für fremde Kennung angenommen
+killed   Verwaltung: ohne URL nach Neustart erneut gestartet (alte URL geraten)
+killed   Verwaltung: Zugangsdaten in der URL erlaubt
+killed   HLS: Bindung mit Zusatzfeld angenommen
+killed   HLS: hlsplan mit fremden Feldern (Cookie, Referer) angenommen
+killed   HLS: hlsstart nach Sitzungswechsel automatisch wiederholt
+killed   HLS: Fortsetzen mit dem Plan einer fremden Quelle
+killed   HLS: Fortsetzen eines abgebrochenen Auftrags
+killed   HLS: Artwechsel in der Antwort übernommen
+killed   HLS: neuer Plan mit anderer Qualität
+killed   HLS: mehr als 64 Optionen angenommen
+killed   Verwaltung: Absenderprüfung entfernt (Content-Scripts dürfen koppeln)
+killed   Verwaltung: Menü darf koppeln
+killed   Befehle: fremde Felder durchgelassen
+killed   Kanal-Regel für alle Methoden
+killed   Kanal-Regel für den ganzen Port
+killed   Alte Freigabe für Port 47811 wieder da
+killed   Vorbedingung im Kanal ignoriert
+CHANNEL MUTATION RESULT PASS 53 mutants

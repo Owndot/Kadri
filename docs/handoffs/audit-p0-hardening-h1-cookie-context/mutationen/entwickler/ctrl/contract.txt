@@ -1,0 +1,24 @@
+PASS 046 Diagnose: Anfragebeginn exakt auf der Grenze zählt nicht (E2 nicht „anderer Server“, Medienabruf unsichtbar) – Kontrolle knapp danach zählt
+PASS 046 Diagnose: Antwortende in der Zukunft zählt nicht
+PASS 046 Diagnose: Anfragebeginn nach dem Antwortende zählt nicht
+PASS 046 Diagnose: unsichere Epoche (from = Infinity) – nichts zählt
+PASS 040 played: Stück exakt auf der Grenze zählt nicht, knapp danach zählt
+PASS 040 played: Antwortende in der Zukunft zählt nicht
+PASS 040 played: ohne Grenze (kein Video) zählt nichts – keine Grenze 0
+PASS 040 Auswahl (mehrere BaseURL): ohne Grenze keine Alternative aus Stücken
+PASS 040 Auswahl (mehrere BaseURL): Kontrolle mit gültiger Grenze ergibt die Alternative
+PASS statisch: alle Verbraucher gefunden
+PASS statisch: src/280 DASH-Stückprüfung/Abgleich vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/280 Beobachter seit Videostart vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/046 dashLevelsFor vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/040 dashOfferOf vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/060 dashBindingFor vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/038 dashBindDecision vergleicht nicht direkt mit „from“ (gemeinsamer Vertrag)
+PASS statisch: src/280 DASH-Stückprüfung/Abgleich nutzt dashHitAdmit
+PASS statisch: src/280 Beobachter seit Videostart nutzt dashHitAdmit
+PASS statisch: src/046 dashLevelsFor ohne Date.now (Dokumentachse dashNow)
+PASS statisch: src/040 dashOfferOf ohne Date.now (Dokumentachse dashNow)
+PASS statisch: src/060 dashBindingFor ohne Date.now (Dokumentachse dashNow)
+PASS statisch: src/040 dashSee ohne Date.now (Dokumentachse dashNow)
+PASS statisch: src/280 DASH-Epochenzeile ohne Date.now (Dokumentachse dashNow)
+RESULT Evidenzvertrag (Verbraucher) PASS 23/23

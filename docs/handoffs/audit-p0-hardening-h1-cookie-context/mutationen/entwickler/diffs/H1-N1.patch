@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..0872918 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -383,7 +383,7 @@ api.runtime.onConnect.addListener((port) => {
+   const ac = new AbortController();
+   let rule = 0, gone = false, timedOut = false, tm = 0, phaseTimer = 0, started = false;
+   const post = (m) => { if (gone) return; try { port.postMessage(m); } catch (e) { gone = true; } };
+-  port.onDisconnect.addListener(() => { gone = true; ac.abort(); clearTimeout(tm); clearTimeout(phaseTimer); });
++  port.onDisconnect.addListener(() => { gone = true; clearTimeout(tm); clearTimeout(phaseTimer); });
+   port.onMessage.addListener(async (m) => {
+     if (!m) return;
+     if (m.t === 'abort') { ac.abort(); return; }

@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..bf092ed 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -243,7 +243,7 @@ const TYPE_PROBE_BYTES = 4096, TYPE_PROBE_TIMEOUT_MS = 10000;
+ // neuen Versuch (kein Verdrängen aktiver Sperren). Jeder Speicher- oder Hashfehler: kein Abruf (die Sperre öffnet nie).
+ const TYPE_PROBE_TTL_MS = 600000, TYPE_PROBE_SLOTS = 256, TYPE_PROBE_STORE = 'kadriTypeProbeThrottle';
+ let typeProbeChain = Promise.resolve();
+-function typeProbeSerial(fn) { const p = typeProbeChain.then(fn, fn); typeProbeChain = p.catch(() => {}); return p; }
++function typeProbeSerial(fn) { return Promise.resolve().then(fn); }
+ async function typeProbeKey(url) {
+   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kadri-media-type-probe\n' + noHash(url)));
+   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);

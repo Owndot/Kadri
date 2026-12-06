@@ -1,0 +1,49 @@
+INFO Runde 0: Regeln in der Kopfphase (Worker läuft)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+INFO Runde 0: Laufzustand vor/nach dem Lesen  – [{"background.js": "stopping"}, {"background.js": "stopped"}]
+OK   Runde 0: Worker beim Lesen gestoppt (stopping/stopped, danach stopped, nicht geweckt)
+INFO Runde 0: Regeln bei GESTOPPTEM Worker (verbleibende Ausnahme)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+OK   Runde 0: erste Anfrage nach dem Neustart (B→A) erreicht A ohne A-Cookies
+OK   Runde 0: nach dem Neustart keine Regel 81 und keine Ausnahme
+INFO Runde 0: Sitzungsanfrage des gestoppten Workers – Schritte beim Server  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/h", "tag": "sw0", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796594784.871}]
+INFO Runde 1: Regeln in der Kopfphase (Worker läuft)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+INFO Runde 1: Laufzustand vor/nach dem Lesen  – [{"background.js": "stopping"}, {"background.js": "stopped"}]
+OK   Runde 1: Worker beim Lesen gestoppt (stopping/stopped, danach stopped, nicht geweckt)
+INFO Runde 1: Regeln bei GESTOPPTEM Worker (verbleibende Ausnahme)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+OK   Runde 1: erste Anfrage nach dem Neustart (B→A) erreicht A ohne A-Cookies
+OK   Runde 1: nach dem Neustart keine Regel 81 und keine Ausnahme
+INFO Runde 1: Sitzungsanfrage des gestoppten Workers – Schritte beim Server  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/h", "tag": "sw1", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796594788.833}]
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46100)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 52, in do_GET
+    return self.out(200, b'held', 'text/plain')
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<S>/audit/pruefer/a_hops_e2e.py", line 64, in out
+    self.end_headers(); self.wfile.write(body)
+                        ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1286, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/local/lib/python3.13/ssl.py", line 1255, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+ERGEBNIS: 6 von 6 (INFO 8, INVALID 0)

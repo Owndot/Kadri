@@ -1,0 +1,53 @@
+{
+ "id": "Z6",
+ "commit": "dc5ddf799fb6cf28dc35cb31f4c8da82510191cc",
+ "buildExit": 0,
+ "diffSha256": "68494dbdede3ee82ed526ebd13bd3df471e02b23587204e96a993dfef5f8a493",
+ "activation": {
+  "src/100-knopf-oberflaeche.js:0": {
+   "quelle": true,
+   "artefakt": true
+  }
+ },
+ "tests": {
+  "tap": {
+   "exit": 1,
+   "ergebnis": "ERGEBNIS: 2 von 5 (INFO 4, INVALID 0)",
+   "fails": [
+    "FAIL P3-1 synthetisch auf dem Knopf: HTMLElement.click() → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn0\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonesec\", \"strict\"], \"range\": \"bytes=0-4095\"",
+    "FAIL P3-1 synthetisch auf dem Knopf: dispatchEvent MouseEvent click → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn1\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonesec\", \"strict\"], \"range\": \"by",
+    "FAIL P3-1 synthetisch auf dem Knopf: Zeigerfolge pointerdown/mousedown/pointerup/mouseup/click → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn2\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonese"
+   ],
+   "oks": [
+    "OK   P3-1 synthetisch auf dem Knopf: Tastatur Enter/Leertaste (keydown/keyup) nach b.focus() → keine angemeldete Probe",
+    "OK   P3-1 Positivkontrolle: echter Mausklick → genau eine angemeldete Probe und Wiedergabe"
+   ],
+   "invalid": []
+  }
+ },
+ "desc": "P3-1 Quellbindung des Tipps entfernt: jeder Klick auf Kadris Knopf gilt als echt",
+ "expected": [
+  {
+   "tester": "tap",
+   "assertion": "P3-1 synthetisch auf dem Knopf: HTMLElement.click()",
+   "okInControl": true,
+   "failInMutant": true
+  },
+  {
+   "tester": "tap",
+   "assertion": "P3-1 synthetisch auf dem Knopf: dispatchEvent MouseEvent click",
+   "okInControl": true,
+   "failInMutant": true
+  }
+ ],
+ "detected": true,
+ "incomplete": false,
+ "newFailsVsControl": {
+  "tap": [
+   "FAIL P3-1 synthetisch auf dem Knopf: HTMLElement.click() → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn0\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonesec\", \"strict\"], \"range\": \"bytes=0-4095\"",
+   "FAIL P3-1 synthetisch auf dem Knopf: dispatchEvent MouseEvent click → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn1\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonesec\", \"strict\"], \"range\": \"by",
+   "FAIL P3-1 synthetisch auf dem Knopf: Zeigerfolge pointerdown/mousedown/pointerup/mouseup/click → keine angemeldete Probe  – [{\"path\": \"/va.mp4\", \"tag\": \"syn2\", \"ext\": true, \"dest\": \"empty\", \"site\": \"none\", \"cookies\": [\"dflt\", \"lax\", \"nonese"
+  ]
+ },
+ "cleanedUp": true
+}

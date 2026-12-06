@@ -1,0 +1,43 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..85d7842 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -208,7 +208,6 @@ function guard(m, fromUrl) {
+   if (privateHost(u.hostname) && u.hostname !== site) return 'Adresse im eigenen Netz';
+   const meth = String(m.method || 'GET').toUpperCase();
+   if (meth !== 'GET' && meth !== 'HEAD') return 'nur GET';
+-  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;
+   m.site = site ? baseDomain(site) : '';
+   return '';
+ }
+@@ -333,7 +332,7 @@ function sessionAllowed(m, sender) {
+   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+   if (u.protocol !== d.protocol || u.username || u.password) return false;
+   const site = baseDomain(d.hostname);
+-  return !!site && site === baseDomain(u.hostname);
++  return !!site;
+ }
+ // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
+ const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
+@@ -345,7 +344,7 @@ function typeProbeRefusal(m, sender, from) {
+   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
+   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
+   if (b.username || b.password) return 'Zugangsdaten';
+-  if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
++  
+   return '';
+ }
+ function typeProbeClassify(b) {
+diff --git a/src/040-quellen-netzwerk.js b/src/040-quellen-netzwerk.js
+index 9dad3e7..55db67a 100644
+--- a/src/040-quellen-netzwerk.js
++++ b/src/040-quellen-netzwerk.js
+@@ -498,7 +498,7 @@
+   function authProbeSameSite(key) {
+     try {
+       const u = new URL(key);
+-      return u.protocol === location.protocol && baseDomain(u.hostname) === baseDomain(location.hostname);
++      return u.protocol === location.protocol;
+     } catch (e) { return false; }
+   }
+   function mediaAuthProbe(u) {

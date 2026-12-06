@@ -1,0 +1,76 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+PASS Desktop-Helfer (ChannelServer) gestartet — READY 12c3f070
+PASS Kopplung per Code: Pin erst nach authentisierter Bestätigung
+PASS Helfer: Registrierung bestätigt
+PASS Status über den authentisierten Kanal (Downloads aus) — {"ok":true,"v":3,"dl":false,"dash":false,"proxy":false,"app":"harness","overlay":true,"write":false,"vol":0.4,"volStep":6,"volMax":15,"bright":0.5}
+PASS Helligkeit kommt am Gerät an — {"bright":0.3,"overriding":true,"volStep":6,"beats":1,"ends":0,"brights":1,"vols":0}
+PASS Lautstärke kommt am Gerät an
+PASS vol ohne Wert ändert nichts
+PASS Lebenszeichen
+PASS end gibt die Helligkeit zurück
+PASS Gespeichert werden nur Identität und Pin (kein Sitzungsmaterial) — identity,pin
+PASS Status verbunden
+PASS Zwei Browser gekoppelt — 7db5b09277352813464c1bfbf60a2b06:confirmed 2c8e673da148fa7a4daefe7fb3e8a7fb:confirmed
+PASS Einzelwiderruf gespeichert
+PASS Widerrufener Browser: "rejected"
+PASS Anderer Browser arbeitet weiter
+PASS Einzelwiderruf übersteht Helfer-Neustart
+PASS Falscher Code wird abgelehnt — true
+PASS Code-Fenster nach einem Fehlversuch verbraucht
+PASS Nach Fehlversuch nichts gespeichert
+PASS Ungültiges Codeformat "1234567" abgelehnt
+PASS Ungültiges Codeformat "123456789" abgelehnt
+PASS Ungültiges Codeformat "abcdefgh" abgelehnt
+PASS Ungültiges Codeformat "" abgelehnt
+PASS Neuer Worker nutzt gespeicherte Kopplung (neuer Handshake)
+PASS Gespeicherte Kopplung bleibt nach Worker-Neustart gleich
+PASS Nach Helfer-Neustart: alte Sitzung unbekannt → genau ein neuer Handshake
+PASS Nach Helfer-Neustart: Helligkeit genau einmal neu gesendet und angekommen
+PASS Widerruf (Helfer meldet gespeichert)
+PASS Nach Widerruf: Zustand "rejected", keine Übertragung
+PASS Widerruf ändert den Pin nicht automatisch — {"state":"rejected","paired":true,"reg":"574f8144","helper":"12c3f070","pairedAt":1796597585090,"lastError":{"kind":"rejected","message":"Der Helfer erkennt diese Kopplung nicht (mehr) an – widerrufen oder Helfer zurückgesetzt. Neu koppeln."}}
+PASS Widerruf übersteht Helfer-Neustart
+PASS Neue Kopplung nach Widerruf
+PASS Fremder Listener bei offener Sitzung: gefälschte Antwort erkannt ("tampered")
+PASS Fremder Listener beim neuen Handshake: "identity-mismatch"
+PASS Status zeigt den Identitätskonflikt
+PASS Fremder Listener: Pin unverändert
+PASS Fremder Listener sah keinen Klartext (keinen Befehl, keinen Wert) — READY 12c3f070 plaintextHits=0 seen={POST /p1/ch/hs HTTP/1.1=1, POST /p1/ch/rec HTTP/1.1=1}
+PASS Kein Befehl am echten Gerät angekommen
+PASS Echter Helfer zurück: Kanal funktioniert ohne neue Kopplung
+PASS Helfer-Identität zurückgesetzt: alte Kopplung abgewiesen
+PASS Bewusste Neukopplung meldet den Identitätswechsel
+PASS Manipulierte Antwort: Sitzung beendet ("tampered")
+PASS Danach neuer Handshake, Kanal wieder nutzbar
+PASS Manipulierte Anfrage: Helfer lehnt ab ("record-rejected")
+PASS Danach wieder nutzbar
+PASS Wiederholte (alte) Antwort wird erkannt ("tampered")
+PASS Wiederholter Record (Replay) vom Helfer abgelehnt — HTTP 400
+PASS Nach Replay (bekanntes Risiko R2: Sitzung beendet) baut der Kanal neu auf
+PASS Neue Kopplung ohne erfolgreiche Bestätigung wird nicht übernommen — true
+PASS … vorherige Kopplung bleibt gespeichert und funktioniert
+PASS 20 parallele Befehle + Helligkeit nacheinander abgearbeitet
+PASS Warteschlange begrenzt (32): Überlauf wird abgewiesen, Rest bedient — busy=8
+PASS Kopplung und Anfrage gleichzeitig: nacheinander, beide erfolgreich
+PASS Identität nicht speicherbar: Kopplung bricht ab
+PASS Neuer Pin nicht speicherbar: Fehler gemeldet — true
+PASS … vorherige Kopplung bleibt und funktioniert
+PASS Vergessen nicht speicherbar: Fehler, Kopplung bleibt
+PASS Helfer kann Kopplung nicht speichern: kein M3, nichts gepinnt
+PASS Helfer kann Widerruf nicht speichern: meldet das und stoppt
+PASS Kadri sieht danach "unreachable", keine Ausweichroute — true
+PASS Pin ohne Identität: keine neue Identität ("inconsistent")
+PASS Beschädigter Pin: Zustand gemeldet, nicht gelöscht
+PASS Bewusste Neukopplung ersetzt beschädigten Pin
+PASS Beschädigte Identität wird nicht ersetzt
+PASS Hängender Dienst: Zeitgrenze greift — timeout
+PASS Kopplung gegen hängenden Dienst: "timeout"
+PASS Zu große Antwort abgewiesen — framing
+PASS Antwort ohne Content-Length abgewiesen — framing
+PASS Weiterleitung wird nicht verfolgt (auch nicht zu einem antwortenden Ziel) — unreachable
+PASS Nur die vier Protokollpfade
+PASS Anfrage über Record-Größe abgewiesen
+PASS Ungültiger Befehl verlässt Kadri nicht
+PASS Port des alten Helfers ist kein Kanal-Port
+PASS Helfer-Protokoll enthält keine Codes
+RESULT channel-integration PASS 74/74

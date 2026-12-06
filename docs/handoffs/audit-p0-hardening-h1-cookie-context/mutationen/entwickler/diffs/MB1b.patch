@@ -1,0 +1,13 @@
+diff --git a/src/040-quellen-netzwerk.js b/src/040-quellen-netzwerk.js
+index 9dad3e7..77f9a74 100644
+--- a/src/040-quellen-netzwerk.js
++++ b/src/040-quellen-netzwerk.js
+@@ -511,7 +511,7 @@
+     return Promise.race([asked.catch(() => ''), expire]).then((t) => {
+       clearTimeout(limit);
+       const type = t === 'file' || t === 'hls' || t === 'dash' ? t : '';
+-      if (type === 'hls' || type === 'dash') noteMediaType(u, type);   // einschränkend: dokumentweit
++      if (type) noteMediaType(u, type);
+       return type;   // 'file' nur für den aufrufenden Öffnungsvorgang
+     });
+   }

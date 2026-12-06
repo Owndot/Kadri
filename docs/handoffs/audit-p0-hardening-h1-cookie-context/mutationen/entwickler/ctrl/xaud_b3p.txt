@@ -1,0 +1,13 @@
+MEAS B-3 Fassung: {"button": true, "pageVisibleShadowRoots": 0, "shadowModes": ["user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "user-agent", "closed"]}
+MEAS B-3 Seitenskript: {"authProbes": 0, "playerOpen": false}
+OK   B-3 Produktfassung: Seitenskript (Host-click, elementFromPoint, synthetische Zeiger/Tastatur, Video-Ereignisse) löst keinen Öffnungsvorgang und keine angemeldete Typprobe aus  – {'closed': True, 'authProbes': 0, 'playerOpen': False}
+MEAS B-3 echte Eingabe Knopf: {"found": true}
+MEAS B-3 echte Eingabe: {"all": [["page", "bytes=0-4095", [], false], ["ext", "bytes=0-4095", ["sess"], false], ["none", "bytes=0-1", ["sess"], false]], "authProbes": [{"auth": false, "cookies": ["sess"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/videos/b3a.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}], "native": 0, "ownSrc": true}
+OK   B-3 Produktfassung, echte Eingabe: genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle (src)  – {'authProbes': 1, 'ownSrc': True, 'native': 0}
+OK   B-3 nach dem Tipp: Umschreiben von orig.src (100 Adressen) erzeugt keine angemeldete Typprobe  – {'authProbes': 0}
+OK   B-3 nach dem Schließen: Quellenwechsel der Seite ohne Tipp erzeugt keine angemeldete Typprobe (kein Restbudget)  – {'ext': []}
+MEAS B-3 zweiter Vorgang: {"all": [["/videos/b3after.mp4", "page", "bytes=0-4095"], ["/videos/b3after.mp4", "ext", "bytes=0-4095"], ["/videos/b3after.mp4", "none", "bytes=0-1"]], "found": true, "playerOpen": true}
+OK   B-3 zweiter echter Vorgang (neue Adresse): genau eine weitere angemeldete Typprobe  – {'ext': [{'path': '/videos/b3after.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['sess'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+MEAS B-3/Funktion Wiederöffnen Verlauf: {"before": [], "ownPlaying": false, "trace": [[], [], [], [], [], []]}
+MEAS B-3/Funktion Wiederöffnen gleiche Adresse: {"ext": 0, "ownSrc": false, "playerOpen": false}
+ERGEBNIS: 5 von 5

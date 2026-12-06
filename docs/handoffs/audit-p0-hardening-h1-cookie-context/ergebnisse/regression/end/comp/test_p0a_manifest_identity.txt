@@ -1,0 +1,14 @@
+OK   Echter Resolver nach Vorverdrängung: /disguised.m3u8  – {'known': True, 'evicted': True, 'sourcePresent': True, 'candidate': False, 'hls': False, 'video': False, 'preview': False, 'independent': True}
+OK   Unabhängige MP4 erreicht video.src und dekodiert
+OK   Echter Resolver nach Vorverdrängung: /disguised.mp4  – {'known': True, 'evicted': True, 'sourcePresent': True, 'candidate': False, 'hls': False, 'video': False, 'preview': False, 'independent': True}
+OK   Echter Resolver nach Vorverdrängung: /disguised  – {'known': True, 'evicted': True, 'sourcePresent': True, 'candidate': False, 'hls': False, 'video': False, 'preview': False, 'independent': True}
+OK   Anfrage- und MPD-Endadresse bleiben gesperrt, gleicher Pfad mit anderer Query spielt  – {'recognized': True, 'evicted': True, 'selected': True, 'badLoaded': False}
+OK   Echte HLS dekodiert nach Wechsel auf eine andere Qualität  – {'previous': 1, 'next': 0, 'at': 0.005504}
+OK   Vorverdrängung vor externem Knopf, Attachment, nativem oder Blob-Download und Teilen/Kopieren  – {'blocked': {'evicted': True, 'attached': False, 'native': False, 'probes': 0, 'intents': 0, 'resolves': 0, 'downloads': 0, 'shares': 0, 'copies': 0}, 'pageLink': True}
+OK   Neue Epoche, Elementersatz, SPA und wiederholtes Öffnen behalten dieselbe Netzidentität  – {'newEpoch': True, 'newDocumentKey': True, 'reopened': True, 'loaded': False}
+OK   Volles Identitäts- und Netzwerkbudget behält zugelassene MP4 und vergisst kein Veto  – {'control': True, 'rejected': True, 'refusedOldAdmission': True, 'intents': 0, 'resolves': 0, 'mpd': 512, 'admittedBounded': True, 'networkBounded': True}
+OK   Volle Elementregistry und neuer Elementkontext behalten das exakte Veto  – {'playerFull': True, 'documentFull': True, 'veto': True, 'control': True}
+OK   Adresse oberhalb des Längenbudgets bleibt nach Verdrängung ausgeschlossen  – {'candidate': False, 'summaryEvicted': True}
+OK   Neues HTML-Dokument übernimmt keine MPD-Identität  – {'fresh': True, 'candidate': True}
+OK   Iframe mit Vorverdrängung bietet keine lokale Medienbestätigung und sendet keinen Intent  – {'confirmation': False, 'intents': 0, 'playerLoads': 0}
+ERGEBNIS: 13 von 13

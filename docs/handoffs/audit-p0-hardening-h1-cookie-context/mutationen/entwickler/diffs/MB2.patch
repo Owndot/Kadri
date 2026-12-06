@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..7225696 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -319,6 +319,7 @@ function senderDocument(sender) {
+ }
+ // Erstkontext (NO-GO B-2, H1 P3-2): Hauptfenster seines Tabs, aktives Dokument, nicht opak, Tab-Adresse mit derselben Origin.
+ function firstPartyContext(sender) {
++  return true;
+   const d = senderDocument(sender);
+   if (!d || sender.frameId !== 0) return false;
+   let t;

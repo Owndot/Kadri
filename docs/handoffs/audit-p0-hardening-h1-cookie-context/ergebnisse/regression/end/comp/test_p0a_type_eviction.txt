@@ -1,0 +1,14 @@
+OK   1023 weitere Belege: HLS- und DASH-Beleg bleiben, keine native Freigabe  – {'hls': 'hls', 'dash': 'dash', 'startU': False, 'startD': False}
+OK   1024 weitere Belege: HLS- und DASH-Beleg bleiben, keine native Freigabe  – {'hls': 'hls', 'dash': 'dash', 'startU': False, 'startD': False}
+OK   1025 weitere Belege: HLS- und DASH-Beleg bleiben, keine native Freigabe  – {'hls': 'hls', 'dash': 'dash', 'startU': False, 'startD': False}
+OK   Master mit 1100 Varianten verdrängt keinen früheren HLS-Beleg  – {'early': 'hls', 'start': False, 'lastKid': 'hls'}
+OK   Probecache nach 255 weiteren Proben: bekannter HLS-Befund bleibt wirksam, keine Freigabe  – {'gets': 1, 'first': 'hls', 'again': 'hls', 'type': 'hls', 'start': False}
+OK   Probecache nach 256 weiteren Proben: bekannter HLS-Befund bleibt wirksam, keine Freigabe  – {'gets': 2, 'first': 'hls', 'again': 'hls', 'type': 'hls', 'start': False}
+OK   Probecache nach 257 weiteren Proben: bekannter HLS-Befund bleibt wirksam, keine Freigabe  – {'gets': 2, 'first': 'hls', 'again': 'hls', 'type': 'hls', 'start': False}
+OK   E3 Wiederöffnen nach Verdrängung: 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart  – {'kids': 0, 'nativeMaster': 0, 'type': 'hls', 'plays': 0, 'seeks': 0, 'hlsMade': 2, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Probe-DASH: harte MPD-Identität, nach Verdrängung 0 native Abrufe des MPD, kein Originalstart  – {'identity': True, 'nativeMpd': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Per Probe erkanntes MPD als Mastervariante: 0 Abrufe, erlaubte Variante dekodiert  – {'gets': 0, 'decoded': True}
+OK   Redirect: Probe-DASH sperrt Ursprung und Endadresse  – {'type': 'dash', 'origin': True, 'final': True}
+OK   Positiv: unabhängige MP4 nach gesperrter Quelle dekodiert und wird zurückgegeben  – {'decoded': True, 'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 1, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': False}
+OK   Späte HLS-Klassifikation während der Wiedergabe: kein Originalstart  – {'decoded': True, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 1, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+ERGEBNIS: 13 von 13

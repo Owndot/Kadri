@@ -1,0 +1,8 @@
+OK   Unvollständiger Master, normales Schließen: 0 Original-Seeks, 0 Plays  – {'seeks': 0, 'to': [], 'own': 1.214191, 'plays': 0, 'intents': 0, 'nav': 0, 'open': False, 'order': ''}
+OK   Unvollständiger Master, „In App öffnen“: 0 Original-Seeks, 0 Plays, genau eine externe Ausgabe  – {'seeks': 0, 'to': [], 'own': 1.205179, 'plays': 0, 'intents': 1, 'nav': 1, 'open': False, 'order': 'intent'}
+OK   Bekannte MPD-Variante, „In App öffnen“: 0 Original-Seeks, 0 Plays  – {'seeks': 0, 'to': [], 'own': 1.263878, 'plays': 0, 'intents': 1, 'nav': 1, 'open': False, 'order': 'intent'}
+OK   Als MPD umklassifizierte MP4, „In App öffnen“: kein Seek, kein Play, keine Ausgabe  – {'seeks': 0, 'to': [], 'own': 1.249, 'plays': 0, 'intents': 0, 'nav': 0, 'open': True, 'order': ''}
+OK   Ersetztes Originalelement, „In App öffnen“: kein Seek, kein Play am alten oder neuen Element  – {'seeks': 0, 'to': [], 'own': 1.2136, 'plays': 0, 'intents': 0, 'nav': 0, 'open': True, 'order': ''}
+OK   Positiv MP4, „In App öffnen“: genau ein Seek auf die eigene Position, genau eine externe Ausgabe  – {'seeks': 1, 'to': [1.2087], 'own': 1.208, 'plays': 1, 'intents': 1, 'nav': 1, 'open': False, 'order': 'seek,play,intent'}
+OK   Positiv HLS, „In App öffnen“: genau ein Seek auf die eigene Position, genau eine externe Ausgabe  – {'seeks': 1, 'to': [1.205553], 'own': 1.205195, 'plays': 1, 'intents': 1, 'nav': 1, 'open': False, 'order': 'seek,play,intent'}
+ERGEBNIS: 7 von 7

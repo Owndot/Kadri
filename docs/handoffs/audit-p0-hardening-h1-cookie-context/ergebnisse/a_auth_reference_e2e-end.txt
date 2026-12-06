@@ -1,0 +1,8 @@
+OK   Kontrolle: Anmeldungen hinterlegt
+INFO R1 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R2 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R3 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R4 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – []
+INFO R5 Kadri-Brücke (Sitzung) A → B/auth: Schritte (Schema, Host, Authorization)  – [["https", "cdn.audit-a.test", false], ["https", "cdn.audit-b.test", true]]
+ERGEBNIS: 1 von 1 (INFO 5, INVALID 0)
+EXIT 0

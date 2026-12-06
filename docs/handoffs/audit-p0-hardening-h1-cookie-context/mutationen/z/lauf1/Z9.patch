@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..1147c2d 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -422,8 +422,6 @@ api.runtime.onConnect.addListener((port) => {
+         const removeRuleIds = [rule, allowId].filter(Boolean);
+         if (removeRuleIds.length) await api.declarativeNetRequest.updateSessionRules({ removeRuleIds });
+         rule = 0; allowId = 0;
+-        credSites.clear();
+-        await stripUpdate();
+         unlock(true);
+       } catch (e) { credSites.clear(); netReady = null; ac.abort(); unlock(false); throw e; }
+     };

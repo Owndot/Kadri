@@ -1,0 +1,34 @@
+PASS show aus einem Fenster: genau eine Nachricht an das Hauptfenster desselben Tabs
+PASS … Absender vom Browser (frameId/documentId), keine fremden Felder (Adresse, Cookie) weitergereicht
+PASS … Antwort nur mit ok/mode
+PASS menu: nur Texte und info (Aktionen/Links der Einträge bleiben im Fenster)
+PASS menu mit mehr als 24 Einträgen: verworfen
+PASS toast: Text gekürzt (300)
+PASS nach oben verworfen: ohne documentId
+PASS nach oben verworfen: falsche Kennung
+PASS nach oben verworfen: unbekannter Befehl nach oben
+PASS nach oben verworfen: ohne Tab (Erweiterungsseite)
+PASS nach oben verworfen: aus einer Nicht-Web-Seite
+PASS nach oben verworfen: undurchsichtige Herkunft (sandbox)
+PASS Fenster mit Adresse „about:blank“, aber Web-Herkunft: weitergeleitet
+PASS act vom Hauptfenster: nur an genau das gemeldete Dokument (frameId + documentId)
+PASS … nur der feste Befehl
+PASS … Antwort: ok und der http(s)-Link der Aktion, sonst nichts
+PASS typisierter Seitenlink aus genau dem angefragten Dokument, ohne Zusatzfelder
+PASS share mit Link „javascript:a…“: Link verworfen
+PASS share-page mit Link „javascript:a…“: Link verworfen
+PASS share mit Link „intent://x#I…“: Link verworfen
+PASS share-page mit Link „intent://x#I…“: Link verworfen
+PASS share mit Link „data:text/ht…“: Link verworfen
+PASS share-page mit Link „data:text/ht…“: Link verworfen
+PASS share mit Link „https://a b…“: Link verworfen
+PASS share-page mit Link „https://a b…“: Link verworfen
+PASS unbekannte Aktion in der Antwort: verworfen
+PASS nach unten verworfen: an das Hauptfenster selbst (f=0)
+PASS nach unten verworfen: ohne Dokument
+PASS nach unten verworfen: unbekannte Aktion
+PASS nach unten verworfen: pick mit Nummer außerhalb
+PASS nach unten verworfen: ack mit unbekanntem Zustand
+PASS nach unten verworfen: Befehl nach unten aus einem Fenster
+PASS Hauptfenster nicht erreichbar: Antwort null (Fenster zeigt seine Oberfläche selbst)
+RESULT frame-ui-relay PASS 33/33

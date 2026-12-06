@@ -1,0 +1,103 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   echter Kanal-Helfer mit Download-Engine
+OK   ohne Kopplung: kein Eintrag „Mit Helper herunterladen“; fremder Server: nur „Im Browser öffnen“, kein „Im Browser herunterladen“  – ['Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   ohne Kopplung: Grund im Menü statt stillem Weglassen („nicht gekoppelt“)  – ['Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … nichts beim Helfer angefragt
+OK   Kopplung über die Einstellungsseite
+OK   nach der Kopplung: Menü fragt erneut, „Mit Helper herunterladen“ erscheint ohne Neuöffnen des Players  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   gekoppelt: Eintrag „Mit Helper herunterladen“ im Download-Menü  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … Unterzeile „diese Wiedergabe“ (genau diese Datei hat der Browser im Player geladen)  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Tipp auf ⬇ öffnet nur die Auswahl – kein automatischer Download  – ['Mit Helper herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   öffentliche MP4: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Tipp auf den Eintrag startet (Hinweis)  – ['Helfer-App startet den Download …']
+OK   Fertig: Hinweis „Gespeichert in Download/Video-Assistent“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … Datei beim Helfer, volle Größe, Name = Seitentitel  – ['Testclip_MP4.mp4:341917']
+OK   … genau eine Anfrage des Helfers, ohne Cookie, Authorization, Referer  – [{'path': '/videos/pub.mp4', 'query': 'sig=SECRET-A', 'browser': False, 'cookie': '', 'auth': '', 'ref': '', 'range': ''}]
+OK   … Video läuft weiter
+OK   Seek-Vorschau: beim Ziehen sichtbares Vorschaubild (kleines Bild, gekoppelter Helfer, fremde MP4)  – {'cls': 'vprev img on', 'n': 25, 'pvReady': 4, 'pvErr': 0}
+OK   … Spulen selbst: nach dem Loslassen springt das Video (getrennt von der Vorschau)  – [6.1684, 10.458]
+OK   Testaufbau: eigene MP4-Anfrage angehalten, Seite war bereits geladen
+OK   Ungeladener MP4-Kandidat: kein Helfer-Eintrag trotz sichtbarer Seiten-Brücke  – [0, [['Helfer-App: keine speicherbare Quelle erkannt', 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]]
+OK   … kein automatischer Helfer-Abruf
+OK   Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … auch dann nur Angebot, kein Download ohne Tipp
+OK   Dreifachtipp: genau ein Download beim Helfer  – 1
+OK   Fortschritt im Player-Menü (Prozent, MB) und Abbrechen angeboten  – [['Helfer-App: Lädt …', '27 % · 0,0 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … statt „Mit Helper herunterladen“ (kein zweiter Start möglich)
+OK   Kadri-Menü: „Downloads über die Helfer-App“ mit Name und Fortschritt  – Downloads über die Helfer-AppTestclip MP4Lädt … · 30 % · 0,1 / 0,3 MBAbbrechen
+OK   … ohne Adresse  – Downloads über die Helfer-AppTestclip MP4Lädt … · 30 % · 0,1 / 0,3 MBAbbrechen
+OK   Popup zeigt keine früheren Erfolge
+OK   Hintergrund: Start nur aus Kadris Inhaltsskript, nur feste Felder (Menü, Zusatzfelder, falsche Kennung abgelehnt)  – [{'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}, {'ok': False, 'error': {'kind': 'refused', 'message': 'refused'}}]
+OK   Service Worker beendet (MV3) während des Downloads
+OK   … danach weiter mit echtem Stand (neuer Service Worker fragt dlstatus)  – [['Helfer-App: Lädt …', '53 % · 0,1 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Abbruch: Startvoraussetzung – Tipp auf „Download abbrechen“ ausgeführt
+OK   Abbruch: Hinweis „Abgebrochen“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Wird abgebrochen … · 60 % · 0,1 / 0,3 MB', 'Abgebrochen']
+OK   … Teil-Datei beim Helfer entfernt, keine Datei veröffentlicht  – ['Testclip_MP4.mp4:341917']
+OK   … danach wieder „Mit Helper herunterladen“ (bewusst neu starten)  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   Verbindungsabbruch: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Verbindungsabbruch: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Kanal des Helfers neu gestartet
+OK   … Download wird trotzdem fertig gemeldet (Sitzung neu, dlstatus)  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … ein einziger Abruf
+OK   Helfer-Neustart: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Helfer-Neustart: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   Helfer-Prozess neu gestartet (Kopplung, Journal und Download-Modus aus dem Zustand)
+OK   … Hinweis „Unterbrochen (Helfer neu gestartet)“  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Unterbrochen – öffne die Helfer-App (setzt bis zu 6 h automatisch fort) oder starte erneut']
+OK   … keine Teil-Datei, nicht automatisch neu gestartet
+OK   Browser-Neustart: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Browser-Neustart: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   Browser neu gestartet: Player zeigt den laufenden Auftrag (aus dem Speicher, Stand vom Helfer)  – [['Helfer-App: Lädt …', '31 % · 0,1 / 0,3 MB'], ['Download abbrechen', 'Helfer-App hört sofort auf und löscht die Teil-Datei'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen'], ['Hier speichern', 'Player bis zum Ende offen lassen'], ['Teilen …', 'an eine andere App']]
+OK   … fertig gemeldet  – ['Gespeichert in Download/Video-Assistent']
+OK   … kein zweiter Start (ein Abruf)
+OK   Speicherberechtigung: Startvoraussetzung – Eintrag „Mit Helper herunterladen“ vorhanden
+OK   Speicherberechtigung: Startvoraussetzung – Tipp auf den Eintrag ausgeführt
+OK   ohne Speicherberechtigung: verständlicher Hinweis  – ['Helfer-App startet den Download …', 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung', 'Helfer-App: Speicherzugriff fehlt – in der App erlauben']
+Traceback (most recent call last):
+  File "<S>/mp4orig/tests/test_mp4.py", line 307, in <module>
+    player(pg, page('/videos/login.mp4?auth=1&token=SECRET-C', login=True))
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<S>/mp4orig/tests/test_mp4.py", line 126, in player
+    open_player(pg, url); watch_toasts(pg)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "<S>/mp4orig/tests/common.py", line 243, in open_player
+    pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.currentTime > 0.3; }' % R, timeout=25000)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 21268, in wait_for_function
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for_function(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 124, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/page.py", line 1609, in wait_for_function
+    return await self._main_frame.wait_for_function(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        expression=expression, arg=arg, timeout=timeout, polling=polling
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/frame.py", line 1209, in wait_for_function
+    result = await self._channel.waitForFunction(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 387, in finish
+    raise e from None
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 25000ms exceeded.

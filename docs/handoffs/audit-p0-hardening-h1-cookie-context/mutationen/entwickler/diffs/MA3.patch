@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..b7002a2 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -310,7 +310,7 @@ function senderDocument(sender) {
+   if (!tab || !Number.isInteger(tab.id) || tab.id < 0) return null;
+   if (!Number.isInteger(sender.frameId) || sender.frameId < 0) return null;
+   if (sender.documentLifecycle !== 'active') return null;
+-  if (typeof sender.url !== 'string' || typeof sender.origin !== 'string' || sender.origin === 'null') return null;
++  if (typeof sender.url !== 'string' || typeof sender.origin !== 'string') return null;
+   let d;
+   try { d = new URL(sender.url); } catch (e) { return null; }
+   if (d.protocol !== 'https:' && d.protocol !== 'http:') return null;

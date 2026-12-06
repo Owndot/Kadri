@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..1edf7d9 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -396,7 +396,7 @@ api.runtime.onConnect.addListener((port) => {
+     const asked = m.anonymous !== true;   // der Aufrufer wollte für seinen Zweck die Sitzung
+     let no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
+     // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed – sonst anonym bzw. für 'refuse'-Zwecke gar nicht
+-    const session = !no && sessionAllowed(m, port.sender);
++    const session = !no && asked;
+     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+     m.anonymous = !session;
+     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }

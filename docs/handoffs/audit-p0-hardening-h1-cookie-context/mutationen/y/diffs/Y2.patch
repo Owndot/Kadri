@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 58d4f82..e35bb4d 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -355,7 +355,7 @@
+     let r = dashEpoch.get(v);
+     if (!r) r = { gen: 0, t: NaN, by: 'unbekannt', src: '', nav: dashNavGen, safe: false };
+     else if (r.nav !== dashNavGen) r = dashEpochNew(v, 'navigation', true, r.src);
+-    const safe = r.safe && !dashClockBroken && isFinite(r.t) && r.t > 0;
++    const safe = r.safe && isFinite(r.t) && r.t > 0;
+     return { from: safe ? r.t : Infinity, by: r.by, at: r.t, gen: r.gen, safe: safe };
+   }
+   // Grenze, ab der (streng danach angefragte) Abrufe zum aktuellen Medium dieses Videos zählen (Bindung, Angebot, Diagnose);

@@ -1,0 +1,20 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   echter Kanal-Helfer (ChannelServer) läuft  – READY 19e4cde9
+OK   ohne Kopplung: links wischen zeigt KEINE Helligkeit  – ['vside g r', '']
+OK   … rechts wischen zeigt KEINE Lautstärke  – ['vside g r', '']
+OK   … Einstellungen ohne „Helper-App“  – ['Design', 'Ambient', 'Fortschrittslinie', 'Vollbild', 'Beim Öffnen', 'Sprungweite', 'Spul-Vorschau', 'Spul-Lupe', 'Vibration', 'Halten', 'Wischsperre oben', 'Wischsperre unten', 'Auto-Drehen', 'Beim Verlassen', 'Download', 'Sprache', 'Zurücksetzen']
+OK   … Download-Menü ohne Helfer-Wege  – ['Helfer-App: keine speicherbare Quelle erkannt', 'Im Browser herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … Menü: Helfer-App nicht gekoppelt
+OK   … Gerät unberührt
+OK   Kopplung über die Einstellungsseite  – Verbunden
+OK   Menü: Helfer-App verbunden (über den Kanal)
+OK   mit Kopplung: links wischen zeigt Helligkeit und sie kommt am Gerät an  – [['vside g on l lit top', '100%'], {'bright': 1.0, 'overriding': True, 'volStep': 6.0, 'beats': 6.0, 'ends': 0.0, 'brights': 5.0, 'vols': 0.0}]
+OK   … rechts wischen: Lautstärke sichtbar und am Gerät  – [['vside g on r lit', '86%'], {'bright': 1.0, 'overriding': True, 'volStep': 13.0, 'beats': 7.0, 'ends': 0.0, 'brights': 5.0, 'vols': 5.0}]
+OK   … Einstellungen mit „Helper-App“  – ['Design', 'Ambient', 'Fortschrittslinie', 'Vollbild', 'Beim Öffnen', 'Sprungweite', 'Spul-Vorschau', 'Spul-Lupe', 'Vibration', 'Halten', 'Wischsperre oben', 'Wischsperre unten', 'Auto-Drehen', 'Beim Verlassen', 'Download', 'Helper-App', 'Sprache', 'Zurücksetzen']
+OK   … Helfer ohne Downloads: Download-Menü ohne Helfer-Wege, Browser-Wege da  – ['Helfer-App: keine speicherbare Quelle erkannt', 'Im Browser herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … Lebenszeichen erreichen das Gerät
+OK   Player zu: Helligkeit sofort zurück (end)  – {'bright': 0.5, 'overriding': False, 'volStep': 13.0, 'beats': 9.0, 'ends': 1.0, 'brights': 5.0, 'vols': 5.0}
+OK   alter Klartext-Port 47811 nie angesprochen  – []
+OK   kein alter Schlüssel gespeichert
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 18 von 18

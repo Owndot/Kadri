@@ -1,0 +1,31 @@
+OK   Schließen vor Masterantwort (resumeAfterClose=True): kein Originalstart, keine Requests  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   … späte Masterantwort reaktiviert nichts (resumeAfterClose=True)  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Schließen vor Masterantwort (resumeAfterClose=False): kein Originalstart, keine Requests  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   … späte Masterantwort reaktiviert nichts (resumeAfterClose=False)  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Masterantwort unmittelbar vor dem Schließen: kein Originalstart, keine Requests  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   Masterabruf schlägt fehl: kontrollierter Abbruch ohne Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 2, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   Masterabruf läuft in den Lade-Timeout: kein Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 1, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   Player während der Analyse ersetzt: kein Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 1, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   Wiederholtes Öffnen/Schließen bei ausstehender Analyse: kein Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 3, 'variants': {'/hls2/b/index.m3u8': 0, '/hls2/a/index.m3u8': 0}}
+OK   Neue Medien-Epoche (MP4) während ausstehender Analyse: zulässiger Originalstart  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False}
+OK   Bereits laufendes Original bei ausstehender Analyse: kein Kadri-Start, Wiedergabe läuft weiter  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False}
+OK   Positiv: unabhängige MP4 dekodiert und wird an das Original zurückgegeben  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False}
+OK   Positiv: vollständig geprüfter zulässiger HLS-Master wird nativ zurückgegeben  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'nativeMaster': 1}
+OK   510 Varianten, letzte später als MPD erkannt: kein nativer Originalstart, kein Request an sie  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 510, 'nativeMaster': 0, 'last': 0}
+OK   511 Varianten, letzte später als MPD erkannt: kein nativer Originalstart, kein Request an sie  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 511, 'nativeMaster': 0, 'last': 0}
+OK   512 Varianten, letzte später als MPD erkannt: kein nativer Originalstart, kein Request an sie  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   513 Varianten, letzte später als MPD erkannt: kein nativer Originalstart, kein Request an sie  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 513, 'nativeMaster': 0, 'last': 0}
+OK   514 Varianten, letzte später als MPD erkannt: kein nativer Originalstart, kein Request an sie  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 514, 'nativeMaster': 0, 'last': 0}
+OK   Positiv: 512 vollständig erfasste zulässige Varianten werden nativ zurückgegeben  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'levels': 512, 'nativeMaster': 1, 'last': 1}
+OK   513 Varianten ohne bekannte MPD: unvollständig erfasst, kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 513, 'nativeMaster': 0, 'last': 0}
+OK   Audio-Playlist vor 512 Varianten als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   Audio-Playlist als 513. Adresse hinter dem Limit als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   Untertitel-Playlist vor 512 Varianten als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   Untertitel-Playlist als 513. Adresse hinter dem Limit als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   Aliasadresse nach dem Limit als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 512, 'nativeMaster': 0, 'last': 0}
+OK   Positiv: 700 Einträge mit 300 eindeutigen Adressen verbrauchen kein Budget  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'levels': 700, 'nativeMaster': 1, 'last': 1}
+OK   Positiv: dieselbe Variante mit anderer Query als MPD sperrt nicht  – {'plays': 1, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'levels': 2, 'nativeMaster': 1, 'last': 0}
+OK   Variante mit exakter Query als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 2, 'nativeMaster': 0, 'last': 0}
+OK   I-Frame-Playlist (nicht in hls.js-Leveln) als MPD: kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 2, 'nativeMaster': 0, 'last': 0}
+OK   Content Steering (dynamische Pfade): nicht vollständig prüfbar, kein nativer Originalstart  – {'plays': 0, 'seeks': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'levels': 2, 'nativeMaster': 0, 'last': 0}
+ERGEBNIS: 30 von 30

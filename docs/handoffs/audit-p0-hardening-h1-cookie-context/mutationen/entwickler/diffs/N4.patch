@@ -1,0 +1,13 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 58d4f82..1d71119 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -312,7 +312,7 @@
+   let dashGenSeq = 0, dashNavGen = 0, dashNavT = 0;
+   const dashSrcOf = (v) => { try { return String(v.currentSrc || ''); } catch (e) { return ''; } };
+   function dashEpochNew(v, by, safe, src) {
+-    const broken0 = dashClockBroken, t = dashNow();
++    const broken0 = dashClockBroken, t = dashNow() - (by === 'loadstart' || by === 'seite-loadstart' ? 500 : 0);
+     const r = { gen: ++dashGenSeq, t: t, by: by, src: src, nav: dashNavGen, safe: !!safe && isFinite(t) && !broken0 && !dashClockBroken };
+     dashEpoch.set(v, r);
+     return r;

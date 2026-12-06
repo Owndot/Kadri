@@ -1,0 +1,7 @@
+OK   Positiv: statische Medienplaylist dekodiert und wird nativ zurückgegeben  – {'plays': 1, 'nativePlaylist': 1}
+OK   Medienplaylist mit DEFINE: nicht vollständig prüfbar, kein nativer Originalstart  – {'plays': 0, 'nativePlaylist': 0}
+OK   Medienplaylist mit Variable in einer Adresse: kein nativer Originalstart  – {'plays': 0, 'nativePlaylist': 0}
+OK   Medienplaylist mit RENDITION-REPORT auf bekannte MPD: kein nativer Originalstart  – {'plays': 0, 'nativePlaylist': 0}
+OK   Positiv: RENDITION-REPORT auf zulässige Playlist wird erfasst, nativer Start erlaubt  – {'plays': 1, 'nativePlaylist': 1}
+OK   Multivarianten-Master mit DEFINE bleibt gesperrt  – {'plays': 0, 'nativePlaylist': 0}
+ERGEBNIS: 6 von 6

@@ -1,0 +1,18 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 782c0b1..72ba992 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -364,11 +364,10 @@ async function typeProbeRead(res, ac) {
+     rd = res.body.getReader();
+     const buf = new Uint8Array(TYPE_PROBE_BYTES);
+     let n = 0;
+-    while (n < TYPE_PROBE_BYTES) {
++    for (;;) {
+       const { done, value } = await rd.read();
+       if (done || !value) break;
+-      const k = Math.min(value.length, TYPE_PROBE_BYTES - n);
+-      buf.set(value.subarray(0, k), n); n += k;
++      const k = Math.min(value.length, TYPE_PROBE_BYTES - n); if (k > 0) { buf.set(value.subarray(0, k), n); n += k; }
+     }
+     return typeProbeClassify(buf.subarray(0, n));
+   } catch (e) { return 'unknown'; } finally {

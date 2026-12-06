@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..2c216c5 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -409,7 +409,7 @@
+     {
+       // P0-B B4: Stücke nur innerhalb des Planfensters [lo, hi) – außerhalb (vor first, ab first+count) kein Treffer
+       const inPlan = (n) => Number.isSafeInteger(r.lo) && Number.isSafeInteger(r.hi) && n >= r.lo && n < r.hi;
+-      const w = (x) => (x.init || inPlan(x.idx) ? (r.alt ? Object.assign(x, { alt: r.alt }) : x) : null);   // (Alternative nur, wenn das MPD welche hat)
++      const w = (x) => (x.init || inPlan(x.idx) ? x : null);   // (Alternative nur, wenn das MPD welche hat)
+       if (r.init && r.init === key) return w({ rep: r.i, init: true });
+       if (r.mode === 'list') { const k = r.list.get(key); if (k !== undefined) return w({ rep: r.i, idx: k }); return null; }
+       if (!r.re || key.indexOf(r.prefix) !== 0) return null;

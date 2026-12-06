@@ -1,0 +1,1 @@
+PASS media registry: 140 checks (schema, kinds, roles, unknown, binding, contexts, epochs, navigation, budgets, projection)

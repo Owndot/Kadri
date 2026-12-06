@@ -1,0 +1,22 @@
+diff --git a/tools/build.js b/tools/build.js
+index 03810f4..0a6f27c 100644
+--- a/tools/build.js
++++ b/tools/build.js
+@@ -52,7 +52,7 @@ function defaults() {
+ 
+ function content(target, test) {
+   let b = body;
+-  if (test) {
++  if (true) {
+     // nur für die Tests: Oberfläche von außen erreichbar (wie PRE im Userscript-Test) und markiert
+     b = swap(b, "root = hostEl.attachShadow({ mode: 'closed' });", "root = hostEl.attachShadow({ mode: 'open' }); hostEl.setAttribute('data-kadri-test', '');", 'Shadow-DOM (Test)');
+     // nur für die Tests: die Seite kann Anfragen über Kadri stellen lassen (wie das Skript es tut) – so prüfen die
+@@ -93,7 +93,7 @@ function write(dir, target, test) {
+   for (const s of [16, 32, 48, 128]) fs.copyFileSync(path.join(SRC, 'icons', s + '.png'), path.join(dir, 'icons', s + '.png'));
+   if (target === 'chrome') copyChannel(dir);
+   // H1 P3-1: Produktfassungen ohne jede Test-Öffnung (offenes Shadow-DOM, Markierung, Seitenbrücke) – sonst Abbruch
+-  if (!test) {
++  if (false) {
+     const bad = require(path.join(__dirname, 'artifact-guard.js')).productProblems(dir);
+     if (bad.length) { rmrf(dir); console.error('Bau abgebrochen: Produktfassung ' + dir + ' enthält Test-Öffnungen (Ausgabe entfernt):\n  ' + bad.join('\n  ')); process.exit(1); }
+   }

@@ -1,0 +1,8 @@
+{"id": "CTRL", "commit": "dc5ddf799fb6cf28dc35cb31f4c8da82510191cc", "buildExit": 0, "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "activation": {}, "detected": null, "incomplete": null, "cleanedUp": true}
+   guard   exit 1 ERGEBNIS: 19 von 20 (INFO 15) | FAIL content.js leer (0 Byte) → abgewiesen (CLI exit 0)  – {"thrown":"","p":[],"out":"SAUBER /tmp/aud-guard-VdEGc5/v4: geschlossenes Shadow-DOM, keine Testmarki
+   hops    exit 0 ERGEBNIS: 35 von 35 (INFO 11, INVALID 0) 
+   probe   exit 0 ERGEBNIS: 97 von 97 (INFO 13) 
+   swstop  exit 0 ERGEBNIS: 6 von 6 (INFO 8, INVALID 0) 
+   tap     exit 0 ERGEBNIS: 5 von 5 (INFO 4, INVALID 0) 
+{"id": "Z7", "commit": "dc5ddf799fb6cf28dc35cb31f4c8da82510191cc", "buildExit": 0, "diffSha256": "030c20633db2d8aca995527ebb39a217b643dca6d99683c8d818f0206852feb2", "activation": {"tools/artifact-guard.js:0": {"quelle": true, "artefakt": null}}, "detected": true, "incomplete": false, "cleanedUp": true}
+   guard   exit 1 ERGEBNIS: 18 von 20 (INFO 15) | FAIL content.js leer (0 Byte) → abgewiesen (CLI exit 0)  – {"thrown":"","p":[],"out":"SAUBER /tmp/aud-guard-0EkVr3/v4: geschlossenes Shadow-DOM, keine Testmarki

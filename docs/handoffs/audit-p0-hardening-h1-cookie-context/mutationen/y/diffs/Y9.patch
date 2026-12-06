@@ -1,0 +1,12 @@
+diff --git a/src/060-quellen-zuordnung.js b/src/060-quellen-zuordnung.js
+index 58d4f82..57f9a28 100644
+--- a/src/060-quellen-zuordnung.js
++++ b/src/060-quellen-zuordnung.js
+@@ -338,6 +338,7 @@
+     const d = dashEpochLs.get(v) || { n: 0 };
+     d.n++;
+     dashEpochLs.set(v, d);   // nur Diagnose (Anzahl der Seitenmeldungen), nie für die Epoche
++    if (!dashEpoch.get(v)) dashEpochNew(v, 'kadri-ls', true, dashSrcOf(v));
+   }, true);
+   try { document.dispatchEvent(new Event('kadri-ls-hello')); } catch (e) {}
+   // Seitenwechsel (src/040 checkNav): ab jetzt gilt für jedes Element eine neue Generation

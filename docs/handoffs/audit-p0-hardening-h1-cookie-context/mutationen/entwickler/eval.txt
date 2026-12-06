@@ -1,0 +1,402 @@
+{"id": "CTRL", "diffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "activation": {}, "detected": null, "cleanedUp": true}
+    alt        exit 0 ERGEBNIS: 12 von 12 · OK 12 · FAIL 0
+    apb        exit 0 ERGEBNIS: 9 von 9 · OK 9 · FAIL 0
+    atp        exit 0 ERGEBNIS: 22 von 22 · OK 22 · FAIL 0
+    atpe       exit 0 ERGEBNIS: 35 von 35 · OK 35 · FAIL 0
+    audb       exit 0 ERGEBNIS: 14 von 14 · OK 14 · FAIL 0
+    b3dev      exit 0 RESULT B3 Medienepochen PASS 35/35 · OK 35 · FAIL 0
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+    contract   exit 0 RESULT Evidenzvertrag (Verbraucher) PASS 23/23 · OK 23 · FAIL 0
+    dnr        exit 0 ERGEBNIS: 5 von 5 · OK 5 · FAIL 0
+    epoch      exit 0 RESULT dash-epoch PASS 13/13 · OK 13 · FAIL 0
+    fp         exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    fresh      exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    guard      exit 0 ERGEBNIS: 23 von 23 · OK 23 · FAIL 0
+    h1ck       exit 0 ERGEBNIS: 80 von 80 · OK 80 · FAIL 0
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+    h1ctxff    exit 0 ERGEBNIS: 200 von 200 · OK 200 · FAIL 0
+    h1guard    exit 0 ERGEBNIS: 26 von 26 · OK 26 · FAIL 0
+    h1tap      exit 0 ERGEBNIS: 10 von 10 · OK 10 · FAIL 0
+    m9         exit 0 ERGEBNIS: 27 von 27 · OK 27 · FAIL 0
+    mpd        exit 0 ERGEBNIS: 63 von 63 · OK 63 · FAIL 0
+    nocors     exit 0 ERGEBNIS: 16 von 16 · OK 16 · FAIL 0
+    nogo       exit 1 ERGEBNIS: 18 von 19 · OK 18 · FAIL 1
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+    planwin    exit 0 ERGEBNIS: 28 von 28 · OK 28 · FAIL 0
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    prodext    exit 0 ERGEBNIS: 7 von 7 · OK 7 · FAIL 0
+    xaud_b2    exit 0 ERGEBNIS: 2 von 2 · OK 2 · FAIL 0
+    xaud_b3p   exit 0 ERGEBNIS: 5 von 5 · OK 5 · FAIL 0
+{"id": "M1", "diffSha256": "cff270221a4d6c1d1d9121b99168f92de4193ff86ee63f04227a6a75fbdcfe49", "activation": {"src/170-player-laden.js:0": true, "src/125-player-hls.js:1": true}, "detected": true, "cleanedUp": true}
+    nocors     A1 .mp4-HLS ohne CORS                                        Kontrolle OK · Mutant FAIL
+    nocors     exit 1 ERGEBNIS: 5 von 16 · OK 5 · FAIL 11
+{"id": "M2", "diffSha256": "bcab740de5eda4206ba2f838e5b05cf99f1bf250e70e600bab6347b14f62f244", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true}, "detected": false, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant –
+    atpe       E5: andere Site                                              Kontrolle OK · Mutant –
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    atpe       exit 0 ERGEBNIS: 35 von 35 · OK 35 · FAIL 0
+    audb       exit 0 ERGEBNIS: 14 von 14 · OK 14 · FAIL 0
+{"id": "M3", "diffSha256": "636a34fa4447d07ee9553c70bc72ff3d317929260dc6604ab3036bf8d5f8c4f6", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    probe      Range ignoriert (32 MiB                                      Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+{"id": "M4", "diffSha256": "12e58a99a8b52f7e3502b57fc76ea76b62984d10a6362850d1332314f3a9984a", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      gleiche Site (Subdomain): genau ein Abruf                    Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 54 von 55 · OK 54 · FAIL 1
+{"id": "M6", "diffSha256": "4c62553a5234e084e5990224bded12d5d72b05e55474e629a68bdcf16fdf95dd", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      Gedächtnis nach Erfolg (file)                                Kontrolle OK · Mutant FAIL
+    nogo       B-1 verzögerte positive Antwort                              Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 45 von 55 · OK 45 · FAIL 10
+    nogo       exit 1 ERGEBNIS: 17 von 19 · OK 17 · FAIL 2
+{"id": "M7", "diffSha256": "dee1fad56c8aa764d4d58c0375b0924d76210b82aa225e2e3b8f7afa72ab4448", "activation": {"src/040-quellen-netzwerk.js:0": true}, "detected": true, "cleanedUp": true}
+    atp        K4: andere Site                                              Kontrolle OK · Mutant FAIL
+    atp        exit 1 ERGEBNIS: 21 von 22 · OK 21 · FAIL 1
+{"id": "M8", "diffSha256": "1b7874f2ff356a91c472c1e93cbe79a752eef5c8c66d535a725687745ec29666", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": false, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant –
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+{"id": "M9", "diffSha256": "086223f26ef24a8ff272986ddda4ae45e163f6c4f214a000d3f1c238fcc55c6b", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    m9         B Ausnahme der Probe endet mit dem Kopf                      Kontrolle OK · Mutant FAIL
+    m9         B nach dem Kopf keine Ausnahme mehr                          Kontrolle OK · Mutant FAIL
+    m9         F Gate während des Body-Reads frei                           Kontrolle OK · Mutant FAIL
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    audb       exit 0 ERGEBNIS: 14 von 14 · OK 14 · FAIL 0
+    m9         exit 1 ERGEBNIS: 20 von 27 · OK 20 · FAIL 7
+{"id": "M9b", "diffSha256": "c0572ef4785be2910a15dd9a50e12e9523d962386635e3bf0e57dcf611e56045", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      nach dem Abruf: keine temporären Regeln, Regel 80 ohne Ausna Kontrolle OK · Mutant FAIL
+    m9         A Ausnahme A steht ab spätestens der Ankunft                 Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 50 von 55 · OK 50 · FAIL 5
+    dnr        exit 1 ERGEBNIS: 3 von 5 · OK 3 · FAIL 2
+    m9         exit 1 None · OK 2 · FAIL 2
+{"id": "M10", "diffSha256": "be07e63a38030ed51a5bf6207f984c101fe5dffcfe73dbd617a4238827d7601e", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true}, "detected": false, "cleanedUp": true}
+    probe      kein Abruf: https-Seite, http-Quelle                         Kontrolle OK · Mutant –
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "MB1a", "diffSha256": "b2d2c83369121c802543f6976e0d099c8d97c47171485dddf6bf7a411d649710", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    probe      Gedächtnis nach Erfolg (file)                                Kontrolle OK · Mutant FAIL
+    nogo       B-1 T2D                                                      Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 52 von 55 · OK 52 · FAIL 3
+    nogo       exit 1 ERGEBNIS: 15 von 17 · OK 15 · FAIL 2
+{"id": "MB1b", "diffSha256": "fda5481112eb5a77930c29ebce034855a9cd08f88de53521eead653f294f9f21", "activation": {"src/040-quellen-netzwerk.js:0": true}, "detected": true, "cleanedUp": true}
+    apb        B-1 gleiches Dokument: zweiter Öffnungsvorgang               Kontrolle OK · Mutant FAIL
+    apb        exit 1 ERGEBNIS: 7 von 9 · OK 7 · FAIL 2
+{"id": "MB2", "diffSha256": "5d4c3aee2d67b30e90fd67018e60fd23806813f51bb2682a6743a74ef30b0380", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site     Kontrolle OK · Mutant FAIL
+    nogo       B-2 T3P                                                      Kontrolle OK · Mutant FAIL
+    h1ctx      iframe derselben Origin, Zweck attachment-probe → keine Sitz Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 48 von 55 · OK 48 · FAIL 7
+    nogo       exit 1 ERGEBNIS: 13 von 19 · OK 13 · FAIL 6
+    h1ctx      exit 1 ERGEBNIS: 64 von 209 · OK 64 · FAIL 145
+{"id": "MB3a", "diffSha256": "d1c4af25da8d6554795789d514eb1788ec2e125435fbbab59c103718ba585f94", "activation": {"src/170-player-laden.js:0": true}, "detected": true, "cleanedUp": true}
+    apb        B-3: fünf Kandidaten                                         Kontrolle OK · Mutant FAIL
+    apb        exit 1 ERGEBNIS: 8 von 9 · OK 8 · FAIL 1
+{"id": "MB3b", "diffSha256": "f4aa7db74e3abfb189ccd093f3b7fc13819091d62de07c6c1ea0427ee348ca57", "activation": {"src/170-player-laden.js:0": true}, "detected": true, "cleanedUp": true}
+    apb        B-3 Rotation                                                 Kontrolle OK · Mutant FAIL
+    apb        exit 1 ERGEBNIS: 6 von 9 · OK 6 · FAIL 3
+{"id": "MB4", "diffSha256": "1f0ccb951a844114ff90980040d1a9a0529e9bde03c79cbab49fc36a849aeb44", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      B-4 Sitzungsspeicher ohne Adresse                            Kontrolle OK · Mutant FAIL
+    nogo       B-4 T5                                                       Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 52 von 55 · OK 52 · FAIL 3
+    nogo       exit 1 ERGEBNIS: 18 von 19 · OK 18 · FAIL 1
+{"id": "MA1", "diffSha256": "1edb5494b5f80354bdb0171c0a791762c7ec3b9d59370b7a9224378ce5c94162", "activation": {"src/040-quellen-netzwerk.js:0": true}, "detected": true, "cleanedUp": true}
+    atp        K1: späterer HLS-Beleg                                       Kontrolle OK · Mutant FAIL
+    atp        exit 1 ERGEBNIS: 21 von 22 · OK 21 · FAIL 1
+    apb        exit 0 ERGEBNIS: 9 von 9 · OK 9 · FAIL 0
+{"id": "MA2", "diffSha256": "1b67126514431d0d4df9e433622c8d51ea837e00b153343cef248cf74c71aec3", "activation": {"src/130-player-aufbau.js:0": true, "src/170-player-laden.js:1": true}, "detected": true, "cleanedUp": true}
+    atp        K5: früherer                                                 Kontrolle OK · Mutant FAIL
+    apb        B-1 gleiches Dokument: zweiter Öffnungsvorgang               Kontrolle OK · Mutant FAIL
+    nogo       B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden Kontrolle OK · Mutant FAIL
+    atp        exit 1 ERGEBNIS: 21 von 22 · OK 21 · FAIL 1
+    apb        exit 1 ERGEBNIS: 8 von 9 · OK 8 · FAIL 1
+    nogo       exit 1 ERGEBNIS: 18 von 19 · OK 18 · FAIL 1
+{"id": "MA3", "diffSha256": "d0d551519ab6bbe6064349c3a60dbdbdcdf7e277feadd6828adf27d9416d3b53", "activation": {"chrome/background.js:0": true}, "detected": false, "cleanedUp": true}
+    probe      B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker H Kontrolle OK · Mutant –
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    audb       exit 0 ERGEBNIS: 14 von 14 · OK 14 · FAIL 0
+    xaud_b2    exit 0 ERGEBNIS: 2 von 2 · OK 2 · FAIL 0
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+{"id": "MA4", "diffSha256": "af67d12af1ed04f77f4e2ae00945ceba0bd2ef0df0ac9fc262619649178d77e4", "activation": {"prodOpenShadow": true}, "detected": true, "cleanedUp": true}
+    prodext    MA4 Produktfassung                                           Kontrolle OK · Mutant FAIL
+    prodext    exit 1 ERGEBNIS: 5 von 7 · OK 5 · FAIL 2
+    xaud_b3p   exit 1 ERGEBNIS: 4 von 5 · OK 4 · FAIL 1
+{"id": "MA5", "diffSha256": "277769f5a3c13996298bef46fe0b130bdfb070ecb3051c627cb6d60e44bbb893", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true, "chrome/background.js:2": true}, "detected": true, "cleanedUp": true}
+    probe      MA5 Regel 80                                                 Kontrolle OK · Mutant FAIL
+    dnr        MA5: nach dem Neustart                                       Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 54 von 55 · OK 54 · FAIL 1
+    audb       exit 1 ERGEBNIS: 13 von 14 · OK 13 · FAIL 1
+    dnr        exit 1 ERGEBNIS: 4 von 5 · OK 4 · FAIL 1
+{"id": "MA6", "diffSha256": "aab495bdfd10e377eed2b1945c5d8db8158c5d0e271fd6d50f96e0ece548b16c", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    probe      B-4 4 gleichzeitige Reservierungen                           Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+    audb       exit 1 ERGEBNIS: 13 von 14 · OK 13 · FAIL 1
+{"id": "N1", "diffSha256": "7c5d125108a12b841f0ee0578f4609605a2015b6eea83e34b4a84ce3a019e015", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Komparator: eigener Kandidat veraltet (nicht mehr gebunde Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 24 von 32 · OK 24 · FAIL 8
+{"id": "N2", "diffSha256": "890290d0f2a52f46ae9b98842b542c9802b70e208ea411c2eb62cef18dce827b", "activation": {"src/105-download-knopf.js:0": true, "src/180-player-bedienung.js:1": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Knopf: Wechsel während der Planantwort                    Kontrolle OK · Mutant FAIL
+    fresh      B2 Player: Wechsel während der Planantwort                   Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 27 von 32 · OK 27 · FAIL 5
+{"id": "N3", "diffSha256": "2a0f6ac79ce318e6eed51aa58e4c61c09d41c2de1843e235d355649f7d5c6ccc", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Komparator: Fremd-MPD inzwischen gebunden                 Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 30 von 32 · OK 30 · FAIL 2
+{"id": "N4", "diffSha256": "bd0612276f66d5984f085bf725ea1cbd39d736db7aef8b4736361ac5a7427467", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "cleanedUp": true}
+    epoch      loadstart selbst gesehen                                     Kontrolle OK · Mutant FAIL
+    b3dev      B3-01                                                        Kontrolle OK · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 29/35 · OK 29 · FAIL 6
+    epoch      exit 1 None · OK 0 · FAIL 1
+{"id": "N5", "diffSha256": "9b9a222806b6f2c121be050d4689ab498657f2751764f2801eccd312fd293b36", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    b3dev      B3-02                                                        Kontrolle OK · Mutant FAIL
+    bind       Epoche: vor Beginn angefragt                                 Kontrolle OK · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 30/35 · OK 30 · FAIL 5
+    bind       exit 1 None · OK 25 · FAIL 1
+{"id": "N6", "diffSha256": "736c9b04978dd7992c44dcd36b97e473e37c66cc5c6539bf30a5c5f56ea37888", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planwin    B4 g02: Planfenster aus dem Modell                           Kontrolle OK · Mutant FAIL
+    planwin    B4 g02: 6, 7, 8                                              Kontrolle OK · Mutant FAIL
+    fp         P0-B B4: Plan mit 10 Stücken                                 Kontrolle OK · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle OK · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 19 von 28 · OK 19 · FAIL 9
+    fp         exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+    planhelper exit 1 ERGEBNIS: 516 von 565 · OK 516 · FAIL 49
+{"id": "N7", "diffSha256": "5261a5c7411b868b7222adf247a600f220e1828aef0bd002b7967c949a2511c7", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planwin    B4 Periodenfenster first>0                                   Kontrolle OK · Mutant FAIL
+    planwin    B4 falsche Periodenposition                                  Kontrolle OK · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle OK · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 25 von 28 · OK 25 · FAIL 3
+    planhelper exit 1 ERGEBNIS: 563 von 565 · OK 563 · FAIL 2
+{"id": "N8", "diffSha256": "6676aa7d45932d3fb931b56dd8871d7da4768ac2ab7f538708fbe17d6cfa1bdc", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    alt        … CDN-Wechsel innerhalb einer Folge                          Kontrolle OK · Mutant FAIL
+    planwin    exit 0 ERGEBNIS: 28 von 28 · OK 28 · FAIL 0
+    alt        exit 1 ERGEBNIS: 11 von 12 · OK 11 · FAIL 1
+{"id": "OM1", "diffSha256": "4b770b9eda1a8f5c0a6b5d5a251ab5ecb4822e10b065929212ccc4f50b767506", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Komparator: Quellenwechsel                                Kontrolle OK · Mutant FAIL
+    fresh      B2 Komparator: neue Medienepoche mit IDENTISCHEM             Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 24 von 32 · OK 24 · FAIL 8
+{"id": "OM2", "diffSha256": "e422456feaaa176b4e912bdac91fcc568d105919795b9d6e73fde19660a3af12", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)       Kontrolle OK · Mutant –
+    fresh      B2 Knopf: durchgehend gültig (Gegenkontrolle)                Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM2s", "diffSha256": "7e6f0ee0d660fc11ea2ea1ae9cd9809da24034671f0e005d366d8716bbfe56af", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)       Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM2b", "diffSha256": "ca29c3055b06d46d875ae3025da38d79ba08756c8d04f5016ec68667691eaa5e", "activation": {"src/180-player-bedienung.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Player: „läuft schon“ nach Verfall                        Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "OM3", "diffSha256": "b6563a0f265e02c254b690918d66ead1c7fd5dcb736b126192312cd858c7f4f2", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    b3dev      B3-03                                                        Kontrolle OK · Mutant FAIL
+    contract   046 Diagnose: Anfragebeginn exakt auf der Grenze             Kontrolle OK · Mutant FAIL
+    contract   040 played: Stück exakt auf der Grenze                       Kontrolle OK · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 33/35 · OK 33 · FAIL 2
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+{"id": "OM3b", "diffSha256": "77da81c2990e183fde6ebd82ebef431b13def92f5887c67fa3b6dc279857072d", "activation": {"src/046-dash-ebenen.js:0": true}, "detected": true, "cleanedUp": true}
+    contract   046 Diagnose: Anfragebeginn exakt auf der Grenze             Kontrolle OK · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 22/23 · OK 22 · FAIL 1
+    b3dev      exit 0 RESULT B3 Medienepochen PASS 35/35 · OK 35 · FAIL 0
+{"id": "OM4", "diffSha256": "027954c148d17884f9648475e3cc9db494fe1f82773307cf69910ae88a5dcff9", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "cleanedUp": true}
+    epoch      neues loadstart (neue MediaSource im selben Element)         Kontrolle OK · Mutant FAIL
+    b3dev      B3-06                                                        Kontrolle OK · Mutant FAIL
+    epoch      exit 1 None · OK 2 · FAIL 1
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 29/35 · OK 29 · FAIL 6
+{"id": "OM5", "diffSha256": "cc059eb242f18f5d785b1c27493da43997c3599d9c770dd87dc0153dbce745e3", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planwin    B4                                                           Kontrolle OK · Mutant FAIL
+    planhelper *: SOUND                                                     Kontrolle OK · Mutant –
+    planhelper *: COMPL                                                     Kontrolle OK · Mutant FAIL
+    planwin    exit 1 ERGEBNIS: 27 von 28 · OK 27 · FAIL 1
+    planhelper exit 1 ERGEBNIS: 546 von 565 · OK 546 · FAIL 19
+{"id": "OM6", "diffSha256": "ea688bdc5db5636b82317b9e1fde5de2cff537fa239f2e71ad6fdfb95dfa8b0a", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    alt        … gleiche Pfade auf der ERSTEN Alternative                   Kontrolle OK · Mutant FAIL
+    planhelper s14-rep-alts.mpd: SOUND                                      Kontrolle OK · Mutant –
+    planhelper s13-identical-alts.mpd: SOUND                                Kontrolle OK · Mutant –
+    planhelper Pflicht s15: eindeutige                                      Kontrolle OK · Mutant –
+    alt        exit 1 ERGEBNIS: 6 von 12 · OK 6 · FAIL 6
+    planhelper exit 1 ERGEBNIS: 564 von 565 · OK 564 · FAIL 1
+{"id": "P1", "diffSha256": "aad2d1b6692a87da8dd335140777c27844418869ebe0931e84e2e6aa04c109d3", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "cleanedUp": true}
+    b3dev      B3-14                                                        Kontrolle OK · Mutant FAIL
+    epoch      neues loadstart (neue MediaSource im selben Element)         Kontrolle OK · Mutant FAIL
+    fresh      exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 30/35 · OK 30 · FAIL 5
+    epoch      exit 1 None · OK 2 · FAIL 1
+{"id": "P2", "diffSha256": "a8670e546dc5029c2fe1ae3facd0edbc74dd999d4c1bd2298a7188a911d0af45", "activation": {"src/060-quellen-zuordnung.js:0": true}, "detected": true, "cleanedUp": true}
+    b3dev      B3-22                                                        Kontrolle OK · Mutant –
+    b3dev      B3-23                                                        Kontrolle OK · Mutant –
+    epoch      loadstart verpasst, page.js meldet es                        Kontrolle OK · Mutant –
+    epoch      … eine (frühere) Meldung von page.js                         Kontrolle OK · Mutant FAIL
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 34/35 · OK 34 · FAIL 1
+    epoch      exit 1 None · OK 1 · FAIL 1
+{"id": "P3a", "diffSha256": "0accf49deb16eb067026bf4b014b13d0b70cbbdddde54f5302952d66bc086518", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    b3dev      B3-12                                                        Kontrolle OK · Mutant –
+    b3dev      B3-29                                                        Kontrolle OK · Mutant –
+    b3dev      B3-30                                                        Kontrolle OK · Mutant –
+    b3dev      B3-35                                                        Kontrolle OK · Mutant FAIL
+    b3dev      B3-17                                                        Kontrolle OK · Mutant FAIL
+    bind       3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich Kontrolle OK · Mutant FAIL
+    bind       exit 1 None · OK 0 · FAIL 1
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 33/35 · OK 33 · FAIL 2
+{"id": "P3b", "diffSha256": "46e8df4bc6c7de0005f748da1bdad0f09e11cc177789b479b18d89bdc1e907c7", "activation": {"src/046-dash-ebenen.js:0": true}, "detected": true, "cleanedUp": true}
+    contract   046 Diagnose: Antwortende in der Zukunft                     Kontrolle OK · Mutant FAIL
+    contract   statisch: src/046 dashLevelsFor ohne Date.now                Kontrolle OK · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+{"id": "P4", "diffSha256": "2718a3410833d2c1d5fe9bb58a8169abd531a1c9346db5b70b5dc9b7384697b1", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    contract   046 Diagnose: Antwortende in der Zukunft                     Kontrolle OK · Mutant FAIL
+    contract   040 played: Antwortende in der Zukunft                       Kontrolle OK · Mutant FAIL
+    b3dev      B3-29                                                        Kontrolle OK · Mutant FAIL
+    b3dev      B3-31                                                        Kontrolle OK · Mutant FAIL
+    contract   exit 1 RESULT Evidenzvertrag (Verbraucher) FAIL 21/23 · OK 21 · FAIL 2
+    b3dev      exit 1 RESULT B3 Medienepochen FAIL 31/35 · OK 31 · FAIL 4
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+{"id": "P5", "diffSha256": "70b80f5f09b7f21697787f94f93a83fee60252808f682f5a69f55787f2d2d8f1", "activation": {"src/105-download-knopf.js:0": true}, "detected": true, "cleanedUp": true}
+    fresh      B2 Komparator: scopeOk fehlend                               Kontrolle OK · Mutant FAIL
+    fresh      exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+{"id": "P6", "diffSha256": "1c864a0675e09f2d53269a0c65aaaa26fefed9aa193a90fe21af465eae6c764c", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planhelper *: SOUND                                                     Kontrolle OK · Mutant –
+    planhelper *: PLAN                                                      Kontrolle OK · Mutant –
+    planhelper Pflicht s15                                                  Kontrolle OK · Mutant –
+    alt        … gleiche Pfade auf der ERSTEN Alternative                   Kontrolle OK · Mutant –
+    planhelper Pflicht s08-alt-urilength: Projektion m:1                    Kontrolle OK · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 564 von 565 · OK 564 · FAIL 1
+    alt        exit 0 ERGEBNIS: 12 von 12 · OK 12 · FAIL 0
+{"id": "P7a", "diffSha256": "463c2cc4ea1050c13e84772c8e7fe03254aeaec7c21c07987cfbdae7e251e835", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: PLAN                                                      Kontrolle OK · Mutant –
+    planhelper *: REJECT                                                    Kontrolle OK · Mutant –
+    fp         P0-B NO-GO B4: dasselbe MPD ohne Tonspur                     Kontrolle OK · Mutant –
+    mpd        P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC                Kontrolle OK · Mutant –
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+    fp         exit 0 ERGEBNIS: 32 von 32 · OK 32 · FAIL 0
+    mpd        exit 0 ERGEBNIS: 63 von 63 · OK 63 · FAIL 0
+{"id": "P7b", "diffSha256": "df392111f17647e6f5aec72479632b382f62615f9752f0a9df60eb33610faf40", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": true, "cleanedUp": true}
+    planhelper Pflicht s02-text-image-first                                 Kontrolle OK · Mutant FAIL
+    planhelper Pflicht g10-avc-and-hevc                                     Kontrolle OK · Mutant FAIL
+    planhelper *: PLAN                                                      Kontrolle OK · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 559 von 565 · OK 559 · FAIL 6
+    mpd        exit 1 ERGEBNIS: 62 von 63 · OK 62 · FAIL 1
+{"id": "P8a", "diffSha256": "1823849a6b6b9102613dc9dbc2a5ed5c89e72e888935a9759e8c86d94bde1d1e", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planhelper *: AMBIG                                                     Kontrolle OK · Mutant FAIL
+    planhelper Pflicht s15: mehrdeutige Adresse                             Kontrolle OK · Mutant FAIL
+    planhelper exit 1 ERGEBNIS: 563 von 565 · OK 563 · FAIL 2
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+{"id": "P8b", "diffSha256": "b359a6b6c9becbc8b106b746b91d958f6635a3588adf51183e26f2a42fbd28fd", "activation": {"src/039-dash-fingerprint.js:0": true}, "detected": false, "cleanedUp": true}
+    planhelper *: AMBIG                                                     Kontrolle OK · Mutant –
+    planhelper *: SOUND                                                     Kontrolle OK · Mutant –
+    planhelper Pflicht s04-windows-differ                                   Kontrolle OK · Mutant –
+    planhelper exit 0 ERGEBNIS: 565 von 565 · OK 565 · FAIL 0
+{"id": "P9", "diffSha256": "7bebb2d85b0733e2e4ce90302f04e1a48700d0be105de48375f7feec84d218ae", "activation": {"src/038-dash-manifest.js:0": true}, "detected": true, "cleanedUp": true}
+    planhelper *: REJECT                                                    Kontrolle OK · Mutant FAIL
+    planhelper Pflicht s01-two-periods                                      Kontrolle OK · Mutant FAIL
+    planhelper Pflicht s09-collision                                        Kontrolle OK · Mutant FAIL
+    mpd        P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC                Kontrolle OK · Mutant FAIL
+    fp         P0-B NO-GO B4: dasselbe MPD ohne Tonspur                     Kontrolle OK · Mutant FAIL
+    bind       kein zulässiger Helper-Plan                                  Kontrolle OK · Mutant –
+    planhelper exit 1 ERGEBNIS: 499 von 565 · OK 499 · FAIL 66
+    mpd        exit 1 ERGEBNIS: 61 von 63 · OK 61 · FAIL 2
+    fp         exit 1 ERGEBNIS: 31 von 32 · OK 31 · FAIL 1
+    bind       exit 0 RESULT dash-bind PASS 34/34 · OK 34 · FAIL 0
+{"id": "H1-G1", "diffSha256": "daa33521f69849b54d8eb59c9e6cfa1036c66a8264b79d65f0269b78b4f0ed64", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe A unter fremder Hauptseite B (A→B), Zweck attachment- Kontrolle OK · Mutant FAIL
+    h1ctx      Zweck leer aus dem Hauptfenster → anonym (omit)              Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: iframe A unter fremder Hauptseite B (https), Zweck "su Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 64 von 209 · OK 64 · FAIL 145
+    guard      exit 1 ERGEBNIS: 19 von 23 · OK 19 · FAIL 4
+    h1ck       exit 1 ERGEBNIS: 33 von 80 · OK 33 · FAIL 47
+{"id": "H1-G2", "diffSha256": "5db1be1e5f845c9bc624d1a939620661a72c49923a85c0945214384638337fcc", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Zweck leer aus dem Hauptfenster → anonym (omit)              Kontrolle OK · Mutant FAIL
+    h1ctx      Zweck unbekannt aus dem Hauptfenster → anonym (omit)         Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: Hauptfenster https (Erstkontext), Zweck "" → keine Coo Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 205 von 209 · OK 205 · FAIL 4
+    h1ck       exit 1 ERGEBNIS: 76 von 80 · OK 76 · FAIL 4
+{"id": "H1-G3", "diffSha256": "89c5d1267d3e25b14f916b3fffef5559f01054bb1234ec22b6cf5f4260674a02", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe A unter fremder Hauptseite B (A→B), Diagnose „mit Bro Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: iframe A unter fremder Hauptseite B (https), Diagnose  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 186 von 209 · OK 186 · FAIL 23
+    h1ck       exit 1 ERGEBNIS: 75 von 80 · OK 75 · FAIL 5
+{"id": "H1-O1", "diffSha256": "4190403a48b32206c2a6088f4d8fe14a5d3fc67de6ffeff80b291f67d9a0fef0", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    h1ctx      opakes Hauptfenster (CSP sandbox, origin "null"), Zweck atta Kontrolle OK · Mutant FAIL
+    probe      B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker H Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "subti Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 181 von 209 · OK 181 · FAIL 28
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+    h1ck       exit 1 ERGEBNIS: 74 von 80 · OK 74 · FAIL 6
+{"id": "H1-O2", "diffSha256": "2912bc9a973c6ca0e5d8a4495cd5b3d4143c20874f7b9301f38a7104107c640e", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      origin einer anderen Site als sender.url, Zweck attachment-p Kontrolle OK · Mutant FAIL
+    h1ctx      origin derselben Site, andere Origin als sender.url, Zweck a Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 188 von 209 · OK 188 · FAIL 21
+{"id": "H1-L1", "diffSha256": "a762a2c4198a05d96184e79f9882c4f26965665380f52ae33f1b01feb33b1191", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      documentLifecycle prerender, Zweck attachment-probe → keine  Kontrolle OK · Mutant FAIL
+    h1ctx      documentLifecycle cached (Back/Forward-Cache), Zweck attachm Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 181 von 209 · OK 181 · FAIL 28
+{"id": "H1-U1", "diffSha256": "bca67520ce2d23ea0dee75fc1a81e28e0873aec24246d081635e41e29de99e12", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zw Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 202 von 209 · OK 202 · FAIL 7
+{"id": "H1-T1", "diffSha256": "a8c3d4a817acba2c9c7d33e953ce1e65386721e7f8b118959269d153f1f4e39a", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Tab-Adresse dieselbe Site, andere Origin, Zweck attachment-p Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 202 von 209 · OK 202 · FAIL 7
+{"id": "H1-F1", "diffSha256": "8bb3ff00a2a3b92d0a07646fe89a8cd8ec0ccc67b94d480a4eb40f60ff8aef96", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      iframe derselben Origin, Zweck attachment-probe → keine Sitz Kontrolle OK · Mutant FAIL
+    h1ck       P2-2: verschachtelt A→B→A (https), Zweck "subtitle" → keine  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 195 von 209 · OK 195 · FAIL 14
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+    h1ck       exit 1 ERGEBNIS: 74 von 80 · OK 74 · FAIL 6
+{"id": "H1-R1", "diffSha256": "21524bac1dd4d1e6e561d3160bbcc1092b014444344bcdf928689569e3dbe07a", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      https-Sitzung: während der Kopfphase entfernt eine Regel Coo Kontrolle OK · Mutant FAIL
+    h1ck       P2-2 Weiterleitung https → http derselben Site (Herabstufung Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1
+    h1ck       exit 1 ERGEBNIS: 79 von 80 · OK 79 · FAIL 1
+{"id": "H1-C1", "diffSha256": "fef4efccf65143573bd9b539f3637d6029c72bcd123098a24717e15767fb7e05", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cook Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 206 von 209 · OK 206 · FAIL 3
+{"id": "H1-N1", "diffSha256": "a04bf9a7d29b7099aa09dfdb2de97d1ebc0ed73c2881a1ddb933ea79993624b8", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ck       P3-2 Navigation zwischen Port/Anfrage und Abruf              Kontrolle OK · Mutant FAIL
+    h1ck       exit 1 ERGEBNIS: 79 von 80 · OK 79 · FAIL 1
+{"id": "H1-FF", "diffSha256": "01ff10dab63e95569aa266d4a1944a5bc8af01e799bd8565f67053d80dc82794", "activation": {"firefox/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctxff    Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne orig Kontrolle OK · Mutant FAIL
+    h1ctxff    iframe A unter fremder Hauptseite B (A→B), Zweck attachment- Kontrolle OK · Mutant FAIL
+    h1ctxff    exit 1 ERGEBNIS: 29 von 200 · OK 29 · FAIL 171
+{"id": "H1-I1", "diffSha256": "68494dbdede3ee82ed526ebd13bd3df471e02b23587204e96a993dfef5f8a493", "activation": {"src/100-knopf-oberflaeche.js:0": true}, "detected": true, "cleanedUp": true}
+    h1tap      P3-1 synthetisch (offene Testoberfläche): HTMLElement.click( Kontrolle OK · Mutant FAIL
+    h1tap      P3-1 synthetisch (offene Testoberfläche): Zeiger-/Mausfolge  Kontrolle OK · Mutant FAIL
+    h1tap      exit 1 ERGEBNIS: 7 von 10 · OK 7 · FAIL 3
+{"id": "H1-I2", "diffSha256": "30ddffa7f63a73cf2849a866eac26cef55dfc356960c8141a31c447b7fc86a47", "activation": {"src/260-player-schliessen.js:0": true}, "detected": true, "cleanedUp": true}
+    h1tap      P3-1 synthetisch (offene Testoberfläche): HTMLElement.click( Kontrolle OK · Mutant FAIL
+    h1tap      exit 1 ERGEBNIS: 7 von 10 · OK 7 · FAIL 3
+{"id": "H1-A1", "diffSha256": "0a827c7f6f7302240ccebae5aaa224c54fd9ce6f951efb2a60171acb10527174", "activation": {"tools/build.js:0": true}, "detected": true, "cleanedUp": true}
+    h1guard    Produktfassung dieses Arbeitsbaums: Bau gelingt              Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 11 von 13 · OK 11 · FAIL 2
+{"id": "H1-A2", "diffSha256": "ddf4094ae1cba60dc2a22c4216f7dac582cf1901bac394d6eb19f8e8d5b6d34c", "activation": {"tools/build.js:0": true, "tools/build.js:1": true}, "detected": true, "cleanedUp": true}
+    h1guard    Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne  Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 19 von 26 · OK 19 · FAIL 7
+{"id": "H1-A3", "diffSha256": "3ce8dcc4961e7ad0662e3becd7b952b77422ddfeb574b032da420b178c15d970", "activation": {"tools/build.js:0": true}, "detected": true, "cleanedUp": true}
+    h1guard    Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Kontrolle OK · Mutant FAIL
+    h1guard    Bau (tools/build.js, vollständig) aus Quelle mit „offenes Sh Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 22 von 26 · OK 22 · FAIL 4
+{"id": "H1-A4", "diffSha256": "73e53fc853a959f464902abe159b11c5ccd469dcad8a75e46937281f14c47c15", "activation": {"tools/artifact-guard.js:0": true, "tools/artifact-guard.js:1": true}, "detected": true, "cleanedUp": true}
+    h1guard    Verunreinigung „offenes statt geschlossenes Shadow-DOM in co Kontrolle OK · Mutant FAIL
+    h1guard    Positivkontrolle Testfassung: offenes Shadow-DOM erkannt     Kontrolle OK · Mutant FAIL
+    h1guard    exit 1 ERGEBNIS: 20 von 26 · OK 20 · FAIL 6
+{"id": "H1-S1", "diffSha256": "2871599d4cc3e4872649f6dfb373913d87de32bc036053187b2cb580e8be1cef", "activation": {"chrome/background.js:0": true}, "detected": false, "cleanedUp": true}
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant –
+    h1ctx      Ziel PSL: github.io-Nachbar → keine Sitzung                  Kontrolle OK · Mutant –
+    h1ctx      exit 0 ERGEBNIS: 209 von 209 · OK 209 · FAIL 0
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "H1-S1g", "diffSha256": "64b040ceb3acc153ef2de52fc4a83c1f0bb15e1f2497236546fc56b093bacd6a", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel PSL: github.io-Nachbar → keine Sitzung                  Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "H1-S2", "diffSha256": "61601f97e2d7dece4f977a160816e61f7ec97bbdd295b18971bfeeb479bd6990", "activation": {"chrome/background.js:0": true}, "detected": true, "cleanedUp": true}
+    h1ctx      Ziel https-Dokument → http-Ziel derselben Site → keine Sitzu Kontrolle OK · Mutant FAIL
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1
+    probe      exit 0 ERGEBNIS: 55 von 55 · OK 55 · FAIL 0
+{"id": "M2x", "diffSha256": "181126b58d4d79299b90a6b28ddab9604353442d3a5baa9d2e6acfed04a3f360", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant FAIL
+    atpe       E5: andere Site                                              Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 51 von 55 · OK 51 · FAIL 4
+    atpe       exit 1 ERGEBNIS: 33 von 35 · OK 33 · FAIL 2
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+{"id": "M8x", "diffSha256": "fd708c09dba4185b090778ba42cfe95814d072f2c8848f4a39be355cf66bbb44", "activation": {"chrome/background.js:0": true, "chrome/background.js:1": true, "chrome/background.js:2": true, "chrome/background.js:3": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: andere Site                                      Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel fremde Site → keine Sitzung                             Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 51 von 55 · OK 51 · FAIL 4
+    h1ctx      exit 1 ERGEBNIS: 207 von 209 · OK 207 · FAIL 2
+{"id": "M10x", "diffSha256": "131518e1e07da0ac37f1e36007759a0a9d4f7ddd55433251389bd00f77ada757", "activation": {"chrome/background.js:0": true, "src/040-quellen-netzwerk.js:1": true, "chrome/background.js:2": true}, "detected": true, "cleanedUp": true}
+    probe      kein Abruf: https-Seite, http-Quelle                         Kontrolle OK · Mutant FAIL
+    h1ctx      Ziel https-Dokument → http-Ziel derselben Site → keine Sitzu Kontrolle OK · Mutant FAIL
+    probe      exit 1 ERGEBNIS: 53 von 55 · OK 53 · FAIL 2
+    h1ctx      exit 1 ERGEBNIS: 208 von 209 · OK 208 · FAIL 1

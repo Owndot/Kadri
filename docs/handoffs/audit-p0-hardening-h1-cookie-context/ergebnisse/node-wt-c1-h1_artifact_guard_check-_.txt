@@ -1,0 +1,28 @@
+FAIL tools/artifact-guard.js vorhanden und ladbar  – MODULE_NOT_FOUND
+OK   Produktfassung dieses Arbeitsbaums: Bau gelingt
+OK   Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne Testmerkmale, genau ein geschlossenes Shadow-DOM  – []
+FAIL Produktfassung dieses Arbeitsbaums: Wächter meldet sauber  – ["(kein Wächter)"]
+FAIL Wächter-Aufruf: saubere Produktfassung → Exit 0  – 1
+OK   Testfassung: Bau gelingt (Wächter greift nur für Produktfassungen)
+FAIL Positivkontrolle Testfassung: offenes Shadow-DOM erkannt  – 
+FAIL Positivkontrolle Testfassung: Testmarkierung data-kadri-test erkannt  – 
+FAIL Positivkontrolle Testfassung: Seitenbrücke (__kadriTestRequests, kadriTestXhr) erkannt  – 
+FAIL Wächter-Aufruf: Testfassung als Produkt → Exit 1 mit Befund  – 1
+FAIL Wächter-Aufruf ohne Verzeichnis → Exit 2  – 1
+OK   Wächter-Aufruf mit unlesbarem Verzeichnis → nicht sauber (Exit ≠ 0)  – 1
+FAIL Verunreinigung „offenes statt geschlossenes Shadow-DOM in content.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „zweites Shadow-DOM in content.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Testmarkierung in content.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Seitenbrücke __kadriTestRequests in content.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Seitenbrücke kadriTestXhr in content.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Seitenbrücke kadriTestRes in page.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Testbrücke kadriTestAbort in background.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „Testmarkierung in options.html“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „offenes Shadow-DOM in channel/channel-service.js“ → Wächter meldet Befund  – []
+FAIL Verunreinigung „content.js fehlt“ → Wächter meldet Befund  – ["(kein Wächter)"]
+FAIL Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":0,"left":true}
+FAIL Bau (tools/build.js, vollständig) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Produktfassung, kein ZIP  – {"exit":0,"chrome":true,"zips":["kadri-chrome-1.12.18.zip","kadri-firefox-1.12.18.zip"]}
+OK   Gegenprobe: dieselbe Kopie ohne Verunreinigung – tools/build.js gelingt mit sauberer Produktfassung  – {"exit":0,"err":""}
+FAIL Bau (build_unpacked, Produktfassung) aus Quelle mit „Testmarkierung in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":0,"left":true}
+FAIL Bau (build_unpacked, Produktfassung) aus Quelle mit „Seitenbrücke in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":0,"left":true}
+ERGEBNIS: 5 von 27

@@ -1,0 +1,15 @@
+INFO Runde 0: Regeln in der Kopfphase (Worker läuft)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+INFO Runde 0: Laufzustand vor/nach dem Lesen  – [{"background.js": "stopping"}, {"background.js": "stopped"}]
+OK   Runde 0: Worker beim Lesen gestoppt (stopping/stopped, danach stopped, nicht geweckt)
+INFO Runde 0: Regeln bei GESTOPPTEM Worker (verbleibende Ausnahme)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+OK   Runde 0: erste Anfrage nach dem Neustart (B→A) erreicht A ohne A-Cookies
+OK   Runde 0: nach dem Neustart keine Regel 81 und keine Ausnahme
+INFO Runde 0: Sitzungsanfrage des gestoppten Workers – Schritte beim Server  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/h", "tag": "sw0", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796593353.093}]
+INFO Runde 1: Regeln in der Kopfphase (Worker läuft)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+INFO Runde 1: Laufzustand vor/nach dem Lesen  – [{"background.js": "stopping"}, {"background.js": "stopped"}]
+OK   Runde 1: Worker beim Lesen gestoppt (stopping/stopped, danach stopped, nicht geweckt)
+INFO Runde 1: Regeln bei GESTOPPTEM Worker (verbleibende Ausnahme)  – [{"id": 80, "ex": ["audit-a.test"], "dom": null}, {"id": 81, "ex": null, "dom": ["audit-a.test"]}]
+OK   Runde 1: erste Anfrage nach dem Neustart (B→A) erreicht A ohne A-Cookies
+OK   Runde 1: nach dem Neustart keine Regel 81 und keine Ausnahme
+INFO Runde 1: Sitzungsanfrage des gestoppten Workers – Schritte beim Server  – [{"scheme": "https", "host": "cdn.audit-a.test", "path": "/h", "tag": "sw1", "cookies": ["dflt", "lax", "nonesec", "strict"], "auth": false, "t": 1796593356.987}]
+ERGEBNIS: 6 von 6 (INFO 8, INVALID 0)

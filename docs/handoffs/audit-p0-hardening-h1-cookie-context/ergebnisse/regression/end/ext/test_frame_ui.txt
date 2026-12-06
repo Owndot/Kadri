@@ -1,0 +1,109 @@
+[redigiert: Proxy-/Laufzeit-Umgebungsmeldung der Java-Laufzeit]
+OK   echter Kanal-Helfer mit MP4- und HLS-Engine
+OK   Kopplung über die Einstellungsseite
+OK   ohne iframe: Knopf erscheint am Video
+OK   … Knopf am Video wie bisher (Standard: direkt darunter, rechts)  – ([296, 233, 388, 281], [0, 0, 400, 225])
+OK   … ⬇ öffnet die Auswahl unten im Bildschirm  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe', 'dli'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite', 'dli'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen', 'dli'], ['Teilen …', 'an eine andere App', 'dli'], ['Schließen', '', 'dli dlx']]
+OK   … Außentipp schließt
+OK   iframe: Knopf erscheint im HAUPTFENSTER
+OK   … ganz im sichtbaren Bereich, am Video im Fenster (darunter, außerhalb des Kastens)  – ([296, 358, 388, 406], [0, 120, 400, 350], [0, 0, 400, 800])
+OK   … im Fenster selbst kein eigener Knopf (keine doppelte Oberfläche)
+OK   ⬇ im Hauptfenster öffnet die Auswahl des Fensters  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe', 'dli'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite', 'dli'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen', 'dli'], ['Teilen …', 'an eine andere App', 'dli'], ['Schließen', '', 'dli dlx']]
+OK   … Auswahl im Hauptfenster: ganz sichtbar, unten am Bildschirm, höher als der Kasten des Fensters möglich wäre  – ([0, 460.609375, 400, 800], [0, 120, 400, 350], 800)
+OK   … im Fenster keine Auswahl
+OK   … Einträge ≥ 48 px, Griff oben  – [66.25, 50.0, 66.25, 50, 48]
+OK   Außentipp schließt
+OK   offene Auswahl: ein eigener Verlaufseintrag im Hauptfenster  – ((4, 'http://localhost:8793/f/one.html', 5), (3, 'http://localhost:8793/f/one.html', 4))
+OK   Zurück-Taste schließt die Auswahl
+OK   … Seite bleibt (keine Navigation), Video im Fenster läuft weiter  – ('http://localhost:8793/f/one.html', (3, 'http://localhost:8793/f/one.html', 5), (3, 'http://localhost:8793/f/one.html', 4))
+OK   „Schließen“ schließt
+OK   Tipp auf „Mit Helper herunterladen“: Auswahl zu, Helfer-Auftrag gestartet  – ['Eine_Seite.mp4:341917']
+OK   … genau ein Auftrag (eine Anfrage der Helfer-App, eine Datei)  – (1, ['Eine_Seite.mp4:341917'])
+OK   … aus dem Ursprungsfenster: Herkunft des Fensters als Referer (nicht die Hauptseite)  – ['http://127.0.0.1:8791/']
+OK   … kein neuer Tab, keine Navigation  – (1, 'http://localhost:8793/f/one.html', (3, 'http://localhost:8793/f/one.html', 5))
+OK   Seitenskripte sehen nur Kennung und Zahlen (keine Adresse, kein Dateiname, kein Text der Auswahl)  – ['{"n":"36817d7e9a3cb30f15990783157e7dc7","r":[0,0,400,230],"c":[0,0,400,230],"w":', '{"n":"36817d7e9a3cb30f15990783157e7dc7","r":[0,0,400,230],"c":[0,0,400,230],"w":']
+OK   … Hinweis der Helfer-App im Hauptfenster
+OK   ▶ oben: Kadri-Player öffnet im Ursprungsfenster
+OK   … das Fenster liegt über dem ganzen Bildschirm (wie bisher)
+OK   … solange kein Knopf oben  – [False, False, False, False, False, False, False, False, False, False]
+OK   … Zurück-Taste schließt den Player: Fenster wieder klein, Seite bleibt
+OK   … danach steht der Knopf wieder oben
+OK   verschachtelt: Knopf erscheint im Hauptfenster
+OK   … am Video der inneren Ebene (Lage über beide Ebenen umgerechnet), ganz sichtbar  – ([266, 378, 358, 426], [30, 150, 370, 370])
+OK   … in keiner Ebene eine eigene Oberfläche
+OK   … ⬇ öffnet die Auswahl im Hauptfenster  – [['Mit Helper herunterladen', 'MP4 · 360p · direkt in die Helfer-App · kein neuer Tab · diese Wiedergabe', 'dli'], ['Im Browser herunterladen', 'Download-Manager des Browsers · bleibt auf dieser Seite', 'dli'], ['Im Browser öffnen', 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen', 'dli'], ['Teilen …', 'an eine andere App', 'dli'], ['Schließen', '', 'dli dlx']]
+OK   … Tipp startet genau einen Auftrag aus dem inneren Fenster  – ['http://127.0.0.1:8791/']
+OK   mehrere Fenster: Knopf im Hauptfenster
+OK   … genau ein Knopf insgesamt (nie einer in einem der Fenster)  – [(1, ()), (1, ()), (1, ()), (1, ()), (1, ()), (1, ()), (1, ()), (1, ())]
+OK   … am größten sichtbaren Video  – [[296, 500, 388, 548], [296, 500, 388, 548], [296, 500, 388, 548], [0, 232, 400, 492]]
+OK   nur noch kleines (Werbe-) und stummes Fenster laufen: nirgends ein Knopf  – []
+OK   Hauptfenster antwortet nicht: das Fenster zeigt seinen eigenen Knopf (wie bisher), oben keiner
+OK   getarnte Quelle (Listen ohne Endung, text/plain; Stücke als Bilder): Menü meldet „keine speicherbare Videodatei“ (Symptom nachgestellt)  – [['Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen', '', 'dli info'], ['Schließen', '', 'dli dlx']]
+OK   lange auf ▶ oben: anonymisierte Diagnose des URSPRUNGSFENSTERS (eingebettet, Kadri dort nachgeladen, 1 Video)  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: eingebettet · Videos auf der Seite: 1
+Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+Quellen am Video (0):
+Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+Ladevorgänge hi
+OK   … Mitleser aktiv, aber keine Liste gemeldet; Element spielt Blob (MSE)  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: eingebettet · Videos auf der Seite: 1
+Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+Quellen am Video (0):
+Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 16 (script ×1, xhr ×15) · seit Videostart 13 (Art:Endung: xhr:bild ×13) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Auf
+OK   … Ladevorgänge nur nach Art:Endung – Listen ohne Endung und Stücke als Bilder sichtbar  – ['Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 16 (script ×1, xhr ×15) · seit Videostart 13 (Art:Endung: xhr:bild ×13) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC', 'Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): xhr:bild ×13, xhr:ohne-endung ×2 · Zeitleiste 16']
+OK   … Quellen am Video und Auswahl samt Grund des Menüs  – ['Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster', 'Quellen am Video (0):', 'Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen']
+OK   … anonym: keine Adresse, kein Host, kein Pfad, kein Seitentitel  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: eingebettet · Videos auf der Seite: 1
+Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+Quellen am Video (0):
+Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 16 (script ×1, xhr ×15) · seit Videostart 13 (Art:Endung: xhr:bild ×13) · Medien-Kandidaten seit Videostart 0 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): xhr:bild ×13, xhr:ohne-endung ×2 · Zeitleiste 16
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 0 (davon DASH-Manifeste 0) · Rollen aus Listen 0
+Relay-Spur (1): +0ms a2e20292 frame:act(diag)
+Helfer-Downloads (jüngste zuerst): -
+OK   Gegenprobe normaler Stream: Listen gemeldet, Ladevorgänge „liste“, Stream angeboten (attemptable)  – ['Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 3 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster', 'Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×2', 'Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 18 (script ×1, xhr ×17) · seit Videostart 15 (Art:Endung: xhr:liste ×1, xhr:mp4 ×2, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 14 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC', 'Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): xhr:liste ×3, xhr:mp4 ×2, xhr:stueck ×12 · Zeitleiste 18', 'Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×2 · Listen gelesen 3 (davon DASH-Manifeste 0) · Rollen aus Listen 35']
+OK   … ebenfalls anonym  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: eingebettet · Videos auf der Seite: 1
+Fenster-Ebene 1 (Kadri hier nachgeladen) · Mitleser in der Seite aktiv · gemeldete Listen 3 · per Typ erkannt 0 · Knopf/Auswahl im Hauptfenster
+Video-Element: Quelle blob · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+Quellen am Video (3):
+ 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)
+ 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+ 3. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)
+Auswahl MP4: - · Auswahl Stream: attemptable ×1, candidate(not-bound) ×2
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 18 (script ×1, xhr ×17) · seit Videostart 15 (Art:Endung: xhr:liste ×1, xhr:mp4 ×2, xhr:stueck ×12) · Medien-Kandidaten seit Videostart 14 · nicht sichtbar: Abrufe aus Workern, anderen Fenstern, WebSocket/WebRTC
+Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): xhr:liste ×3, xhr:mp4 ×2, xhr:stueck ×12 · Zeitleiste 18
+Player: geschlossen
+Netzwerk (zuletzt beobachtet, Art:Rolle): hls:master ×1, hls:media-playlist ×2 · Listen gelesen 3 (davon DASH-Manifeste 0) · Rollen aus Listen 35
+Relay-Spur (1): +0ms 5cb57efa frame:act(diag)
+Helfer-Downloads (jüngste zuerst): -
+OK   … Grund der Quellenauswahl bleibt lesbar (stream-not-supported nicht als Kennung entfernt)  – [' 1. hls:master · Bindung bound(segments-loaded) · Höhe ? · Browser unknown · Herkunft network:segments-loaded · Download unavailable(stream-not-supported)', ' 2. hls:media-playlist · Bindung unbound() · Höhe ? · Browser unknown · Herkunft network:recent · Download unavailable(stream-not-supported)']
+OK   Diagnose über das Kadri-Symbol (Hauptseite): verweist auf das Video im eingebetteten Fenster und den langen Druck auf ▶  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 0
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 0 · per Typ erkannt 0 · Video in eingebettetem Fenster: 1 – dessen Diagnose: lange auf ▶ drücken
+Video-Element: keines
+Ladevorgänge hier (Beobachter, laufend gezählt, Hauptthread dieses Fensters): gesamt 2
+OK   HLS im Fenster: Stream-Eintrag in der Auswahl des Hauptfensters  – [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · läuft gerade (Stücke geladen)', 'dli'], ['Schließen', '', 'dli dlx']]
+OK   … Qualitätsauswahl erscheint im Hauptfenster  – [['1440p', 'Ton im Stream · 1:00 · 2600 kbit/s · Format wird beim Laden geprüft', 'dli'], ['1080p', 'Ton im Stream · 1:00 · 2300 kbit/s · Format wird beim Laden geprüft', 'dli'], ['900p', 'Ton im Stream · 1:00 · 2000 kbit/s · Format wird beim Laden geprüft', 'dli'], ['720p', 'Ton im Stream · 1:00 · 1700 kbit/s · Format wird beim Laden geprüft', 'dli'], ['576p', 'Ton im Stream · 1:00 · 1400 kbit/s · Format wird beim Laden geprüft', 'dli'], ['480p', 'Ton im Stream · 1:00 · 1100 kbit/s · Format wird beim Laden geprüft', 'dli'], ['360p', 'Ton im Stream · 1:00 · 800 kbit/s · Format wird beim Laden geprüft', 'dli'], ['240p', 'Ton im Stream · 1:00 · 500 kbit/s · Format wird beim Laden geprüft', 'dli'], ['144p', 'Ton im Stream · 1:00 · 200 kbit/s · Format wird beim Laden geprüft', 'dli'], ['Schließen', '', 'dli dlx']]
+OK   … Hauptzeile nur die Qualität, Ton/Laufzeit/Datenrate gedämpft darunter  – [['1440p', 'Ton im Stream · 1:00 · 2600 kbit/s · Format wird beim Laden geprüft', 'dli'], ['1080p', 'Ton im Stream · 1:00 · 2300 kbit/s · Format wird beim Laden geprüft', 'dli'], ['900p', 'Ton im Stream · 1:00 · 2000 kbit/s · Format wird beim Laden geprüft', 'dli']]
+OK   … Auswahl ganz im sichtbaren Bereich (kleines Display)  – ([0, 101.203125, 360, 460], [0, 0, 360, 460])
+OK   … nicht alle Qualitäten passen auf einmal (Liste scrollt)  – ([8, 688.09375, 352, 754.34375], [8, 142.09375, 352, 400])
+OK   … nach dem Scrollen ist die letzte Qualität ganz sichtbar  – ([8, 334.09375, 352, 400.34375], [8, 142.09375, 352, 400])
+OK   … „Schließen“ bleibt beim Scrollen sichtbar
+OK   Tipp auf die Qualität: Auswahl zu, Helfer lädt Stücke
+OK   … genau ein Auftrag: Stücke genau der gewählten Qualität (144p)  – (['v0'], ['v0'])
+OK   … aus dem Ursprungsfenster (Referer = Herkunft des Fensters)  – ['http://127.0.0.1:8791/']
+OK   … kein neuer Tab, keine Navigation  – (1, (8, 'http://localhost:8793/f/hls.html', 10), (8, 'http://localhost:8793/f/hls.html', 9))
+OK   keine Seitenfehler  – []
+ERGEBNIS: 61 von 61
