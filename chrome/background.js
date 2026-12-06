@@ -140,14 +140,21 @@ const NET_RULES = [CHANNEL_RULE]
 // für die gerade eine angemeldete Anfrage läuft (deren Seite = die Seite des Fensters). Leitet ein Server dorthin weiter,
 // wo man nicht angemeldet sein soll, entfernt der Browser die Header VOR dem Absenden dieses Schritts (Regel 80).
 // Nur für Kadris eigene Anfragen (OWN) – Cookies der Service Worker fremder Webseiten bleiben unberührt.
-const STRIP = 80, credSites = new Map();   // Seite → Zahl laufender angemeldeter Anfragen
+const STRIP = 80, STRIP_PLAIN = 81, credSites = new Map();   // Seite → Schema des Dokuments ('https:'/'http:') der laufenden angemeldeten Anfrage
+const STRIP_ACTION = { type: 'modifyHeaders', requestHeaders: ['cookie', 'authorization', 'proxy-authorization'].map((header) => ({ header, operation: 'remove' })) };
 const stripRule = () => {
   const cond = OWN(), ex = Array.from(credSites.keys());
   if (ex.length) cond.excludedRequestDomains = ex;
-  return { id: STRIP, priority: 30, condition: cond, action: { type: 'modifyHeaders', requestHeaders: ['cookie', 'authorization', 'proxy-authorization'].map((header) => ({ header, operation: 'remove' })) } };
+  return { id: STRIP, priority: 30, condition: cond, action: STRIP_ACTION };
 };
+// H1: Läuft die angemeldete Anfrage eines https-Dokuments, verliert jeder Schritt über unverschlüsseltes http zu dieser
+// Site die Anmeldung (die Seite selbst lädt unter https nichts über http – gemischte Inhalte). Nur während der Kopfphase.
+const plainRule = (sites) => ({ id: STRIP_PLAIN, priority: 31, condition: Object.assign({ regexFilter: '^http://', requestDomains: sites }, OWN()), action: STRIP_ACTION });
 let stripChain = Promise.resolve();
-const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(() => api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP], addRules: [stripRule()] })));
+const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(() => {
+  const plain = Array.from(credSites).filter((e) => e[1] === 'https:').map((e) => e[0]);
+  return api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN], addRules: [stripRule()].concat(plain.length ? [plainRule(plain)] : []) });
+}));
 // Schutzregeln setzen und prüfen, ob sie wirklich stehen. Klappt das nicht, gehen KEINE Anfragen hinaus (auch nicht
 // der Kanal zur Helfer-App) – lieber kein Untertitel als ein ungeschützter Zugriff.
 let netReady = null;
@@ -156,7 +163,7 @@ function netGuard() {
   if (!dnr || !dnr.updateSessionRules || !dnr.getSessionRules) return Promise.resolve(false);
   if (!netReady) {
     credSites.clear();
-    const want = NET_RULES.map((r) => r.id).concat(STRIP);
+    const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN);
     // Session rules survive service-worker restarts; remove orphaned temporary grants first.
     netReady = dnr.getSessionRules()
       .then((old) => dnr.updateSessionRules({
@@ -169,7 +176,7 @@ function netGuard() {
           return x && typeof x === 'object' && !Array.isArray(x)
             ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x;
         });
-        return !have.some((r) => r.id >= 1000 && r.id <= 900000) &&
+        return !have.some((r) => (r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN) &&
           NET_RULES.concat(stripRule()).every((r) => have.some((h) => canonical(h) === canonical(r)));
       })
       .catch(() => false)
@@ -277,24 +284,63 @@ function typeProbeNote(key, type) {
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET',
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
-// Erstkontext (NO-GO B-2): Die Sitzung der Seite geht nur mit, wenn der Browser selbst bestätigt, dass das anfragende
-// Dokument das Hauptfenster seines Tabs ist (frameId 0), keine opake Herkunft hat (Sandbox: origin 'null'), aktiv ist
-// und dieselbe Site mit demselben Schema hat wie die Adresse des Tabs. Eingebettete Dokumente erhalten vom Browser je
-// nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen andere Cookies; das bildet Kadri nicht nach, sondern
-// sendet dort keine Sitzung (fail closed). Alle Angaben stammen vom Browser (runtime.Port.sender), nie von der Seite.
-function firstPartyContext(sender, from) {
-  if (!sender || sender.id !== api.runtime.id || !sender.tab) return false;
-  if (sender.frameId !== 0) return false;
-  if (sender.origin === 'null') return false;
-  if (sender.documentLifecycle && sender.documentLifecycle !== 'active') return false;
-  let a, t;
-  try { a = new URL(from); t = new URL(sender.tab.url || ''); } catch (e) { return false; }
-  return a.protocol === t.protocol && baseDomain(a.hostname) === baseDomain(t.hostname);
+// ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2) ----------
+// Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt. Sitzung nur,
+// wenn ALLES zugleich gilt (sonst credentials 'omit' bzw. für einzelne Zwecke gar keine Anfrage):
+//  - ausdrücklich freigegebener Zweck (SESSION_PURPOSES); leerer oder unbekannter Zweck: nie
+//  - Absender = Inhaltsskript dieser Erweiterung in einem Tab, mit vollständigen Angaben des Browsers
+//    (runtime.Port.sender: id, tab.id, frameId, url, origin, documentLifecycle) – fehlt eine, gibt es keine Sitzung
+//    (fail closed; kein Rückfall auf tab.url, keine Ersatzheuristik)
+//  - aktives Dokument (documentLifecycle 'active'; nicht prerender, Cache oder im Entladen)
+//  - Hauptfenster (frameId 0), Herkunft nicht opak, Herkunft = Origin der Dokumentadresse, Tab-Adresse mit derselben
+//    Origin (sonst inkonsistenter Schnappschuss, z. B. Navigation)
+//  - Ziel http(s) mit demselben Schema wie das Dokument und derselben Site (PSL)
+//  - der Aufrufer hat keine anonyme Anfrage verlangt (anonymous: true bleibt; anonymous: false erlaubt nie etwas)
+// Eingebettete und opake Dokumente erhalten vom Browser je nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen
+// andere Cookies; das bildet Kadri nicht nach, sondern sendet dort keine Sitzung. Der Zweck kommt vom Inhaltsskript
+// (prelude.js, feste Liste); er öffnet nichts allein – ohne den Kontext oben bleibt jede Anfrage anonym.
+// Wert = Verhalten, wenn der Aufrufer eine Sitzung wollte, sie aber nicht zulässig ist: 'anon' (anonym ausführen) oder
+// 'refuse' (nicht ausführen: anonym wäre irreführend – Typprobe, Diagnose „mit Browsersitzung“).
+const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
+  'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
+// Adresse des anfragenden Dokuments (URL) – nur bei vollständigen, stimmigen Angaben des Browsers; sonst null.
+function senderDocument(sender) {
+  if (!sender || sender.id !== api.runtime.id) return null;
+  const tab = sender.tab;
+  if (!tab || !Number.isInteger(tab.id) || tab.id < 0) return null;
+  if (!Number.isInteger(sender.frameId) || sender.frameId < 0) return null;
+  if (sender.documentLifecycle !== 'active') return null;
+  if (typeof sender.url !== 'string' || typeof sender.origin !== 'string' || sender.origin === 'null') return null;
+  let d;
+  try { d = new URL(sender.url); } catch (e) { return null; }
+  if (d.protocol !== 'https:' && d.protocol !== 'http:') return null;
+  if (d.origin !== sender.origin) return null;   // Origin mit der Adresse abgleichen (nicht nur die Site)
+  return d;
 }
+// Erstkontext (NO-GO B-2, H1 P3-2): Hauptfenster seines Tabs, aktives Dokument, nicht opak, Tab-Adresse mit derselben Origin.
+function firstPartyContext(sender) {
+  const d = senderDocument(sender);
+  if (!d || sender.frameId !== 0) return false;
+  let t;
+  try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
+  return t.origin === d.origin;
+}
+// Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).)
+function sessionAllowed(m, sender) {
+  if (m.anonymous === true || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
+  if (!firstPartyContext(sender)) return false;
+  let d, u;
+  try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+  if (u.protocol !== d.protocol || u.username || u.password) return false;
+  const site = baseDomain(d.hostname);
+  return !!site && site === baseDomain(u.hostname);
+}
+// Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
+const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
 // → Grund, wenn keine angemeldete Typprobe stattfinden darf; sonst ''. (Nach guard: m.anonymous/m.site gesetzt.)
 function typeProbeRefusal(m, sender, from) {
   if (!sender || sender.id !== api.runtime.id || !sender.tab) return 'kein Dokument';
-  if (!firstPartyContext(sender, from)) return 'kein Erstkontext';
+  if (!firstPartyContext(sender)) return 'kein Erstkontext';
   let a, b;
   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
@@ -345,10 +391,14 @@ api.runtime.onConnect.addListener((port) => {
     started = true;
     const probe = m.purpose === 'media-type-probe';
     if (probe) m = typeProbeRequest(m);   // fester Vertrag, nichts vom Absender übernehmen
-    const from = (port.sender && (port.sender.url || (port.sender.tab && port.sender.tab.url))) || '';
-    const no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
-    // player-resolve (2-Byte-Abruf zur Weiterleitungsauflösung) außerhalb des Erstkontexts: nur anonym (B-2)
-    if (!no && m.purpose === 'player-resolve' && !m.anonymous && !firstPartyContext(port.sender, from)) m.anonymous = true;
+    // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
+    const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
+    const asked = m.anonymous !== true;   // der Aufrufer wollte für seinen Zweck die Sitzung
+    let no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
+    // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed – sonst anonym bzw. für 'refuse'-Zwecke gar nicht
+    const session = !no && sessionAllowed(m, port.sender);
+    if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+    m.anonymous = !session;
     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
     // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),
     // nie ein früheres 'file' – das gehörte einem anderen Dokument, Öffnungsvorgang oder Anmeldezustand.
@@ -360,7 +410,9 @@ api.runtime.onConnect.addListener((port) => {
     }
     const headers = Object.assign({}, m.headers || {});
     let ref = '';
-    Object.keys(headers).forEach((k) => { if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } });
+    Object.keys(headers).forEach((k) => {
+      if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } else if (CRED_HEADERS.test(k)) delete headers[k];
+    });
     let release = null, allowId = 0, headersChanged = false;
     const resetHeaders = async () => {
       if (!release) return;
@@ -386,11 +438,11 @@ api.runtime.onConnect.addListener((port) => {
       headersChanged = true; // even a rejected mutation is treated as uncertain
       // (Prüfung oben hat es schon erlaubt: Seite liegt selbst dort) – nur genau diese Adresse, ohne Weiterleitung
       try { if (privateHost(new URL(m.url).hostname)) { allowId = await allowExact(m.url); if (!allowId) throw new Error('Freigabe'); } } catch (e) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Freigabe fehlt' }); return; }
-      if (!m.anonymous && m.site) { credSites.set(m.site, 1); await stripUpdate(); }
+      if (session && m.site) { credSites.set(m.site, new URL(from).protocol); await stripUpdate(); }
       if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
-        credentials: m.anonymous ? 'omit' : 'include', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
       });
       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
       await resetHeaders();   // fetch resolved at final headers, before consuming the response body

@@ -164,7 +164,7 @@
       let req = null, fin = false;
       const end = (v) => { if (fin) return; fin = true; try { if (req) req.abort(); } catch (e) {} resolve(v); };
       try {
-        req = x({ method: 'GET', url: u, headers: headers, anonymous: anonymous, timeout: 15000, responseType: 'arraybuffer',
+        req = x({ method: 'GET', url: u, headers: headers, anonymous: anonymous, kadriPurpose: 'diagnose', timeout: 15000, responseType: 'arraybuffer',
           onprogress: (e) => { if (e && e.loaded > HDL_LIST_MAX) end({ err: 'abgebrochen (Größe)' }); },
           onload: (r) => {
             if (!r || r.status !== 200) { end({ err: 'HTTP ' + ((r && r.status) || '?') }); return; }
@@ -202,7 +202,7 @@
       let req = null, fin = false;
       const end = (v) => { if (fin) return; fin = true; try { if (req) req.abort(); } catch (e) {} resolve(v); };
       try {
-        req = x({ method: 'GET', url: u, headers: headers, anonymous: anonymous, timeout: 15000, responseType: 'arraybuffer',
+        req = x({ method: 'GET', url: u, headers: headers, anonymous: anonymous, kadriPurpose: 'diagnose', timeout: 15000, responseType: 'arraybuffer',
           onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.status) end('HTTP ' + r.status); },
           onprogress: (e) => { if (e && e.loaded > HDL_PROBE_MAX) end('abgebrochen (Größe)'); },
           onload: (r) => end('HTTP ' + ((r && r.status) || '?')),
@@ -397,7 +397,7 @@
       }
       try {
         request = x({
-          method: 'GET', url: u, headers: headers, responseType: 'arraybuffer', timeout: 60000, anonymous: !!anon,
+          method: 'GET', url: u, headers: headers, responseType: 'arraybuffer', timeout: 60000, anonymous: !!anon, kadriPurpose: 'helper-pull',
           onreadystatechange: (r) => {
             // A size probe never needs its body, including unknown-size/ignored Range.
             if (!sizeOnly || r.readyState !== 2 || !(r.status === 200 || r.status === 206)) return;

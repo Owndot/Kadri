@@ -112,7 +112,8 @@ if (api.webRequest && api.webRequest.onBeforeRequest && api.webRequest.onBeforeS
     api.webRequest.onBeforeSendHeaders.addListener((d) => {
       if (!own(d)) return {};
       let same = false;
-      try { same = baseDomain(new URL(firstUrl.get(d.requestId) || '').hostname) === baseDomain(new URL(d.url).hostname); } catch (e) {}
+      // (H1: ein Schritt von https zu unverschlüsseltem http verliert die Anmeldung ebenfalls)
+      try { const f = new URL(firstUrl.get(d.requestId) || ''), h = new URL(d.url); same = baseDomain(f.hostname) === baseDomain(h.hostname) && !(f.protocol === 'https:' && h.protocol === 'http:'); } catch (e) {}
       if (same) return {};
       return { requestHeaders: (d.requestHeaders || []).filter((h) => !/^(cookie|authorization|proxy-authorization)$/i.test(h.name)) };
     }, ALL, ['blocking', 'requestHeaders']);
@@ -138,6 +139,45 @@ function guard(m, fromUrl) {
   return '';
 }
 
+// ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2; gleiche Regeln wie chrome/background.js) ----------
+// Sitzung (Cookies, HTTP-Anmeldung) nur bei freigegebenem Zweck, vollständigen und stimmigen Absenderangaben des Browsers
+// (id, tab.id, frameId, url, origin, documentLifecycle 'active'), Hauptfenster, nicht opaker Herkunft, Tab mit derselben
+// Origin und Ziel mit demselben Schema und derselben Site. Sonst anonym (credentials 'omit') bzw. keine Anfrage.
+// Firefox liefert documentLifecycle laut Dokumentation nicht, und prelude.js dieser Fassung gibt keinen Zweck weiter:
+// Hier läuft damit jede Anfrage ohne Sitzung (fail closed, im echten Firefox nicht geprüft).
+const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
+  'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
+function senderDocument(sender) {
+  if (!sender || sender.id !== api.runtime.id) return null;
+  const tab = sender.tab;
+  if (!tab || !Number.isInteger(tab.id) || tab.id < 0) return null;
+  if (!Number.isInteger(sender.frameId) || sender.frameId < 0) return null;
+  if (sender.documentLifecycle !== 'active') return null;
+  if (typeof sender.url !== 'string' || typeof sender.origin !== 'string' || sender.origin === 'null') return null;
+  let d;
+  try { d = new URL(sender.url); } catch (e) { return null; }
+  if (d.protocol !== 'https:' && d.protocol !== 'http:') return null;
+  if (d.origin !== sender.origin) return null;
+  return d;
+}
+function firstPartyContext(sender) {
+  const d = senderDocument(sender);
+  if (!d || sender.frameId !== 0) return false;
+  let t;
+  try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
+  return t.origin === d.origin;
+}
+function sessionAllowed(m, sender) {
+  if (m.anonymous === true || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
+  if (!firstPartyContext(sender)) return false;
+  let d, u;
+  try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+  if (u.protocol !== d.protocol || u.username || u.password) return false;
+  const site = baseDomain(d.hostname);
+  return !!site && site === baseDomain(u.hostname);
+}
+const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
+
 const fromB64 = (s) => { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
 // Binärdaten als Base64 in Stücken (Nachrichten zwischen Hintergrund und Seite können in Chrome nur Text/JSON)
 function b64(u8) {
@@ -157,11 +197,18 @@ api.runtime.onConnect.addListener((port) => {
     if (!m) return;
     if (m.t === 'abort') { ac.abort(); return; }
     if (m.t !== 'req') return;
-    const no = guard(m, (port.sender && (port.sender.url || (port.sender.tab && port.sender.tab.url))) || '');
+    // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
+    const asked = m.anonymous !== true;
+    let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : '');
+    const session = !no && sessionAllowed(m, port.sender);
+    if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+    m.anonymous = !session;
     if (no) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
     const headers = Object.assign({}, m.headers || {});
     let ref = '';
-    Object.keys(headers).forEach((k) => { if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } });
+    Object.keys(headers).forEach((k) => {
+      if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } else if (CRED_HEADERS.test(k)) delete headers[k];
+    });
     try {
       // Schutz nicht aktiv (Listener ließ sich nicht setzen)? Dann nichts hinaus
       if (!(await netGuard())) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Schutzregeln fehlen' }); return; }
@@ -172,7 +219,7 @@ api.runtime.onConnect.addListener((port) => {
       if (m.timeout > 0) tm = setTimeout(() => { timedOut = true; ac.abort(); }, m.timeout);
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
-        credentials: m.anonymous ? 'omit' : 'include', signal: ac.signal, redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
       });
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}

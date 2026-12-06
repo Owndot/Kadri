@@ -80,7 +80,7 @@
       };
       try {
         // (Anmeldung/Cookies nur an die eigene Seite – fremde Server ohne)
-        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname),
+        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname), kadriPurpose: 'attachment-probe',
           onreadystatechange: (r) => { if (r && r.readyState >= 2) look(r); },
           onload: (r) => { look(r); fin(''); }, onerror: () => fin(''), ontimeout: () => fin('') });
       } catch (e) { fin(''); }
@@ -138,7 +138,7 @@
     const x = gmXhr();
     if (!x) { viaPage(); return; }
     try {
-      x({ method: 'GET', url: u, responseType: 'blob', headers: { Referer: mediaReferrer(u) }, timeout: 0, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname),
+      x({ method: 'GET', url: u, responseType: 'blob', headers: { Referer: mediaReferrer(u) }, timeout: 0, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname), kadriPurpose: 'browser-download',
         onprogress: prog,
         onload: (r) => {
           const b = r && r.response, target = (r && r.finalUrl) || u;

@@ -162,7 +162,7 @@
         try {
           // Anmeldung (Cookies) nur an die eigene Seite – Adressen fremder Server ohne
           const anon = baseDomain(hostOf(u)) !== baseDomain(location.hostname);
-          x({ method: 'GET', url: u, timeout: 20000, headers: { Referer: mediaReferrer(u) }, anonymous: anon,
+          x({ method: 'GET', url: u, timeout: 20000, headers: { Referer: mediaReferrer(u) }, anonymous: anon, kadriPurpose: 'subtitle',
             onload: (r) => res(r.status >= 200 && r.status < 300 ? String(r.responseText || '') : ''),
             onerror: () => res(''), ontimeout: () => res(''), onabort: () => res('') });
         } catch (e) { res(''); }
