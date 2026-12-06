@@ -100,8 +100,8 @@
   // S3c-Fix / P0-B B2: Ist das geplante Angebot noch genau dasselbe UND der eigene Kandidat aktuell? Geprüft am Angebot,
   // unmittelbar vor dashplan, nach der (asynchronen) Planantwort vor JEDER Nutzung (auch eines gemeldeten laufenden
   // Auftrags) und unmittelbar vor dashstart. Alles muss gelten, sonst false (der Aufrufer sendet nichts, meldet DASH_CHANGED):
-  //  - Ablauf/Oberfläche noch gültig (scopeOk des Aufrufers: Ablaufkennung bzw. derselbe Player mit demselben Original)
-  //  - Originalelement noch im selben Dokument; dieselbe Medienepoche wie beim Angebot (dashOfferPin)
+  //  - Ablauf/Oberfläche noch gültig (scopeOk des Aufrufers, PFLICHT: Ablaufkennung bzw. derselbe Player mit demselben Original)
+  //  - Originalelement noch im selben Dokument; dieselbe Medienepoche (Generation) wie beim Angebot (dashOfferPin), sicher
   //  - dieselbe Quelle in derselben Registry-Revision, dieselbe Adresse, derselbe Fingerabdruck, dieselbe Alternative
   //  - die AKTUELLE Entscheidung (src/060 dashBindingFor) bindet GENAU das eigene MPD (bound) mit derselben Alternative –
   //    eine frische Folge eines anderen MPD ersetzt die eigene Frische nie; kein anderes MPD gebunden oder in Konkurrenz
@@ -113,19 +113,24 @@
   function dashOfferPin(d, v) {
     if (!d || !d.offer) return d;
     d.v = v;
-    try { const ep = dashEpochOf(v); d.epoch = ep.at; d.epochBy = ep.by; } catch (e) { d.epoch = NaN; }
+    // P0-B NO-GO B2: Identität der Epoche ist ihre Generation (gen) – Zeitstempel (at/by) allein genügen nie
+    try { const ep = dashEpochOf(v); d.epoch = ep.at; d.epochBy = ep.by; d.epochGen = ep.gen; } catch (e) { d.epoch = NaN; d.epochGen = NaN; }
     try { d.doc = v.ownerDocument; } catch (e) { d.doc = null; }
     return d;
   }
   function dashOfferStill(d, bind, scopeOk) {
     if (!d || !d.x || !d.offer || !d.v || !bind) return false;
-    if (typeof scopeOk === 'function') { try { if (!scopeOk()) return false; } catch (e) { return false; } }
+    // P0-B NO-GO B2 (fail-closed): ohne gültigen Ablauf-Scope des Aufrufers nie frisch – fehlend, kein Funktionswert, wirft
+    // oder liefert etwas anderes als true → false
+    if (typeof scopeOk !== 'function') return false;
+    try { if (scopeOk() !== true) return false; } catch (e) { return false; }
     let ep = null;
     try {
       if (!d.v.isConnected || d.v.ownerDocument !== document || d.doc !== document) return false;
       ep = dashEpochOf(d.v);
     } catch (e) { return false; }
-    if (!ep || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;   // neue Medienepoche (Quellen-/Medienwechsel)
+    // neue Medienepoche (Quellen-/Medienwechsel, auch in derselben ms: neue Generation) oder unsichere Epoche → nicht frisch
+    if (!ep || ep.safe === false || ep.gen !== d.epochGen || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;
     let now = null;
     try {
       dashObserveFor(d.v, d.x.ctx);   // aktuelle Netz-Kandidaten nachtragen
