@@ -260,6 +260,17 @@ const has = (w, k) => typeof w.E[k] === 'function';
   ok('B3-30 Anfragebeginn in der Zukunft – 0 Treffer', r2.hits === 0, r2);
 }
 {
+  // Wanduhr 2 s VOR der Dokumentachse: Antwortenden liegen auf der Dokumentachse in der Zukunft, nach Date.now aber in der
+  // Vergangenheit – die Zukunftsgrenze des Entscheiders muss die Dokumentachse sein (keine Achsenvermischung bei „jetzt“)
+  const w = world({ skew: 2000 }), v = w.video();
+  at(w, 180000); w.fire('loadstart', v); at(w, 180500);
+  const r = w.decide(v, [hitAt(0, 180100, 181000), hitAt(1, 180200, 181100), hitAt(2, 180300, 181200)]);
+  ok('B3-35 Achsen: Date.now 2 s vor der Dokumentachse – Antwortende in der Zukunft der Dokumentachse zählt nicht', r.hits === 0 && r.state !== 'bound', r);
+  at(w, 181300);
+  const r2 = w.decide(v, [hitAt(0, 180100, 181000), hitAt(1, 180200, 181100), hitAt(2, 180300, 181200)]);
+  ok('B3-36 Achsen: dieselben Stücke, sobald die Dokumentachse ihr Antwortende erreicht hat – gebunden (Positivkontrolle)', r2.state === 'bound' && r2.hits === 3, r2);
+}
+{
   const w = world();
   const A = w.E.dashHitAdmit, F = ORIGIN + 1000, N = ORIGIN + 5000;
   const cases = A ? [

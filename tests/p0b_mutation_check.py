@@ -1,6 +1,7 @@
 """P0-B Mutationsprüfer (NO-GO §10): 38 bisherige Mutationen – 30 Entwicklermutationen (22 Re-Audit M*/MA*/MB* aus fee02fc,
 8 eigene N1–N8) und 8 unabhängige Auditmutationen (OM1–OM6, OM2b, OM3b aus dem P0-B-Audit, x_own_mutations.py) – plus
-gezielte neue Mutationen P1–P9 für die NO-GO-Befunde. Alle gegen einen festen Endstand dieses Branches.
+gezielte neue Mutationen P1–P9 für die NO-GO-Befunde. OM2s rekonstruiert die semantische Schwächung von OM2, deren Originaltext
+seit F-B2-1 fail-closed wirkt. Alle gegen einen festen Endstand dieses Branches.
 
 Bewertung (§10): je Mutation sind im Voraus Zusicherungen benannt (Prüfer + Namenspräfix). ERKANNT nur, wenn mindestens eine
 benannte Zusicherung im unmutierten Kontrolllauf (CTRL) OK ist und im aktivierten Mutanten als FAIL erscheint. Absturz,
@@ -144,7 +145,12 @@ M = {
     # ---------- unabhängige Auditmutationen (P0-B-Audit x_own_mutations.py; jetzt mit regulären Entwicklerprüfern) ----------
     # PORT OM1: Vergleich jetzt mit Generation/safe – Mutant entfernt den gesamten Epochenvergleich
     'OM1': ([(C105, "    if (!ep || ep.safe === false || ep.gen !== d.epochGen || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;", "    if (!ep) return false;")], []),
+    # OM2 (Originaltext des Audits): ohne Scope. Seit F-B2-1 ist ein fehlender Scope fail-closed – die beabsichtigte Schwächung
+    # (Abbruch bei offener Auswahl unbemerkt) entsteht dadurch nicht mehr; der Mutant verliert stattdessen jeden gültigen Start
+    # (erkannt über die Positivkontrolle). OM2s rekonstruiert die ursprüngliche semantische Schwächung: ein Scope, der den
+    # Ablaufabbruch nie sieht.
     'OM2': ([(C105, "!dashOfferStill(d, bind, () => pageDlFlowOk(planRid))", "!dashOfferStill(d, bind)")], []),
+    'OM2s': ([(C105, "!dashOfferStill(d, bind, () => pageDlFlowOk(planRid))", "!dashOfferStill(d, bind, () => true)")], []),
     'OM2b': ([(C180, "        if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl\n"
                      "        if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }\n",
                "        if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }\n"
@@ -174,14 +180,21 @@ M = {
     'P5': ([(C105, "    if (typeof scopeOk !== 'function') return false;\n", "    if (typeof scopeOk !== 'function') scopeOk = () => true;\n")], []),
     # P6 falsche Projektionszuordnung: jede Alternative erhält das Fenster der ersten Projektion
     'P6': ([(C038, "const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;", "const w = admit ? admit.get(g + '|' + rAlts[0].sel.join(';')) : null;")], []),
-    # P7a nicht zulässige Codecs: abgelehnte Projektion (Gate nicht ok) liefert trotzdem Fenster
+    # P7a nicht zulässige Codecs: abgelehnte Projektion (Gate nicht ok) liefert trotzdem Fenster.
+    # Analyse (Lauf 1 nicht erkannt): dfpGate liefert bei JEDER Ablehnung video=[] und audio=[] (res-Vorgabe), take() trägt dann
+    # nichts in admit ein; nur der Diagnosezähler plan.admitted steigt (im Produkt ungenutzt). Für die Fenster äquivalent –
+    # die beabsichtigte Schwächung „Fenster trotz Ablehnung“ prüfen P7b (Darstellungen außerhalb der Optionen) und P9.
     'P7a': ([(C039, "      if (!gate || !gate.ok) return;\n", "      if (!gate) return;\n")], []),
     # P7b nicht zulässige Darstellungen (Text/Bild/fremde Codecs) einer zulässigen Projektion erhalten Fenster
     'P7b': ([(C039, "      gate.video.concat(gate.audio).forEach((o) => {", "      m.reps.map((r, i) => ({ index: i })).forEach((o) => {")], []),
     # P8a first-wins bei Kollision im Stückabgleich
     'P8a': ([(C038, "      if (hit.rep !== m.rep || hit.idx !== m.idx || !!hit.init !== !!m.init) return null;",
               "      if (hit.rep !== m.rep || hit.idx !== m.idx || !!hit.init !== !!m.init) continue;")], []),
-    # P8b first-wins bei Fensterkollision über Projektionen (Plan-Schlüssel)
+    # P8b first-wins bei Fensterkollision über Projektionen (Plan-Schlüssel).
+    # Analyse (Lauf 1 nicht erkannt): Das Fenster einer Darstellung hängt nur von ihrer eigenen Kette ab, und deren Teil-Auswahl
+    # ist Teil des Schlüssels; eine Ausschlussursache einer Projektion (z. B. uri-length) ergibt kein Fenster statt eines anderen.
+    # Kein bekannter Eingabefall mit widersprüchlichen Fenstern unter demselben Schlüssel – defensiver Zweig, nicht als
+    # äquivalent bewiesen; first-wins im Stückabgleich prüft P8a.
     'P8b': ([(C039, "        else { const q = admit.get(key); if (q && (q.first !== w.first || q.count !== w.count)) admit.set(key, null); }\n", "")], []),
     # P9 Planfenster trotz vollständiger Planablehnung (Rückfall auf die Manifestfenster)
     'P9': ([(C038, "const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;", "const w = admit && admit.size ? admit.get(g + '|' + alt.sel.join(';')) : (win && win[g]);")], []),
@@ -196,7 +209,7 @@ PLAN = {
     'MA4': (['prodext', 'xaud_b3p'], []), 'MA5': (['probe', 'audb', 'dnr'], []), 'MA6': (['probe', 'audb'], []),
     'N1': (['fresh'], []), 'N2': (['fresh'], []), 'N3': (['fresh'], []), 'N4': (['b3dev', 'epoch'], []), 'N5': (['b3dev', 'bind'], []),
     'N6': (['planwin', 'fp', 'planhelper'], []), 'N7': (['planwin', 'planhelper'], []), 'N8': (['planwin', 'alt'], []),
-    'OM1': (['fresh'], []), 'OM2': (['fresh'], []), 'OM2b': (['fresh'], []), 'OM3': (['b3dev', 'bind', 'contract'], []),
+    'OM1': (['fresh'], []), 'OM2': (['fresh'], []), 'OM2s': (['fresh'], []), 'OM2b': (['fresh'], []), 'OM3': (['b3dev', 'bind', 'contract'], []),
     'OM3b': (['contract', 'b3dev'], []), 'OM4': (['epoch', 'b3dev'], []), 'OM5': (['planwin', 'planhelper'], []), 'OM6': (['alt', 'planhelper'], []),
     'P1': (['fresh', 'b3dev', 'epoch'], []), 'P2': (['b3dev', 'epoch'], []), 'P3a': (['bind', 'b3dev'], []), 'P3b': (['contract'], []),
     'P4': (['contract', 'b3dev', 'bind'], []), 'P5': (['fresh'], []), 'P6': (['planhelper', 'alt'], []),
@@ -236,7 +249,8 @@ EXPECT = {
     'N7': [('planwin', 'B4 Periodenfenster first>0'), ('planwin', 'B4 falsche Periodenposition'), ('planhelper', '*: PLAN')],
     'N8': [('alt', '… CDN-Wechsel innerhalb einer Folge')],
     'OM1': [('fresh', 'B2 Komparator: Quellenwechsel'), ('fresh', 'B2 Komparator: neue Medienepoche mit IDENTISCHEM')],
-    'OM2': [('fresh', 'B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)')],
+    'OM2': [('fresh', 'B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)'), ('fresh', 'B2 Knopf: durchgehend gültig (Gegenkontrolle)')],
+    'OM2s': [('fresh', 'B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)')],
     'OM2b': [('fresh', 'B2 Player: „läuft schon“ nach Verfall')],
     'OM3': [('b3dev', 'B3-03 '), ('contract', '046 Diagnose: Anfragebeginn exakt auf der Grenze'), ('contract', '040 played: Stück exakt auf der Grenze')],
     'OM3b': [('contract', '046 Diagnose: Anfragebeginn exakt auf der Grenze')],
@@ -246,11 +260,13 @@ EXPECT = {
             ('planhelper', 'Pflicht s15: eindeutige')],
     'P1': [('b3dev', 'B3-14 '), ('epoch', 'neues loadstart (neue MediaSource im selben Element)')],
     'P2': [('b3dev', 'B3-22 '), ('b3dev', 'B3-23 '), ('epoch', 'loadstart verpasst, page.js meldet es'), ('epoch', '… eine (frühere) Meldung von page.js')],
-    'P3a': [('b3dev', 'B3-12 '), ('b3dev', 'B3-29 '), ('b3dev', 'B3-30 ')],
+    'P3a': [('b3dev', 'B3-12 '), ('b3dev', 'B3-29 '), ('b3dev', 'B3-30 '), ('b3dev', 'B3-35 '), ('b3dev', 'B3-17 '),
+            ('bind', '3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich')],
     'P3b': [('contract', '046 Diagnose: Antwortende in der Zukunft'), ('contract', 'statisch: src/046 dashLevelsFor ohne Date.now')],
     'P4': [('contract', '046 Diagnose: Antwortende in der Zukunft'), ('contract', '040 played: Antwortende in der Zukunft'), ('b3dev', 'B3-29 '), ('b3dev', 'B3-31 ')],
     'P5': [('fresh', 'B2 Komparator: scopeOk fehlend')],
-    'P6': [('planhelper', '*: SOUND'), ('planhelper', '*: PLAN'), ('planhelper', 'Pflicht s15'), ('alt', '… gleiche Pfade auf der ERSTEN Alternative')],
+    'P6': [('planhelper', '*: SOUND'), ('planhelper', '*: PLAN'), ('planhelper', 'Pflicht s15'), ('alt', '… gleiche Pfade auf der ERSTEN Alternative'),
+           ('planhelper', 'Pflicht s08-alt-urilength: Projektion m:1')],
     'P7a': [('planhelper', '*: PLAN'), ('planhelper', '*: REJECT'), ('fp', 'P0-B NO-GO B4: dasselbe MPD ohne Tonspur'), ('mpd', 'P0-B NO-GO B4: SegmentList-Fixture mit HE-AAC')],
     'P7b': [('planhelper', 'Pflicht s02-text-image-first'), ('planhelper', 'Pflicht g10-avc-and-hevc'), ('planhelper', '*: PLAN')],
     'P8a': [('planhelper', '*: AMBIG'), ('planhelper', 'Pflicht s15: mehrdeutige Adresse')],
@@ -260,7 +276,7 @@ EXPECT = {
 }
 DEV_IDS = ['M1', 'M2', 'M3', 'M4', 'M6', 'M7', 'M8', 'M9', 'M9b', 'M10', 'MB1a', 'MB1b', 'MB2', 'MB3a', 'MB3b', 'MB4', 'MA1', 'MA2', 'MA3',
            'MA4', 'MA5', 'MA6', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8']
-AUDIT_OM_IDS = ['OM1', 'OM2', 'OM2b', 'OM3', 'OM3b', 'OM4', 'OM5', 'OM6']
+AUDIT_OM_IDS = ['OM1', 'OM2', 'OM2s', 'OM2b', 'OM3', 'OM3b', 'OM4', 'OM5', 'OM6']
 NEW_IDS = ['P1', 'P2', 'P3a', 'P3b', 'P4', 'P5', 'P6', 'P7a', 'P7b', 'P8a', 'P8b', 'P9']
 ALL_IDS = DEV_IDS + AUDIT_OM_IDS + NEW_IDS
 
