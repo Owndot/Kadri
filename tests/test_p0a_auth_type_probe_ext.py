@@ -8,7 +8,7 @@ Werte), Authorization/Referer ja/nein, Status, gesendete Bytes. Original-Element
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import B, R, ChannelHelper, check, done, exit_code, guarded, launch, pair_helper, results, shutdown, sync_playwright
+from common import B, R, ChannelHelper, check, done, exit_code, guarded, launch, pair_helper, results, shutdown, sync_playwright, real_tap
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -36,7 +36,10 @@ def open_page(pg, url):
 
 
 def tap(pg):
-    pg.evaluate('() => { const b = %s; if (b) b.click(); }' % q(OPEN))
+    # H1 P3-1: echter Tipp (Maus über CDP, isTrusted) statt HTMLElement.click() – nur echte Eingabe gibt die angemeldete
+    # Typprobe frei. Erreicht er den Knopf nicht, bricht der Prüfer ab (unvollständig, kein PASS).
+    if not real_tap(pg):
+        raise RuntimeError('H1: echter Tipp erreicht Kadris Knopf nicht')
 
 
 def own_src(pg):

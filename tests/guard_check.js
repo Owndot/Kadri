@@ -27,10 +27,14 @@ vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
 function req(from, m) {
   return new Promise((res) => {
     const msgs = [];
-    const port = { name: 'kadri-xhr', sender: { url: from }, postMessage: (x) => { msgs.push(x); if (x.t === 'done' || x.t === 'error') res(msgs); },
+    // Absender wie von Chrome für das Inhaltsskript im Hauptfenster geliefert; Zweck wie Kadris Untertitel-Abruf (H1: Sitzung
+    // nur mit vollständigen Absenderangaben und freigegebenem Zweck – das prüft tests/h1_bridge_context_check.js)
+    let sender = { url: from };
+    try { sender = { url: from, id: 'x', frameId: 0, tab: { id: 7, url: from }, origin: new URL(from).origin, documentLifecycle: 'active', documentId: 'D0' }; } catch (e) {}
+    const port = { name: 'kadri-xhr', sender, postMessage: (x) => { msgs.push(x); if (x.t === 'done' || x.t === 'error') res(msgs); },
       onDisconnect: { addListener() {} }, onMessage: { addListener: (f) => { port._f = f; } } };
     onConnect(port);
-    port._f(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
+    port._f(Object.assign({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle' }, m));
     setTimeout(() => res(msgs), 500);
   });
 }

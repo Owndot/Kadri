@@ -89,7 +89,8 @@ function req(sender, m, wait = 600) {
     setTimeout(() => res(msgs), wait);
   });
 }
-const tab = (url) => ({ url, tab: { id: 7, url }, id: 'x', frameId: 0 });
+// Absender wie von Chrome für das Inhaltsskript im Hauptfenster geliefert (H1: vollständige Angaben sind Pflicht für eine Sitzung)
+const tab = (url) => ({ url, tab: { id: 7, url }, id: 'x', frameId: 0, origin: new URL(url).origin, documentLifecycle: 'active', documentId: 'D0' });
 const probe = (url, extra) => Object.assign({ t: 'req', purpose: 'media-type-probe', url }, extra || {});
 const out = [];
 const ok = (name, cond, info) => { out.push(cond); console.log((cond ? 'OK   ' : 'FAIL ') + name + (cond ? '' : '  – ' + JSON.stringify(info))); };

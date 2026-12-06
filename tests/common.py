@@ -232,6 +232,46 @@ def launch(p, user_dir=None, extra_args=None):
             pg.goto(B + 'direct.html'); sw = ctx.service_workers[0] if ctx.service_workers else None
     return ctx, sw, user_dir
 
+# ---------- Echte Nutzereingabe (H1 P3-1) ----------
+# Kadri gibt die angemeldete Typprobe nur für einen vom Browser als echt gemeldeten Tipp frei (Event.isTrusted). Prüfstände
+# tippen darum wie ein Nutzer: Knopfmitte über CDP (DOM.getDocument mit pierce, auch geschlossenes Shadow-DOM der
+# Produktfassung) + DOM.getBoxModel, dann die echte Playwright-Maus. Kein HTMLElement.click() (das wäre isTrusted false).
+_CDP = {}
+def _cdp(pg):
+    s = _CDP.get(id(pg))
+    if s is None or s[0] is not pg:
+        s = (pg, pg.context.new_cdp_session(pg)); _CDP[id(pg)] = s
+    return s[1]
+def _find(node, pred, out):
+    if pred(node): out.append(node)
+    for k in ('children', 'shadowRoots'):
+        for c in node.get(k, []) or []: _find(c, pred, out)
+    return out
+def button_center(pg, label='Im Videoplayer öffnen'):
+    cdp = _cdp(pg)
+    root = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+    def lab(n):
+        a = n.get('attributes') or []
+        return n.get('nodeName') == 'BUTTON' and dict(zip(a[0::2], a[1::2])).get('aria-label') == label
+    # Box-Koordinaten und Playwrights Maus verwenden dieselben CSS-px des Layout-Sichtbereichs (auch wenn der mobile Browser
+    # eine Seite ohne meta viewport herunterskaliert); geprüft wird daher gegen den Layout-Sichtbereich, nicht viewport_size.
+    lv = cdp.send('Page.getLayoutMetrics')['cssLayoutViewport']
+    for n in _find(root, lab, []):
+        try: q = cdp.send('DOM.getBoxModel', {'nodeId': n['nodeId']})['model']['border']
+        except Exception: continue
+        x, y = sum(q[0::2]) / 4, sum(q[1::2]) / 4
+        if 0 < x < lv['clientWidth'] and 0 < y < lv['clientHeight']: return (x, y)
+    return None
+def real_tap(pg, label='Im Videoplayer öffnen', secs=15):
+    """Echter Tipp auf Kadris Knopf (isTrusted = true). False, wenn der Knopf nicht erscheint."""
+    t = time.time()
+    while time.time() - t < secs:
+        b = button_center(pg, label)
+        if b:
+            pg.mouse.click(b[0], b[1]); return True
+        time.sleep(0.2)
+    return False
+
 LAST_OPEN = {}   # Zustand des letzten open_player (nur Booleans, keine Adressen)
 def open_player(pg, url):
     LAST_OPEN.clear()
@@ -239,7 +279,7 @@ def open_player(pg, url):
     pg.wait_for_function('document.getElementById("v").currentTime > 0.8', timeout=20000)
     pg.evaluate('() => { document.getElementById("v").muted = false; }'); time.sleep(1.0)
     pg.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot && h.shadowRoot.querySelector("button[aria-label=\'Im Videoplayer öffnen\']"); }', timeout=15000)
-    pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
+    real_tap(pg)   # (H1 P3-1: echter Tipp statt HTMLElement.click())
     pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.currentTime > 0.3; }' % R, timeout=25000)
     # (nahtloser Start: bis die eigene Kopie aufgeholt hat, läuft die Seite sichtbar weiter – dann still)
     # Ob die Brücke wirklich endete, wird festgehalten (LAST_OPEN) statt verschluckt: Tests mit harten

@@ -13,7 +13,7 @@ Nicht prüfbar hier: Browserabsturz, natürliche Leerlaufbeendigung (unter CDP b
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import R, check, done, exit_code, launch, results, shutdown, sync_playwright
+from common import R, check, done, exit_code, launch, results, shutdown, sync_playwright, real_tap
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -35,7 +35,10 @@ def open_and_tap(pg, url):
     pg.wait_for_function('document.getElementById("v").currentTime > 0.8', timeout=20000)
     pg.evaluate('() => { document.getElementById("v").muted = false; }')
     pg.wait_for_function('() => !!%s' % q(OPEN), timeout=15000)
-    pg.evaluate('() => { const b = %s; if (b) b.click(); }' % q(OPEN))
+    # H1 P3-1: echter Tipp (Maus über CDP, isTrusted) statt HTMLElement.click() – nur echte Eingabe gibt die angemeldete
+    # Typprobe frei. Erreicht er den Knopf nicht, bricht der Prüfer ab (unvollständig, kein PASS).
+    if not real_tap(pg):
+        raise RuntimeError('H1: echter Tipp erreicht Kadris Knopf nicht')
 
 
 def rules(ext_page):

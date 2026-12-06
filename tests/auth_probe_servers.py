@@ -22,6 +22,11 @@ Pfade:
   /top?frame=URL[&sandbox=1]   Hauptseite mit iframe (Drittkontext); sandbox=1: sandbox="allow-scripts" (opake Herkunft)
   /multi?src=URL&alt=URL,URL...  Seite mit <video src> und weiteren <source>-Kandidaten
   /page?…&mark=URL,URL    die Seite liest diese Adressen per CORS-fetch (page.js meldet sie Kadri)
+  /page?…&csp=1           Hauptdokument mit Content-Security-Policy: sandbox allow-scripts (opake Herkunft, H1)
+  /page?…&sub=URL         die Adresse einer Untertiteldatei steht in den Daten der Seite (Kadris Untertitelsuche, H1)
+  /subs/<n>.vtt           WebVTT mit drei Stichworten (CORS)
+  /setck?name=N[&part=1]  setzt Cookie N=1; part=1: Secure; SameSite=None; Partitioned (CHIPS, H1)
+  …?hold=<ms>             (jeder Pfad, jede Herkunft) Kopf erst nach ms – hält Kadris serialisierte Kopfphase (H1)
 """
 import http.server, json, os, ssl, subprocess, tempfile, threading, time, urllib.parse
 from pathlib import Path
@@ -94,6 +99,8 @@ class H(http.server.BaseHTTPRequestHandler):
         ext = q.get('ext', '') if kind == 'ext' else ''
         if ext == 'delay':
             time.sleep(int(q.get('ms', '5000')) / 1000)
+        if q.get('hold'):
+            time.sleep(min(int(q.get('hold')), 20000) / 1000)
         if ext == 'drop':
             self.rec['status'] = -1
             self.close_connection = True
@@ -102,12 +109,20 @@ class H(http.server.BaseHTTPRequestHandler):
             except Exception:
                 pass
             return
+        if u.path == '/setck':
+            attrs = '; Secure; SameSite=None; Partitioned' if q.get('part') == '1' else ''
+            return self.out(200, b'ok', 'text/plain', False, {'Set-Cookie': '%s=1; Path=/%s' % (q.get('name', 'c'), attrs)})
+        if u.path.startswith('/subs/'):
+            return self.out(200, b'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\neins\n\n00:00:01.000 --> 00:00:02.000\nzwei\n\n00:00:02.000 --> 00:00:03.000\ndrei\n', 'text/vtt')
         if u.path == '/page':
             body = PAGE % q.get('src', '').replace('"', '%22')
+            if q.get('sub'):
+                body = body.replace('</body>', '<script type="application/json" id="cfg">%s</script></body>' % json.dumps({'subtitles': [{'language': 'deu', 'url': q['sub']}]}).replace('<', '\\u003c'))
             marks = [m for m in q.get('mark', '').split(',') if m]
             if marks:
                 body = body.replace('</script>', 'window.marked = false; Promise.all(%s.map((x) => fetch(x).then((r) => r.text()))).then(() => { marked = true; }, () => { marked = "fehler"; });</script>' % json.dumps(marks))
-            return self.out(200, body.encode(), 'text/html; charset=utf-8')
+            return self.out(200, body.encode(), 'text/html; charset=utf-8', True,
+                            {'Content-Security-Policy': 'sandbox allow-scripts'} if q.get('csp') == '1' else None)
         if u.path == '/top':
             sb = ' sandbox="allow-scripts"' if q.get('sandbox') == '1' else ''
             body = ('<!doctype html><title>top</title><body style="margin:0"><iframe%s allow="autoplay; fullscreen" '
