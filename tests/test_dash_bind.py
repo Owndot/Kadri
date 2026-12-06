@@ -37,6 +37,10 @@ CASES = {
     # solche Abrufe gehören zu keinem Medium dieses Elements und zählen nicht (früher nur dank 500 ms Rückdatierung gezählt)
     'few':     {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'extraAfter': ['/y/f/seg000.m4s', '/y/f/seg001.m4s']},
     'fewpre':  {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'extra': ['/y/f/seg000.m4s', '/y/f/seg001.m4s']},
+    # P0-B NO-GO F-B3-2: die Seite unterdrückt loadstart/emptied (window-Capture) und meldet per kadri-ls einen frühen Medienbeginn;
+    # drei Stücke des MPD werden danach, aber VOR dem neuen Medium angefragt – sie dürfen nie als Epochentreffer zählen
+    'lsfake':  {'mpd': ['/y/f/manifest.mpd'], 'play': 'num:/y/z/', 'suppress': True, 'extraDelay': 1500,
+                'extra': ['/y/f/seg000.m4s', '/y/f/seg001.m4s', '/y/f/seg002.m4s']},
     'worker':  {'mpd': ['/y/w/manifest'], 'play': 'num:/y/segs/', 'worker': True},
     'notmpd':  {'mpd': ['/y/n/feed'], 'play': 'num:/y/segs/'},
     'switch':  {'mpd': ['/y/c/manifest'], 'play': 'num:/y/segs/', 'switch': 'num:/y/z/'},
@@ -73,7 +77,12 @@ const play = (p) => new Promise((done) => {
     ms.endOfStream(); done();
   });
 });
+if (C.suppress) {
+  ["loadstart", "emptied"].forEach((t) => window.addEventListener(t, (e) => e.stopImmediatePropagation(), true));
+  v.dispatchEvent(new CustomEvent("kadri-ls", { detail: performance.timeOrigin + 1 }));
+}
 (async () => {
+  if (C.extraDelay) await new Promise((r) => setTimeout(r, C.extraDelay));
   for (const m of C.mpd) await (await fetch(m)).text();
   for (const x of (C.extra || [])) await (await fetch(x)).arrayBuffer();
   await play(C.play);
@@ -192,6 +201,10 @@ with sync_playwright() as p:
     check('P0-B B3: dieselben 2 Stücke VOR dem loadstart angefragt: der Epoche nicht zugerechnet (Treffer 0, keine-treffer), kein Angebot',
           not any(x in it for x in OFFERS) and 'Ergebnis ambiguous (keine-treffer)' in dg
           and re.search(r'Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0', dg), (it, lines(dg)))
+    open_case('lsfake'); it = hint(); dg = diag()
+    check('P0-B NO-GO F-B3-2: unterdrücktes loadstart + gefälschte frühe kadri-ls – 3 vor dem neuen Medium angefragte Stücke: Treffer 0 (keine Rückdatierung), kein Angebot',
+          not any(x in it for x in OFFERS) and 'Bindung bound(' not in dg and re.search(r'Treffer 0 · Darstellungen mit Treffern 0 · längste Folge 0', dg)
+          and 'Netzfolge passt' not in dg, (it, lines(dg)))
     open_case('worker'); it = hint(); dg = diag()
     check('Stücke aus einem Web-Worker (in diesem Fenster unsichtbar): keine Treffer → ambiguous, nie gebunden', not any(x in it for x in OFFERS) and 'Ergebnis ambiguous (keine-treffer)' in dg
           and 'Bindung bound(' not in dg, (it, lines(dg)))

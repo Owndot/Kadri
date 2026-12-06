@@ -21,7 +21,7 @@ const s105 = fs.readFileSync(path.join(root, 'src/105-download-knopf.js'), 'utf8
 const s180 = fs.readFileSync(path.join(root, 'src/180-player-bedienung.js'), 'utf8');
 const PART105 = cut(s105, '  const pageDlActive = ', '\n', 0) + '\n' +
   cut(s105, '  function dashOfferFor(', '  // Auswählbare MP4') +
-  cut(s105, '  const pageDlFlow = ', '  function pageDlFlowCancel(') +
+  cut(s105, '  const pageDlFlow = ', '  // Folge-Auswahl bzw. Hinweis') +
   cut(s105, '  async function pageDlDashPlan(d) {', '  async function pageDlGo(');
 const PART180 = cut(s180, '    function dashPlanMenu(d) {', '    function hdlCancel() {');
 
@@ -34,7 +34,7 @@ function world() {
     own: { state: 'bound', reason: 'stueckfolge', alt: '' },   // aktuelle Entscheidung für das eigene MPD
     foreign: null,                                              // { state, reason } eines zweiten MPD oder null
     offerAlt: '',                                               // Alternative laut dashOfferOf
-    epoch: { at: 1000, from: 1000, by: 'loadstart' },
+    epoch: { at: 1000, from: 1000, by: 'loadstart', gen: 1, safe: true },
     answer: null,                                               // (purpose) => Antwort des Helfers
     hold: false,                                                // dashplan-Antwort zurückhalten (Wechsel während des Plans)
   };
@@ -47,7 +47,7 @@ function world() {
     console, Date, Math, Number, JSON, Promise, Object, Array, Set, Map, URL, Intl, String, isFinite, setTimeout,
     document, IN_FRAME: false, fui: { n: 0, local: true, rid: '' }, crypto: { getRandomValues: (a) => { for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 256) | 0; return a; } },
     tr: (x) => x, fmtTime: (x) => String(x), pageTitle: () => 'T', pageDlName: () => 'T',
-    fuiLog: () => {}, hdlSourceInfo: () => ({}), hdlDiagInfo: () => ({}), hdlDiagFailure: () => {}, hdlDiagNew: () => {}, hdlDiagCode: (x) => String(x || ''),
+    fuiLog: () => {}, fuiTopCancel: () => {}, hdlSourceInfo: () => ({}), hdlDiagInfo: () => ({}), hdlDiagFailure: () => {}, hdlDiagNew: () => {}, hdlDiagCode: (x) => String(x || ''),
     pageDlToastR: (m) => W.toasts.push(m), pageDlMenuR: (t, items) => W.menus.push(items), pageDlStarted: (r) => W.started.push(r),
     pageDl: { busy: false, job: null, url: '', rid: '' }, pageDlText: () => '',
     dashObserveFor: () => {},
@@ -81,7 +81,7 @@ function world() {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(PART105 + '\nglobalThis.K = { dashOfferFor, dashOfferStill, pageDlDashPlan, pageDlDashGo, pageDlFlowStart, pageDlFlow, ' +
-    'pin: typeof dashOfferPin === "function" ? dashOfferPin : null };', ctx);
+    'pageDlFlowCancel, pageDlRid, pin: typeof dashOfferPin === "function" ? dashOfferPin : null };', ctx);
   // Player-Teil: in einer Funktion mit st/vp wie im Produkt (dort innerhalb des Players)
   vm.runInContext('globalThis.P = (function () { const st = { hdl: { busy: false, ok: true }, orig: null }; globalThis.vp = st;\n' + PART180 +
     '\nreturn { st, dashPlanMenu, dashGo }; })();', ctx);
@@ -108,9 +108,9 @@ const flush = async () => { for (let i = 0; i < 5; i++) await tick(); };
   const still = (mut, label, want) => {
     const W = world(), d = W.offer();
     const bind = W.ctx.mediaRegistry.resolveDash().bind;
-    const before = W.ctx.K.dashOfferStill(d, bind);
+    const before = W.ctx.K.dashOfferStill(d, bind, () => true);
     mut(W);
-    const after = W.ctx.K.dashOfferStill(d, bind);
+    const after = W.ctx.K.dashOfferStill(d, bind, () => true);
     ok('B2 Komparator: ' + label, before === true && after === want, { before, after });
   };
   still(() => {}, 'durchgehend gültig – Frischevergleich positiv (Gegenkontrolle)', true);
@@ -127,6 +127,20 @@ const flush = async () => { for (let i = 0; i < 5; i++) await tick(); };
   still((W) => { W.reg.revision = 2; }, 'Registry-Revision geändert – nicht mehr frisch', false);
   still((W) => { W.reg.bind = { player: 'p1', gen: 2, rev: 1 }; }, 'Player-Generation geändert – nicht mehr frisch', false);
 
+  // P0-B NO-GO F-B2-1/F-B2-2: neue Epochenidentität (Generation statt at/by) und fail-closed Scope
+  still((W) => { W.epoch = { at: 1000, from: 1000, by: 'loadstart', gen: 2, safe: true }; },
+    'neue Medienepoche mit IDENTISCHEM at/by, aber neuer Generation (z. B. zwei Wechsel in derselben ms) – nicht mehr frisch', false);
+  still((W) => { W.epoch = { at: 1000, from: Infinity, by: 'loadstart', gen: 1, safe: false }; },
+    'Epoche inzwischen unsicher (z. B. Uhrbruch) – nicht mehr frisch', false);
+  {
+    const scopes = [['fehlt (undefined)', undefined], ['null', null], ['false (kein Funktionswert)', false], ['true (kein Funktionswert)', true],
+      ['Zeichenkette', 'ja'], ['wirft', () => { throw new Error('x'); }], ['liefert false', () => false], ['liefert 1 (nicht true)', () => 1],
+      ['liefert undefined', () => undefined]];
+    const W = world(), d = W.offer(), bind = W.ctx.mediaRegistry.resolveDash().bind;
+    const ctl = W.ctx.K.dashOfferStill(d, bind, () => true);
+    const bad = scopes.filter(([, f]) => W.ctx.K.dashOfferStill(d, bind, f) !== false).map(([n]) => n);
+    ok('B2 Komparator: scopeOk fehlend/fehlerhaft/werfend/falsch – immer abgelehnt (Kontrolle mit gültigem Scope: frisch)', ctl === true && bad.length === 0, { ctl, bad });
+  }
   // ---------- Webseitenknopf (pageDlDashPlan / pageDlDashGo) ----------
   {
     const W = world(), d = W.offer();
@@ -183,6 +197,49 @@ const flush = async () => { for (let i = 0; i < 5; i++) await tick(); };
     ok('B2 Knopf: durchgehend gültig (Gegenkontrolle) – 1 dashplan, 1 dashstart', W.count('dashplan') === 1 && W.count('dashstart') === 1, W.calls);
   }
 
+  {
+    // OM2: Ablaufkontext bei offener Qualitätsauswahl abgebrochen (z. B. Blatt geschlossen) – kein dashstart
+    const W = world(), d = W.offer();
+    const rid = W.ctx.K.pageDlFlowStart();
+    await W.ctx.K.pageDlDashPlan(d); await flush();
+    const items = W.menus[0] || [];
+    W.ctx.K.pageDlFlowCancel(rid, 'test');
+    if (items[0]) { await items[0].fn(); await flush(); }
+    ok('B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2) – 1 dashplan, 0 dashstart', items.length === 1 && W.count('dashplan') === 1 && W.count('dashstart') === 0, W.calls);
+  }
+  {
+    const W = world(), d = W.offer();
+    W.ctx.K.pageDlFlowStart();
+    await W.ctx.K.pageDlDashPlan(d); await flush();
+    const items = W.menus[0] || [];
+    W.epoch = Object.assign({}, W.epoch, { gen: 2 });   // neues Medium mit identischem at/by bei offener Auswahl
+    if (items[0]) { await items[0].fn(); await flush(); }
+    ok('B2 Knopf: neue Generation (identische Zeitstempel) bei offener Auswahl – 0 dashstart', items.length === 1 && W.count('dashstart') === 0, W.calls);
+  }
+  {
+    const W = world(), d = W.offer();
+    W.ctx.K.pageDlFlowStart();
+    W.hold = true;
+    const pr = W.ctx.K.pageDlDashPlan(d); await flush();
+    const d2 = W.offer(); W.ctx.K.pageDlFlowStart();   // konkurrierender zweiter Plan (neuer Ablauf) während der ersten Antwort
+    const pr2 = W.ctx.K.pageDlDashPlan(d2); await flush();
+    W.pending.forEach((f) => f()); await pr; await pr2; await flush();
+    const first = W.menus.length > 1 ? W.menus[0] : null;
+    if (first && first[0]) { await first[0].fn(); await flush(); }
+    ok('B2 Knopf: konkurrierende Pläne – die verspätete Antwort des abgelösten Ablaufs startet nichts (höchstens eine Auswahl, 0 dashstart aus der alten)',
+      W.count('dashplan') === 2 && W.menus.length <= 1 && W.count('dashstart') === 0, { calls: W.calls, menus: W.menus.length });
+  }
+  {
+    // Relais (eingebettetes Fenster, Hauptfenster entscheidet): der Scope gilt lokal, die Frische muss trotzdem greifen
+    const W = world(); W.ctx.IN_FRAME = true; W.ctx.fui.n = 1; W.ctx.fui.local = false; W.ctx.fui.rid = 'r1aaaaaa';
+    const d = W.offer();
+    W.ctx.K.pageDlFlowStart();
+    await W.ctx.K.pageDlDashPlan(d); await flush();
+    const items = W.menus[0] || [];
+    W.epoch = Object.assign({}, W.epoch, { gen: 3 });
+    if (items[0]) { await items[0].fn(); await flush(); }
+    ok('B2 Knopf (Relais): neue Generation bei offener Auswahl – 0 dashstart', items.length === 1 && W.count('dashstart') === 0, W.calls);
+  }
   // ---------- Player (dashPlanMenu / dashGo) ----------
   {
     const W = world(), d = W.offer();
@@ -235,11 +292,19 @@ const flush = async () => { for (let i = 0; i < 5; i++) await tick(); };
     const W = world(), d = W.offer();
     W.ctx.P.dashPlanMenu(d); await flush();
     const items = W.menus[0] || [];
+    W.epoch = Object.assign({}, W.epoch, { gen: 2 });
+    if (items[0]) { items[0].fn(); await flush(); }
+    ok('B2 Player: neue Generation (identische Zeitstempel) bei offener Auswahl – 0 dashstart', items.length === 1 && W.count('dashstart') === 0, W.calls);
+  }
+  {
+    const W = world(), d = W.offer();
+    W.ctx.P.dashPlanMenu(d); await flush();
+    const items = W.menus[0] || [];
     if (items[0]) { items[0].fn(); await flush(); }
     ok('B2 Player: durchgehend gültig (Gegenkontrolle) – 1 dashplan, 1 dashstart', W.count('dashplan') === 1 && W.count('dashstart') === 1, W.calls);
   }
 
   const pass = out.filter(Boolean).length;
   console.log('ERGEBNIS: %d von %d', pass, out.length);
-  process.exit(pass === out.length ? 0 : 1);
+  process.exit(out.length && pass === out.length ? 0 : 1);
 })().catch((e) => { console.error('ABBRUCH (kein Ergebnis): ' + (e && e.stack || e)); process.exit(2); });
