@@ -1,0 +1,3 @@
+OK   isTrusted im echten Browser: echtes loadstart boolean true, synthetisches Ereignis boolean false (kein fehlender Wert)  - {"synth": "boolean:false", "real": "boolean:true"}
+OK   C1 Positivkontrolle: neue MSE, 4 fehlerfreie Appends [791, 3967, 3313, 3313], 42 Bilder dekodiert, Bild blau [0, 14, 253], Epoche loadstart sicher – 3 Treffer, bound  - {"r": {"state": "bound", "reason": "stueckfolge", "hits": 3, "reps": 1, "run": 3, "last": 1796550344445.0999, "unknownStart": 0, "alt": ""}, "e": {"from": 1796550344400, "by": "loadstart", "at": 1796550344400}}
+ERGEBNIS: 2 von 2

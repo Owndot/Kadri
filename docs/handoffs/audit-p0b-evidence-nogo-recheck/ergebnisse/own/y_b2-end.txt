@@ -1,0 +1,32 @@
+OK   G0 Gegenkontrolle: Epoche mit gen/safe, frisch -> true
+OK   K5b-hart neue Generation bei IDENTISCHEM at/by -> false
+OK   G1 gleiche Generation, Epoche unsicher (synthetisches Ereignis/Achsenbruch) -> false
+OK   K9-hart scopeOk = undefined (kein Funktionswert) -> false
+OK   K9-hart scopeOk = false (kein Funktionswert) -> false
+OK   K9-hart scopeOk = null (kein Funktionswert) -> false
+OK   K9-hart scopeOk = Objekt (kein Funktionswert) -> false
+OK   K9b-hart scopeOk liefert 1 -> false
+OK   K9b-hart scopeOk liefert "true" -> false
+OK   K9b-hart scopeOk liefert {} -> false
+OK   K9b-hart scopeOk liefert undefined -> false
+OK   K9b-hart scopeOk wirft -> false
+OK   K9b-hart scopeOk liefert false -> false
+OK   G2 Gegenkontrolle danach: scopeOk liefert true -> true
+INFO G3 künstliche Epoche ohne gen und ohne safe an Angebot und Prüfung (undefined === undefined) – Ergebnis: true
+INFO G4 künstliche Epoche ohne safe-Feld – Ergebnis: true
+OK   G5 Angebot ohne angeheftete Generation (epochGen fehlt), Epoche mit gen -> false
+OK   G6 dashEpochOf warf beim Anheften (epochGen NaN) -> nie frisch
+OK   A1 neue Generation (gleiches at/by) bei offener Auswahl -> 1 dashplan, 0 dashstart
+OK   A2 neue Generation während der Planantwort -> 1/0, keine Auswahl
+OK   A3 „läuft schon“ nach Generationswechsel während der Planantwort -> nicht übernommen
+OK   A4 (OM2) Ablauf abgebrochen bei offener Auswahl -> 1/0
+OK   A5 Registry-Revision geändert bei offener Auswahl -> 1/0
+OK   A6 Alternative geändert bei offener Auswahl -> 1/0
+OK   A7 eigener Kandidat veraltet, Fremdkandidat mit frischer Folge -> 1/0
+OK   A8 Positivkontrolle (isoliert, testseitig gültige Anfangsentscheidung) -> 1/1
+OK   A9 neue Generation vor dem Plan -> 0/0
+OK   R1 Relais: neue Generation bei offener Auswahl -> 1/0
+OK   L1 Player: neue Generation bei offener Auswahl -> 1/0
+OK   L2 Player: Originalelement gewechselt bei offener Auswahl -> 1/0
+OK   L3 Player Positivkontrolle (isoliert) -> 1/1
+ERGEBNIS: 29 von 29

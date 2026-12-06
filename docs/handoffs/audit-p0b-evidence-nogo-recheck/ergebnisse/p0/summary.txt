@@ -1,0 +1,9 @@
+x_b2 base exit=0 ERGEBNIS: 26 von 26
+x_b3 base exit=1 ERGEBNIS: 5 von 9
+x_b4 base exit=1 ERGEBNIS: 0 von 39
+x_b2 end exit=0 ERGEBNIS: 26 von 26
+x_b3 end exit=0 ERGEBNIS: 9 von 9
+x_b4 end exit=1 ERGEBNIS: 0 von 39
+x_b1 base exit=0 ERGEBNIS: 70 von 70
+x_b1 end exit=0 ERGEBNIS: 70 von 70
+FERTIG

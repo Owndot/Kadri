@@ -1,0 +1,32 @@
+OK   G0 Gegenkontrolle: Epoche mit gen/safe, frisch -> true
+FAIL K5b-hart neue Generation bei IDENTISCHEM at/by -> false  - undefined
+FAIL G1 gleiche Generation, Epoche unsicher (synthetisches Ereignis/Achsenbruch) -> false  - undefined
+FAIL K9-hart scopeOk = undefined (kein Funktionswert) -> false  - undefined
+FAIL K9-hart scopeOk = false (kein Funktionswert) -> false  - undefined
+FAIL K9-hart scopeOk = null (kein Funktionswert) -> false  - undefined
+FAIL K9-hart scopeOk = Objekt (kein Funktionswert) -> false  - undefined
+FAIL K9b-hart scopeOk liefert 1 -> false  - undefined
+FAIL K9b-hart scopeOk liefert "true" -> false  - undefined
+FAIL K9b-hart scopeOk liefert {} -> false  - undefined
+OK   K9b-hart scopeOk liefert undefined -> false
+OK   K9b-hart scopeOk wirft -> false
+OK   K9b-hart scopeOk liefert false -> false
+OK   G2 Gegenkontrolle danach: scopeOk liefert true -> true
+INFO G3 künstliche Epoche ohne gen und ohne safe an Angebot und Prüfung (undefined === undefined) – Ergebnis: true
+INFO G4 künstliche Epoche ohne safe-Feld – Ergebnis: true
+FAIL G5 Angebot ohne angeheftete Generation (epochGen fehlt), Epoche mit gen -> false  - undefined
+OK   G6 dashEpochOf warf beim Anheften (epochGen NaN) -> nie frisch
+FAIL A1 neue Generation (gleiches at/by) bei offener Auswahl -> 1 dashplan, 0 dashstart  - ["dashplan","dashstart"]
+FAIL A2 neue Generation während der Planantwort -> 1/0, keine Auswahl  - {"log":["dashplan"],"m":1}
+FAIL A3 „läuft schon“ nach Generationswechsel während der Planantwort -> nicht übernommen  - {"id":"old","state":"running"}
+OK   A4 (OM2) Ablauf abgebrochen bei offener Auswahl -> 1/0
+OK   A5 Registry-Revision geändert bei offener Auswahl -> 1/0
+OK   A6 Alternative geändert bei offener Auswahl -> 1/0
+OK   A7 eigener Kandidat veraltet, Fremdkandidat mit frischer Folge -> 1/0
+OK   A8 Positivkontrolle (isoliert, testseitig gültige Anfangsentscheidung) -> 1/1
+FAIL A9 neue Generation vor dem Plan -> 0/0  - ["dashplan"]
+FAIL R1 Relais: neue Generation bei offener Auswahl -> 1/0  - ["dashplan","dashstart"]
+FAIL L1 Player: neue Generation bei offener Auswahl -> 1/0  - ["dashplan","dashstart"]
+OK   L2 Player: Originalelement gewechselt bei offener Auswahl -> 1/0
+OK   L3 Player Positivkontrolle (isoliert) -> 1/1
+ERGEBNIS: 13 von 29

@@ -1,0 +1,6 @@
+64 Proj., 5V+1A, $Number$, 3600 Stücke                        1559 B  fp    12.0 ms  index    5.2 ms  gesamt    17.2 ms (max    20.6)  Heap   0.5 MB  reps 56 noplan 0 plan null 
+64 Proj., 8V+1A, Timeline 19999 S je Set                    790785 B  fp   374.5 ms  index  709.6 ms  gesamt  1084.1 ms (max  1375.0)  Heap  63.0 MB  reps 80 noplan 0 plan null 
+64 Proj., 8V+1A, Timeline 19999 S, 7200 s Stücke (Größe)   1051013 B  fp   381.9 ms  index 1744.7 ms  gesamt  2164.8 ms (max  2363.9)  Heap  13.9 MB  reps 0 noplan 80 plan null 
+32 Proj., 40V+1A, Timeline 5000 S                           194363 B  fp   152.4 ms  index  396.4 ms  gesamt   586.2 ms (max   728.4)  Heap  29.8 MB  reps 176 noplan 0 plan null 
+1 Proj., 64V+1A, Timeline 19999 S                           796715 B  fp   711.4 ms  index  577.5 ms  gesamt  1271.6 ms (max  1363.3)  Heap  37.4 MB  reps 64 noplan 0 plan null 
+256 Proj. (>64), 8V+1A, Timeline 19999 S                    790949 B  fp   214.9 ms  index    7.0 ms  gesamt   223.2 ms (max   241.8)  Heap   4.8 MB  reps 0 noplan 0 plan null baseurl-limits

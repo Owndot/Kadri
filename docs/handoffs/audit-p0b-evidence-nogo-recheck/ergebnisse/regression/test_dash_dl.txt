@@ -1,0 +1,30 @@
+OK   echter Kanal-Helfer mit MP4-, HLS- und DASH-Engine
+OK   Kopplung über die Einstellungsseite
+OK   ok: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   ok: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   ok: Netzfolge und Gate diagnostisch positiv  – DASH-Stückprüfung 1/1: Treffer 10 · Darstellungen mit Treffern 2 · längste Folge 5 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+OK   Player zeigt denselben E2-Hinweis ohne DASH-Aktion  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   langs: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   langs: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   nolang: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   nolang: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   same: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   same: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   heaac: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 no-plan · E3 audio-he-aac · E4 ok · E5 none · erste blockierende Ebene E2 (E2/no-plan)')
+OK   heaac: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   E3 weist HE-AAC weiterhin aus
+OK   drm: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 no-plan · E3 protected · E4 ok · E5 none · erste blockierende Ebene E2 (E2/no-plan)')
+OK   drm: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   E3 weist DRM weiterhin aus
+OK   unbound: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Noch keine Stücke dieses Manifests gesehen – Video einige Sekunden abspielen und erneut tippen'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 none · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/none)')
+OK   unbound: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   two: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/competing)')
+OK   two: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   Zwei konkurrierende MPDs bleiben unterscheidbar
+OK   mismatch: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   mismatch: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   mismatch: Netzfolge und Gate diagnostisch positiv  – DASH-Stückprüfung 1/1: Treffer 10 · Darstellungen mit Treffern 2 · längste Folge 5 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+OK   Nach Medienwechsel und erneutem Öffnen bleibt DASH gesperrt
+OK   Kein DASH-Abruf beim Helfer, kein neuer Job, keine Datei  – []
+OK   Keine Seitenfehler  – []
+ERGEBNIS: 29 von 29

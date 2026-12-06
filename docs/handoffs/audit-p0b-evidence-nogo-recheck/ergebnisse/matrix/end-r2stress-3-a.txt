@@ -1,0 +1,23 @@
+OK   Fixtures und Player vollständig (fehlende Fälle: –)  – /home/user/audit/w/players
+OK   Kanal-Helfer mit DASH-Engine  – ['READY 6ef530ac', 'DOWNLOADS on', 'HLS on', 'DASH on']
+OK   Kopplung
+OK   [r2] Produkt: keine Bindung, kein DASH-Angebot  – [[], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]]
+OK   [r2] Kein Helfer-Plan, neuer Job oder Datei
+[r2] spielt=True Prüfung=[('ambiguous', 'konkurrenz', 'Vorprüfung bestanden'), ('ambiguous', 'konkurrenz', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 2 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (0):
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/competing)
+     DASH-Epoche: loadstart vor 4 s · gezählt werden Abrufe, die danach angefragt wurden · Seitenmeldungen loadstart 2 (nur Diagnose)
+     DASH-Stückprüfung 1/2: Treffer 5 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 2 · Ergebnis ambiguous (konkurrenz) · Vorprüfung bestanden
+     DASH-Stückprüfung 2/2: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis ambiguous (konkurrenz) · Vorprüfung bestanden
+     DASH-Abgleich 1/2 (Beobachter-Abrufe seit Videostart 14): Stücke exakt 5 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 9 (davon xhr/fetch/other/Medien 9) · Init exakt 0 · In
+     DASH-Abgleich 2/2 (Beobachter-Abrufe seit Videostart 14): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 6 (davon xhr/fetch/other/Medien 6) · Init exakt 2 · In
+OK   [r2] Diagnose anonym
+OK   [r2] Ebenen: erste blockierende Ebene E2/competing  – DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/competing)
+OK   [r2] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']
+OK   [r2] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+OK   [r2] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen']]
+ERGEBNIS: 10 von 10

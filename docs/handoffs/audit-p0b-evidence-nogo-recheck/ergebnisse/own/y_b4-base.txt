@@ -1,0 +1,64 @@
+INFO Arbeitsbaum ohne dfpPlanAdmit (Stand vor B4-Korrektur) – Schlüsselvergleich entfällt
+--- y01-cross-collision.mpd
+INFO y01 Projektionen (unabhängig) / zulässig beim Helper: [4, 3]
+INFO y01 Kadri plan: null
+INFO y01 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [4, 0, null, false, 10.6]
+FAIL y01 SCHLUESSEL Kadri == Helper-abgeleitet (4)  - {'nurKadri': {}, 'nurHelper': {'0|s0:0': (0, 5), '1|s1:1': (0, 5), '0|s0:1': (0, 5), '1|s1:0': (0, 5)}}
+OK   y01 SOUND Einzeltreffer (24 Adressen, 20 Treffer)
+INFO y01 KOMBI Paare geprüft / gebunden: [4, 4]
+FAIL y01 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion  - [{'reps': [0, 1], 'alts': ['s0:0', 's1:0'], 'bound': 's0:0;s1:0', 'gate': {'ok': False, 'code': 'track-collision', 'reason': 'dash-unsupported'}, 'helper': 'track-collision'}]
+INFO y01 KOMBI Angebotspfad dashGateFor(alt) der Verletzungen (Tiefenverteidigung): [{"ok": false, "code": "track-collision", "reason": "dash-unsupported"}]
+INFO y01 Helper FIRST: track-collision
+FAIL y01 FIRST (s0:0;s1:0) beim Helper abgelehnt, die drei anderen zulässig: Kadri plan.admitted == 3  - {'admit': []}
+--- y02-64-projections.mpd
+INFO y02 Projektionen (unabhängig) / zulässig beim Helper: [64, 64]
+INFO y02 Kadri plan: null
+INFO y02 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [24, 0, null, false, 4.5]
+FAIL y02 SCHLUESSEL Kadri == Helper-abgeleitet (24)  - {'nurKadri': {}, 'nurHelper': {'0|m:0;s0:0': (0, 5), '1|m:0;s1:0': (0, 5), '1|m:0;s1:1': (0, 5), '1|m:0;s1:2': (0, 5), '1|m:0;s1:3': (0, 5), '1|m:0;s1:4': (0, 5), '1|m:0;s1:5': (0, 5), '1|m:0;s1:6': (0, 5), '1|m:0;s1:7': (0, 5), '0|m:0;s0:1': (0, 5), '0|m:0;s0:2': (0, 5), '0|m:0;s0:3': (0, 5), '0|m:1;s0:0': (0, 5), '1|m:1;s1:0': (0, 5), '1|m:1;s1:1': (0, 5), '1|m:1;s1:2': (0, 5), '1|m:1;s1:3': (0, 5), '1|m:1;s1:4': (0, 5), '1|m:1;s1:5': (0, 5), '1|m:1;s1:6': (0, 5), '1|m:1;s1:7': (0, 5), '0|m:1;s0:1': (0, 5), '0|m:1;s0:2': (0, 5), '0|m:1;s0:3': (0, 5)}}
+OK   y02 SOUND Einzeltreffer (144 Adressen, 120 Treffer)
+INFO y02 KOMBI Paare geprüft / gebunden: [128, 64]
+OK   y02 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion
+--- y03-70-projections.mpd
+INFO y03 Projektionen (unabhängig) / zulässig beim Helper: [70, 70]
+INFO y03 Kadri plan: null
+INFO y03 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [24, 0, null, false, 1.4]
+FAIL y03 Grenze: >64 Projektionen -> plan.limit, keine Schlüssel, keine Treffer (fail-closed)  - {'admit': []}
+FAIL y03 Grenze: Entscheidung -> kein-plan (nicht bound)  - {'state': 'bound', 'reason': 'stueckfolge', 'alt': '', 'gate': {'ok': False, 'code': 'mpd-alt-invalid', 'reason': 'unchecked'}}
+--- y05-startnumber-2p53.mpd
+INFO y05 Projektionen (unabhängig) / zulässig beim Helper: [1, 1]
+INFO y05 Kadri plan: null
+INFO y05 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [2, 0, null, false, 1]
+FAIL y05 SCHLUESSEL Kadri == Helper-abgeleitet (2)  - {'nurKadri': {}, 'nurHelper': {'0|': (0, 5), '1|': (0, 5)}}
+OK   y05 SOUND Einzeltreffer (12 Adressen, 5 Treffer)
+INFO y05 KOMBI Paare geprüft / gebunden: [0, 0]
+OK   y05 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion
+INFO y05 Kadri-Treffer (Auszug): [["a-1.m4s", {"rep": 1, "idx": 0, "init": false, "alt": ""}], ["a-2.m4s", {"rep": 1, "idx": 1, "init": false, "alt": ""}], ["a-3.m4s", {"rep": 1, "idx": 2, "init": false, "alt": ""}], ["a-4.m4s", {"rep": 1, "idx": 3, "init": false, "alt": ""}], ["a-5.m4s", {"rep": 1, "idx": 4, "init": false, "alt": ""}], ["ai.mp4", {"rep": 1, "idx": null, "init": true, "alt": ""}], ["v-9007199254740985.m4s", null], ["v-9007199254740986.m4s", null]]
+--- y06-excluded-overlap.mpd
+INFO y06 Projektionen (unabhängig) / zulässig beim Helper: [1, 1]
+INFO y06 Kadri plan: null
+INFO y06 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [3, 0, null, false, 1.1]
+FAIL y06 SCHLUESSEL Kadri == Helper-abgeleitet (2)  - {'nurKadri': {}, 'nurHelper': {'1|': (0, 5), '2|': (0, 5)}}
+FAIL y06 SOUND Einzeltreffer (12 Adressen, 10 Treffer)  - [['https://cdn.example/m/v-1.m4s', {'rep': 0, 'idx': 0, 'init': False, 'alt': ''}], ['https://cdn.example/m/v-2.m4s', {'rep': 0, 'idx': 1, 'init': False, 'alt': ''}], ['https://cdn.example/m/v-3.m4s', {'rep': 0, 'idx': 2, 'init': False, 'alt': ''}], ['https://cdn.example/m/v-4.m4s', {'rep': 0, 'idx': 3, 'init': False, 'alt': ''}], ['https://cdn.example/m/v-5.m4s', {'rep': 0, 'idx': 4, 'init': False, 'alt': ''}]]
+INFO y06 KOMBI Paare geprüft / gebunden: [1, 1]
+FAIL y06 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion  - [{'reps': [0, 2], 'alts': ['', ''], 'bound': '', 'gate': {'ok': False, 'code': 'mpd-alt-invalid', 'reason': 'unchecked'}, 'helper': None}]
+INFO y06 KOMBI Angebotspfad dashGateFor(alt) der Verletzungen (Tiefenverteidigung): [{"ok": false, "code": "mpd-alt-invalid", "reason": "unchecked"}]
+INFO y06 Treffer gleiche Adresse HEVC/AVC -> Darstellung: [["v-1.m4s", 0], ["v-2.m4s", 0], ["v-3.m4s", 0], ["v-4.m4s", 0], ["v-5.m4s", 0], ["vi.mp4", 0]]
+--- y07-rep-level-collision.mpd
+INFO y07 Projektionen (unabhängig) / zulässig beim Helper: [8, 4]
+INFO y07 Kadri plan: null
+INFO y07 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [6, 0, null, false, 1]
+FAIL y07 SCHLUESSEL Kadri == Helper-abgeleitet (6)  - {'nurKadri': {}, 'nurHelper': {'0|r0:0': (0, 5), '1|r1:0': (0, 5), '2|s1:0': (0, 5), '0|r0:1': (0, 5), '1|r1:1': (0, 5), '2|s1:1': (0, 5)}}
+OK   y07 SOUND Einzeltreffer (26 Adressen, 10 Treffer)
+INFO y07 KOMBI Paare geprüft / gebunden: [0, 0]
+OK   y07 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion
+INFO y07 Videoadressen (jede in zwei Darstellungen/Teilauswahlen geplant) -> Kadri-Zuordnung: [["/v/v-1.m4s", null], ["/v/v-2.m4s", null], ["/v/v-3.m4s", null], ["/v/v-4.m4s", null]]
+OK   y07 mehrdeutige Videoadresse (rep0|r0:0 und rep1|r1:1) wird keiner Darstellung zugeordnet (kein first-wins)
+--- y08-key-only-in-rejected.mpd
+INFO y08 Projektionen (unabhängig) / zulässig beim Helper: [2, 1]
+INFO y08 Kadri plan: null
+INFO y08 Kadri Index reps/noplan/planNone/overflow/Zeit ms: [3, 0, null, false, 0.8]
+FAIL y08 SCHLUESSEL Kadri == Helper-abgeleitet (2)  - {'nurKadri': {}, 'nurHelper': {'0|s0:1': (0, 5), '1|': (0, 5)}}
+OK   y08 SOUND Einzeltreffer (12 Adressen, 10 Treffer)
+INFO y08 KOMBI Paare geprüft / gebunden: [1, 1]
+OK   y08 KOMBI jede gebundene Auswahl liegt in einer zulässigen vollständigen Projektion
+ERGEBNIS: 10 von 22

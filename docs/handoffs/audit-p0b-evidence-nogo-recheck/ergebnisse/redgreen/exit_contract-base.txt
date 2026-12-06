@@ -1,0 +1,31 @@
+OK   Python/common: pass                   → Exitcode 0
+FAIL Python/common: fail                   → Exitcode 1  – (0, 'OK   a\nFAIL b\nERGEBNIS: 1 von 2\n', '')
+FAIL Python/common: invalid                → Exitcode 2  – (0, 'OK   a\nINVALID b  – Voraussetzung fehlt\nERGEBNIS: 1 von 1\nSTATUS: PASS 1, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0\n', '')
+FAIL Python/common: not-run                → Exitcode 2  – (0, 'OK   a\nNICHT AUSGEFÜHRT b  – übersprungen\nERGEBNIS: 1 von 1\nSTATUS: PASS 1, FAIL 0, INVALID 0, NICHT AUSGEFÜHRT 1\n', '')
+FAIL Python/common: no-checks              → Exitcode 2  – (0, 'ERGEBNIS: 0 von 0\n', '')
+FAIL Python/common: no-done                → Exitcode 3  – (0, 'OK   a\n', '')
+FAIL Python/common: early-exit0            → Exitcode 3  – (0, 'OK   a\n', '')
+FAIL Python/common: exit0-after-fail       → Exitcode 1  – (0, 'FAIL a\nERGEBNIS: 0 von 1\n', '')
+OK   Python/common: crash-before           → Exitcode 1
+OK   Python/common: crash-after            → Exitcode 1
+OK   Python/common: syntaxerror-js         → Exitcode 1
+OK   Python/common: explicit-exit1         → Exitcode 1
+FAIL Python/common: check-after-done-fail  → Exitcode 1  – (0, 'OK   a\nERGEBNIS: 1 von 1\nFAIL nachgereicht\n', '')
+FAIL Python/common: measure                → Exitcode 3  – (1, '', 'Traceback (most recent call last):\n  File "/tmp/tmpcnnaf2av/case_measure.py", line 4, in <module>\n    measurement_only(\'Test\')\n    ^^^^^^^^^^^^^^^^\nNameError: name \'measurement_only\' is not defined\n')
+OK   Python/common: PASS-Lauf trägt die Ergebniszeile
+FAIL Python/common: unvollständiger Lauf ohne Ergebniszeile, mit Statusmeldung  – OK   a
+
+OK   Node/channel-lib: pass               → Exitcode 0
+OK   Node/channel-lib: fail               → Exitcode 1
+FAIL Node/channel-lib: no-summary         → Exitcode 3  – (0, 'PASS a\n', '')
+FAIL Node/channel-lib: hang-free-end      → Exitcode 3  – (0, 'PASS a\n', '')
+OK   Node/channel-lib: throw              → Exitcode 1
+OK   Node/channel-lib: reject             → Exitcode 1
+FAIL Node/channel-lib: no-checks-summary  → Exitcode 1  – (0, 'RESULT x PASS 0/0\n', '')
+FAIL guard_check.js: Kontrolle am echten Hintergrund Exitcode 0 mit Ergebniszeile  – (0, 'n\nOK   Regel 80 entfernt Cookie und Authorization\nOK   Medienserver: Freigabe nur für genau diese Adresse\nOK   Schutzregeln fehlen: Anfrage wird nicht gestellt\nOK   … auch nicht zum alten Helfer-Port\n')
+FAIL guard_check.js: verfälschte Meldung (Text 1× ersetzt) → FAIL-Zeile und Exitcode 1  – (0, 'anal-Pfade, nur eigene Anfragen\nOK   Regel 80 entfernt Cookie und Authorization\nOK   Medienserver: Freigabe nur für genau diese Adresse\nFAIL Schutzregeln fehlen: Anfrage wird nicht gestellt  – {"fetched":false,"call":null,"err":"nicht erlaubt: Regeln fehlen"}\nOK   … auch nicht zum alten Helfer-Port\n')
+OK   guard_check.js: fehlende Eingabe (Absturz) → Exitcode ≠ 0
+FAIL ff_net_check.js: Kontrolle am echten Hintergrund Exitcode 0 mit Ergebniszeile  – (0, ' anderen Seite: Cookie/Authorization entfernt, Rest bleibt\nOK   eu.org: alice → bob gilt als andere Seite\nOK   Schutz nicht aktiv: Anfrage wird nicht gestellt\nOK   … alter Helfer-Port ebenfalls nicht\n')
+FAIL ff_net_check.js: verfälschte Meldung (Text 1× ersetzt) → FAIL-Zeile und Exitcode 1  – (0, '\nOK   Weiterleitung zu einer anderen Seite: Cookie/Authorization entfernt, Rest bleibt\nOK   eu.org: alice → bob gilt als andere Seite\nFAIL Schutz nicht aktiv: Anfrage wird nicht gestellt  – [{"t":"error","timeout":false,"msg":"nicht erlaubt: Regeln fehlen"}]\nOK   … alter Helfer-Port ebenfalls nicht\n')
+OK   ff_net_check.js: fehlende Eingabe (Absturz) → Exitcode ≠ 0
+ERGEBNIS: 12 von 29

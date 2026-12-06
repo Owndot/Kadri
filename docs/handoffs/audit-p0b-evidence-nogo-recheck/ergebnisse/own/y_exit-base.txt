@@ -1,0 +1,28 @@
+INFO Python thread-exception Exitcode: 0
+OK   Python/common: sigterm-self         → nonzero (beobachtet -15)
+OK   Python/common: keyboardinterrupt    → nonzero (beobachtet -2)
+FAIL Python/common: sys-exit-none        → 3 (beobachtet 0)  - OK   a
+
+OK   Python/common: sys-exit-string      → nonzero (beobachtet 1)
+OK   Python/common: exit-code-explicit   → 2 (beobachtet 2)
+FAIL Python/common: done-twice-fail      → 1 (beobachtet 0)  - OK   a
+ERGEBNIS: 1 von 1
+FAIL b
+ERGEBNIS: 1 von 2
+
+FAIL Python/common: systemexit-caught    → 1 (beobachtet 0)  - FAIL a
+ERGEBNIS: 0 von 1
+
+INFO Python os-exit0-after-fail Exitcode: 0
+FAIL Python/common: not-run-only         → 2 (beobachtet 0)  - NICHT AUSGEFÜHRT a  – x
+ERGEBNIS: 0 von 0
+STATUS: PASS 0, FAIL 0, INVALID 0, NICHT AUSGEFÜHRT 1
+
+INFO Node process-exit0-after-fail Exitcode: 0
+FAIL Node/channel-lib: exitcode0-after-fail       → nonzero (beobachtet 0)  - PASS a
+FAIL b
+RESULT x FAIL 1/2
+
+OK   Node/channel-lib: reject-after-summary       → nonzero (beobachtet 1)
+OK   Node/channel-lib: summary-twice              → nonzero (beobachtet 1)
+ERGEBNIS: 6 von 11

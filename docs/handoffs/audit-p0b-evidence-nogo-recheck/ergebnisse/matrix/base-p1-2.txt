@@ -1,0 +1,24 @@
+OK   Fixtures und Player vollständig (fehlende Fälle: –)  – /home/user/audit/w/players
+OK   Kanal-Helfer mit DASH-Engine  – ['READY 0382af1f', 'DOWNLOADS on', 'HLS on', 'DASH on']
+OK   Kopplung
+OK   [p1] Produkt: keine Bindung, kein DASH-Angebot  – [[('ambiguous', 'dash-segments')], [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]]
+OK   [p1] Kein Helfer-Plan, neuer Job oder Datei
+OK   [p1] Positive Netzfolge bleibt diagnostisch sichtbar  – [('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')]
+[p1] spielt=True Prüfung=[('Netzfolge passt', 'stueckfolge', 'Vorprüfung bestanden')] Menü=[['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+     Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+     Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+     Quellen am Video (1):
+     1. dash:manifest · Bindung ambiguous(dash-segments) · Höhe ? · Browser unknown · Herkunft network:dash-segments · Download siehe DASH-Ebenen
+     DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 3 · Video 2 (avc ×2; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0 · Adressierung template-timeline · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)
+     Auswahl MP4: - · Auswahl Stream: - · Hinweis im Menü: DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt
+     Auswahl DASH: Manifest gelesen · Kandidat · Angebot nein
+     DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+     DASH-Epoche: loadstart vor 10 s · gezählt werden Abrufe, die danach angefragt wurden
+     DASH-Stückprüfung 1/1: Treffer 6 · Darstellungen mit Treffern 2 · längste Folge 3 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+     DASH-Abgleich 1/1 (Beobachter-Abrufe seit Videostart 7): Stücke exakt 6 · nur Query abweichend 0 · gleicher Pfad, anderer Host 0 · Muster passt, Nummer/Zeitleiste abweichend 0 · kein struktureller Treffer 1 (davon xhr/fetch/other/Medien 1) · Init exakt 0 · Ini
+OK   [p1] Diagnose anonym
+OK   [p1] Ebenen: erste blockierende Ebene E2/element-unproven  – DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 unknown · E5 none · erste blockierende Ebene E2 (E2/element-unproven)
+OK   [p1] Menü: „DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen“  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']
+OK   [p1] Diagnose nennt denselben Hinweis wie das Menü (eine Entscheidungsfunktion)  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen – Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt', ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+OK   [p1] Menü ohne „derzeit nicht unterstützt“  – [['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt']]
+ERGEBNIS: 11 von 11

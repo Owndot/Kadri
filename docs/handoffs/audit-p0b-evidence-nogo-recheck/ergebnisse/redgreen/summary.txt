@@ -1,0 +1,8 @@
+test_dash_bind (End-Prüfdatei, Basis-Fassung) exit=1 ERGEBNIS: 29 von 30
+exit_contract_check (Basis) exit=1 FAIL Python/common: fail                   → Exitcode 1  – (0, 'OK   a\nFAIL b\nERGEBNIS: 1 von 2\n', '')
+FAIL Python/common: invalid                → Exitcode 2  – (0, 'OK   a\nINVALID b  – Voraussetzung fehlt\nERGEBNIS: 1 von 1\nSTATUS: PASS 1, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0\n', '')
+FAIL Python/common: not-run                → Exitcode 2  – (0, 'OK   a\nNICHT AUSGEFÜHRT b  – übersprungen\nERGEBNIS: 1 von 1\nSTATUS: PASS 1, FAIL 0, INVALID 0, NICHT AUSGEFÜHRT 1\n', '')
+FAIL Python/common: no-checks              → Exitcode 2  – (0, 'ERGEBNIS: 0 von 0\n', '')
+FAIL Python/common: exit0-after-fail       → Exitcode 1  – (0, 'FAIL a\nERGEBNIS: 0 von 1\n', '')
+FAIL Python/common: check-after-done-fail  → Exitcode 1  – (0, 'OK   a\nERGEBNIS: 1 von 1\nFAIL nachgereicht\n', '')
+ERGEBNIS: 12 von 29

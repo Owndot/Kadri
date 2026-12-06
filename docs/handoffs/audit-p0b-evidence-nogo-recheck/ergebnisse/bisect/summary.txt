@@ -1,0 +1,2 @@
+good exit=0 0 ERGEBNIS: 23 von 23
+bad exit=0 3 ERGEBNIS: 20 von 23
