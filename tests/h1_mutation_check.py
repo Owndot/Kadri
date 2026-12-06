@@ -164,6 +164,27 @@ H1 = {
               [('h1guard', 'Verunreinigung „offenes statt geschlossenes Shadow-DOM in content.js“ → Wächter meldet Befund'),
                ('h1guard', 'Positivkontrolle Testfassung: offenes Shadow-DOM erkannt')]),
 }
+# Ergänzung nach Lauf 1: M2, M8 und M10 sind seit H1 äquivalent – die Typprobe ist ein 'refuse'-Zweck und wird ohne zulässige
+# Sitzung gar nicht ausgeführt. Site: dreifach geschützt (typeProbeRefusal; guard() setzt für fremde Sites m.anonymous, schon
+# an der Basis; sessionAllowed vergleicht die Site). Schema: doppelt (typeProbeRefusal; sessionAllowed). Belegt durch: S1/S2
+# entfernen nur die neue Prüfung (S1 bleibt wegen guard() äquivalent), S1g zusätzlich die guard()-Zeile, M2x/M8x/M10x alle
+# Stellen (Originalersetzungen von M2/M8/M10 + S1+G bzw. S2).
+S1 = (BG, "  return !!site && site === baseDomain(u.hostname);\n}", "  return !!site;\n}")
+S2 = (BG, "  if (u.protocol !== d.protocol || u.username || u.password) return false;", "  if (u.username || u.password) return false;")
+G = (BG, "  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;\n", "")
+H1.update({
+    'H1-S1': ('zentrale Grenze: Site-Prüfung des Ziels fehlt (Typprobe weiter durch typeProbeRefusal geschützt)', [S1], ['h1ctx', 'probe'],
+              [('h1ctx', 'Ziel fremde Site → keine Sitzung'), ('h1ctx', 'Ziel PSL: github.io-Nachbar → keine Sitzung')]),
+    'H1-S1g': ('Site-Prüfung in sessionAllowed und anonym-Setzung für fremde Sites in guard() entfernt', [S1, G], ['h1ctx', 'probe'],
+               [('h1ctx', 'Ziel fremde Site → keine Sitzung'), ('h1ctx', 'Ziel PSL: github.io-Nachbar → keine Sitzung')]),
+    'H1-S2': ('zentrale Grenze: Schema-Prüfung des Ziels fehlt', [S2], ['h1ctx', 'probe'],
+              [('h1ctx', 'Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung')]),
+    'M2x': ('M2 (Original) + H1-S1g: Site-Prüfung an allen drei Stellen entfernt', P.M['M2'][0] + [S1, G], ['probe', 'atpe', 'h1ctx'],
+            P.EXPECT['M2'] + [('h1ctx', 'Ziel fremde Site → keine Sitzung')]),
+    'M8x': ('M8 (Port) + H1-S1g', P.M['M8'][0] + [S1, G], ['probe', 'h1ctx'], P.EXPECT['M8'] + [('h1ctx', 'Ziel fremde Site → keine Sitzung')]),
+    'M10x': ('M10 (Original) + H1-S2: Schema-Prüfung in beiden Stellen entfernt', P.M['M10'][0] + [S2], ['probe', 'h1ctx'],
+             P.EXPECT['M10'] + [('h1ctx', 'Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung')]),
+})
 for k, (desc, edits, testers, expect) in H1.items():
     P.M[k] = (edits, [])
     P.PLAN[k] = (testers, [])
@@ -196,8 +217,10 @@ def diff_activation(mid):
     minus = [l[1:] for l in d if l.startswith('-') and not l.startswith('---')]
     act = {}
     for i, (f, a, b) in enumerate(P.M[mid][0]):
-        probe = (b or a).strip('\n').split('\n')[-1 if b else 0]
-        act[f + ':' + str(i)] = any(probe.strip() and probe.strip() in l for l in (plus if b else minus))
+        al, bl = a.split('\n'), b.split('\n')
+        changed = [x for x in bl if x.strip() and x not in al] if b else [x for x in al if x.strip() and x not in bl]
+        probe = changed[0].strip() if changed else ''
+        act[f + ':' + str(i)] = bool(probe) and any(probe in l for l in (plus if b else minus))
     return act
 
 
@@ -226,6 +249,13 @@ if __name__ == '__main__':
         print(json.dumps(orig_absent(), ensure_ascii=False, indent=1))
         raise SystemExit(0)
     if ids == ['EVAL']:
+        orig_finish = P.finish
+
+        def finish(m, res):
+            if m in WT_ACT and os.path.exists(P.S + '/logs/mut/' + m + '/diff.patch'):
+                res['activation'] = diff_activation(m)
+            return orig_finish(m, res)
+        P.finish = finish
         P.reeval()
         raise SystemExit(0)
     ids = {'ALL': ['CTRL'] + DEV + H1_IDS, 'DEV': DEV, 'H1': H1_IDS}.get(' '.join(ids), ids)
