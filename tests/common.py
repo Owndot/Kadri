@@ -262,15 +262,66 @@ def button_center(pg, label='Im Videoplayer öffnen'):
         x, y = sum(q[0::2]) / 4, sum(q[1::2]) / 4
         if 0 < x < lv['clientWidth'] and 0 < y < lv['clientHeight']: return (x, y)
     return None
-def real_tap(pg, label='Im Videoplayer öffnen', secs=15):
-    """Echter Tipp auf Kadris Knopf (isTrusted = true). False, wenn der Knopf nicht erscheint."""
-    t = time.time()
+# H1-NOGO N-H1-9: Ein Tipp gilt erst als ausgeliefert, wenn (1) die Knopflage stabil ist, (2) der Treffertest des Browsers
+# (CDP DOM.getNodeForLocation, durchdringt auch geschlossenes Shadow-DOM) an der Tipp-Stelle genau Kadris Knopf oder ein
+# Kind davon liefert und (3) im Hauptfenster vom Browser als echt gemeldete pointerdown/pointerup (isTrusted) über das
+# getroffene Element laufen (Lauscher der Prüfseite im Hauptwelt-Fenster, keine Produkt-Testöffnung). Ergebnis in LAST_TAP
+# (nur Zustände, keine Adressen): status 'zugestellt' | 'kein Knopf' | 'instabil' | 'verdeckt' | 'nicht zugestellt'.
+LAST_TAP = {}
+_TAP_ARM = """([x, y]) => {
+  const el = document.elementFromPoint(x, y), log = [], types = ['pointerdown', 'pointerup', 'click'];
+  const f = (e) => log.push({ t: e.type, trusted: e.isTrusted === true, onHit: !!el && e.composedPath().includes(el) });
+  types.forEach((t) => window.addEventListener(t, f, true));
+  window.__kadriTapProbe = { log, off: () => types.forEach((t) => window.removeEventListener(t, f, true)) };
+  return { tag: el ? el.tagName : '', focus: document.hasFocus(), vis: document.visibilityState };
+}"""
+_TAP_READ = '() => { const p = window.__kadriTapProbe; if (!p) return null; p.off(); delete window.__kadriTapProbe; return p.log; }'
+def _button_nodes(pg, label):
+    cdp = _cdp(pg)
+    root = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+    def lab(n):
+        a = n.get('attributes') or []
+        return n.get('nodeName') == 'BUTTON' and dict(zip(a[0::2], a[1::2])).get('aria-label') == label
+    ids = set()
+    for n in _find(root, lab, []):
+        for d in _find(n, lambda _n: True, []): ids.add(d.get('backendNodeId'))
+    return ids
+def _hit_on_button(pg, x, y, label):
+    try:
+        ids = _button_nodes(pg, label)
+        hit = _cdp(pg).send('DOM.getNodeForLocation', {'x': int(round(x)), 'y': int(round(y)), 'includeUserAgentShadowDOM': False, 'ignorePointerEventsNone': True})
+        return hit.get('backendNodeId') in ids
+    except Exception:
+        return False
+def trusted_tap(pg, label='Im Videoplayer öffnen', secs=15):
+    """Echter Tipp mit Zustellnachweis (siehe oben). → Statustext; klickt höchstens einmal."""
+    LAST_TAP.clear()
+    t, why = time.time(), 'kein Knopf'
     while time.time() - t < secs:
         b = button_center(pg, label)
-        if b:
-            pg.mouse.click(b[0], b[1]); return True
-        time.sleep(0.2)
-    return False
+        if not b: why = 'kein Knopf'; time.sleep(0.2); continue
+        pos = [b]
+        for _ in range(2):
+            time.sleep(0.1); pos.append(button_center(pg, label))
+        if any(p is None or abs(p[0] - b[0]) > 1 or abs(p[1] - b[1]) > 1 for p in pos):
+            why = 'instabil'; time.sleep(0.2); continue
+        if not _hit_on_button(pg, b[0], b[1], label):
+            why = 'verdeckt'; time.sleep(0.2); continue
+        arm = pg.evaluate(_TAP_ARM, [b[0], b[1]])
+        pg.mouse.click(b[0], b[1])
+        time.sleep(0.3)
+        log = pg.evaluate(_TAP_READ) or []
+        down = any(e['t'] == 'pointerdown' and e['trusted'] and e['onHit'] for e in log)
+        up = any(e['t'] == 'pointerup' and e['trusted'] and e['onHit'] for e in log)
+        LAST_TAP.update(hit=True, focus=arm.get('focus'), visible=arm.get('vis') == 'visible', hostTag=arm.get('tag'),
+                        trustedDown=down, trustedUp=up, events=[e['t'] for e in log if e['trusted'] and e['onHit']])
+        LAST_TAP['status'] = 'zugestellt' if down and up else 'nicht zugestellt'
+        return LAST_TAP['status']
+    LAST_TAP['status'] = why
+    return why
+def real_tap(pg, label='Im Videoplayer öffnen', secs=15):
+    """Echter Tipp auf Kadris Knopf (isTrusted = true). True nur bei nachgewiesener Zustellung (LAST_TAP)."""
+    return trusted_tap(pg, label, secs) == 'zugestellt'
 
 LAST_OPEN = {}   # Zustand des letzten open_player (nur Booleans, keine Adressen)
 def open_player(pg, url):

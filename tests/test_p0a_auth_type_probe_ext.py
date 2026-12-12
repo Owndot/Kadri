@@ -8,7 +8,7 @@ Werte), Authorization/Referer ja/nein, Status, gesendete Bytes. Original-Element
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import B, R, ChannelHelper, check, done, exit_code, guarded, launch, pair_helper, results, shutdown, sync_playwright, real_tap
+from common import B, R, ChannelHelper, check, done, exit_code, guarded, invalid, launch, pair_helper, results, shutdown, sync_playwright, real_tap, trusted_tap, LAST_TAP
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -39,7 +39,7 @@ def tap(pg):
     # H1 P3-1: echter Tipp (Maus über CDP, isTrusted) statt HTMLElement.click() – nur echte Eingabe gibt die angemeldete
     # Typprobe frei. Erreicht er den Knopf nicht, bricht der Prüfer ab (unvollständig, kein PASS).
     if not real_tap(pg):
-        raise RuntimeError('H1: echter Tipp erreicht Kadris Knopf nicht')
+        raise RuntimeError('H1: echter Tipp nicht nachweislich zugestellt (%s)' % LAST_TAP.get('status'))
 
 
 def own_src(pg):
@@ -110,53 +110,61 @@ def run(ctx, sw, helper):
     # ---------- E1 Anmeldung, andere Herkunft, gleiche Site (Port) – wie tests/test_mp4.py ----------
     open_page(pg, B + 'mp4.html?login=1&src=' + urllib.parse.quote('/videos/login.mp4?auth=1&token=T'))
     i = len(S.LOG)
-    tap(pg)
-    ok = decoded(pg, 25)
-    reqs = S.since(i, path='/videos/login.mp4')
-    page_probe = [r for r in reqs if r['origin'] == 'page']
-    auth = [r for r in reqs if r['origin'] == 'ext']
-    report('E1 Anmeldung', ownDecoded=ok, requests=S.cls(reqs))
-    check('E1: unangemeldete Probe ohne Cookie (403), danach genau ein angemeldeter Probeabruf (Cookie ja, Range 0-4095, 206), eigener Player dekodiert',
-          ok and len(page_probe) == 1 and not page_probe[0]['cookies'] and page_probe[0]['status'] == 403 and len(auth) == 1 and
-          auth[0]['cookies'] == ['sess'] and auth[0]['range'] == 'bytes=0-4095' and auth[0]['status'] == 206 and not auth[0]['auth'] and not auth[0]['ref'],
-          dict(decoded=ok, page=S.cls(page_probe), auth=S.cls(auth)))
-    if ok:
-        hs = len(S.LOG)
-        pg.evaluate('() => %s.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % q('button[aria-label^=Herunterladen]'))
-        time.sleep(0.6)
-        picked = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, ITEM)
-        end, ctrl = time.time() + 20, False
-        while time.time() < end and not ctrl:
-            ctrl = any('Server verlangt Anmeldung' in t for t in pg.evaluate('() => window.__toasts || []'))
-            time.sleep(0.3)
-        hh = S.since(hs, path='/videos/login.mp4', helper=True)
-        t0 = pg.evaluate('() => %s.currentTime' % q('.vv'))
-        time.sleep(1.0)
-        still = pg.evaluate('(t) => { const v = %s; return !v.paused && v.currentTime > t + 0.5; }' % q('.vv'), t0)
-        report('E1 Helper', picked=picked, controlled=ctrl, helper=S.cls(hh), playing=still)
-        check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter',
-              picked and ctrl and len(hh) == 1 and not hh[0]['cookies'] and not hh[0]['auth'] and not hh[0]['ref'] and still and
-              not pg.evaluate('() => !!document.querySelector("a[download]")'), dict(picked=picked, ctrl=ctrl, helper=S.cls(hh), playing=still))
-        close(pg)
-        # Wiederöffnen (NO-GO B-1): ein früheres 'file' gibt keinen neuen Öffnungsvorgang frei; die Drosselung verhindert
-        # einen zweiten angemeldeten Abruf -> kein aktueller Beleg, kein eigener Start (bewusster Funktionsverlust)
-        i2 = len(S.LOG)
-        tap(pg)
-        ok2 = decoded(pg, 6)
-        own2 = own_src(pg)
-        e2 = ext(i2)   # (vor der Gegenkontrolle festhalten – deren Probe gehört nicht zu diesem Fall)
-        close(pg)
-        # Positive Gegenkontrolle (Re-Audit E1): derselbe Ablauf mit NEUER Medienadresse (eigene Drossel) muss wieder genau
-        # eine angemeldete Probe auslösen und starten – sonst ist das Negativergebnis oben kein Beleg (ungültig, nicht PASS)
-        pos_ok, pos_auth = positive_control(pg, B + 'mp4.html?login=1&src=' + urllib.parse.quote('/videos/login2.mp4?auth=1&token=T'), '/videos/login2.mp4')
-        guarded('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', not ok2 and not own2 and not e2,
-                pos_ok, dict(decoded=ok2, own=bool(own2), ext=S.cls(e2), control=dict(decoded=pos_ok, auth=S.cls(pos_auth))),
-                why='positive Gegenkontrolle (neue Adresse) nicht erfüllt: decoded=%s, auth=%d' % (pos_ok, len(pos_auth)))
-        check('E1 Gegenkontrolle: neue Medienadresse – genau eine angemeldete Probe (Cookie sess), eigener Player dekodiert', pos_ok and len(pos_auth) == 1
-              and pos_auth[0]['cookies'] == ['sess'], dict(decoded=pos_ok, auth=S.cls(pos_auth)))
-    else:   # ohne Start sind Helper-Download und Wiederöffnen im Player nicht erreichbar: ausdrücklich nicht erfüllt
-        check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter', False, 'Player nicht gestartet')
-        check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', False, 'Player nicht gestartet')
+    # N-H1-9: Zustand vor dem Tipp (Medium läuft, Seite sichtbar/fokussiert) und Zustellnachweis des Tipps getrennt erfassen.
+    media = pg.evaluate('() => { const v = document.getElementById("v"); return { t: v.currentTime > 0.8, paused: v.paused, ready: v.readyState }; }')
+    st = trusted_tap(pg)
+    report('E1 Tipp', status=st, tap=dict(LAST_TAP), media=media)
+    if st != 'zugestellt':
+        # Tipp nicht nachweislich ausgeliefert: Testvoraussetzung fehlt → INVALID (Exit ≠ 0), nie PASS, kein Produktbefund
+        invalid('E1: echter Tipp nicht nachweislich zugestellt (%s) – Probe, Helper-Download und Wiederöffnen nicht bewertbar' % st,
+                dict(tap=dict(LAST_TAP), media=media))
+    else:
+        ok = decoded(pg, 25)
+        reqs = S.since(i, path='/videos/login.mp4')
+        page_probe = [r for r in reqs if r['origin'] == 'page']
+        auth = [r for r in reqs if r['origin'] == 'ext']
+        report('E1 Anmeldung', ownDecoded=ok, requests=S.cls(reqs))
+        check('E1: unangemeldete Probe ohne Cookie (403), danach genau ein angemeldeter Probeabruf (Cookie ja, Range 0-4095, 206), eigener Player dekodiert',
+              ok and len(page_probe) == 1 and not page_probe[0]['cookies'] and page_probe[0]['status'] == 403 and len(auth) == 1 and
+              auth[0]['cookies'] == ['sess'] and auth[0]['range'] == 'bytes=0-4095' and auth[0]['status'] == 206 and not auth[0]['auth'] and not auth[0]['ref'],
+              dict(decoded=ok, page=S.cls(page_probe), auth=S.cls(auth)))
+        if ok:
+            hs = len(S.LOG)
+            pg.evaluate('() => %s.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % q('button[aria-label^=Herunterladen]'))
+            time.sleep(0.6)
+            picked = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, ITEM)
+            end, ctrl = time.time() + 20, False
+            while time.time() < end and not ctrl:
+                ctrl = any('Server verlangt Anmeldung' in t for t in pg.evaluate('() => window.__toasts || []'))
+                time.sleep(0.3)
+            hh = S.since(hs, path='/videos/login.mp4', helper=True)
+            t0 = pg.evaluate('() => %s.currentTime' % q('.vv'))
+            time.sleep(1.0)
+            still = pg.evaluate('(t) => { const v = %s; return !v.paused && v.currentTime > t + 0.5; }' % q('.vv'), t0)
+            report('E1 Helper', picked=picked, controlled=ctrl, helper=S.cls(hh), playing=still)
+            check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter',
+                  picked and ctrl and len(hh) == 1 and not hh[0]['cookies'] and not hh[0]['auth'] and not hh[0]['ref'] and still and
+                  not pg.evaluate('() => !!document.querySelector("a[download]")'), dict(picked=picked, ctrl=ctrl, helper=S.cls(hh), playing=still))
+            close(pg)
+            # Wiederöffnen (NO-GO B-1): ein früheres 'file' gibt keinen neuen Öffnungsvorgang frei; die Drosselung verhindert
+            # einen zweiten angemeldeten Abruf -> kein aktueller Beleg, kein eigener Start (bewusster Funktionsverlust)
+            i2 = len(S.LOG)
+            tap(pg)
+            ok2 = decoded(pg, 6)
+            own2 = own_src(pg)
+            e2 = ext(i2)   # (vor der Gegenkontrolle festhalten – deren Probe gehört nicht zu diesem Fall)
+            close(pg)
+            # Positive Gegenkontrolle (Re-Audit E1): derselbe Ablauf mit NEUER Medienadresse (eigene Drossel) muss wieder genau
+            # eine angemeldete Probe auslösen und starten – sonst ist das Negativergebnis oben kein Beleg (ungültig, nicht PASS)
+            pos_ok, pos_auth = positive_control(pg, B + 'mp4.html?login=1&src=' + urllib.parse.quote('/videos/login2.mp4?auth=1&token=T'), '/videos/login2.mp4')
+            guarded('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', not ok2 and not own2 and not e2,
+                    pos_ok, dict(decoded=ok2, own=bool(own2), ext=S.cls(e2), control=dict(decoded=pos_ok, auth=S.cls(pos_auth))),
+                    why='positive Gegenkontrolle (neue Adresse) nicht erfüllt: decoded=%s, auth=%d' % (pos_ok, len(pos_auth)))
+            check('E1 Gegenkontrolle: neue Medienadresse – genau eine angemeldete Probe (Cookie sess), eigener Player dekodiert', pos_ok and len(pos_auth) == 1
+                  and pos_auth[0]['cookies'] == ['sess'], dict(decoded=pos_ok, auth=S.cls(pos_auth)))
+        else:   # ohne Start sind Helper-Download und Wiederöffnen im Player nicht erreichbar: ausdrücklich nicht erfüllt
+            check('E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter', False, 'Player nicht gestartet')
+            check('E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg', False, 'Player nicht gestartet')
 
     # ---------- E2 öffentliche MP4 ohne CORS, gleiche Site (anderer Port) ----------
     open_page(pg, B + 'mp4.html?src=' + urllib.parse.quote('/videos/pubnc.mp4?nocors=1'))

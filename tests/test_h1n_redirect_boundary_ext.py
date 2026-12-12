@@ -19,6 +19,10 @@ import json, os, sys, tempfile, time, urllib.parse
 import h1n_hop_servers as S
 import common
 from common import check, done, exit_code, invalid, launch, shutdown, sync_playwright
+# Aufrufargumente wie die Umgebungsvariablen (für Mutationsläufe): only=<abschnitte,…> und accept-no-ipv6
+for _a in sys.argv[1:]:
+    if _a.startswith('only='): os.environ['H1N_ONLY'] = _a[5:]
+    elif _a == 'accept-no-ipv6': os.environ['H1N_ACCEPT_NO_IPV6'] = '1'
 
 AH, AW, AH2 = 'https://cdn.kadri-a.test:18443', 'https://www.kadri-a.test:18443', 'https://cdn.kadri-a.test:18444'
 ASUB = 'https://x.cdn.kadri-a.test:18443'

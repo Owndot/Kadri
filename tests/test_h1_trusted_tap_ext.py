@@ -12,7 +12,7 @@ Die Produktfassung (geschlossenes Shadow-DOM) prüfen tests/test_p0a_auth_prod_e
 import json, time, urllib.parse
 
 import auth_probe_servers as S
-from common import R, check, done, exit_code, invalid, launch, real_tap, shutdown, sync_playwright
+from common import LAST_TAP, R, check, done, exit_code, invalid, launch, real_tap, shutdown, sync_playwright
 
 A = 'http://www.kadri-a.test:8791/'
 CA = 'http://cdn.kadri-a.test:8791/'
@@ -111,9 +111,9 @@ def run(ctx):
     ok = decoded(pg, 15)
     time.sleep(1.0)
     e = probes(i, '/videos/h1real.mp4')
-    report('echte Maus', tapped=tapped, decoded=ok, probes=S.cls(e))
+    report('echte Maus', tapped=tapped, tap=dict(LAST_TAP), decoded=ok, probes=S.cls(e))
     if not tapped:
-        invalid('P3-1 positiv echte Maus – Knopf nicht erreicht', '')
+        invalid('P3-1 positiv echte Maus – echter Tipp nicht nachweislich zugestellt (%s)' % LAST_TAP.get('status'), '')
     else:
         check('P3-1 positiv: echter Tipp (Playwright-Maus, isTrusted) → genau eine angemeldete Probe mit Cookie, Wiedergabe', ok and len(e) == 1 and 'lax' in e[0]['cookies'], dict(decoded=ok, probes=S.cls(e)))
         # Quellwechsel der Seite nach dem Tipp erneuert das Budget nicht (Kandidatenrotation)
@@ -163,9 +163,9 @@ def run(ctx):
         time.sleep(2)
         e = probes(i, '/videos/' + name)
         opened = any_player(pg)
-        report('Relais iframe ' + kind, tapped=tapped, playerOpen=opened, probes=S.cls(e))
+        report('Relais iframe ' + kind, tapped=tapped, tap=dict(LAST_TAP), playerOpen=opened, probes=S.cls(e))
         if not tapped:
-            invalid('P3-1 Relais (%s) – echter Tipp erreicht den Knopf nicht' % kind, '')
+            invalid('P3-1 Relais (%s) – echter Tipp nicht nachweislich zugestellt (%s)' % (kind, LAST_TAP.get('status')), '')
         elif kind == 'Positivkontrolle':
             check('P3-1 Relais Positivkontrolle: echter Tipp oben wirkt (Kadris Player für das Video im iframe offen)', opened, dict(playerOpen=opened))
         else:
