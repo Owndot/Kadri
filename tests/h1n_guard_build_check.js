@@ -70,6 +70,8 @@ variant('manifest.json: Inhaltsskript außerhalb der Fassung (../)', (d) => {
   m.content_scripts[0].js = ['../x.js'];
   fs.writeFileSync(path.join(d, 'manifest.json'), JSON.stringify(m));
 });
+variant('importScripts-Ziel des Hintergrunds fehlt (channel/channel-service.js)', (d) => fs.unlinkSync(path.join(d, 'channel', 'channel-service.js')));
+variant('Skript einer Seite (popup.html → popup.js) leer', (d) => fs.writeFileSync(path.join(d, 'popup.js'), '\n'));
 variant('sub.js mit mode:"open"', (d) => fs.appendFileSync(path.join(d, 'sub.js'), '\nel.attachShadow({mode:"open"});\n'));
 {
   const cli = spawnSync(process.execPath, [path.join(W, 'tools', 'artifact-guard.js'), path.join(dist, 'chrome')], { encoding: 'utf8' });
@@ -93,7 +95,9 @@ for (const [label, fn, args] of [
   ['Syntaxfehler in chrome/popup.js', (d) => fs.appendFileSync(path.join(d, 'chrome', 'popup.js'), '\n)(\n'), []],
   ['Abbruch beim Testbau (--test, Syntaxfehler nur im Testpfad)', (d) => {
     const b = path.join(d, 'tools', 'build.js');
-    fs.writeFileSync(b, fs.readFileSync(b, 'utf8').replace("write(path.join(DIST, 'test'), 'chrome', true)", "(() => { throw new Error('Testbau defekt'); })()"));
+    const t0 = fs.readFileSync(b, 'utf8'), t1 = t0.replace(/write\(path\.join\(\w+, 'test'\), 'chrome', true\)/, "(() => { throw new Error('Testbau defekt'); })()");
+    ok('Mutation Testbau angewandt (Stelle in tools/build.js gefunden)', t1 !== t0, '');
+    fs.writeFileSync(b, t1);
   }, ['--test']],
 ]) {
   const d = copyTree();

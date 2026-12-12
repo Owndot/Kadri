@@ -20,6 +20,21 @@ const PKG = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 const VERSION = PKG.version;
 const DIST = path.join(ROOT, 'dist');
 
+// ---------- Bauhygiene (H1-NOGO N-H1-3) ----------
+// Zuerst ALLE Ausgaben eines früheren Laufs entfernen; gebaut wird in einen frischen Staging-Ordner, nach dist/ kommt
+// erst nach bestandenem Wächter und Syntaxprüfung aller Fassungen. Endet der Lauf mit einem Fehler (Abbruch, Ausnahme,
+// Wächterbefund), bleibt weder ein ZIP noch ein Fassungsordner zurück – auch kein veralteter.
+const OUTPUTS = ['chrome', 'firefox', 'test', 'test-firefox'];
+const STAGE = path.join(DIST, '.build-' + process.pid);
+function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
+function cleanOutputs() {
+  let all = [];
+  try { all = fs.readdirSync(DIST); } catch (e) { return; }
+  for (const f of all) if (OUTPUTS.includes(f) || /^kadri-.*\.zip$/.test(f) || /^\.build-/.test(f)) rmrf(path.join(DIST, f));
+}
+cleanOutputs();
+process.on('exit', (code) => { if (code) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} } });
+
 // ---------- Skript aus src/ ----------
 const parts = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /^\d{3}-[\w-]+\.js$/.test(f)).sort();
 if (!parts.length) { console.error('Keine Teile in src/'); process.exit(1); }
@@ -75,7 +90,6 @@ function manifestOf(target) {
 }
 
 // ---------- schreiben ----------
-function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
 // target: Quell-Ordner (chrome/ oder firefox/) – alles darin kommt mit, außer prelude.js/epilogue.js (→ content.js)
 function write(dir, target, test) {
   const SRC = path.join(ROOT, target);
@@ -117,13 +131,16 @@ function zip(dir, out) {
   execFileSync('zip', ['-qr9X', out, '.'], { cwd: dir });
 }
 const DEFAULTS = defaults();
-fs.mkdirSync(DIST, { recursive: true });
-write(path.join(DIST, 'chrome'), 'chrome', false);
-write(path.join(DIST, 'firefox'), 'firefox', false);
-zip(path.join(DIST, 'chrome'), path.join(DIST, 'kadri-chrome-' + VERSION + '.zip'));
-zip(path.join(DIST, 'firefox'), path.join(DIST, 'kadri-firefox-' + VERSION + '.zip'));
-if (process.argv.includes('--test')) write(path.join(DIST, 'test'), 'chrome', true);
+fs.mkdirSync(STAGE, { recursive: true });
+write(path.join(STAGE, 'chrome'), 'chrome', false);
+write(path.join(STAGE, 'firefox'), 'firefox', false);
+zip(path.join(STAGE, 'chrome'), path.join(STAGE, 'kadri-chrome-' + VERSION + '.zip'));
+zip(path.join(STAGE, 'firefox'), path.join(STAGE, 'kadri-firefox-' + VERSION + '.zip'));
+if (process.argv.includes('--test')) write(path.join(STAGE, 'test'), 'chrome', true);
 
 // Firefox-Fassung mit denselben Test-Öffnungen (nur für den Firefox-Test der Schutzregeln, tests/firefox_dnr_scope.py)
-if (process.argv.includes('--test-firefox')) write(path.join(DIST, 'test-firefox'), 'firefox', true);
+if (process.argv.includes('--test-firefox')) write(path.join(STAGE, 'test-firefox'), 'firefox', true);
+// Veröffentlichen erst jetzt: alle Fassungen gebaut, Produktfassungen vom Wächter geprüft, alle Skripte syntaktisch geprüft
+for (const f of fs.readdirSync(STAGE)) fs.renameSync(path.join(STAGE, f), path.join(DIST, f));
+rmrf(STAGE);
 console.log('Gebaut: Kadri ' + VERSION + ' (Skript ' + base + ', ' + parts.length + ' Teile) → dist/chrome, dist/firefox' + (process.argv.includes('--test') ? ', dist/test' : ''));

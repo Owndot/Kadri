@@ -8,7 +8,11 @@ const [out, mode] = process.argv.slice(2);
 if (!out || !/^(prod|test)$/.test(mode || '')) { console.error('Aufruf: node tests/build_unpacked.js <ausgabe> <prod|test>'); process.exit(2); }
 const tools = path.join(__dirname, '..', 'tools');
 let src = fs.readFileSync(path.join(tools, 'build.js'), 'utf8').replace(/^#!.*\n/, '');
-const cut = src.indexOf('fs.mkdirSync(DIST, { recursive: true });');
+// Die Aufräumzeilen des Hauptlaufs (dist/ leeren, Abbruch räumt auf) gehören nicht hierher: dieses Werkzeug schreibt nur <ausgabe>.
+const HYG = "cleanOutputs();\nprocess.on('exit', (code) => { if (code) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} } });\n";
+if (src.split(HYG).length !== 2) { console.error('Bauskript-Struktur unerwartet (Aufräumzeilen)'); process.exit(1); }
+src = src.replace(HYG, '');
+const cut = src.indexOf('fs.mkdirSync(STAGE, { recursive: true });');
 if (cut < 0) { console.error('Bauskript-Struktur unerwartet'); process.exit(1); }
 src = src.slice(0, cut) + '\nwrite(__OUT, "chrome", __TEST);\n';
 vm.runInNewContext(src, { require, process, console, __dirname: tools, __OUT: path.resolve(out), __TEST: mode === 'test', Buffer }, { filename: 'build.js' });
