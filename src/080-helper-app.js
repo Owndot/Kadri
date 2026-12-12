@@ -158,6 +158,15 @@
     }
     return out;
   }
+  // H1-NOGO N-H1-8: Fehlertext wahrheitsgemäß nach dem Grund des Hintergrunds (nie mit Adresse). Eine Sitzung, die in
+  // diesem Kontext nicht zulässig ist (Rahmen, fremde Site, Absenderangaben unvollständig), ist kein Netzschutz.
+  function hdlDiagErr(msg) {
+    const t = String(msg || '');
+    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar/.test(t)) return 'nicht zulässig (in diesem Kontext)';
+    if (/^nicht erlaubt/.test(t)) return 'gesperrt (Netzschutz)';
+    if (/Weiterleitung/.test(t)) return 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt';
+    return 'Netzwerkfehler';
+  }
   // Liste begrenzt (2 MiB, 15 s) über Kadris Hintergrund laden – Ergebnis nur intern: Text und Adresse nach Weiterleitungen
   function hdlDiagGetList(x, u, headers, anonymous) {
     return new Promise((resolve) => {
@@ -172,7 +181,7 @@
             try { t = new TextDecoder('utf-8').decode(new Uint8Array(r.response)); } catch (e) { end({ err: 'nicht lesbar' }); return; }
             end({ text: t, url: (r && r.finalUrl) || u });
           },
-          onerror: (r) => end({ err: /^nicht erlaubt/.test(String((r && r.error) || '')) ? 'gesperrt (Netzschutz)' : 'Netzwerkfehler' }),
+          onerror: (r) => end({ err: hdlDiagErr(r && r.error) }),
           ontimeout: () => end({ err: 'Zeitüberschreitung' }) });
       } catch (e) { end({ err: 'nicht möglich' }); }
     });
@@ -206,7 +215,7 @@
           onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.status) end('HTTP ' + r.status); },
           onprogress: (e) => { if (e && e.loaded > HDL_PROBE_MAX) end('abgebrochen (Größe)'); },
           onload: (r) => end('HTTP ' + ((r && r.status) || '?')),
-          onerror: (r) => end(/^nicht erlaubt/.test(String((r && r.error) || '')) ? 'gesperrt (Netzschutz)' : 'Netzwerkfehler'),
+          onerror: (r) => end(hdlDiagErr(r && r.error)),
           ontimeout: () => end('Zeitüberschreitung') });
       } catch (e) { end('nicht möglich'); }
     });

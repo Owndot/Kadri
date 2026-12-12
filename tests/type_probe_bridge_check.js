@@ -298,7 +298,7 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
     ['player-resolve aus opakem Hauptfenster: anonym', Object.assign(tab('https://www.example.com/'), { origin: 'null' }), 'omit'],
   ]) {
     n0 = calls.length;
-    await req(sender, { t: 'req', method: 'GET', url: 'https://cdn.example.com/res.mp4', headers: { Range: 'bytes=0-1' }, purpose: 'player-resolve' });
+    await req(sender, { t: 'req', method: 'GET', url: 'https://cdn.example.com/res.mp4', headers: { Range: 'bytes=0-1' }, purpose: 'player-resolve', anonymous: false });   // wie prelude.js: !!o.anonymous
     c = lastSince(n0);
     ok('B-2 ' + label, calls.length === n0 + 1 && c.o.credentials === want, { cred: c.o.credentials });
   }

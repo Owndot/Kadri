@@ -309,7 +309,7 @@ function typeProbeNote(key, type) {
     if (t[key]) { t[key].t = type; await store.set({ [TYPE_PROBE_STORE]: t }); }
   }).catch(() => {});
 }
-const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET',
+const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET', anonymous: false,
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
 // ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2) ----------
 // Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt. Sitzung nur,
@@ -348,13 +348,15 @@ function senderDocument(sender) {
 function firstPartyContext(sender) {
   const d = senderDocument(sender);
   if (!d || sender.frameId !== 0) return false;
+  // H1-NOGO N-H1-5: ohne Dokumentkennung des Browsers keine Sitzung (konservativ, keine Ersatzheuristik)
+  if (typeof sender.documentId !== 'string' || !sender.documentId) return false;
   let t;
   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
   return t.origin === d.origin;
 }
 // Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).)
 function sessionAllowed(m, sender) {
-  if (m.anonymous === true || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
+  if (m.anonymous !== false || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
   if (!firstPartyContext(sender)) return false;
   let d, u;
   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
@@ -420,8 +422,11 @@ api.runtime.onConnect.addListener((port) => {
     if (probe) m = typeProbeRequest(m);   // fester Vertrag, nichts vom Absender übernehmen
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
     const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
-    const asked = m.anonymous !== true;   // der Aufrufer wollte für seinen Zweck die Sitzung
+    // H1-NOGO N-H1-6: Sitzung nur auf den ausdrücklichen, booleschen Wunsch anonymous: false. Fehlt der Wert oder ist er
+    // kein Boolean, gibt es nie eine Sitzung; für 'refuse'-Zwecke (Typprobe, Diagnose C) dann gar keine Anfrage.
+    const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
     let no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
+    if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
     // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed – sonst anonym bzw. für 'refuse'-Zwecke gar nicht
     const session = !no && sessionAllowed(m, port.sender);
     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';

@@ -48,7 +48,8 @@ function req(sender, m, wait = 400) {
     const port = { name: 'kadri-xhr', sender, postMessage: (x) => { msgs.push(x); if (x.t === 'type' || x.t === 'done' || x.t === 'error') res(msgs); },
       onDisconnect: { addListener() {} }, onMessage: { addListener: (f) => { port._f = f; } } };
     onConnect(port);
-    port._f(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
+    // H1-NOGO N-H1-6: Sitzungswunsch wie vom Inhaltsskript (prelude.js: anonymous: !!o.anonymous) immer boolesch
+    port._f(Object.assign({ t: 'req', method: 'GET', headers: {}, anonymous: false }, m));
     setTimeout(() => res(msgs), wait);
   });
 }

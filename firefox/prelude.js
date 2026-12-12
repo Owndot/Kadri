@@ -21,6 +21,9 @@
     const toB64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
     const binOf = (d) => (d instanceof ArrayBuffer ? new Uint8Array(d) : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : null);
     const fromB64 = (s) => { const bin = atob(s); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; };
+    // Zweck der Anfrage (H1-NOGO N-H1-4, wie chrome/prelude.js): nur diese festen Werte gehen an den Hintergrund, alles
+    // andere als ''. Ohne Zweck kann der Hintergrund 'refuse'-Zwecke (Diagnose C) nicht erkennen und ablehnen.
+    const PURPOSES = ['player-resolve', 'subtitle', 'attachment-probe', 'browser-download', 'diagnose', 'helper-pull'];
     function GM_xmlhttpRequest(o) {
       o = o || {};
       let port = null, done = false, aborted = false;
@@ -76,7 +79,7 @@
         const bin = o.data == null ? null : binOf(o.data);
         port.postMessage({ t: 'req', method: o.method || 'GET', url: String(o.url || ''), headers: o.headers || {},
           data: o.data == null || bin ? null : String(o.data), dataB64: bin ? toB64(bin) : null,
-          timeout: +o.timeout || 0, anonymous: !!o.anonymous, responseType: o.responseType || '' });
+          purpose: PURPOSES.includes(o.kadriPurpose) ? o.kadriPurpose : '', timeout: +o.timeout || 0, anonymous: !!o.anonymous, responseType: o.responseType || '' });
       } catch (e) { setTimeout(() => fail('error', 'senden'), 0); }
       return {
         abort() {

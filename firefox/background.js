@@ -143,8 +143,8 @@ function guard(m, fromUrl) {
 // Sitzung (Cookies, HTTP-Anmeldung) nur bei freigegebenem Zweck, vollständigen und stimmigen Absenderangaben des Browsers
 // (id, tab.id, frameId, url, origin, documentLifecycle 'active'), Hauptfenster, nicht opaker Herkunft, Tab mit derselben
 // Origin und Ziel mit demselben Schema und derselben Site. Sonst anonym (credentials 'omit') bzw. keine Anfrage.
-// Firefox liefert documentLifecycle laut Dokumentation nicht, und prelude.js dieser Fassung gibt keinen Zweck weiter:
-// Hier läuft damit jede Anfrage ohne Sitzung (fail closed, im echten Firefox nicht geprüft).
+// Firefox liefert documentLifecycle laut Dokumentation nicht: Hier läuft damit jede Anfrage ohne Sitzung bzw. wird für
+// 'refuse'-Zwecke abgelehnt (fail closed, im echten Firefox nicht geprüft). prelude.js gibt den Zweck weiter (N-H1-4).
 const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
   'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
 function senderDocument(sender) {
@@ -163,12 +163,13 @@ function senderDocument(sender) {
 function firstPartyContext(sender) {
   const d = senderDocument(sender);
   if (!d || sender.frameId !== 0) return false;
+  if (typeof sender.documentId !== 'string' || !sender.documentId) return false;   // N-H1-5
   let t;
   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
   return t.origin === d.origin;
 }
 function sessionAllowed(m, sender) {
-  if (m.anonymous === true || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
+  if (m.anonymous !== false || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
   if (!firstPartyContext(sender)) return false;
   let d, u;
   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
@@ -198,8 +199,10 @@ api.runtime.onConnect.addListener((port) => {
     if (m.t === 'abort') { ac.abort(); return; }
     if (m.t !== 'req') return;
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
-    const asked = m.anonymous !== true;
+    // N-H1-6: Sitzung nur auf booleschen Wunsch anonymous: false; unklarer Wunsch → 'refuse'-Zwecke gar nicht
+    const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
     let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : '');
+    if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
     const session = !no && sessionAllowed(m, port.sender);
     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
     m.anonymous = !session;
