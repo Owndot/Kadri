@@ -161,6 +161,17 @@ NEW = {
                  ['h1ng'],
                  [('h1ng', 'Wächter: manifest.json ungültiges JSON → Befund'), ('h1ng', 'Wächter: manifest.json verweist auf fehlendes Inhaltsskript → Befund')]),
 }
+# Nachtrag nach dem Z-Lauf: Auditmutation Z4 (fetch ohne AbortSignal) bleibt am Endstand unerkannt, weil die neue Prüfung
+# „ac.signal.aborted“ unmittelbar vor fetch denselben Fall abdeckt (redundante Grenze). Vorab benannte Erwartung: PRESEND allein
+# ebenfalls wirkungsgleich (das abgebrochene Signal verhindert den Versand), Z4x (beides) erkannt.
+PRESEND = (BG, "      if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden\n", "")
+NOSIG = (BG, "credentials: session ? 'include' : 'omit', signal: ac.signal, redirect:", "credentials: session ? 'include' : 'omit', redirect:")
+TRENN = [('h1nb', 'Porttrennung beim Setzen der Sperrregel → nie gesendet'), ('h1nb', 'Porttrennung beim Setzen von Regel 80 mit Ausnahme → nie gesendet')]
+NEW.update({
+    'H1N-PRESEND': ('Abbruchprüfung unmittelbar vor dem Versand entfernt (AbortSignal bleibt)', [PRESEND], ['h1nb'], TRENN),
+    'H1N-Z4x': ('Z4 (fetch ohne AbortSignal) + Abbruchprüfung vor dem Versand entfernt: Trennung in der Regelphase sendet trotzdem',
+                [PRESEND, NOSIG], ['h1nb'], TRENN),
+})
 for k, (desc, edits, testers, expect) in NEW.items():
     P.M[k] = (edits, [])
     P.PLAN[k] = (testers, [])
