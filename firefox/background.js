@@ -219,7 +219,8 @@ api.runtime.onConnect.addListener((port) => {
       if (m.timeout > 0) tm = setTimeout(() => { timedOut = true; ac.abort(); }, m.timeout);
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
-        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+        // N-H1-1 (Firefox): ohne DNR-Sperrgrenze folgt eine angemeldete Anfrage keiner Weiterleitung (redirect 'error')
+        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: session ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
       });
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}

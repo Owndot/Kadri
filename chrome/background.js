@@ -150,10 +150,41 @@ const stripRule = () => {
 // H1: Läuft die angemeldete Anfrage eines https-Dokuments, verliert jeder Schritt über unverschlüsseltes http zu dieser
 // Site die Anmeldung (die Seite selbst lädt unter https nichts über http – gemischte Inhalte). Nur während der Kopfphase.
 const plainRule = (sites) => ({ id: STRIP_PLAIN, priority: 31, condition: Object.assign({ regexFilter: '^http://', requestDomains: sites }, OWN()), action: STRIP_ACTION });
+// H1-NOGO N-H1-1: Kopfzeilen zu entfernen genügt nicht – Chrome hängt eine gemerkte HTTP-Anmeldung (Basic/Digest) erst
+// NACH den DNR-Kopfzeilenregeln an. Darum endet eine angemeldete Anfrage an jedem Schritt, der die bei der Freigabe
+// festgelegte Site oder das Schema verlässt, VOR dem Absenden: Sperrregeln nur für Kadris eigene Anfragen (OWN), nur
+// während der Kopfphase dieser einen Anfrage (headerGate), Priorität 9 – unter dem genauen Helfer-Kanal (Regel 40,
+// nur POST an seine vier Pfade; Brückenanfragen sind GET/HEAD) und der genauen Freigabe eines Hosts im eigenen Netz
+// (Priorität 20, nur die Startadresse). Leitet ein Server um, scheitert fetch; der Aufrufer erfährt weder Kopfzeilen,
+// Inhalt, Adresse noch Erfolg dieses Schritts, und es gibt keinen anonymen zweiten Versuch.
+const BOUND = 82, BOUND_HTTP = 83, BOUND_HTTPS = 84, BOUND_IDS = [BOUND, BOUND_HTTP, BOUND_HTTPS];
+const BLOCK = { type: 'block' };
+const boundRules = () => {
+  const all = Array.from(credSites), sites = all.map((e) => e[0]);
+  if (!sites.length) return [];
+  const https = all.filter((e) => e[1] === 'https:').map((e) => e[0]), http = all.filter((e) => e[1] !== 'https:').map((e) => e[0]);
+  const r = [{ id: BOUND, priority: 9, action: BLOCK, condition: Object.assign({ excludedRequestDomains: sites }, OWN()) }];
+  if (https.length) r.push({ id: BOUND_HTTP, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^http://', requestDomains: https }, OWN()) });
+  if (http.length) r.push({ id: BOUND_HTTPS, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^https://', requestDomains: http }, OWN()) });
+  return r;
+};
+const canonical = (v) => JSON.stringify(v, function(k, x) {
+  return x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x;
+});
 let stripChain = Promise.resolve();
-const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(() => {
+// Setzt Regel 80/81 und die Sperrgrenze 82–84 für den aktuellen Stand von credSites in EINEM Schritt und prüft danach,
+// dass genau diese Regeln stehen (sonst Fehler → kein Abruf, Grundstellung wird neu hergestellt).
+const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(async () => {
+  const dnr = api.declarativeNetRequest;
   const plain = Array.from(credSites).filter((e) => e[1] === 'https:').map((e) => e[0]);
-  return api.declarativeNetRequest.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN], addRules: [stripRule()].concat(plain.length ? [plainRule(plain)] : []) });
+  const want = [stripRule()].concat(plain.length ? [plainRule(plain)] : [], boundRules());
+  await dnr.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN].concat(BOUND_IDS), addRules: want });
+  const have = await dnr.getSessionRules();
+  const ids = want.map((r) => r.id);
+  const good = want.every((r) => have.some((h) => canonical(h) === canonical(r))) &&
+    !have.some((h) => (h.id === STRIP_PLAIN || BOUND_IDS.includes(h.id)) && !ids.includes(h.id));
+  if (!good) throw new Error('Schutzregeln nicht bestätigt');
 }));
 // Schutzregeln setzen und prüfen, ob sie wirklich stehen. Klappt das nicht, gehen KEINE Anfragen hinaus (auch nicht
 // der Kanal zur Helfer-App) – lieber kein Untertitel als ein ungeschützter Zugriff.
@@ -163,7 +194,7 @@ function netGuard() {
   if (!dnr || !dnr.updateSessionRules || !dnr.getSessionRules) return Promise.resolve(false);
   if (!netReady) {
     credSites.clear();
-    const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN);
+    const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN, BOUND_IDS);
     // Session rules survive service-worker restarts; remove orphaned temporary grants first.
     netReady = dnr.getSessionRules()
       .then((old) => dnr.updateSessionRules({
@@ -172,11 +203,7 @@ function netGuard() {
       }))
       .then(() => dnr.getSessionRules())
       .then((have) => {
-        const canonical = (v) => JSON.stringify(v, function(k, x) {
-          return x && typeof x === 'object' && !Array.isArray(x)
-            ? Object.keys(x).sort().reduce((o, key) => { o[key] = x[key]; return o; }, {}) : x;
-        });
-        return !have.some((r) => (r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN) &&
+        return !have.some((r) => (r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN || BOUND_IDS.includes(r.id)) &&
           NET_RULES.concat(stripRule()).every((r) => have.some((h) => canonical(h) === canonical(r)));
       })
       .catch(() => false)
@@ -440,6 +467,7 @@ api.runtime.onConnect.addListener((port) => {
       try { if (privateHost(new URL(m.url).hostname)) { allowId = await allowExact(m.url); if (!allowId) throw new Error('Freigabe'); } } catch (e) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Freigabe fehlt' }); return; }
       if (session && m.site) { credSites.set(m.site, new URL(from).protocol); await stripUpdate(); }
       if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
+      if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
         credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
@@ -481,7 +509,11 @@ api.runtime.onConnect.addListener((port) => {
         post(Object.assign({ t: 'done', text }, head));
       }
     } catch (e) {
-      post({ t: 'error', timeout: timedOut, msg: String((e && e.message) || e) });
+      // Netzfehler einer angemeldeten Anfrage: kann ein an der Sperrgrenze beendeter Schritt sein – ohne Adresse melden
+      let msg = session && !timedOut && !ac.signal.aborted && e && e.name === 'TypeError' ? 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' : String((e && e.message) || e);
+      // erst Grundstellung, dann melden: der Aufrufer sieht das Ende nie vor dem Abbau der Kopfphasenregeln
+      try { await resetHeaders(); } catch (x) { msg = 'Schutzregeln konnten nicht zurückgesetzt werden'; }
+      post({ t: 'error', timeout: timedOut, msg });
     } finally {
       clearTimeout(tm); clearTimeout(phaseTimer);
       try { await resetHeaders(); } catch (e) {

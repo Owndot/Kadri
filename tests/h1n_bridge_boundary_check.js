@@ -168,7 +168,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       const u = P('https://cdn.kadri-a.test/probe.mp4');
       W.chains[u] = P(SW);
       const r = await run(W, top(), { url: u, purpose: 'media-type-probe' });
-      ok('Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet', r.fetched === 1 && r.cred === 'include' && r.redirect === 'error' && r.sent.length === 1 && r.msgs.join() === 'type:type:unknown', r);
+      ok('Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet', r.fetched === 1 && r.cred === 'include' && r.redirect === 'error' && r.sent.length === 1 && r.raw.length === 1 && r.raw[0].t === 'error' && !/kadri|https?:/.test(JSON.stringify(r.raw)), r);
     }
     // Anonyme Anfragen behalten Weiterleitungen (auch fremde Site, Schema) – ohne Sitzung
     for (const [label, sender, m] of [['anonym verlangt', top(), { purpose: 'subtitle', anonymous: true }],
