@@ -80,6 +80,12 @@ def send(frame, url, purpose='subtitle', anonymous=None, method='GET', wait=9000
         return {'error': 'evaluate: ' + str(e)[:80]}
 
 
+def bridge_error(res):
+    """Fehlerantwort des Produkts – nicht die eigene Zeitgrenze des Prüfers („keine Antwort“) und kein evaluate-Fehler."""
+    e = res.get('error') if isinstance(res, dict) else None
+    return isinstance(e, str) and bool(e) and not e.startswith('keine Antwort') and not e.startswith('evaluate')
+
+
 def leaked(res, t):
     """Erreicht etwas der gesperrten Antwort den Aufrufer? (Marke, Status, Endadresse)"""
     s = json.dumps(res)
@@ -205,7 +211,7 @@ def judge(ctx, case, res, hops, cookies=ALL_HTTPS, final_ok=True):
             check('%s – Schritt %s: gesendet, ohne Cookies und ohne Authorization/Proxy-Authorization' % (case, t),
                   len(h) >= 1 and not any(x['cookies'] or x['auth'] or x['pauth'] for x in h), h)
     if blocked:
-        check('%s: Aufrufer erhält nur einen Fehler (keine Marke, kein Status, keine Endadresse)' % case, 'error' in res and not leaked(res, hops[-1][0]), res)
+        check('%s: Aufrufer erhält nur einen Fehler (keine Marke, kein Status, keine Endadresse)' % case, bridge_error(res) and not leaked(res, hops[-1][0]), res)
     elif final_ok:
         check('%s: erlaubte Kette liefert die Antwort (Positivkontrolle)' % case, res.get('status') == 200 and S.MARK + hops[-1][0] in json.dumps(res), res)
 
@@ -292,7 +298,7 @@ def hop_matrix(ctx, pg):
     res = send(fr, AH + '/r?code=302&to=SELF&tag=' + t, 'subtitle', wait=15000)
     h = S.by_tag(t)
     report(P + 'Schleife', requests=len(h), answer=res.get('status') or res.get('error'))
-    check(P + 'Schleife derselben Site: endet mit Fehler, alle Schritte nur Site A, keine Marke', 'error' in res and h and all(x['host'] == 'cdn.kadri-a.test' for x in h) and not leaked(res, t), (len(h), res))
+    check(P + 'Schleife derselben Site: endet mit Fehler, alle Schritte nur Site A, keine Marke', bridge_error(res) and h and all(x['host'] == 'cdn.kadri-a.test' for x in h) and not leaked(res, t), (len(h), res))
     # Schleife über die fremde Site: A → B → A … endet beim ersten Schritt zu B
     run_chain(ctx, fr, P + 'Schleife A → B → A → B', [(AH, 'r'), (BH, 'r'), (AH, 'r'), (BH, 'b')], ['session', 'blocked', 'blocked', 'blocked'])
 
@@ -361,7 +367,7 @@ def context_matrix(ctx, pg):
         res = send(fr, start, 'diagnose', False)
         time.sleep(0.25)
         n = sum(len(S.by_tag(t)) for t, _ in hops)
-        check('N4 Kontext %s: Diagnose C (Sitzung verlangt) → keine Anfrage, verständliche Ablehnung' % label, n == 0 and 'error' in res, (n, res))
+        check('N4 Kontext %s: Diagnose C (Sitzung verlangt) → keine Anfrage, verständliche Ablehnung' % label, n == 0 and bridge_error(res), (n, res))
 
 
 def held(fr, url, purpose='subtitle', **extra):
@@ -435,7 +441,7 @@ def concurrency(ctx, pg, sw):
     t1, t2 = tag('tmo'), tag('tmo')
     res = send(fr, R(AH, F(BH, 'b', t2), t1, hold=3000), 'subtitle', timeout=1000, wait=8000)
     time.sleep(2.8)
-    check('N5 Zeitgrenze während der Kopfphase: Fehler, Schritt zu B NULL Anfragen', 'error' in res and not S.by_tag(t2), (res, S.brief(S.by_tag(t2))))
+    check('N5 Zeitgrenze während der Kopfphase: Fehler, Schritt zu B NULL Anfragen', bridge_error(res) and not S.by_tag(t2), (res, S.brief(S.by_tag(t2))))
     # 4) Porttrennung (Navigation) während der Kopfphase
     t1, t2 = tag('disc'), tag('disc')
     held(fr, R(AH, F(BH, 'b', t2), t1, hold=3000))
@@ -456,6 +462,36 @@ def concurrency(ctx, pg, sw):
     check('N5 Körperphase einer Sitzung: gleichzeitige anonyme Weiterleitung B → B erreicht das Ziel', len(S.by_tag(tc)) == 1, (S.brief(S.by_tag(tc)), res))
     time.sleep(2.5)
     pb.close()
+
+
+def worker_rules(ctx, ext_id, secs=15):
+    """Sitzungsregeln nach einem Neustart. Playwright führt den gestoppten Worker teils weiter in ctx.service_workers und
+    meldet den neuen verspätet – daher alle bekannten Worker (neueste zuerst) und ersatzweise eine Erweiterungsseite
+    (popup.html; getSessionRules gilt erweiterungsweit). → (worker oder None, regeln) oder (None, None)."""
+    t = time.time()
+    while time.time() - t < secs:
+        for w in reversed([w for w in ctx.service_workers if ext_id in w.url]):
+            try:
+                return w, w.evaluate(RULES)
+            except Exception:
+                pass
+        ep = None
+        try:
+            ep = ctx.new_page()
+            ep.goto('chrome-extension://%s/popup.html' % ext_id)
+            r = ep.evaluate(RULES)
+            ws = [w for w in ctx.service_workers if ext_id in w.url]
+            return (ws[-1] if ws else None), r
+        except Exception:
+            pass
+        finally:
+            if ep:
+                try:
+                    ep.close()
+                except Exception:
+                    pass
+        time.sleep(0.5)
+    return None, None
 
 
 def sw_restart(ctx, pg, sw):
@@ -488,14 +524,15 @@ def sw_restart(ctx, pg, sw):
         res = send(pb.main_frame, R(BH, F(BW, 'b', ta + 'x'), ta), 'subtitle')
         check('N6 nach Neustart (%s): erste Anfrage B → B (Erstkontext B) erreicht beide Schritte' % label,
               len(S.by_tag(ta)) == 1 and len(S.by_tag(ta + 'x')) >= 1, (S.brief(S.by_tag(ta)), S.brief(S.by_tag(ta + 'x')), res))
-        sw2 = [w for w in ctx.service_workers if ext_id in w.url][-1]
-        rules = sw2.evaluate(RULES)
+        sw2, rules = worker_rules(ctx, ext_id)
+        if rules is None:
+            invalid('N6 nach Neustart (%s): Hintergrund-Worker nicht lesbar (Regeln ungeprüft)' % label, ''); pb.close(); continue
         extra = sorted(r['id'] for r in rules if r['id'] not in (40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80))
         r80 = [r for r in rules if r['id'] == 80]
         check('N6 nach Neustart (%s): nur Grundstellung (keine Sperr-, Ausnahme- oder Streichregel einer früheren Sitzung)' % label,
               not extra and r80 and not r80[0]['cond'].get('excludedRequestDomains'), [(r['id'], r['type']) for r in rules])
         pb.close()
-        sw = sw2
+        sw = sw2 or sw
 
 
 def final_rules(sw, label):

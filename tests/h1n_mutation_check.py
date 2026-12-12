@@ -49,6 +49,11 @@ P.M['H1-G2'] = ([(BG, "  if (m.anonymous !== false || typeof m.purpose !== 'stri
 P.M['H1-R1'] = ([(BG, "const want = [stripRule()].concat(plain.length ? [plainRule(plain)] : [], boundRules());",
                   "const want = [stripRule()].concat([], boundRules());")], [])
 PORTS = {'MA5', 'H1-G2', 'H1-R1'}
+# H1-R1: die Zusicherung des H1-Prüfers „… (Herabstufung): Zielschritt mit genau []“ heißt nach der Portierung von
+# test_h1_cookie_context_ext „… Zielschritt nie gesendet …“ (Schritt wird nicht mehr gesendet). Vorab benannt: h1ctx
+# (Regel 81 fehlt) erkennt; h1ck bleibt erwartungsgemäß OK, weil Sperrregel 83 den http-Schritt ohnehin nicht absendet.
+P.EXPECT['H1-R1'] = [('h1ctx', 'https-Sitzung: während der Kopfphase entfernt eine Regel Cookie/Authorization für http-Schritte zur selben Site'),
+                     ('h1ck', 'P2-2 Weiterleitung https → http derselben Site (Herabstufung): Zielschritt nie gesendet')]
 
 # ---------- neue Mutationen (Erwartung je Mutation vorab benannt) ----------
 B_SITE = 'Zweck subtitle https A → https B: gesendete Schritte'

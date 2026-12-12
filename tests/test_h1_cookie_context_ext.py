@@ -59,6 +59,12 @@ def send(frame, url, purpose, anonymous=None, wait=8000):
         return {'error': 'evaluate: ' + str(e)[:80]}
 
 
+def bridge_error(res):
+    """Fehlerantwort des Produkts – nicht die eigene Zeitgrenze des Prüfers („keine Antwort“) und kein evaluate-Fehler."""
+    e = res.get('error') if isinstance(res, dict) else None
+    return isinstance(e, str) and bool(e) and not e.startswith('keine Antwort') and not e.startswith('evaluate')
+
+
 def ready(frame, base, secs=25):
     """Testbrücke im Dokument erreichbar? (Inhaltsskript geladen – in eingebetteten Fenstern erst nach dem Video)"""
     t = time.time()
@@ -124,7 +130,7 @@ def bridge_matrix(pg):
             elif p == 'diagnose' and not first:
                 check('P2-2: %s, Diagnose „mit Browsersitzung“ → keine Anfrage' % label, not recs, dict(requests=len(recs), cookies=sorted(got)))
             else:
-                ok_reached = bool(recs) or 'error' in res
+                ok_reached = bool(recs) or bridge_error(res)
                 check('P2-2: %s, Zweck "%s" → keine Cookies beim Server' % (label, p), ok_reached and not got,
                       dict(requests=len(recs), cookies=sorted(got), answer=res.get('status') or res.get('error')))
         # Variante A/B der Diagnose (ausdrücklich anonym) bleibt überall möglich
@@ -137,9 +143,11 @@ def redirects(pg):
     pg.goto(page(HA))
     if not ready(pg.main_frame, HA):
         invalid('P2-2 Weiterleitung – Testbrücke nicht erreicht', ''); return
+    # H1-NOGO N-H1-1: ein Schritt außerhalb von Site oder Schema der Freigabe wird nicht mehr gesendet (früher: gesendet,
+    # aber ohne Cookies). want = None: Zielschritt NULL Anfragen, Aufrufer erhält nur einen Fehler ohne Status.
     cases = [
-        ('https → http derselben Site (Herabstufung)', CA, ALL_HTTP, set()),
-        ('https → https fremde Site', 'https://cdn.kadri-b.test:8443/', set(), set()),
+        ('https → http derselben Site (Herabstufung)', CA, ALL_HTTP, None),
+        ('https → https fremde Site', 'https://cdn.kadri-b.test:8443/', set(), None),
         ('https → https derselben Site (Positivkontrolle)', HCA, ALL_HTTPS, ALL_HTTPS),
     ]
     for label, dest_base, native_like, want in cases:
@@ -147,11 +155,19 @@ def redirects(pg):
         final = '/videos/h1r%d.mp4' % SEQ[0]
         start = HCA + 'r/h1r%d?to=%s' % (SEQ[0], urllib.parse.quote(dest_base + final[1:], safe=''))
         i = len(S.LOG)
-        send(pg.main_frame, start, 'subtitle')
+        res = send(pg.main_frame, start, 'subtitle')
         time.sleep(0.4)
         first = S.since(i, path='/r/h1r%d' % SEQ[0])
         last = S.since(i, path=final)
         report('Weiterleitung ' + label, first=[sorted(r['cookies']) for r in first], final=[sorted(r['cookies']) for r in last])
+        if want is None:
+            if not first:
+                invalid('P2-2 Weiterleitung ' + label + ' – erster Schritt nicht erreicht', dict(first=0)); continue
+            check('P2-2 Weiterleitung %s: erster Schritt (dieselbe Site, https) mit Sitzung' % label, cookie_set(first) == ALL_HTTPS, sorted(cookie_set(first)))
+            check('P2-2 Weiterleitung %s: Zielschritt nie gesendet (NULL Anfragen), Aufrufer erhält nur einen Fehler ohne Status' % label,
+                  not last and bridge_error(res) and res.get('status') is None,
+                  dict(final=len(last), status=res.get('status'), error=str(res.get('error'))[:80], body=len(str(res.get('text') or ''))))
+            continue
         if not first or not last:
             invalid('P2-2 Weiterleitung ' + label + ' – Kette nicht erreicht', dict(first=len(first), final=len(last))); continue
         check('P2-2 Weiterleitung %s: erster Schritt (dieselbe Site, https) mit Sitzung' % label, cookie_set(first) == ALL_HTTPS, sorted(cookie_set(first)))
