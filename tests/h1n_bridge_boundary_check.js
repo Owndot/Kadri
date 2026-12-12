@@ -1,0 +1,345 @@
+// H1-NOGO (N-H1-1, N-H1-4…N-H1-8): Weiterleitungsgrenze und Sitzungsabsicht im echten Hintergrundcode, ohne Browser.
+//   node tests/h1n_bridge_boundary_check.js chrome/background.js
+//   node tests/h1n_bridge_boundary_check.js firefox/background.js   (nur Sitzungsabsicht/Zweck; Firefox bleibt gesperrt)
+// Nachgebaute Browser-Schnittstelle wie tests/h1_bridge_context_check.js, dazu ein kleiner Auswerter für
+// declarativeNetRequest (Teilmenge: tabIds, initiatorDomains, requestDomains, excludedRequestDomains, regexFilter,
+// requestMethods; Priorität, bei Gleichstand allow > allowAllRequests > block > upgradeScheme > redirect). Der nachgebaute
+// fetch geht eine Weiterleitungskette Schritt für Schritt und prüft JEDEN Schritt gegen die in diesem Augenblick
+// gesetzten Sitzungsregeln, so wie Chrome eine Anfrage der Erweiterung (tabId -1, Initiator = Erweiterung) bewertet:
+// ein gesperrter Schritt wird NICHT gesendet, fetch scheitert (TypeError). Gemessen: welche Schritte gesendet wurden.
+// Der Nachbau ersetzt den echten Browser nicht (tests/test_h1n_redirect_boundary_ext.py misst beim Server).
+// Exitcode: 0 nur bei vollständigem Lauf ohne FAIL, 1 bei FAIL, 3 unvollständig.
+'use strict';
+const fs = require('fs'), vm = require('vm'), path = require('path');
+process.exitCode = 3;
+const file = process.argv[2] || path.join(__dirname, '..', 'chrome', 'background.js');
+const FF = /firefox/.test(file);
+const ROOT = path.join(path.dirname(file), '..');
+const out = [];
+const ok = (name, cond, info) => { out.push(!!cond); console.log((cond ? 'OK   ' : 'FAIL ') + name + (cond ? '' : '  – ' + JSON.stringify(info))); };
+
+// ---------- DNR-Auswerter ----------
+const hostOf = (u) => { try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ''; } };
+const dom = (h, d) => h === d || h.endsWith('.' + d);
+function matches(r, q) {
+  const c = r.condition || {};
+  if (c.tabIds && !c.tabIds.includes(q.tabId)) return false;
+  if (c.excludedTabIds && c.excludedTabIds.includes(q.tabId)) return false;
+  if (c.initiatorDomains && !c.initiatorDomains.includes(q.initiator)) return false;
+  const h = hostOf(q.url);
+  if (c.requestDomains && !c.requestDomains.some((d) => dom(h, d))) return false;
+  if (c.excludedRequestDomains && c.excludedRequestDomains.some((d) => dom(h, d))) return false;
+  if (c.requestMethods && !c.requestMethods.includes(String(q.method || 'GET').toLowerCase())) return false;
+  if (c.regexFilter && !new RegExp(c.regexFilter, c.isUrlFilterCaseSensitive ? '' : 'i').test(q.url)) return false;
+  if (c.urlFilter) return false;   // (von Kadri nicht verwendet)
+  return true;
+}
+const RANK = { allow: 5, allowAllRequests: 4, block: 3, upgradeScheme: 2, redirect: 1 };
+function decide(rs, q) {
+  let best = null;
+  for (const r of rs) {
+    const t = r.action && r.action.type;
+    if (!RANK[t] || !matches(r, q)) continue;
+    if (!best || r.priority > best.priority || (r.priority === best.priority && RANK[t] > RANK[best.action.type])) best = r;
+  }
+  return best ? best.action.type : 'none';
+}
+const blocked = (rs, q) => decide(rs, q) === 'block';
+
+// ---------- Nachgebaute Browser-Schnittstelle ----------
+function world(opts = {}) {
+  const W = { rules: opts.rules || new Map(), session: opts.session || new Map(), hops: [], fetches: [], chains: opts.chains || {}, hang: opts.hang || null,
+    failAdd: null, dropAdd: null, onConnect: null };
+  const ev = () => ({ addListener() {} });
+  const chrome = { runtime: { id: 'x', getURL: (p) => (FF ? 'moz-extension://x/' : 'chrome-extension://x/') + p, onConnect: { addListener: (f) => { W.onConnect = f; } }, onMessage: ev(), onInstalled: ev(), onStartup: ev() },
+    action: { onClicked: ev() }, tabs: { onRemoved: ev(), sendMessage() {} },
+    webRequest: { onHeadersReceived: ev(), onBeforeRequest: ev(), onBeforeSendHeaders: ev(), onCompleted: ev(), onErrorOccurred: ev(), onBeforeRedirect: ev() },
+    storage: { local: { get: async () => ({}), set: async () => {}, remove: async () => {} }, session: {
+      get: async (k) => { const o = {}; (Array.isArray(k) ? k : [k]).forEach((x) => { if (W.session.has(x)) o[x] = JSON.parse(W.session.get(x)); }); return o; },
+      set: async (o) => { Object.keys(o).forEach((x) => W.session.set(x, JSON.stringify(o[x]))); } } },
+    declarativeNetRequest: {
+      updateSessionRules: async (o) => {
+        await null;
+        if (W.failAdd && (o.addRules || []).some(W.failAdd)) throw new Error('DNR-Fehler (Nachbau)');
+        (o.removeRuleIds || []).forEach((id) => W.rules.delete(id));
+        (o.addRules || []).forEach((r) => { if (!(W.dropAdd && W.dropAdd(r))) W.rules.set(r.id, JSON.parse(JSON.stringify(r))); });
+        if (W.afterUpdate) W.afterUpdate(o);
+      },
+      getSessionRules: async () => Array.from(W.rules.values()).map((r) => JSON.parse(JSON.stringify(r))) }, scripting: {} };
+  const FTYP = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+  const ctx = { chrome, browser: FF ? chrome : undefined, globalThis: null, console, URL, AbortController, setTimeout, clearTimeout, btoa, atob, TextEncoder, TextDecoder, crypto: globalThis.crypto,
+    fetch: async (u, o) => {
+      const rec = { u, cred: o.credentials, redirect: o.redirect, steps: [], rules: Array.from(W.rules.values()).map((r) => JSON.parse(JSON.stringify(r))) };
+      W.fetches.push(rec);
+      if (o.signal && o.signal.aborted) { const e = new Error('abgebrochen'); e.name = 'AbortError'; throw e; }
+      if (W.hang && W.hang(u)) return new Promise(() => {});
+      let cur = u;
+      for (let n = 0; n < 21; n++) {
+        const rs = Array.from(W.rules.values());
+        const q = { url: cur, method: o.method || 'GET', tabId: -1, initiator: 'x' };
+        if (blocked(rs, q)) { rec.steps.push({ u: cur, sent: false }); W.hops.push({ u: cur, sent: false }); throw new TypeError('Failed to fetch'); }
+        rec.steps.push({ u: cur, sent: true }); W.hops.push({ u: cur, sent: true });
+        const next = W.chains[cur];
+        if (!next) break;
+        if (o.redirect === 'error') throw new TypeError('Failed to fetch');
+        cur = new URL(next, cur).href;
+      }
+      let i = 0;
+      return { status: 206, statusText: '', url: cur, headers: new Map([['content-type', 'video/mp4']]), text: async () => 'MARKE',
+        arrayBuffer: async () => new ArrayBuffer(0),
+        body: { getReader: () => ({ read: async () => (i++ ? { done: true } : { done: false, value: FTYP }), cancel: async () => {} }) } };
+    } };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  const PSL = path.join(ROOT, 'vendor', 'psl.js');
+  ctx.importScripts = (...fl) => fl.forEach((f) => { if (!/^channel\//.test(f)) vm.runInContext(fs.readFileSync(f === 'psl.js' ? PSL : f, 'utf8'), ctx); });
+  if (FF) ctx.importScripts('psl.js');
+  vm.runInContext(fs.readFileSync(file, 'utf8'), ctx);
+  W.ctx = ctx;
+  return W;
+}
+function req(W, sender, m, o = {}) {
+  return new Promise((res) => {
+    const msgs = [];
+    let disc = null;
+    const port = { name: 'kadri-xhr', sender, postMessage: (x) => { msgs.push(x); if (x.t === 'type' || x.t === 'done' || x.t === 'error') res(msgs); },
+      onDisconnect: { addListener: (f) => { disc = f; } }, onMessage: { addListener: (f) => { port._f = f; } }, disconnect() {} };
+    W.onConnect(port);
+    if (o.disconnectOn) { const prev = W.afterUpdate; W.afterUpdate = (u) => { if (o.disconnectOn(u) && disc) { const d = disc; disc = null; d(); } if (prev) prev(u); }; }
+    port._f(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
+    setTimeout(() => res(msgs), o.wait || 400);
+  });
+}
+async function run(W, sender, m, o) {
+  const n = W.fetches.length, h = W.hops.length;
+  const msgs = await req(W, sender, m, o);
+  if (o && o.disconnectOn) W.afterUpdate = null;
+  const f = W.fetches.slice(n);
+  return { fetched: f.length, cred: f.length ? f[f.length - 1].cred : null, redirect: f.length ? f[f.length - 1].redirect : null, fetch: f[f.length - 1] || null,
+    hops: W.hops.slice(h), sent: W.hops.slice(h).filter((x) => x.sent).map((x) => x.u), unsent: W.hops.slice(h).filter((x) => !x.sent).map((x) => x.u),
+    msgs: msgs.map((x) => x.t + (x.msg ? ':' + x.msg : '') + (x.type ? ':' + x.type : '')), raw: msgs };
+}
+const leaks = (r) => r.raw.some((x) => x.t === 'head' || x.t === 'done' || x.t === 'chunk' || /MARKE/.test(JSON.stringify(x)));
+
+const DOCS = 'https://www.kadri-a.test/seite', DOCH = 'http://www.kadri-a.test/seite';
+const top = (url = DOCS, o) => Object.assign({ id: 'x', frameId: 0, tab: { id: 7, url }, url, origin: new URL(url).origin, documentLifecycle: 'active', documentId: 'D0' }, o);
+const iframe = Object.assign(top(), { frameId: 4, tab: { id: 7, url: 'https://www.kadri-b.test/' } });
+let seq = 0;
+const P = (u) => u + (u.includes('?') ? '&' : '?') + 'n=' + (++seq);
+const BASE = [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80];
+const baseline = (W) => { const ids = Array.from(W.rules.keys()).sort((a, b) => a - b); const r80 = W.rules.get(80); return JSON.stringify(ids) === JSON.stringify(BASE) && r80 && !r80.condition.excludedRequestDomains; };
+const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+
+(async () => {
+  if (!FF) {
+    // ---------- N-H1-1: jeder Schritt einer Sitzungsanfrage bleibt in Schema und Site ----------
+    const W = world();
+    await tick(50);
+    ok('Grundstellung nach dem Start (40, 51–58, 70, 80)', baseline(W), Array.from(W.rules.keys()));
+    const chain = async (label, sender, start, rest, purpose, want) => {
+      const urls = [P(start)].concat(rest.map(P)).map((u) => new URL(u).href);
+      for (let i = 0; i < urls.length - 1; i++) W.chains[urls[i]] = urls[i + 1];
+      const r = await run(W, sender, { url: urls[0], purpose, anonymous: false });
+      const sent = urls.map((u) => r.sent.includes(u));
+      ok(label + ': gesendete Schritte ' + JSON.stringify(want), JSON.stringify(sent) === JSON.stringify(want), { sent, msgs: r.msgs });
+      if (want.includes(false)) ok(label + ': Aufrufer erhält nur einen Fehler, nichts aus einer Antwort', !leaks(r) && r.msgs.some((x) => /^error/.test(x)), r.msgs);
+      else ok(label + ': erlaubte Kette liefert die Antwort (Positivkontrolle)', r.msgs.some((x) => /^done/.test(x)), r.msgs);
+      ok(label + ': danach Grundstellung', baseline(W), Array.from(W.rules.keys()));
+      return r;
+    };
+    const S = 'https://cdn.kadri-a.test/r', SW = 'https://www.kadri-a.test/x', SH = 'http://cdn.kadri-a.test/x', SB = 'https://cdn.kadri-b.test/x';
+    for (const p of ['subtitle', 'attachment-probe', 'browser-download', 'helper-pull', 'player-resolve', 'diagnose']) {
+      await chain('Zweck ' + p + ' https A → https B', top(), S, [SB], p, [true, false]);
+      await chain('Zweck ' + p + ' https A → http A', top(), S, [SH], p, [true, false]);
+      await chain('Zweck ' + p + ' https A → https www.A (Positivkontrolle)', top(), S, [SW], p, [true, true]);
+    }
+    await chain('A → B → A', top(), S, ['https://cdn.kadri-b.test/r', SW], 'subtitle', [true, false, false]);
+    await chain('https → http → https', top(), S, ['http://cdn.kadri-a.test/r', SW], 'subtitle', [true, false, false]);
+    await chain('erlaubte Kette, späterer Verstoß', top(), S, ['https://x.cdn.kadri-a.test:444/r', 'https://www.kadri-a.test/r', SB], 'subtitle', [true, true, true, false]);
+    await chain('Großschreibung fremde Site', top(), S, ['https://CDN.KADRI-B.TEST/x'], 'subtitle', [true, false]);
+    await chain('Unterdomain-Täuschung kadri-a.test.kadri-b.test', top(), S, ['https://kadri-a.test.kadri-b.test/x'], 'subtitle', [true, false]);
+    await chain('Endung-Täuschung evilkadri-a.test', top(), S, ['https://evilkadri-a.test/x'], 'subtitle', [true, false]);
+    await chain('http-Dokument: http A → https A', top(DOCH), 'http://cdn.kadri-a.test/r', ['https://www.kadri-a.test/x'], 'subtitle', [true, false]);
+    await chain('http-Dokument: Positivkontrolle http A → http www.A', top(DOCH), 'http://cdn.kadri-a.test/r', ['http://www.kadri-a.test/x'], 'subtitle', [true, true]);
+    await chain('PSL: x.github.io → y.github.io', top('https://x.github.io/s'), 'https://x.github.io/r', ['https://y.github.io/x'], 'subtitle', [true, false]);
+    await chain('PSL: Positivkontrolle x.github.io → x.github.io', top('https://x.github.io/s'), 'https://x.github.io/r', ['https://x.github.io/x'], 'subtitle', [true, true]);
+    // Typprobe: fester Vertrag, redirect 'error' (keine Weiterleitung, auch nicht zu derselben Site)
+    {
+      const u = P('https://cdn.kadri-a.test/probe.mp4');
+      W.chains[u] = P(SW);
+      const r = await run(W, top(), { url: u, purpose: 'media-type-probe' });
+      ok('Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet', r.fetched === 1 && r.cred === 'include' && r.redirect === 'error' && r.sent.length === 1 && r.msgs.join() === 'type:type:unknown', r);
+    }
+    // Anonyme Anfragen behalten Weiterleitungen (auch fremde Site, Schema) – ohne Sitzung
+    for (const [label, sender, m] of [['anonym verlangt', top(), { purpose: 'subtitle', anonymous: true }],
+      ['iframe (kein Erstkontext)', iframe, { purpose: 'subtitle', anonymous: false }], ['ohne Zweck', top(), { purpose: '', anonymous: false }]]) {
+      const a = P(S), b = P(SB), c = P(SH);
+      W.chains[a] = b; W.chains[b] = c;
+      const r = await run(W, sender, Object.assign({ url: a }, m));
+      ok('anonym (' + label + '): Weiterleitung A → B → http A gesendet, credentials omit', r.cred === 'omit' && r.sent.length === 3 && r.msgs.some((x) => /^done/.test(x)), r);
+    }
+    // Regelbild während der Kopfphase einer Sitzung: wer wird gesperrt?
+    {
+      let snap = null;
+      const u = P('https://cdn.kadri-a.test/hold');
+      W.hang = (x) => x === u;
+      const pending = req(W, top(), { url: u, purpose: 'subtitle', anonymous: false }, { wait: 150 });
+      await tick(120);
+      snap = Array.from(W.rules.values());
+      const q = (url, o) => Object.assign({ url, method: 'GET', tabId: -1, initiator: 'x' }, o || {});
+      ok('Kopfphase: eigener Schritt zu fremder Site gesperrt', blocked(snap, q('https://cdn.kadri-b.test/a')), decide(snap, q('https://cdn.kadri-b.test/a')));
+      ok('Kopfphase: eigener Schritt zu http derselben Site gesperrt', blocked(snap, q('http://cdn.kadri-a.test/a')), '');
+      ok('Kopfphase: eigener Schritt zu https derselben Site erlaubt', !blocked(snap, q('https://cdn.kadri-a.test/a')), '');
+      ok('Kopfphase: Helfer-Kanal POST /p1/ch/hs auf 127.0.0.1:47899 erlaubt (bestehende Ausnahme)', decide(snap, q('http://127.0.0.1:47899/p1/ch/hs', { method: 'POST' })) === 'allow', '');
+      ok('Kopfphase: Helfer-Kanal POST /p1/pair/m0 und /p1/ch/rec erlaubt', decide(snap, q('http://127.0.0.1:47899/p1/pair/m0', { method: 'POST' })) === 'allow' && decide(snap, q('http://127.0.0.1:47899/p1/ch/rec', { method: 'POST' })) === 'allow', '');
+      for (const [l, x] of [['GET /p1/ch/hs', q('http://127.0.0.1:47899/p1/ch/hs')], ['POST anderer Pfad', q('http://127.0.0.1:47899/p1/x', { method: 'POST' })],
+        ['POST alter Port 47811', q('http://127.0.0.1:47811/p1/ch/hs', { method: 'POST' })], ['POST localhost:47899', q('http://localhost:47899/p1/ch/hs', { method: 'POST' })],
+        ['POST [::1]:47899', q('http://[::1]:47899/p1/ch/hs', { method: 'POST' })], ['POST 127.0.0.1:47899 mit Zugangsdaten', q('http://u@127.0.0.1:47899/p1/ch/hs', { method: 'POST' })]])
+        ok('Kopfphase: Helfer-Kanal ' + l + ' gesperrt (keine allgemeine Loopback-Ausnahme)', blocked(snap, x), decide(snap, x));
+      ok('Kopfphase: Anfrage einer Webseite (Tab) zu B nicht betroffen', !blocked(snap, q('https://cdn.kadri-b.test/a', { tabId: 7, initiator: 'www.kadri-b.test' })), '');
+      ok('Kopfphase: Service Worker einer Webseite (ohne Tab, fremder Initiator) zu B nicht betroffen', !blocked(snap, q('https://cdn.kadri-b.test/a', { initiator: 'www.kadri-b.test' })), '');
+      const ids = snap.filter((r) => r.action.type === 'block' && !BASE.includes(r.id));
+      ok('Kopfphase: Sperrregeln nur für Kadris eigene Anfragen (OWN: tabIds [-1] + Initiator)', ids.length >= 1 && ids.every((r) => JSON.stringify(r.condition.tabIds) === '[-1]' && JSON.stringify(r.condition.initiatorDomains) === '["x"]'), ids);
+      ok('Kopfphase: Sperrregeln unter der Priorität des Helfer-Kanals (10) und der genauen Freigabe (20)', ids.length >= 1 && ids.every((r) => r.priority < 10), ids.map((r) => [r.id, r.priority]));
+      W.hang = null;
+      await pending;
+      // (die hängende Anfrage bleibt offen: Porttrennung räumt im echten Browser auf; hier neue Welt)
+    }
+    // Lebenszyklus: Installationsfehler, stille Ablehnung, Abbruch an jeder Stelle, Neustart mit verwaisten Regeln
+    {
+      const W2 = world();
+      await tick(50);
+      W2.failAdd = (r) => r.action && r.action.type === 'block' && !BASE.includes(r.id);
+      const u = P(S); W2.chains[u] = P(SW);
+      let r = await run(W2, top(), { url: u, purpose: 'subtitle', anonymous: false });
+      ok('Installationsfehler der Sperrregel → kein Abruf, Fehler', r.fetched === 0 && r.msgs.some((x) => /^error/.test(x)), r);
+      W2.failAdd = null;
+      r = await run(W2, top(), { url: P(SB), purpose: 'subtitle', anonymous: true });
+      ok('danach: Grundstellung wiederhergestellt, anonyme Anfrage läuft', r.fetched === 1 && baseline(W2), [r.msgs, Array.from(W2.rules.keys())]);
+      W2.dropAdd = (r) => r.action && r.action.type === 'block' && !BASE.includes(r.id);
+      r = await run(W2, top(), { url: P(S), purpose: 'subtitle', anonymous: false });
+      ok('Sperrregel still nicht übernommen (Prüfung) → kein Abruf', r.fetched === 0 && r.msgs.some((x) => /^error/.test(x)), r);
+      W2.dropAdd = null;
+      r = await run(W2, top(), { url: P(S), purpose: 'subtitle', anonymous: false });
+      ok('Positivkontrolle danach: Sitzungsanfrage läuft wieder', r.fetched === 1 && r.cred === 'include', r);
+      for (const [label, pred] of [['beim Setzen der Sperrregel', (o) => (o.addRules || []).some((x) => x.action.type === 'block' && !BASE.includes(x.id))],
+        ['beim Setzen von Regel 80 mit Ausnahme', (o) => (o.addRules || []).some((x) => x.id === 80 && x.condition.excludedRequestDomains)]]) {
+        const v = P(S);
+        r = await run(W2, top(), { url: v, purpose: 'subtitle', anonymous: false }, { disconnectOn: pred });
+        ok('Porttrennung ' + label + ' → nie gesendet', !r.sent.includes(v) && r.fetched === 0, r);
+        await tick(60);
+        ok('Porttrennung ' + label + ' → danach Grundstellung', baseline(W2), Array.from(W2.rules.keys()));
+      }
+      // Neustart des Service Workers mitten in der Kopfphase: Sitzungsregeln überleben, die neue Welt räumt vor dem ersten Abruf auf
+      const W3 = world();
+      await tick(50);
+      const h = P(S);
+      W3.hang = (x) => x === h;
+      req(W3, top(), { url: h, purpose: 'subtitle', anonymous: false }, { wait: 100 });
+      await tick(150);
+      const orphan = Array.from(W3.rules.values()).filter((x) => !BASE.includes(x.id) || (x.id === 80 && x.condition.excludedRequestDomains));
+      const W4 = world({ rules: W3.rules, session: W3.session });
+      const v = P(SB);
+      r = await run(W4, top('https://www.kadri-b.test/'), { url: v, purpose: 'subtitle', anonymous: true });
+      ok('Neustart mit verwaisten Regeln der Kopfphase (' + orphan.map((x) => x.id).join(',') + '): erste Anfrage zu B gesendet', orphan.length > 0 && r.sent.includes(v), [orphan.map((x) => x.id), r]);
+      ok('Neustart: danach Grundstellung', baseline(W4), Array.from(W4.rules.keys()));
+    }
+  }
+
+  // ---------- N-H1-6: Sitzungsabsicht nur bei booleschem anonymous: false ----------
+  {
+    const W = world();
+    await tick(50);
+    const T = 'https://cdn.kadri-a.test/x';
+    if (!FF) {
+      let r = await run(W, top(), { url: P(T), purpose: 'subtitle', anonymous: false });
+      ok('anonymous: false (boolesch) → Sitzung', r.fetched === 1 && r.cred === 'include', r);
+    }
+    for (const [label, a] of [['fehlt', undefined], ['"false"', 'false'], ['0', 0], ['null', null], ['"true"', 'true'], ['1', 1], ['{}', {}]]) {
+      const m = { url: P(T), purpose: 'subtitle' };
+      if (a !== undefined) m.anonymous = a;
+      let r = await run(W, top(), m);
+      ok('anonymous ' + label + ' (Zweck subtitle) → nie Sitzung (omit)', r.fetched === 1 && r.cred === 'omit', r);
+      const d = { url: P(T), purpose: 'diagnose' };
+      if (a !== undefined) d.anonymous = a;
+      r = await run(W, top(), d);
+      ok('anonymous ' + label + ' (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)', r.fetched === 0 && r.msgs.some((x) => /^error:nicht erlaubt/.test(x)), r);
+    }
+    const r = await run(W, top(), { url: P(T), purpose: 'diagnose', anonymous: true });
+    ok('Diagnose A/B (anonymous: true) bleibt möglich (omit)', r.fetched === 1 && r.cred === 'omit', r);
+  }
+
+  // ---------- N-H1-5: Dokumentidentität (documentId) ----------
+  if (!FF) {
+    const W = world();
+    await tick(50);
+    const T = 'https://cdn.kadri-a.test/x';
+    for (const [label, s] of [['fehlt', top(undefined, { documentId: undefined })], ['leer', top(undefined, { documentId: '' })], ['Zahl', top(undefined, { documentId: 5 })], ['Objekt', top(undefined, { documentId: {} })]]) {
+      if (label === 'fehlt') delete s.documentId;
+      const r = await run(W, s, { url: P(T), purpose: 'subtitle', anonymous: false });
+      ok('documentId ' + label + ' → keine Sitzung (kein Ersatz über die Tab-Adresse)', r.fetched === 1 && r.cred === 'omit', r);
+      const d = await run(W, s, { url: P(T), purpose: 'diagnose', anonymous: false });
+      ok('documentId ' + label + ' → Diagnose C keine Anfrage', d.fetched === 0, d);
+    }
+    const r = await run(W, top(), { url: P(T), purpose: 'subtitle', anonymous: false });
+    ok('documentId vorhanden (Zeichenkette) → Sitzung (Positivkontrolle)', r.fetched === 1 && r.cred === 'include', r);
+  }
+
+  // ---------- N-H1-4: Firefox-Prelude gibt den Zweck weiter; Diagnose C nie scheinbar angemeldet ----------
+  if (FF) {
+    // echte Funktion GM_xmlhttpRequest aus firefox/prelude.js (Klammerabgleich), mit nachgebautem Port
+    const pre = fs.readFileSync(path.join(ROOT, 'firefox', 'prelude.js'), 'utf8');
+    const posted = [];
+    let gm = null;
+    try {
+      const at = pre.indexOf('function GM_xmlhttpRequest(o) {');
+      let i = pre.indexOf('{', at), depth = 0, end = -1;
+      for (; i < pre.length; i++) { if (pre[i] === '{') depth++; else if (pre[i] === '}' && --depth === 0) { end = i + 1; break; } }
+      const purposes = /const PURPOSES = \[[^\]]*\];/.exec(pre);
+      const port = { onMessage: { addListener() {} }, onDisconnect: { addListener() {} }, postMessage: (x) => posted.push(x), disconnect() {} };
+      const pctx = { api: { runtime: { id: 'x', connect: () => port } }, console, setTimeout, clearTimeout, btoa, atob, URL };
+      vm.createContext(pctx);
+      vm.runInContext('const toB64 = (u8) => ""; const binOf = (d) => null; const fromB64 = (s) => new Uint8Array(0);\n' + (purposes ? purposes[0] : '') + '\n' + pre.slice(at, end) + '\n;globalThis.gm = GM_xmlhttpRequest;', pctx);
+      gm = pctx.gm;
+    } catch (e) { console.log('INFO Firefox-Prelude im Nachbau nicht ausführbar: ' + String(e.message || e).slice(0, 120)); }
+    ok('Firefox-Prelude: GM_xmlhttpRequest im Nachbau ausführbar', !!gm, '');
+    if (gm) {
+      gm({ method: 'GET', url: 'https://cdn.kadri-a.test/x', kadriPurpose: 'diagnose', anonymous: false });
+      gm({ method: 'GET', url: 'https://cdn.kadri-a.test/x', kadriPurpose: 'unbekannt' });
+      ok('Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben', posted[0] && posted[0].purpose === 'diagnose', posted[0]);
+      ok('Firefox-Prelude: unbekannter Zweck → leer', posted[1] && posted[1].purpose === '', posted[1]);
+      ok('Firefox-Prelude: anonymous immer boolesch', posted.every((x) => typeof x.anonymous === 'boolean'), posted);
+    }
+    const W = world();
+    await tick(50);
+    const r = await run(W, top(undefined, { documentLifecycle: undefined }), { url: 'https://cdn.kadri-a.test/d', purpose: 'diagnose', anonymous: false });
+    ok('Firefox: Diagnose C (ohne documentLifecycle) → keine Anfrage, Ablehnung', r.fetched === 0 && r.msgs.some((x) => /keine Sitzung in diesem Kontext/.test(x)), r);
+  }
+
+  // ---------- N-H1-8: wahrheitsgemäßer Diagnosetext bei Kontextverweigerung (src/080) ----------
+  if (!FF) {
+    const src = fs.readFileSync(path.join(ROOT, 'src', '080-helper-app.js'), 'utf8');
+    const m = /function hdlDiagErr\([\s\S]*?\n {2}\}\n/.exec(src);
+    let f = null;
+    try { if (m) { const c = { }; vm.createContext(c); vm.runInContext(m[0] + ';globalThis.f = hdlDiagErr;', c); f = c.f; } } catch (e) { f = null; }
+    ok('Diagnose: Fehlertext-Funktion hdlDiagErr vorhanden', !!f, 'fehlt');
+    if (f) {
+      const ctxRef = f('nicht erlaubt: keine Sitzung in diesem Kontext');
+      ok('Diagnose: Kontextverweigerung → „nicht zulässig …“, nicht „Netzschutz“', /nicht zulässig/.test(ctxRef) && !/Netzschutz/.test(ctxRef), ctxRef);
+      ok('Diagnose: eigenes Netz → „gesperrt (Netzschutz)“', f('nicht erlaubt: Adresse im eigenen Netz') === 'gesperrt (Netzschutz)', f('nicht erlaubt: Adresse im eigenen Netz'));
+      const rd = f('Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt');
+      ok('Diagnose: gesperrte Weiterleitung → benannt, ohne Adresse', /Weiterleitung/.test(rd) && !/https?:/.test(rd), rd);
+      ok('Diagnose: sonstiger Fehler → „Netzwerkfehler“', f('Failed to fetch') === 'Netzwerkfehler', f('Failed to fetch'));
+    }
+    // Hintergrund: gescheiterte Sitzungsanfrage meldet die Möglichkeit einer gesperrten Weiterleitung (ohne Adresse)
+    const W = world();
+    await tick(50);
+    const a = P('https://cdn.kadri-a.test/r'); W.chains[a] = P('https://cdn.kadri-b.test/x');
+    const r = await run(W, top(), { url: a, purpose: 'diagnose', anonymous: false });
+    ok('Hintergrund: gesperrter Schritt → Fehlertext nennt die Weiterleitung, ohne Adresse', r.msgs.length === 1 && /Weiterleitung/.test(r.msgs[0]) && !/kadri-b/.test(r.msgs[0]), r.msgs);
+  }
+
+  const pass = out.filter(Boolean).length;
+  console.log('ERGEBNIS: ' + pass + ' von ' + out.length);
+  process.exitCode = pass === out.length && out.length ? 0 : 1;
+})().catch((e) => { console.error(e); process.exitCode = 1; });
