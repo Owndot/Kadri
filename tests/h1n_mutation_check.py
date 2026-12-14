@@ -177,6 +177,17 @@ NEW.update({
     'H1N-Z4x': ('Z4 (fetch ohne AbortSignal) + Abbruchprüfung vor dem Versand entfernt: Trennung in der Regelphase sendet trotzdem',
                 [PRESEND, NOSIG], ['h1nb'], TRENN),
 })
+# Nachtrag nach dem Lauf an 77b49a0: H1N-EMPTY bleibt unerkannt, weil die Verweisprüfung (manifestProblems: „verwiesenes Skript
+# leer“) die leere content.js ebenfalls meldet – gemessen: productProblems am Mutanten weiter ≠ [] (nur die Verweismeldung).
+# Redundante Grenze wie Z4. EMPTYx entfernt beide Stellen; vorab benannt: 0-Byte-content.js und leeres verwiesenes page.js
+# werden kein Befund mehr (FAIL); „nur Leerraum“ bleibt durch die Shadow-DOM-Prüfung ein Befund (erwartet OK).
+NOREF = (GUARD, "  if (/\\.js$/i.test(rel) && !fs.readFileSync(full, 'utf8').trim()) out.push(from + ': verwiesenes Skript leer (' + rel + ')');\n", "")
+NEW.update({
+    'H1N-EMPTYx': ('Wächter akzeptiert leere content.js und leere verwiesene Skripte (beide Prüfungen entfernt)',
+                   [NEW['H1N-EMPTY'][1][0], NOREF], ['h1ng'],
+                   [('h1ng', 'Wächter: content.js leer (0 Byte) → Befund'), ('h1ng', 'Wächter: manifest.json verweist auf leeres Skript → Befund')]),
+})
+H.WT_ACT['H1N-EMPTYx'] = 'Bau'
 for k, (desc, edits, testers, expect) in NEW.items():
     P.M[k] = (edits, [])
     P.PLAN[k] = (testers, [])
