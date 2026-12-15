@@ -1,0 +1,4 @@
+# Die SHA-256-Werte beziehen sich auf die ursprünglichen Bytes der Prüfunterlagen.
+* -text
+Testprotokolle/** -text
+Testprotokolle/Index.csv whitespace=cr-at-eol

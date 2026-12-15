@@ -1,0 +1,2 @@
+PASS: actual client pins probe total with/without ETag, rejects eight-to-six shrink, accepts exact window with absent total
+PASS: actual rejected-upload/status cancellation drops queued batch, aborts active GET/POST, frees slots exactly once; independent jobs/errors/timeouts/late callbacks settle

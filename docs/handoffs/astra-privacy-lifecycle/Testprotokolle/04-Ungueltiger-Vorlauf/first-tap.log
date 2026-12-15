@@ -1,0 +1,39 @@
+MEAS synthetisch HTMLElement.click() auf Kadris Knopf: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): HTMLElement.click() auf Kadris Knopf → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch dispatchEvent(new MouseEvent("click")) auf Kadris Knopf: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): dispatchEvent(new MouseEvent("click")) auf Kadris Knopf → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Zeiger-/Mausfolge (pointerdown … click) als synthetische Ereignisse: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Zeiger-/Mausfolge (pointerdown … click) als synthetische Ereignisse → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Tastatur (keydown/keypress/keyup Enter und Leertaste) als synthetische Ereignisse: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Tastatur (keydown/keypress/keyup Enter und Leertaste) als synthetische Ereignisse → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Klick auf den Host (document.elementFromPoint): {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Klick auf den Host (document.elementFromPoint) → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS echte Maus: {"decoded": true, "probes": [{"auth": false, "cookies": ["lax", "strict"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/videos/h1real.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}], "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-AZ9BSZQ", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}, "tapped": true}
+OK   P3-1 positiv: echter Tipp (Playwright-Maus, isTrusted) → genau eine angemeldete Probe mit Cookie, Wiedergabe  – {'decoded': True, 'probes': [{'path': '/videos/h1real.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46686)
+Traceback (most recent call last):
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 442, in handle
+    self.handle_one_request()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/http/server.py", line 408, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 720, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+OK   P3-1: Quellwechsel der Seite nach dem echten Tipp → keine weitere angemeldete Probe  – []
+MEAS echte Tastatur: {"decoded": true, "focused": true, "probes": [{"auth": false, "cookies": ["lax", "strict"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/videos/h1key.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}]}
+OK   P3-1 positiv: echte Tastatur (Enter auf dem Knopf) → genau eine angemeldete Probe, Wiedergabe  – {'decoded': True, 'probes': [{'path': '/videos/h1key.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+INVALID P3-1 Relais (Positivkontrolle) – Kadri-Knopf im Hauptfenster oder Video im iframe nicht erreicht
+MEAS Relais iframe Prüffall: {"playerOpen": false, "probes": [], "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-A6Z67YE", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}, "tapped": true}
+OK   P3-1: echter Tipp oben, Video ohne CORS im eingebetteten Fenster (Relais) → keine angemeldete Probe  – []
+ERGEBNIS: 9 von 9
+STATUS: PASS 9, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0

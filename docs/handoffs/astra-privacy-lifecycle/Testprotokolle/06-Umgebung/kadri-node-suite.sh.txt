@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+for file in tests/*check.js; do
+ name=$(basename "$file" .js)
+ case "$name" in
+ confidential_names_check|h1_artifact_guard_check|h1n_guard_build_check) continue;;
+ guard_check) set -- chrome/background.js;;
+ ff_net_check) set -- firefox/background.js;;
+ *) set --;;
+ esac
+ if node "$file" "$@" >"/tmp/kadri-checks/$name.log" 2>&1; then echo "$name OK"; else tail -20 "/tmp/kadri-checks/$name.log"; exit 1; fi
+done

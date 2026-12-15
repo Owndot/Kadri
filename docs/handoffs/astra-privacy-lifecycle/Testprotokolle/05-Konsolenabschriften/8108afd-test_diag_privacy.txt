@@ -1,0 +1,14 @@
+OK   Start anonym
+FAIL Synthetischer Klick zeigt keine Vollfassung
+FAIL Tastatur öffnet aktuellen Bericht
+FAIL Weder Abfrage noch Fragment im Bericht
+OK   Zwischenablage entspricht dem Feld
+OK   Wechsel zu anonym entfernt Adressen
+FAIL Erneutes Öffnen ersetzt und leert alten Dialog
+FAIL Schließen leert Text vor Entfernen
+OK   Kontrolle ohne Clipboard-API
+OK   Manuelle Auswahl bleibt im Dialog
+FAIL Kein Ersatzfeld im Seitendokument
+FAIL Ehrlicher Kopierstatus
+FAIL pagehide entfernt den Dialog
+ERGEBNIS: 5 von 13
