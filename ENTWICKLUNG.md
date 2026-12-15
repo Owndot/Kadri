@@ -1,5 +1,14 @@
 # Kadri – Entwicklung
 
+## Diagnose im Entwicklungsbranch
+
+[Architekturentscheidung und Prüfergebnisse](docs/diagnose-datenschutz.md) zum Stand `8108afd`.
+Die Vollfassung wird im Dialog erst auf echte Auswahl erstellt. Sie enthält weiterhin Adressen und Kennungen.
+Vor der nächsten Übernahme mit `tools/sync-src.sh` die lokalen Änderungen in `src/` abgleichen.
+
+Für die Sitzungsgrenzen dieses Stands gilt der [H1-Entwicklerbericht](docs/handoffs/P0-HARDENING-H1-NOGO-FIXES.md).
+Die folgenden Erläuterungen zu 1.12.13 und 1.12.14 beschreiben frühere Versionen.
+
 ## Aufbau
 
 Je Browser eine eigene, vollständige Erweiterung – doppelte Dateien sind gewollt (jeder Browser für sich, robuster):
