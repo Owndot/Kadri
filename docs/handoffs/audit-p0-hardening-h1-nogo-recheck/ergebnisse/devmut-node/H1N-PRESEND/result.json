@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "e4d4bef92ea1d09748165c147f16db42f53f3daa4b21f00a48af00cb3a935427",
+ "erwartungen": [
+  {
+   "tester": "h1nb",
+   "zusicherung": "Porttrennung beim Setzen der Sperrregel → nie gesendet",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1nb",
+   "zusicherung": "Porttrennung beim Setzen von Regel 80 mit Ausnahme → nie gesendet",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

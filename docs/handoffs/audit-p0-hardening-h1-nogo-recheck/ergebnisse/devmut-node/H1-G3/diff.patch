@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..a7b8133 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -429,7 +429,6 @@ api.runtime.onConnect.addListener((port) => {
+     if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
+     // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed – sonst anonym bzw. für 'refuse'-Zwecke gar nicht
+     const session = !no && sessionAllowed(m, port.sender);
+-    if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+     m.anonymous = !session;
+     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
+     // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),

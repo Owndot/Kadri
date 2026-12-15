@@ -1,0 +1,13 @@
+CTRL b3dev 0 RESULT B3 Medienepochen PASS 35/35
+CTRL bind 0 RESULT dash-bind PASS 34/34
+CTRL contract 0 RESULT Evidenzvertrag (Verbraucher) PASS 23/23
+CTRL epoch 0 RESULT dash-epoch PASS 13/13
+CTRL fresh 0 ERGEBNIS: 32 von 32
+CTRL h1ctx 0 ERGEBNIS: 209 von 209
+CTRL h1ctxff 0 ERGEBNIS: 200 von 200
+CTRL h1guard 0 ERGEBNIS: 26 von 26
+CTRL h1nb 0 ERGEBNIS: 145 von 145
+CTRL h1nbff 0 ERGEBNIS: 20 von 20
+CTRL h1ng 0 ERGEBNIS: 28 von 28
+CTRL probe 0 ERGEBNIS: 55 von 55
+M1 NUR-BROWSER

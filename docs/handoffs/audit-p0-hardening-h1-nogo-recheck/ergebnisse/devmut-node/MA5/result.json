@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "d758b3b85e690dd09f88bfef65d0ab4e1183dd794b0cfd3bf8a96f78502a99db",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "MA5 Regel 80",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "dnr"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "0f9fa81cf74abfe2eb9286c91f21c1a960d98231a0bce4dc6df0ee7a5da90afc",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "documentLifecycle prerender, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "documentLifecycle cached (Back/Forward-Cache), Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

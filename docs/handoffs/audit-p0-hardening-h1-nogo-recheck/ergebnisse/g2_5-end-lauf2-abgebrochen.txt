@@ -1,0 +1,19 @@
+INFO Abschnitt g2
+OK G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [], []]
+OK G2 https→http gleiche Site: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "abchfbevwl7q"}
+OK G2 https→http→https Rückkehr: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [], []]
+OK G2 https→http→https Rückkehr: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "aqdbca9kqkzl"}
+OK G2 http-Dokument → https derselben Site: 0 Anfragen :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G2 http-Dokument → http derselben Site, anderer Port (Positivkontrolle) :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [["http", "cdn.kadri-a.test", 28081, "GET", ["plax"], false]]]
+INVALID G2 HSTS: Dokument auf dem http/https-Port nicht geöffnet
+INFO Abschnitt g3
+INVALID g3: Prüferabbruch 'NoneType' object has no attribute 'evaluate'
+INFO Abschnitt g4
+OK G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler :: [[], {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "d1"}]
+OK G4 während der Wartezeit standen 82/83 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G4 nach Fehler Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 Körperphase: Regeln schon in Grundstellung, anderer Abruf läuft parallel :: [[40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], [["https", "www.kadri-b.test", 28443, "GET", [], false]]]
+OK G4 Körperphase: Antwort vollständig (Positivkontrolle) :: {"error": null, "status": 200}
+OK G4 Kopf-Zeitgrenze: Fehler an den Aufrufer, später freigegebene Weiterleitung erreicht B nicht :: [{"error": "timeout", "id": "d3"}, []]
+OK G4 nach Zeitgrenze Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+INFO Abschnitt g4sw

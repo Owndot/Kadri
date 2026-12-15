@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "55b8ae1b50a24b2db107e5fb6648d3ca2ca9a241e841ffe632c1c0cb4386ab11",
+ "erwartungen": [
+  {
+   "tester": "h1ctxff",
+   "zusicherung": "Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck \"subtitle\" → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctxff",
+   "zusicherung": "iframe A unter fremder Hauptseite B (A→B), Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

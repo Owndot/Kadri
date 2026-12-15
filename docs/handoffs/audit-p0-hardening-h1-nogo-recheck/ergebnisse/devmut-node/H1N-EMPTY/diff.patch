@@ -1,0 +1,14 @@
+diff --git a/tools/artifact-guard.js b/tools/artifact-guard.js
+index bd379e4..bb0b2b2 100644
+--- a/tools/artifact-guard.js
++++ b/tools/artifact-guard.js
+@@ -88,8 +88,7 @@ function productProblems(dir) {
+   if (!fs.statSync(dir).isDirectory()) throw new Error('kein Verzeichnis');
+   let content = null;
+   try { content = fs.readFileSync(path.join(dir, 'content.js'), 'utf8'); } catch (e) { out.push('content.js fehlt'); }
+-  if (content !== null && !content.trim()) out.push('content.js leer');
+-  else if (content !== null) {
++  if (content) {
+     const closed = (content.match(/attachShadow\s*\(\s*\{\s*mode\s*:\s*'closed'\s*\}\s*\)/g) || []).length;
+     const all = (content.match(/attachShadow\s*\(/g) || []).length;
+     if (closed !== 1 || all !== 1) out.push("content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen " + closed + ', insgesamt ' + all + ')');

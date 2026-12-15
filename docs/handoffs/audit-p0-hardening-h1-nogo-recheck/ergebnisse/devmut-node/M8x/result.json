@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "38717a33f9be919234ee54f737da9cc8d762dc81fc2083b228852ec08a9577be",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "kein Abruf: andere Site",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel fremde Site → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

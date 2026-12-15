@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "890290d0f2a52f46ae9b98842b542c9802b70e208ea411c2eb62cef18dce827b",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Knopf: Wechsel während der Planantwort",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Player: Wechsel während der Planantwort",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

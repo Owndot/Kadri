@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "00337ba30d75aa18e9bcff84b62bc86b504cdfa035deb7da9e1f0ebea5c5cf78",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "iframe A unter fremder Hauptseite B (A→B), Diagnose „mit Browsersitzung“ → gar keine Anfrage",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

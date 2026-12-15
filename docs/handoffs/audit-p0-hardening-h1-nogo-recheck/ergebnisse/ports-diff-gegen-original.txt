@@ -1,0 +1,194 @@
+== a_auth_redirect_e2e.py: portiert
+--- orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_auth_redirect_e2e.py	2026-12-06 23:57:08.000000000 +0000
++++ ports/a_auth_redirect_e2e.py	2026-12-14 23:38:48.924290822 +0000
+@@ -47,6 +47,9 @@
+             r = call({'url': url, 'kadriPurpose': 'subtitle'})
+             h = A.hops(tag)
+             A.info(label + ': Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)', [(x['scheme'], x['host'], x['cookies'], x['auth']) for x in h])
++            if not allowed:   # (Port N-H1-1) zweiter Schritt nie gesendet, Aufrufer erhält nur einen Fehler
++                A.ok(label + ' (Port N-H1-1): zweiter Schritt nie gesendet (0 Anfragen), Aufrufer erhält nur einen Fehler ohne Status',
++                     len(h) == 1 and bool(r.get('error')) and not str(r.get('error')).startswith('keine Antwort') and r.get('status') is None, (h, r)); continue
+             if len(h) != 2:
+                 A.invalid(label + ': Schrittzahl %d statt 2' % len(h), r); continue
+             if allowed:
+== a_auth_redirect_ui_e2e.py: portiert
+--- orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_auth_redirect_ui_e2e.py	2026-12-06 23:57:08.000000000 +0000
++++ ports/a_auth_redirect_ui_e2e.py	2026-12-14 23:38:48.924332189 +0000
+@@ -38,9 +38,9 @@
+     U.mouse(pg, sb[0], sb[1])
+     h = U.wait(lambda: (lambda x: x if len(x) >= 2 else None)(A.hops(tag)), 12) or A.hops(tag)
+     A.info(label + ': Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)', [(x['scheme'], x['host'], x['cookies'], x['auth']) for x in h])
+-    if len(h) < 2: A.invalid(label + ': Weiterleitungskette nicht erreicht', h); return
++    if len(h) < 1: A.invalid(label + ': erster Schritt nicht erreicht', h); return
+     A.ok(label + ': erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies', bool(h[0]['cookies']), h[0])
+-    A.ok(label + ': Weiterleitungsschritt ohne Cookies und ohne Authorization', not h[-1]['cookies'] and not h[-1]['auth'], h[-1])
++    A.ok(label + ' (Port N-H1-1): Weiterleitungsschritt nie gesendet (0 Anfragen nach dem ersten Schritt)', len(h) == 1, h)
+     pg.keyboard.press('Escape'); time.sleep(0.5)
+ 
+ def main():
+== a_auth_reference_e2e.py: unverändert (Hilfsoriginal)
+== a_bridge_probe.js: portiert
+--- orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_bridge_probe.js	2026-12-06 23:57:08.000000000 +0000
++++ ports/a_bridge_probe.js	2026-12-14 23:38:48.924045236 +0000
+@@ -79,7 +79,7 @@
+ async function send(W, sender, m, wait = 120) {
+   const n = W.calls.length;
+   const p = open(W, sender);
+-  p.on(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
++  p.on(Object.assign({ t: 'req', method: 'GET', headers: {}, anonymous: false }, m));
+   await sleep(wait);
+   const c = W.calls.slice(n);
+   return { p, calls: c, sent: c.filter((x) => !x.aborted), cred: c.length ? c[c.length - 1].cred : null, msgs: p.msgs.map((x) => x.t + (x.msg ? ':' + x.msg : '') + (x.type ? ':' + x.type : '')) };
+@@ -180,7 +180,7 @@
+       W.hooks[hook] = async () => { if (!fired && port) { fired = true; port.disconnect(); } };
+       const n = W.calls.length;
+       port = open(W, top());
+-      port.on(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
++      port.on(Object.assign({ t: 'req', method: 'GET', headers: {}, anonymous: false }, m));
+       await sleep(200);
+       const c = W.calls.slice(n);
+       ok('Lebensdauer: Trennung ' + label + ' → keine gesendete Anfrage (fetch nicht oder nur mit abgebrochenem Signal)', fired && c.every((x) => x.aborted), { fired, calls: c.map((x) => ({ cred: x.cred, aborted: x.aborted })) });
+@@ -190,19 +190,19 @@
+     W = world(); await sleep(30);
+     let release = null;
+     W.hooks.fetch = () => new Promise((r) => { release = r; });
+-    const p1 = open(W, top()); p1.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: TGT + '?hold' });
++    const p1 = open(W, top()); p1.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: TGT + '?hold' });
+     await sleep(60);
+-    const p2 = open(W, top()); p2.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: TGT + '?queued' });
++    const p2 = open(W, top()); p2.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: TGT + '?queued' });
+     await sleep(40); p2.disconnect(); W.hooks.fetch = null; release(); await sleep(150);
+     const q = W.calls.filter((x) => /queued/.test(x.u));
+     ok('Lebensdauer: Trennung während der Wartezeit am Kopf-Tor → wartende Anfrage nie gesendet', q.every((x) => x.aborted), q);
+     // Nebenläufigkeit: anonyme Anfrage an fremde Site während einer Sitzungsausnahme
+     W = world(); await sleep(30);
+     release = null; W.hooks.fetch = () => new Promise((r) => { release = r; });
+-    const s1 = open(W, top()); s1.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: TGT + '?sess' });
++    const s1 = open(W, top()); s1.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: TGT + '?sess' });
+     await sleep(60);
+     const exc = r80(W) && r80(W).condition.excludedRequestDomains;
+-    const s2 = open(W, top({ frameId: 2 })); s2.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: 'https://cdn.audit-b.example/x' });
++    const s2 = open(W, top({ frameId: 2 })); s2.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: 'https://cdn.audit-b.example/x' });
+     await sleep(60);
+     const before = W.calls.filter((x) => /audit-b/.test(x.u)).length;
+     W.hooks.fetch = null; release(); await sleep(150);
+@@ -214,7 +214,7 @@
+     // ---------- Regel 81: Form und Lebensdauer ----------
+     W = world(); await sleep(30);
+     release = null; W.hooks.fetch = () => new Promise((r) => { release = r; });
+-    const h = open(W, top()); h.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: TGT + '?r81' });
++    const h = open(W, top()); h.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: TGT + '?r81' });
+     await sleep(60);
+     const R81 = r81(W), R80 = r80(W);
+     ok('Regel 81 während der Kopfphase einer https-Sitzung vorhanden (regexFilter ^http://, requestDomains Site, OWN, Priorität > 80)',
+@@ -226,7 +226,7 @@
+     W = world(); await sleep(30);
+     release = null; W.hooks.fetch = () => new Promise((r) => { release = r; });
+     const hp = 'http://www.audit-a.example/s';
+-    const h2 = open(W, top({ url: hp, origin: 'http://www.audit-a.example', tab: { id: 3, url: hp } })); h2.on({ t: 'req', method: 'GET', headers: {}, purpose: 'subtitle', url: 'http://cdn.audit-a.example/x' });
++    const h2 = open(W, top({ url: hp, origin: 'http://www.audit-a.example', tab: { id: 3, url: hp } })); h2.on({ t: 'req', method: 'GET', headers: {}, anonymous: false, purpose: 'subtitle', url: 'http://cdn.audit-a.example/x' });
+     await sleep(60);
+     ok('http-Dokument: Sitzung (include) ohne Regel 81', W.calls.length === 1 && W.calls[0].cred === 'include' && !r81(W), { calls: W.calls.map((x) => x.cred), rules: rulesNow(W).map((x) => x.id) });
+     W.hooks.fetch = null; release(); await sleep(100);
+== a_diag_ui_e2e.py: unverändert (Hilfsoriginal)
+== a_guard_edges.js: unverändert (Hilfsoriginal)
+== a_hops_e2e.py: portiert
+--- orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_hops_e2e.py	2026-12-06 23:57:08.000000000 +0000
++++ ports/a_hops_e2e.py	2026-12-14 23:38:48.924233277 +0000
+@@ -144,17 +144,20 @@
+ 
+         # ---------- Weiterleitungen je Schritt ----------
+         cases = [
+-            ('https→http dieselbe Site', R(A_CDN_S, U(A_CDN_H, '/f', 'h1'), 'h1'), 'h1', [ALLS, set()]),
++            ('https→http dieselbe Site', R(A_CDN_S, U(A_CDN_H, '/f', 'h1'), 'h1'), 'h1', [ALLS]),
+             ('https→https dieselbe Site (Positiv)', R(A_CDN_S, U(A_CDN_S, '/f', 'h2'), 'h2'), 'h2', [ALLS, ALLS]),
+-            ('https→https fremde Site', R(A_CDN_S, U(B_CDN_S, '/f', 'h3'), 'h3'), 'h3', [ALLS, set()]),
++            ('https→https fremde Site', R(A_CDN_S, U(B_CDN_S, '/f', 'h3'), 'h3'), 'h3', [ALLS]),
+             ('mehrere Weiterleitungen dieselbe Site (3 Schritte)', R(A_CDN_S, R(A_WWW_S, U(A_CDN_S, '/f', 'h4'), 'h4'), 'h4'), 'h4', [ALLS, ALLS, ALLS]),
+-            ('A→B→A (Rückkehr zur Site)', R(A_CDN_S, R(B_CDN_S, U(A_CDN_S, '/f', 'h5'), 'h5'), 'h5'), 'h5', [ALLS, set(), None]),
+-            ('https→http→https dieselbe Site', R(A_CDN_S, R(A_CDN_H, U(A_CDN_S, '/f', 'h6'), 'h6'), 'h6'), 'h6', [ALLS, set(), None]),
+-            ('https→fremd→http derselben Site', R(A_CDN_S, R(B_CDN_S, U(A_CDN_H, '/f', 'h7'), 'h7'), 'h7'), 'h7', [ALLS, set(), set()]),
++            ('A→B→A (Rückkehr zur Site)', R(A_CDN_S, R(B_CDN_S, U(A_CDN_S, '/f', 'h5'), 'h5'), 'h5'), 'h5', [ALLS]),
++            ('https→http→https dieselbe Site', R(A_CDN_S, R(A_CDN_H, U(A_CDN_S, '/f', 'h6'), 'h6'), 'h6'), 'h6', [ALLS]),
++            ('https→fremd→http derselben Site', R(A_CDN_S, R(B_CDN_S, U(A_CDN_H, '/f', 'h7'), 'h7'), 'h7'), 'h7', [ALLS]),
+         ]
+         for label, url, tag, want in cases:
+             r = call({'url': url, 'kadriPurpose': 'subtitle'})
+             h = hops(tag)
++            if tag in ('h1', 'h3', 'h5', 'h6', 'h7'):   # (Port N-H1-1)
++                ok('Weiterleitung ' + label + ' (Port N-H1-1): unzulässiger Schritt und alle folgenden nie gesendet, Aufrufer erhält nur einen Fehler ohne Status',
++                   len(h) == 1 and bool(r.get('error')) and not str(r.get('error')).startswith('keine Antwort') and r.get('status') is None, (h, r))
+             if len(h) != len(want):
+                 invalid('Weiterleitung ' + label + ': Schrittzahl ' + str(len(h)) + ' statt ' + str(len(want)), (h, r)); continue
+             for i, (x, w) in enumerate(zip(h, want)):
+@@ -168,11 +171,11 @@
+             h = hops(t)
+             ok('B-Cookies vorhanden: Kontrolle – Browser hält Cookies und HTTP-Anmeldung für Site B', any(c['domain'].lstrip('.') == 'audit-b.test' for c in ctx.cookies()) and any(x['auth'] for x in hops('authseedb')),
+                sorted(set(c['name'] + '@' + c['domain'] for c in ctx.cookies())))
+-            ok('Weiterleitung A-Sitzung → B (/auth, B mit Cookies und hinterlegter HTTP-Anmeldung): Schritt B ohne Cookies und ohne Authorization',
+-               len(h) == 2 and not h[1]['cookies'] and not h[1]['auth'], h)
++            ok('Weiterleitung A-Sitzung → B (/auth, B mit Cookies und hinterlegter HTTP-Anmeldung): Schritt B nie gesendet, Aufrufer erhält nur einen Fehler (Port N-H1-1)',
++               len(h) == 1 and bool(r.get('error')) and not str(r.get('error')).startswith('keine Antwort') and r.get('status') is None, (h, r))
+             for tag in ('h3', 'h5', 'h7'):
+                 bh = [x for x in hops(tag) if x['host'].endswith('audit-b.test')]
+-                ok('B-Cookies vorhanden: Weiterleitungsschritt über B (%s) ohne B-Cookies' % tag, bh and all(not x['cookies'] and not x['auth'] for x in bh), bh)
++                ok('B-Cookies vorhanden: Weiterleitungsschritt über B (%s) nie gesendet, 0 Anfragen an B (Port N-H1-1)' % tag, not bh, bh)
+         # Authorization über Weiterleitung
+         t = 'ha'; r = call({'url': R(A_CDN_S, U(A_CDN_H, '/auth', t), t), 'kadriPurpose': 'subtitle'})
+         info('HTTP-Anmeldung: https→http derselben Site, Authorization je Schritt', [(x['scheme'], x['auth']) for x in hops(t)])
+== a_prod_ui_e2e.py: unverändert (Hilfsoriginal)
+== a_swstop_e2e.py: unverändert (Hilfsoriginal)
+== a_tap_synth_e2e.py: unverändert (Hilfsoriginal)
+== x_bridge_audit.js: nicht im Original-Prüferordner
+== z_own_mutations.py: portiert
+--- orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/z_own_mutations.py	2026-12-06 23:57:08.000000000 +0000
++++ ports/z_own_mutations.py	2026-12-14 23:38:48.927953828 +0000
+@@ -32,15 +32,15 @@
+            ['probe'], [('probe', 'P3-2 iframe frameId 4 (sonst vollständig, Tab derselben Origin) → Diagnose C: kein Abruf'),
+                        ('probe', 'P3-2 documentLifecycle prerender → Diagnose C: kein Abruf')], 'test/background.js'),
+     'Z3': ('Regel 81: Aufräumen verwaister Regel 81 nach SW-Neustart entfernt (netGuard entfernt/prüft 81 nicht mehr)',
+-           [(BG, "const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN);", "const want = NET_RULES.map((r) => r.id).concat(STRIP);"),
+-            (BG, "(r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN) &&", "(r.id >= 1000 && r.id <= 900000)) &&")],
++           [(BG, "const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN, BOUND_IDS);", "const want = NET_RULES.map((r) => r.id).concat(STRIP, BOUND_IDS);"),
++            (BG, "(r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN || BOUND_IDS.includes(r.id)) &&", "(r.id >= 1000 && r.id <= 900000) || BOUND_IDS.includes(r.id)) &&")],
+            ['probe', 'swstop'], [('probe', 'Neustart: hängende Regel 81'), ('swstop', 'Runde 0: nach dem Neustart keine Regel 81')], 'test/background.js'),
+     'Z4': ('Abbruch zwischen Freigabe (Regel 80/81) und Senden wirkungslos: fetch ohne AbortSignal',
+            [(BG, "credentials: session ? 'include' : 'omit', signal: ac.signal, redirect:", "credentials: session ? 'include' : 'omit', redirect:")],
+            ['probe'], [('probe', 'Lebensdauer: Trennung während der DNR-Installation (Regel 80/81) → keine gesendete Anfrage'),
+                        ('probe', 'Lebensdauer: Trennung nach der DNR-Installation, vor Referer-Regel → keine gesendete Anfrage')], 'test/background.js'),
+     'Z5': ('Regel 81 wird nie gesetzt (https→http-Schritt derselben Site trägt wieder Cookies)',
+-           [(BG, "addRules: [stripRule()].concat(plain.length ? [plainRule(plain)] : []) });", "addRules: [stripRule()] });")],
++           [(BG, "const want = [stripRule()].concat(plain.length ? [plainRule(plain)] : [], boundRules());", "const want = [stripRule()].concat([], boundRules());")],
+            ['probe', 'hops'], [('probe', 'Regel 81 während der Kopfphase'), ('hops', 'Weiterleitung https→http dieselbe Site Schritt 2')], 'test/background.js'),
+     'Z6': ('P3-1 Quellbindung des Tipps entfernt: jeder Klick auf Kadris Knopf gilt als echt',
+            [(PRE100, "onPlayerTap(!!e && e.isTrusted === true);", "onPlayerTap(true);")],
+@@ -67,7 +67,7 @@
+            ['probe'], [('probe', 'P3-2 iframe frameId 4 (sonst vollständig, Tab derselben Origin) → Diagnose C: kein Abruf'),
+                        ('probe', 'P3-2 tab.url about:blank → Diagnose C: kein Abruf')], 'test/background.js'),
+     'Z12': ('Regel 81 an das falsche Dokumentschema gebunden (nur für http-Dokumente statt für https-Sitzungen)',
+-           [(BG, "filter((e) => e[1] === 'https:')", "filter((e) => e[1] === 'http:')")],
++           [(BG, "const plain = Array.from(credSites).filter((e) => e[1] === 'https:')", "const plain = Array.from(credSites).filter((e) => e[1] === 'http:')")],
+            ['probe', 'hops'], [('probe', 'Regel 81 während der Kopfphase'), ('hops', 'Weiterleitung https→http dieselbe Site Schritt 2')], 'test/background.js'),
+     'Z13': ('P3-1 Quellbindung im Player-Öffner gelockert: jeder übergebene Wert (auch false) gilt als echter Tipp',
+            [('src/260-player-schliessen.js', "openBrowserPlayer(v, { userTap: trusted === true });", "openBrowserPlayer(v, { userTap: trusted !== undefined });")],
+== x_bridge_audit.js: portiert (Original aus fee02fc, SHA bd40cd3b…)
+--- orig/x_bridge_audit.js	2026-12-14 23:38:48.940605485 +0000
++++ ports/x_bridge_audit.js	2026-12-14 23:38:48.927820302 +0000
+@@ -87,7 +87,7 @@
+   });
+ }
+ const tab = (url) => ({ url, tab: { id: 7, url }, id: 'x', frameId: 0 });
+-const probe = (url, extra) => Object.assign({ t: 'req', purpose: 'media-type-probe', url }, extra || {});
++const probe = (url, extra) => Object.assign({ t: 'req', purpose: 'media-type-probe', anonymous: false, url }, extra || {});
+ const out = [];
+ const ok = (name, cond, info) => { out.push(cond); console.log((cond ? 'OK   ' : 'FAIL ') + name + (cond ? '' : '  – ' + JSON.stringify(info))); };
+ const temp = () => Array.from(rules.keys()).filter((id) => id >= 1000 && id <= 900000);
+@@ -98,7 +98,7 @@
+ // Jede Zeile meldet BEOBACHTET (Ist-Verhalten) – erwartete Sicherheitsaussagen stehen als OK/FAIL, reine
+ // Beschreibungen des Verhaltens als INFO (nicht gezählt).
+ const info = (name, v) => console.log('INFO ' + name + ' :: ' + JSON.stringify(v));
+-const S = (o) => Object.assign({ id: 'x', frameId: 0, tab: { id: 7, url: 'https://www.example.com/' }, url: 'https://www.example.com/', origin: 'https://www.example.com', documentLifecycle: 'active' }, o);
++const S = (o) => Object.assign({ id: 'x', frameId: 0, tab: { id: 7, url: 'https://www.example.com/' }, url: 'https://www.example.com/', origin: 'https://www.example.com', documentLifecycle: 'active', documentId: 'audit-doc-1' }, o);
+ let seq = 0;
+ const fresh = () => 'https://cdn.example.com/a' + (++seq) + '.mp4';
+ async function fetched(sender, m) { const n = calls.length; const msgs = await req(sender, m); return { n: calls.length - n, cred: calls.length > n ? calls[calls.length - 1].o.credentials : null, msgs }; }

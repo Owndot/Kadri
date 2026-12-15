@@ -1,0 +1,45 @@
+INFO Abschnitt g2
+OK G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [], []]
+OK G2 https→http gleiche Site: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "ar6mdklbe6kb"}
+OK G2 https→http→https Rückkehr: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [], []]
+OK G2 https→http→https Rückkehr: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "ai2yyk15fnja"}
+OK G2 http-Dokument → https derselben Site: 0 Anfragen :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G2 http-Dokument → http derselben Site, anderer Port (Positivkontrolle) :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [["http", "cdn.kadri-a.test", 28081, "GET", ["plax"], false]]]
+INFO G2 HSTS-Abfrage :: ["HSTS is HTTP Strict Transport Security: a way for sites to elect to always use HTTPS. See https://www.chromium.org/hsts.", "static_sts_domain:", "static_sts_include_subdomains:", "static_sts_observed:", "dynamic_sts_domain: kadri-h.test", "dynamic_sts_include_subdomains: true"]
+INFO G2 HSTS: Sitzungsabruf http-Dokument nach HSTS-Eintrag :: {"ankunft": [], "antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}
+OK G2 HSTS: kein Sitzungsschritt über https (anderes Schema als bei der Freigabe) – fail closed :: []
+OK G2 HSTS: Aufrufer erhält Produktfehler, keine Antwort :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "abwt3xtcjkj5"}
+INFO Abschnitt g3
+OK G3 Kopfphase: Sperrregeln 82/83 + Regel 80 mit Ausnahme aktiv, Priorität 9 unter 10/20 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G3 Kopfphase: Helfer-Kanal POST an erlaubten Pfad erreicht (Positivkontrolle) :: {"antworten": [["POST /p1/ch/hs 47899", "status 204"], ["GET /p1/ch/hs 47899", "Fehler TypeError"], ["POST /p1/other 47899", "Fehler TypeError"], ["POST /p1/ch/hs 47811", "Fehler TypeError"]], "server": [[47899, "POST", "/p1/ch/hs"]]}
+OK G3 Kopfphase: GET, anderer Pfad, alter Port 0 Anfragen :: [[47899, "POST", "/p1/ch/hs"]]
+OK G3 Kopfphase: Anfrage einer Webseite (Tab B) unbeeinflusst, mit eigenen Cookies :: [["https", "www.kadri-b.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]]
+OK G3 Kopfphase: eigener anonymer Abruf eines anderen Tabs wartet (headerGate), erbt keine Ausnahme :: []
+OK G3 nach Freigabe: Sitzungsabruf geliefert, anonymer Abruf danach ohne Cookies :: [[["https", "www.kadri-b.test", 28443, "GET", [], false]], 200]
+OK G3 danach Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G3 private Startadresse (Dokument im eigenen Netz): genau diese Adresse erreicht :: [[["http", "127.0.0.1", 28080, "GET", ["phonly", "plax"], false]], null]
+OK G3 private Startadresse → Weiterleitung auf andere Adresse desselben Hosts: 0 Anfragen :: [[["http", "127.0.0.1", 28080, "GET", ["phonly", "plax"], false]], [], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G3 private Startadresse → anderer Port: 0 Anfragen :: [[], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G3 nicht kanonische Schreibweise (127.1) breitet die Freigabe nicht aus (kein Abruf oder nur genau kanonisch) :: [[], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+INFO G3 nicht kanonische Startadresse 127.1: Ergebnis :: {"ankunft": [], "antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}
+OK G3 danach Grundstellung (keine Exact-Freigabe übrig) :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+INFO Abschnitt g4
+OK G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler :: [[], {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "d1"}]
+OK G4 während der Wartezeit standen 82/83 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G4 nach Fehler Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 Körperphase: Regeln schon in Grundstellung, anderer Abruf läuft parallel :: [[40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], [["https", "www.kadri-b.test", 28443, "GET", [], false]]]
+OK G4 Körperphase: Antwort vollständig (Positivkontrolle) :: {"error": null, "status": 200}
+OK G4 Kopf-Zeitgrenze: Fehler an den Aufrufer, später freigegebene Weiterleitung erreicht B nicht :: [{"error": "timeout", "id": "d3"}, []]
+OK G4 nach Zeitgrenze Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+INFO Abschnitt g4sw
+INVALID G4-SW Weiterleitung A→B (B mit Anmeldung): Worker nicht gestoppt
+INVALID G4-SW Challenge-Ziel B: Worker nicht gestoppt
+INFO Abschnitt g5
+OK G5 Abbruch (kadriTestAbort → GM abort) nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet :: {"A2": [], "regelnVorFreigabe": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]}
+OK G5 Abbruch (kadriTestAbort → GM abort): Regeln vor der Serverfreigabe zurückgesetzt :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G5 Abbruch (kadriTestAbort → GM abort): nächster Abruf normal (Gate frei) :: null
+OK G5 Porttrennung durch Schließen des Tabs nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet :: {"A2": [], "regelnVorFreigabe": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]}
+OK G5 Porttrennung durch Schließen des Tabs: Regeln vor der Serverfreigabe zurückgesetzt :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G5 Porttrennung durch Schließen des Tabs: nächster Abruf normal (Gate frei) :: null
+SUMMARY {"OK": 33, "FAIL": 0, "INVALID": 2, "INFO": 8}
+EXIT 2

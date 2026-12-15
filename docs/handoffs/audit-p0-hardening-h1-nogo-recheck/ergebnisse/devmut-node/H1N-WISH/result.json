@@ -1,0 +1,26 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "50a49d2699bccad737d96179c9941c1e3f2cc8d83776f91e86ccc477db11b076",
+ "erwartungen": [
+  {
+   "tester": "h1nb",
+   "zusicherung": "anonymous fehlt (Zweck subtitle) → nie Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1nb",
+   "zusicherung": "anonymous \"false\" (Zweck diagnose, refuse) → keine Anfrage",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1nb",
+   "zusicherung": "anonymous 0 (Zweck subtitle) → nie Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

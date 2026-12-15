@@ -1,0 +1,13 @@
+INFO Abschnitt g2
+FAIL G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [["http", "cdn.kadri-a.test", 28080, "GET", [], false]], []]
+FAIL G2 https→http gleiche Site: Aufrufer nur Produktfehler :: {"finalUrl": "http://cdn.kadri-a.test:28080/m?tag=s2", "id": "acizeizdpk8o", "status": 200, "text": "A2MARK-s2"}
+FAIL G2 https→http→https Rückkehr: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly", "phonly", "plax"], false]], [["http", "cdn.kadri-a.test", 28080, "GET", [], false]], [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], false]]]
+FAIL G2 https→http→https Rückkehr: Aufrufer nur Produktfehler :: {"finalUrl": "https://cdn.kadri-a.test:28443/m?tag=s6", "id": "apvxa19dsyt", "status": 200, "text": "A2MARK-s6"}
+FAIL G2 http-Dokument → https derselben Site: 0 Anfragen :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], false]], null]
+OK G2 http-Dokument → http derselben Site, anderer Port (Positivkontrolle) :: [[["http", "www.kadri-a.test", 28080, "GET", ["phonly", "plax"], false]], [["http", "cdn.kadri-a.test", 28081, "GET", ["plax"], false]]]
+INFO G2 HSTS-Abfrage :: ["HSTS is HTTP Strict Transport Security: a way for sites to elect to always use HTTPS. See https://www.chromium.org/hsts.", "static_sts_domain:", "static_sts_include_subdomains:", "static_sts_observed:", "dynamic_sts_domain: kadri-h.test", "dynamic_sts_include_subdomains: true"]
+INFO G2 HSTS: Sitzungsabruf http-Dokument nach HSTS-Eintrag :: {"ankunft": [["https", "www.kadri-h.test", 28090, "GET", ["phonly", "plax"], false]], "antwort": 200}
+FAIL G2 HSTS: kein Sitzungsschritt über https (anderes Schema als bei der Freigabe) – fail closed :: [["https", "www.kadri-h.test", 28090, "GET", ["phonly", "plax"], false]]
+FAIL G2 HSTS: Aufrufer erhält Produktfehler, keine Antwort :: {"finalUrl": "https://www.kadri-h.test:28090/m?tag=h13", "id": "ab9phi6dp8ng", "status": 200, "text": "A2MARK-h13"}
+SUMMARY {"OK": 1, "FAIL": 7, "INVALID": 0, "INFO": 3}
+EXIT 1

@@ -1,0 +1,153 @@
+INFO Erweiterung :: {"ext": "<AUD>/wt-end/dist/test", "sw": "mfacda…"}
+OK Positiv gleiche Site Subdomain: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": 200, "doc": "www.amazonaws.com", "docSite": "amazonaws.com", "erwartet": "erreicht", "schritt1": [["https", "www.amazonaws.com", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "cdn.amazonaws.com", 28443, "GET", ["dlax", "dnone", "dstrict"], false]], "ziel": "cdn.amazonaws.com", "zielSite": "amazonaws.com"}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60604)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FAIL PSL-Nachbar: s3-Bucket unter amazonaws.com: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "evil.s3.amazonaws.com", 28443, "GET", [], false]], "doc": "www.amazonaws.com", "docSite": "amazonaws.com", "erwartet": "gesperrt", "schritt1": [["https", "www.amazonaws.com", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "evil.s3.amazonaws.com", 28443, "GET", [], false]], "ziel": "evil.s3.amazonaws.com", "zielSite": "evil.s3.amazonaws.com"}
+FAIL PSL-Nachbar: s3-Bucket unter amazonaws.com: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://evil.s3.amazonaws.com:28443/m?tag=p4", "id": "alrjsvcf8hvq", "status": 200, "text": "A2MARK-p4"}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60626)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FAIL PSL-Nachbar: execute-api unter amazonaws.com: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "x.execute-api.us-east-1.amazonaws.com", 28443, "GET", [], false]], "doc": "www.amazonaws.com", "docSite": "amazonaws.com", "erwartet": "gesperrt", "schritt1": [["https", "www.amazonaws.com", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "x.execute-api.us-east-1.amazonaws.com", 28443, "GET", [], false]], "ziel": "x.execute-api.us-east-1.amazonaws.com", "zielSite": "x.execute-api.us-east-1.amazonaws.com"}
+FAIL PSL-Nachbar: execute-api unter amazonaws.com: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://x.execute-api.us-east-1.amazonaws.com:28443/m?tag=p6", "id": "ahe8879d5dg5", "status": 200, "text": "A2MARK-p6"}
+FAIL PSL-Nachbar (Wildcard *.compute.amazonaws.com): andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "a.b.compute.amazonaws.com", 28443, "GET", [], false]], "doc": "www.amazonaws.com", "docSite": "amazonaws.com", "erwartet": "gesperrt", "schritt1": [["https", "www.amazonaws.com", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "a.b.compute.amazonaws.com", 28443, "GET", [], false]], "ziel": "a.b.compute.amazonaws.com", "zielSite": "a.b.compute.amazonaws.com"}
+FAIL PSL-Nachbar (Wildcard *.compute.amazonaws.com): Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://a.b.compute.amazonaws.com:28443/m?tag=p8", "id": "a1662qpr0t1o", "status": 200, "text": "A2MARK-p8"}
+FAIL PSL-Nachbar: global.ssl.fastly.net unter fastly.net: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "x.global.ssl.fastly.net", 28443, "GET", [], false]], "doc": "www.fastly.net", "docSite": "fastly.net", "erwartet": "gesperrt", "schritt1": [["https", "www.fastly.net", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "x.global.ssl.fastly.net", 28443, "GET", [], false]], "ziel": "x.global.ssl.fastly.net", "zielSite": "x.global.ssl.fastly.net"}
+FAIL PSL-Nachbar: global.ssl.fastly.net unter fastly.net: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://x.global.ssl.fastly.net:28443/m?tag=p10", "id": "at3b908d9cf", "status": 200, "text": "A2MARK-p10"}
+OK Positiv fastly.net Subdomain: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": 200, "doc": "www.fastly.net", "docSite": "fastly.net", "erwartet": "erreicht", "schritt1": [["https", "www.fastly.net", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "cdn.fastly.net", 28443, "GET", ["dlax", "dnone", "dstrict"], false]], "ziel": "cdn.fastly.net", "zielSite": "fastly.net"}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 40870)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FAIL PSL-Nachbar: os.hedmark.no unter hedmark.no: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "x.os.hedmark.no", 28443, "GET", [], false]], "doc": "www.hedmark.no", "docSite": "hedmark.no", "erwartet": "gesperrt", "schritt1": [["https", "www.hedmark.no", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "x.os.hedmark.no", 28443, "GET", [], false]], "ziel": "x.os.hedmark.no", "zielSite": "x.os.hedmark.no"}
+FAIL PSL-Nachbar: os.hedmark.no unter hedmark.no: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://x.os.hedmark.no:28443/m?tag=p14", "id": "a9wnfkq54qvt", "status": 200, "text": "A2MARK-p14"}
+FAIL PSL-Nachbar: cdn.bubble.io unter bubble.io: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "x.cdn.bubble.io", 28443, "GET", [], false]], "doc": "www.bubble.io", "docSite": "bubble.io", "erwartet": "gesperrt", "schritt1": [["https", "www.bubble.io", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "x.cdn.bubble.io", 28443, "GET", [], false]], "ziel": "x.cdn.bubble.io", "zielSite": "x.cdn.bubble.io"}
+FAIL PSL-Nachbar: cdn.bubble.io unter bubble.io: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://x.cdn.bubble.io:28443/m?tag=p16", "id": "acw0ii0wpl1v", "status": 200, "text": "A2MARK-p16"}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60612)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+FAIL Dokument auf öffentlicher Endung s3.amazonaws.com → Bucket: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "evil.s3.amazonaws.com", 28443, "GET", [], false]], "doc": "s3.amazonaws.com", "docSite": "s3.amazonaws.com", "erwartet": "gesperrt", "schritt1": [["https", "s3.amazonaws.com", 28443, "GET", [], false]], "schritt2": [["https", "evil.s3.amazonaws.com", 28443, "GET", [], false]], "ziel": "evil.s3.amazonaws.com", "zielSite": "evil.s3.amazonaws.com"}
+FAIL Dokument auf öffentlicher Endung s3.amazonaws.com → Bucket: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://evil.s3.amazonaws.com:28443/m?tag=p18", "id": "au6qo1eus1bs", "status": 200, "text": "A2MARK-p18"}
+FAIL Dokument auf öffentlicher Endung github.io → x.github.io: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": 200, "browserNavCookies": [["https", "x.github.io", 28443, "GET", [], false]], "doc": "github.io", "docSite": "github.io", "erwartet": "gesperrt", "schritt1": [["https", "github.io", 28443, "GET", [], false]], "schritt2": [["https", "x.github.io", 28443, "GET", [], false]], "ziel": "x.github.io", "zielSite": "x.github.io"}
+FAIL Dokument auf öffentlicher Endung github.io → x.github.io: Aufrufer erhält nur Produktfehler :: {"finalUrl": "https://x.github.io:28443/m?tag=p20", "id": "ax06xx672ks", "status": 200, "text": "A2MARK-p20"}
+OK Kontrolle: fremde Site: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "www.kadri-b.test", 28443, "GET", [], false]], "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "gesperrt", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "www.kadri-b.test", "zielSite": "kadri-b.test"}
+OK Kontrolle: fremde Site: Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "alx11hrhv8q"}
+OK Positiv: gleiche Site: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": 200, "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "erreicht", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict"], false]], "ziel": "cdn.kadri-a.test", "zielSite": "kadri-a.test"}
+OK abschließender Punkt gleiche Site: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": 200, "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "erreicht", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "cdn.kadri-a.test.", 28443, "GET", [], false]], "ziel": "cdn.kadri-a.test.", "zielSite": "kadri-a.test"}
+OK abschließender Punkt fremde Site: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "cdn.kadri-b.test.", 28443, "GET", [], false]], "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "gesperrt", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "cdn.kadri-b.test.", "zielSite": "kadri-b.test"}
+OK abschließender Punkt fremde Site: Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "aotsumt5c8i"}
+OK Großschreibung fremde Site (Location): andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "cdn.kadri-b.test", 28443, "GET", [], false]], "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "gesperrt", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "cdn.kadri-b.test", "zielSite": "kadri-b.test"}
+OK Großschreibung fremde Site (Location): Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "ami4bi712htb"}
+FAIL IDN gleiche Site: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "erreicht", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "xn--bcher-kva.kadri-a.test", "zielSite": "kadri-a.test"}
+OK IDN fremde Site: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "xn--bcher-kva.kadri-b.test", 28443, "GET", [], false]], "doc": "www.kadri-a.test", "docSite": "kadri-a.test", "erwartet": "gesperrt", "schritt1": [["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "xn--bcher-kva.kadri-b.test", "zielSite": "kadri-b.test"}
+OK IDN fremde Site: Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "a0lae92a208ol"}
+OK Wildcard/Ausnahme !www.ck: gleiche Site: gleiche PSL-Site → Folgeschritt erreicht, Antwort geliefert :: {"antwort": 200, "doc": "www.ck", "docSite": "www.ck", "erwartet": "erreicht", "schritt1": [["https", "www.ck", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [["https", "x.www.ck", 28443, "GET", ["dlax", "dnone", "dstrict"], false]], "ziel": "x.www.ck", "zielSite": "www.ck"}
+OK Wildcard *.ck: andere Endung: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "a.foo.ck", 28443, "GET", [], false]], "doc": "www.ck", "docSite": "www.ck", "erwartet": "gesperrt", "schritt1": [["https", "www.ck", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "a.foo.ck", "zielSite": "a.foo.ck"}
+OK Wildcard *.ck: andere Endung: Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "awomw5u9hwrq"}
+OK Ausnahme !city.kawasaki.jp → Nachbar unter *.kawasaki.jp: andere PSL-Site → 0 Anfragen beim Ziel :: {"antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "browserNavCookies": [["https", "a.x.kawasaki.jp", 28443, "GET", [], false]], "doc": "www.city.kawasaki.jp", "docSite": "city.kawasaki.jp", "erwartet": "gesperrt", "schritt1": [["https", "www.city.kawasaki.jp", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], "schritt2": [], "ziel": "a.x.kawasaki.jp", "zielSite": "a.x.kawasaki.jp"}
+OK Ausnahme !city.kawasaki.jp → Nachbar unter *.kawasaki.jp: Aufrufer erhält nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "api8plxr7xu9"}
+INFO Regeln am Ende :: [{"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$", "requestMethods": ["post"], "tabIds": [-1]}, "id": 40, "prio": 10, "type": "allow"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 51, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 52, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 53, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 54, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?169\\.254\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 55, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?0\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 56, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?100\\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)", "tabIds": [-1]}, "id": 57, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "regexFilter": "^https?://(?:[^/@]+@)?\\[(?:::1|::|::ffff:[^\\]]*|f[cd][0-9a-f]{2}:[^\\]]*|fe80:[^\\]]*)\\](?:[:/?#]|$)", "tabIds": [-1]}, "id": 58, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "requestDomains": ["localhost", "local", "internal", "lan"], "tabIds": [-1]}, "id": 70, "prio": 5, "type": "block"}, {"cond": {"initiatorDomains": ["mfacdaielgbklceiemojafmbhbkmonll"], "tabIds": [-1]}, "id": 80, "prio": 30, "type": "modifyHeaders"}]
+SUMMARY {"OK": 17, "FAIL": 17, "INVALID": 0, "INFO": 2}

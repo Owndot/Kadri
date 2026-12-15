@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..18bbf38 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -473,6 +473,7 @@ api.runtime.onConnect.addListener((port) => {
+       if (session && m.site) { credSites.set(m.site, new URL(from).protocol); await stripUpdate(); }
+       if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
+       if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden
++      await resetHeaders();
+       const res = await fetch(m.url, {
+         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
+         credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',

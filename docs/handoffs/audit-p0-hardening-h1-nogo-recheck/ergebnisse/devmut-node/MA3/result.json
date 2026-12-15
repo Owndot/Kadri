@@ -1,0 +1,14 @@
+{
+ "status": "NICHT-ERKANNT-NODE",
+ "diff_sha256": "5b004f1161b41d2f3eaafc59c79470c1830d09423e06b7995b1daf249cc4f62c",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft",
+   "okKontrolle": true,
+   "failMutant": false
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

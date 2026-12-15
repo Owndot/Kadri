@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "c81d809ad0b32d7272e79d0c0eec4bb0a12cefa512a494fbb8bb1646ce75d692",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel fremde Site → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel PSL: github.io-Nachbar → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

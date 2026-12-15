@@ -1,0 +1,24 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 277c6af..dbef50b 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -397,7 +397,6 @@
+     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
+     const p = r.value;
+     // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines gemeldeten laufenden Auftrags
+-    if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
+     if (p.job && pageDlActive(p.job)) { fuiLog(rid, 'plan:ende', 'laeuft-schon'); hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = d.offer.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
+     const items = dashOptionItems(p, d.offer.gate);
+     fuiLog(rid, 'plan:optionen', 'n=' + items.length);
+diff --git a/src/180-player-bedienung.js b/src/180-player-bedienung.js
+index fc96d1d..813bd0f 100644
+--- a/src/180-player-bedienung.js
++++ b/src/180-player-bedienung.js
+@@ -429,7 +429,6 @@
+         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
+         const p = r.value;
+         // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines laufenden Auftrags
+-        if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
+         if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
+         const its = dashOptionItems(p, d.offer.gate);
+         if (!its.length) { toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }

@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "e5fef1fd57ca494cdecab563d174c83e224d1e70b59100a831a6436c6a8ea958",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "nach dem Abruf: keine temporären Regeln, Regel 80 ohne Ausnahme",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "m9"
+ ]
+}

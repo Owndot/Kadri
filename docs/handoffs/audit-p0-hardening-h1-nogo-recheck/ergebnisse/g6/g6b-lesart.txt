@@ -1,0 +1,7 @@
+Lesart g6b-load-end.txt (eigene Folgeprüfung zu N-H1-2, Chromium 158.0.8127.88, ungepackt geladen):
+- „FAIL symlinktes Verzeichnis …“ bedeutet hier: die PRÜFHYPOTHESE (Chromium führt sub/x.js über ein symlinktes
+  Verzeichnis außerhalb der Fassung aus) ist WIDERLEGT – die Brücke war nicht aktiv. Die Wächterlücke aus g6-end.txt
+  (symlinktes Verzeichnis wird nicht durchsucht) ist in Chromium ungepackt damit nicht ausnutzbar; kein Produktbefund.
+- „OK x.mjs …“: Chromium führt ein als Inhaltsskript eingetragenes x.mjs mit Testbrücke aus, während der Wächter die
+  Fassung als sauber meldet (g6-end.txt). Restbefund A2-3 (Wächterlücke, niedrig: tools/build.js erzeugt Testmerkmale nur
+  in content.js; ausnutzbar nur über eine künftige Quelldatei mit anderer Endung).

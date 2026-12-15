@@ -1,0 +1,56 @@
+OK   gleiche Site (Subdomain): genau ein Abruf, GET, nur Range 0-4095, credentials include, redirect error, no-store, kein Referrer
+OK   während des Abrufs: Regel 80 nimmt nur genau diese Site aus
+OK   Antwort: genau eine Nachricht {t:"type", type:"file"} – keine Köpfe, Stücke, Texte oder Adressen
+OK   nach dem Abruf: keine temporären Regeln, Regel 80 ohne Ausnahme
+OK   Klassifikation EBML (HTTP 206) → file
+OK   Klassifikation #EXTM3U (HTTP 206) → hls
+OK   Klassifikation BOM + #EXTM3U (HTTP 200) → hls
+OK   Klassifikation MPD (HTTP 206) → dash
+OK   Klassifikation HTML (HTTP 200) → unknown
+OK   Klassifikation 403 (HTTP 403) → unknown
+OK   Klassifikation 500 (HTTP 500) → unknown
+OK   Klassifikation 404 (HTTP 404) → unknown
+OK   Range ignoriert (32 MiB in 64-KiB-Stücken): nach dem ersten Stück abgebrochen, Leser beendet, kein Vollpuffer, Typ file
+OK   kleine Stücke: höchstens 4096 Bytes gelesen (5 Stücke à 1000), dann Abbruch
+OK   kein Abruf: andere Site
+OK   kein Abruf: github.io: andere Unterseite
+OK   kein Abruf: eu.org: andere Unterseite
+OK   kein Abruf: co.uk: andere Site
+OK   kein Abruf: https-Seite, http-Quelle (Herabstufung)
+OK   kein Abruf: http-Seite, https-Quelle (anderes Schema)
+OK   kein Abruf: privates Ziel von öffentlicher Seite
+OK   kein Abruf: 127.0.0.1 von öffentlicher Seite
+OK   kein Abruf: Absender ohne Tab (Erweiterungsseite)
+OK   kein Abruf: Absender einer anderen Erweiterung
+OK   kein Abruf: Zugangsdaten in der Adresse
+OK   kein Abruf: kein http(s)
+OK   kein Abruf: Adresse ist kein Text
+OK   nach den Ablehnungen: keine temporären Regeln, Regel 80 ohne Ausnahme
+OK   Seite selbst im eigenen Netz, gleiche Adresse: erlaubt (bestehende exakte Freigabe), danach zurückgesetzt
+OK   IP-Seite, anderer Port derselben IP: gleiche Site, angemeldet
+OK   Abruf scheitert (z. B. Weiterleitung bei redirect:error): Fehlermeldung ohne Adresse, Regeln zurückgesetzt
+OK   Zeitgrenze 10 s: abgebrochen (10002 ms), Regeln zurückgesetzt
+OK   Gedächtnis nach Erfolg (file): zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file
+OK   Gedächtnis nach 403: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file
+OK   Gedächtnis nach Fehler: zweiter Versuch (anderes Dokument, Fragment) ohne Abruf, nie ein früheres file
+OK   Gedächtnis ersetzt nicht die Site-Prüfung: fremdes Dokument erhält keinen Abruf und keinen gemerkten Typ
+OK   B-1 Gedächtnis hls: zweiter Versuch ohne Abruf liefert hls (verschärfend), nie file
+OK   B-4 Neustart des Service Workers: kein zweiter Abruf innerhalb der Sperrzeit, Ergebnis unknown
+OK   B-4 Sitzungsspeicher ohne Adresse, Query, Cookie oder positiven Typ
+OK   B-4 vier gleichzeitige Anfragen derselben Adresse: genau ein Abruf
+OK   B-4 4 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort
+OK   B-4 8 gleichzeitige Reservierungen bei asynchronem Speicher (15 ms): genau ein Abruf, genau eine file-Antwort
+OK   B-4 Speicherfehler: kein Abruf, unknown (das Limit öffnet sich nicht)
+OK   B-4 Sperrzeit: nach 9:59 kein Abruf, nach 10:01 ein neuer zulässiger Versuch
+OK   B-4 volle Sperrliste: ältester aktiver Eintrag bleibt gesperrt (kein Verdrängen), kein Abruf
+OK   MA5 Regel 80: Ausnahme der Kopfphase stand (Voraussetzung) und ist nach dem Start des neuen Hintergrunds entfernt
+OK   B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site unter fremder Hauptseite
+OK   B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site unter Hauptseite derselben Site (verschachtelt nicht nachweisbar)
+OK   B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft (Sandbox)
+OK   B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster, Tab-Adresse anderer Site (Navigation)
+OK   B-2 Typprobe abgelehnt ohne Abruf: Dokument nicht aktiv (z. B. Vorab-Rendering)
+OK   B-2 player-resolve aus iframe unter fremder Hauptseite: anonym
+OK   B-2 player-resolve aus Hauptfenster derselben Site: angemeldet
+OK   B-2 player-resolve aus opakem Hauptfenster: anonym
+OK   normaler GM-Abruf unverändert: folgt Weiterleitungen, liefert head/done mit Text
+ERGEBNIS: 55 von 55

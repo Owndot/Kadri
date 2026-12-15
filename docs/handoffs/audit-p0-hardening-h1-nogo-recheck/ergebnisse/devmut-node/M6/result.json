@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "30e314d9d7fa7d25c26498e74d50210768239a516e86aa948165117ed931e89b",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "Gedächtnis nach Erfolg (file)",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "nogo"
+ ]
+}

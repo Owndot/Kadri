@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..a345272 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -507,7 +507,7 @@
+       // kein Beleg); ein Anfragebeginn nach der Ankunft oder in der Zukunft (unklarer Uhrenbezug) zählt nicht
+       // P0-B NO-GO: Zugehörigkeit nur über den gemeinsamen Vertrag dashHitAdmit (eine Achse, keine Zukunftstoleranz)
+       const valid = (m.hits || []).filter((h) => Number.isInteger(h.idx));
+-      const hs = fromOk ? valid.filter((h) => dashHitAdmit(h, from, now)) : [];
++      const hs = fromOk ? valid.filter((h) => h.t > from && h.t <= now) : [];
+       // (nur Diagnose für start-unknown: Abrufe ohne Anfragebeginn, angekommen nach der Grenze – nie ein Treffer)
+       const noStart = (h) => !(typeof h.s === 'number' && isFinite(h.s) && h.s > 0);
+       const unknown = fromOk ? valid.filter((h) => noStart(h) && dashHitAdmit({ s: h.t, t: h.t }, from, now)).length : 0;

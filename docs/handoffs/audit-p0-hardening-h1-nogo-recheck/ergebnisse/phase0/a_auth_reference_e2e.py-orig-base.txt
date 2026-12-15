@@ -1,0 +1,41 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 48104)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "<AUD>/orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_hops_e2e.py", line 62, in do_GET
+    return self.out(200, b'final', 'text/plain')
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<AUD>/orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_hops_e2e.py", line 67, in out
+    self.end_headers(); self.wfile.write(body)
+                        ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1286, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/local/lib/python3.13/ssl.py", line 1255, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+OK   Kontrolle: Anmeldungen hinterlegt
+INFO R1 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R2 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R3 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – [["https", "cdn.audit-b.test", true]]
+INFO R4 Webseite selbst: Anfragen beim Server (Schema, Host, Authorization)  – []
+INFO R5 Kadri-Brücke (Sitzung) A → B/auth: Schritte (Schema, Host, Authorization)  – [["https", "cdn.audit-a.test", false], ["https", "cdn.audit-b.test", true]]
+ERGEBNIS: 1 von 1 (INFO 5, INVALID 0)

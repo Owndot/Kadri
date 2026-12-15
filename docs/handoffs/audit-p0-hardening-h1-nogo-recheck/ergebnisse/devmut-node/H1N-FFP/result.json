@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "7c0c06b940b58b0b82e71fefaae416edf54b3170d28941458b22571bae69a435",
+ "erwartungen": [
+  {
+   "tester": "h1nbff",
+   "zusicherung": "Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

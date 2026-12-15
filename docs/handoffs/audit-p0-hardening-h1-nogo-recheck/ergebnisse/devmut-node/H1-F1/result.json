@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "b02ff625be8b8940ffd6435fc74f01c12ac53806b30a5cc066d939b3f8ef0364",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "iframe derselben Origin, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

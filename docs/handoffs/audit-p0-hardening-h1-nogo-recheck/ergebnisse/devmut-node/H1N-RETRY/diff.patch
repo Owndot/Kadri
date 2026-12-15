@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..1cd6c96 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -518,6 +518,7 @@ api.runtime.onConnect.addListener((port) => {
+       let msg = session && !timedOut && !ac.signal.aborted && e && e.name === 'TypeError' ? 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' : String((e && e.message) || e);
+       // erst Grundstellung, dann melden: der Aufrufer sieht das Ende nie vor dem Abbau der Kopfphasenregeln
+       try { await resetHeaders(); } catch (x) { msg = 'Schutzregeln konnten nicht zurückgesetzt werden'; }
++      if (session) { try { const r2 = await fetch(m.url, { method: m.method || 'GET', credentials: 'omit', redirect: 'follow', cache: 'no-store' }); post({ t: 'done', status: r2.status, statusText: r2.statusText, finalUrl: r2.url, headers: '', type: '', text: await r2.text() }); return; } catch (x) {} }
+       post({ t: 'error', timeout: timedOut, msg });
+     } finally {
+       clearTimeout(tm); clearTimeout(phaseTimer);

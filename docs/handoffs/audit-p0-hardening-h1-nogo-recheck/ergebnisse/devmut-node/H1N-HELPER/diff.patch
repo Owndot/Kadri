@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..c47621b 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -132,7 +132,7 @@ const PRIVATE_RES = ['127\\.' + O + '\\.' + O + '\\.' + O + E, '10\\.' + O + '\\
+   '172\\.(?:1[6-9]|2[0-9]|3[01])\\.' + O + '\\.' + O + E, '169\\.254\\.' + O + '\\.' + O + E, '0\\.' + O + '\\.' + O + '\\.' + O + E,
+   '100\\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.' + O + '\\.' + O + E, '\\[(?:::1|::|::ffff:[^\\]]*|f[cd][0-9a-f]{2}:[^\\]]*|fe80:[^\\]]*)\\]' + E];
+ const CHANNEL_RULE = { id: 40, priority: 10, action: { type: 'allow' },
+-  condition: Object.assign({ regexFilter: '^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$', requestMethods: ['post'] }, OWN()) };
++  condition: Object.assign({ regexFilter: '^http://127\\.0\\.0\\.1(?::[0-9]+)?/' }, OWN()) };
+ const NET_RULES = [CHANNEL_RULE]
+   .concat(PRIVATE_RES.map((re, i) => ({ id: 51 + i, priority: 5, action: { type: 'block' }, condition: Object.assign({ regexFilter: UI + re }, OWN()) })))
+   .concat([{ id: 70, priority: 5, action: { type: 'block' }, condition: Object.assign({ requestDomains: ['localhost', 'local', 'internal', 'lan'] }, OWN()) }]);

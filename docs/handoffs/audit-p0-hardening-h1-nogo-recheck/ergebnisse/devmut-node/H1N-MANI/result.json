@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "1a34e91c7acc3a425c2ed84aefcfd65ad4d9d1650d984ae506fff4ee28943064",
+ "erwartungen": [
+  {
+   "tester": "h1ng",
+   "zusicherung": "Wächter: manifest.json ungültiges JSON → Befund",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ng",
+   "zusicherung": "Wächter: manifest.json verweist auf fehlendes Inhaltsskript → Befund",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

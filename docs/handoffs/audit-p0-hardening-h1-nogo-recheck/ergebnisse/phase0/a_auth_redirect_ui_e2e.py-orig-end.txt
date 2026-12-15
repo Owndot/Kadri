@@ -1,0 +1,6 @@
+OK   Kontrolle: Anmeldungen im Browser hinterlegt (B https, A http)
+INFO U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+INVALID U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: Weiterleitungskette nicht erreicht  – [{'scheme': 'https', 'host': 'cdn.audit-a.test', 'path': '/r', 'tag': 'u1', 'cookies': ['dflt', 'lax', 'nonesec', 'strict'], 'auth': False, 't': 1797292455.858}]
+INFO U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+INVALID U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: Weiterleitungskette nicht erreicht  – [{'scheme': 'https', 'host': 'cdn.audit-a.test', 'path': '/r', 'tag': 'u2', 'cookies': ['dflt', 'lax', 'nonesec', 'strict'], 'auth': False, 't': 1797292470.777}]
+ERGEBNIS: 1 von 1 (INFO 2, INVALID 2)

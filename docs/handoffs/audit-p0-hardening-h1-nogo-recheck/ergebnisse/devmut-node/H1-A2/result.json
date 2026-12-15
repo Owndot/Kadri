@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "537e62cc2844ba6ab20a1688a535a7739ab3d7087ecf3e3a3dcd05d851294fe5",
+ "erwartungen": [
+  {
+   "tester": "h1guard",
+   "zusicherung": "Produktfassung dieses Arbeitsbaums: unabhängig gezählt ohne Testmerkmale",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

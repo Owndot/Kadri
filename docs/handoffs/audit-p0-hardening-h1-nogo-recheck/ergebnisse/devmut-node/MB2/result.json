@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "7a34f869f326ce35d7824a308a9b4493e3bf31a6be6f7903eab90195e1a40194",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "B-2 Typprobe abgelehnt ohne Abruf: iframe derselben Site",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "iframe derselben Origin, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "nogo"
+ ]
+}

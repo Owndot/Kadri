@@ -1,0 +1,12 @@
+diff --git a/tools/artifact-guard.js b/tools/artifact-guard.js
+index bd379e4..a339b47 100644
+--- a/tools/artifact-guard.js
++++ b/tools/artifact-guard.js
+@@ -94,7 +94,6 @@ function productProblems(dir) {
+     const all = (content.match(/attachShadow\s*\(/g) || []).length;
+     if (closed !== 1 || all !== 1) out.push("content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen " + closed + ', insgesamt ' + all + ')');
+   }
+-  manifestProblems(dir, out);
+   for (const f of files(dir)) {
+     const t = fs.readFileSync(path.join(dir, f), 'utf8');
+     for (const [what, re] of TEST_MARKERS) if (re.test(t)) out.push(f + ': ' + what);

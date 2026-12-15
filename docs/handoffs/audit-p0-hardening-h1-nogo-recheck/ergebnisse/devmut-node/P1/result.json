@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "aad2d1b6692a87da8dd335140777c27844418869ebe0931e84e2e6aa04c109d3",
+ "erwartungen": [
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-14 ",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "epoch",
+   "zusicherung": "neues loadstart (neue MediaSource im selben Element)",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [
+  "epoch"
+ ],
+ "browser_erwartungen_nicht_wiederholt": []
+}

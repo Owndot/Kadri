@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "2c655af64c41e8b4590fa75c203bd254756c27483181b23dcd46a8a494003b46",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "iframe A unter fremder Hauptseite B (A→B), Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Zweck leer aus dem Hauptfenster → anonym (omit)",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "status": "NICHT-ERKANNT-NODE",
+ "diff_sha256": "add1fa0afe65c5b5501ca21876f1729ba612af1713c6d3767e9a91f652f084f4",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel fremde Site → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel PSL: github.io-Nachbar → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": false
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

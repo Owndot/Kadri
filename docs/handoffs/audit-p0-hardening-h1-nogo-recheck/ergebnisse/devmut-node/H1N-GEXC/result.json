@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "d4dbc7f33385025384a544ef4a32e3f001273a938f394414528f7f06608a970c",
+ "erwartungen": [
+  {
+   "tester": "h1ng",
+   "zusicherung": "Bau mit Wächter wirft (Modul defekt): Exit ≠ 0",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

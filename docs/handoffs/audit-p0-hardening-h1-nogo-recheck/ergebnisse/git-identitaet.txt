@@ -1,0 +1,69 @@
+== Commits dc5ddf7..8108afd (voll, Eltern, Baum)
+3bd749817ae75177c3754a236a752f4e439912aa parent=dc5ddf799fb6cf28dc35cb31f4c8da82510191cc tree=e5b731b06389037fed0336bbabf20e8d52fc8d80 test(h1-nogo): harte Rotbeweise für Redirect-/Credential-Grenze, Kontext, Wächter und Bau
+9334979aae47891045a0d5dfb06afed843c43e64 parent=3bd749817ae75177c3754a236a752f4e439912aa tree=448f4a7ee21277d2a9adb5d2d28274aaa62b4062 fix(h1-nogo): angemeldete Anfragen enden am ersten Schritt außerhalb von Site und Schema (N-H1-1, N-H1-7)
+dcd4b23ecdf2847e49f11b6b194f5e4ec64de92e parent=9334979aae47891045a0d5dfb06afed843c43e64 tree=2ec660ac6a60107801873be3c57953a1c1b77ff6 fix(h1-nogo): Sitzungsabsicht, Dokumentidentität, Firefox-Zweck, Diagnosetext (N-H1-4/5/6/8)
+222992789f896bd97333e780a05e1c4ee6c060a1 parent=dcd4b23ecdf2847e49f11b6b194f5e4ec64de92e tree=11264cdf81adaf8e1bd91c28ff6c9e2c2fa72554 fix(h1-nogo): Artefaktwächter und Bauhygiene (N-H1-2, N-H1-3)
+e040be73a83f08ef64bef28c70a1aff3124d4719 parent=222992789f896bd97333e780a05e1c4ee6c060a1 tree=ba60bb061c8f4d35dbedc264a921f035f3985995 test(h1-nogo): Teststabilität N-H1-9 und Mutationsprüfer
+5c07b260bc52fa1017c0ee788db5aa345d6ea614 parent=e040be73a83f08ef64bef28c70a1aff3124d4719 tree=3291ffecfd6a6a525431ea48b275e4a2d8687911 test(h1-nogo): Mutanten H1N-PRESEND und H1N-Z4x (redundante Abbruchgrenze)
+77b49a03ca89745a0108263dde4fe2a8be4c7cbc parent=5c07b260bc52fa1017c0ee788db5aa345d6ea614 tree=e25247d49b7fd557dc975583822a6922fa1ddd45 test(h1-nogo): Prüferkorrekturen nach Kontrolllauf (Redirect-Port, Zeitgrenze, SW-Neustart)
+ba409b1fb3d9dd74e47fc98340004eba9bf32602 parent=77b49a03ca89745a0108263dde4fe2a8be4c7cbc tree=74805c7ae41acdeb3b477a150a71c6286030386a test(h1-nogo): Mutant H1N-EMPTYx (redundante Leerprüfung des Wächters)
+8108afd866edf2d180d373acc0c4a64568a9bc70 parent=ba409b1fb3d9dd74e47fc98340004eba9bf32602 tree=ba72d545a2ff585e41cc24e7f875d3246e6ea488 docs(h1-nogo): Bericht P0-HARDENING-H1-NOGO-FIXES
+
+== Merges im Bereich: 0
+== Anzahl Commits: 9
+
+== geänderte Pfade dc5ddf7..8108afd (23)
+M	chrome/background.js
+A	docs/handoffs/P0-HARDENING-H1-NOGO-FIXES.md
+M	firefox/background.js
+M	firefox/prelude.js
+M	src/080-helper-app.js
+M	tests/build_unpacked.js
+M	tests/common.py
+M	tests/guard_check.js
+M	tests/h1_bridge_context_check.js
+A	tests/h1n_bridge_boundary_check.js
+A	tests/h1n_guard_build_check.js
+A	tests/h1n_hop_servers.py
+A	tests/h1n_mutation_check.py
+A	tests/h1n_ported/port_audit.py
+A	tests/h1n_ported/ports_hops_redirect.py
+M	tests/test_h1_cookie_context_ext.py
+M	tests/test_h1_trusted_tap_ext.py
+A	tests/test_h1n_redirect_boundary_ext.py
+A	tests/test_h1n_redirect_ui_ext.py
+M	tests/test_p0a_auth_type_probe_ext.py
+M	tests/type_probe_bridge_check.js
+M	tools/artifact-guard.js
+M	tools/build.js
+
+== ba409b1..8108afd
+A	docs/handoffs/P0-HARDENING-H1-NOGO-FIXES.md
+
+== 2229927..ba409b1
+M	tests/common.py
+A	tests/h1n_mutation_check.py
+A	tests/h1n_ported/port_audit.py
+A	tests/h1n_ported/ports_hops_redirect.py
+M	tests/test_h1_cookie_context_ext.py
+M	tests/test_h1_trusted_tap_ext.py
+M	tests/test_h1n_redirect_boundary_ext.py
+M	tests/test_p0a_auth_type_probe_ext.py
+
+== Manifest/Helper/Kanal-Grenzen dc5ddf7..8108afd (leer = unverändert)
+27:@@ -75,7 +90,6 @@ function manifestOf(target) {
+
+== Referenz-Commits
+e5ec02f8c32ebb83391202638be2ab54d209f9e2 parent=c525dddde973aab7d6cfe4167f433e71eaa3d75d tree=df3ea918e78d267594322bcc24db88f428af75d8
+dc5ddf799fb6cf28dc35cb31f4c8da82510191cc parent=800254616ac5e31247f694dba71970dcbf3ab715 tree=70df8685e874c7751f6a9c6e910ba8bb54fc3239
+caee4127c3258c24ddc694b12e4158efe86303ad parent=dc5ddf799fb6cf28dc35cb31f4c8da82510191cc tree=5fe1f89ddb2e7f2584a778202c2478dddabcdbf7
+222992789f896bd97333e780a05e1c4ee6c060a1 parent=dcd4b23ecdf2847e49f11b6b194f5e4ec64de92e tree=11264cdf81adaf8e1bd91c28ff6c9e2c2fa72554
+ba409b1fb3d9dd74e47fc98340004eba9bf32602 parent=77b49a03ca89745a0108263dde4fe2a8be4c7cbc tree=74805c7ae41acdeb3b477a150a71c6286030386a
+8108afd866edf2d180d373acc0c4a64568a9bc70 parent=ba409b1fb3d9dd74e47fc98340004eba9bf32602 tree=ba72d545a2ff585e41cc24e7f875d3246e6ea488
+fee02fcb4614fe4de1b042eecff3599d76a89d7a parent=f6a0d75efb3b60aecdb8b8e2d348daa27574abe6 tree=1b3abe310dedaf4cc7a6b5ae8c27d31c537c57c6
+82ffe8c829852392f157e0c04a6cbb8c8b64ce93 parent=085c79db43304382e75c3189f86938f4dbce7288 tree=6871d8b71d44dac682405ad2c03339013023d719
+4d39227d997ee87a13a2d54c73aa689ef63f09c9 parent=e5ec02f8c32ebb83391202638be2ab54d209f9e2 tree=eac6fea60b71b6d025891f47ca2e9dff326ec8fd
+
+== Manifest: Quelle chrome/manifest.json dc5ddf7 = 8108afd (cmp), gebautes dist/chrome/manifest.json dc5ddf7 = Endstand (diff leer)
+== tools/build.js: Änderung nur Bauhygiene (Staging/cleanOutputs/exit-Handler), manifestOf unverändert (Hunk @@ -75 ist Kontextverschiebung)
+== Kanal/Helper: keine Pfade unter channel/ oder vendor/kadri-pairing-poc/ geändert

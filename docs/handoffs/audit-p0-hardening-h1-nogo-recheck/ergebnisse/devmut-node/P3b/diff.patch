@@ -1,0 +1,13 @@
+diff --git a/src/046-dash-ebenen.js b/src/046-dash-ebenen.js
+index 81411e2..39cb55c 100644
+--- a/src/046-dash-ebenen.js
++++ b/src/046-dash-ebenen.js
+@@ -209,7 +209,7 @@
+     const cls = { host: 0, query: 0, number: 0 };
+     let media = 0;
+     // P0-B NO-GO: derselbe Evidenzvertrag wie die Bindung (src/038 dashHitAdmit); ohne Video/sichere Epoche zählt nichts
+-    const from = v ? dashFromOf(v) : Infinity, now = dashNow();
++    const from = v ? dashFromOf(v) : Infinity, now = Date.now();
+     try {
+       recentRes.forEach((x) => {
+         if (!dashHitAdmit(x, from, now)) return;   // (unbekannter Anfragebeginn, Grenze, Zukunft: nicht der Epoche zugerechnet)

@@ -1,0 +1,7 @@
+Identität der geladenen Artefakte am Ende der Läufe (wt-end/dist, nach allen Browserläufen)
+Chromium legt beim Laden ungepackter Erweiterungen _metadata/generated_indexed_rulesets an; ohne diesen Ordner:
+test kanonisch (sha256sum aller Dateien sortiert | sha256sum): 114c6bb2c87b7467b69bca37d1ce263505c6382e05fe1afd2b0b3fdbd9e1559d
+test mit _metadata: 53e90e865124ab6f8678798353c160bbcf2c8bb91c9e1b31c7d56a9542119518
+chrome kanonisch (sha256sum aller Dateien sortiert | sha256sum): 0d8ef2cdabe7c4aecd36e5e3a461b73f4a5339c2707760f969fd9f0248ec3df0
+chrome mit _metadata: dfd60132b698ccc4ab0509354af527893d8c8bbe617beb46a8e10c7b9a20280e
+a2_mutate.treehash (Pfad+Inhalt) ohne _metadata: test 9bea9a4ea561d56c1a6a08dcce27c50c53a8aa1a2796ff29616865f77d4552b0, chrome eb78fe34cae22c2a58d74c27ad6d3201d42f8525cf9510db9042faf3d8df2c7c (= CTRL-Bau)

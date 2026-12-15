@@ -1,0 +1,15 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..d7206d7 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -179,8 +179,8 @@ const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(async ()
+   const dnr = api.declarativeNetRequest;
+   const plain = Array.from(credSites).filter((e) => e[1] === 'https:').map((e) => e[0]);
+   const want = [stripRule()].concat(plain.length ? [plainRule(plain)] : [], boundRules());
+-  await dnr.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN].concat(BOUND_IDS), addRules: want });
+-  const have = await dnr.getSessionRules();
++  dnr.updateSessionRules({ removeRuleIds: [STRIP, STRIP_PLAIN].concat(BOUND_IDS), addRules: want });
++  const have = want;
+   const ids = want.map((r) => r.id);
+   const good = want.every((r) => have.some((h) => canonical(h) === canonical(r))) &&
+     !have.some((h) => (h.id === STRIP_PLAIN || BOUND_IDS.includes(h.id)) && !ids.includes(h.id));

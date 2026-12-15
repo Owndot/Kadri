@@ -1,0 +1,13 @@
+diff --git a/firefox/prelude.js b/firefox/prelude.js
+index 550aa33..2352a70 100644
+--- a/firefox/prelude.js
++++ b/firefox/prelude.js
+@@ -79,7 +79,7 @@
+         const bin = o.data == null ? null : binOf(o.data);
+         port.postMessage({ t: 'req', method: o.method || 'GET', url: String(o.url || ''), headers: o.headers || {},
+           data: o.data == null || bin ? null : String(o.data), dataB64: bin ? toB64(bin) : null,
+-          purpose: PURPOSES.includes(o.kadriPurpose) ? o.kadriPurpose : '', timeout: +o.timeout || 0, anonymous: !!o.anonymous, responseType: o.responseType || '' });
++          timeout: +o.timeout || 0, anonymous: !!o.anonymous, responseType: o.responseType || '' });
+       } catch (e) { setTimeout(() => fail('error', 'senden'), 0); }
+       return {
+         abort() {

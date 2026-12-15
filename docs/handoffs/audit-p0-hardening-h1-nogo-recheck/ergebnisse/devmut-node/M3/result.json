@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "4770a1cced4ffa04ff3139dcd4ea3d693d1e5e2158130c35ff905236ccf897fc",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "Range ignoriert (32 MiB",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

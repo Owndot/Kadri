@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "d6b4df3b1fd5ef11c16d54198a7dedb06781a7befb08a2db8f9dc9e22e36fa72",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

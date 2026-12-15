@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "5f30ad84af52a0fa0991e9dc378778b4596c43fa515e7d71aff4498d76eda500",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "origin einer anderen Site als sender.url, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "origin derselben Site, andere Origin als sender.url, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

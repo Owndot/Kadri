@@ -1,0 +1,46 @@
+dc5ddf7 orig a_auth_redirect_e2e.py exit=1 ERGEBNIS: 5 von 7 (INFO 3, INVALID 0)
+dc5ddf7 orig a_auth_redirect_ui_e2e.py exit=1 
+dc5ddf7 orig a_hops_e2e.py exit=0 ERGEBNIS: 35 von 35 (INFO 11, INVALID 0)
+dc5ddf7 orig a_hops_e2e.py-bcookies exit=1 ERGEBNIS: 36 von 40 (INFO 11, INVALID 0)
+dc5ddf7 orig a_auth_reference_e2e.py exit=0 ERGEBNIS: 1 von 1 (INFO 5, INVALID 0)
+dc5ddf7 orig a_swstop_e2e.py exit=0 ERGEBNIS: 6 von 6 (INFO 8, INVALID 0)
+dc5ddf7 orig a_prod_ui_e2e.py exit=1 
+dc5ddf7 orig a_tap_synth_e2e.py exit=1 
+dc5ddf7 port a_auth_redirect_e2e.py exit=1 ERGEBNIS: 5 von 7 (INFO 3, INVALID 0)
+dc5ddf7 port a_auth_redirect_ui_e2e.py exit=1 
+dc5ddf7 port a_hops_e2e.py exit=1 ERGEBNIS: 24 von 29 (INFO 9, INVALID 5)
+dc5ddf7 port a_hops_e2e.py-bcookies exit=1 ERGEBNIS: 25 von 34 (INFO 9, INVALID 5)
+end orig a_auth_redirect_e2e.py exit=3 ERGEBNIS: 5 von 5 (INFO 3, INVALID 2)
+end orig a_auth_redirect_ui_e2e.py exit=1 
+end orig a_hops_e2e.py exit=3 ERGEBNIS: 24 von 24 (INFO 9, INVALID 5)
+end orig a_hops_e2e.py-bcookies exit=1 ERGEBNIS: 25 von 29 (INFO 9, INVALID 5)
+end orig a_auth_reference_e2e.py exit=0 ERGEBNIS: 1 von 1 (INFO 5, INVALID 0)
+end orig a_swstop_e2e.py exit=0 ERGEBNIS: 6 von 6 (INFO 8, INVALID 0)
+end orig a_prod_ui_e2e.py exit=1 
+end orig a_tap_synth_e2e.py exit=1 
+end port a_auth_redirect_e2e.py exit=0 ERGEBNIS: 7 von 7 (INFO 3, INVALID 0)
+end port a_auth_redirect_ui_e2e.py exit=1 
+end port a_hops_e2e.py exit=0 ERGEBNIS: 34 von 34 (INFO 9, INVALID 0)
+end port a_hops_e2e.py-bcookies exit=0 ERGEBNIS: 39 von 39 (INFO 9, INVALID 0)
+base orig a_auth_redirect_e2e.py exit=1 ERGEBNIS: 5 von 7 (INFO 3, INVALID 0)
+base orig a_auth_redirect_ui_e2e.py exit=1 
+base orig a_hops_e2e.py exit=1 ERGEBNIS: 32 von 35 (INFO 11, INVALID 0)
+base orig a_hops_e2e.py-bcookies exit=1 ERGEBNIS: 33 von 40 (INFO 11, INVALID 0)
+base orig a_auth_reference_e2e.py exit=0 ERGEBNIS: 1 von 1 (INFO 5, INVALID 0)
+base orig a_swstop_e2e.py exit=0 ERGEBNIS: 6 von 6 (INFO 8, INVALID 0)
+base orig a_prod_ui_e2e.py exit=1 
+base orig a_tap_synth_e2e.py exit=1 
+PHASE0-FERTIG
+--- Lauf 2 UI-Pruefer mit AUD_MP4
+dc5ddf7 orig a_auth_redirect_ui_e2e.py exit=1 ERGEBNIS: 3 von 5 (INFO 2, INVALID 0)
+dc5ddf7 orig a_prod_ui_e2e.py exit=0 ERGEBNIS: 11 von 11 (INFO 7, INVALID 0)
+dc5ddf7 orig a_tap_synth_e2e.py exit=0 ERGEBNIS: 5 von 5 (INFO 4, INVALID 0)
+dc5ddf7 port a_auth_redirect_ui_e2e.py exit=1 ERGEBNIS: 3 von 5 (INFO 2, INVALID 0)
+end orig a_auth_redirect_ui_e2e.py exit=3 ERGEBNIS: 1 von 1 (INFO 2, INVALID 2)
+end orig a_prod_ui_e2e.py exit=0 ERGEBNIS: 11 von 11 (INFO 7, INVALID 0)
+end orig a_tap_synth_e2e.py exit=0 ERGEBNIS: 5 von 5 (INFO 4, INVALID 0)
+end port a_auth_redirect_ui_e2e.py exit=0 ERGEBNIS: 5 von 5 (INFO 2, INVALID 0)
+base orig a_auth_redirect_ui_e2e.py exit=1 ERGEBNIS: 3 von 5 (INFO 2, INVALID 0)
+base orig a_prod_ui_e2e.py exit=1 ERGEBNIS: 9 von 11 (INFO 7, INVALID 0)
+base orig a_tap_synth_e2e.py exit=1 ERGEBNIS: 2 von 5 (INFO 4, INVALID 0)
+PHASE0-UI-FERTIG

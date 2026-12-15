@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "74e40f66babdf821b63e1755a1081029f9611e5e0db2b48fce5fd288a85097cd",
+ "erwartungen": [
+  {
+   "tester": "h1nb",
+   "zusicherung": "Kopfphase: Helfer-Kanal GET /p1/ch/hs gesperrt",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1nb",
+   "zusicherung": "Kopfphase: Helfer-Kanal POST alter Port 47811 gesperrt",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1nxc"
+ ]
+}

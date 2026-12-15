@@ -1,0 +1,9 @@
+INFO Positivkontrolle unveränderte Produktfassung: keine Brücke typeof kadriTestXhr :: "undefined"
+OK Positivkontrolle unveränderte Produktfassung: keine Brücke :: "undefined"
+INFO Kontrolle echtes Unterverzeichnis (Wächter: Befund): Brücke im Browser aktiv typeof kadriTestXhr :: "function"
+OK Kontrolle echtes Unterverzeichnis (Wächter: Befund): Brücke im Browser aktiv :: "function"
+INFO x.mjs (Wächter: sauber): Brücke im Browser aktiv typeof kadriTestXhr :: "function"
+OK x.mjs (Wächter: sauber): Brücke im Browser aktiv :: "function"
+INFO symlinktes Verzeichnis (Wächter: sauber): Brücke im Browser aktiv typeof kadriTestXhr :: "undefined"
+FAIL symlinktes Verzeichnis (Wächter: sauber): Brücke im Browser aktiv :: "undefined"
+SUMMARY {"OK": 3, "FAIL": 1, "INVALID": 0, "INFO": 4}

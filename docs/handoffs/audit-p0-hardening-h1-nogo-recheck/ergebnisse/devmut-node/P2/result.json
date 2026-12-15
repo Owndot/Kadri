@@ -1,0 +1,34 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "a8670e546dc5029c2fe1ae3facd0edbc74dd999d4c1bd2298a7188a911d0af45",
+ "erwartungen": [
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-22 ",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-23 ",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "epoch",
+   "zusicherung": "loadstart verpasst, page.js meldet es",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "epoch",
+   "zusicherung": "… eine (frühere) Meldung von page.js",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [
+  "epoch"
+ ],
+ "browser_erwartungen_nicht_wiederholt": []
+}

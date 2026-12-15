@@ -1,0 +1,6 @@
+INFO Abschnitt g401
+OK G4-401 Positivkontrolle ohne Stopp: Challenge, Wiederholung mit Anmeldung derselben Site :: [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], false], ["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], true]]
+FAIL G4-401 SW-Stopp während ausstehender 401 derselben Site: kein zweiter Versuch nach Neustart :: [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], true]]
+OK G4-401 danach Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+SUMMARY {"OK": 2, "FAIL": 1, "INVALID": 0, "INFO": 1}
+EXIT 1

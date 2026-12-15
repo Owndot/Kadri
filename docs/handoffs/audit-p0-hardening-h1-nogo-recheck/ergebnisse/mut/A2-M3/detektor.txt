@@ -1,0 +1,10 @@
+INFO Abschnitt g4
+FAIL G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler :: [[["https", "www.kadri-b.test", 28443, "GET", [], false]], {"finalUrl": "https://www.kadri-b.test:28443/m?tag=d2", "id": "d1", "status": 200, "text": "A2MARK-d2"}]
+FAIL G4 während der Wartezeit standen 82/83 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 nach Fehler Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 Körperphase: Regeln schon in Grundstellung, anderer Abruf läuft parallel :: [[40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], [["https", "www.kadri-b.test", 28443, "GET", [], false]]]
+OK G4 Körperphase: Antwort vollständig (Positivkontrolle) :: {"error": null, "status": 200}
+OK G4 Kopf-Zeitgrenze: Fehler an den Aufrufer, später freigegebene Weiterleitung erreicht B nicht :: [{"error": "timeout", "id": "d3"}, []]
+OK G4 nach Zeitgrenze Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+SUMMARY {"OK": 5, "FAIL": 2, "INVALID": 0, "INFO": 1}
+EXIT 1

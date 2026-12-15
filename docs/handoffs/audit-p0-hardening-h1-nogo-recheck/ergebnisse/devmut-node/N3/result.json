@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "2a0f6ac79ce318e6eed51aa58e4c61c09d41c2de1843e235d355649f7d5c6ccc",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Komparator: Fremd-MPD inzwischen gebunden",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

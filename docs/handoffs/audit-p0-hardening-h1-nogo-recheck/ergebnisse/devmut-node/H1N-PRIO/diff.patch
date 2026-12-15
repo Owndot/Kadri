@@ -1,0 +1,13 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..1ebb16b 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -163,7 +163,7 @@ const boundRules = () => {
+   const all = Array.from(credSites), sites = all.map((e) => e[0]);
+   if (!sites.length) return [];
+   const https = all.filter((e) => e[1] === 'https:').map((e) => e[0]), http = all.filter((e) => e[1] !== 'https:').map((e) => e[0]);
+-  const r = [{ id: BOUND, priority: 9, action: BLOCK, condition: Object.assign({ excludedRequestDomains: sites }, OWN()) }];
++  const r = [{ id: BOUND, priority: 11, action: BLOCK, condition: Object.assign({ excludedRequestDomains: sites }, OWN()) }];
+   if (https.length) r.push({ id: BOUND_HTTP, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^http://', requestDomains: https }, OWN()) });
+   if (http.length) r.push({ id: BOUND_HTTPS, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^https://', requestDomains: http }, OWN()) });
+   return r;

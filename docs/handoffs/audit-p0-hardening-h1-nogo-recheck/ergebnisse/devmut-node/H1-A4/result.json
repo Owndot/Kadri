@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "49155b2ca3430519c7e8fc7f7ef098ec5d8c17c19d35617b5c4ba74801bbe3c6",
+ "erwartungen": [
+  {
+   "tester": "h1guard",
+   "zusicherung": "Verunreinigung „offenes statt geschlossenes Shadow-DOM in content.js“ → Wächter meldet Befund",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1guard",
+   "zusicherung": "Positivkontrolle Testfassung: offenes Shadow-DOM erkannt",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

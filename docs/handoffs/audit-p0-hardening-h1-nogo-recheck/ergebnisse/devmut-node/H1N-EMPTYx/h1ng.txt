@@ -1,0 +1,29 @@
+OK   Positivkontrolle: Bau in der Kopie gelingt (Exit 0)
+OK   Positivkontrolle: dist enthält genau chrome, firefox und beide ZIPs (kein Staging-Ordner übrig)
+OK   Positivkontrolle: Wächter auf dist/chrome und dist/firefox ohne Befund
+FAIL Wächter: content.js leer (0 Byte) → Befund (productProblems) und CLI-Exit ≠ 0  – {"p":[],"cli":0,"out":"SAUBER /tmp/kadri-h1n-g-2FpaUF: Musterprüfung ohne Befund – genau ein geschlossenes Shadow-DOM, keine der bekannten Testmarkierungen oder Testbrücken, Manifest "}
+OK   Wächter: content.js nur Leerraum → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: content.js fehlt → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: manifest.json ungültiges JSON → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: manifest.json fehlt → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: manifest.json verweist auf fehlendes Inhaltsskript → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: manifest.json: service_worker fehlt als Datei → Befund (productProblems) und CLI-Exit ≠ 0
+FAIL Wächter: manifest.json verweist auf leeres Skript → Befund (productProblems) und CLI-Exit ≠ 0  – {"p":[],"cli":0,"out":"SAUBER /tmp/kadri-h1n-g-roIE7g: Musterprüfung ohne Befund – genau ein geschlossenes Shadow-DOM, keine der bekannten Testmarkierungen oder Testbrücken, Manifest "}
+OK   Wächter: manifest.json: Inhaltsskript außerhalb der Fassung (../) → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter: importScripts-Ziel des Hintergrunds fehlt (channel/channel-service.js) → Befund (productProblems) und CLI-Exit ≠ 0
+FAIL Wächter: Skript einer Seite (popup.html → popup.js) leer → Befund (productProblems) und CLI-Exit ≠ 0  – {"p":[],"cli":0,"out":"SAUBER /tmp/kadri-h1n-g-mOkBhH: Musterprüfung ohne Befund – genau ein geschlossenes Shadow-DOM, keine der bekannten Testmarkierungen oder Testbrücken, Manifest "}
+OK   Wächter: sub.js mit mode:"open" → Befund (productProblems) und CLI-Exit ≠ 0
+OK   Wächter-CLI: sauberer Befund benennt die Grenze (Musterprüfung bekannter Testmerkmale, kein Beweis)
+OK   Bau mit Wächterbefund (offenes Shadow-DOM in chrome/sub.js): Exit ≠ 0
+OK   Bau mit Wächterbefund (offenes Shadow-DOM in chrome/sub.js): dist ohne ZIP und ohne Fassungsordner (auch keine veralteten, kein Staging)
+OK   Bau mit Wächterbefund (Testmarkierung in firefox/popup.js): Exit ≠ 0
+OK   Bau mit Wächterbefund (Testmarkierung in firefox/popup.js): dist ohne ZIP und ohne Fassungsordner (auch keine veralteten, kein Staging)
+OK   Bau mit Wächter wirft (Modul defekt): Exit ≠ 0
+OK   Bau mit Wächter wirft (Modul defekt): dist ohne ZIP und ohne Fassungsordner (auch keine veralteten, kein Staging)
+OK   Bau mit Syntaxfehler in chrome/popup.js: Exit ≠ 0
+OK   Bau mit Syntaxfehler in chrome/popup.js: dist ohne ZIP und ohne Fassungsordner (auch keine veralteten, kein Staging)
+OK   Mutation Testbau angewandt (Stelle in tools/build.js gefunden)
+OK   Bau mit Abbruch beim Testbau (--test, Syntaxfehler nur im Testpfad): Exit ≠ 0
+OK   Bau mit Abbruch beim Testbau (--test, Syntaxfehler nur im Testpfad): dist ohne ZIP und ohne Fassungsordner (auch keine veralteten, kein Staging)
+OK   Positivkontrolle mit veralteten Vorlaufausgaben: Bau --test gelingt, nur frische Ausgaben (keine alt.txt, keine alten ZIPs)
+ERGEBNIS: 25 von 28

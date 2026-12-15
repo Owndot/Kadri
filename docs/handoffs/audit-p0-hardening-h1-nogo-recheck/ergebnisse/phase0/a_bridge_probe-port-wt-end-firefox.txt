@@ -1,0 +1,10 @@
+INFO Firefox: Anfrage in Firefox-Prelude-Form (kein Zweck, anonymous false) → credentials / Ausführung  – {"sent":1,"cred":"omit","msgs":["head:video/mp4","done:video/mp4"]}
+OK   Firefox: ohne Zweck nie mit Sitzung
+INFO Firefox: Zweck diagnose mit Firefox-Absenderangaben (ohne documentLifecycle) → Ausführung  – {"sent":0,"cred":null,"msgs":["error:nicht erlaubt: keine Sitzung in diesem Kontext"]}
+INFO Firefox: Zweck diagnose mit vollständigen Angaben (Komponentenannahme) → Ausführung  – {"sent":1,"cred":"include"}
+OK   Firefox: Zweck diagnose aus iframe → kein Abruf
+INFO Firefox onBeforeSendHeaders Schritt https→https dieselbe Site → behaltene Köpfe  – ["Cookie","Authorization"]
+INFO Firefox onBeforeSendHeaders Schritt https→http dieselbe Site → behaltene Köpfe  – []
+INFO Firefox onBeforeSendHeaders Schritt http→https zurück → behaltene Köpfe  – ["Cookie","Authorization"]
+INFO Firefox onBeforeSendHeaders Schritt fremde Site → behaltene Köpfe  – []
+ERGEBNIS: 2 von 2 (INFO 7)

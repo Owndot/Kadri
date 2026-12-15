@@ -1,0 +1,8 @@
+OK   Kontrolle: Anmeldungen im Browser hinterlegt (B https, A http)
+INFO U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+OK   U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+OK   U1 Produkt-UI Untertitel: A (Sitzung) → fremde Site B mit hinterlegter Anmeldung (Port N-H1-1): Weiterleitungsschritt nie gesendet (0 Anfragen nach dem ersten Schritt)
+INFO U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+OK   U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+OK   U2 Produkt-UI Untertitel: https A (Sitzung) → http A mit hinterlegter Anmeldung (Port N-H1-1): Weiterleitungsschritt nie gesendet (0 Anfragen nach dem ersten Schritt)
+ERGEBNIS: 5 von 5 (INFO 2, INVALID 0)

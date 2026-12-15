@@ -1,0 +1,13 @@
+diff --git a/src/038-dash-manifest.js b/src/038-dash-manifest.js
+index 2f36e4c..cf31650 100644
+--- a/src/038-dash-manifest.js
++++ b/src/038-dash-manifest.js
+@@ -476,7 +476,7 @@
+   function dashHitAdmit(h, from, now) {
+     if (!h || !dashFromValid(from) || typeof now !== 'number' || !isFinite(now)) return false;
+     const s = h.s, t = h.t;
+-    return typeof s === 'number' && isFinite(s) && s > 0 && typeof t === 'number' && isFinite(t) && s > from && s <= t && t <= now;
++    return typeof s === 'number' && isFinite(s) && s > 0 && typeof t === 'number' && isFinite(t) && s >= from && s <= t && t <= now;
+   }
+   // c.now wird nicht mehr verwendet: „jetzt“ ist immer dashNow() (dieselbe Achse wie die Abrufe)
+   function dashBindDecision(c) {

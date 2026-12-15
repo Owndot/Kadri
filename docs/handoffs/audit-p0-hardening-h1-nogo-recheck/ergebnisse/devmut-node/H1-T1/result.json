@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "434089d64c750b2c46ce75f9ff246be71bfce97c1844b2e624a75449bb10ef75",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Tab-Adresse dieselbe Site, andere Origin, Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

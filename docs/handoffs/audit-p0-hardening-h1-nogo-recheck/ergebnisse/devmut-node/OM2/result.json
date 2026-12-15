@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "e422456feaaa176b4e912bdac91fcc568d105919795b9d6e73fde19660a3af12",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Knopf: Ablauf abgebrochen bei offener Auswahl (OM2)",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Knopf: durchgehend gültig (Gegenkontrolle)",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

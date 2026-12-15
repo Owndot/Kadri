@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "6be34f8b4ddd697e85547e2b52a635d52d6ad96e6cf05654776f46de5c23bda8",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "B-4 Sitzungsspeicher ohne Adresse",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "nogo"
+ ]
+}

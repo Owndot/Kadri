@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "4b770b9eda1a8f5c0a6b5d5a251ab5ecb4822e10b065929212ccc4f50b767506",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Komparator: Quellenwechsel",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Komparator: neue Medienepoche mit IDENTISCHEM",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

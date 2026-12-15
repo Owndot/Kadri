@@ -1,0 +1,35 @@
+PASS 3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich: bound (stueckfolge)
+PASS … längere Folge mit Lücke: bound, längste Folge 4
+PASS keine Stück-Treffer (nur zeitliche Nähe): ambiguous (keine-treffer)
+PASS nur 2 Folgestücke: ambiguous (zu-wenig-folge)
+PASS Treffer ohne Folge (10, 12, 14, 16): ambiguous (zu-wenig-folge)
+PASS Folge nur über zwei Darstellungen verteilt: ambiguous (je Darstellung keine Folge)
+PASS Qualitätswechsel: Folge in der neuen Darstellung zählt: bound
+PASS Treffer vor dem Start dieses Mediums (Medienwechsel/Seitenwechsel): nicht gezählt
+PASS zwei Manifeste mit aktueller Folge (konkurrierend): beide ambiguous (konkurrenz)
+PASS Werbung zuvor (Folge, aber seit über 20 s nichts mehr) und Hauptfilm jetzt: nur der Hauptfilm bound
+PASS einzige Folge, aber seit 40 s keine Stücke mehr: ambiguous (nicht-aktiv)
+PASS Dauer des Videos weicht deutlich von der des MPD ab: ambiguous (dauer-abweicht)
+PASS … kleine Abweichung (Rundung): bound
+PASS … Videodauer unbekannt (Infinity): keine Dauerprüfung, bound
+PASS weiteres Video spielt (MSE): ambiguous (mehrere-videos)
+PASS Stückfolge nicht prüfbar (SegmentBase/Einzeldatei): ambiguous (nicht-pruefbar)
+PASS doppelte Abrufe derselben Stücke zählen einmal
+PASS zweites Manifest ohne Treffer stört nicht: A bound, B keine-treffer
+PASS Stück 0 bei 5 s, 1 bei 6 s, 2 bei 98 s (jetzt 100 s): KEINE Bindung – keine zusammenhängende Serie (zu-wenig-folge)
+PASS drei zusammengehörige Stücke, außer der Reihe geladen (11, 10, 12 binnen 0,2 s): bound
+PASS zwei alte Stücke + ein neues benachbartes: keine Bindung aus alt + neu (zu-wenig-folge)
+PASS Wiederholung eines alten Stücks (Retry) und dann zusammenhängende Serie: bound
+PASS ruhiges Nachladen (alle 20 s, Serie 40 s): bound
+PASS … alle 29 s (Serie 58 s, über 45 s): ambiguous – nicht als eine Serie nachweisbar
+PASS zusammenhängende Serie nur früher, jetzt nur ein Einzelstück: ambiguous (nicht-aktiv)
+PASS Epoche: vor Beginn angefragt, danach angekommen → zählt nicht (keine-treffer)
+PASS Epoche: nach Beginn angefragt → bound
+PASS Epoche: ohne Anfragebeginn (s fehlt) → keine Bindung, start-unknown, 3 unbekannt gezählt
+PASS Epoche: s = null bzw. 0 (unbekannt) → beide nicht gebunden, start-unknown
+PASS Epoche: 2 Stücke mit bekanntem Beginn + 1 ohne → Folge nur 2: nicht gebunden (zu-wenig-folge), 1 unbekannt
+PASS Epoche: unbekannte Treffer eines anderen MPD konkurrieren nicht – nur das belegte MPD bound
+PASS Epoche: Vorspann (vorher angefragt) konkurriert nicht mehr mit dem Hauptvideo
+PASS kein zulässiger Helper-Plan: ambiguous (kein-plan), auch mit Folge
+PASS … Kontrolle mit Plan: bound
+RESULT dash-bind PASS 34/34

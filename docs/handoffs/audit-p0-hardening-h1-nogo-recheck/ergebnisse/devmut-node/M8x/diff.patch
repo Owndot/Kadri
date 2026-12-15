@@ -1,0 +1,39 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..e77d484 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -235,7 +235,6 @@ function guard(m, fromUrl) {
+   if (privateHost(u.hostname) && u.hostname !== site) return 'Adresse im eigenen Netz';
+   const meth = String(m.method || 'GET').toUpperCase();
+   if (meth !== 'GET' && meth !== 'HEAD') return 'nur GET';
+-  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;
+   m.site = site ? baseDomain(site) : '';
+   return '';
+ }
+@@ -362,7 +361,7 @@ function sessionAllowed(m, sender) {
+   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
+   if (u.protocol !== d.protocol || u.username || u.password) return false;
+   const site = baseDomain(d.hostname);
+-  return !!site && site === baseDomain(u.hostname);
++  return !!site;
+ }
+ // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
+ const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
+@@ -374,7 +373,7 @@ function typeProbeRefusal(m, sender, from) {
+   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
+   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
+   if (b.username || b.password) return 'Zugangsdaten';
+-  if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
++  
+   return '';
+ }
+ function typeProbeClassify(b) {
+@@ -475,7 +474,7 @@ api.runtime.onConnect.addListener((port) => {
+       if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden
+       const res = await fetch(m.url, {
+         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
+-        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
++        credentials: (session || probe) ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+       });
+       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
+       await resetHeaders();   // fetch resolved at final headers, before consuming the response body

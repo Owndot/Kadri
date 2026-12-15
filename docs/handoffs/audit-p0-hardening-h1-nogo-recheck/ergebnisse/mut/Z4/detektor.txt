@@ -1,0 +1,9 @@
+INFO Abschnitt g5
+FAIL G5 Abbruch (kadriTestAbort → GM abort) nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet :: {"A2": [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], false]], "regelnVorFreigabe": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]}
+FAIL G5 Abbruch (kadriTestAbort → GM abort): Regeln vor der Serverfreigabe zurückgesetzt :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G5 Abbruch (kadriTestAbort → GM abort): nächster Abruf normal (Gate frei) :: null
+FAIL G5 Porttrennung durch Schließen des Tabs nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet :: {"A2": [["https", "cdn.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "plax"], false]], "regelnVorFreigabe": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]}
+FAIL G5 Porttrennung durch Schließen des Tabs: Regeln vor der Serverfreigabe zurückgesetzt :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G5 Porttrennung durch Schließen des Tabs: nächster Abruf normal (Gate frei) :: null
+SUMMARY {"OK": 2, "FAIL": 4, "INVALID": 0, "INFO": 1}
+EXIT 1

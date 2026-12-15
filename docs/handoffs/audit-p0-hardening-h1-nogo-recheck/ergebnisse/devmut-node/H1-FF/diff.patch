@@ -1,0 +1,13 @@
+diff --git a/firefox/background.js b/firefox/background.js
+index 41bfe24..cae4a12 100644
+--- a/firefox/background.js
++++ b/firefox/background.js
+@@ -203,7 +203,7 @@ api.runtime.onConnect.addListener((port) => {
+     const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
+     let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : '');
+     if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
+-    const session = !no && sessionAllowed(m, port.sender);
++    const session = !no && asked;
+     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+     m.anonymous = !session;
+     if (no) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }

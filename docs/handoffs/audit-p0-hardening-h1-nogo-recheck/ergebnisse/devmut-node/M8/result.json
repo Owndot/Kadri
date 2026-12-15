@@ -1,0 +1,14 @@
+{
+ "status": "NICHT-ERKANNT-NODE",
+ "diff_sha256": "6de4201d59d10b5d621dba1139bcaa143974e99dc9e470e0af4ebfb7ae17f43a",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "kein Abruf: andere Site",
+   "okKontrolle": true,
+   "failMutant": false
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

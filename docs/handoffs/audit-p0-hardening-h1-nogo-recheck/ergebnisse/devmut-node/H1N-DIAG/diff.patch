@@ -1,0 +1,12 @@
+diff --git a/src/080-helper-app.js b/src/080-helper-app.js
+index 2e219dd..1000e9e 100644
+--- a/src/080-helper-app.js
++++ b/src/080-helper-app.js
+@@ -162,7 +162,6 @@
+   // diesem Kontext nicht zulässig ist (Rahmen, fremde Site, Absenderangaben unvollständig), ist kein Netzschutz.
+   function hdlDiagErr(msg) {
+     const t = String(msg || '');
+-    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar/.test(t)) return 'nicht zulässig (in diesem Kontext)';
+     if (/^nicht erlaubt/.test(t)) return 'gesperrt (Netzschutz)';
+     if (/Weiterleitung/.test(t)) return 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt';
+     return 'Netzwerkfehler';

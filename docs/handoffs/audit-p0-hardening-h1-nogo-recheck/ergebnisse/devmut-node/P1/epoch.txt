@@ -1,0 +1,25 @@
+PASS loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart (ohne Rückdatierung), sicher
+PASS … eine (frühere) Meldung von page.js ändert nichts daran
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: neues loadstart (neue MediaSource im selben Element): neuer Beginn, neue Generation – {"from":1700000007000,"by":"loadstart","at":1700000007000,"gen":1,"safe":true}
+    at check (<AUD>/mutwt-node/tests/dash_epoch_check.js:11:44)
+    at Object.<anonymous> (<AUD>/mutwt-node/tests/dash_epoch_check.js:50:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.23.5

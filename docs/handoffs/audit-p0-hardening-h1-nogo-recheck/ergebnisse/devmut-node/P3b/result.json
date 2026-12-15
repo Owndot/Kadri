@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "46e8df4bc6c7de0005f748da1bdad0f09e11cc177789b479b18d89bdc1e907c7",
+ "erwartungen": [
+  {
+   "tester": "contract",
+   "zusicherung": "046 Diagnose: Antwortende in der Zukunft",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "contract",
+   "zusicherung": "statisch: src/046 dashLevelsFor ohne Date.now",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

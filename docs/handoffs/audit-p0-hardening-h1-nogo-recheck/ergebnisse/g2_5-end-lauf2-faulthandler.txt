@@ -1,0 +1,490 @@
+Timeout (0:04:00)!
+Thread 0x00007f2db97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 451 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2db9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 451 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dba7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbbfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd8ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfa7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2dfb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2dda7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2ddaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2ddb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df8ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfbfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e18ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e197fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e19ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1a7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1affd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1b7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1bfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e21f8b740 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 2023 in _run_once
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 684 in run_forever
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 713 in run_until_complete
+  File "<AUD>/venv/lib/python3.13/site-packages/playwright/sync_api/_context_manager.py", line 56 in greenlet_main
+Timeout (0:04:00)!
+Thread 0x00007f2db97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 451 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2db9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 451 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dba7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dbbfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd8ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dd9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfa7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df97fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2dfb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df9ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2dda7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2ddaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2ddb7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2df8ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfaffd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  <invalid frame>
+
+Thread 0x00007f2dfbfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/ssl.py", line 1161 in read
+  File "/usr/local/lib/python3.13/ssl.py", line 1327 in recv_into
+  File "/usr/local/lib/python3.13/socket.py", line 723 in readinto
+  File "/usr/local/lib/python3.13/http/server.py", line 419 in handle_one_request
+  File "/usr/local/lib/python3.13/http/server.py", line 453 in handle
+  File "/usr/local/lib/python3.13/socketserver.py", line 766 in __init__
+  File "/usr/local/lib/python3.13/socketserver.py", line 362 in finish_request
+  File "/usr/local/lib/python3.13/socketserver.py", line 697 in process_request_thread
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e18ff96c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e197fa6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e19ffb6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1a7fc6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1affd6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1b7fe6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e1bfff6c0 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.13/socketserver.py", line 235 in serve_forever
+  File "/usr/local/lib/python3.13/threading.py", line 995 in run
+  File "/usr/local/lib/python3.13/threading.py", line 1044 in _bootstrap_inner
+  File "/usr/local/lib/python3.13/threading.py", line 1015 in _bootstrap
+
+Thread 0x00007f2e21f8b740 (most recent call first):
+  File "/usr/local/lib/python3.13/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 2023 in _run_once
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 684 in run_forever
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 713 in run_until_complete
+  File "<AUD>/venv/lib/python3.13/site-packages/playwright/sync_api/_context_manager.py", line 56 in greenlet_main

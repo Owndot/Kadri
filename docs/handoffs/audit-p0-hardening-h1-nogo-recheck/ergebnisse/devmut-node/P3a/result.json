@@ -1,0 +1,46 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "0accf49deb16eb067026bf4b014b13d0b70cbbdddde54f5302952d66bc086518",
+ "erwartungen": [
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-12 ",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-29 ",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-30 ",
+   "okKontrolle": true,
+   "failMutant": false
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-35 ",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-17 ",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "bind",
+   "zusicherung": "3 aufeinanderfolgende Stücke derselben Darstellung, kürzlich",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [
+  "bind"
+ ],
+ "browser_erwartungen_nicht_wiederholt": []
+}

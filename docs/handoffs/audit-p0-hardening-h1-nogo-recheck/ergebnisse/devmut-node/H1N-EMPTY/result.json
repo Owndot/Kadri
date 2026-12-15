@@ -1,0 +1,14 @@
+{
+ "status": "NICHT-ERKANNT-NODE",
+ "diff_sha256": "908e9402a8a878c54a4817ab08db1cdaf0fa80bea4153548b348d2bdcdcfefda",
+ "erwartungen": [
+  {
+   "tester": "h1ng",
+   "zusicherung": "Wächter: content.js leer (0 Byte) → Befund",
+   "okKontrolle": true,
+   "failMutant": false
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

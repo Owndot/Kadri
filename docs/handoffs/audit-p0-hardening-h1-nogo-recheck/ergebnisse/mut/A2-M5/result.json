@@ -1,0 +1,38 @@
+{
+ "id": "A2-M5",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "Regelinstallation nicht abgewartet und nicht bestätigt (fire-and-forget)",
+ "detector": "g4",
+ "vorab_benannt": [
+  "G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler",
+  "G4 während der Wartezeit standen 82/83"
+ ],
+ "diff_sha256": "ba868f314785f2a4f0b7d52b8353bda0c44513016edc5eec30c3492210d022b3",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "0d0d56d5a6709fff80ae09365da668a5b99449e18b94cac827c4de4340aeb688",
+ "dist_chrome": "4a350522bb18612aa5d0a18227c8972da4883bdbefdc0f8b2739a01535bc6503",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ]
+ ],
+ "zusicherungen": {
+  "G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler": {
+   "CTRL": "OK",
+   "Mutant": "OK"
+  },
+  "G4 während der Wartezeit standen 82/83": {
+   "CTRL": "OK",
+   "Mutant": "OK"
+  }
+ },
+ "ergebnis": "nicht erkannt",
+ "aufgeraeumt": true
+}

@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "c135e707fbc50d94a2122b0325cf5d8b0b49fecc468f3246fe3e156ad5c49e71",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "opakes Hauptfenster (CSP sandbox, origin \"null\"), Zweck attachment-probe → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "probe",
+   "zusicherung": "B-2 Typprobe abgelehnt ohne Abruf: Hauptfenster mit opaker Herkunft",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

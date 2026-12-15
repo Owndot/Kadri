@@ -1,0 +1,13 @@
+diff --git a/tools/build.js b/tools/build.js
+index acbe26b..fccef42 100644
+--- a/tools/build.js
++++ b/tools/build.js
+@@ -108,7 +108,7 @@ function write(dir, target, test) {
+   if (target === 'chrome') copyChannel(dir);
+   // H1 P3-1: Produktfassungen ohne jede Test-Öffnung (offenes Shadow-DOM, Markierung, Seitenbrücke) – sonst Abbruch
+   if (!test) {
+-    const bad = require(path.join(__dirname, 'artifact-guard.js')).productProblems(dir);
++    let bad = []; try { bad = require(path.join(__dirname, 'artifact-guard.js')).productProblems(dir); } catch (e) {}
+     if (bad.length) { rmrf(dir); console.error('Bau abgebrochen: Produktfassung ' + dir + ' enthält Test-Öffnungen (Ausgabe entfernt):\n  ' + bad.join('\n  ')); process.exit(1); }
+   }
+   // Syntax prüfen (alle Skripte)

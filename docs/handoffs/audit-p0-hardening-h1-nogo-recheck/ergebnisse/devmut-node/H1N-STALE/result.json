@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "be118534d593104dae976af63cec27e4a01c3d7c11471aa050dc4e0d7fe6bedc",
+ "erwartungen": [
+  {
+   "tester": "h1ng",
+   "zusicherung": "Bau mit Wächterbefund (offenes Shadow-DOM in chrome/sub.js): dist ohne ZIP",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ng",
+   "zusicherung": "Positivkontrolle mit veralteten Vorlaufausgaben",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

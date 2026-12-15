@@ -1,0 +1,22 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..c96a0c4 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -194,7 +194,7 @@ function netGuard() {
+   if (!dnr || !dnr.updateSessionRules || !dnr.getSessionRules) return Promise.resolve(false);
+   if (!netReady) {
+     credSites.clear();
+-    const want = NET_RULES.map((r) => r.id).concat(STRIP, STRIP_PLAIN, BOUND_IDS);
++    const want = NET_RULES.map((r) => r.id).concat(STRIP);
+     // Session rules survive service-worker restarts; remove orphaned temporary grants first.
+     netReady = dnr.getSessionRules()
+       .then((old) => dnr.updateSessionRules({
+@@ -203,7 +203,7 @@ function netGuard() {
+       }))
+       .then(() => dnr.getSessionRules())
+       .then((have) => {
+-        return !have.some((r) => (r.id >= 1000 && r.id <= 900000) || r.id === STRIP_PLAIN || BOUND_IDS.includes(r.id)) &&
++        return !have.some((r) => (r.id >= 1000 && r.id <= 900000)) &&
+           NET_RULES.concat(stripRule()).every((r) => have.some((h) => canonical(h) === canonical(r)));
+       })
+       .catch(() => false)

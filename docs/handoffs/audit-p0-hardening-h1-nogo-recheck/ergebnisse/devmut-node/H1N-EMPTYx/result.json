@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "0c4db6f60317abc653400b869c93c67350791a6ef9a98099b82214a983d5d951",
+ "erwartungen": [
+  {
+   "tester": "h1ng",
+   "zusicherung": "Wächter: content.js leer (0 Byte) → Befund",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ng",
+   "zusicherung": "Wächter: manifest.json verweist auf leeres Skript → Befund",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

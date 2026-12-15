@@ -1,0 +1,33 @@
+{
+ "id": "A2-M6",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "Sitzung ohne Bindung an das Dokumentschema: credSites erhält immer https: (http-Dokument → https derselben Site offen)",
+ "detector": "g2",
+ "vorab_benannt": [
+  "G2 http-Dokument → https derselben Site: 0 Anfragen"
+ ],
+ "diff_sha256": "de2cf824c3168f58cbad19cb674638a9286c608b4a3450869dde7e3a6fc43eab",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "67ca57fa898fd5ea5b2a87975945d67ded1b726c833858de96a122b73b0617a2",
+ "dist_chrome": "a218d1929b9c1f01d2bf076fb2875b8d0dd7a36a1f563761148bdd76b6c1df49",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ]
+ ],
+ "zusicherungen": {
+  "G2 http-Dokument → https derselben Site: 0 Anfragen": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  }
+ },
+ "ergebnis": "erkannt",
+ "aufgeraeumt": true
+}

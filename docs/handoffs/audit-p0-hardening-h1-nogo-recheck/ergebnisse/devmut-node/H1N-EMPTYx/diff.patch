@@ -1,0 +1,22 @@
+diff --git a/tools/artifact-guard.js b/tools/artifact-guard.js
+index bd379e4..e7af70c 100644
+--- a/tools/artifact-guard.js
++++ b/tools/artifact-guard.js
+@@ -38,7 +38,6 @@ function refProblems(dir, from, rel, out) {
+   let st = null;
+   try { st = fs.statSync(full); } catch (e) {}
+   if (!st || !st.isFile()) { out.push(from + ': verwiesene Datei fehlt (' + rel + ')'); return null; }
+-  if (/\.js$/i.test(rel) && !fs.readFileSync(full, 'utf8').trim()) out.push(from + ': verwiesenes Skript leer (' + rel + ')');
+   return full;
+ }
+ function manifestProblems(dir, out) {
+@@ -88,8 +87,7 @@ function productProblems(dir) {
+   if (!fs.statSync(dir).isDirectory()) throw new Error('kein Verzeichnis');
+   let content = null;
+   try { content = fs.readFileSync(path.join(dir, 'content.js'), 'utf8'); } catch (e) { out.push('content.js fehlt'); }
+-  if (content !== null && !content.trim()) out.push('content.js leer');
+-  else if (content !== null) {
++  if (content) {
+     const closed = (content.match(/attachShadow\s*\(\s*\{\s*mode\s*:\s*'closed'\s*\}\s*\)/g) || []).length;
+     const all = (content.match(/attachShadow\s*\(/g) || []).length;
+     if (closed !== 1 || all !== 1) out.push("content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen " + closed + ', insgesamt ' + all + ')');

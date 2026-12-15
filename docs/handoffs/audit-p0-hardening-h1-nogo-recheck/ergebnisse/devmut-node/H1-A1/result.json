@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "961c1db3adcbb0471ee20c165854ee1f2c1df870fcdc6f1626d7a392d6cb002f",
+ "erwartungen": [
+  {
+   "tester": "h1guard",
+   "zusicherung": "Produktfassung dieses Arbeitsbaums: Bau gelingt",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

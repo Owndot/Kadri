@@ -1,0 +1,15 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..74e319f 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -164,8 +164,8 @@ const boundRules = () => {
+   if (!sites.length) return [];
+   const https = all.filter((e) => e[1] === 'https:').map((e) => e[0]), http = all.filter((e) => e[1] !== 'https:').map((e) => e[0]);
+   const r = [{ id: BOUND, priority: 9, action: BLOCK, condition: Object.assign({ excludedRequestDomains: sites }, OWN()) }];
+-  if (https.length) r.push({ id: BOUND_HTTP, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^http://', requestDomains: https }, OWN()) });
+-  if (http.length) r.push({ id: BOUND_HTTPS, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^https://', requestDomains: http }, OWN()) });
++  if (false) r.push({ id: BOUND_HTTP, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^http://', requestDomains: https }, OWN()) });
++  if (false) r.push({ id: BOUND_HTTPS, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^https://', requestDomains: http }, OWN()) });
+   return r;
+ };
+ const canonical = (v) => JSON.stringify(v, function(k, x) {

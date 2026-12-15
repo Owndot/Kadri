@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "7581273b8224257796ed9a72aaa130ffb556499dbe9185f1d96723e93f5fc058",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Zweck leer aus dem Hauptfenster → anonym (omit)",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Zweck unbekannt aus dem Hauptfenster → anonym (omit)",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

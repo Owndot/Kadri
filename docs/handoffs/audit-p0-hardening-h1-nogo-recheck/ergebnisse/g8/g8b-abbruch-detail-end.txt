@@ -1,0 +1,18 @@
+GANZ {"sig": "SIGINT", "ms": 5, "code": -2, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+GANZ {"sig": "SIGINT", "ms": 10, "code": -2, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+GANZ {"sig": "SIGINT", "ms": 15, "code": -2, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+TEIL {"sig": "SIGINT", "ms": 20, "code": -2, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "12/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 1}
+LEER {"sig": "SIGINT", "ms": 25, "code": -2, "names": []}
+LEER {"sig": "SIGINT", "ms": 30, "code": -2, "names": []}
+LEER {"sig": "SIGINT", "ms": 35, "code": -2, "names": [".build-19772"]}
+LEER {"sig": "SIGINT", "ms": 40, "code": -2, "names": [".build-19942"]}
+LEER {"sig": "SIGINT", "ms": 50, "code": -2, "names": [".build-20116"]}
+GANZ {"sig": "SIGKILL", "ms": 5, "code": -9, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+GANZ {"sig": "SIGKILL", "ms": 10, "code": -9, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+GANZ {"sig": "SIGKILL", "ms": 15, "code": -9, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "30/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 0}
+TEIL {"sig": "SIGKILL", "ms": 20, "code": -9, "names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome_dateien": "16/30", "firefox_dateien": "20/20", "kadri-chrome-1.12.18.zip": "ok", "kadri-firefox-1.12.18.zip": "ok", "waechter_chrome": 1}
+LEER {"sig": "SIGKILL", "ms": 25, "code": -9, "names": []}
+LEER {"sig": "SIGKILL", "ms": 30, "code": -9, "names": []}
+LEER {"sig": "SIGKILL", "ms": 35, "code": -9, "names": [".build-21333"]}
+LEER {"sig": "SIGKILL", "ms": 40, "code": -9, "names": [".build-21503"]}
+LEER {"sig": "SIGKILL", "ms": 50, "code": -9, "names": [".build-21673"]}

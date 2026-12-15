@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "70b80f5f09b7f21697787f94f93a83fee60252808f682f5a69f55787f2d2d8f1",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Komparator: scopeOk fehlend",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

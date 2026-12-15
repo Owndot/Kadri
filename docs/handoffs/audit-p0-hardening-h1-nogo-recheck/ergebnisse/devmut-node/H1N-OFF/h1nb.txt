@@ -1,0 +1,146 @@
+OK   Grundstellung nach dem Start (40, 51–58, 70, 80)
+FAIL Zweck subtitle https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck subtitle https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck subtitle https A → https B: danach Grundstellung
+FAIL Zweck subtitle https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck subtitle https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck subtitle https A → http A: danach Grundstellung
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL Zweck attachment-probe https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck attachment-probe https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck attachment-probe https A → https B: danach Grundstellung
+FAIL Zweck attachment-probe https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck attachment-probe https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck attachment-probe https A → http A: danach Grundstellung
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL Zweck browser-download https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck browser-download https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck browser-download https A → https B: danach Grundstellung
+FAIL Zweck browser-download https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck browser-download https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck browser-download https A → http A: danach Grundstellung
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL Zweck helper-pull https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck helper-pull https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck helper-pull https A → https B: danach Grundstellung
+FAIL Zweck helper-pull https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck helper-pull https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck helper-pull https A → http A: danach Grundstellung
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL Zweck player-resolve https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck player-resolve https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck player-resolve https A → https B: danach Grundstellung
+FAIL Zweck player-resolve https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck player-resolve https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck player-resolve https A → http A: danach Grundstellung
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL Zweck diagnose https A → https B: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck diagnose https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck diagnose https A → https B: danach Grundstellung
+FAIL Zweck diagnose https A → http A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Zweck diagnose https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Zweck diagnose https A → http A: danach Grundstellung
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): danach Grundstellung
+FAIL A → B → A: gesendete Schritte [true,false,false]  – {"sent":[true,true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL A → B → A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   A → B → A: danach Grundstellung
+FAIL https → http → https: gesendete Schritte [true,false,false]  – {"sent":[true,true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL https → http → https: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   https → http → https: danach Grundstellung
+FAIL erlaubte Kette, späterer Verstoß: gesendete Schritte [true,true,true,false]  – {"sent":[true,true,true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL erlaubte Kette, späterer Verstoß: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   erlaubte Kette, späterer Verstoß: danach Grundstellung
+FAIL Großschreibung fremde Site: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Großschreibung fremde Site: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Großschreibung fremde Site: danach Grundstellung
+FAIL Unterdomain-Täuschung kadri-a.test.kadri-b.test: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Unterdomain-Täuschung kadri-a.test.kadri-b.test: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Unterdomain-Täuschung kadri-a.test.kadri-b.test: danach Grundstellung
+FAIL Endung-Täuschung evilkadri-a.test: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL Endung-Täuschung evilkadri-a.test: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   Endung-Täuschung evilkadri-a.test: danach Grundstellung
+FAIL http-Dokument: http A → https A: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL http-Dokument: http A → https A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   http-Dokument: http A → https A: danach Grundstellung
+OK   http-Dokument: Positivkontrolle http A → http www.A: gesendete Schritte [true,true]
+OK   http-Dokument: Positivkontrolle http A → http www.A: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   http-Dokument: Positivkontrolle http A → http www.A: danach Grundstellung
+FAIL PSL: x.github.io → y.github.io: gesendete Schritte [true,false]  – {"sent":[true,true],"msgs":["head:video/mp4","done:video/mp4"]}
+FAIL PSL: x.github.io → y.github.io: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort  – ["head:video/mp4","done:video/mp4"]
+OK   PSL: x.github.io → y.github.io: danach Grundstellung
+OK   PSL: Positivkontrolle x.github.io → x.github.io: gesendete Schritte [true,true]
+OK   PSL: Positivkontrolle x.github.io → x.github.io: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   PSL: Positivkontrolle x.github.io → x.github.io: danach Grundstellung
+OK   Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet
+OK   anonym (anonym verlangt): Weiterleitung A → B → http A gesendet, credentials omit
+OK   anonym (iframe (kein Erstkontext)): Weiterleitung A → B → http A gesendet, credentials omit
+OK   anonym (ohne Zweck): Weiterleitung A → B → http A gesendet, credentials omit
+FAIL Kopfphase: eigener Schritt zu fremder Site gesperrt  – "none"
+FAIL Kopfphase: eigener Schritt zu http derselben Site gesperrt  – ""
+OK   Kopfphase: eigener Schritt zu https derselben Site erlaubt
+OK   Kopfphase: Helfer-Kanal POST /p1/ch/hs auf 127.0.0.1:47899 erlaubt (bestehende Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST /p1/pair/m0 und /p1/ch/rec erlaubt
+OK   Kopfphase: Helfer-Kanal GET /p1/ch/hs gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST anderer Pfad gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST alter Port 47811 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST localhost:47899 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST [::1]:47899 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST 127.0.0.1:47899 mit Zugangsdaten gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Anfrage einer Webseite (Tab) zu B nicht betroffen
+OK   Kopfphase: Service Worker einer Webseite (ohne Tab, fremder Initiator) zu B nicht betroffen
+FAIL Kopfphase: Sperrregeln nur für Kadris eigene Anfragen (OWN: tabIds [-1] + Initiator)  – []
+FAIL Kopfphase: Sperrregeln unter der Priorität des Helfer-Kanals (10) und der genauen Freigabe (20)  – []
+FAIL Installationsfehler der Sperrregel → kein Abruf, Fehler  – {"fetched":1,"cred":"include","redirect":"follow","fetch":{"u":"https://cdn.kadri-a.test/r?n=73","cred":"include","redirect":"follow","steps":[{"u":"https://cdn.kadri-a.test/r?n=73","sent":true},{"u":"https://www.kadri-a.test/x?n=74","sent":true}],"rules":[{"id":40,"priority":10,"action":{"type":"allow"},"condition":{"regexFilter":"^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$","requestMethods":["post"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":51,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":52,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":53,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":54,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":55,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?169\\.254\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":56,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?0\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":57,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?100\\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":58,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?\\[(?:::1|::|::ffff:[^\\]]*|f[cd][0-9a-f]{2}:[^\\]]*|fe80:[^\\]]*)\\](?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":70,"priority":5,"action":{"type":"block"},"condition":{"requestDomains":["localhost","local","internal","lan"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":80,"priority":30,"condition":{"tabIds":[-1],"initiatorDomains":["x"],"excludedRequestDomains":["kadri-a.test"]},"action":{"type":"modifyHeaders","requestHeaders":[{"header":"cookie","operation":"remove"},{"header":"authorization","operation":"remove"},{"header":"proxy-authorization","operation":"remove"}]}}]},"hops":[{"u":"https://cdn.kadri-a.test/r?n=73","sent":true},{"u":"https://www.kadri-a.test/x?n=74","sent":true}],"sent":["https://cdn.kadri-a.test/r?n=73","https://www.kadri-a.test/x?n=74"],"unsent":[],"msgs":["head:video/mp4","done:video/mp4"],"raw":[{"t":"head","status":206,"statusText":"","finalUrl":"https://www.kadri-a.test/x?n=74","headers":"content-type: video/mp4","type":"video/mp4"},{"t":"done","text":"MARKE","status":206,"statusText":"","finalUrl":"https://www.kadri-a.test/x?n=74","headers":"content-type: video/mp4","type":"video/mp4"}]}
+OK   danach: Grundstellung wiederhergestellt, anonyme Anfrage läuft
+FAIL Sperrregel still nicht übernommen (Prüfung) → kein Abruf  – {"fetched":1,"cred":"include","redirect":"follow","fetch":{"u":"https://cdn.kadri-a.test/r?n=76","cred":"include","redirect":"follow","steps":[{"u":"https://cdn.kadri-a.test/r?n=76","sent":true}],"rules":[{"id":40,"priority":10,"action":{"type":"allow"},"condition":{"regexFilter":"^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$","requestMethods":["post"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":51,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":52,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":53,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":54,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":55,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?169\\.254\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":56,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?0\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":57,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?100\\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":58,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?\\[(?:::1|::|::ffff:[^\\]]*|f[cd][0-9a-f]{2}:[^\\]]*|fe80:[^\\]]*)\\](?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":70,"priority":5,"action":{"type":"block"},"condition":{"requestDomains":["localhost","local","internal","lan"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":80,"priority":30,"condition":{"tabIds":[-1],"initiatorDomains":["x"],"excludedRequestDomains":["kadri-a.test"]},"action":{"type":"modifyHeaders","requestHeaders":[{"header":"cookie","operation":"remove"},{"header":"authorization","operation":"remove"},{"header":"proxy-authorization","operation":"remove"}]}}]},"hops":[{"u":"https://cdn.kadri-a.test/r?n=76","sent":true}],"sent":["https://cdn.kadri-a.test/r?n=76"],"unsent":[],"msgs":["head:video/mp4","done:video/mp4"],"raw":[{"t":"head","status":206,"statusText":"","finalUrl":"https://cdn.kadri-a.test/r?n=76","headers":"content-type: video/mp4","type":"video/mp4"},{"t":"done","text":"MARKE","status":206,"statusText":"","finalUrl":"https://cdn.kadri-a.test/r?n=76","headers":"content-type: video/mp4","type":"video/mp4"}]}
+OK   Positivkontrolle danach: Sitzungsanfrage läuft wieder
+FAIL Porttrennung beim Setzen der Sperrregel → nie gesendet  – {"fetched":1,"cred":"include","redirect":"follow","fetch":{"u":"https://cdn.kadri-a.test/r?n=78","cred":"include","redirect":"follow","steps":[{"u":"https://cdn.kadri-a.test/r?n=78","sent":true}],"rules":[{"id":40,"priority":10,"action":{"type":"allow"},"condition":{"regexFilter":"^http://127\\.0\\.0\\.1:47899/p1/(?:pair/m[02]|ch/(?:hs|rec))$","requestMethods":["post"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":51,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?127\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":52,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?10\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":53,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?192\\.168\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":54,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?172\\.(?:1[6-9]|2[0-9]|3[01])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":55,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?169\\.254\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":56,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?0\\.[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":57,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?100\\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.[0-9]{1,3}\\.[0-9]{1,3}(?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":58,"priority":5,"action":{"type":"block"},"condition":{"regexFilter":"^https?://(?:[^/@]+@)?\\[(?:::1|::|::ffff:[^\\]]*|f[cd][0-9a-f]{2}:[^\\]]*|fe80:[^\\]]*)\\](?:[:/?#]|$)","tabIds":[-1],"initiatorDomains":["x"]}},{"id":70,"priority":5,"action":{"type":"block"},"condition":{"requestDomains":["localhost","local","internal","lan"],"tabIds":[-1],"initiatorDomains":["x"]}},{"id":80,"priority":30,"condition":{"tabIds":[-1],"initiatorDomains":["x"],"excludedRequestDomains":["kadri-a.test"]},"action":{"type":"modifyHeaders","requestHeaders":[{"header":"cookie","operation":"remove"},{"header":"authorization","operation":"remove"},{"header":"proxy-authorization","operation":"remove"}]}}]},"hops":[{"u":"https://cdn.kadri-a.test/r?n=78","sent":true}],"sent":["https://cdn.kadri-a.test/r?n=78"],"unsent":[],"msgs":["head:video/mp4","done:video/mp4"],"raw":[{"t":"head","status":206,"statusText":"","finalUrl":"https://cdn.kadri-a.test/r?n=78","headers":"content-type: video/mp4","type":"video/mp4"},{"t":"done","text":"MARKE","status":206,"statusText":"","finalUrl":"https://cdn.kadri-a.test/r?n=78","headers":"content-type: video/mp4","type":"video/mp4"}]}
+OK   Porttrennung beim Setzen der Sperrregel → danach Grundstellung
+OK   Porttrennung beim Setzen von Regel 80 mit Ausnahme → nie gesendet
+OK   Porttrennung beim Setzen von Regel 80 mit Ausnahme → danach Grundstellung
+OK   Neustart mit verwaisten Regeln der Kopfphase (80): erste Anfrage zu B gesendet
+OK   Neustart: danach Grundstellung
+OK   anonymous: false (boolesch) → Sitzung
+OK   anonymous fehlt (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous fehlt (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "false" (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous "false" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 0 (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous 0 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous null (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous null (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "true" (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous "true" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 1 (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous 1 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous {} (Zweck subtitle) → nie Sitzung (omit)
+OK   anonymous {} (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   Diagnose A/B (anonymous: true) bleibt möglich (omit)
+OK   documentId fehlt → keine Sitzung (kein Ersatz über die Tab-Adresse)
+OK   documentId fehlt → Diagnose C keine Anfrage
+OK   documentId leer → keine Sitzung (kein Ersatz über die Tab-Adresse)
+OK   documentId leer → Diagnose C keine Anfrage
+OK   documentId Zahl → keine Sitzung (kein Ersatz über die Tab-Adresse)
+OK   documentId Zahl → Diagnose C keine Anfrage
+OK   documentId Objekt → keine Sitzung (kein Ersatz über die Tab-Adresse)
+OK   documentId Objekt → Diagnose C keine Anfrage
+OK   documentId vorhanden (Zeichenkette) → Sitzung (Positivkontrolle)
+OK   Diagnose: Fehlertext-Funktion hdlDiagErr vorhanden
+OK   Diagnose: Kontextverweigerung → „nicht zulässig …“, nicht „Netzschutz“
+OK   Diagnose: eigenes Netz → „gesperrt (Netzschutz)“
+OK   Diagnose: gesperrte Weiterleitung → benannt, ohne Adresse
+OK   Diagnose: sonstiger Fehler → „Netzwerkfehler“
+FAIL Hintergrund: gesperrter Schritt → Fehlertext nennt die Weiterleitung, ohne Adresse  – ["head:video/mp4","done:video/mp4"]
+ERGEBNIS: 97 von 145

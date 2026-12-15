@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "428d8b5c0e2d2f908f2b58610ce86a7e3203b245945d851a6b9c5d5132679884",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

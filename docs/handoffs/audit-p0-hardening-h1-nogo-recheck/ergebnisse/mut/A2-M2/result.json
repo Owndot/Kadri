@@ -1,0 +1,46 @@
+{
+ "id": "A2-M2",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "Sperrregeln 83/84 (anderes Schema derselben Site) fehlen",
+ "detector": "g2",
+ "vorab_benannt": [
+  "G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen",
+  "G2 http-Dokument → https derselben Site: 0 Anfragen"
+ ],
+ "diff_sha256": "c7caf8a302e00be4eb7c0954d92f34e6833ac7ee1be6e2de810c3219c74e0169",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ],
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "c79754cff286646e5798fae7a7644427a53d2c29de563adfd2fa5655029a4f17",
+ "dist_chrome": "74a5f71833d57d4e8f498ad0f77a4fb6ebce3a96ccbcfad9b0f64abad32477d7",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ],
+  [
+   "chrome/background.js",
+   true
+  ]
+ ],
+ "zusicherungen": {
+  "G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  },
+  "G2 http-Dokument → https derselben Site: 0 Anfragen": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  }
+ },
+ "ergebnis": "erkannt",
+ "aufgeraeumt": true
+}

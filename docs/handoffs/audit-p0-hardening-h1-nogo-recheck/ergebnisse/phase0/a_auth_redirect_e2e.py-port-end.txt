@@ -1,0 +1,11 @@
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-ah: Server sah Authorization bei der Navigation)
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-bs: Server sah Authorization bei der Navigation)
+OK   Kontrolle: Anmeldung im Browser hinterlegt (seed-aw: Server sah Authorization bei der Navigation)
+INFO K1 https A (Sitzung) → http A /auth (Anmeldung der http-Origin hinterlegt): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+OK   K1 https A (Sitzung) → http A /auth (Anmeldung der http-Origin hinterlegt) (Port N-H1-1): zweiter Schritt nie gesendet (0 Anfragen), Aufrufer erhält nur einen Fehler ohne Status
+INFO K2 https A (Sitzung) → https B /auth (Anmeldung für B hinterlegt): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+OK   K2 https A (Sitzung) → https B /auth (Anmeldung für B hinterlegt) (Port N-H1-1): zweiter Schritt nie gesendet (0 Anfragen), Aufrufer erhält nur einen Fehler ohne Status
+INFO K3 https A (Sitzung) → https www.A /auth (dieselbe Site, Positivkontrolle): Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false], ["https", "www.audit-a.test", ["__Host-h", "dflt", "hostonly", "lax", "nonesec", "strict"], true]]
+OK   K3 https A (Sitzung) → https www.A /auth (dieselbe Site, Positivkontrolle): zweiter Schritt mit Authorization (dieselbe Site, erlaubt)
+OK   K4 direkte Anfrage an https B /auth aus A (fremde Site, anonym) → kein Authorization
+ERGEBNIS: 7 von 7 (INFO 3, INVALID 0)

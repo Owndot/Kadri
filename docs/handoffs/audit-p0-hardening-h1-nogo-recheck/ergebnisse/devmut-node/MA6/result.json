@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "62bb76b156bb87b725f34aad7fc48b4aed2b0ab45e104dfd8cf89876c46b9c36",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "B-4 4 gleichzeitige Reservierungen",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

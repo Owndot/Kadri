@@ -1,0 +1,13 @@
+diff --git a/src/105-download-knopf.js b/src/105-download-knopf.js
+index 277c6af..8ff11f3 100644
+--- a/src/105-download-knopf.js
++++ b/src/105-download-knopf.js
+@@ -130,7 +130,7 @@
+       ep = dashEpochOf(d.v);
+     } catch (e) { return false; }
+     // neue Medienepoche (Quellen-/Medienwechsel, auch in derselben ms: neue Generation) oder unsichere Epoche → nicht frisch
+-    if (!ep || ep.safe === false || ep.gen !== d.epochGen || !(ep.at === d.epoch) || ep.by !== d.epochBy) return false;
++    if (!ep) return false;
+     let now = null;
+     try {
+       dashObserveFor(d.v, d.x.ctx);   // aktuelle Netz-Kandidaten nachtragen

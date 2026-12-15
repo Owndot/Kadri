@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<AUD>/orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/a_prod_ui_e2e.py", line 13, in <module>
+    MP4 = open(os.environ.get('AUD_MP4', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'fixtures', 'a.mp4')), 'rb').read()
+          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '<AUD>/orig/docs/handoffs/audit-p0-hardening-h1-cookie-context/pruefer/../fixtures/a.mp4'

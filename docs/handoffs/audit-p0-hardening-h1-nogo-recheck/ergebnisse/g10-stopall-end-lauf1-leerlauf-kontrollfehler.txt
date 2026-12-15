@@ -1,0 +1,10 @@
+INFO Lauf 1 stopAllWorkers: Ziele vorher/nachher, Markierung danach :: [false, 0, ["kein Worker", null]]
+FAIL Lauf 1: stopAllWorkers (Seitensitzung) startet den Erweiterungs-Worker NICHT neu (Markierung bleibt) – Prüferbefund :: ["kein Worker", null]
+FAIL Lauf 1 Kontrolle: Target.closeTarget stoppt den Worker, neuer Worker ohne Markierung :: [false, ["ok", null]]
+INFO Lauf 2 stopAllWorkers: Ziele vorher/nachher, Markierung danach :: [false, 0, ["kein Worker", null]]
+FAIL Lauf 2: stopAllWorkers (Seitensitzung) startet den Erweiterungs-Worker NICHT neu (Markierung bleibt) – Prüferbefund :: ["kein Worker", null]
+FAIL Lauf 2 Kontrolle: Target.closeTarget stoppt den Worker, neuer Worker ohne Markierung :: [false, ["ok", null]]
+INFO Lauf 3 stopAllWorkers: Ziele vorher/nachher, Markierung danach :: [false, 0, ["kein Worker", null]]
+FAIL Lauf 3: stopAllWorkers (Seitensitzung) startet den Erweiterungs-Worker NICHT neu (Markierung bleibt) – Prüferbefund :: ["kein Worker", null]
+FAIL Lauf 3 Kontrolle: Target.closeTarget stoppt den Worker, neuer Worker ohne Markierung :: [false, ["ok", null]]
+SUMMARY {"OK": 0, "FAIL": 6, "INVALID": 0, "INFO": 3}

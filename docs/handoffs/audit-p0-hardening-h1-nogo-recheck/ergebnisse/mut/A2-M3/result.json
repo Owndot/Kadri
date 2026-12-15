@@ -1,0 +1,41 @@
+{
+ "id": "A2-M3",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "vorzeitiger Reset: Grundstellung parallel zum laufenden fetch (Kopfphase nicht abgewartet)",
+ "detector": "g4",
+ "vorab_benannt": [
+  "G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler"
+ ],
+ "diff_sha256": "8e6df92fc3014c9a91af71434ffd7f58e334215c468b2fa0adea86ae9221fffd",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ],
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "b1a80257c349858069983046b2ac78a9afd8895bd7548298c651148d51a99519",
+ "dist_chrome": "cac97e5942b392c7e693ce5020feb88a3025c65b1757f43e71c3a4c692928290",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ],
+  [
+   "chrome/background.js",
+   false
+  ]
+ ],
+ "zusicherungen": {
+  "G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  }
+ },
+ "ergebnis": "erkannt",
+ "aufgeraeumt": true
+}

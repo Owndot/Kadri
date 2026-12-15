@@ -1,0 +1,106 @@
+INFO Produktfassung zur Laufzeit (Seitenwelt)  – {"bridgeAnswered": false, "testMarker": false, "openShadowHosts": 0, "globals": [], "extraTopElements": ["X-KKEE0BA"]}
+OK   Produktfassung: Seite erreicht keine Testbrücke, keine Testmarkierung, kein offenes Shadow-DOM, keine Kadri-Globale
+OK   P3-1 Tab+Enter: synthetische Seitenereignisse vor dem Tipp → keine angemeldete Probe
+INFO P3-1 Tab+Enter: Fokus auf einem Element außerhalb der Seite (Kadris Host) erreicht  – true
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42682)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+INFO P3-1 Tab+Enter: Erweiterungsanfragen an das angemeldete MP4  – [{"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "same-site", "cookies": [], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1797292488.6187575}, {"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1797292488.6745427}, {"path": "/va.mp4", "tag": "authT", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1797292488.7365654}]
+OK   P3-1 Tab+Enter: genau eine angemeldete Probe (Range 0-4095, Cookie lax) und tatsächliche Wiedergabe in Kadris Player
+OK   P3-1 Maus: synthetische Seitenereignisse vor dem Tipp → keine angemeldete Probe
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42688)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+INFO P3-1 Maus: Erweiterungsanfragen an das angemeldete MP4  – [{"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "same-site", "cookies": [], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1797292491.9825642}, {"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-4095", "host": "cdn.audit-a.test", "t": 1797292491.9987736}, {"path": "/va.mp4", "tag": "authM", "ext": true, "dest": "empty", "site": "none", "cookies": ["dflt", "lax", "nonesec", "strict"], "range": "bytes=0-1", "host": "cdn.audit-a.test", "t": 1797292492.0616834}]
+OK   P3-1 Maus: genau eine angemeldete Probe (Range 0-4095, Cookie lax) und tatsächliche Wiedergabe in Kadris Player
+INFO Hauptfenster https (Erstkontext): Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.131181, "rs": 1, "w": 320, "src": true}, [320, 272]]
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 45412)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+OK   Hauptfenster https (Erstkontext): Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ['dflt', 'lax', 'nonesec', 'strict']
+OK   Hauptfenster https (Erstkontext): Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ['dflt', 'lax', 'nonesec', 'strict']
+INFO iframe A unter fremder Hauptseite B: Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.361122, "rs": 4, "w": 320, "src": true}, [320, 272]]
+OK   iframe A unter fremder Hauptseite B: Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ∅
+OK   iframe A unter fremder Hauptseite B: Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ∅
+INFO iframe derselben Origin: Kadris Player nach echtem Tipp (Zeit, readyState, Breite); Tipp bei  – [{"t": 2.158566, "rs": 1, "w": 320, "src": true}, [320, 272]]
+OK   iframe derselben Origin: Produkt-UI „Untertitel“ → Erweiterungsanfrage mit Cookies ∅
+OK   iframe derselben Origin: Produkt-UI „Hier speichern“ → Erweiterungsanfrage mit Cookies ∅
+ERGEBNIS: 11 von 11 (INFO 7, INVALID 0)

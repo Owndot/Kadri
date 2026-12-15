@@ -1,0 +1,59 @@
+INFO Referenzbau  – {"code": 0, "pub": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome": "8791ae562156f267"}
+FAIL Abbruch SIGINT nach 20 ms (vorher vollständige alte Ausgabe): veröffentlichte Ausgabe weicht vom Referenzbau ab  – {"st": {"names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome": "a4d409825ed9739c25b9cbdaa34f5e0988758fb626008e59ee789d09e9963cbd", "firefox": "fedbd922353942e38f3348bc4f37b26746e623b3eccb0630835cd04e5ab5b5f0"}, "codes": [-2]}
+INFO Abbruch SIGINT nach 60 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-7488"]
+OK   Abbruch SIGINT nach 60 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 120 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-7696"]
+OK   Abbruch SIGINT nach 120 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 200 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-7912"]
+OK   Abbruch SIGINT nach 200 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 300 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-8142"]
+OK   Abbruch SIGINT nach 300 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 400 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-8426"]
+OK   Abbruch SIGINT nach 400 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 500 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-8729"]
+OK   Abbruch SIGINT nach 500 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 600 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-9065"]
+OK   Abbruch SIGINT nach 600 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+INFO Abbruch SIGINT nach 700 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-9421"]
+OK   Abbruch SIGINT nach 700 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-2]}
+FAIL Abbruch SIGTERM nach 20 ms (vorher vollständige alte Ausgabe): veröffentlichte Ausgabe weicht vom Referenzbau ab  – {"st": {"names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome": "2b3b0364f9075dc2d889bfa96abd70783fe7fb815c3bf3d825ea835d4cee67ce", "firefox": "fedbd922353942e38f3348bc4f37b26746e623b3eccb0630835cd04e5ab5b5f0"}, "codes": [-15]}
+INFO Abbruch SIGTERM nach 60 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-9926"]
+OK   Abbruch SIGTERM nach 60 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 120 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-10111"]
+OK   Abbruch SIGTERM nach 120 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 200 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-10303"]
+OK   Abbruch SIGTERM nach 200 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 300 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-10523"]
+OK   Abbruch SIGTERM nach 300 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 400 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-10777"]
+OK   Abbruch SIGTERM nach 400 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 500 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-11059"]
+OK   Abbruch SIGTERM nach 500 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 600 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-11377"]
+OK   Abbruch SIGTERM nach 600 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+INFO Abbruch SIGTERM nach 700 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-11703"]
+OK   Abbruch SIGTERM nach 700 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-15]}
+FAIL Abbruch SIGKILL nach 20 ms (vorher vollständige alte Ausgabe): veröffentlichte Ausgabe weicht vom Referenzbau ab  – {"st": {"names": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "chrome": "e39ed99f67497e6f4cf5de197b67deef9dcdc51544506e1c18ea153f9042b871", "firefox": "fedbd922353942e38f3348bc4f37b26746e623b3eccb0630835cd04e5ab5b5f0"}, "codes": [-9]}
+INFO Abbruch SIGKILL nach 60 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-12199"]
+OK   Abbruch SIGKILL nach 60 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 120 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-12376"]
+OK   Abbruch SIGKILL nach 120 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 200 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-12567"]
+OK   Abbruch SIGKILL nach 200 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 300 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-12786"]
+OK   Abbruch SIGKILL nach 300 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 400 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-13050"]
+OK   Abbruch SIGKILL nach 400 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 500 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-13339"]
+OK   Abbruch SIGKILL nach 500 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 600 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-13665"]
+OK   Abbruch SIGKILL nach 600 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+INFO Abbruch SIGKILL nach 700 ms (vorher vollständige alte Ausgabe): Staging-Rest in dist/  – [".build-13990"]
+OK   Abbruch SIGKILL nach 700 ms (vorher vollständige alte Ausgabe): nichts veröffentlicht  – {"pub": [], "codes": [-9]}
+OK   Parallelbau 2× (Wdh. 1): vollständig und konsistent  – {"pub": ["chrome", "firefox", "kadri-chrome-1.12.18.zip", "kadri-firefox-1.12.18.zip"], "codes": [0, 1]}
+FAIL Parallelbau 2× (Wdh. 2): Exit 0, aber kein vollständiger Ausgabesatz  – {"pub": [], "codes": [1, 0]}
+FAIL Parallelbau 2× (Wdh. 3): Exit 0, aber kein vollständiger Ausgabesatz  – {"pub": [], "codes": [1, 0]}
+FAIL Parallelbau 3× (Wdh. 1): Exit 0, aber kein vollständiger Ausgabesatz  – {"pub": [], "codes": [0, 1, 1]}
+FAIL Parallelbau 3× (Wdh. 2): Exit 0, aber kein vollständiger Ausgabesatz  – {"pub": [], "codes": [1, 1, 0]}
+FAIL Parallelbau 3× (Wdh. 3): Exit 0, aber kein vollständiger Ausgabesatz  – {"pub": [], "codes": [1, 1, 0]}
+ERGEBNIS {"OK": 25, "FAIL": 8, "INFO": 25}

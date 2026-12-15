@@ -1,0 +1,16 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "5ebbeb4f31d8b57b561a70f71e6f779a2136328a0010e15bb79cad05fe81f243",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "https-Sitzung: während der Kopfphase entfernt eine Regel Cookie/Authorization für http-Schritte zur selben Site",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "h1ck"
+ ]
+}

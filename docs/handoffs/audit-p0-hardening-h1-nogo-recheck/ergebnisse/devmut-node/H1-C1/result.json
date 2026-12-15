@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "5e75f1f23882bd1015ee7ad897a9141c7c6684e571fda1f9d120632bf08e2d86",
+ "erwartungen": [
+  {
+   "tester": "h1ctx",
+   "zusicherung": "Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (iframe) werden nicht gesendet",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "77da81c2990e183fde6ebd82ebef431b13def92f5887c67fa3b6dc279857072d",
+ "erwartungen": [
+  {
+   "tester": "contract",
+   "zusicherung": "046 Diagnose: Anfragebeginn exakt auf der Grenze",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

@@ -1,0 +1,33 @@
+{
+ "id": "A2-M1",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "Sperrregel 82 (andere Site) fehlt",
+ "detector": "g1",
+ "vorab_benannt": [
+  "Kontrolle: fremde Site: andere PSL-Site → 0 Anfragen beim Ziel"
+ ],
+ "diff_sha256": "93c2bd8d3a76e60bc9c84b769f2db9152cc2f15f163d94ec73ac5d2866a40a5f",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "4eec4674b372b24a4fbd4414e52d93e13b7c2ac22cbdbc0d233fb1c7bb1b7054",
+ "dist_chrome": "7076bb5b13f4765fe87f1f1c4436dd10564987297f099851617656404da7df75",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ]
+ ],
+ "zusicherungen": {
+  "Kontrolle: fremde Site: andere PSL-Site → 0 Anfragen beim Ziel": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  }
+ },
+ "ergebnis": "erkannt",
+ "aufgeraeumt": true
+}

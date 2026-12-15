@@ -1,0 +1,20 @@
+{
+ "status": "NICHT-ERKANNT-NODE",
+ "diff_sha256": "7bebb2d85b0733e2e4ce90302f04e1a48700d0be105de48375f7feec84d218ae",
+ "erwartungen": [
+  {
+   "tester": "bind",
+   "zusicherung": "kein zulässiger Helper-Plan",
+   "okKontrolle": true,
+   "failMutant": false
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": [
+  "planhelper",
+  "planhelper",
+  "planhelper",
+  "mpd",
+  "fp"
+ ]
+}

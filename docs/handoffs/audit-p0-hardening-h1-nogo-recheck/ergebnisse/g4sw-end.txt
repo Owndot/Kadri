@@ -1,0 +1,13 @@
+INFO Abschnitt g4sw
+INFO G4-SW Weiterleitung A→B (B mit Anmeldung): Neustart nachgewiesen (Markierung des alten Workers fehlt im neuen) :: ["ok", "undefined"]
+OK G4-SW Weiterleitung A→B (B mit Anmeldung): alte Anfrage nach Neustart und verzögerter Freigabe sendet KEINEN Folgeschritt (auch nicht während B freigegeben ist) :: {"B": [], "regelnNeu": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]}
+OK G4-SW Weiterleitung A→B (B mit Anmeldung): neuer Abruf normal geliefert :: {"error": null, "status": 200}
+OK G4-SW Weiterleitung A→B (B mit Anmeldung): alter Aufrufer erhält keine Antwortdaten :: {"error": "getrennt", "id": "w1"}
+OK G4-SW Weiterleitung A→B (B mit Anmeldung): danach Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+INFO G4-SW Challenge-Ziel B: Neustart nachgewiesen (Markierung des alten Workers fehlt im neuen) :: ["ok", "undefined"]
+OK G4-SW Challenge-Ziel B: alte Anfrage nach Neustart und verzögerter Freigabe sendet KEINEN Folgeschritt (auch nicht während B freigegeben ist) :: {"B": [], "regelnNeu": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]}
+OK G4-SW Challenge-Ziel B: neuer Abruf normal geliefert :: {"error": null, "status": 200}
+OK G4-SW Challenge-Ziel B: alter Aufrufer erhält keine Antwortdaten :: {"error": "getrennt", "id": "w1"}
+OK G4-SW Challenge-Ziel B: danach Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+SUMMARY {"OK": 8, "FAIL": 0, "INVALID": 0, "INFO": 3}
+EXIT 0

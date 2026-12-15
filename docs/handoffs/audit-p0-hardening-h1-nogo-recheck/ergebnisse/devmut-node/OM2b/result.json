@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "ca29c3055b06d46d875ae3025da38d79ba08756c8d04f5016ec68667691eaa5e",
+ "erwartungen": [
+  {
+   "tester": "fresh",
+   "zusicherung": "B2 Player: „läuft schon“ nach Verfall",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

@@ -1,0 +1,20 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "bbe53a6109b2981facd81e5830fcb6becbfd354f1e6ed3901165a5334db5632a",
+ "erwartungen": [
+  {
+   "tester": "h1guard",
+   "zusicherung": "Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Shadow-DOM in der Quelle“",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "h1guard",
+   "zusicherung": "Bau (tools/build.js, vollständig) aus Quelle mit „offenes Shadow-DOM in der Quelle“",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

@@ -1,0 +1,26 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "b6563a0f265e02c254b690918d66ead1c7fd5dcb736b126192312cd858c7f4f2",
+ "erwartungen": [
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-03 ",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "contract",
+   "zusicherung": "046 Diagnose: Anfragebeginn exakt auf der Grenze",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "contract",
+   "zusicherung": "040 played: Stück exakt auf der Grenze",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

@@ -1,0 +1,12 @@
+diff --git a/chrome/background.js b/chrome/background.js
+index 9306211..a6067a2 100644
+--- a/chrome/background.js
++++ b/chrome/background.js
+@@ -349,7 +349,6 @@ function firstPartyContext(sender) {
+   const d = senderDocument(sender);
+   if (!d || sender.frameId !== 0) return false;
+   // H1-NOGO N-H1-5: ohne Dokumentkennung des Browsers keine Sitzung (konservativ, keine Ersatzheuristik)
+-  if (typeof sender.documentId !== 'string' || !sender.documentId) return false;
+   let t;
+   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
+   return t.origin === d.origin;

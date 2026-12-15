@@ -1,0 +1,38 @@
+{
+ "id": "Z4",
+ "commit": "8108afd866edf2d180d373acc0c4a64568a9bc70",
+ "desc": "Audit-Z4 (Original-Schwächung): fetch ohne AbortSignal",
+ "detector": "g5",
+ "vorab_benannt": [
+  "G5 Abbruch (kadriTestAbort → GM abort) nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet",
+  "G5 Porttrennung durch Schließen des Tabs nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet"
+ ],
+ "diff_sha256": "891dcb0066d83a71cabaecde8efe66cd9af58663119ecf4f73f971abc4c087c1",
+ "aktivierung_quelle": [
+  [
+   "chrome/background.js",
+   1
+  ]
+ ],
+ "bau_exit": 0,
+ "dist_test": "820c088f343ee6ae7af2f27acf0efec56e9f7403d4a959854df6d2b485ce5320",
+ "dist_chrome": "74a4be68be42a2768b6babfb4a84b7d2627354a452aece8a1b2f7e6358408bd4",
+ "aktivierung_artefakt": [
+  [
+   "chrome/background.js",
+   true
+  ]
+ ],
+ "zusicherungen": {
+  "G5 Abbruch (kadriTestAbort → GM abort) nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  },
+  "G5 Porttrennung durch Schließen des Tabs nach Versand: erlaubter Folgeschritt derselben Site wird NICHT mehr gesendet": {
+   "CTRL": "OK",
+   "Mutant": "FAIL"
+  }
+ },
+ "ergebnis": "erkannt",
+ "aufgeraeumt": true
+}

@@ -1,0 +1,29 @@
+INFO B2a Hauptfenster OHNE sender.origin (ältere Chromium/Firefox): Typprobe :: 0
+INFO B2b Hauptfenster OHNE documentLifecycle: Typprobe :: 0
+INFO B2c Hauptfenster ohne sender.url (Rückfall auf tab.url): Typprobe :: 0
+OK   B2d iframe ohne sender.url (Rückfall tab.url): keine Typprobe
+OK   B2e frameId fehlt: keine Typprobe
+OK   B2f opakes Hauptfenster: keine Typprobe
+OK   B2g documentLifecycle=prerender: keine Typprobe
+OK   B2g documentLifecycle=cached: keine Typprobe
+OK   B2g documentLifecycle=pending_deletion: keine Typprobe
+OK   B2h Hauptfenster http, Tab-Adresse https (inkonsistent): keine Typprobe
+OK   B2i PSL: a.github.io → b.github.io keine Typprobe
+OK   B2j PSL positiv: a.github.io eigene Adresse → Typprobe
+INFO B2k sender.origin ≠ sender.url (Site) – wird origin mit url verglichen? Typprobe :: 0
+INFO B2-Zweck "" (Untertitel/Laden über den Browser/sonstige GM-Abrufe) aus iframe unter fremder Hauptseite: credentials :: "omit"
+OK   B2 player-resolve aus iframe unter fremder Hauptseite: anonym
+INFO B2-Zweck unbekannt aus iframe unter fremder Hauptseite: credentials :: "omit"
+INFO B2-Zweck "" (Untertitel/Laden über den Browser/sonstige GM-Abrufe) aus opakes Hauptfenster (CSP sandbox): credentials :: "omit"
+OK   B2 player-resolve aus opakes Hauptfenster (CSP sandbox): anonym
+INFO B2-Zweck unbekannt aus opakes Hauptfenster (CSP sandbox): credentials :: "omit"
+INFO B4 Speicher :: "Schlüssel für bekannte Adresse wörterbuchprüfbar (deterministisch, ungesalzen)"
+OK   B4 Speicherschlüssel ist nicht anonym: Kandidatenadresse lässt sich offline bestätigen (Wörterbuchangriff)
+INFO B4 URL-Varianten derselben Ressource (8, davon 2 nur Fragment): angemeldete Abrufe :: 6
+INFO B4 ungültige gespeicherte Daten (String statt Objekt): erneuter Abruf derselben Adresse :: 1
+INFO B4 Systemzeit 60 s zurück: erneuter Abruf derselben Adresse innerhalb der Sperrzeit :: 1
+INFO B4 Tabelle voll (256 Abrufe von example.com in < 10 min): unabhängige Site other.test angemeldete Probe :: {"filled":256,"other":0,"msgs":[{"t":"type","type":"unknown"}]}
+OK   B4 vier gleichzeitige Anfragen derselben Adresse bei asynchronem Speicher (15 ms): genau ein Abruf
+INFO B5 Regel 80: während Kopfphase / direkt nach Neustart (synchron) / nach Start-netGuard :: {"during":["example.com"],"rightAfterLoad":["example.com"],"afterInit":[]}
+OK   B5 Regel 80: Ausnahme aus der Kopfphase ist nach dem Start-netGuard des neuen Hintergrunds entfernt
+ERGEBNIS: 14 von 14

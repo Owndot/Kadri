@@ -1,0 +1,13 @@
+diff --git a/tools/build.js b/tools/build.js
+index acbe26b..80947e3 100644
+--- a/tools/build.js
++++ b/tools/build.js
+@@ -30,7 +30,7 @@ function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
+ function cleanOutputs() {
+   let all = [];
+   try { all = fs.readdirSync(DIST); } catch (e) { return; }
+-  for (const f of all) if (OUTPUTS.includes(f) || /^kadri-.*\.zip$/.test(f) || /^\.build-/.test(f)) rmrf(path.join(DIST, f));
++  for (const f of all) if (false && OUTPUTS.includes(f) || /^kadri-.*\.zip$/.test(f) || /^\.build-/.test(f)) rmrf(path.join(DIST, f));
+ }
+ cleanOutputs();
+ process.on('exit', (code) => { if (code) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} } });

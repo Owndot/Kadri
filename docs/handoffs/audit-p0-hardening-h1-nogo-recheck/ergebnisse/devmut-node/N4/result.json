@@ -1,0 +1,22 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "bd0612276f66d5984f085bf725ea1cbd39d736db7aef8b4736361ac5a7427467",
+ "erwartungen": [
+  {
+   "tester": "epoch",
+   "zusicherung": "loadstart selbst gesehen",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-01 ",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [
+  "epoch"
+ ],
+ "browser_erwartungen_nicht_wiederholt": []
+}

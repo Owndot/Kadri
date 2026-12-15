@@ -1,0 +1,18 @@
+FAIL Produktfassung dieses Arbeitsbaums: Bau gelingt  – Bau abgebrochen: Produktfassung /tmp/kadri-h1-guard-kXSlcY/prod enthält Test-Öffnungen (Ausgabe entfernt):
+  content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1)
+  content.js: offenes Shadow-DOM
+  content.js: Testmarkierung data-kadri-test
+  
+OK   Testfassung: Bau gelingt (Wächter greift nur für Produktfassungen)
+OK   Positivkontrolle Testfassung: offenes Shadow-DOM erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Positivkontrolle Testfassung: Testmarkierung data-kadri-test erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Positivkontrolle Testfassung: Seitenbrücke (__kadriTestRequests, kadriTestXhr) erkannt  – content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen 0, insgesamt 1) | content.js: offenes Shadow-DOM | content.js: Testmarkierung data-kadri-test | content.js: Testbrücke der Seite (__kadriTestRequests) | content.js: Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)
+OK   Wächter-Aufruf: Testfassung als Produkt → Exit 1 mit Befund  – 1
+OK   Wächter-Aufruf ohne Verzeichnis → Exit 2  – 2
+OK   Wächter-Aufruf mit unlesbarem Verzeichnis → nicht sauber (Exit ≠ 0)  – 2
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+OK   Bau (tools/build.js, vollständig) aus Quelle mit „offenes Shadow-DOM in der Quelle“ → Abbruch, keine Produktfassung, kein ZIP  – {"exit":1,"chrome":false,"zips":[]}
+FAIL Gegenprobe: dieselbe Kopie ohne Verunreinigung – tools/build.js gelingt mit sauberer Produktfassung  – {"exit":1,"err":"Bau abgebrochen: Produktfassung /tmp/kadri-h1-guard-kXSlcY/srepo0/dist/.build-30085/chrome enthält Test-Öffnungen (Ausgabe entfernt):\n  content.js: erwartet genau ein attachShadow({ mode: 'closed' }) "}
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „Testmarkierung in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+OK   Bau (build_unpacked, Produktfassung) aus Quelle mit „Seitenbrücke in der Quelle“ → Abbruch, keine Fassung hinterlassen  – {"exit":1,"left":false}
+ERGEBNIS: 11 von 13

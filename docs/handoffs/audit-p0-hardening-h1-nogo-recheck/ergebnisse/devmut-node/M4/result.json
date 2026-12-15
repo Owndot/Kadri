@@ -1,0 +1,14 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "a352d7144505409e514ce6792cbae973ebd51865e0e6378d82e8c04affefad04",
+ "erwartungen": [
+  {
+   "tester": "probe",
+   "zusicherung": "gleiche Site (Subdomain): genau ein Abruf",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

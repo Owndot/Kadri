@@ -1,0 +1,32 @@
+{
+ "status": "ERKANNT",
+ "diff_sha256": "2718a3410833d2c1d5fe9bb58a8169abd531a1c9346db5b70b5dc9b7384697b1",
+ "erwartungen": [
+  {
+   "tester": "contract",
+   "zusicherung": "046 Diagnose: Antwortende in der Zukunft",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "contract",
+   "zusicherung": "040 played: Antwortende in der Zukunft",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-29 ",
+   "okKontrolle": true,
+   "failMutant": true
+  },
+  {
+   "tester": "b3dev",
+   "zusicherung": "B3-31 ",
+   "okKontrolle": true,
+   "failMutant": true
+  }
+ ],
+ "absturz": [],
+ "browser_erwartungen_nicht_wiederholt": []
+}

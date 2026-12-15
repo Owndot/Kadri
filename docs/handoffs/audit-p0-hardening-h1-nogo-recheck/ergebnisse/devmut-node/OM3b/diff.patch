@@ -1,0 +1,13 @@
+diff --git a/src/046-dash-ebenen.js b/src/046-dash-ebenen.js
+index 81411e2..b475b60 100644
+--- a/src/046-dash-ebenen.js
++++ b/src/046-dash-ebenen.js
+@@ -212,7 +212,7 @@
+     const from = v ? dashFromOf(v) : Infinity, now = dashNow();
+     try {
+       recentRes.forEach((x) => {
+-        if (!dashHitAdmit(x, from, now)) return;   // (unbekannter Anfragebeginn, Grenze, Zukunft: nicht der Epoche zugerechnet)
++        if (!dashHitAdmit(x, from - 1000, now)) return;   // (unbekannter Anfragebeginn, Grenze, Zukunft: nicht der Epoche zugerechnet)
+         // (Medienabrufe der Seite: nur xhr/fetch/Medien-Element – „other“ sind u. a. Worker-Skripte, Beacons)
+         if (/^(xmlhttprequest|fetch|video|audio)$/.test(x.it || '')) media++;
+         if (cand && cand.p.dashIdx) { const k = dashDiagClassify(cand.p.dashIdx, x.k); if (k in cls) cls[k]++; }

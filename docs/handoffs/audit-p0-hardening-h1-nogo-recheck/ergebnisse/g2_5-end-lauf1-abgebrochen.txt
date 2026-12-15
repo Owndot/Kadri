@@ -1,0 +1,26 @@
+OK G2 https→http gleiche Site: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], [], []]
+OK G2 https→http gleiche Site: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "a2ujp5snxpe3"}
+OK G2 https→http→https Rückkehr: Schritt mit anderem Schema 0 Anfragen :: [[["https", "www.kadri-a.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]], [], []]
+OK G2 https→http→https Rückkehr: Aufrufer nur Produktfehler :: {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "auav5rw4d9pt"}
+OK G2 http-Dokument → https derselben Site: 0 Anfragen :: [[["http", "www.kadri-a.test", 28080, "GET", [], false]], [], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+FAIL G2 http-Dokument → http derselben Site, anderer Port (Positivkontrolle) :: [[["http", "www.kadri-a.test", 28080, "GET", [], false]], [["http", "cdn.kadri-a.test", 28081, "GET", [], false]]]
+INFO G2 HSTS: net-internals nicht bedienbar :: "Page.check: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator(\"#hsts-view-add-sts-subdomai"
+INVALID G2 HSTS: Voraussetzung (Positivkontrolle http, HSTS aktiv, Browsernavigation wird zu https umgeschrieben) :: {"hsts": false, "nav": ["http"], "pre": []}
+INVALID g2: Prüferabbruch 'NoneType' object has no attribute 'close'
+OK G3 Kopfphase: Sperrregeln 82/83 + Regel 80 mit Ausnahme aktiv, Priorität 9 unter 10/20 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G3 Kopfphase: Helfer-Kanal POST an erlaubten Pfad erreicht (Positivkontrolle) :: {"antworten": [["POST /p1/ch/hs 47899", "status 204"], ["GET /p1/ch/hs 47899", "Fehler TypeError"], ["POST /p1/other 47899", "Fehler TypeError"], ["POST /p1/ch/hs 47811", "Fehler TypeError"]], "server": [[47899, "POST", "/p1/ch/hs"]]}
+OK G3 Kopfphase: GET, anderer Pfad, alter Port 0 Anfragen :: [[47899, "POST", "/p1/ch/hs"]]
+OK G3 Kopfphase: Anfrage einer Webseite (Tab B) unbeeinflusst, mit eigenen Cookies :: [["https", "www.kadri-b.test", 28443, "GET", ["dlax", "dnone", "dstrict", "honly"], false]]
+FAIL G3 Kopfphase: eigener anonymer Abruf eines anderen Tabs wartet (headerGate), erbt keine Ausnahme :: [["https", "www.kadri-b.test", 28443, "GET", [], false]]
+FAIL G3 nach Freigabe: Sitzungsabruf geliefert, anonymer Abruf danach ohne Cookies :: [[["https", "www.kadri-b.test", 28443, "GET", [], false]], 200]
+OK G3 danach Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G3 private Startadresse (Dokument im eigenen Netz): genau diese Adresse erreicht :: [[["http", "127.0.0.1", 28080, "GET", ["dlax", "dstrict", "honly"], false]], null]
+OK G3 private Startadresse → Weiterleitung auf andere Adresse desselben Hosts: 0 Anfragen :: [[["http", "127.0.0.1", 28080, "GET", ["dlax", "dstrict", "honly"], false]], [], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G3 private Startadresse → anderer Port: 0 Anfragen :: [[], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+OK G3 nicht kanonische Schreibweise (127.1) breitet die Freigabe nicht aus (kein Abruf oder nur genau kanonisch) :: [[], "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"]
+INFO G3 nicht kanonische Startadresse 127.1: Ergebnis :: {"ankunft": [], "antwort": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}
+OK G3 danach Grundstellung (keine Exact-Freigabe übrig) :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 verzögerte Weiterleitung zu B: 0 Anfragen bei B, nur Produktfehler :: [[], {"error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt", "id": "d1"}]
+OK G4 während der Wartezeit standen 82/83 :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80, 81, 82, 83]
+OK G4 nach Fehler Grundstellung :: [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK G4 Körperphase: Regeln schon in Grundstellung, anderer Abruf läuft parallel :: [[40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], [["https", "www.kadri-b.test", 28443, "
