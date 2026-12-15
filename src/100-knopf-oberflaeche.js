@@ -51,11 +51,13 @@
 .dlm.wait .dli:not(.dlx){opacity:.45;pointer-events:none}
 .dlm.wait .dlx{pointer-events:auto}
 .dlm .dlx{flex:none;align-items:center;margin-top:4px;color:rgba(255,255,255,.74);font-size:14px}
-.diag{position:fixed;left:10px;right:10px;top:10%;bottom:10%;display:flex;flex-direction:column;gap:8px;background:#161616;color:#eee;border-radius:18px;padding:12px;font:13px/1.35 var(--font);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:2147483647;pointer-events:auto}
+.diag{position:fixed;overflow:auto;left:10px;right:10px;top:10%;bottom:10%;display:flex;flex-direction:column;gap:8px;background:#161616;color:#eee;border-radius:18px;padding:12px;font:13px/1.35 var(--font);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:2147483647;pointer-events:auto}
+.diag [role=status]:empty{display:none}
 .diag .dh{font-weight:700;font-size:15px}
-.diag textarea{flex:1;width:100%;background:#000;color:#9f9;border:0;border-radius:10px;padding:8px;font:11px/1.35 monospace;resize:none}
-.diag .db{display:flex;gap:8px;justify-content:flex-end}
-.diag button{all:unset;background:#3478f6;color:#fff;border-radius:16px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+.diag textarea{flex:1;min-height:48px;min-width:0;width:100%;-webkit-user-select:text;user-select:text;background:#000;color:#9f9;border:0;border-radius:10px;padding:8px;font:11px/1.35 monospace;resize:none}
+.diag .db{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.diag button{all:unset;overflow-wrap:anywhere;background:#3478f6;color:#fff;border-radius:16px;padding:8px 16px;font:600 14px var(--font);cursor:pointer}
+.diag button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .toast{position:fixed;left:50%;bottom:72px;transform:translate(-50%,10px);background:rgba(100,108,130,.44);-webkit-backdrop-filter:blur(18px) saturate(1.4) brightness(1.12);backdrop-filter:blur(18px) saturate(1.4) brightness(1.12);box-shadow:0 10px 28px rgba(0,0,0,.5);text-shadow:0 1px 2px rgba(0,0,0,.45);color:#fff;font:500 14px/1.3 var(--font);padding:11px 18px;border-radius:22px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:86vw;text-align:center;z-index:2147483647}
 .toast::before,.toast::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;filter:invert(1);pointer-events:none}
 .toast::before{border:1px solid rgba(0,0,0,.62);z-index:0}
@@ -375,7 +377,7 @@
       // nur ausdrücklich im Diagnose-Fenster („Vollständige Diagnose kopieren (mit Adressen)“)
       if (longPressed) {
         if (fuiTop.cur) fuiTopAct('diag');
-        else { let t = ''; try { t = diagAnon(); } catch (e) { t = 'Kadri – anonymisierte Diagnose: Fehler ' + ((e && e.name) || ''); } copyText(t, 'Anonymisierte Diagnose kopiert'); }
+        else { copyText(diagAnon(), 'Anonymisierte Diagnose kopiert'); }
       }
     });
     btn.addEventListener('pointercancel', () => { clearTimeout(pressTimer); longPressed = false; });

@@ -12,7 +12,7 @@
       const r = v.getBoundingClientRect();
       lines.push(' ' + (i + 1) + '. ' + Math.round(r.width) + '×' + Math.round(r.height) +
         ' | ' + (v.paused ? 'pausiert' : 'läuft') + ' | sichtbar ' + Math.round(visibleArea(v)) +
-        ' | ' + String(v.currentSrc || v.src || '-').slice(0, 60));
+        ' | ' + diagUrl(v.currentSrc || v.src).slice(0, 60));
     });
     const fr = document.getElementsByTagName('iframe');
     lines.push('Eingebettete Fenster (iframes): ' + fr.length + (fr.length ? ' – ' + Array.prototype.slice.call(fr, 0, 4).map((f) => hostOf(f.src) || '-').join(', ') : ''));
@@ -26,16 +26,31 @@
     } catch (e) {}
     return maskUrls(lines.join('\n'));
   }
-  // Datenschutz: Adressen in der Diagnose ohne die Werte nach „?“ und „#“ (dort stehen oft Zugangsschlüssel,
-  // Sitzungs- oder Nutzerkennungen). Die Namen der Angaben bleiben sichtbar – für die Fehlersuche reicht das.
-  // Dazu lange, zufällig aussehende Teile im Pfad (Zugangsschlüssel stehen auch dort: /token/9fA3…/video.m3u8):
-  // ab 24 Zeichen mit Ziffern UND Buchstaben → die ersten 4 Zeichen und „…“.
+  // Auch in der Vollfassung nur Herkunft und Pfad. Vor jeder Kürzung neu zusammensetzen,
+  // damit weder Benutzerinfo noch Abfrage, Fragment oder Pfadparameter in Ausschnitten landen.
+  function diagUrl(raw) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol === 'blob:') return 'blob:';
+      if (u.protocol !== 'https:' && u.protocol !== 'http:') return '-';
+      return u.origin + maskUrls(u.pathname.replace(/;[^/]*/g, ''));
+    } catch (e) { return '-'; }
+  }
+  // Nur Anzeige. Den Typ an der unveränderten Adresse nachschlagen, auch für Listen ohne Endung.
+  function typeShort(u) {
+    const type = mediaTypeOf(u);
+    if (type === 'hls') return 'M3U8';
+    if (type === 'dash') return 'MPD';
+    const m = diagUrl(u).match(MEDIA_RE);
+    return m ? m[1].toUpperCase() : '?';
+  }
+  // Zusätzliche Heuristik für lange Kennungen und Parameter in sonstigen Textfeldern.
   function maskUrls(text) {
     return String(text).replace(/([?&#;][A-Za-z0-9_.\-\[\]%]{1,40}=)[^&#\s|…'")]+/g, '$1…').replace(/(#)[A-Za-z0-9_\-]{16,}/g, '$1…')
       .replace(/[A-Za-z0-9_\-~.%+=]{24,}/g, (s) => (/[0-9]/.test(s) && /[A-Za-z]/.test(s) && !/^[a-z]+(\.[a-z]+)+$/i.test(s) ? s.slice(0, 4) + '…' : s));
   }
   // Ende einer Adresse für die Diagnose: ERST bereinigen, dann kürzen (sonst bliebe vom „?token=…“ nur der Wert übrig)
-  const urlTail = (u, n) => '…' + maskUrls(String(u || '').split('#')[0]).slice(-n);
+  const urlTail = (u, n) => '…' + diagUrl(u).slice(-n);
   // ---------- Anonymisierte Diagnose (zum Weitergeben) ----------
   // Aus festen technischen Feldern neu zusammengesetzt – NICHT aus der Diagnose oben gefiltert. Keine Hostnamen,
   // Seitenadressen, Pfade, Abfragen, Video-Kennungen, Seitentitel oder Dateinamen. Danach entfernt ein Sicherheitsfilter
@@ -212,12 +227,15 @@
     L.push('Ladevorgänge hier (Zeitleisten-Puffer, beim Aufruf gelesen, letzte 2 min, Art:Endung): ' + anonCount(cls) + ' · Zeitleiste ' + rs.length + (rs.length >= 250 ? ' (voll – Neueres fehlt evtl.)' : ''));
   }
   function diagAnon() {
+    try { return buildAnonReport(); } catch (e) { return 'Kadri – anonymisierte Diagnose: Fehler'; }
+  }
+  function buildAnonReport() {
     const L = [];
     L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.30');
     const ua = navigator.userAgent, bm = /(Chrome|Firefox)\/(\d+)/.exec(ua);
     L.push('Browser: ' + (bm ? bm[1] + ' ' + bm[2] : '?') + (/Android/.test(ua) ? ' · Android' : '') + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
-    try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler ' + ((e && e.name) || '')); }
+    try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
     const p = vp;
     if (p) {
       const v = p.vid;
@@ -253,43 +271,72 @@
     hdlDiags.forEach((d, i) => L.push(' ' + (i + 1) + '. ' + hdlDiagText(d)));
     return anonScrub(L.join('\n'));
   }
-  function showDiagBox(text) {
+  // Ein Dialog pro Dokument. Auch vor dem Einfrieren im Zurück-/Vorwärts-Cache leeren.
+  function closeDiag(container = root) {
+    const box = container && container.querySelector('.diag');
+    if (!box) return;
+    box.querySelector('textarea').value = '';
+    box.remove();
+  }
+  addEventListener('pagehide', () => closeDiag());
+
+  function showDiagBox() {
     ui();
+    closeDiag();
     const box = h('div', { class: 'diag' });
     const ta = h('textarea', { readonly: 'readonly' });
-    // S4b-4: beim Öffnen steht die ANONYMISIERTE Diagnose im Feld; die vollständige (mit Adressen) wird erst durch den
-    // ausdrücklich so benannten Knopf sichtbar und kopiert – vorher steht sie weder im Feld noch sonst im Dokument
-    const anonText = () => { try { return diagAnon(); } catch (e) { return 'Kadri – anonymisierte Diagnose: Fehler ' + ((e && e.name) || ''); } };
-    ta.value = anonText();
-    const copy = h('button', { class: 'dfull' }, tr('Vollständige Diagnose kopieren (mit Adressen)'));
-    const close = h('button', null, 'Schließen');
-    copy.addEventListener('click', () => { ta.value = text; ta.select(); copyText(text, 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben'); });
-    // Anonymisiert: zeigt genau den Text, der kopiert wird (zum Weitergeben ohne Seitenbezug)
+    const status = h('div', { role: 'status' });
+    ta.value = diagAnon();
+    const copy = h('button', { class: 'dfull' }, 'Vollständige Diagnose kopieren (mit Adressen)');
     const anon = h('button', { class: 'danon' }, 'Anonymisiert kopieren');
-    anon.addEventListener('click', () => { const t = anonText(); ta.value = t; ta.select(); copyText(t, 'Anonymisierte Diagnose kopiert'); });
-    close.addEventListener('click', () => box.remove());
-    box.append(h('div', { class: 'dh' }, 'Video-Assistent · Diagnose'), ta, h('div', { class: 'db' }, anon, copy, close));
-    root.append(box);
+    const close = h('button', null, 'Schließen');
+
+    // Kein copyText-Ersatzfeld im DOM der Website. Bei Ablehnung bleibt nur die Auswahl im Dialog.
+    // Eine verspätete Clipboard-Antwort darf nicht den Status einer neueren Auswahl überschreiben.
+    let selection = 0;
+    async function copyReport(full) {
+      const id = ++selection;
+      status.textContent = '';
+      try {
+        ta.value = full ? fullReport() : diagAnon();
+      } catch (e) {
+        ta.value = '';
+        status.textContent = tr('Diagnose konnte nicht erstellt werden');
+        return;
+      }
+      ta.select();
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        if (id === selection) status.textContent = tr(full
+          ? 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben'
+          : 'Anonymisierte Diagnose kopiert');
+      } catch (e) {
+        if (id === selection) status.textContent = tr('Bitte den markierten Text manuell kopieren');
+      }
+    }
+    copy.addEventListener('click', (e) => { if (e.isTrusted === true && box.isConnected) copyReport(true); });
+    anon.addEventListener('click', () => copyReport(false));
+    close.addEventListener('click', () => closeDiag());
+    // Im Player darf das Kontextmenü zur manuellen Textauswahl geöffnet werden.
+    ta.addEventListener('contextmenu', (e) => e.stopPropagation());
+    box.append(h('div', { class: 'dh' }, 'Video-Assistent · Diagnose'), ta, status, h('div', { class: 'db' }, anon, copy, close));
+    // Im Vollbild sind Geschwister des Players weder sichtbar noch anklickbar.
+    const container = (vp && vp.wrap) || root;
+    container.append(box);
     attachHost();
-    // Prüfen, ob das Fenster wirklich sichtbar ist – sonst Notlösung im Aufrufer
-    if (!hostEl || !hostEl.isConnected || !box.getBoundingClientRect().height) { box.remove(); throw new Error('Fenster nicht sichtbar'); }
+    if (!hostEl || !hostEl.isConnected || !box.getBoundingClientRect().height) throw new Error('Fenster nicht sichtbar');
+  }
+  function fullReport() {
+    const v = active || biggestVideo();
+    return diag(v, resolve(v)) + '\n' + videoReport();
   }
   function openDiag() {
-    let text = '';
     try {
-      const v = active || biggestVideo();
-      text = diag(v, resolve(v)) + '\n' + videoReport();
+      showDiagBox();
     } catch (e) {
-      text = 'Fehler beim Erstellen der Diagnose: ' + ((e && (e.stack || e.message)) || e);
-      try { text += '\n' + videoReport(); } catch (e2) {}
-    }
-    try {
-      showDiagBox(text);
-    } catch (e) {
-      // Notlösung: Eingabefeld des Browsers – dort lässt sich der Text markieren und kopieren
-      // (auch hier nur die anonymisierte Fassung – keine Adressen ohne ausdrückliche Auswahl)
-      let t = '';
-      try { t = diagAnon(); } catch (e2) { t = 'Kadri – anonymisierte Diagnose: Fehler'; }
+      closeDiag();
+      // Auch ohne sichtbaren Dialog nur die anonymisierte Fassung ausgeben.
+      const t = diagAnon();
       try { prompt('Anonymisierte Diagnose – alles markieren und kopieren:', t.replace(/\n/g, ' | ')); }
       catch (e2) { try { alert(t); } catch (e3) {} }
     }
@@ -300,19 +347,19 @@
     if (reg) reg(window.top === window ? 'Diagnose anzeigen' : 'Diagnose anzeigen (eingebettet: ' + location.hostname + ')', openDiag);
   } catch (e) {}
 
-  // ---------- Diagnose (lange auf "Player" drücken) ----------
+  // ---------- Vollständige Diagnose (nur auf ausdrückliche Auswahl) ----------
   function diag(v, r) {
     return maskUrls([
       'Video-Assistent 19.30',
-      'Seite: ' + location.host + location.pathname,
-      'Video-src: ' + (v ? String(v.currentSrc || v.src || '-').slice(0, 90) : 'kein Video'),
-      'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + r.best.slice(0, 110) : ''),
+      'Seite: ' + diagUrl(location.href),
+      'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
+      'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),
       'Zuordnung über: ' + (lastVia || '-') + ' | Laufendes Video: ' + (function () { const f = assetFor(v); return (f.asset || '-') + ' (' + f.via + (f.sure ? ', sicher' : '') + ')'; })() +
         ' | geladene Videos: ' + Array.from(assetHits.keys()).slice(-4).map((a) => a + '×' + assetHits.get(a).length).join(', '),
-      'Link zum Video: ' + (function () { try { const u = postUrlFor(v); return (u || '-') + ' (' + (postUrlFor.via || '-') + ') | Video-ID im Kasten: ' + (fbVideoId(v) || '-'); } catch (e) { return '-'; } })(),
+      'Link zum Video: ' + (function () { try { const u = postUrlFor(v); return diagUrl(u) + ' (' + (postUrlFor.via || '-') + ') | Video-ID im Kasten: ' + (fbVideoId(v) || '-'); } catch (e) { return '-'; } })(),
       'Spiegeln: ' + (vp && vp.mode === 'capture' ? 'aktiv, ' + (vp.mirrorFix || 0) + '× neu verbunden' + (vp.mirrorWhy ? ' (zuletzt: ' + vp.mirrorWhy + ')' : '') : (FB_MIRROR ? 'bereit' : 'aus')),
       'Puffer-Spur: ' + (function () { if (!v) return '-'; const m = creditsFor(v, 0); const l = (bufCredit.get(v) || []).length; return l + ' Zuwächse | ' + (Array.from(m.entries()).map((e) => e[0].slice(-6) + ':' + e[1].toFixed(1)).join(', ') || '-'); })(),
-      'HD nachladen: ' + hdLog + ' | Weiterleitung: ' + lastResolve + (PH ? ' | Seite-A-MP4: ' + phLog : '') + (IG ? ' | Instagram-MP4: ' + igLog : '') + (TT ? ' | TikTok: ' + ttLog + ' · ' + (ttPostUrl(v) || 'kein Link') : ''),
+      'HD nachladen: ' + hdLog + ' | Weiterleitung: ' + lastResolve + (PH ? ' | Seite-A-MP4: ' + phLog : '') + (IG ? ' | Instagram-MP4: ' + igLog : '') + (TT ? ' | TikTok: ' + ttLog + ' · ' + diagUrl(ttPostUrl(v)) : ''),
       'Öffnen (zuletzt): ' + (function () {
         const o = openTimes;
         if (!o) return '-';

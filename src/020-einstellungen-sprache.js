@@ -186,6 +186,8 @@
     'Anonymisierte Diagnose kopiert': 'Anonymised diagnostics copied',
     'Vollständige Diagnose kopieren (mit Adressen)': 'Copy full diagnostics (with addresses)',
     'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben': 'Full diagnostics copied – contains addresses, share deliberately only',
+    'Bitte den markierten Text manuell kopieren': 'Please copy the selected text manually',
+    'Diagnose konnte nicht erstellt werden': 'Could not create diagnostics',
     // Knöpfe & Bedienung
     'Im Videoplayer öffnen': 'Open in video player', 'Herunterladen (z. B. mit YTDLnis)': 'Download (e.g. with YTDLnis)',
     'Video speichern': 'Save video', 'Speichern': 'Save', 'Im Video-Fenster bestätigen': 'Confirm in the video frame',

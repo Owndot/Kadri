@@ -563,7 +563,7 @@
           onerror: () => finish(u, 'Anfrage abgelehnt'),
           ontimeout: () => finish(u, 'Zeitüberschreitung'),
         });
-      } catch (e) { finish(u, 'nicht möglich (' + ((e && e.name) || 'Fehler') + ')'); }
+      } catch (e) { finish(u, 'nicht möglich'); }
     });
   }
 
@@ -591,7 +591,7 @@
       return !allowed || allowed(f) ? f : '';
     } catch (e) {
       clearTimeout(timer);
-      lastResolve = 'nicht möglich (' + ((e && e.name) || 'Fehler') + ')';
+      lastResolve = 'nicht möglich';
       return !allowed || allowed(u) ? u : '';
     }
   }

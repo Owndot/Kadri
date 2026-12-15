@@ -52,7 +52,7 @@
         phPending = null;
         return list;
       })
-      .catch((e) => { phLog = 'Fehler: ' + ((e && e.message) || e); phCache = []; phPending = null; return []; });
+      .catch((e) => { phLog = 'Fehler'; phCache = []; phPending = null; return []; });
     return phPending;
   }
 

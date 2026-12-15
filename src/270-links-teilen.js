@@ -91,7 +91,7 @@
         const u = (br[0] && br[0].u) || vd.playAddr || vd.downloadAddr || '';
         ttLog = u ? 'Videodatei gefunden' : 'keine Videodatei in den Daten';
         return u;
-      } catch (e) { ttLog = 'Fehler: ' + (e && e.message); return ''; }
+      } catch (e) { ttLog = 'Fehler beim Laden der Videodaten'; return ''; }
     })();
     ttCache.set(t.id, p);
     p.then((u) => { if (!u) setTimeout(() => ttCache.delete(t.id), 5000); });
@@ -214,7 +214,7 @@
           if (!pick) { log.push('Länge passt nicht (' + cands.map((c) => Math.round(c.d)).join('/') + ' s statt ' + Math.round(dur) + ' s)'); igLog = log.join(' · '); continue; }
           const best = pick.vv.slice().sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
           if (best && best.url) { igLog = 'MP4 mit Ton gefunden (' + (best.width || '?') + '×' + (best.height || '?') + ')'; return best.url; }
-        } catch (e) { log.push('Fehler: ' + (e && e.message)); igLog = log.join(' · '); }
+        } catch (e) { log.push('Fehler beim Laden der Videodaten'); igLog = log.join(' · '); }
       }
       return '';
     })();
@@ -269,10 +269,5 @@
       return navigator.share({ url: url }).then(() => true, async (e) => { if (!e || e.name !== 'AbortError') await fallback(); return false; });
     }
     return Promise.resolve(fallback()).then(() => false);
-  }
-
-  function typeShort(u) {
-    const m = String(u).match(MEDIA_RE);
-    return m ? m[1].toUpperCase() : '?';
   }
 

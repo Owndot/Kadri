@@ -53,7 +53,7 @@
       if (seen.has(u)) continue;
       seen.add(u);
       const c = classify(u);
-      c.from = from + ': …' + text.slice(Math.max(0, m.index - 28), m.index).replace(/\s+/g, ' ');
+      c.from = from;   // nur Herkunftskategorie, kein Ausschnitt aus der Seite
       out.push(c);
     }
   }
@@ -63,7 +63,7 @@
       const at = el.attributes;
       if (at) for (let j = 0; j < at.length; j++) {
         if (el === skipVideo && /^(src|currentsrc)$/i.test(at[j].name)) continue;
-        collectUrls(at[j].value, out, seen, at[j].name);
+        collectUrls(at[j].value, out, seen, 'Attribut');
       }
       if (el.tagName === 'SCRIPT') collectUrls(el.textContent, out, seen, 'script');
     }
@@ -114,9 +114,10 @@
     const p = (async () => {
       const found = prev ? prev.found.slice() : [];
       for (const path of paths) {
+        const logPath = path.split('?')[0];
         try {
           const res = await fetch(location.origin + path, { credentials: 'include' });
-          if (!res.ok) { hdLog = path + ': HTTP ' + res.status; continue; }
+          if (!res.ok) { hdLog = logPath + ': HTTP ' + res.status; continue; }
           const text = await res.text();
           const out = [], seen = new Set();
           collectUrls(text, out, seen, 'nachgeladen');
@@ -139,11 +140,11 @@
               mine.push(c);
             });
           });
-          hdLog = path + ': ' + out.length + ' Adressen, ' + mine.length + ' passend' +
+          hdLog = logPath + ': ' + out.length + ' Adressen, ' + mine.length + ' passend' +
             (mine.length ? ', max ' + Math.max.apply(null, mine.map((c) => c.res)) + 'p' : '');
           mine.forEach((c) => { if (!found.some((f) => f.u === c.u)) found.push(c); });
           if (found.some((f) => f.res >= 720)) break;     // HD gefunden – fertig; sonst nächste Seite probieren
-        } catch (e) { hdLog = path + ': Fehler ' + (e && e.message); }
+        } catch (e) { hdLog = logPath + ': Fehler'; }
       }
       for (let i = found.length - 1; i >= 0; i--) if (found[i].asset && found[i].asset !== asset) found.splice(i, 1);
       const best = found.length ? Math.max.apply(null, found.map((f) => f.res)) : 0;

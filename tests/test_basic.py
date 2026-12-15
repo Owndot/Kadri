@@ -24,7 +24,7 @@ with sync_playwright() as p:
           dg[0].endswith('Diagnose') and dg[1].startswith('Kadri – anonymisierte Diagnose · Kadri 1.'), dg)
     full0 = pg.evaluate('() => { const r = %s; const box = r.querySelector("textarea"); return box ? box.value : ""; }' % R)
     check('… vor der ausdrücklichen Auswahl keine Adresse der Seite im Feld', '://' not in full0 and 'direct.html' not in full0 and '127.0.0.1' not in full0, full0[:300])
-    pg.evaluate('() => { const r = %s; r.querySelector(".diag .dfull").click(); }' % R)
+    pg.locator('.diag .dfull').click()   # echte Auswahl der Vollfassung
     time.sleep(0.4)
     full1 = pg.evaluate('() => { const r = %s; const box = r.querySelector("textarea"); return box ? box.value : ""; }' % R)
     check('… „Vollständige Diagnose kopieren (mit Adressen)“ zeigt erst dann die vollständige Fassung (Version zuerst)', full1.startswith('Kadri 1.'), full1[:120])

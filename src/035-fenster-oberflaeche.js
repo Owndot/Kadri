@@ -126,7 +126,7 @@
       return { ok: true };
     }
     // Diagnose GENAU dieses Fensters (Video, Quellen, Auswahl) – anonymisiert, weil sie über das Hauptfenster geht
-    if (a === 'diag') { let t = ''; try { t = diagAnon(); } catch (e) { t = 'Kadri – anonymisierte Diagnose: Fehler ' + ((e && e.name) || ''); } return { ok: true, ext: { k: 'copy', t: t } }; }
+    if (a === 'diag') { return { ok: true, ext: { k: 'copy', t: diagAnon() } }; }
     if (a === 'share') {
       const u = postUrlFor(v);
       if (!pageLinkAllowed(u, v)) return { ok: false, toast: 'Kein Link zu diesem Video gefunden – Beitrag öffnen und nochmal versuchen' };
