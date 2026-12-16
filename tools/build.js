@@ -24,16 +24,62 @@ const DIST = path.join(ROOT, 'dist');
 // Zuerst ALLE Ausgaben eines früheren Laufs entfernen; gebaut wird in einen frischen Staging-Ordner, nach dist/ kommt
 // erst nach bestandenem Wächter und Syntaxprüfung aller Fassungen. Endet der Lauf mit einem Fehler (Abbruch, Ausnahme,
 // Wächterbefund), bleibt weder ein ZIP noch ein Fassungsordner zurück – auch kein veralteter.
+// A2-4 (Re-Audit eb50d21): Abbruch per Signal (auch SIGKILL) und Parallelbau.
+//  - Bausperre dist/.build-lock: atomar mit Inhalt angelegt (link einer fertigen Datei – nie eine leere Sperre sichtbar).
+//    Ein zweiter gleichzeitiger Lauf bricht ab, OHNE dist/ anzufassen (Exit 1). Eine Sperre eines nicht mehr laufenden
+//    Prozesses (Lauf wurde getötet) wird übernommen.
+//  - Alte Ausgaben werden zuerst per rename in einen .build-*-Ordner verschoben (je Ausgabe atomar) und erst dann gelöscht:
+//    Ein Abbruch hinterlässt keinen halb gelöschten Fassungsordner, höchstens .build-*-Reste, die der nächste Lauf entfernt.
+//  - Ehrliche Grenze: Mehrere Einträge (Ordner, ZIPs) lassen sich nicht in EINEM Schritt tauschen; zwischen den einzelnen
+//    rename-Aufrufen (Mikrosekunden) kann ein SIGKILL eine Teilmenge vollständiger Einträge hinterlassen.
 const OUTPUTS = ['chrome', 'firefox', 'test', 'test-firefox'];
 const STAGE = path.join(DIST, '.build-' + process.pid);
+const LOCK = path.join(DIST, '.build-lock');
 function rmrf(p) { fs.rmSync(p, { recursive: true, force: true }); }
+function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+let locked = false;
+function lock() {
+  fs.mkdirSync(DIST, { recursive: true });
+  const tmp = path.join(DIST, '.build-lock-' + process.pid);
+  fs.writeFileSync(tmp, String(process.pid));
+  let why = 'Bausperre nicht erhältlich';
+  for (let i = 0; i < 3 && !locked; i++) {
+    try { fs.linkSync(tmp, LOCK); locked = true; break; } catch (e) { if (e.code !== 'EEXIST') { why = String(e.message || e); break; } }
+    let pid = 0;
+    try { pid = parseInt(fs.readFileSync(LOCK, 'utf8'), 10) || 0; } catch (e) { continue; }   // gerade freigegeben: neu versuchen
+    if (pid && pid !== process.pid && alive(pid)) { why = 'ein anderer Bau läuft (pid ' + pid + ', Sperre dist/.build-lock)'; break; }
+    try { if (parseInt(fs.readFileSync(LOCK, 'utf8'), 10) === pid) fs.unlinkSync(LOCK); } catch (e) {}   // verwaist: übernehmen
+  }
+  try { fs.unlinkSync(tmp); } catch (e) {}
+  if (!locked) { console.error('Bau abgebrochen: ' + why + '; dist/ bleibt unverändert.'); process.exit(1); }
+}
+function unlock() {
+  if (!locked) return;
+  locked = false;
+  try { if (parseInt(fs.readFileSync(LOCK, 'utf8'), 10) === process.pid) fs.unlinkSync(LOCK); } catch (e) {}
+}
 function cleanOutputs() {
   let all = [];
   try { all = fs.readdirSync(DIST); } catch (e) { return; }
-  for (const f of all) if (OUTPUTS.includes(f) || /^kadri-.*\.zip$/.test(f) || /^\.build-/.test(f)) rmrf(path.join(DIST, f));
+  const trash = path.join(DIST, '.build-' + process.pid + '-alt');
+  const old = all.filter((f) => OUTPUTS.includes(f) || /^kadri-.*\.zip$/.test(f));
+  if (old.length) {
+    fs.mkdirSync(trash, { recursive: true });
+    for (const f of old) fs.renameSync(path.join(DIST, f), path.join(trash, f));
+  }
+  // Reste früherer (abgebrochener) Läufe und der eigene Papierkorb; nie die Sperre und nie der eigene Staging-Ordner
+  for (const f of fs.readdirSync(DIST)) {
+    if (!/^\.build-/.test(f) || f === '.build-lock' || path.join(DIST, f) === STAGE) continue;
+    if (/^\.build-lock-\d+$/.test(f) && alive(+f.slice(12))) continue;   // Sperrvorlage eines laufenden Prozesses
+    rmrf(path.join(DIST, f));
+  }
 }
+lock();
+process.on('exit', (code) => {
+  if (code && locked) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} }
+  unlock();
+});
 cleanOutputs();
-process.on('exit', (code) => { if (code) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} } });
 
 // ---------- Skript aus src/ ----------
 const parts = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => /^\d{3}-[\w-]+\.js$/.test(f)).sort();

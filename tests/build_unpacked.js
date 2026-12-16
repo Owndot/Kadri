@@ -9,7 +9,8 @@ if (!out || !/^(prod|test)$/.test(mode || '')) { console.error('Aufruf: node tes
 const tools = path.join(__dirname, '..', 'tools');
 let src = fs.readFileSync(path.join(tools, 'build.js'), 'utf8').replace(/^#!.*\n/, '');
 // Die Aufräumzeilen des Hauptlaufs (dist/ leeren, Abbruch räumt auf) gehören nicht hierher: dieses Werkzeug schreibt nur <ausgabe>.
-const HYG = "cleanOutputs();\nprocess.on('exit', (code) => { if (code) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} } });\n";
+// (A2-4: dazu gehören auch Bausperre und Freigabe – dieses Werkzeug sperrt dist/ nicht und räumt dort nichts weg)
+const HYG = "lock();\nprocess.on('exit', (code) => {\n  if (code && locked) { try { rmrf(STAGE); cleanOutputs(); } catch (e) {} }\n  unlock();\n});\ncleanOutputs();\n";
 if (src.split(HYG).length !== 2) { console.error('Bauskript-Struktur unerwartet (Aufräumzeilen)'); process.exit(1); }
 src = src.replace(HYG, '');
 const cut = src.indexOf('fs.mkdirSync(STAGE, { recursive: true });');
