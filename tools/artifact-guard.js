@@ -15,12 +15,18 @@ const TEST_MARKERS = [
   ['Testbrücke der Seite (kadriTestXhr/kadriTestAbort/kadriTestRes)', /kadriTest(?:Xhr|Abort|Res)\b/],
 ];
 
-function files(dir, rel = '') {
+// A2-3 (Re-Audit eb50d21): Durchsucht wird JEDE Datei außer bekannten Binärformaten – nicht nur .js/.json/.html/.css
+// (Chromium führt z. B. ein als Inhaltsskript eingetragenes .mjs aus). Symbolische Verknüpfungen und andere Nicht-Dateien
+// sind in einer ausgelieferten Fassung selbst ein Befund (ihr Ziel liegt außerhalb der Prüfung).
+const BINARY = /\.(png|ico|jpe?g|gif|webp|wasm|woff2?|ttf|otf|zip)$/i;
+function files(dir, rel = '', odd = []) {
   let out = [];
   for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
     const r = path.join(rel, e.name);
-    if (e.isDirectory()) out = out.concat(files(dir, r));
-    else if (/\.(js|json|html|css)$/i.test(e.name)) out.push(r);
+    if (e.isSymbolicLink()) odd.push(r + ': symbolische Verknüpfung');
+    else if (e.isDirectory()) out = out.concat(files(dir, r, odd));
+    else if (!e.isFile()) odd.push(r + ': keine reguläre Datei');
+    else if (!BINARY.test(e.name)) out.push(r);
   }
   return out.sort();
 }
@@ -71,12 +77,14 @@ function manifestProblems(dir, out) {
   const dnr = m.declarative_net_request && m.declarative_net_request.rule_resources;
   (Array.isArray(dnr) ? dnr : []).forEach((r) => refs.push(['declarative_net_request', r && r.path]));
   for (const [from, rel] of refs) {
+    // Skripte nur mit der Endung .js (ein .mjs/.cjs o. Ä. wäre eine zweite, ungewohnte Ladeform)
+    if (/js$/.test(from) || /^background/.test(from)) { if (typeof rel === 'string' && !/\.js$/.test(rel)) out.push('manifest.json ' + from + ': Skript ohne Endung .js (' + JSON.stringify(rel) + ')'); }
     const full = refProblems(dir, 'manifest.json ' + from, rel, out);
     if (!full) continue;
     const t = /\.(html|js)$/i.test(rel) ? fs.readFileSync(full, 'utf8') : '';
     // Seiten: <script src>; Hintergrund: importScripts('…') – auch diese Skripte müssen da und nicht leer sein
     if (/\.html$/i.test(rel)) for (const x of t.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi)) refProblems(dir, rel, path.posix.join(path.posix.dirname(rel), x[1]), out);
-    if (/^background/.test(from)) for (const call of t.matchAll(/\bimportScripts\s*\(([^)]*)\)/g)) for (const x of call[1].matchAll(/['"]([^'"]+)['"]/g)) refProblems(dir, rel + ' importScripts', x[1], out);
+    if (/^background/.test(from)) for (const call of t.matchAll(/\bimportScripts\s*\(([^)]*)\)/g)) for (const x of call[1].matchAll(/['"`]([^'"`]+)['"`]/g)) refProblems(dir, rel + ' importScripts', x[1], out);
   }
 }
 
@@ -95,7 +103,10 @@ function productProblems(dir) {
     if (closed !== 1 || all !== 1) out.push("content.js: erwartet genau ein attachShadow({ mode: 'closed' }) und kein weiteres (geschlossen " + closed + ', insgesamt ' + all + ')');
   }
   manifestProblems(dir, out);
-  for (const f of files(dir)) {
+  const odd = [];
+  const all = files(dir, '', odd);
+  out.push(...odd);
+  for (const f of all) {
     const t = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const [what, re] of TEST_MARKERS) if (re.test(t)) out.push(f + ': ' + what);
   }
