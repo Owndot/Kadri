@@ -1,0 +1,21 @@
+OK   anonymous fehlt (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous fehlt (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "false" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "false" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 0 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 0 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous null (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous null (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "true" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "true" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 1 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 1 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous {} (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous {} (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   Diagnose A/B (anonymous: true) bleibt möglich (omit)
+OK   Firefox-Prelude: GM_xmlhttpRequest im Nachbau ausführbar
+OK   Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben
+OK   Firefox-Prelude: unbekannter Zweck → leer
+OK   Firefox-Prelude: anonymous immer boolesch
+OK   Firefox: Diagnose C (ohne documentLifecycle) → keine Anfrage, Ablehnung
+ERGEBNIS: 20 von 20

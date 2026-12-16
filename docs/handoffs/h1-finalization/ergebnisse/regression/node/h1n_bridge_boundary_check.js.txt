@@ -1,0 +1,331 @@
+OK   Grundstellung nach dem Start (40, 51–58, 70, 80)
+OK   Zweck subtitle https A → https B: gesendete Schritte [true,false]
+OK   Zweck subtitle https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck subtitle https A → https B: danach Grundstellung
+OK   Zweck subtitle https A → http A: gesendete Schritte [true,false]
+OK   Zweck subtitle https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck subtitle https A → http A: danach Grundstellung
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck subtitle https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   Zweck attachment-probe https A → https B: gesendete Schritte [true,false]
+OK   Zweck attachment-probe https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck attachment-probe https A → https B: danach Grundstellung
+OK   Zweck attachment-probe https A → http A: gesendete Schritte [true,false]
+OK   Zweck attachment-probe https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck attachment-probe https A → http A: danach Grundstellung
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck attachment-probe https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   Zweck browser-download https A → https B: gesendete Schritte [true,false]
+OK   Zweck browser-download https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck browser-download https A → https B: danach Grundstellung
+OK   Zweck browser-download https A → http A: gesendete Schritte [true,false]
+OK   Zweck browser-download https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck browser-download https A → http A: danach Grundstellung
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck browser-download https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   Zweck helper-pull https A → https B: gesendete Schritte [true,false]
+OK   Zweck helper-pull https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck helper-pull https A → https B: danach Grundstellung
+OK   Zweck helper-pull https A → http A: gesendete Schritte [true,false]
+OK   Zweck helper-pull https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck helper-pull https A → http A: danach Grundstellung
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck helper-pull https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   Zweck player-resolve https A → https B: gesendete Schritte [true,false]
+OK   Zweck player-resolve https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck player-resolve https A → https B: danach Grundstellung
+OK   Zweck player-resolve https A → http A: gesendete Schritte [true,false]
+OK   Zweck player-resolve https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck player-resolve https A → http A: danach Grundstellung
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck player-resolve https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   Zweck diagnose https A → https B: gesendete Schritte [true,false]
+OK   Zweck diagnose https A → https B: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck diagnose https A → https B: danach Grundstellung
+OK   Zweck diagnose https A → http A: gesendete Schritte [true,false]
+OK   Zweck diagnose https A → http A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Zweck diagnose https A → http A: danach Grundstellung
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): gesendete Schritte [true,true]
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   Zweck diagnose https A → https www.A (Positivkontrolle): danach Grundstellung
+OK   A → B → A: gesendete Schritte [true,false,false]
+OK   A → B → A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A → B → A: danach Grundstellung
+OK   https → http → https: gesendete Schritte [true,false,false]
+OK   https → http → https: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   https → http → https: danach Grundstellung
+OK   erlaubte Kette, späterer Verstoß: gesendete Schritte [true,true,true,false]
+OK   erlaubte Kette, späterer Verstoß: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   erlaubte Kette, späterer Verstoß: danach Grundstellung
+OK   Großschreibung fremde Site: gesendete Schritte [true,false]
+OK   Großschreibung fremde Site: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Großschreibung fremde Site: danach Grundstellung
+OK   Unterdomain-Täuschung kadri-a.test.kadri-b.test: gesendete Schritte [true,false]
+OK   Unterdomain-Täuschung kadri-a.test.kadri-b.test: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Unterdomain-Täuschung kadri-a.test.kadri-b.test: danach Grundstellung
+OK   Endung-Täuschung evilkadri-a.test: gesendete Schritte [true,false]
+OK   Endung-Täuschung evilkadri-a.test: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   Endung-Täuschung evilkadri-a.test: danach Grundstellung
+OK   http-Dokument: http A → https A: gesendete Schritte [true,false]
+OK   http-Dokument: http A → https A: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   http-Dokument: http A → https A: danach Grundstellung
+OK   http-Dokument: Positivkontrolle http A → http www.A: gesendete Schritte [true,true]
+OK   http-Dokument: Positivkontrolle http A → http www.A: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   http-Dokument: Positivkontrolle http A → http www.A: danach Grundstellung
+OK   PSL: x.github.io → y.github.io: gesendete Schritte [true,false]
+OK   PSL: x.github.io → y.github.io: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   PSL: x.github.io → y.github.io: danach Grundstellung
+OK   PSL: Positivkontrolle x.github.io → x.github.io: gesendete Schritte [true,true]
+OK   PSL: Positivkontrolle x.github.io → x.github.io: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   PSL: Positivkontrolle x.github.io → x.github.io: danach Grundstellung
+OK   A2-1 Zweck subtitle: www.amazonaws.com → evil.s3.amazonaws.com: gesendete Schritte [true,false]
+OK   A2-1 Zweck subtitle: www.amazonaws.com → evil.s3.amazonaws.com: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 Zweck subtitle: www.amazonaws.com → evil.s3.amazonaws.com: danach Grundstellung
+OK   A2-1 Zweck diagnose: www.amazonaws.com → evil.s3.amazonaws.com: gesendete Schritte [true,false]
+OK   A2-1 Zweck diagnose: www.amazonaws.com → evil.s3.amazonaws.com: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 Zweck diagnose: www.amazonaws.com → evil.s3.amazonaws.com: danach Grundstellung
+OK   A2-1 Zweck player-resolve: www.amazonaws.com → evil.s3.amazonaws.com: gesendete Schritte [true,false]
+OK   A2-1 Zweck player-resolve: www.amazonaws.com → evil.s3.amazonaws.com: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 Zweck player-resolve: www.amazonaws.com → evil.s3.amazonaws.com: danach Grundstellung
+OK   A2-1 x.execute-api.us-east-1.amazonaws.com: gesendete Schritte [true,false]
+OK   A2-1 x.execute-api.us-east-1.amazonaws.com: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 x.execute-api.us-east-1.amazonaws.com: danach Grundstellung
+OK   A2-1 Platzhalter a.b.compute.amazonaws.com: gesendete Schritte [true,false]
+OK   A2-1 Platzhalter a.b.compute.amazonaws.com: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 Platzhalter a.b.compute.amazonaws.com: danach Grundstellung
+OK   A2-1 erst gleiche Site, dann s3-Bucket: gesendete Schritte [true,true,false]
+OK   A2-1 erst gleiche Site, dann s3-Bucket: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 erst gleiche Site, dann s3-Bucket: danach Grundstellung
+OK   A2-1 fastly.net → x.global.ssl.fastly.net: gesendete Schritte [true,false]
+OK   A2-1 fastly.net → x.global.ssl.fastly.net: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 fastly.net → x.global.ssl.fastly.net: danach Grundstellung
+OK   A2-1 hedmark.no → x.os.hedmark.no: gesendete Schritte [true,false]
+OK   A2-1 hedmark.no → x.os.hedmark.no: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 hedmark.no → x.os.hedmark.no: danach Grundstellung
+OK   A2-1 bubble.io → x.cdn.bubble.io: gesendete Schritte [true,false]
+OK   A2-1 bubble.io → x.cdn.bubble.io: Aufrufer erhält nur einen Fehler, nichts aus einer Antwort
+OK   A2-1 bubble.io → x.cdn.bubble.io: danach Grundstellung
+OK   A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com: gesendete Schritte [true,true]
+OK   A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com: danach Grundstellung
+OK   A2-1 Positivkontrolle www.fastly.net → cdn.fastly.net: gesendete Schritte [true,true]
+OK   A2-1 Positivkontrolle www.fastly.net → cdn.fastly.net: erlaubte Kette liefert die Antwort (Positivkontrolle)
+OK   A2-1 Positivkontrolle www.fastly.net → cdn.fastly.net: danach Grundstellung
+OK   Vertrag: Dokument auf github.io: Sitzungsauftrag abgelehnt (Grenze nicht darstellbar), kein Abruf, keine Regeländerung
+OK   Vertrag: Dokument auf github.io: Diagnose C abgelehnt, kein Abruf
+OK   Vertrag: Dokument auf github.io: ausdrücklich anonym → anonymer Vertrag (omit, Weiterleitung gefolgt, Antwort)
+OK   Vertrag: Dokument auf s3.amazonaws.com (Pfad-Bucket): Sitzungsauftrag abgelehnt (Grenze nicht darstellbar), kein Abruf, keine Regeländerung
+OK   Vertrag: Dokument auf s3.amazonaws.com (Pfad-Bucket): Diagnose C abgelehnt, kein Abruf
+OK   Vertrag: Dokument auf s3.amazonaws.com (Pfad-Bucket): ausdrücklich anonym → anonymer Vertrag (omit, Weiterleitung gefolgt, Antwort)
+OK   Vertrag: Dokument auf sch.uk (Regel *.sch.uk): Sitzungsauftrag abgelehnt (Grenze nicht darstellbar), kein Abruf, keine Regeländerung
+OK   Vertrag: Dokument auf sch.uk (Regel *.sch.uk): Diagnose C abgelehnt, kein Abruf
+OK   Vertrag: Dokument auf sch.uk (Regel *.sch.uk): ausdrücklich anonym → anonymer Vertrag (omit, Weiterleitung gefolgt, Antwort)
+OK   Vertrag: Ziel compute.amazonaws.com (Platzhalter-Knoten): Sitzungsauftrag abgelehnt, kein Abruf, keine Regeländerung
+OK   Vertrag: Ziel compute.amazonaws.com ausdrücklich anonym → omit, Antwort geliefert
+OK   Vertrag subtitle: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag subtitle: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag subtitle: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag subtitle: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag subtitle: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag subtitle: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag subtitle: Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung
+OK   Vertrag: ohne Zweck (kein Sitzungsvertrag) auf github.io → anonym (omit), nie Sitzung
+OK   Vertrag attachment-probe: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag attachment-probe: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag attachment-probe: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag attachment-probe: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag attachment-probe: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag attachment-probe: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag attachment-probe: Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung
+OK   Vertrag browser-download: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag browser-download: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag browser-download: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag browser-download: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag browser-download: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag browser-download: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag browser-download: Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung
+OK   Vertrag helper-pull: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag helper-pull: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag helper-pull: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag helper-pull: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag helper-pull: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag helper-pull: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag helper-pull: Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung
+OK   Vertrag player-resolve: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag player-resolve: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag player-resolve: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag player-resolve: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag player-resolve: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag player-resolve: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag player-resolve: Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung
+OK   Vertrag diagnose: Dokument github.io → github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Dokument s3.amazonaws.com → s3.amazonaws.com → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Dokument x.compute.amazonaws.com (Regel *.compute) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Dokument a.sch.uk (Regel *.sch.uk) → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Ziel compute.amazonaws.com → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Ziel compute-1.amazonaws.com (Platzhalter-Knoten) → Ablehnung „Ziel außerhalb der Sitzungsgrenze“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: https-Dokument → http derselben Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (Schema)“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Zugangsdaten in der Adresse → Ablehnung „Zugangsdaten in der Adresse“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: iframe (kein Erstkontext) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: iframe auf github.io → Ablehnung „Sitzungsgrenze nicht darstellbar“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Dokument im BFCache (documentLifecycle cached) → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: Absender ohne Dokumentadresse → Ablehnung „Dokument unbekannt“, null Abrufe, keine Regeländerung
+OK   Vertrag diagnose: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag diagnose: anonymous "false" → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag diagnose: anonymous null → „Sitzungswunsch unklar“, null Abrufe
+OK   Vertrag diagnose: Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort
+OK   Vertrag diagnose: ausdrücklich anonym auf github.io → omit, Antwort
+OK   Vertrag diagnose: fremde Site trotz Sitzungswunsch → abgelehnt (strengere Zweckgrenze bleibt)
+OK   Vertrag: alle 165 Platzhalterknoten der PSL → Sitzungsauftrag abgelehnt, null Abrufe, keine Regeländerung
+OK   Vertrag media-type-probe: github.io → keine Anfrage, Typ unknown, keine Regeländerung
+OK   Vertrag media-type-probe: compute.amazonaws.com → keine Anfrage, Typ unknown, keine Regeländerung
+OK   A2-1 Regel 85 während der Kopfphase (block, Priorität 9, OWN, s3.amazonaws.com enthalten)
+OK   A2-1 Site ohne eingebettete Endung: keine Regel 85
+OK   A2-1 danach Grundstellung
+OK   A2-1 ohne bestätigte Regel 85: kein Abruf (Kontrolllesen scheitert)
+OK   A2-1 ohne bestätigte Regel 85: danach Grundstellung
+OK   A2-1 zweite Linie (subtitle): Regel 85 unwirksam → Schritt gesendet, Aufrufer erhält nur Fehler
+OK   A2-1 zweite Linie (subtitle): danach Grundstellung
+OK   A2-1 zweite Linie (diagnose): Regel 85 unwirksam → Schritt gesendet, Aufrufer erhält nur Fehler
+OK   A2-1 zweite Linie (diagnose): danach Grundstellung
+OK   A2-1 zweite Linie (player-resolve): Regel 85 unwirksam → Schritt gesendet, Aufrufer erhält nur Fehler
+OK   A2-1 zweite Linie (player-resolve): danach Grundstellung
+OK   Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet
+OK   anonym (anonym verlangt): Weiterleitung A → B → http A gesendet, credentials omit
+OK   anonym (iframe, ausdrücklich anonym): Weiterleitung A → B → http A gesendet, credentials omit
+OK   anonym (ohne Zweck): Weiterleitung A → B → http A gesendet, credentials omit
+OK   Kopfphase: eigener Schritt zu fremder Site gesperrt
+OK   Kopfphase: eigener Schritt zu http derselben Site gesperrt
+OK   Kopfphase: eigener Schritt zu https derselben Site erlaubt
+OK   Kopfphase: Helfer-Kanal POST /p1/ch/hs auf 127.0.0.1:47899 erlaubt (bestehende Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST /p1/pair/m0 und /p1/ch/rec erlaubt
+OK   Kopfphase: Helfer-Kanal GET /p1/ch/hs gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST anderer Pfad gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST alter Port 47811 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST localhost:47899 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST [::1]:47899 gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Helfer-Kanal POST 127.0.0.1:47899 mit Zugangsdaten gesperrt (keine allgemeine Loopback-Ausnahme)
+OK   Kopfphase: Anfrage einer Webseite (Tab) zu B nicht betroffen
+OK   Kopfphase: Service Worker einer Webseite (ohne Tab, fremder Initiator) zu B nicht betroffen
+OK   Kopfphase: Sperrregeln nur für Kadris eigene Anfragen (OWN: tabIds [-1] + Initiator)
+OK   Kopfphase: Sperrregeln unter der Priorität des Helfer-Kanals (10) und der genauen Freigabe (20)
+OK   Installationsfehler der Sperrregel → kein Abruf, Fehler
+OK   danach: Grundstellung wiederhergestellt, anonyme Anfrage läuft
+OK   Sperrregel still nicht übernommen (Prüfung) → kein Abruf
+OK   Positivkontrolle danach: Sitzungsanfrage läuft wieder
+OK   Porttrennung beim Setzen der Sperrregel → nie gesendet
+OK   Porttrennung beim Setzen der Sperrregel → danach Grundstellung
+OK   Porttrennung beim Setzen von Regel 80 mit Ausnahme → nie gesendet
+OK   Porttrennung beim Setzen von Regel 80 mit Ausnahme → danach Grundstellung
+OK   Neustart mit verwaisten Regeln der Kopfphase (80,81,82,83): erste Anfrage zu B gesendet
+OK   Neustart: danach Grundstellung
+OK   N-H1-8 Rücksetzfehler nach dem Abruf: nur „Schutzregeln konnten nicht zurückgesetzt werden“, keine Köpfe/Antwort
+OK   N-H1-8 danach: nächste Sitzungsanfrage läuft (Grundstellung neu hergestellt)
+OK   anonymous: false (boolesch) → Sitzung
+OK   anonymous fehlt (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous fehlt (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "false" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "false" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 0 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 0 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous null (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous null (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "true" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "true" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 1 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 1 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous {} (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous {} (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   Diagnose A/B (anonymous: true) bleibt möglich (omit)
+OK   documentId fehlt → keine Sitzung (kein Ersatz über die Tab-Adresse): keine Anfrage
+OK   documentId fehlt → Diagnose C keine Anfrage
+OK   documentId leer → keine Sitzung (kein Ersatz über die Tab-Adresse): keine Anfrage
+OK   documentId leer → Diagnose C keine Anfrage
+OK   documentId Zahl → keine Sitzung (kein Ersatz über die Tab-Adresse): keine Anfrage
+OK   documentId Zahl → Diagnose C keine Anfrage
+OK   documentId Objekt → keine Sitzung (kein Ersatz über die Tab-Adresse): keine Anfrage
+OK   documentId Objekt → Diagnose C keine Anfrage
+OK   documentId vorhanden (Zeichenkette) → Sitzung (Positivkontrolle)
+OK   Diagnose: Fehlertext-Funktion hdlDiagErr vorhanden
+OK   Diagnose: Kontextverweigerung → „nicht zulässig …“, nicht „Netzschutz“
+OK   Diagnose: eigenes Netz → „gesperrt (Netzschutz)“
+OK   Diagnose: gesperrte Weiterleitung → benannt, ohne Adresse
+OK   Diagnose: sonstiger Fehler → „Netzwerkfehler“
+OK   Diagnose: „Sitzungsgrenze nicht darstellbar“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „Ziel außerhalb der Sitzungsgrenze“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „Ziel außerhalb der Sitzungsgrenze (Schema)“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „Zugangsdaten in der Adresse“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „keine Sitzung in diesem Kontext“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „Sitzungswunsch unklar“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: „Dokument unbekannt“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“
+OK   Diagnose: Grenze nicht darstellbar wird als solche benannt
+OK   Diagnose: Rücksetzfehler der Schutzregeln → benannt, nicht „Netzwerkfehler“
+OK   Ablehnungstext nur für Gründe der Sitzungsgrenze (Netzschutz, Netzwerkfehler → leer)
+OK   Hintergrund: gesperrter Schritt → Fehlertext nennt die Weiterleitung, ohne Adresse
+ERGEBNIS: 330 von 330

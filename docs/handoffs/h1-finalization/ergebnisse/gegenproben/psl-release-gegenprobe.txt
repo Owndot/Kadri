@@ -1,0 +1,15 @@
+# Gegenprobe: Kopie ohne dist, Regel 'github.io' aus der Liste entfernt
+INFO public_suffix_list.dat SHA-256 9fc070fde59b82b243dad1c040be40a24444b0ecf63d5e6c814307e7fa63a703
+INFO psl.js SHA-256 525f48350c18ccb3343a491e84518eada0b94f0e54bda0697f2ae593c372703d
+FAIL psl.js-Kopf nennt den SHA-256 der gebündelten Liste
+FAIL Neuerzeugung mit tools/make-psl.js byteweise identisch
+INFO dist/chrome nicht gebaut – übersprungen
+INFO dist/firefox nicht gebaut – übersprungen
+INFO dist/test nicht gebaut – übersprungen
+INFO Kennzahlen {"rules":10396,"normal":10076,"wildcard":312,"exception":8,"sitesWithNestedSuffixes":155,"minimalNestedSubtrees":1168,"wildcardNodesInsideSites":165}
+FAIL Kennzahl rules = 10397 (dokumentiert)  – 10396
+OK   Kennzahl sitesWithNestedSuffixes = 155 (dokumentiert)  – 155
+OK   Kennzahl minimalNestedSubtrees = 1168 (dokumentiert)  – 1168
+OK   Kennzahl wildcardNodesInsideSites = 165 (dokumentiert)  – 165
+ERGEBNIS: 3 von 6
+rc=1

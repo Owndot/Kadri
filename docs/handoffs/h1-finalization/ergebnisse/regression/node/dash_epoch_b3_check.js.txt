@@ -1,0 +1,36 @@
+PASS B3-01 Epochenbeginn 10000, Anfragen 9600/9700/9800 (+50) – 0 Treffer, keine Bindung
+PASS B3-02 Anfragebeginn vor, Antwort (verspätet) nach der Grenze – 0 Treffer
+PASS B3-03 Anfragebeginn exakt auf der Grenze (s == from) – 0 Treffer
+PASS B3-04 fehlender Anfragebeginn – 0 Treffer, nur start-unknown
+PASS B3-05 Anfragebeginn nach dem Antwortende – 0 Treffer
+PASS B3-06 identische Stücke in zwei Epochen – nur der Abruf der neuen Epoche zählt (1, keine Bindung)
+PASS B3-07 emptied beendet die Epoche – Stücke davor zählen nicht
+PASS B3-08 Elementersatz – Stücke des alten Elements zählen nicht, neue Generation
+PASS B3-09 Backfill (MPD später gelesen) – nur nach der Grenze angefragte Stücke (3), gebunden
+PASS B3-10 Live-Beobachtung – zwei Stücke zu wenig, das dritte ergibt die Folge
+PASS B3-11 Positivkontrolle: neue MediaSource, drei nach Epochenstart angeforderte Stücke – gebunden
+PASS B3-12 Achsen: Date.now 600 ms hinter Resource Timing – vor dem loadstart angefragte Stücke zählen nicht
+PASS B3-13 Achsen: Date.now 2 s vor Resource Timing – Positivkontrolle bleibt gebunden (eine Achse)
+PASS B3-14 zwei Wechsel in derselben ms – jede Epoche hat eine eigene Generation
+PASS B3-15 Testuhr rückwärts: neues Medium erhält neue Generation, keine monotone Kappung auf die alte Grenze
+PASS B3-16 Testuhr rückwärts: Stücke des alten Mediums zählen nicht für das neue (nicht prüfbar statt gebunden)
+PASS B3-17 Wanduhr −2 s (Testuhr): neues Medium erkennbar neu (Generation/at verschieden), Stücke danach zählen (3)
+PASS B3-18 Testuhr vorwärts: Stücke nach der Grenze bleiben gültig (Positivkontrolle)
+PASS B3-19 synthetisches loadstart autorisiert keine positive Evidenz (danach angefragte Stücke binden nicht)
+PASS B3-20 synthetisches emptied invalidiert restriktiv (frühere Stücke zählen nicht mehr)
+PASS B3-21 nach synthetischem Ereignis stellt ein echtes loadstart die Positivevidenz wieder her (gebunden)
+PASS B3-22 unterdrücktes loadstart + gefälschte frühe kadri-ls – keine Rückdatierung, 0 Treffer
+PASS B3-23 kadri-ls ist nur Diagnose: keine Übernahme, die Epoche bleibt unverändert
+PASS B3-24 Seitenmeldung nach gesehenem loadstart ändert nichts
+PASS B3-25 Shadow-DOM: loadstart nur am Element – neue Epoche, frühere Stücke zählen nicht
+PASS B3-26 Quelle leer → neue MediaSource ohne gesehenes loadstart – neue Epoche (quellwechsel), frühere Stücke zählen nicht
+PASS B3-27 Navigation zwischen Beobachtung und Verarbeitung – neue Generation, frühere Stücke zählen nicht
+PASS B3-28 nach der Navigation: neu angefragte Stücke binden wieder (Positivkontrolle)
+PASS B3-29 Antwortende in der Zukunft (t > jetzt) – 0 Treffer (keine Zukunftstoleranz)
+PASS B3-30 Anfragebeginn in der Zukunft – 0 Treffer
+PASS B3-35 Achsen: Date.now 2 s vor der Dokumentachse – Antwortende in der Zukunft der Dokumentachse zählt nicht
+PASS B3-36 Achsen: dieselben Stücke, sobald die Dokumentachse ihr Antwortende erreicht hat – gebunden (Positivkontrolle)
+PASS B3-31 gemeinsamer Evidenzvertrag dashHitAdmit vorhanden und exakt (Grenze, Achse, Zukunft, fehlende Werte)
+PASS B3-32 dashNow = timeOrigin + performance.now() (Dokumentachse, nicht Date.now)
+PASS B3-33 Epoche trägt Generation und Sicherheitsangabe (gen ganzzahlig, safe true nach echtem loadstart, from = at)
+RESULT B3 Medienepochen PASS 35/35

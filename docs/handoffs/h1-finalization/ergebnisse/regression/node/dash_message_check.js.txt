@@ -1,0 +1,65 @@
+PASS Feldbefund: nur DASH vermutet, Manifest nicht gelesen → DASH vermutet – Manifest nicht lesbar…
+PASS … Unterzeile /neu laden/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS nur DASH vermutet, MPD gelesen, Stücke von anderem Server → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … Unterzeile /anderen Server/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS Alte DASH-Zuordnung, VP9/Opus/WebM → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … Unterzeile /Passende Stücke im Netzwerk/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS Manifest noch ohne bekannte Rolle, alte Zuordnung, HE-AAC → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … Unterzeile /DASH-Download gesperrt/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS nur DASH-Stück (Rolle segment), gebunden: kein DASH-Hinweis → Keine speicherbare Videodatei erkannt – …
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS nur DASH-Init-Datei, gebunden: kein DASH-Hinweis → Keine speicherbare Videodatei erkannt – …
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS nur DASH-Einzelspur, vermutet: kein DASH-Hinweis → Keine speicherbare Videodatei erkannt – …
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH nur irgendwo gesehen (unbound), nicht gelesen: E1 statt Behauptung → DASH vermutet – Manifest nicht lesbar…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS gebunden schlägt vermutet (zwei Manifeste), Format → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH gebunden + HLS nur vermutet: DASH-Ebene → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH vermutet (nicht gelesen) + HLS vermutet: wie bisher „nicht sicher zugeordnet“ → Quelle nicht sicher diesem Video zugeord…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH mit gelesenem MPD + HLS vermutet: die konkrete DASH-Ebene → DASH-Stream erkannt – Zuordnung zum Vide…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH vermutet + HLS geschützt: wie bisher „geschützt“ → Video geschützt (DRM/verschlüsselt) – ni…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH vermutet + MP4 nicht gebunden: wie bisher „nicht sicher zugeordnet“ → Quelle nicht sicher diesem Video zugeord…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DASH vermutet + Stück: wie bisher „Teilstücke“ → Nur Teilstücke eines Streams erkannt – V…
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS Byte-Bereiche (nicht prüfbar): kein Rat zum erneuten Abspielen → DASH-Stream erkannt – Zuordnung hier nic…
+PASS … Unterzeile /Byte-Bereiche/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS Worker/srcdoc: MPD nicht lesbar, Ladevorgänge unsichtbar – kein Codecfehler → DASH vermutet – Manifest nicht lesbar…
+PASS … Unterzeile /verdeckt/
+PASS … nichts angeboten (ohne Helfer-Plan nie auswählbar)
+PASS DRM, Live und Mehrperioden: verschiedene Codes und Unterzeilen
+PASS Schutz laut Registry wird auch ohne gelesenes MPD als E3 geführt (Diagnose), Hauptmeldung bleibt die erste Ebene
+PASS alles erfüllt: keine blockierende Ebene, keine Meldung
+PASS Auch ein altes bound mit passender Netzfolge sperrt E2 bei positivem Gate und fähigem Helfer
+PASS Helfer ohne DASH: E4/no-dash
+PASS Helfer-Fähigkeit noch nicht abgefragt: kein Hindernis (E4 unknown)
+PASS mehrere Hindernisse: Hauptmeldung = erste (E2/query), E3 trotzdem in den Codes
+PASS Übersetzung: Hauptzeile und Unterzeile aus übersetzten Teilen
+PASS DASH erscheint weder in der MP4- noch in der Stream-Auswahl
+PASS nur Manifest-Einträge zählen (Stück/Init/Spur nie, auch nicht mit Bindung)
+PASS Mehrere Schnappschüsse: Auch ein alter bound-Eintrag bleibt ein Kandidat
+PASS unverändert: leer
+PASS unverändert: HLS vermutet
+PASS unverändert: HLS nicht gebunden
+PASS unverändert: HLS gebunden, Helfer ohne HLS
+PASS unverändert: HLS geschützt
+PASS unverändert: MP4 nicht gebunden
+PASS unverändert: MP4-Stück
+PASS unverändert: unbekannter Typ
+PASS Angebote unverändert: gebundene HLS-Liste und gebundene MP4 bleiben auswählbar, DASH kommt nicht dazu
+PASS DASH-Planoptionen ordnen Bildhöhe und Tonsprache zu, gespielte Kombination steht zuerst
+PASS Spuren ohne Sprache erhalten zwei unterschiedliche Namen
+PASS Identische unbenannte Spuren bleiben unterhalb der Produktsperre mehrdeutig
+PASS Player verwendet die gemeinsame Ebenen-Auswertung und markiert den E2-Hinweis ohne Aktion
+RESULT dash-message PASS 64/64

@@ -1,0 +1,39 @@
+0 confidential_names_check.js  PASS: no confidential site name in 1486 tracked files
+0 dash_bind_check.js  RESULT dash-bind PASS 34/34
+0 dash_diag_check.js  ERGEBNIS: 32 bestanden
+0 dash_download_diag_check.js  RESULT dash_download_diag PASS 19/19
+0 dash_epoch_b3_check.js  RESULT B3 Medienepochen PASS 35/35
+0 dash_epoch_check.js  RESULT dash-epoch PASS 13/13
+0 dash_evidence_contract_check.js  RESULT Evidenzvertrag (Verbraucher) PASS 23/23
+0 dash_fresh_check.js  ERGEBNIS: 32 von 32
+0 dash_manifest_model_check.js  RESULT dash-manifest-model PASS 35/35
+0 dash_message_check.js  RESULT dash-message PASS 64/64
+0 diag_privacy_check.js  PASS Diagnosefelder, Kürzung und feste Fehlermeldung
+0 dl_sheet_unit_check.js  RESULT dl-sheet-unit PASS 20/20
+0 download_diag_check.js  RESULT download_diag PASS 102/102
+0 download_source_check.js  PASS capability probe: temporary unsuitability (caps/find), A->B->A, late/replac
+0 ff_net_check.js firefox/background.js ERGEBNIS: 19 von 19
+0 frame_ui_relay_check.js  RESULT frame-ui-relay PASS 33/33
+0 frame_ui_result_check.js  RESULT frame-ui-result PASS 42/42
+0 frame_ui_rid_check.js  RESULT frame-ui-rid PASS 36/36
+0 guard_check.js chrome/background.js ERGEBNIS: 23 von 23
+0 h1_artifact_guard_check.js  ERGEBNIS: 26 von 26
+0 h1_bridge_context_check.js chrome/background.js ERGEBNIS: 209 von 209
+0 h1n_bridge_boundary_check.js chrome/background.js ERGEBNIS: 330 von 330
+0 h1n_guard_build_check.js  ERGEBNIS: 28 von 28
+0 h1p_psl_boundary_check.js chrome/background.js ERGEBNIS: 18 von 18
+0 header_context_check.js  
+0 helper_route_check.js  PASS: direct MP4 downloads (C3) leave the content script only as kadri-download 
+0 media_fixture_check.js  PASS: downloadable MP4 fixtures are Android-playable; declared alternatives matc
+0 media_registry_check.js  PASS media registry: 140 checks (schema, kinds, roles, unknown, binding, context
+0 pip_lifecycle_check.js  PASS: background/return sends identical linear brightness, /end on hide, bounded
+0 player_priority_check.js  PASS: actual player caller supplies purpose through Chrome adapter/background an
+0 popup_downloads_check.js  PASS popup: history, completion lifetime, restart, individual errors, cancellati
+0 proxy_initial_status_check.js  PASS: actual proxyLoop retry initial timeout/error without re-pull, duplicate GE
+0 proxy_memory_check.js  PASS: eight 64MiB transfers across two jobs keep at most two complete bodies act
+0 proxy_review_check.js  PASS: actual rejected-upload/status cancellation drops queued batch, aborts acti
+0 psl_release_check.js  ERGEBNIS: 9 von 9
+0 referrer_check.js  PASS: Chrome/Firefox rules sanitize header values and match exact signed URLs
+0 type_probe_bridge_check.js chrome/background.js ERGEBNIS: 57 von 57
+0 guard_check.js firefox/background.js ERGEBNIS: 17 von 17
+0 h1n_bridge_boundary_check.js firefox/background.js ERGEBNIS: 20 von 20

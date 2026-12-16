@@ -1,0 +1,7 @@
+ok   clip.mp4
+ok   clip-180.mp4
+ok   public/clip-360-h264.mp4
+ok   public/clip-180-h264.mp4
+ok   public/clip-360-h264.mp4 = HLS (60.00 s, soun+vide, 360p)
+ok   public/clip-180-h264.mp4 = HLS (60.00 s, soun+vide, 180p)
+PASS: downloadable MP4 fixtures are Android-playable; declared alternatives match the HLS clip (duration, tracks, size)

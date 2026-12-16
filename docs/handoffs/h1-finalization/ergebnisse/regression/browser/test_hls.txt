@@ -1,0 +1,27 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=45747 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OK   echter Kanal-Helfer mit Download-Engine
+OK   Kopplung über die Einstellungsseite
+OK   Helfer ohne HLS: kein Eintrag „Stream mit Helper herunterladen …“  – [['Helfer-App: Stream erkannt', 'Diese Helfer-App-Version speichert keine Streams']]
+OK   … Hinweis „Diese Helfer-App-Version speichert keine Streams“  – [['Helfer-App: Stream erkannt', 'Diese Helfer-App-Version speichert keine Streams']]
+OK   … nichts beim Helfer angefragt
+OK   HLS-Engine des Helfers an
+OK   Service Worker neu (Fähigkeiten neu abfragen)
+OK   Eintrag „Stream mit Helper herunterladen …“ im Download-Menü (gespielter Stream)  – [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · diese Wiedergabe']]
+OK   … Unterzeile: als MP4, Qualität und Ton wählen, diese Wiedergabe  – [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · diese Wiedergabe']]
+OK   Menü öffnen fragt den Helfer noch nicht nach einem Plan  – []
+OK   Tipp auf „Stream mit Helper herunterladen …“ ausgeführt
+OK   Auswahl erscheint: Qualität und Ton je Option  – [['360p · Ton im Stream', '1:00 · 400 kbit/s · diese Wiedergabe · Format wird beim Laden geprüft']]
+OK   … Hinweis: Format wird beim Laden geprüft (keine CODECS-Angabe)  – [['360p · Ton im Stream', '1:00 · 400 kbit/s · diese Wiedergabe · Format wird beim Laden geprüft']]
+OK   Plan: der Helfer hat nur die Listen geladen (keine Segmente)  – ['/s/plain/master.m3u8', '/s/media/index.m3u8']
+OK   Tipp auf die Option startet
+OK   Hinweis „Helfer-App lädt den Stream“  – ['Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung']
+OK   Fertig: „Gespeichert in Download/Video-Assistent“  – ['Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung', 'Gespeichert in Download/Video-Assistent']
+OK   … Datei beim Helfer (Name = Seitentitel)  – ['HLS_Stream_Test.mp4:2288503']
+OK   … Helfer: Init + alle 12 Segmente einmal, ohne Cookie/Authorization, Referer nur die Seitenherkunft  – (17, ['http://127.0.0.1:8791/'])
+OK   Keine Adresse oder Token in Hinweisen/Menü
+OK   VP9-Stream: Eintrag angeboten (Format prüft erst der Helfer)  – [['Stream mit Helper herunterladen …', 'als MP4 · Qualität und Ton wählen · diese Wiedergabe']]
+OK   … Helfer lehnt beim Plan ab: „Kein unterstütztes Format (H.264/AAC)“  – ['Helfer-App prüft den Stream …', 'Kein unterstütztes Format (H.264/AAC)']
+OK   … keine Datei, keine Segmente geladen
+OK   keine Seitenfehler  – []
+ERGEBNIS: 24 von 24

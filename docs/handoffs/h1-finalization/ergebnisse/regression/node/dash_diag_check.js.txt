@@ -1,0 +1,33 @@
+PASS dashDiagClassify nur in src/038 (Definition), src/046 (Meldungstext) und src/280 (Diagnose)
+PASS src/046 entscheidet nichts: keine Bindung, keine Registry-Änderung, kein Angebot, kein Abruf
+PASS src/046: dashDiagClassify nur in dashLevelsFor (Meldungsauswahl), nicht in der reinen Entscheidung dashLevels
+PASS Angebotsweg liest die Ebenen nicht (dashOfferFor/selectDashStreams/mediaDashStreamState ohne dashLevels)
+PASS Diagnose-Felder des Index (dOrigin/dPath/dQuery/dList/dInit*) nur in src/038
+PASS Beobachter-Zählung obsRes nur in src/040 (Zählung) und src/280 (Diagnose)
+PASS Bindungspfad dashMatchSegment (038-dash-manifest.js) nutzt keine Diagnose-Stufe
+PASS Bindungspfad dashBindDecision (038-dash-manifest.js) nutzt keine Diagnose-Stufe
+PASS Bindungspfad dashHit (040-quellen-netzwerk.js) nutzt keine Diagnose-Stufe
+PASS Bindungspfad dashSee (040-quellen-netzwerk.js) nutzt keine Diagnose-Stufe
+PASS Bindungspfad notePlaylist (040-quellen-netzwerk.js) nutzt keine Diagnose-Stufe
+PASS Bindungspfad dashBindingFor (060-quellen-zuordnung.js) nutzt keine Diagnose-Stufe
+PASS in src/280 nur innerhalb von diagFrameSources
+PASS dashDiagClassify ruft für „exakt“ dieselbe Prüfung wie die Bindung (dashMatchSegment) und liefert sonst nur Kategorien
+PASS Bindung (dashBindingFor) und Diagnose verwenden denselben Startzeitpunkt (dashFromOf)
+PASS keine Diagnose-Stufe in 045-media-source.js
+PASS keine Diagnose-Stufe in 050-quellen-seitendaten.js
+PASS keine Diagnose-Stufe in 065-media-registry.js
+PASS keine Diagnose-Stufe in 070-extern-ytdlnis.js
+PASS keine Diagnose-Stufe in 100-knopf-oberflaeche.js
+PASS keine Diagnose-Stufe in 105-download-knopf.js
+PASS keine Diagnose-Stufe in 110-knopf-am-video.js
+PASS keine Diagnose-Stufe in 120-player-stil.js
+PASS keine Diagnose-Stufe in 125-player-hls.js
+PASS keine Diagnose-Stufe in 130-player-aufbau.js
+PASS keine Diagnose-Stufe in 140-player-ton-licht.js
+PASS keine Diagnose-Stufe in 150-player-ambient.js
+PASS keine Diagnose-Stufe in 160-player-anzeige.js
+PASS keine Diagnose-Stufe in 170-player-laden.js
+PASS keine Diagnose-Stufe in 180-player-bedienung.js
+PASS keine Diagnose-Stufe in 190-player-menues.js
+PASS keine Diagnose-Stufe in 195-player-schlaf-dialog.js
+ERGEBNIS: 32 bestanden

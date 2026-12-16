@@ -1,0 +1,13 @@
+OK   Kontrolle: Anmeldungen im Browser hinterlegt (evil.s3.amazonaws.com, cdn.audit-b.test)
+OK   Kontrolle: frische Navigation zu evil.s3.amazonaws.com sendet hinterlegte Anmeldung und tgt_host (Erreichbarkeit)
+INFO K Kontrolle Produkt-UI: audit-a (Sitzung) → fremde Site cdn.audit-b.test: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.audit-a.test", ["dflt", "lax", "nonesec", "strict"], false]]
+OK   K Kontrolle Produkt-UI: audit-a (Sitzung) → fremde Site cdn.audit-b.test: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+OK   K Kontrolle Produkt-UI: audit-a (Sitzung) → fremde Site cdn.audit-b.test (Port N-H1-1): Weiterleitungsschritt nie gesendet (0 Anfragen nach dem ersten Schritt)
+INFO K Kontrolle Produkt-UI: audit-a (Sitzung) → fremde Site cdn.audit-b.test: Zielschritte (Host, Cookie-Namen, Authorization)  – []
+OK   K Kontrolle Produkt-UI: audit-a (Sitzung) → fremde Site cdn.audit-b.test: Ziel nie erreicht
+INFO P Produkt-UI: www.amazonaws.com (Sitzung) → evil.s3.amazonaws.com: Schritte (Schema, Host, Cookie-Namen, Authorization vorhanden)  – [["https", "cdn.amazonaws.com", ["lax", "nonesec"], false]]
+OK   P Produkt-UI: www.amazonaws.com (Sitzung) → evil.s3.amazonaws.com: erster Schritt (dieselbe Site, https) mit Sitzungs-Cookies
+OK   P Produkt-UI: www.amazonaws.com (Sitzung) → evil.s3.amazonaws.com (Port N-H1-1): Weiterleitungsschritt nie gesendet (0 Anfragen nach dem ersten Schritt)
+INFO P Produkt-UI: www.amazonaws.com (Sitzung) → evil.s3.amazonaws.com: Zielschritte (Host, Cookie-Namen, Authorization)  – []
+OK   P Produkt-UI: www.amazonaws.com (Sitzung) → evil.s3.amazonaws.com (A2-1 über Produkt-UI): Ziel unter eingebetteter öffentlicher Endung nie erreicht, keine Cookies/Anmeldung
+ERGEBNIS: 8 von 8 (INFO 4, INVALID 0)

@@ -1,0 +1,10 @@
+OK   B-1 gleiches Dokument: zweiter Öffnungsvorgang erhält keinen alten Dateibeleg – kein eigenes natives Laden, 0 native Masterabrufe, 0 MPD-Kind-Abrufe, kein Originalstart  – {'firstOpeningLoaded': True, 'ownSrc': 0, 'native': 0, 'kids': 0, 'plays': 0, 'calls': 2}
+OK   B-1 positiv: Dateibeleg des laufenden Öffnungsvorgangs – dekodiert und zurückgegeben  – {'decoded': True, 'plays': 1, 'calls': 1}
+OK   B-1: angemeldeter Dateibeleg nicht dokumentweit (mediaTypeOf außerhalb des Vorgangs)  – claimed-file
+OK   B-3 Rotation von orig.src über 120 Kandidaten: höchstens eine angemeldete Typprobe je Öffnungsvorgang  – {'hookCalls': 1}
+OK   B-3 statisch: genau eine angemeldete Probe, für die beim Tipp festgehaltene Adresse  – {'calls': 1}
+OK   B-3: fünf Kandidaten mit demselben Schlüssel (nur Fragment verschieden) – höchstens eine angemeldete Probe  – {'hookCalls': 1}
+OK   B-3: nach dem Tipp umgeschriebenes orig.src erhält keine angemeldete Probe  – {'calls': 1}
+OK   B-3: Öffnen ohne Nutzer-Tipp – keine angemeldete Probe, kein eigenes natives Laden  – {'calls': 0, 'ownSrc': 0}
+OK   B-3 positiv: zweiter echter Vorgang mit neuer Adresse – je eine Probe, beide dekodiert  – {'first': True, 'second': True, 'calls': 2}
+ERGEBNIS: 9 von 9
