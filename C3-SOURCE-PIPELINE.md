@@ -88,6 +88,6 @@ Externe Seiten (site-a-404, site-b, Kinogo/cinemar) sind damit **nicht** als rep
 das. Bekannte Grenzen: Ein `<source>`-Kind ist eine Angabe der Seite (untrusted) – gebunden an das Element, nicht
 inhaltlich geprüft; der Helfer prüft nur Typ/Signatur/Länge. Firefox/Userscript haben keinen Kanal und bieten nichts an.
 
-**Hinweis Quellabgleich:** `tools/sync-src.sh` übernimmt `src/*.js` aus dem Helper-Repository. Die C3-Teile (`045`, `065`,
-`040:plParts/mediaRoleHint`, `120`, `130`, `180`) existieren nur hier; `180` wich schon vor P0 ab. Vor einem Abgleich
-müssen sie dort übernommen werden, sonst gehen sie verloren. Das Helper-Repository wurde dafür nicht verändert.
+**Quellabgleich** mit `tools/sync-src.sh`. Das Skript vergleicht `src/*.js` nur lesend mit
+dem Helper-Repository. Bei der manuellen Übernahme die eigenen Teile (`045`, `065`) und
+Kadri-spezifische Änderungen in gemeinsamen Dateien (`040`, `120`, `130`, `180`) erhalten.

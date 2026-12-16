@@ -4,7 +4,7 @@
 
 [Architekturentscheidung und Prüfergebnisse](docs/diagnose-datenschutz.md) zum Stand `8108afd`.
 Die Vollfassung wird im Dialog erst auf echte Auswahl erstellt. Sie enthält weiterhin Adressen und Kennungen.
-Vor der nächsten Übernahme mit `tools/sync-src.sh` die lokalen Änderungen in `src/` abgleichen.
+Der Quellabgleich mit `tools/sync-src.sh` zeigt nur Unterschiede an.
 
 Für die Sitzungsgrenzen dieses Stands gilt der [H1-Entwicklerbericht](docs/handoffs/P0-HARDENING-H1-NOGO-FIXES.md).
 Die folgenden Erläuterungen zu 1.12.13 und 1.12.14 beschreiben frühere Versionen.
@@ -14,7 +14,7 @@ Die folgenden Erläuterungen zu 1.12.13 und 1.12.14 beschreiben frühere Version
 Je Browser eine eigene, vollständige Erweiterung – doppelte Dateien sind gewollt (jeder Browser für sich, robuster):
 
 ```
-src/              das Skript – dieselben Teile wie im Userscript (Owndot/video-assistent-helper, Ordner src/)
+src/              das Skript – gemeinsame und Kadri-spezifische Skriptteile
 chrome/           Chrome/Vivaldi/Edge (Manifest V3)
   manifest.json   Rechte: storage, declarativeNetRequestWithHostAccess, scripting (kein webRequest)
   prelude.js      Ersatz für den Userscript-Manager: GM_xmlhttpRequest, GM_getValue/SetValue, GM_registerMenuCommand,
@@ -32,7 +32,7 @@ firefox/          Firefox (Manifest V2): wie chrome/, aber ohne page.js/sub.js; 
 defaults.js       (beim Bau erzeugt) Standardwerte aus src/020-einstellungen-sprache.js
 vendor/           hls.js 1.7.3
 tools/build.js    baut dist/chrome, dist/firefox und die ZIPs; --test zusätzlich dist/test (aus chrome/)
-tools/sync-src.sh übernimmt src/ aus dem Userscript-Repository
+tools/sync-src.sh vergleicht src/*.js mit dem Userscript-Repository (nur lesend)
 tests/            Chromium mit geladener Erweiterung (Playwright), Testseiten in tests/web, nachgebaute Helfer-App
 ```
 
@@ -96,9 +96,14 @@ deren Kasten; binäre Daten an den Helfer kommen als Base64 an (`dataB64`, vorhe
 „[object ArrayBuffer]“); Diagnose blendet Werte in Adressen aus (`maskUrls`); `page.js` liest höchstens 4 MB einer
 Antwort mit (Länge vorab, sonst Stück für Stück mit Abbruch); Blob-Downloads ohne zweite Kopie im Speicher.
 
-**Woran gearbeitet wird:** Am Skript wird im Userscript-Repository gearbeitet, danach übernimmt
-`tools/sync-src.sh` den neuen Stand nach `src/`. Hier gibt es nur, was die Erweiterung anders macht (in `chrome/` und
-`firefox/` jeweils für sich):
+**Quellabgleich** mit `tools/sync-src.sh [Pfad zum Helper-Repository]`. Relative Pfade gelten ab
+dem Aufrufverzeichnis. Ohne Argument sucht das Skript neben Kadri zuerst `video-assistent-helper`,
+dann `helfer`. Es vergleicht die Namen und Bytes der unmittelbar unter `src/` liegenden JS-Dateien.
+Exitcode 0 bedeutet Gleichheit, 1 meldet Unterschiede, 2 einen ungültigen Vergleich. Beide Bäume
+bleiben unverändert. Änderungen gezielt prüfen und einzeln übernehmen. Kadri hat eigene Skriptteile.
+Den Vertrag prüft `bash tests/sync_src_check.sh` in temporären Verzeichnissen.
+
+**Besonderheiten der Erweiterung** in `chrome/` und `firefox/`
 
 - **Wenige Stellen, die das Bau-Skript ersetzt:** der Kopf des Userscripts, der Titel und die Version in der Diagnose.
   Jede dieser Stellen muss genau einmal vorkommen, sonst bricht der Bau ab.
