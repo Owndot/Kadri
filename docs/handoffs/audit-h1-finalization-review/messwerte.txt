@@ -1,0 +1,130 @@
+f5616285dff023d75cb2e1c36354d4379c5c63ec | Chrome for Testing 151.0.7922.34 | Linux | Loopback
+Auszug der Messdaten. Ohne zufällige Kennungen, Adressen der Arbeitsverzeichnisse und Headerwerte.
+g1_psl_e2e.py SUMMARY {"OK": 30, "FAIL": 0, "INVALID": 2, "INFO": 2}
+g1b_target_creds_e2e.py SUMMARY {"OK": 27, "FAIL": 0, "INVALID": 3, "INFO": 5}
+psl_release ERGEBNIS: 9 von 9
+h1p_psl_boundary ERGEBNIS: 18 von 18
+h1_bridge_context ERGEBNIS: 209 von 209
+h1n_bridge_boundary ERGEBNIS: 330 von 330
+type_probe_bridge ERGEBNIS: 57 von 57
+test_h1_cookie_context_ext ERGEBNIS: 107 von 107
+test_h1f_diag_reset_ext ERGEBNIS: 8 von 8
+test_h1_trusted_tap_ext.py ERGEBNIS: 10 von 10
+h1_relay_series.py ERGEBNIS: 21 von 21
+test_h1f_bfcache_ext.py STATUS: PASS 45, FAIL 0, INVALID 9, NICHT AUSGEFÜHRT 0
+
+vertrag.py | Exit 1 | false = Sitzungswunsch. unknown wird vom Prelude auf leer gesetzt.
+redirect github.io /m 6 refused, 6 anonymous controls
+redirect s3.amazonaws.com /m 6 refused, 6 anonymous controls
+redirect s3.amazonaws.com /b 6 refused, 6 anonymous controls
+direct subtitle own session
+direct subtitle foreign anonymous
+direct player-resolve own session
+direct player-resolve foreign anonymous
+direct attachment-probe own session
+direct attachment-probe foreign anonymous
+direct browser-download own session
+direct browser-download foreign anonymous
+direct helper-pull own session
+direct helper-pull foreign anonymous
+direct diagnose own session
+direct diagnose foreign refused
+direct unknown own anonymous
+direct unknown foreign anonymous
+direct empty own anonymous
+direct empty foreign anonymous
+prelude missing session
+prelude 0 session
+prelude 'false' anonymous
+Observed 54 cases plus 3 prelude checks
+Unexpected anonymous responses to false 11
+split subtitle foreign anonymous
+split browser-download foreign anonymous
+
+download.js | Exit 1 | Callback-Modell, keine Netzwerkverbindung
+Same site (content / PSL) true false
+subtitle anonymous false
+browser-download anonymous false
+nicht erlaubt: Sitzungsgrenze nicht darstellbar page 0 - notice true
+nicht erlaubt: Ziel außerhalb der Sitzungsgrenze page 0 - notice true
+nicht erlaubt: keine Sitzung in diesem Kontext page 0 - notice true
+nicht erlaubt: Schutzregeln fehlen page 1 include notice false
+Schutzregeln nicht bestätigt page 1 include notice false
+Schutzregeln konnten nicht zurückgesetzt werden page 1 include notice false
+Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt page 1 include notice false
+Unexpected page retries 4
+
+Relais | Serienreihenfolge | + Positivkontrolle, - Prüffall
+Lauf Art bereit_ms Tipp_vertraut Player Seitenprobe_0-4095_ohne_Cookies Erweiterungsproben Ergebnis
+1 + 839 1 1 1 0 OK
+1 - 830 1 0 1 0 OK
+2 - 887 1 0 1 0 OK
+2 + 827 1 1 1 0 OK
+3 + 849 1 1 1 0 OK
+3 - 833 1 0 1 0 OK
+4 - 833 1 0 1 0 OK
+4 + 820 1 1 1 0 OK
+5 + 851 1 1 1 0 OK
+5 - 841 1 0 1 0 OK
+6 - 793 1 0 1 0 OK
+6 + 821 1 1 1 0 OK
+7 + 831 1 1 1 0 OK
+7 - 818 1 0 1 0 OK
+8 - 833 1 0 1 0 OK
+8 + 831 1 1 1 0 OK
+9 + 857 1 1 1 0 OK
+9 - 826 1 0 1 0 OK
+10 - 827 1 0 1 0 OK
+10 + 832 1 1 1 0 OK
+
+BFCache | Fall Wiederherstellung gleiche_ID aktiv Hindernis
+K 1 1 1 -
+K 1 1 1 -
+K 1 1 1 -
+S 0 0 1 [['CacheFlushed']]
+S 0 0 1 [['CacheFlushed']]
+S 0 0 1 [['CacheFlushed']]
+N 0 0 1 [['CacheFlushed']]
+N 0 0 1 [['CacheFlushed']]
+N 0 0 1 [['CacheFlushed']]
+P 1 1 1 -
+P 1 1 1 -
+P 1 1 1 -
+R 0 0 1 [['CacheFlushed']]
+R 0 0 1 [['CacheFlushed']]
+R 0 0 1 [['CacheFlushed']]
+
+Offline-Mutationen | ID Prüfer Exit FAILs | OK im Kontrolllauf, FAIL beim Mutanten (ein Beispiel)
+C1 h1nb 1 81 | Vertrag: Dokument auf github.io: Sitzungsauftrag abgelehnt (Grenze nicht darstellbar), kein Abruf, keine Regeländerung
+C3 h1nb 1 22 | Vertrag subtitle: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+C5 h1nb 1 1 | N-H1-8 Rücksetzfehler nach dem Abruf: nur „Schutzregeln konnten nicht zurückgesetzt werden“, keine Köpfe/Antwort
+H1-C1 h1ctx 1 3 | Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (iframe, ausdrücklich anonym) werden nicht gesendet
+H1-F1 h1ctx 1 14 | verschachtelt A→B→A (iframe A, Tab A), Zweck subtitle → keine Sitzung
+H1-G1 h1ctx 1 6 | Zweck leer aus dem Hauptfenster → anonym (omit)
+H1-G2 h1ctx 1 4 | Zweck leer aus dem Hauptfenster → anonym (omit)
+H1-G3 h1nb 1 1 | Vertrag diagnose: fremde Site trotz Sitzungswunsch → abgelehnt (strengere Zweckgrenze bleibt)
+H1-L1 h1ctx 1 28 | Hauptfenster ohne documentLifecycle, Zweck subtitle → keine Sitzung
+H1-O1 h1ctx 1 28 | opakes Hauptfenster (CSP sandbox, origin "null"), Zweck subtitle → keine Sitzung
+H1-O2 h1ctx 1 21 | origin einer anderen Site als sender.url, Zweck subtitle → keine Sitzung
+H1-R1 h1ctx 1 1 | https-Sitzung: während der Kopfphase entfernt eine Regel Cookie/Authorization für http-Schritte zur selben Site
+H1-S1 h1nb 1 15 | Vertrag: Ziel compute.amazonaws.com (Platzhalter-Knoten): Sitzungsauftrag abgelehnt, kein Abruf, keine Regeländerung
+H1-S1g h1ctx 1 2 | Ziel fremde Site → keine Sitzung
+H1-S2 h1ctx 1 1 | Ziel https-Dokument → http-Ziel derselben Site → keine Sitzung
+H1-T1 h1ctx 1 7 | Tab-Adresse dieselbe Site, andere Origin, Zweck subtitle → keine Sitzung
+H1-U1 h1ctx 1 7 | Hauptfenster ohne sender.url (kein Rückfall auf tab.url), Zweck subtitle → keine Sitzung
+H1N-ANON h1nb 1 20 | Vertrag: Dokument auf github.io: ausdrücklich anonym → anonymer Vertrag (omit, Weiterleitung gefolgt, Antwort)
+H1N-DIAG h1nb 1 9 | Diagnose: Kontextverweigerung → „nicht zulässig …“, nicht „Netzschutz“
+H1N-DOC h1nb 1 14 | Vertrag subtitle: documentId fehlt → Ablehnung „keine Sitzung in diesem Kontext“, null Abrufe, keine Regeländerung
+H1N-EARLY h1nb 1 38 | Zweck subtitle https A → https B: gesendete Schritte [true,false]
+H1N-HELPER h1nb 1 3 | Kopfphase: Helfer-Kanal GET /p1/ch/hs gesperrt (keine allgemeine Loopback-Ausnahme)
+H1N-OFF h1nb 1 41 | Zweck subtitle https A → https B: gesendete Schritte [true,false]
+H1N-ORPHAN h1nb 1 1 | Neustart mit verwaisten Regeln der Kopfphase (80,81,82,83): erste Anfrage zu B gesendet
+H1N-PRESEND h1nb 1 2 | Porttrennung beim Setzen der Sperrregel → nie gesendet
+H1N-PRIO h1nb 1 3 | Kopfphase: Helfer-Kanal POST /p1/ch/hs auf 127.0.0.1:47899 erlaubt (bestehende Ausnahme)
+H1N-RESET h1nb 1 39 | Zweck subtitle https A → https B: gesendete Schritte [true,false]
+H1N-RETRY h1nb 1 66 | Zweck subtitle https A → https B: gesendete Schritte [true,false]
+H1N-SCHEME h1nb 1 10 | Zweck subtitle https A → http A: gesendete Schritte [true,false]
+H1N-SITE h1nb 1 15 | Zweck subtitle https A → https B: gesendete Schritte [true,false]
+H1N-VERIFY h1nb 1 2 | A2-1 ohne bestätigte Regel 85: kein Abruf (Kontrolllesen scheitert)
+H1N-WISH h1nb 1 32 | Vertrag subtitle: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+H1N-Z4x h1nb 1 2 | Porttrennung beim Setzen der Sperrregel → nie gesendet
