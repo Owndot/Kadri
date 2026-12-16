@@ -1,8 +1,11 @@
     // ----- Steuerleisten ein-/ausblenden -----
     function scheduleHide() {
       clearTimeout(st.hideTimer);
-      st.hideTimer = setTimeout(() => { if (!M().paused && !st.barDrag) wrap.classList.remove('ctl'); }, 3200);
+      st.hideTimer = setTimeout(() => {
+        if (!M().paused && !st.barDrag && !wrap.querySelector('.vchrome :focus-visible')) wrap.classList.remove('ctl');
+      }, 3200);
     }
+    wrap.querySelector('.vchrome').addEventListener('focusout', () => { if (vp === st) scheduleHide(); });
     function showControls() { const was = wrap.classList.contains('ctl'); wrap.classList.add('ctl'); scheduleHide(); if (!was) updateUI(); }
     function toggleControls() { if (wrap.classList.contains('ctl')) { wrap.classList.remove('ctl'); clearTimeout(st.hideTimer); } else showControls(); }
 

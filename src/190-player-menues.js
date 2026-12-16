@@ -1,6 +1,11 @@
     // ----- Menüs: Glas-Blatt von unten -----
     // head: Überschrift (leer = keine) · back: Untermenü – Pfeil ‹ (und die Zurück-Taste) führt dorthin zurück
+    let menuTrigger = null;
     function openMenu(head, items, keepScroll, back) {
+      const focused = root.activeElement;
+      const keyboard = focused && wrap.contains(focused) && focused.matches(':focus-visible');
+      const previousLabel = keyboard && menu.contains(focused) && focused.firstChild && focused.firstChild.textContent;
+      if (!menuOpen()) menuTrigger = focused && focused.closest('.vchrome') ? focused : null;
       const old = keepScroll && menu.classList.contains('on') ? menu.querySelector('.vmlist') : null;
       const oldTop = old ? old.scrollTop : 0;
       menu.textContent = '';
@@ -26,13 +31,47 @@
       };
       list.addEventListener('scroll', edges, { passive: true });
       if (oldTop) list.scrollTop = oldTop;
+      if (keyboard) {
+        // Bei Live-Aktualisierungen und geänderten Einstellungen möglichst auf derselben Zeile bleiben.
+        const same = previousLabel && Array.from(list.children).find(b => b.firstChild.textContent === previousLabel);
+        const target = same || list.querySelector('.cur') || list.firstElementChild;
+        if (target) target.focus();
+      }
       requestAnimationFrame(edges);
     }
-    function closeMenu() { menu.classList.remove('on'); wrap.classList.remove('menu'); st.menuBack = null; scheduleHide(); }
+    function closeMenu() {
+      const restore = menuTrigger && menu.contains(root.activeElement) && root.activeElement.matches(':focus-visible');
+      menu.classList.remove('on');
+      wrap.classList.remove('menu');
+      st.menuBack = null;
+      if (restore && vp === st && !st.locked) {
+        showControls();
+        menuTrigger.focus({ preventScroll: true });
+      }
+      menuTrigger = null;
+      scheduleHide();
+    }
     const menuOpen = () => menu.classList.contains('on');
     // Zurück-Taste bei offenem Menü: eine Ebene zurück (Untermenü → ⋮) oder Menü zu – nie gleich den Player schließen
     const menuStepBack = () => { if (st.menuBack) st.menuBack(); else closeMenu(); };
     st.closeMenu = closeMenu;
+    menu.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || !menuOpen()) return;
+      if (e.key === 'Tab') { closeMenu(); return; }
+      if (e.key === 'Escape') {
+        e.preventDefault(); stop(e);
+        menuStepBack();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault(); stop(e);
+      const buttons = Array.from(menu.querySelectorAll('button:not(:disabled)'));
+      const i = buttons.indexOf(root.activeElement);
+      const n = buttons.length;
+      if (!n) return;
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + n) % n;
+      buttons[next].focus();
+    });
 
     // ----- Bildformat & Zoom -----
     // Jeder Tipp schaltet weiter (wie bei Samsung): Original → Füllen → Strecken → Original. Gezoomt: erst zurück auf 1×.
