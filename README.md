@@ -4,7 +4,7 @@
 in einem eigenen Player mit Wischgesten, Spul-Vorschau, Untertiteln, Ambient-Licht, Sleep-Timer und Download über
 YTDLnis. Für Vivaldi und Chrome auf Android (und am Computer), eine Firefox-Fassung ist vorbereitet.
 
-Kadri ist die Erweiterungs-Fassung des Userscripts „Video-Assistent“. Beide bestehen aus demselben Code.
+Kadri ist die Erweiterungs-Fassung des Userscripts „Video-Assistent“. Beide teilen Skriptteile. Kadri enthält zusätzlich eigene Funktionen.
 
 ## Installieren in Vivaldi auf Android
 
@@ -35,6 +35,9 @@ oder den alten Ordner ersetzen. Kadri aktualisiert sich nie von selbst.
 - **Mehr Seiten:** Kadri erkennt Streams auch dann, wenn ihre Adresse nicht danach aussieht oder die Seite sie im
   Hintergrund lädt.
 - **Download und Teilen:** Download über YTDLnis oder das Teilen-Menü, Speichern im Browser.
+- **Manuell kopieren** kannst du einen Link oder die anonyme Diagnose, wenn der Browser die Zwischenablage
+  sperrt und Kadri den Text markiert anzeigt. Die Markierung lange drücken und „Kopieren“ wählen
+  oder Strg+C drücken. Ein Link kann persönliche Angaben enthalten.
 - **Menü im Puzzle-Symbol:** Kadri für die Seite an- oder ausschalten, Zustand der Helfer-App, Diagnose.
 - **Einstellungsseite:** alle Einstellungen des Players an einem Ort, dazu die Seitenlisten: wo Kadri aus ist, wo nur
   der Download erscheint, welche Seiten YTDLnis kennt.

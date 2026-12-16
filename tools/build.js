@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Baut die Erweiterung Kadri aus
-//   src/*.js        – das Skript (dieselben Teile wie im Userscript „Video-Assistent“, siehe tools/sync-src.sh)
+//   src/*.js        – gemeinsame und Kadri-spezifische Skriptteile (tools/sync-src.sh vergleicht nur)
 //   chrome/, firefox/ – je Browser eine eigene, vollständige Erweiterung (manifest.json, background.js, prelude.js =
 //                       Ersatz für die Werkzeuge des Userscript-Managers, epilogue.js = Start, Menü, Einstellungsseite …)
 //   vendor/hls.min.js
