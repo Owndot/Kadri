@@ -1,0 +1,13 @@
+OK   Beitragslink normal  – {'overflow': False, 'url': 'http://127.0.0.1:8790/watch?v=post123456', 'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': []}
+OK   Beitragslink overflow  – {'overflow': True, 'url': 'http://127.0.0.1:8790/watch?v=post123456', 'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': []}
+OK   Beitragslink clipboard  – {'overflow': True, 'url': 'http://127.0.0.1:8790/watch?v=post123456', 'shares': [], 'copies': ['http://127.0.0.1:8790/watch?v=post123456']}
+OK   Beitragslink fallback  – {'overflow': True, 'url': 'http://127.0.0.1:8790/watch?v=post123456', 'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': ['http://127.0.0.1:8790/watch?v=post123456']}
+OK   Gewöhnliche Dokumentadresse nach Überlauf  – {'shares': ['http://127.0.0.1:8790/'], 'copies': []}
+OK   Nach Überlauf erkanntes MPD ist auch mit Beitragsform ausgeschlossen  – {'shares': [], 'copies': []}
+OK   Späte MPD-Klassifikation sperrt Medien-Kopierfallback  – {'shares': ['http://127.0.0.1:8790/clip.mp4'], 'copies': []}
+OK   Beitragslink aus iframe erreicht einmal die Ausgabe  – ({'ok': True, 'toast': 'Bitte im Video-Fenster bestätigen'}, {'shares': [], 'copies': [], 'relays': 1}, {'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': []})
+OK   Alter Frame: ersetzt  – {'shares': [], 'copies': []}
+OK   Alter Frame: navigiert  – {'shares': [], 'copies': []}
+OK   Alter Frame: später Clipboard-Fallback  – {'shares': [], 'copies': []}
+OK   Alter Frame: später Clipboard-Fallback  – ({'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': []}, {'shares': ['http://127.0.0.1:8790/watch?v=post123456'], 'copies': [], 'top': {'shares': [], 'copies': []}})
+ERGEBNIS: 12 von 12

@@ -1,0 +1,10 @@
+test_detect.py          6s ok   4 von 4
+test_diag_privacy.py    2s ok   13 von 13
+test_diag_prod_ext.py    2s ok   4 von 4
+test_basic.py          21s ok   7 von 7
+test_streams.py        14s ok   5 von 5
+test_guard.py           2s ok   61 von 61
+test_menu.py           22s ok   7 von 7
+test_h1_trusted_tap_ext.py   55s ok   10 von 10
+
+GESAMT: alles bestanden

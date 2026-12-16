@@ -1,0 +1,39 @@
+OK   diagUrl strips userinfo/query/fragment/params: https://PRIVuser:PRIVpw@cdn.test/v/clip.mp4?PRIVq#  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v/clip.mp4?PRIVnoequals  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v/clip.mp4?a=1&PRIVflag&b=PRIVval  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v/clip.mp4#PRIVfragOnly  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v;jsessionid=PRIVsess/clip.mp4  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v/clip.mp4;PRIVtrail  – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: HTTPS://PRIVU@CDN.TEST/V/Clip.MP4?PRIV  – "https://cdn.test/V/Clip.MP4"
+OK   diagUrl strips userinfo/query/fragment/params:   https://cdn.test/v/clip.mp4?PRIVws    – "https://cdn.test/v/clip.mp4"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  – "https://cdn.test/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+OK   diagUrl strips userinfo/query/fragment/params: http://127.0.0.1:8790/stream/master?token=PRIVtok  – "http://127.0.0.1:8790/stream/master"
+OK   diagUrl strips userinfo/query/fragment/params: https://cdn.test/v/clip.mp4?PRIVPRIVPRIVPRIVPRIVPR  – "https://cdn.test/v/clip.mp4"
+OK   urlTail never leaks for all inputs/lengths
+OK   scheme handling blob:https://cdn.test/PRIVuuid  – "blob:"
+OK   scheme handling data:video/mp4;base64,PRIV  – "-"
+OK   scheme handling javascript:PRIV  – "-"
+OK   scheme handling wss://cdn.test/PRIV  – "-"
+OK   scheme handling ftp://PRIV@cdn.test/PRIV  – "-"
+OK   scheme handling about:blank  – "-"
+OK   scheme handling /relative/PRIV?x  – "-"
+OK   scheme handling   – "-"
+OK   scheme handling undefined  – "-"
+OK   scheme handling https://cdn.test/a?PRIV  – "https://cdn.test/a"
+INFO path segment kept (documented limit): https://cdn.test/users/PRIVname/clip.mp4
+INFO percent-encoded "?" in path kept (path, not query): https://cdn.test/a%3FPRIVenc=1/clip.mp4
+OK   long mixed id in path shortened (heuristic)  – "https://cdn.test/a/PRIV…/clip.mp4"
+INFO short id in path kept (documented): https://cdn.test/a/PRIV12345/clip.mp4
+OK   typeShort HLS without extension -> M3U8  – "M3U8"
+OK   typeShort DASH without extension -> MPD
+OK   typeShort MP4 by extension
+OK   typeShort WEBM
+OK   typeShort unknown -> ?
+OK   typeShort contradiction: .mp4 name but HLS evidence -> M3U8 (evidence wins)  – "M3U8"
+OK   typeShort file evidence on .mp4 -> MP4
+OK   typeShort probed file without extension -> ? (no type name derivable)  – "?"
+OK   typeShort claimed-file without extension -> ?
+OK   typeShort after evidence disappears -> ? (changing info)  – "?"
+OK   typeShort extension only in query not used  – "?"
+INFO maskUrls on raw free text with "?flag" keeps it: Fehler bei https://cdn.test/a?PRIVnoeq
+ERGEBNIS: 34 von 34

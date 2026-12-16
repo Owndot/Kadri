@@ -1,0 +1,17 @@
+evalmachine.<anonymous>:350
+globalThis.t = { diagUrl, urlTail, typeShort, maskUrls };
+                 ^
+
+ReferenceError: diagUrl is not defined
+    at evalmachine.<anonymous>:350:18
+    at evalmachine.<anonymous>:351:3
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at Object.<anonymous> (<SCRATCH>/own/url_edge_check.js:6:4)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+
+Node.js v22.23.5

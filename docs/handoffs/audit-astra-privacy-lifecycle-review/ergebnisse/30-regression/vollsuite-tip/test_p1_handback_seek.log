@@ -1,0 +1,10 @@
+OK   MP4 vor dem Schließen als MPD erkannt: null Seek, null Play  – {'plays': 0, 'seeks': 0, 'to': None, 'own': 1.259, 'now': 0, 'paused': True, 'known': True}
+OK   Positiv: zulässige MP4 – Position synchronisiert, genau ein Start  – {'plays': 1, 'seeks': 1, 'to': 1.2152, 'own': 1.2151, 'now': 3.2028, 'paused': False}
+OK   Positiv: Videoende – Seek kurz vor das Ende, angehalten, kein Start  – {'plays': 0, 'seeks': 1, 'to': 11.7, 'own': 11.4172, 'now': 11.7, 'paused': True}
+OK   Videoende, Adresse als MPD erkannt: null Seek, null Play  – {'plays': 0, 'seeks': 0, 'to': None, 'own': 11.4724, 'now': 0, 'paused': True}
+OK   HLS mit gesperrter Variante: null Seek, null Play  – {'plays': 0, 'seeks': 0, 'to': None, 'own': 1.208477, 'now': 0, 'paused': True}
+OK   HLS-Master unvollständig erfasst: null Seek, null Play  – {'plays': 0, 'seeks': 0, 'to': None, 'own': 1.213476, 'now': 0, 'paused': True}
+OK   Positiv: zulässiger HLS-Master – Position synchronisiert, genau ein Start  – {'plays': 1, 'seeks': 1, 'to': 1.240031, 'own': 1.214331, 'now': 3.141082, 'paused': False}
+OK   Positiv: zuvor laufendes zulässiges Original läuft nach der Rückgabe weiter  – {'plays': 1, 'seeks': 0, 'to': None, 'own': 1.5214, 'now': 3.6266, 'paused': False}
+OK   Playerersatz bei inzwischen gesperrter Adresse: null Seek, null Play am Original  – {'plays': 0, 'seeks': 0}
+ERGEBNIS: 9 von 9

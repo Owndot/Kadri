@@ -1,0 +1,45 @@
+PASS Desktop-Helfer gestartet
+PASS Download-Modus mit echter Engine (nur 127.0.0.1:34285 erlaubt)
+PASS Nicht gekoppelt: Fehler „unpaired“, kein Auftrag, keine Anfrage an den Medienserver — unpaired
+PASS … Fähigkeit: nicht erreichbar/unterstützt
+PASS Gekoppelt; Helfer kann direkte Downloads
+PASS Start: Auftrag läuft (oder ist schon fertig) — {"id":"049729c21b2df740ae660c2897200f5e","name":"Öffentlicher Clip","state":"running","bytes":0,"total":-1,"reason":"","at":1797388967852}
+PASS Öffentliche MP4: fertig, volle Größe — {"id":"049729c21b2df740ae660c2897200f5e","name":"Öffentlicher Clip","state":"done","bytes":341917,"total":341917,"reason":"","at":1797388967852}
+PASS … Datei beim Helfer veröffentlicht (Name aus Kadri, Größe stimmt) — Öffentlicher_Clip.mp4:341917
+PASS … keine Teil-Datei übrig
+PASS Helfer sendet weder Cookie noch Authorization noch Referer — [{"path":"/videos/pub.mp4","query":"?sig=SECRET-TOKEN-1","browser":false,"cookie":"","auth":"","referer":"","ua":"Helper/1 (+no-cookies)","range":""}]
+PASS Fortschritt: Bytes wachsen, Gesamtgröße bekannt — {"id":"9cce14fd5de15be219bb698b1092ec8a","name":"Langsam","state":"running","bytes":18000,"total":341917,"reason":"","at":1797388968146}
+PASS … Text mit Prozent — 5 % · 0,0 / 0,3 MB
+PASS Doppelter Start derselben Datei: derselbe Auftrag
+PASS … keine zweite Anfrage an den Medienserver
+PASS Kanal neu gestartet (alle Sitzungen ungültig)
+PASS … dlstatus nach Neuaufbau der Sitzung: echter Stand — {"job":{"id":"9cce14fd5de15be219bb698b1092ec8a","name":"Langsam","state":"running","bytes":36000,"total":341917,"reason":"","at":1797388968146},"reachable":true}
+PASS Kanal getrennt: Abbruchabsicht gespeichert, Helper lädt unabhängig weiter — {"id":"9cce14fd5de15be219bb698b1092ec8a","name":"Langsam","state":"cancelling","bytes":36000,"total":341917,"reason":"","at":1797388968146}
+PASS Neustart und erneuter Tipp überholen den Abbruch nicht
+PASS … Helfer meldet „cancelled“ — {"id":"9cce14fd5de15be219bb698b1092ec8a","name":"Langsam","state":"cancelled","bytes":36000,"total":341917,"reason":"","at":1797388968146}
+PASS … weiterhin nur ein Medienabruf
+PASS … Teil-Datei entfernt, keine Datei veröffentlicht
+PASS Dritter gleichzeitiger Download: Helfer ausgelastet, kein Auftrag — helper-busy
+PASS Helfer weg: Stand bleibt, „nicht erreichbar“ (kein anderer Weg) — {"job":{"id":"7f67c2d5d942fad26d1b1583dfafa1bf","name":"Video","state":"running","bytes":2000,"total":341917,"reason":"","at":1797388969504,"check":"unreachable"},"reachable":false,"error":"unreachable"}
+PASS Helfer-Prozess neu gestartet (Kopplung und Journal im Zustand)
+PASS … dlstatus: „interrupted“ aus dem Journal (Abbruch durch Prozessende) — {"id":"7f67c2d5d942fad26d1b1583dfafa1bf","name":"Video","state":"interrupted","bytes":2000,"total":341917,"reason":"","at":1797388969504}
+PASS … Teil-Datei aufgeräumt
+PASS … fertige Datei von vorher noch da
+PASS … bewusster Neustart der Datei: neuer Auftrag
+PASS Ohne Speicherberechtigung: kontrolliert fehlgeschlagen (storage_permission) — {"id":"4b903f1742b5ab6b65a781a7647aed1b","name":"Video","state":"failed","bytes":0,"total":-1,"reason":"storage_permission","at":1797388970155}
+PASS … Hinweis verständlich
+PASS Server verlangt Anmeldung: kontrolliert fehlgeschlagen (http_403), kein anderer Weg — {"id":"a382d789c8318e547db5521d7b3867db","name":"Video","state":"failed","bytes":0,"total":-1,"reason":"http_403","at":1797388970161}
+PASS … Hinweis „Anmeldung“
+PASS … Anfragen an die geschützte Datei nur ohne Cookie
+PASS Private Adresse (10.0.0.0/8): gesperrt — {"id":"3e0cf79b6248cf54a459d2a204ca986c","name":"Video","state":"failed","bytes":0,"total":-1,"reason":"blocked_address","at":1797388970420}
+PASS Eigener Rechner, anderer Port (Helfer selbst): gesperrt — {"id":"769e1ab5d19c06d7ecd475cbb03a45e0","name":"Video","state":"failed","bytes":0,"total":-1,"reason":"blocked_port","at":1797388970681}
+PASS URL mit Zugangsdaten: in Kadri abgelehnt, nichts gesendet
+PASS Weder Speicher noch Texte noch Helfer-Ereignisse enthalten URL, Pfad oder Token
+PASS Journal: höchstens 20 Aufträge, Kennungen statt URLs
+PASS Helfer mit HLS-Engine (meldet "ctx":1)
+PASS … Fähigkeit Anfragekontext gemeldet — {"reachable":true,"supported":true,"hls":true,"ctx":true,"dash":false,"dashAlt":false,"dashUrlq":false}
+PASS Ohne Kontext: 404 wie am Gerät (bisheriger Weg unverändert) — {"id":"45a13ebe548f06962e959bc1d4886503","name":"Ohne Referer","state":"failed","bytes":0,"total":-1,"reason":"http_404","at":1797388970791}
+PASS Mit Seitenherkunft als Referer: fertig, volle Größe — {"id":"34e9970420ea01206c6b397a75452445","name":"Mit Referer","state":"done","bytes":341917,"total":341917,"reason":"","at":1797388971050}
+PASS … jede Anfrage des Helfers: genau die Herkunft als Referer, Browser-UA, nie Cookie/Authorization — [{"path":"/videos/ref.mp4","query":"?ref=1&sig=SECRET-TOKEN-9","browser":false,"cookie":"","auth":"","referer":"http://site.example/","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36","range":""}]
+PASS … Kontext nicht in Kadris Speicher
+RESULT download-integration PASS 44/44

@@ -1,0 +1,7 @@
+OK   Facebook: Player spiegelt das Video der Seite
+OK   … Bild-in-Bild auch beim Spiegeln (Schild von page.js, 1.1)  – ['flex', False, False]
+OK   … Teilen: das laufende Reel, nicht die Seitenadresse  – [False, 'https://www.facebook.com/reel/222222222222222/']
+OK   Reel-Ende: angehalten, Countdown abgebrochen, bleibt beim Reel  – {'adv': 0, 'cancelled': 7, 'src': 'reel1.webm', 'paused': True, 'open': True}
+OK   … Anzeige wie fertig (Zeit = Länge, „noch einmal“)  – ['1:00', '1:00', 'M12 5V1']
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 6 von 6

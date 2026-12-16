@@ -1,0 +1,27 @@
+OK   Endungsloser Master (Rolle beobachtet), Schließen vor Antwort: 0 Play, 0 Master, 0 MPD-Kinder  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'mpdKids': 0}
+OK   … späte Antwort reaktiviert nichts: Endungsloser Master (Rolle beobachtet), Schließen vor Antwort  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Endungsloser Master (ohne Vorwissen), Schließen vor Antwort: 0 Play, 0 Master, 0 MPD-Kinder  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'mpdKids': 0}
+OK   … späte Antwort reaktiviert nichts: Endungsloser Master (ohne Vorwissen), Schließen vor Antwort  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Gleicher Master als .m3u8: 0 Play, 0 Master, 0 MPD-Kinder  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'mpdKids': 0}
+OK   … späte Antwort reaktiviert nichts: Gleicher Master als .m3u8  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Endungsloser Master, Wiederaufnahme aus: 0 Play, 0 Master, 0 MPD-Kinder  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'master': 0, 'mpdKids': 0}
+OK   … späte Antwort reaktiviert nichts: Endungsloser Master, Wiederaufnahme aus  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True}
+OK   Öffnen endungslos (Rolle beobachtet): keine ungeschützten Kind-Requests  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'nativeMaster': 0, 'mpdKids': 0}
+OK   … und nach dem Schließen: Öffnen endungslos (Rolle beobachtet)  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Öffnen endungslos (ohne Vorwissen): keine ungeschützten Kind-Requests  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'nativeMaster': 0, 'mpdKids': 0}
+OK   … und nach dem Schließen: Öffnen endungslos (ohne Vorwissen)  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Öffnen .m3u: keine ungeschützten Kind-Requests  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'nativeMaster': 0, 'mpdKids': 0}
+OK   … und nach dem Schließen: Öffnen .m3u  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Öffnen irreführend .mp4 mit HLS-Inhalt: keine ungeschützten Kind-Requests  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'nativeMaster': 0, 'mpdKids': 0}
+OK   … und nach dem Schließen: Öffnen irreführend .mp4 mit HLS-Inhalt  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Positiv: echte MP4 (clip.mp4) dekodiert und wird zurückgegeben  – {'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'decoded': True}
+OK   Positiv: echte MP4 (gen/clipfile) dekodiert und wird zurückgegeben  – {'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'decoded': True}
+OK   Positiv: erlaubter endungsloser Master (Rolle beobachtet) über hls.js dekodiert, manueller und automatischer Wechsel, Rückgabe  – {'plays': 1, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': False, 'hlsPath': True}
+OK   Positiv: erlaubter endungsloser Master (ohne Vorwissen) über hls.js dekodiert, manueller und automatischer Wechsel, Rückgabe  – {'plays': 1, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': False, 'hlsPath': True}
+OK   Gleicher Pfad, andere Query: HLS-Beleg der einen Query macht die MP4 der anderen nicht zu HLS  – {'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'open': False, 'paused': False, 'decoded': True}
+OK   Redirect einer endungslosen Adresse auf einen Master: hls.js-Pfad, keine MPD-Kind-Requests, kein Originalstart  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Nur gemeldete HLS-Rolle wirkt ausschließlich einschränkend: kein nativer Start der Adresse  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'nativeLoads': 0}
+OK   Neue Medien-Epoche (MP4) während ausstehender HLS-Analyse: zulässiger Originalstart  – {'plays': 1, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': False}
+OK   Sofort geschlossen: späte Rückmeldungen starten weder Player noch Original  – {'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0}
+OK   Gemischte Kandidaten: gesperrter HLS-Master übersprungen, unabhängige MP4 dekodiert, kein nativer HLS-Start  – {'plays': 0, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'open': False, 'paused': True, 'mpdKids': 0, 'mp4Decoded': True}
+ERGEBNIS: 26 von 26

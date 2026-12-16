@@ -1,0 +1,9 @@
+OK   Manifest: hls.js nicht mehr auf jeder Seite, kein webRequest  – [['page.js', 'content.js', 'sub.js'], ['storage', 'declarativeNetRequestWithHostAccess', 'scripting']]
+OK   Hauptfenster: Kadri läuft sofort
+OK   Fenster ohne Video: Kadri wird gar nicht geladen  – False
+OK   Fenster mit Video: Kadri geladen  – True
+OK   … Video erscheint erst später: noch nicht geladen  – False
+OK   … sobald es da ist: Kadri geladen  – True
+OK   … Knopf im Hauptfenster, Player spielt im Fenster und das Fenster füllt den Bildschirm (mit Schlüssel)  – [400, 800]
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 8 von 8

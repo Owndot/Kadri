@@ -1,0 +1,7 @@
+OK   precondition: full report in the dialog before navigating
+INFO restored from BFCache  – true
+INFO pagehide.persisted  – true
+FAIL BFCache (real Back): restored document shows no diagnosis dialog
+INFO old textarea after restore [isConnected, value length]  – [true, 1309]
+OK   BFCache: Kadri UI still works after restore (dialog can be reopened)
+ERGEBNIS: 2 von 3

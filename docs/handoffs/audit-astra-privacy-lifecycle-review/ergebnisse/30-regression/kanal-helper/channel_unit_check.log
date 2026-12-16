@@ -1,0 +1,46 @@
+PASS status/beat/end ohne Wert
+PASS status/beat/end mit Wert abgelehnt
+PASS vol ohne Wert (nur lesen) und 0…1
+PASS vol außerhalb 0…1 abgelehnt
+PASS bright 0,004…1, sonst abgelehnt
+PASS Werte auf 4 Nachkommastellen, nie mit Exponent
+PASS Keine Zahlen außer endlichen
+PASS Unbekannte Befehle abgelehnt
+PASS Befehl erreicht den Helfer in fester Form — {"op":"bright","v":0.75}
+PASS end → {ok:true}
+PASS Ungültig (bright,7): "input", nichts gesendet
+PASS Ungültig (vol,-1): "input", nichts gesendet
+PASS Ungültig (download,undefined): "input", nichts gesendet
+PASS Ungültig (status,1): "input", nichts gesendet
+PASS … keine Anfrage für ungültige Befehle
+PASS Antwort {ok:false} (Helfer lehnt Befehl ab): gemeldet, Sitzung bleibt
+PASS … kein neuer Handshake
+PASS Antwort keine Steuer-Record-Art → "protocol"
+PASS Antwort keine Steuer-Record-Art → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort Medien-Record mit gültigem JSON → "protocol"
+PASS Antwort Medien-Record mit gültigem JSON → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort Ende-Record mit gültigem JSON → "protocol"
+PASS Antwort Ende-Record mit gültigem JSON → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort kein JSON → "protocol"
+PASS Antwort kein JSON → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort JSON-Array → "protocol"
+PASS Antwort JSON-Array → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort JSON-Zahl → "protocol"
+PASS Antwort JSON-Zahl → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort ok fehlt → "protocol"
+PASS Antwort ok fehlt → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort ok kein Wahrheitswert → "protocol"
+PASS Antwort ok kein Wahrheitswert → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Antwort ungültiges UTF-8 → "protocol"
+PASS Antwort ungültiges UTF-8 → Sitzung verworfen (neuer Handshake) — handshakes=2
+PASS Wiederholung nach 404 nur für die fünf Steuerbefehle
+PASS Only validated hlsplan selects the bounded planning profile; handshake/start/status/cancel stay short
+PASS Page cannot supply a planning timeout
+PASS Planning has fixed 25-s cap; ordinary records and handshake retain 5 s
+PASS Planning retains credential-free nonredirecting transport
+PASS Invalid timeout profile rejected before fetch: /p1/ch/hs/hlsplan
+PASS Invalid timeout profile rejected before fetch: /p1/ch/rec/999999
+PASS Invalid timeout profile rejected before fetch: /p1/ch/rec/other
+PASS Planning deadline aborts stalled response headers
+PASS Planning deadline aborts stalled response body
+RESULT channel-unit PASS 45/45

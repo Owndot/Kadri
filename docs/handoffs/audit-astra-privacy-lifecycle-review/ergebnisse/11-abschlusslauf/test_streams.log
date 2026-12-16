@@ -1,0 +1,6 @@
+OK   vorgeladenes nächstes Video: Player spielt das laufende (60 s), lädt das andere nicht  – [[60, 60], ['/hls/master.m3u8', '/hls/index.m3u8']]
+OK   … Diagnose: Stream-Listen der Seite gelesen (page.js)  – ['Stream-Nachweis: Stücke | Listen gelesen: 4 | Stück-Ordner: 1 | lädt gerade: 127.0.0.1 …http://127.0.0.1:8790/hls/master.m3u8']
+OK   Videowechsel ohne Neuladen: Player lädt den Stream des neuen Videos  – ['/hls2/master.m3u8', '/hls2/a/index.m3u8']
+OK   … zurück zum ersten Video: wieder dessen Stream  – ['/hls/master.m3u8', '/hls/index.m3u8']
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 5 von 5

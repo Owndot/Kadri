@@ -1,0 +1,53 @@
+OK   OWN-A1 dialog opens via the toolbar/menu message
+OK   OWN-A2 opening leaves the clipboard unchanged (expected: OWN_START)
+OK   OWN-A3 field starts with the anonymised report (expected)
+OK   OWN-A4 Full button is on top at its centre (hit test) and real click copies the full report
+INFO requests to the loopback server per 1.5 s window (idle/open/full/anon)  – [0, 0, 0, 0]
+OK   OWN-A5 no HTTP request is caused by open / full / anon (expected: no more than idle baseline)  – [[], [], [], []]
+OK   OWN-A6 no diagnosis textarea/dialog in the page DOM (main world)
+FAIL OWN-B1 full report (clipboard == field) contains no userinfo/query/fragment/;param placeholder  – ['Seite: 127.0.0.1:8790/direct.html;PRIVmatrix=…', 'Video-src: http://127.0.0.1:8790/clip.webm?PRIVvq#PRIVvf', 'Ergebnis: Video-Element – http://127.0.0.1:8790/clip.webm?PRIVvq#PRIVvf', ' 1. Video-Element | WEBM | 127.0.0.1 …http://127.0.0.1:8790/clip.webm?PRIVvq', ' - MP4 | 127.0.0.1 …http://127.0.0.1:8790/clip.mp4?PRIVnet', ' - M3U8 | 127.0.0.1 …://127.0.0.1:8790/hls/master.m3u8?PRIVpl', ' - MP4 | 127.0.0.1 …://127.0.0.1:8790/clip-180.mp4?a=…&PRIVb', ' - WEBM | 127.0.0.1 …http://127.0.0.1:8790/clip.webm?PRIVvq', ' 1. 400×225 | läuft | sichtbar 90000 | http://127.0.0.1:8790/clip.webm?PRIVvq#PRIVvf', ' 2. 120×150 | pausiert | sichtbar 0 | http://PRIVuser:PRIVpw@127.0.0.1:8790/clip.mp4;PRIVmx?PRIVq2']
+OK   OWN-B2 full report keeps origin+path as documented (host and page path visible; it is NOT anonymous)
+INFO full report lines that carry an address (documented, not anonymous)  – ["Seite: 127.0.0.1:8790/direct.html;PRIVmatrix=…", "Video-src: http://127.0.0.1:8790/clip.webm?PRIVvq#PRIVvf", "Ergebnis: Video-Element – http://127.0.0.1:8790/clip.webm?PRIVvq#PRIVvf", " 1. Video-Element | WEBM | 127.0.0.1 …http://127.0.0.1:8790/clip.webm?PRIVvq", " - WEBM | 127.0.0.1 …http://127.0.0.1:8790/clip.webm", " - MP4 | 127.0.0.1 …http://127.0.0.1:8790/clip.mp4?PRIVnet", " - M3U8 | 127.0.0.1 …://127.0.0.1:8790/hls/master.m3u8?PRIVpl", " - MP4 | 127.0.0.1 …://127.0.0.1:8790/clip-180.mp4?a=…&PRIVb", " - WEBM | 127.0.0.1 …http://127.0.0.1:8790/clip.webm?PRIVvq", " 1. 400×225 | läuft | s
+OK   OWN-B3 anonymised report: no PRIV marker, host, page path or file name  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+Browser: Chrome 158 · Fenster: Hauptseite · Videos auf der Seite: 2
+Fenster-Ebene 0 · Mitleser in der Seite aktiv · gemeldete Listen 1 · per Typ erkannt 0
+Video-Element: Quelle sonstige · läuft · Bereitschaft 4 · Auflösung 360p · gepuffert 60 s · DRM nein
+Helfer-Fähigkeiten: noch nicht abgefragt (⬇ antippen fragt ab)
+Quellen am Video (1
+OK   OWN-B4 anonymised report at open equals a fresh anonymised report in its structure (first line)
+INFO full report contains a user-agent line  – true
+FAIL OWN-C1 real fast Full→Anon: clipboard, field and status all say anonymised (expected)  – ['Kadri – anonymisierte Diagnose · Kadri 1', '']
+FAIL OWN-C2 real fast Anon→Full: clipboard, field and status all say full (expected)  – ['Kadri 1.12.18 (Basis 19.30)\nSeite: 127.0', '']
+INFO Kadri isolated world found for fault injection  – true
+INFO C3 end state  – {"clipboard": "full", "field": "anon", "status": ""}
+FAIL OWN-C3 delayed Full write then Anon: clipboard must match the visible field and status (expected: anon everywhere)
+INFO C4 clipboard after closing during a pending full copy  – "full"
+OK   OWN-C4 dialog removed after close even with a pending copy
+FAIL OWN-D1 denied write: status asks for manual copy (expected)  – None
+OK   OWN-D2 denied write: full text fully selected inside the dialog  – [True, True]
+FAIL OWN-D3 denied write: no fallback textarea in the page DOM
+FAIL OWN-D4 denied write: clipboard unchanged
+FAIL OWN-D5 status line is rendered (visible) after a copy attempt
+INFO focus after Tab presses [anon, full, close]  – [[true, false, false], [false, true, false]]
+OK   OWN-E1 keyboard only: Tab, Tab, Enter on the Full button copies the full report
+INFO Escape closes the dialog  – false
+INFO dialog element attributes (role/aria)  – {"class": "diag"}
+OK   OWN-F0 precondition: full report shows /spa.html
+INFO after SPA switch: dialog still open with the OLD full report  – {"open": true, "unchanged": true, "status": null}
+FAIL OWN-F1 SPA navigation + new stream: an old full report is not shown as current (expected: closed, reset or marked stale)
+FAIL OWN-F2 a new explicit Full selection after SPA switch reflects the new page path
+INFO after browser Back (popstate): dialog still open  – true
+INFO after video source change: field still shows the old clip.webm report  – true
+INFO restored from BFCache (pageshow persisted)  – false
+INFO BFCache notRestoredReasons  – null
+NICHT AUSGEFÜHRT OWN-G1 BFCache restore  – page was not restored from BFCache in this browser/profile – no BFCache evidence
+OK   OWN-G2 after real navigation and Back: no diagnosis dialog in the shown document
+INFO player open; document.fullscreenElement set  – true
+INFO dialog parent while player is open  – null
+FAIL OWN-H1 player open: Full button is hit-testable on top (no gesture layer above) and copies
+INFO real tap on the player close button while the dialog is open  – "verdeckt"
+FAIL OWN-H2 player cleanup (close or Back) removes the dialog and empties its field  – ['verdeckt', True, [True, 1715]]
+FAIL OWN-H3 closing does not clear a deliberately copied clipboard
+OK   OWN-H4 no page errors  – []
+ERGEBNIS: 15 von 28
+STATUS: PASS 15, FAIL 13, INVALID 0, NICHT AUSGEFÜHRT 1

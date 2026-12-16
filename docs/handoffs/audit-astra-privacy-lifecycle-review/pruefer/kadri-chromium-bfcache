@@ -1,0 +1,5 @@
+#!/bin/bash
+# Same isolation as kadri-chromium, but removes Playwright's --disable-back-forward-cache so BFCache can be exercised.
+args=()
+for a in "$@"; do [ "$a" = "--disable-back-forward-cache" ] || args+=("$a"); done
+exec /opt/pw-browsers/chromium-1243/chrome-linux64/chrome --headless=new --disable-background-networking --no-proxy-server '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' "${args[@]}"

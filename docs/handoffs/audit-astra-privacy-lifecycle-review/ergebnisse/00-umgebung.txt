@@ -1,0 +1,24 @@
+# Prüfumgebung (eigene Läufe)
+Betriebssystem: Linux 6.18.44-fc-v2641 (Container, Desktop-Emulation; kein Android-Gerät, kein echter Firefox)
+Node: v22.23.5
+Python: 3.13.18
+Playwright (Python): 1.63.0 (eigene venv)
+Chromium: Google Chrome for Testing 158.0.8127.88 
+ffmpeg: 6.1.1-3ubuntu5
+rustc: 1.97.0
+javac: 21.0.13.1
+xvfb-run: ja (Erweiterungen brauchen Fenster); Start ohne Netz außer Loopback (siehe pruefer/kadri-chromium)
+
+Abweichungen zu Astras Umgebung: Node 24.22.3 -> 22.23.5; Python 3.12.14 -> 3.13.18; Playwright 1.62.0 -> 1.63.0; Chrome for Testing 151.0.7922.34 -> 158.0.8127.88.
+
+## Gepinnte Fremdstände
+Helper Owndot/video-assistent-helper @ 6e553fcb82b437ce0be487233dd35f41958bade6 (Baum 7b08aa1ef97844549b6d077c5ab6b8700843fee8), unverändert; Desktop-Harness mit tests/java/channel/build.sh in ein Scratch-Verzeichnis gebaut.
+Harness-Bibliotheken (Ausgabe build.sh):
+c6b63848d8d9ed0a6e12e4516925e54fff41f5bd0f5fae7d7861f88a837ce040  lib/libkadri_pairing_poc.so
+ed0152c1705e553cc4e6336f27e7a837fdd830d94fd59286f98856447c5d5863  lib/libkadri_pairing_poc_testinit.so
+DASH-Player (npm pack, nur Scratch):
+3a1db51ed00412c16f9edb304db69ac84f1ffce8aa2d61caf4895aa9c9bdf0df  dashjs-4.7.4/package/dist/dash.all.min.js
+3a22b1f4576ab294f41e56f156cec7972a5f83edda379416778293ff22d2eb49  dashjs-5.2.1/package/dist/modern/umd/dash.all.min.js
+d2df92072b51dafdd322fbeb8635f75defe3bf7fd81905780d818f78b98d8553  shaka-player-4.11.7/package/dist/shaka-player.compiled.js
+(identisch mit den in docs/handoffs/P0B-EVIDENCE-NOGO-FIXES.md gepinnten Werten)
+S4a-Fixtures: tests/make_s4a_fixtures.sh mit ffmpeg 6.1.1-3ubuntu5

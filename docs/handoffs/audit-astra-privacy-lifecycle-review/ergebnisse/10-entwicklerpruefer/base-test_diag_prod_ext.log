@@ -1,0 +1,5 @@
+OK   Genau ein Volltextknopf im geschlossenen Shadow-DOM
+OK   Keine Testmarkierung oder Diagnose im Seitendokument
+OK   Öffnen verändert die Zwischenablage nicht
+OK   Echte Auswahl kopiert Seitenpfad ohne Abfrage und Fragment
+ERGEBNIS: 4 von 4

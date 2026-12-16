@@ -1,0 +1,4 @@
+OK   intentional opening keeps playback position  – [10, 10.005936]
+OK   new source does not inherit opening position  – {'time': 0, 'source': 'http://127.0.0.1:8790/clip.webm?independent-source=1'}
+OK   new source remains playable without page errors  – []
+ERGEBNIS: 3 von 3

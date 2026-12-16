@@ -1,0 +1,11 @@
+test_diag_privacy.py    3s FEHLER – Absturz: 
+      FAIL Synthetischer Klick zeigt keine Vollfassung
+      FAIL Tastatur öffnet aktuellen Bericht
+      FAIL Weder Abfrage noch Fragment im Bericht
+      FAIL Erneutes Öffnen ersetzt und leert alten Dialog
+      FAIL Schließen leert Text vor Entfernen
+test_diag_prod_ext.py    1s ok   4 von 4
+test_detect.py          8s FEHLER – Absturz: 
+      FAIL … Diagnose: die Liste steht vorn in der Reihenfolge  – [' 1. Stream (läuft gerade, geprüft) | ? | 127.0.0.1 …p://127.0.0.1:8790/stream/master?token=…', ' 1. 400×225 | pausiert | sichtb
+
+GESAMT: 2 Test(s) mit Fehlern: test_diag_privacy.py test_detect.py

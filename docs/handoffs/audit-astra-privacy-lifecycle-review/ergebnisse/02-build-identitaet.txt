@@ -1,0 +1,30 @@
+# Build-Identität (node tools/build.js --test, je eigener Worktree, deterministisch: zweiter Bau bytegleich)
+## base
+0ef0e1e573b79bbcaebef7a5c6907f6a3b3cb99459e170d9c951d0314b99c357  chrome/content.js
+23ef5732061d4fe208ba81eb493f74df6a737ec776b585db65cecf0e2af01648  firefox/content.js
+17ed6d79a0f75cc6f39154da9dc958b7e0b9e34dc46a0b112a73c516232db5a5  test/content.js
+736742e0b3f45679696d655f1fcff8b79b581f2af15269c352c7cda3017c0615  chrome/manifest.json
+642f3ad3c8cf4f91f55b5b504842c92148a05038ab75ed52c3a36bd8ec194cd6  firefox/manifest.json
+a11878ff9ff90a4471a2f1a1be73d8b3abcac98274d7fa7a54f37471e3f0b82b  chrome/background.js
+b9ecb5e2c628e56aa4d0674b755ffa8832b670f754d639ca9391fea043ab0e0d  firefox/background.js
+fc1bc8eb9a54eb071ef5cd60ba07309f62b41ceb413a51b8009ed2ac51a5f245  chrome/rules.json
+## tip
+ed37f35adb73e1e375d3c205259e16e2281ea3f93f8cc5ca1ecbe673864e25e5  chrome/content.js
+21d63b89a5351f1f885cf009ea473342383501d458e7dca916ef72cc5a778124  firefox/content.js
+f7db5307df53d0fde0d183a826d206970cbd6a712ccc68f2590a8e720c1a8340  test/content.js
+736742e0b3f45679696d655f1fcff8b79b581f2af15269c352c7cda3017c0615  chrome/manifest.json
+642f3ad3c8cf4f91f55b5b504842c92148a05038ab75ed52c3a36bd8ec194cd6  firefox/manifest.json
+a11878ff9ff90a4471a2f1a1be73d8b3abcac98274d7fa7a54f37471e3f0b82b  chrome/background.js
+b9ecb5e2c628e56aa4d0674b755ffa8832b670f754d639ca9391fea043ab0e0d  firefox/background.js
+fc1bc8eb9a54eb071ef5cd60ba07309f62b41ceb413a51b8009ed2ac51a5f245  chrome/rules.json
+## Dateien base -> tip, die sich unterscheiden
+Files wt-base/dist/chrome/content.js and wt-tip/dist/chrome/content.js differ
+Files wt-base/dist/firefox/content.js and wt-tip/dist/firefox/content.js differ
+Files wt-base/dist/test/content.js and wt-tip/dist/test/content.js differ
+## Produktfassung -> Testfassung (tip): nur die zwei dokumentierten Testersetzungen in content.js
+<     root = hostEl.attachShadow({ mode: 'closed' });
+>     root = hostEl.attachShadow({ mode: 'open' }); hostEl.setAttribute('data-kadri-test', '');
+> 
+>     const __kadriTestRequests = new Map(); window.addEventListener('message', (e) => { const d = e.data; if (!d || e.s
+## Nach allen Läufen: ausgelieferte Dateien unverändert, Chromium legte nur _metadata/ an
+OK (80 Dateien bytegleich zum ersten Bau)

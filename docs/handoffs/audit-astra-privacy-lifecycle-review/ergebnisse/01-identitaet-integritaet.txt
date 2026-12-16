@@ -1,0 +1,42 @@
+# Identität und Integrität – Ausgabe der Prüfkommandos (frischer Klon, 2026-12-16)
+## Commits (Commit Eltern Baum)
+5ed05838c85f6e1ff675f5696b78d6413293535d a6e734bcab8b47a9895fe5b986f4022815552774 4aea0f0c4e2e8384ac84ef4efa82888214e44bc2
+a6e734bcab8b47a9895fe5b986f4022815552774 b67624ee98c8a8d5ceec3abde14547bbd83c2b30 67e431c4bd82d8b2757717347877cb0e503e0eb8
+b67624ee98c8a8d5ceec3abde14547bbd83c2b30 8108afd866edf2d180d373acc0c4a64568a9bc70 4c577206c9c4acd6032397ec9a4980799dc322c9
+8108afd866edf2d180d373acc0c4a64568a9bc70 ba409b1fb3d9dd74e47fc98340004eba9bf32602 ba72d545a2ff585e41cc24e7f875d3246e6ea488
+## Abstand zur Basis (links=nur Basis, rechts=nur Spitze)
+0	3
+## Diffstat 8108afd..a6e734b
+ 18 files changed, 407 insertions(+), 66 deletions(-)
+## a6e734b..5ed0583 (nur hinzugefügte Dateien, Pfade außerhalb der Übergabe)
+     64 A
+0
+## Unveränderte Bereiche 8108afd..a6e734b (Anzahl geänderter Pfade)
+0
+## sha256sum -c (Übergabe)
+     63 OK
+## sha256sum -c (Testprotokolle)
+     53 OK
+## Index.csv (Größe und SHA-256, 49 Einträge)
+     49 ok
+## Originalpaket/SHA256SUMS gegen vorhandene Dateien
+ok Architekturbericht-a6e734b.md
+ok Architekturentscheidungen-a6e734b.pdf
+ok Testprotokolle-a6e734b.zip
+ok LESEN.md
+ok Kadri-8108afd-a6e734b.diff (dekomprimiert)
+nicht im Repository (gewollt): Kadri-a6e734b.bundle
+## Kein Unterschied a6e734b..HEAD außerhalb der Übergabe
+OK
+## Bericht bytegleich
+OK
+## Diff bytegleich
+OK
+## Diff auf Basisbaum (separater Index) ergibt Baum
+67e431c4bd82d8b2757717347877cb0e503e0eb8
+## ZIP gegen entpackten Ordner
+54 Dateien bytegleich
+## Erreichbare Commits bis a6e734b
+334
+## H1-Audit vorhanden
+commit

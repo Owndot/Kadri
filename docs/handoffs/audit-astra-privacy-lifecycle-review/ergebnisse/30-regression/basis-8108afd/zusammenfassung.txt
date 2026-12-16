@@ -1,0 +1,14 @@
+test_dash_msg.py       28s FEHLER – Absturz: 
+      FAIL Diagnose (zeitnah): Eintrag dash:manifest mit Bindung ambiguous\(start-timing\)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Liste
+      FAIL … Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gel
+      FAIL … Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · List
+test_fbown.py          79s FEHLER – Absturz: 
+      FAIL … beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)  – (False, True)
+      FAIL … Vorschaubild aus der MP4 des Beitrags  – (False, True)
+test_frame_ui.py       33s FEHLER – Absturz: IndexError: list index out of range
+test_redirect.py       12s FEHLER – Absturz: 
+      FAIL eigene Seite: Cookie und Authorization kommen an  – [{'id': 'vzcswz5r5hs', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8790/hdr?tag=a1'}, [{'tag': 'a1', 'host': 'a.test:8790', 'cook
+      FAIL Weiterleitung innerhalb der Seite (cdn.a.test): Cookie kommt an  – [{'id': '1gsicpiuy57', 'status': 200, 'text': 'ok', 'finalUrl': 'http://cdn.a.test:8790/hdr?tag=c1'}, [{'tag': 'c1', 'host': '
+      FAIL Gegenprobe ohne Regel: der Browser allein schickte den Cookie von b.test mit  – [{'tag': 'b0', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]
+
+GESAMT: 4 Test(s) mit Fehlern: test_dash_msg.py test_fbown.py test_frame_ui.py test_redirect.py

@@ -1,0 +1,8 @@
+OK   Menü: zeigt die Seite, Kadri hier an, Helfer-App nicht gekoppelt  – ['Kadri\n1.12.18\nKadri auf dieser Seite\n127.0.0.1\nHelfer-App: nicht gekoppelt\nDiagnose anzeigen\nEinstellungen', True]
+OK   … auf dieser Seite ausgeschaltet: steht in der Liste, nach Neuladen kein Knopf  – [['zattoo.com', 'spotify.com', '127.0.0.1'], False]
+OK   … wieder eingeschaltet: Knopf ist wieder da
+OK   Menü: fremder Dienst auf dem alten Port gilt nicht als Helfer, nie angesprochen  – ['Helfer-App: nicht gekoppelt', []]
+OK   Einstellungsseite: Werte gespeichert (Sprungweite, Spul-Lupe, Seitenliste)  – {'disabledSites': ['netflix.com', 'disneyplus.com', 'primevideo.com', 'amazon.de', 'amazon.com', 'max.com', 'hbomax.com', 'hulu.com', 'paramountplus.com', 'tv.apple.com', 'wowtv.de', 'sky.de', 'skyshowtime.com', 'joyn.de', 'plus.rtl.de', 'rtlplus.de', 'crunchyroll.com', 'dazn.com', 'magentatv.de', 'waipu.tv', 'zattoo.com', 'spotify.com'], 'openUi': 'controls', 'seekZoom': False, 'skipSeconds': 30, 'ytdlpSites': ['youtube.com', 'beispiel.de']}
+OK   … im Player angekommen: Sprungweite 30 s, Spul-Lupe aus, Vibration an, Beim Öffnen: Mit Bedienung  – ['30 s', 'Aus', 'An', 'Mit Bedienung']
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 7 von 7

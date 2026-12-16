@@ -1,0 +1,82 @@
+test_abort.py          18s ok   12 von 12
+test_attack.py         19s ok   8 von 8
+test_basic.py          21s ok   7 von 7
+test_dash_alt.py        6s ok   12 von 12
+test_dash_backfill.py    5s ok   23 von 23
+test_dash_bind.py      44s ok   30 von 30
+test_dash_dl.py        25s ok   29 von 29
+test_dash_fp.py         2s ok   32 von 32
+test_dash_gate.py       2s ok   122 von 122
+test_dash_mpd.py        2s ok   63 von 63
+test_dash_msg.py       26s FEHLER – Absturz: 
+      FAIL Diagnose (zeitnah): Eintrag dash:manifest mit Bindung ambiguous\(start-timing\)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Liste
+      FAIL … Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gel
+      FAIL … Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · List
+test_dash_plan_window.py    1s ok   28 von 28
+test_dash_start_unknown.py    6s ok   18 von 18
+test_dash_urlparam.py    9s ok   32 von 32
+test_dash_wrong_video.py    5s ok   25 von 25
+test_detect.py          6s ok   4 von 4
+test_diag_privacy.py    3s ok   13 von 13
+test_diag_prod_ext.py    1s ok   4 von 4
+test_direct_dl.py      65s ok   87 von 87
+test_dl_sheet.py       45s ok   41 von 41
+test_dnr_scope.py       7s ok   15 von 15
+test_facebook.py       11s ok   6 von 6
+test_fbown.py          79s FEHLER – Absturz: 
+      FAIL … beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)  – (False, True)
+      FAIL … Vorschaubild aus der MP4 des Beitrags  – (False, True)
+test_fbpip.py           9s ok   5 von 5
+test_frame_ui.py       33s FEHLER – Absturz: IndexError: list index out of range
+test_guard.py           2s ok   61 von 61
+test_h1_cookie_context_ext.py   53s ok   80 von 80
+test_h1_trusted_tap_ext.py   56s ok   10 von 10
+test_h1n_redirect_boundary_ext.py   83s FEHLER – Absturz: 
+test_h1n_redirect_ui_ext.py   59s ok   25 von 25
+test_helper.py         24s ok   18 von 18
+test_hls.py            18s ok   24 von 24
+test_lan.py             8s ok   5 von 5
+test_lazy.py            9s ok   8 von 8
+test_menu.py           22s ok   7 von 7
+test_metadata_seek.py    2s ok   3 von 3
+test_mp4.py           212s ok   143 von 143
+test_p0a_auth_dnr_ext.py   20s ok   4 von 4
+test_p0a_auth_nogo_ext.py  130s ok   19 von 19
+test_p0a_auth_probe_binding.py   45s ok   9 von 9
+test_p0a_auth_prod_ext.py   40s ok   7 von 7
+test_p0a_auth_type_probe.py  151s ok   22 von 22
+test_p0a_auth_type_probe_ext.py  269s ok   35 von 35
+test_p0a_capture_fallback.py   16s ok   14 von 14
+test_p0a_frame_share_lifecycle.py   22s ok   20 von 20
+test_p0a_hls_variant_guard.py   10s ok   13 von 13
+test_p0a_manifest_identity.py    5s ok   13 von 13
+test_p0a_native_hls_completeness.py   96s ok   30 von 30
+test_p0a_nocors_extension.py   13s ok   2 von 2
+test_p0a_nocors_type.py   98s ok   16 von 16
+test_p0a_page_link_budget.py    7s ok   12 von 12
+test_p0a_player_classification.py    3s ok   8 von 8
+test_p0a_preview_alternative.py   10s ok   5 von 5
+test_p0a_redirect_provenance.py    6s ok   20 von 20
+test_p0a_source_type.py   70s ok   26 von 26
+test_p0a_type_eviction.py   61s ok   13 von 13
+test_p0a_type_overflow.py   13s ok   7 von 7
+test_p0b_m9_header_lifetime_ext.py   72s ok   27 von 27
+test_p1_external_seek.py   24s ok   7 von 7
+test_p1_handback_seek.py   29s ok   9 von 9
+test_p1_hls_reparse.py   33s ok   9 von 9
+test_p1_media_playlist.py   18s ok   6 von 6
+test_p1_probe_lifecycle.py   74s ok   14 von 14
+test_p1_stall_watch.py   36s ok   7 von 7
+test_p2_hls_url_length.py   40s ok   9 von 9
+test_p2_probe_effects.py   45s ok   6 von 6
+test_pipall.py          7s ok   3 von 3
+test_redirect.py       12s FEHLER – Absturz: BrokenPipeError: [Errno 32] Broken pipe
+      FAIL eigene Seite: Cookie und Authorization kommen an  – [{'id': '5knrtul949h', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8790/hdr?tag=a1'}, [{'tag': 'a1', 'host': 'a.test:8790', 'cook
+      FAIL Weiterleitung innerhalb der Seite (cdn.a.test): Cookie kommt an  – [{'id': 'avlre71hbnh', 'status': 200, 'text': 'ok', 'finalUrl': 'http://cdn.a.test:8790/hdr?tag=c1'}, [{'tag': 'c1', 'host': '
+      FAIL Gegenprobe ohne Regel: der Browser allein schickte den Cookie von b.test mit  – [{'tag': 'b0', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]
+test_scheduling.py      4s ok   10 von 10
+test_streams.py        13s ok   5 von 5
+test_worker_restart.py    3s ok   8 von 8
+
+GESAMT: 5 Test(s) mit Fehlern: test_dash_msg.py test_fbown.py test_frame_ui.py test_h1n_redirect_boundary_ext.py test_redirect.py
+exit=1
