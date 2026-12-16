@@ -1,0 +1,20 @@
+test_basic.py          21s ok   7 von 7
+test_detect.py          7s ok   4 von 4
+test_streams.py        12s ok   5 von 5
+test_menu.py           22s ok   7 von 7
+test_guard.py           2s ok   61 von 61
+test_lan.py             8s ok   5 von 5
+test_hls.py            19s ok   24 von 24
+test_h1_trusted_tap_ext.py   57s ok   10 von 10
+test_p0a_page_link_budget.py    6s ok   12 von 12
+test_p0a_frame_share_lifecycle.py   23s ok   20 von 20
+test_frame_ui.py       41s ok   61 von 61
+test_dl_sheet.py       44s ok   41 von 41
+test_dash_msg.py       27s FEHLER – Absturz: 
+      FAIL Diagnose (zeitnah): Eintrag dash:manifest mit Bindung ambiguous\(start-timing\)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gelesen 1 (davon DASH-Manifeste 1) · Rollen aus Liste
+      FAIL … Manifest eingeordnet (VOD, 1 Periode, avc/mp4 bis 360p + aac, Template mit Dauer, Schutz nicht angegeben ≠ unverschlüsselt)  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · Listen gel
+      FAIL … Netzwerk: 1 gelesenes DASH-Manifest; Registry verweist auf die DASH-Ebenen (kein „stream-not-supported“), Ebenen-Zeile vorhanden  – ['Netzwerk (zuletzt beobachtet, Art:Rolle): - · List
+test_mp4.py           212s ok   143 von 143
+
+GESAMT: 1 Test(s) mit Fehlern: test_dash_msg.py
+exit=1

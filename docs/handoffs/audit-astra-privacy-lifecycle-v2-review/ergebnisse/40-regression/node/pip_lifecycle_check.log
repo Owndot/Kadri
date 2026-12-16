@@ -1,0 +1,4 @@
+PASS: 20 rapid cycles preserve successor MediaSession/PiP handlers, target correct media and remove owned listeners/handlers
+MODEL-ONLY heap observations (bytes, after requested GC): [4446048,4549976,4648176,4728176]; not browser RAM or proof of leak freedom
+PASS: background/return sends identical linear brightness, /end on hide, bounded heartbeat survives Helper outage/restart and cleans up
+exit=0

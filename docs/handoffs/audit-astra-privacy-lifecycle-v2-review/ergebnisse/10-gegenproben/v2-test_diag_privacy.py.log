@@ -1,0 +1,39 @@
+OK   Start anonym
+OK   Synthetischer Klick zeigt keine Vollfassung
+OK   Tastatur öffnet aktuellen Bericht
+OK   Weder Abfrage noch Fragment im Bericht
+OK   Zwischenablage entspricht dem Feld
+OK   Wechsel zu anonym entfernt Adressen
+OK   Erneutes Öffnen ersetzt und leert alten Dialog
+OK   Schließen leert Text vor Entfernen
+OK   Benannter Dialog, beschriftetes Feld und Anfangsfokus
+OK   Tastatur startet genau eine Vollkopie
+OK   Folgekopie wartet sichtbar, kein vorzeitiger Erfolg
+OK   Erst nach Abschluss läuft die anonyme Kopie
+OK   Ablehnung nach Vollkopie warnt, markiert und erlaubt neuen Versuch
+OK   Auch nach abgelehnter Vollkopie stimmt der bestätigte Folgestatus
+OK   Laufende anonyme Kopie sperrt die Vollauswahl
+OK   Keine nachträgliche Vollkopie ohne erneute Auswahl
+OK   Erneuter echter Klick startet die Vollkopie
+OK   Escape schließt und gibt Fokus zurück
+OK   Wiederöffnen zeigt laufende Kopie ohne alte Adressen
+OK   Keine Folgekopie oder fremde Erfolgsanzeige nach Schließen
+OK   Navigation verwirft die Vormerkung und den alten Bericht
+OK   Frische Vollfassung vor History-Wechsel /anderes.html
+OK   History-Wechsel leert das Feld
+OK   Frische Vollfassung vor History-Wechsel /jetzt.html
+OK   History-Wechsel leert das Feld
+OK   Reiner Quellenwechsel beendet die Auswahl ohne spätes Schreiben
+OK   pagehide verwirft auch bei ausstehender Antwort jede Vormerkung
+OK   Diagnose im Vollbild-Player
+OK   Player lässt sich mit offenem Dialog per echtem Tipp schließen
+OK   Player-Abbau entfernt Dialog während der Kopie
+OK   Keine ausstehende Folgekopie aus dem abgebauten Player
+OK   Kontrolle ohne Clipboard-API
+OK   Langdruck ohne Clipboard-API meldet Fehler ohne Seitenfeld
+OK   Manuelle Auswahl bleibt im Dialog
+OK   Kein Ersatzfeld im Seitendokument
+OK   Ehrlicher Kopierstatus
+OK   pagehide entfernt den Dialog
+ERGEBNIS: 37 von 37
+exit=0

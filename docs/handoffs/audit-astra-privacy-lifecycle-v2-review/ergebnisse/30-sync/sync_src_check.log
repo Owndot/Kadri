@@ -1,0 +1,14 @@
+## tests/sync_src_check.sh (v2)
+OK 1 <TMP>/anderer Stand
+OK 0 Standard
+OK 0 anderer Stand
+OK 2 fehlt
+OK 1 <TMP>/anderer Stand
+OK 2 <TMP>/anderer Stand
+OK 2 leer
+OK 2 Standard
+exit=0
+
+## Gegenprobe: Vertragsprüfer mit dem v1-Skript (Wegwerfkopie)
+FAIL 1: Dateien verändert
+exit=1

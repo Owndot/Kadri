@@ -1,0 +1,10 @@
+OK   Genau ein Volltextknopf im geschlossenen Shadow-DOM
+OK   Keine Testmarkierung oder Diagnose im Seitendokument
+OK   Öffnen verändert die Zwischenablage nicht
+OK   Echte Auswahl kopiert Seitenpfad ohne Abfrage und Fragment
+OK   Aktuelle Seite und Video, jede Zeile ohne synthetische Parameter
+FAIL Browserfamilie und Hauptversion statt roher Browserkennung
+OK   Vollfassung im geschlossenen Dialog entspricht der Kopie
+FAIL SPA-Wechsel entfernt den alten Text und Kopierstatus im Produkt
+ERGEBNIS: 6 von 8
+exit=1

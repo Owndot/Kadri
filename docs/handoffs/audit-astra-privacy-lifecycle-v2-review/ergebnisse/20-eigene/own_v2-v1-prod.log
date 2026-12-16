@@ -1,0 +1,55 @@
+FAIL V2-A1 Öffnen: anonymes Feld, Zwischenablage unverändert, Fokus im Feld
+FAIL V2-A2 Dialog benannt, Feld beschriftet, Warnung vor Hosts/Pfaden/IDs sichtbar  – {'class': 'diag'}
+INFO isolierte Welt gefunden, Warteschlange  – "ok"
+FAIL V2-C1a OWN-C3: Folgewunsch wartet sichtbar ohne Erfolgsanzeige, beide Knöpfe gesperrt, nichts geschrieben
+OK   V2-C1b nach Bestätigung der Vollkopie startet genau eine anonyme Kopie, noch ohne Erfolgsanzeige  – ['full', '']
+OK   V2-C1c Endzustand: Zwischenablage = Feld = anonym, Status „Anonymisierte Diagnose kopiert“  – ['anon', 'anon', 'Anonymisierte Diagnose kopiert']
+FAIL V2-C2a Gegenrichtung: Vollknopf gesperrt, echter Klick löst nichts aus  – ['anon', 'full']
+FAIL V2-C2b keine nachträgliche Vollkopie; Zwischenablage anonym, Status passt  – [['anon', 'full'], 'anon', '']
+FAIL V2-C2c erneuter echter Klick nach Abschluss kopiert die Vollfassung mit Warnstatus
+FAIL V2-C3 verzögerte Ablehnung: manueller Weg (markiert), kein Erfolg, Zwischenablage unverändert
+FAIL V2-C4 abgelehnte anonyme Folgekopie: ehrliche Warnung (Vollfassung kann in der Zwischenablage stehen), Text markiert  – ['full', '']
+FAIL V2-C5a Wiederöffnen während laufender Kopie: Hinweis „läuft“, Vollknopf gesperrt, Feld frisch anonym
+FAIL V2-C5b fremder Abschluss: Hinweis „Vorheriger Kopiervorgang beendet“, kein Erfolg einer späteren Aktion, keine Folgekopie  – ['anon', '']
+INFO C5 Inhalt der Zwischenablage nach fremdem Abschluss (Browserauftrag nicht rücknehmbar)  – "anon"
+FAIL V2-C6 Escape schließt; nach Wiederöffnen wartet die anonyme Auswahl und wird erst danach bestätigt  – ['', '']
+FAIL V2-C7 Navigation verwirft Vormerkung und Bericht: kein anonymer Nachschreibvorgang, keine Erfolgsanzeige  – [None, '']
+INFO C7 Zwischenablage nach verworfener Vormerkung (zuvor ausdrücklich gewählte Vollfassung des alten Stands)  – "anon"
+INFO Langdruck bei offener Diagnose – Zustellung  – "verdeckt"
+INFO V2-L1 Knopf von der Diagnose verdeckt – Langdruck bei offener Diagnose nicht erreichbar (Zustand)  – "verdeckt"
+FAIL V2-L2 Langdruck während einer laufenden Kopie nach Schließen: blockiert, kein zweiter Auftrag  – ['zugestellt', ['Loslassen, um die Diagnose zu kopieren']]
+FAIL V2-L3 danach: Langdruck kopiert anonym, Erfolg erst nach Bestätigung, kein Seitenfeld  – ['zugestellt', ['Loslassen, um die Diagnose zu kopieren'], 'anon']
+OK   V2-A3 keine Seitenfehler  – []
+INFO Anfragen an den Loopback-Server: Leerlauf 1,5 s / ab Öffnen bis Ende C  – [0, 0]
+INFO Anfragen je 1,5-s-Fenster (Leerlauf/Öffnen/Voll/Anonym)  – [0, 0, 0, 0]
+OK   V2-N1 Öffnen, Voll- und anonyme Kopie lösen keine HTTP-Anfrage aus (höchstens Leerlaufniveau)  – [[], [], [], []]
+OK   V2-R schnelle echte Klicks dfull→danon: Status beschreibt den tatsächlichen Inhalt der Zwischenablage  – ['anon', 'anon', 'Anonymisierte Diagnose kopiert']
+OK   V2-R schnelle echte Klicks danon→dfull: Status beschreibt den tatsächlichen Inhalt der Zwischenablage  – ['full', 'full', 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben']
+INFO navigator.share im Seitenkontext vorhanden  – false
+OK   V2-K1 Linkkopie (Download-Blatt „Teilen …“) im sicheren Kontext funktioniert: Link in der Zwischenablage, Erfolgshinweis  – ['zugestellt', 'ttp://127.0.0.1:8790/clip.webm', ['Link kopiert – in YTDLnis einfügen']]
+OK   V2-R3 keine Seitenfehler  – []
+INFO isSecureContext / Clipboard-API im Inhaltsskript  – [false, false]
+INFO HTTP: Langdruck-Hinweis / Link-Hinweis / Seitenfelder / Zwischenablage  – ["zugestellt", ["Anonymisierte Diagnose kopiert"], "zugestellt", ["Link kopiert – in YTDLnis einfügen"], 2, "ttp://diag.test:8790/clip.webm"]
+FAIL V2-H1 HTTP ohne API: Langdruck meldet „Kopieren nicht möglich“, kein Seitenfeld  – ['zugestellt', ['Anonymisierte Diagnose kopiert']]
+FAIL V2-H2 HTTP ohne API: Linkkopie ohne Seitenfeld, Hinweis entspricht dem Ergebnis („Kopieren nicht möglich“)  – ['zugestellt', ['Link kopiert – in YTDLnis einfügen'], 2]
+INFO HTTP: Funktion „Link kopieren“ verfügbar (Link tatsächlich in der Zwischenablage; v1 über Seitenfeld, v2 nicht)  – true
+FAIL V2-F1 (OWN-F1) SPA-Wechsel: alter Vollbericht verschwindet, Hinweis „gewechselt“  – None
+INFO F1 Latenz bis zur Verwerfung (s)  – null
+OK   V2-F2 (OWN-F2) neue Auswahl zeigt den neuen Pfad
+FAIL V2-F3 Zurück (popstate) verwirft den Bericht  – None
+FAIL V2-F4 Fragmentwechsel verwirft den Bericht
+FAIL V2-F5 Medienwechsel verwirft den Bericht (Ereignis)  – None
+INFO F6 weiteres Video eingefügt: Bericht verworfen  – false
+FAIL V2-F7 abgetrenntes Video: Bericht verworfen  – None
+OK   V2-F8 Vollfassung ohne verbundenes Video wird fehlerfrei erstellt  – ['Video-src: -', 'Videos auf der Seite: 1']
+OK   V2-F9 Wiederöffnen ersetzt den Dialog; altes Feld getrennt und leer
+INFO F10 Kadri-Element von der Seite entfernt: [Feld verbunden, Länge]  – [true, 1458]
+FAIL V2-F10 entferntes Kadri-Element: Dialog geräumt (Feld getrennt und leer), Wiederöffnen funktioniert  – [True, 1458]
+FAIL V2-F11 Escape schließt und gibt den Fokus an das vorherige Seitenelement zurück
+OK   V2-F12 keine Seitenfehler  – []
+INFO Navigation API im Inhaltsskript ausgeblendet  – true
+INFO F13 Latenz push/replaceState → Verwerfung ohne Navigation API (s)  – [null, null, null, null, null]
+FAIL V2-F13 ohne Navigation API verwirft der vorhandene 400-ms-Takt den Bericht binnen ≤ 1,0 s  – [None, None, None, None, None]
+OK   V2-F14 keine Seitenfehler  – []
+ERGEBNIS: 13 von 37
+exit=1

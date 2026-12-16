@@ -1,0 +1,67 @@
+## Realer Vergleich v2 gegen Helper-Pin 6e553fc (expliziter absoluter Pfad)
+exit=1
+Abweichend: 20  Nur Kadri: 8  Nur Helper: 1
+Abweichend: 020-einstellungen-sprache.js
+Nur Kadri: 035-fenster-oberflaeche.js
+Nur Kadri: 038-dash-manifest.js
+Nur Kadri: 039-dash-fingerprint.js
+Abweichend: 040-quellen-netzwerk.js
+Nur Kadri: 045-media-source.js
+Nur Kadri: 046-dash-ebenen.js
+Abweichend: 060-quellen-zuordnung.js
+Nur Kadri: 065-media-registry.js
+Abweichend: 070-extern-ytdlnis.js
+Abweichend: 080-helper-app.js
+Abweichend: 090-oeffnen-download.js
+Abweichend: 100-knopf-oberflaeche.js
+Nur Kadri: 105-download-knopf.js
+Abweichend: 110-knopf-am-video.js
+Abweichend: 120-player-stil.js
+Nur Kadri: 125-player-hls.js
+Abweichend: 130-player-aufbau.js
+Abweichend: 140-player-ton-licht.js
+Abweichend: 170-player-laden.js
+Abweichend: 180-player-bedienung.js
+Abweichend: 190-player-menues.js
+Abweichend: 210-player-untertitel.js
+Abweichend: 230-player-vorschau.js
+Abweichend: 250-player-zurueck.js
+Abweichend: 260-player-schliessen.js
+Abweichend: 270-links-teilen.js
+Abweichend: 280-diagnose.js
+Nur Helper: 065-public-suffix.js
+Nur Vergleich. Änderungen einzeln prüfen und manuell übernehmen.
+Beide Bäume unverändert (Status, Zeitstempel, Größen, Hashes)
+
+## Relativer Pfad ab anderem Aufrufverzeichnis
+exit=1
+
+## Ohne Argument, kein Nachbar-Repository (erwartet 2)
+Abgleich nicht möglich: <SCRATCH>/wt-v2/../helfer/src
+exit=2
+
+## Ohne Argument mit Nachbar video-assistent-helper (Symlink im Scratch)
+exit=1
+
+## Zwei Argumente / leerer Pfad / nicht existenter Pfad (erwartet je 2)
+Abgleich nicht möglich: Aufruf: sync-src.sh [Helper-Repository]
+exit=2
+Abgleich nicht möglich: Leerer Pfad
+exit=2
+Abgleich nicht möglich: /nicht/da/src
+exit=2
+
+## Gleichstand: Vergleich mit sich selbst (erwartet 0)
+Nur Vergleich. Änderungen einzeln prüfen und manuell übernehmen.
+exit=0
+Nach allen Aufrufen: beide Bäume unverändert
+
+## Verweise auf den alten Kopiervertrag in versionierten Dateien
+C3-SOURCE-PIPELINE.md:91:**Quellabgleich** mit `tools/sync-src.sh`. Das Skript vergleicht `src/*.js` nur lesend mit
+ENTWICKLUNG.md:35:tools/sync-src.sh vergleicht src/*.js mit dem Userscript-Repository (nur lesend)
+ENTWICKLUNG.md:99:**Quellabgleich** mit `tools/sync-src.sh [Pfad zum Helper-Repository]`. Relative Pfade gelten ab
+docs/diagnose-datenschutz.md:25:| Wartung | Die gemeinsamen Skriptteile erlauben denselben Dialog für beide Browser. Das Bauskript prüft die Produktartefakte. | `tools/sync-src.sh` ersetzt die lokal
+tests/sync_src_check.sh:9:cp -- "$(dirname -- "$0")/../tools/sync-src.sh" "$repo/tools/"
+tests/sync_src_check.sh:21:  bash kadri/tools/sync-src.sh "${@:2}" >report 2>&1 || code=$?
+tools/build.js:3://   src/*.js        – das Skript (dieselben Teile wie im Userscript „Video-Assistent“, siehe tools/sync-src.sh)
+tools/sync-src.sh:5:(( $# <= 1 )) || invalid 'Aufruf: sync-src.sh [Helper-Repository]'

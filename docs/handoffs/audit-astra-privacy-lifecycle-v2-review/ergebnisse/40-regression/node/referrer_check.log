@@ -1,0 +1,3 @@
+PASS: strict origins, ports, downgrade, raw query, IPv6 and GM redirect ceiling
+PASS: Chrome/Firefox rules sanitize header values and match exact signed URLs
+exit=0

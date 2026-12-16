@@ -1,0 +1,23 @@
+OK   Start anonym
+OK   Synthetischer Klick zeigt keine Vollfassung
+OK   Tastatur öffnet aktuellen Bericht
+OK   Weder Abfrage noch Fragment im Bericht
+OK   Zwischenablage entspricht dem Feld
+OK   Wechsel zu anonym entfernt Adressen
+OK   Erneutes Öffnen ersetzt und leert alten Dialog
+OK   Schließen leert Text vor Entfernen
+FAIL Benannter Dialog, beschriftetes Feld und Anfangsfokus
+FAIL Tastatur startet genau eine Vollkopie
+FAIL Folgekopie wartet sichtbar, kein vorzeitiger Erfolg
+FAIL Erst nach Abschluss läuft die anonyme Kopie
+Traceback (most recent call last):
+  File "<V1>/tests/v2_test_diag_privacy.py", line 187, in <module>
+    pending_cases()
+    ~~~~~~~~~~~~~^^
+  File "<V1>/tests/v2_test_diag_privacy.py", line 62, in pending_cases
+    run('pending.shift().reject()')
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<V1>/tests/v2_test_diag_privacy.py", line 26, in run
+    raise RuntimeError('Clipboard-Prüfstand fehlgeschlagen')
+RuntimeError: Clipboard-Prüfstand fehlgeschlagen
+exit=1

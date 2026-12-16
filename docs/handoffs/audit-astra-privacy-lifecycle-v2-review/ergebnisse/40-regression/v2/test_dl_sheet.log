@@ -1,0 +1,42 @@
+OK   echter Kanal-Helfer mit MP4- und HLS-Engine
+OK   Kopplung über die Einstellungsseite
+OK   Kadri-Oberfläche da, Shadow DOM geschlossen (von der Seite aus nicht erreichbar)
+OK   Tipp auf ⬇ öffnet das Blatt  – ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Im Browser öffnen', 'Teilen …', 'Schließen']
+OK   Blatt am unteren Bildschirmrand, ganz sichtbar  – (0, 460.609375, 400, 800, 400, 800)
+OK   alle Einträge mindestens 48 px hoch  – [66.25, 50.0, 66.25, 50, 48]
+OK   abgedunkelter Hintergrund über dem ganzen sichtbaren Bereich  – (0, 0, 400, 800)
+OK   Tipp auf die Überschrift im Blatt schließt nicht
+OK   Wischen/Scrollen im Blatt schließt nicht
+OK   … und startet nichts
+OK   Tipp auf den Hintergrund (außerhalb) schließt
+OK   … ohne Start, ohne Navigation
+OK   … sofort wieder antippbar: Blatt öffnet (kein Scrollsprung durch das eigene Zurück)
+OK   … Seite nicht gescrollt, Scroll-Wiederherstellung der Seite unverändert (auto)  – ([0, 0, 'auto'], [0, 0, 'auto'])
+OK   offenes Blatt: genau ein eigener Verlaufseintrag, genau ein zusätzliches resize-/scroll-Listenerpaar  – ((3, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3), ['resize', 'resize', 'scroll', 'scroll'], ['resize', 'scroll'])
+OK   Zurück-Taste schließt das Blatt
+OK   … und bleibt auf der Seite (Video läuft weiter)  – ('http://127.0.0.1:8791/d/mp4.html', (2, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3))
+OK   … Zurück-Taste: Seite nicht gescrollt, Scroll-Wiederherstellung der Seite wieder auto  – ([0, 0, 'auto'], [0, 0, 'auto'])
+OK   3× öffnen/schließen: keine zusätzlichen visualViewport-Listener übrig, Verlauf wie vorher, keine Navigation  – (['resize', 'scroll'], ['resize', 'scroll'], (2, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3))
+OK   Seite mit "manual": während das Blatt offen ist unverändert
+OK   Seite mit "manual": Zurück-Taste schließt das Blatt
+OK   Seite mit "manual": nach Zurück-Taste und Außentipp weiter "manual", auf der Seite  – ('manual', (2, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3))
+OK   schnell wieder geöffnet
+OK   … danach genau ein eigener Verlaufseintrag (nicht vom ausstehenden Zurück verbraucht), ein Listenerpaar  – ((3, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3), ['resize', 'resize', 'scroll', 'scroll'], ['resize', 'scroll'])
+OK   … Zurück-Taste schließt das Blatt
+OK   … keine unbeabsichtigte Navigation (vorherige Seite nicht erreicht, Verlauf wie vorher)  – ('http://127.0.0.1:8791/d/mp4.html', (2, 'http://127.0.0.1:8791/d/mp4.html', 4), (2, 'http://127.0.0.1:8791/d/mp4.html', 3), ['resize', 'scroll'], ['resize', 'scroll'])
+OK   „Schließen“ schließt das Blatt
+OK   … Seite unverändert
+OK   Helfer-Eintrag im Blatt  – ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Im Browser öffnen', 'Teilen …', 'Schließen']
+OK   Tipp auf den Helfer-Eintrag schließt das Blatt erst nach dem Start
+OK   … Helfer-Auftrag gestartet (Datei fertig beim Helfer)  – ['Blatt_MP4.mp4:341917']
+OK   … genau eine Anfrage des Helfers, genau eine Datei  – (1, ['Blatt_MP4.mp4:341917'])
+OK   … kein neuer Tab, keine Navigation  – (1, 'http://127.0.0.1:8791/d/mp4.html')
+OK   HLS: Stream-Eintrag im Blatt  – ['Stream mit Helper herunterladen …', 'Schließen']
+OK   HLS: Qualitätsauswahl erscheint (Blatt ersetzt)  – ['Stream speichern']
+OK   … mit Qualitäts-Einträgen, ein eigener Verlaufseintrag, genau ein Listenerpaar (alte entfernt)  – (['360p'], (4, 'http://127.0.0.1:8791/d/hls.html', 5), (3, 'http://127.0.0.1:8791/d/hls.html', 4), ['resize', 'resize', 'scroll', 'scroll'], ['resize', 'scroll'])
+OK   HLS: Tipp auf die Qualität schließt das Blatt und startet den Helfer (Segmente)
+OK   … kein neuer Tab, keine Navigation, keine zusätzlichen Listener übrig  – (1, (3, 'http://127.0.0.1:8791/d/hls.html', 5), (3, 'http://127.0.0.1:8791/d/hls.html', 4), ['resize', 'scroll'], ['resize', 'scroll'])
+OK   kleines Display: Blatt unten, vollständig im sichtbaren Bereich  – (0, 252.859375, 320, 420)
+OK   kleines Display: Außentipp schließt
+OK   keine Seitenfehler  – []
+ERGEBNIS: 41 von 41

@@ -1,0 +1,39 @@
+# Identität v2
+4794dced666567a5ed759a49b6b04b433e13542e tree=2ec343f68ca3f5cd1da0c520da84bb69067831d8
+Branch dev/privacy-lifecycle-v2 = 4794dced666567a5ed759a49b6b04b433e13542e
+Merge-Basis v1: 5ed05838c85f6e1ff675f5696b78d6413293535d
+Commits v1..v2: 4, hinter v1: 0
+4794dce docs: Architektur, Gegenproben und Integrationsgrenzen für v2 übergeben
+e55764f test(diagnose): echten Klick während anonymer Kopie und erneute Auswahl prüfen
+4fb898d fix(diagnose): Kopien serialisieren und veraltete Berichte verwerfen
+8421dd2 fix(tools): Kadri und Helper ausschließlich lesend vergleichen
+ 14 files changed, 556 insertions(+), 71 deletions(-)
+Unverändert v1..v2 (Pfade mit Änderungen, erwartet leer):
+Geänderte Pfade:
+C3-SOURCE-PIPELINE.md
+ENTWICKLUNG.md
+docs/handoffs/ASTRA-PRIVACY-LIFECYCLE-V2.md
+src/020-einstellungen-sprache.js
+src/090-oeffnen-download.js
+src/100-knopf-oberflaeche.js
+src/110-knopf-am-video.js
+src/130-player-aufbau.js
+src/280-diagnose.js
+tests/diag_privacy_check.js
+tests/sync_src_check.sh
+tests/test_diag_privacy.py
+tests/test_diag_prod_ext.py
+tools/sync-src.sh
+
+# Build-Vergleich dist v1 -> v2 (ausgelieferte Dateien)
+chrome: 30 Dateien; abweichend: ./content.js 
+firefox: 20 Dateien; abweichend: ./content.js 
+test: 30 Dateien; abweichend: ./content.js 
+gleich: dist/chrome/manifest.json
+gleich: dist/firefox/manifest.json
+gleich: dist/chrome/background.js
+gleich: dist/firefox/background.js
+gleich: dist/chrome/rules.json
+Zeilen Unterschied Produkt/Test content.js: 4
+Determinismus v2: zwei Builds nacheinander – dist/chrome, dist/firefox, dist/test bytegleich; nur die ZIP-Container
+unterscheiden sich (Zeitstempel im ZIP), ihr entpackter Inhalt ist jeweils gleich dist/chrome bzw. dist/firefox.

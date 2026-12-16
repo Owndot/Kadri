@@ -1,0 +1,16 @@
+# Prüfumgebung (eigene v2-Läufe, identisch für v1 und v2)
+Betriebssystem: Linux 6.18.44-fc-v2641 (Container, xvfb; kein Android-Gerät, kein echter Firefox)
+Node: v22.23.5
+Python: 3.13.18
+Playwright (Python): 1.63.0
+Chromium: Google Chrome for Testing 158.0.8127.88 
+javac: 21.0.13.1, rustc: 1.97.0
+Browserstarter: pruefer/kadri-chromium (Netz nur 127.0.0.1, 127.0.0.2, localhost; diag.test -> 127.0.0.1)
+BFCache-Läufe: pruefer/kadri-chromium-bfcache aus dem v1-Audit (entfernt nur --disable-back-forward-cache)
+
+Helper Owndot/video-assistent-helper @ 6e553fcb82b437ce0be487233dd35f41958bade6 (Baum 7b08aa1ef97844549b6d077c5ab6b8700843fee8), unverändert
+Desktop-Harness (tests/java/channel/build.sh des Pins, Scratch-Ausgabe):
+c6b63848d8d9ed0a6e12e4516925e54fff41f5bd0f5fae7d7861f88a837ce040  lib/libkadri_pairing_poc.so
+ed0152c1705e553cc4e6336f27e7a837fdd830d94fd59286f98856447c5d5863  lib/libkadri_pairing_poc_testinit.so
+(identisch mit den Werten des v1-Audits)
+Erster Bauversuch: Maven antwortete 429 (Drosselung); zweiter Versuch Exit 0.

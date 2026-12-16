@@ -1,0 +1,61 @@
+OK   V2-A1 Öffnen: anonymes Feld, Zwischenablage unverändert, Fokus im Feld
+OK   V2-A2 Dialog benannt, Feld beschriftet, Warnung vor Hosts/Pfaden/IDs sichtbar  – {'class': 'diag', 'role': 'dialog', 'aria-labelledby': 'diag-title'}
+INFO isolierte Welt gefunden, Warteschlange  – "ok"
+OK   V2-C1a OWN-C3: Folgewunsch wartet sichtbar ohne Erfolgsanzeige, beide Knöpfe gesperrt, nichts geschrieben  – Noch nicht kopiert. Die anonyme Kopie folgt nach der laufenden Kopie, solange der Bericht offen bleibt.
+OK   V2-C1b nach Bestätigung der Vollkopie startet genau eine anonyme Kopie, noch ohne Erfolgsanzeige  – ['full', 'Kopie läuft. Schließen bricht sie nicht ab.']
+OK   V2-C1c Endzustand: Zwischenablage = Feld = anonym, Status „Anonymisierte Diagnose kopiert“  – ['anon', 'anon', 'Anonymisierte Diagnose kopiert']
+OK   V2-C2a Gegenrichtung: Vollknopf gesperrt, echter Klick löst nichts aus  – ['anon']
+OK   V2-C2b keine nachträgliche Vollkopie; Zwischenablage anonym, Status passt  – [['anon'], 'anon', 'Anonymisierte Diagnose kopiert']
+OK   V2-C2c erneuter echter Klick nach Abschluss kopiert die Vollfassung mit Warnstatus  – Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben
+OK   V2-C3 verzögerte Ablehnung: manueller Weg (markiert), kein Erfolg, Zwischenablage unverändert  – Bitte manuell kopieren. In der Zwischenablage kann noch die Vollfassung stehen.
+OK   V2-C4 abgelehnte anonyme Folgekopie: ehrliche Warnung (Vollfassung kann in der Zwischenablage stehen), Text markiert  – ['full', 'Bitte manuell kopieren. In der Zwischenablage kann noch die Vollfassung stehen.']
+OK   V2-C5a Wiederöffnen während laufender Kopie: Hinweis „läuft“, Vollknopf gesperrt, Feld frisch anonym  – Kopie läuft. Schließen bricht sie nicht ab.
+OK   V2-C5b fremder Abschluss: Hinweis „Vorheriger Kopiervorgang beendet“, kein Erfolg einer späteren Aktion, keine Folgekopie  – ['full', 'Vorheriger Kopiervorgang beendet.']
+INFO C5 Inhalt der Zwischenablage nach fremdem Abschluss (Browserauftrag nicht rücknehmbar)  – "full"
+OK   V2-C6 Escape schließt; nach Wiederöffnen wartet die anonyme Auswahl und wird erst danach bestätigt  – ['Noch nicht kopiert. Die anonyme Kopie folgt nach der laufenden Kopie, solange der Bericht offen bleibt.', 'Anonymisierte Diagnose kopiert']
+OK   V2-C7 Navigation verwirft Vormerkung und Bericht: kein anonymer Nachschreibvorgang, keine Erfolgsanzeige  – [0.02, 'Seite oder Video gewechselt. Bitte neu auswählen.']
+INFO C7 Zwischenablage nach verworfener Vormerkung (zuvor ausdrücklich gewählte Vollfassung des alten Stands)  – "full"
+INFO Langdruck bei offener Diagnose – Zustellung  – "verdeckt"
+INFO V2-L1 Knopf von der Diagnose verdeckt – Langdruck bei offener Diagnose nicht erreichbar (Zustand)  – "verdeckt"
+OK   V2-L2 Langdruck während einer laufenden Kopie nach Schließen: blockiert, kein zweiter Auftrag  – ['zugestellt', ['Kopieren blockiert. Diagnose schließen und laufende Kopie abwarten.']]
+OK   V2-L3 danach: Langdruck kopiert anonym, Erfolg erst nach Bestätigung, kein Seitenfeld  – ['zugestellt', ['Anonymisierte Diagnose kopiert'], 'anon']
+OK   V2-A3 keine Seitenfehler  – []
+INFO Anfragen an den Loopback-Server: Leerlauf 1,5 s / ab Öffnen bis Ende C  – [0, 0]
+INFO Anfragen je 1,5-s-Fenster (Leerlauf/Öffnen/Voll/Anonym)  – [0, 0, 0, 0]
+OK   V2-N1 Öffnen, Voll- und anonyme Kopie lösen keine HTTP-Anfrage aus (höchstens Leerlaufniveau)  – [[], [], [], []]
+OK   V2-R schnelle echte Klicks dfull→danon: Status beschreibt den tatsächlichen Inhalt der Zwischenablage  – ['anon', 'anon', 'Anonymisierte Diagnose kopiert']
+OK   V2-R schnelle echte Klicks danon→dfull: Status beschreibt den tatsächlichen Inhalt der Zwischenablage  – ['full', 'full', 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben']
+INFO navigator.share im Seitenkontext vorhanden  – false
+OK   V2-K1 Linkkopie (Download-Blatt „Teilen …“) im sicheren Kontext funktioniert: Link in der Zwischenablage, Erfolgshinweis  – ['zugestellt', 'ttp://127.0.0.1:8790/clip.webm', ['Link kopiert – in YTDLnis einfügen']]
+OK   V2-R3 keine Seitenfehler  – []
+INFO isSecureContext / Clipboard-API im Inhaltsskript  – [false, false]
+INFO HTTP: Langdruck-Hinweis / Link-Hinweis / Seitenfelder / Zwischenablage  – ["zugestellt", ["Kopieren nicht möglich"], "zugestellt", ["Kopieren nicht möglich"], 0, ""]
+OK   V2-H1 HTTP ohne API: Langdruck meldet „Kopieren nicht möglich“, kein Seitenfeld  – ['zugestellt', ['Kopieren nicht möglich']]
+OK   V2-H2 HTTP ohne API: Linkkopie ohne Seitenfeld, Hinweis entspricht dem Ergebnis („Kopieren nicht möglich“)  – ['zugestellt', ['Kopieren nicht möglich'], 0]
+INFO HTTP: Funktion „Link kopieren“ verfügbar (Link tatsächlich in der Zwischenablage; v1 über Seitenfeld, v2 nicht)  – false
+OK   V2-F1 (OWN-F1) SPA-Wechsel: alter Vollbericht verschwindet, Hinweis „gewechselt“  – 0.03
+INFO F1 Latenz bis zur Verwerfung (s)  – 0.03
+OK   V2-F2 (OWN-F2) neue Auswahl zeigt den neuen Pfad
+OK   V2-F3 Zurück (popstate) verwirft den Bericht  – 0.02
+OK   V2-F4 Fragmentwechsel verwirft den Bericht
+OK   V2-F5 Medienwechsel verwirft den Bericht (Ereignis)  – 0.02
+INFO F6 weiteres Video eingefügt: Bericht verworfen  – true
+OK   V2-F7 abgetrenntes Video: Bericht verworfen  – 0.31
+OK   V2-F8 Vollfassung ohne verbundenes Video wird fehlerfrei erstellt  – ['Video-src: -', 'Videos auf der Seite: 1']
+OK   V2-F9 Wiederöffnen ersetzt den Dialog; altes Feld getrennt und leer
+INFO F10 Kadri-Element von der Seite entfernt: [Feld verbunden, Länge]  – [false, 0]
+OK   V2-F10 entferntes Kadri-Element: Dialog geräumt (Feld getrennt und leer), Wiederöffnen funktioniert  – [False, 0]
+OK   V2-F11 Escape schließt und gibt den Fokus an das vorherige Seitenelement zurück
+OK   V2-F12 keine Seitenfehler  – []
+INFO Navigation API im Inhaltsskript ausgeblendet  – true
+INFO F13 Latenz push/replaceState → Verwerfung ohne Navigation API (s)  – [0.12, 0.16, 0.19, 0.15, 0.18]
+OK   V2-F13 ohne Navigation API verwirft der vorhandene 400-ms-Takt den Bericht binnen ≤ 1,0 s  – [0.12, 0.16, 0.19, 0.15, 0.18]
+OK   V2-F14 keine Seitenfehler  – []
+INFO Elternelement des Dialogs im Player  – "vp amb"
+OK   V2-P1 im Vollbild-Player: Vollknopf oben (Treffertest) und kopiert
+OK   V2-P2 Schließen-Knopf des Players bei offenem Dialog per echtem Tipp erreichbar (früher verdeckt)  – zugestellt
+OK   V2-P3 Player-Abbau räumt den Dialog trotz laufender Kopie (Feld getrennt und leer)
+OK   V2-P4 nach dem Abbau keine Folgekopie und kein fremder Erfolg  – [['full'], 'Vorheriger Kopiervorgang beendet.']
+OK   V2-P5 keine Seitenfehler  – []
+ERGEBNIS: 42 von 42
+exit=0
