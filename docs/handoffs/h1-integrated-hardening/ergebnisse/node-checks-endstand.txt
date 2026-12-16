@@ -1,0 +1,36 @@
+0 confidential_names_check.js PASS: no confidential site name in 1451 tracked files
+0 dash_bind_check.js 
+0 dash_diag_check.js ERGEBNIS: 32 bestanden
+0 dash_download_diag_check.js 
+0 dash_epoch_b3_check.js 
+0 dash_epoch_check.js 
+0 dash_evidence_contract_check.js 
+0 dash_fresh_check.js ERGEBNIS: 32 von 32
+0 dash_manifest_model_check.js 
+0 dash_message_check.js 
+0 diag_privacy_check.js 
+0 dl_sheet_unit_check.js 
+0 download_diag_check.js 
+0 download_source_check.js 
+1 ff_net_check.js 
+0 frame_ui_relay_check.js 
+0 frame_ui_result_check.js 
+0 frame_ui_rid_check.js 
+1 guard_check.js 
+0 h1_artifact_guard_check.js ERGEBNIS: 26 von 26
+0 h1_bridge_context_check.js ERGEBNIS: 209 von 209
+0 h1n_bridge_boundary_check.js ERGEBNIS: 196 von 196
+0 h1n_guard_build_check.js ERGEBNIS: 28 von 28
+0 h1p_psl_boundary_check.js ERGEBNIS: 18 von 18
+0 header_context_check.js 
+0 helper_route_check.js PASS: direct MP4 downloads (C3) leave the content script onl
+0 media_fixture_check.js PASS: downloadable MP4 fixtures are Android-playable; declar
+0 media_registry_check.js 
+0 pip_lifecycle_check.js PASS: background/return sends identical linear brightness, /
+0 player_priority_check.js PASS: actual player caller supplies purpose through Chrome a
+0 popup_downloads_check.js 
+0 proxy_initial_status_check.js PASS: actual proxyLoop retry initial timeout/error without r
+0 proxy_memory_check.js PASS: eight 64MiB transfers across two jobs keep at most two
+0 proxy_review_check.js PASS: actual rejected-upload/status cancellation drops queue
+0 referrer_check.js PASS: Chrome/Firefox rules sanitize header values and match 
+0 type_probe_bridge_check.js ERGEBNIS: 55 von 55

@@ -1,0 +1,18 @@
+0 test_abort.py ERGEBNIS: 12 von 12
+1 test_dash_dl.py 
+1 test_direct_dl.py 
+0 test_dnr_scope.py ERGEBNIS: 15 von 15
+0 test_h1_cookie_context_ext.py ERGEBNIS: 80 von 80
+0 test_h1_trusted_tap_ext.py ERGEBNIS: 10 von 10
+1 test_helper.py 
+1 test_hls.py 
+1 test_mp4.py 
+0 test_p0a_auth_dnr_ext.py ERGEBNIS: 4 von 4
+0 test_p0a_auth_nogo_ext.py ERGEBNIS: 19 von 19
+0 test_p0a_auth_prod_ext.py ERGEBNIS: 7 von 7
+0 test_p0a_auth_type_probe.py ERGEBNIS: 22 von 22
+1 test_p0a_auth_type_probe_ext.py 
+0 test_p0b_m9_header_lifetime_ext.py ERGEBNIS: 27 von 27
+1 test_redirect.py ERGEBNIS: 22 von 25
+0 test_scheduling.py ERGEBNIS: 10 von 10
+0 test_worker_restart.py ERGEBNIS: 8 von 8
