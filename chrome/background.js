@@ -5,7 +5,7 @@
 //  2. Den Menüeintrag „Diagnose anzeigen“ (Tipp auf das Kadri-Symbol bei den Erweiterungen).
 //  3. hls.js und Kadri in eingebetteten Fenstern erst bei Bedarf nachladen.
 'use strict';
-importScripts('psl.js');   // pslBase(): Public Suffix List (welche Adressen zur selben Seite gehören)
+importScripts('psl.js');   // pslBase(), pslBoundary(): Public Suffix List (welche Adressen zur selben Seite gehören)
 const api = globalThis.browser || globalThis.chrome;
 // Welche Anfragen Kadris Sitzungsregeln (DNR) betreffen: nur Kadris eigene. „Kein Tab“ (tabIds -1) allein genügt nicht –
 // auch die Service Worker fremder Webseiten haben keinen Tab; ohne die Herkunft (Initiator = diese Erweiterung) sperrte
@@ -105,6 +105,15 @@ async function refererRule(url, ref) {
 // Welche Adressen gehören zur selben Seite? Nach der offiziellen Public Suffix List (vendor/psl.js): www.bbc.co.uk und
 // cdn.bbc.co.uk ja – angreifer.github.io und opfer.github.io, alice.eu.org und bob.eu.org nicht. IP-Adressen nur sich selbst.
 const baseDomain = (host) => pslBase(host);
+// H1 A2-1: Gehört host zur Sitzungsgrenze der Site – genau so, wie die Sperrregeln 82/85 (Domain-Suffix) sie ziehen?
+// Erfüllt nur, wenn pslBase(host) = site UND host in keinem fremden Teilbaum unter der Site liegt (pslBoundary). Für
+// Sites ohne ausdrückbare Grenze (öffentliche Endung selbst, *.site) nie erfüllt – dort gibt es keine Sitzung.
+function inSessionBoundary(site, host) {
+  const h = String(host || '').toLowerCase().replace(/\.$/, '');
+  const b = site ? pslBoundary(site) : null;
+  if (!b || !h || baseDomain(h) !== site) return false;
+  return !b.nested.some((d) => h === d || h.endsWith('.' + d));
+}
 function privateHost(h) {
   h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '');
   if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local') || h.endsWith('.internal') || h.endsWith('.lan') || h === '0.0.0.0') return true;
@@ -157,13 +166,25 @@ const plainRule = (sites) => ({ id: STRIP_PLAIN, priority: 31, condition: Object
 // nur POST an seine vier Pfade; Brückenanfragen sind GET/HEAD) und der genauen Freigabe eines Hosts im eigenen Netz
 // (Priorität 20, nur die Startadresse). Leitet ein Server um, scheitert fetch; der Aufrufer erfährt weder Kopfzeilen,
 // Inhalt, Adresse noch Erfolg dieses Schritts, und es gibt keinen anonymen zweiten Versuch.
-const BOUND = 82, BOUND_HTTP = 83, BOUND_HTTPS = 84, BOUND_IDS = [BOUND, BOUND_HTTP, BOUND_HTTPS];
+// H1 A2-1: Regel 82 nimmt die Site per Domain-Suffix aus – damit auch fremde Sites UNTER ihr (evil.s3.amazonaws.com unter
+// amazonaws.com, x.global.ssl.fastly.net unter fastly.net). Regel 85 sperrt genau diese Teilbäume (pslBoundary: aus
+// derselben gebündelten PSL wie pslBase, also dieselbe Site-Definition wie bei der Freigabe). Sites, deren Grenze sich so
+// nicht ausdrücken lässt, bekommen gar keine Sitzung (sessionAllowed); steht trotzdem eine in credSites, wird keine Regel
+// gesetzt, sondern abgebrochen (fail closed).
+const BOUND = 82, BOUND_HTTP = 83, BOUND_HTTPS = 84, BOUND_NESTED = 85, BOUND_IDS = [BOUND, BOUND_HTTP, BOUND_HTTPS, BOUND_NESTED];
 const BLOCK = { type: 'block' };
 const boundRules = () => {
   const all = Array.from(credSites), sites = all.map((e) => e[0]);
   if (!sites.length) return [];
   const https = all.filter((e) => e[1] === 'https:').map((e) => e[0]), http = all.filter((e) => e[1] !== 'https:').map((e) => e[0]);
   const r = [{ id: BOUND, priority: 9, action: BLOCK, condition: Object.assign({ excludedRequestDomains: sites }, OWN()) }];
+  const nested = new Set();
+  for (const site of sites) {
+    const b = pslBoundary(site);
+    if (!b) throw new Error('Sitzungsgrenze nicht ausdrückbar');
+    b.nested.forEach((d) => nested.add(d));
+  }
+  if (nested.size) r.push({ id: BOUND_NESTED, priority: 9, action: BLOCK, condition: Object.assign({ requestDomains: Array.from(nested).sort() }, OWN()) });
   if (https.length) r.push({ id: BOUND_HTTP, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^http://', requestDomains: https }, OWN()) });
   if (http.length) r.push({ id: BOUND_HTTPS, priority: 9, action: BLOCK, condition: Object.assign({ regexFilter: '^https://', requestDomains: http }, OWN()) });
   return r;
@@ -321,7 +342,8 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
 //  - aktives Dokument (documentLifecycle 'active'; nicht prerender, Cache oder im Entladen)
 //  - Hauptfenster (frameId 0), Herkunft nicht opak, Herkunft = Origin der Dokumentadresse, Tab-Adresse mit derselben
 //    Origin (sonst inkonsistenter Schnappschuss, z. B. Navigation)
-//  - Ziel http(s) mit demselben Schema wie das Dokument und derselben Site (PSL)
+//  - Ziel http(s) mit demselben Schema wie das Dokument und derselben Site (PSL) – genauer: innerhalb der Sitzungsgrenze
+//    (inSessionBoundary, H1 A2-1); Dokumente auf einer öffentlichen Endung selbst (github.io) bekommen keine Sitzung
 //  - der Aufrufer hat keine anonyme Anfrage verlangt (anonymous: true bleibt; anonymous: false erlaubt nie etwas)
 // Eingebettete und opake Dokumente erhalten vom Browser je nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen
 // andere Cookies; das bildet Kadri nicht nach, sondern sendet dort keine Sitzung. Der Zweck kommt vom Inhaltsskript
@@ -362,7 +384,8 @@ function sessionAllowed(m, sender) {
   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
   if (u.protocol !== d.protocol || u.username || u.password) return false;
   const site = baseDomain(d.hostname);
-  return !!site && site === baseDomain(u.hostname);
+  // H1 A2-1: Ziel muss in der Sitzungsgrenze liegen, wie die Sperrregeln sie ziehen (nicht nur dieselbe pslBase)
+  return !!site && inSessionBoundary(site, u.hostname);
 }
 // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
 const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
@@ -479,6 +502,14 @@ api.runtime.onConnect.addListener((port) => {
       });
       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
       await resetHeaders();   // fetch resolved at final headers, before consuming the response body
+      // H1 A2-1, zweite Linie: Eine angemeldete Antwort, deren Endadresse Schema oder Sitzungsgrenze verlassen hat, geht nie
+      // an den Aufrufer – weder Status, Köpfe, Adresse noch Inhalt. (Die Sperrregeln verhindern schon das Absenden; diese
+      // Prüfung macht ein künftiges Auseinanderlaufen von Browser- und Kadri-Semantik zu einem Fehler statt zu einem Abfluss.)
+      if (session) {
+        let inside = false;
+        try { const fu = new URL(res.url || m.url); inside = fu.protocol === new URL(from).protocol && inSessionBoundary(m.site, fu.hostname); } catch (e) {}
+        if (!inside) { try { ac.abort(); } catch (e) {} post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' }); return; }
+      }
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}
       if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
