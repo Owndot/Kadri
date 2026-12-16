@@ -70,7 +70,20 @@ def pending_cases():
     check('Auch nach abgelehnter Vollkopie stimmt der bestätigte Folgestatus',
           run('writes.splice(0)') == ['full', 'anon', 'full', 'anon']
           and status.inner_text() == 'Anonymisierte Diagnose kopiert')
+    # Gegenrichtung zu OWN-C3. Ein echter Klick auf den gesperrten Knopf darf
+    # niemals eine spätere Vollkopie vormerken. Playwright soll hier nicht warten.
+    anon.click()
+    rect = full.bounding_box()
+    pg.mouse.click(rect['x'] + rect['width'] / 2, rect['y'] + rect['height'] / 2)
+    check('Laufende anonyme Kopie sperrt die Vollauswahl',
+          full.is_disabled() and run('writes') == ['anon'] and run('pending.length') == 1
+          and field.input_value().startswith('Kadri – anonymisierte Diagnose'))
+    run('pending.shift().resolve()')
+    check('Keine nachträgliche Vollkopie ohne erneute Auswahl',
+          full.is_enabled() and run('writes.splice(0)') == ['anon'] and run('pending.length') == 0
+          and status.inner_text() == 'Anonymisierte Diagnose kopiert')
     full.click()
+    check('Erneuter echter Klick startet die Vollkopie', run('writes') == ['full'] and full.is_disabled())
     anon.click()
     pg.keyboard.press('Escape')
     check('Escape schließt und gibt Fokus zurück', field.count() == 0
