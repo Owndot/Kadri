@@ -101,6 +101,38 @@ def cookie_set(recs):
     return set(sum((r['cookies'] for r in recs), []))
 
 
+# H1-Abschluss: Beobachter im Service Worker – belegt, dass ein Sitzungsauftrag Kadris Brücke ERREICHT hat und dort vor dem
+# Abruf abgelehnt wurde (sonst wäre „null Anfragen beim Server“ nicht von einem nicht erreichten Aufrufpfad zu unterscheiden).
+# Zusätzlicher onConnect-Hörer: protokolliert Zweck, Pfad und die Antworttypen des Produkts (Fehlertext), nie Inhalte.
+OBS_ON = '''() => { if (self.__kadriObs) return true; self.__kadriObs = [];
+  chrome.runtime.onConnect.addListener((p) => { if (p.name !== "kadri-xhr") return; const rec = { purpose: null, path: "", reply: [] }; self.__kadriObs.push(rec);
+    const pm = p.postMessage.bind(p); p.postMessage = (m) => { rec.reply.push(m && m.t === "error" ? "error:" + m.msg : String(m && m.t)); return pm(m); };
+    p.onMessage.addListener((m) => { if (m && m.t === "req") { rec.purpose = m.purpose; try { rec.path = new URL(m.url).pathname; } catch (e) {} } }); });
+  return true; }'''
+OBS = '(path) => (self.__kadriObs || []).filter((r) => r.path === path)'
+SW = [None]
+
+
+def observed(path):
+    try:
+        return SW[0].evaluate(OBS, path) if SW[0] else None
+    except Exception:
+        return None
+
+
+def shadow_text(pg, needle, secs=6):
+    t = time.time()
+    while time.time() - t < secs:
+        for f in pg.frames:
+            try:
+                if f.evaluate('(n) => { const h = document.querySelector("[data-kadri-test]"); return !!h && h.shadowRoot.textContent.includes(n); }', needle):
+                    return True
+            except Exception:
+                pass
+        time.sleep(0.3)
+    return False
+
+
 def bridge_matrix(pg):
     """Teil 1: jeder Zweck × jeder Kontext, Cookies beim Server."""
     contexts = [
@@ -129,6 +161,13 @@ def bridge_matrix(pg):
                       len(recs) == 1 and got == want, dict(requests=len(recs), cookies=sorted(got)))
             elif p == 'diagnose' and not first:
                 check('P2-2: %s, Diagnose „mit Browsersitzung“ → keine Anfrage' % label, not recs, dict(requests=len(recs), cookies=sorted(got)))
+            elif p in SESSION and not first:
+                # H1-Abschluss: Sitzungsauftrag ohne Erstkontext → vor dem Abruf abgelehnt (bis 2068173: anonym ausgeführt)
+                check('Vertrag: %s, Zweck "%s", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen' % (label, p),
+                      not recs and bridge_error(res) and 'keine Sitzung in diesem Kontext' in str(res.get('error')), dict(requests=len(recs), answer=res.get('error')))
+                ares, arecs = measure(fr, base, label, p, True)
+                check('P2-2: %s, Zweck "%s" ausdrücklich anonym → Anfrage ohne Cookies' % (label, p), len(arecs) == 1 and not cookie_set(arecs),
+                      dict(requests=len(arecs), cookies=sorted(cookie_set(arecs))))
             else:
                 ok_reached = bool(recs) or bridge_error(res)
                 check('P2-2: %s, Zweck "%s" → keine Cookies beim Server' % (label, p), ok_reached and not got,
@@ -217,7 +256,7 @@ def race(ctx, pg):
 
 def ui(pg):
     """Teil 2: echte Oberfläche – Untertitelsuche und „Hier speichern“ (Zwecke subtitle und browser-download)."""
-    def open_and_act(label, url, frame_needle, base, want):
+    def open_and_act(label, url, frame_needle, base, want, refused=False):
         SEQ[0] += 1
         sub = '/subs/h1u%d.vtt' % SEQ[0]
         vid = '/videos/h1ui%d.mp4' % SEQ[0]
@@ -254,8 +293,16 @@ def ui(pg):
         while time.time() - t < 12 and not [r for r in S.since(i, path=sub) if r['origin'] == 'none']:
             time.sleep(0.3)
         subs = [r for r in S.since(i, path=sub)]
-        report('UI Untertitel ' + label, requests=len(subs), cookies=sorted(cookie_set(subs)))
-        if not subs:
+        obs = observed(sub)
+        report('UI Untertitel ' + label, requests=len(subs), cookies=sorted(cookie_set(subs)), bridge=obs)
+        if refused:
+            # H1-Abschluss: Sitzungsauftrag aus dem eingebetteten Fenster → vor dem Abruf abgelehnt (bis 2068173: anonym)
+            if not obs or not any(r['purpose'] == 'subtitle' for r in obs):
+                invalid('P2-2 UI Untertitel ' + label + ' – Untertitelauftrag erreichte die Brücke nicht (Aufrufpfad nicht belegt)', obs)
+            else:
+                check('Vertrag UI Untertitel %s: Sitzungsauftrag erreicht die Brücke, abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen beim Server' % label,
+                      not subs and all(r['reply'] == ['error:nicht erlaubt: keine Sitzung in diesem Kontext'] for r in obs if r['purpose'] == 'subtitle'), dict(requests=len(subs), bridge=obs))
+        elif not subs:
             invalid('P2-2 UI Untertitel ' + label + ' – Untertitelsuche lud die Datei nicht (Aufrufpfad nicht erreicht)', '')
         else:
             check('P2-2 UI Untertitel %s: Cookies beim Server = %s' % (label, sorted(want)), cookie_set(subs) == want, sorted(cookie_set(subs)))
@@ -269,17 +316,29 @@ def ui(pg):
             picked = fr.evaluate('() => { const r = document.querySelector("[data-kadri-test]").shadowRoot; const b = Array.from(r.querySelectorAll(".vmenu.on .vmi")).find((x) => x.firstChild && x.firstChild.textContent === "Hier speichern"); if (b) b.click(); return !!b; }')
             if not picked:
                 time.sleep(0.4)
+        toasted = shadow_text(pg, 'Download nicht zulässig (in diesem Kontext – kein Abruf)') if refused else False
         time.sleep(3)
         dl = [r for r in S.since(i, path=vid) if not r['range']]
-        report('UI Hier speichern ' + label, picked=picked, requests=len(dl), cookies=sorted(cookie_set(dl)))
-        if not picked or not dl:
+        obs = observed(vid)
+        report('UI Hier speichern ' + label, picked=picked, requests=len(dl), cookies=sorted(cookie_set(dl)), bridge=obs, toast=toasted)
+        if refused:
+            # H1-Abschluss: Ablehnung vor dem Abruf, kein Ersatzweg über die Seite, verständlicher Hinweis in der Oberfläche
+            if not picked or not obs or not any(r['purpose'] == 'browser-download' for r in obs):
+                invalid('P2-2 UI „Hier speichern“ ' + label + ' – Eintrag oder Brücke nicht erreicht', dict(picked=picked, bridge=obs))
+            else:
+                allv = [r for r in S.since(i, path=vid)]
+                check('Vertrag UI „Hier speichern“ %s: Sitzungsauftrag abgelehnt, NULL Anfragen (auch kein Ersatzabruf über die Seite)' % label,
+                      not allv and all(r['reply'] == ['error:nicht erlaubt: keine Sitzung in diesem Kontext'] for r in obs if r['purpose'] == 'browser-download'),
+                      dict(requests=len(allv), bridge=obs))
+                check('Vertrag UI „Hier speichern“ %s: Hinweis „Download nicht zulässig (in diesem Kontext – kein Abruf)“ sichtbar' % label, toasted, toasted)
+        elif not picked or not dl:
             invalid('P2-2 UI „Hier speichern“ ' + label + ' – Eintrag oder Abruf nicht erreicht', dict(picked=picked, requests=len(dl)))
         else:
             check('P2-2 UI „Hier speichern“ %s: Cookies beim Server = %s' % (label, sorted(want)), cookie_set(dl) == want, sorted(cookie_set(dl)))
         fr.evaluate('() => { const r = document.querySelector("[data-kadri-test]").shadowRoot; const b = r.querySelector(".vp button[aria-label=Schließen]"); if (b) b.click(); }')
         time.sleep(0.8)
     open_and_act('Hauptfenster https (Positivkontrolle)', None, None, HA, ALL_HTTPS)
-    open_and_act('iframe A unter fremder Hauptseite B (https)', None, 'www.kadri-a.test:8443/page', HA, set())
+    open_and_act('iframe A unter fremder Hauptseite B (https)', None, 'www.kadri-a.test:8443/page', HA, set(), refused=True)
 
 
 def cookie_modes(p, ext_args):
@@ -319,12 +378,16 @@ def cookie_modes(p, ext_args):
             invalid('P2-2 Drittanbieter-Sperre/CHIPS – Testbrücke im iframe nicht erreicht', '')
             return
         res, recs = measure(fr, HA, 'iframe 3PC', 'subtitle')
+        ares, arecs = measure(fr, HA, 'iframe 3PC ausdrücklich anonym', 'subtitle', True)
         if blocked:
-            check('P2-2 Drittanbieter-Cookies gesperrt (Browser schickt dem iframe kein nonesec): Kadri aus dem iframe ohne Cookies', bool(recs) and not cookie_set(recs), sorted(cookie_set(recs)))
+            # H1-Abschluss: Sitzungsauftrag aus dem iframe → abgelehnt (bis 2068173: anonym ausgeführt); ausdrücklich anonym: ohne Cookies
+            check('Vertrag Drittanbieter-Cookies gesperrt: Sitzungsauftrag aus dem iframe abgelehnt, NULL Anfragen', not recs and bridge_error(res) and
+                  'keine Sitzung in diesem Kontext' in str(res.get('error')), dict(requests=len(recs), answer=res.get('error')))
+            check('P2-2 Drittanbieter-Cookies gesperrt: ausdrücklich anonyme Anfrage aus dem iframe ohne Cookies', bool(arecs) and not cookie_set(arecs), sorted(cookie_set(arecs)))
         else:
             invalid('P2-2 Drittanbieter-Sperre im Testprofil nicht wirksam (Browser schickt nonesec) – ungeprüft', sorted(nat))
         if partitioned:
-            check('P2-2 partitioniertes Cookie (Partition B) aus dem iframe: Kadri sendet es nicht', 'part' not in cookie_set(recs), sorted(cookie_set(recs)))
+            check('P2-2 partitioniertes Cookie (Partition B) aus dem iframe: Kadri sendet es nicht', bool(arecs) and 'part' not in cookie_set(recs + arecs), sorted(cookie_set(recs + arecs)))
         else:
             invalid('P2-2 partitioniertes Cookie im iframe nicht gesetzt/gesendet (CHIPS nicht reproduziert) – ungeprüft', sorted(nat))
         # Erstkontext A: Sitzung weiterhin vorhanden (Positivkontrolle), die Partition B gehört nicht dazu
@@ -346,7 +409,10 @@ def main():
     try:
         with sync_playwright() as p:
             ctx, sw, _ = launch(p, extra_args=args)
+            SW[0] = sw
             try:
+                if not sw or not sw.evaluate(OBS_ON):
+                    invalid('Beobachter im Service Worker nicht installiert', '')
                 ctx.add_cookies([{'name': 'lax', 'value': '1', 'domain': '.kadri-a.test', 'path': '/'},
                                  {'name': 'strict', 'value': '1', 'domain': '.kadri-a.test', 'path': '/', 'sameSite': 'Strict'},
                                  {'name': 'nonesec', 'value': '1', 'domain': '.kadri-a.test', 'path': '/', 'sameSite': 'None', 'secure': True}])

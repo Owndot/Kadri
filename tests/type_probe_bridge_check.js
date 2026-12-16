@@ -292,15 +292,20 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
     ok('B-2 Typprobe abgelehnt ohne Abruf: ' + label, calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0, msgs });
   }
   respond = (u, o, cc) => Promise.resolve({ status: 206, statusText: '', url: u, headers: new Map([['content-type', 'video/mp4']]), text: async () => 'x' });
-  for (const [label, sender, want] of [
-    ['player-resolve aus iframe unter fremder Hauptseite: anonym', frame('https://www.example.com/v', 'https://www.other.net/'), 'omit'],
-    ['player-resolve aus Hauptfenster derselben Site: angemeldet', tab('https://www.example.com/'), 'include'],
-    ['player-resolve aus opakem Hauptfenster: anonym', Object.assign(tab('https://www.example.com/'), { origin: 'null' }), 'omit'],
+  // H1-Abschluss: Sitzungsauftrag (anonymous false) aus eingebettetem/opakem Dokument → vor dem Abruf abgelehnt (bis 2068173:
+  // anonym ausgeführt); ausdrücklich anonym → omit; Erstkontext derselben Site → angemeldet
+  for (const [label, sender, anon, want] of [
+    ['player-resolve aus iframe unter fremder Hauptseite: Sitzungsauftrag abgelehnt', frame('https://www.example.com/v', 'https://www.other.net/'), false, 'refused'],
+    ['player-resolve aus iframe unter fremder Hauptseite, ausdrücklich anonym: anonym', frame('https://www.example.com/v', 'https://www.other.net/'), true, 'omit'],
+    ['player-resolve aus Hauptfenster derselben Site: angemeldet', tab('https://www.example.com/'), false, 'include'],
+    ['player-resolve aus opakem Hauptfenster: Sitzungsauftrag abgelehnt', Object.assign(tab('https://www.example.com/'), { origin: 'null' }), false, 'refused'],
+    ['player-resolve aus opakem Hauptfenster, ausdrücklich anonym: anonym', Object.assign(tab('https://www.example.com/'), { origin: 'null' }), true, 'omit'],
   ]) {
     n0 = calls.length;
-    await req(sender, { t: 'req', method: 'GET', url: 'https://cdn.example.com/res.mp4', headers: { Range: 'bytes=0-1' }, purpose: 'player-resolve', anonymous: false });   // wie prelude.js: !!o.anonymous
+    msgs = await req(sender, { t: 'req', method: 'GET', url: 'https://cdn.example.com/res.mp4', headers: { Range: 'bytes=0-1' }, purpose: 'player-resolve', anonymous: anon });   // wie prelude.js: !!o.anonymous
+    if (want === 'refused') { ok('B-2 ' + label, calls.length === n0 && msgs.length === 1 && msgs[0].t === 'error' && /keine Sitzung in diesem Kontext/.test(msgs[0].msg), { fetched: calls.length - n0, msgs }); continue; }
     c = lastSince(n0);
-    ok('B-2 ' + label, calls.length === n0 + 1 && c.o.credentials === want, { cred: c.o.credentials });
+    ok('B-2 ' + label, calls.length === n0 + 1 && c.o.credentials === want, { cred: c && c.o.credentials });
   }
 
   // ---------- Normale Aufrufer unverändert ----------

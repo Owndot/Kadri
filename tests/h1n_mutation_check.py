@@ -143,7 +143,7 @@ NEW = {
                 ['h1nbff'],
                 [('h1nbff', 'Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben')]),
     'H1N-DIAG': ('Diagnosetext wieder irreführend: Kontextverweigerung als „gesperrt (Netzschutz)“',
-                 [(C080, "    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar/.test(t)) return 'nicht zulässig (in diesem Kontext)';\n", "")],
+                 [(C080, "    const s = sessionRefusalText(t);\n    if (s) return s;\n", "")],   # (H1-Abschluss: Port, Zuordnung in sessionRefusalText)
                  ['h1nb'],
                  [('h1nb', 'Diagnose: Kontextverweigerung → „nicht zulässig …“, nicht „Netzschutz“')]),
     'H1N-EMPTY': ('Wächter akzeptiert leere content.js',
@@ -157,7 +157,8 @@ NEW = {
                  ['h1ng'],
                  [('h1ng', 'Bau mit Wächter wirft (Modul defekt): Exit ≠ 0')]),
     'H1N-STALE': ('Bauhygiene: alte Ausgaben werden weder zu Beginn noch nach einem Abbruch entfernt',
-                  [(BUILD, "  for (const f of all) if (OUTPUTS.includes(f) || ", "  for (const f of all) if (false && OUTPUTS.includes(f) || ")],
+                  # (A2-4, f71c8f6: Aufräumen über cleanOutputs – Port auf die neue Stelle)
+                  [(BUILD, "  const old = all.filter((f) => OUTPUTS.includes(f) || /^kadri-.*\\.zip$/.test(f));", "  const old = all.filter((f) => false && (OUTPUTS.includes(f) || /^kadri-.*\\.zip$/.test(f)));")],
                   ['h1ng'],
                   [('h1ng', 'Bau mit Wächterbefund (offenes Shadow-DOM in chrome/sub.js): dist ohne ZIP'),
                    ('h1ng', 'Positivkontrolle mit veralteten Vorlaufausgaben')]),

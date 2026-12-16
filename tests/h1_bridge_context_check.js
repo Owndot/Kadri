@@ -139,8 +139,9 @@ const tgt = () => SAME + (++seq);
     ok('Ziel ' + label + ' → keine Sitzung', r.cred !== 'include', r);
   }
   // ---------- Kopfzeilen mit Anmeldedaten setzt Kadri nie (auch nicht anonym) ----------
-  for (const [label, sender, p] of [['Erstkontext', top(), 'subtitle'], ['iframe', frame('https://www.kadri-a.test/embed', 'https://www.kadri-b.test/'), 'subtitle'], ['Zweck leer', top(), '']]) {
-    const r = await run(sender, { url: tgt(), purpose: p, headers: { Authorization: 'Basic eDp5', Cookie: 'a=b', 'Proxy-Authorization': 'x', cookie2: 'c' } });
+  // (iframe: ausdrücklich anonym – ein Sitzungsauftrag würde seit H1-Abschluss vor dem Abruf abgelehnt)
+  for (const [label, sender, p, anon] of [['Erstkontext', top(), 'subtitle', false], ['iframe, ausdrücklich anonym', frame('https://www.kadri-a.test/embed', 'https://www.kadri-b.test/'), 'subtitle', true], ['Zweck leer', top(), '', false]]) {
+    const r = await run(sender, { url: tgt(), purpose: p, anonymous: anon, headers: { Authorization: 'Basic eDp5', Cookie: 'a=b', 'Proxy-Authorization': 'x', cookie2: 'c' } });
     const hk = Object.keys(r.headers || {}).map((k) => k.toLowerCase());
     ok('Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (' + label + ') werden nicht gesendet', r.fetched === 1 && !hk.some((k) => /^(authorization|cookie|cookie2|proxy-authorization)$/.test(k)), r);
   }

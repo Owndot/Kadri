@@ -49,7 +49,7 @@ const blocked = (rs, q) => decide(rs, q) === 'block';
 // ---------- Nachgebaute Browser-Schnittstelle ----------
 function world(opts = {}) {
   const W = { rules: opts.rules || new Map(), session: opts.session || new Map(), hops: [], fetches: [], chains: opts.chains || {}, hang: opts.hang || null,
-    failAdd: null, dropAdd: null, onConnect: null };
+    failAdd: null, dropAdd: null, onConnect: null, updates: 0 };
   const ev = () => ({ addListener() {} });
   const chrome = { runtime: { id: 'x', getURL: (p) => (FF ? 'moz-extension://x/' : 'chrome-extension://x/') + p, onConnect: { addListener: (f) => { W.onConnect = f; } }, onMessage: ev(), onInstalled: ev(), onStartup: ev() },
     action: { onClicked: ev() }, tabs: { onRemoved: ev(), sendMessage() {} },
@@ -59,6 +59,7 @@ function world(opts = {}) {
       set: async (o) => { Object.keys(o).forEach((x) => W.session.set(x, JSON.stringify(o[x]))); } } },
     declarativeNetRequest: {
       updateSessionRules: async (o) => {
+        W.updates++;
         await null;
         if (W.failAdd && (o.addRules || []).some(W.failAdd)) throw new Error('DNR-Fehler (Nachbau)');
         (o.removeRuleIds || []).forEach((id) => W.rules.delete(id));
@@ -180,20 +181,98 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     }
     await chain('A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com', AWS, 'https://www.amazonaws.com/r', ['https://cdn.amazonaws.com/x'], 'subtitle', [true, true]);
     await chain('A2-1 Positivkontrolle www.fastly.net → cdn.fastly.net', top('https://www.fastly.net/s'), 'https://www.fastly.net/r', ['https://cdn.fastly.net/x'], 'subtitle', [true, true]);
-    // Dokument auf einer öffentlichen Endung (github.io, s3.amazonaws.com) bzw. unter *.site: keine Sitzung, auch nicht zum selben Host
+    // H1-Abschluss (Vertrag): Dokument auf einer öffentlichen Endung (github.io, s3.amazonaws.com) bzw. unter *.site –
+    // die Sitzungsgrenze ist nicht darstellbar. Ein Sitzungsauftrag wird VOR dem ersten Abruf abgelehnt (früher, H1-Härtung
+    // 2068173: anonym ausgeführt, Weiterleitung gefolgt). Ausdrücklich anonym bleibt der anonyme Vertrag (Gegenprobe).
     for (const [label, doc] of [['github.io', 'https://github.io/s'], ['s3.amazonaws.com (Pfad-Bucket)', 'https://s3.amazonaws.com/b/s'], ['sch.uk (Regel *.sch.uk)', 'https://sch.uk/s']]) {
       const o = new URL(doc).origin;
       const u = P(o + '/r'); W.chains[u] = P('https://evil.' + new URL(doc).hostname + '/x');
+      const n0 = W.updates;
       const r = await run(W, top(doc), { url: u, purpose: 'subtitle', anonymous: false });
-      ok('A2-1 Dokument auf ' + label + ': keine Sitzung (omit), keine Kopfphasenregeln', r.fetched === 1 && r.cred === 'omit' && !r.fetch.rules.some((x) => x.id >= 80 && x.id <= 85 && x.id !== 80) && baseline(W), r);
+      ok('Vertrag: Dokument auf ' + label + ': Sitzungsauftrag abgelehnt (Grenze nicht darstellbar), kein Abruf, keine Regeländerung', r.fetched === 0 && W.updates === n0 &&
+        r.raw.length === 1 && r.raw[0].t === 'error' && r.raw[0].msg === 'nicht erlaubt: Sitzungsgrenze nicht darstellbar' && baseline(W), r);
       const d = await run(W, top(doc), { url: P(o + '/d'), purpose: 'diagnose', anonymous: false });
-      ok('A2-1 Dokument auf ' + label + ': Diagnose mit Sitzung verweigert, kein Abruf', d.fetched === 0 && d.msgs.some((x) => /keine Sitzung/.test(x)), d);
+      ok('Vertrag: Dokument auf ' + label + ': Diagnose C abgelehnt, kein Abruf', d.fetched === 0 && d.msgs.some((x) => /Sitzungsgrenze nicht darstellbar/.test(x)), d);
+      const a = P(o + '/a'), b = P('https://evil.' + new URL(doc).hostname + '/x'); W.chains[a] = b;
+      const x = await run(W, top(doc), { url: a, purpose: 'subtitle', anonymous: true });
+      ok('Vertrag: Dokument auf ' + label + ': ausdrücklich anonym → anonymer Vertrag (omit, Weiterleitung gefolgt, Antwort)', x.fetched === 1 && x.cred === 'omit' &&
+        x.sent.length === 2 && x.msgs.some((m) => /^done/.test(m)) && !x.fetch.rules.some((y) => y.id >= 81 && y.id <= 85) && baseline(W), x);
     }
     // Ziel = reiner Namensknoten Q eines Platzhalters (*.compute.amazonaws.com): gehört zur Site, liegt aber im gesperrten
-    // Teilbaum – die Anfrage läuft anonym statt an der eigenen Sperrregel zu scheitern
+    // Teilbaum → Sitzungsauftrag abgelehnt (früher: anonym ausgeführt); ausdrücklich anonym bleibt möglich
     {
+      const n0 = W.updates;
       const r = await run(W, AWS, { url: P('https://compute.amazonaws.com/x'), purpose: 'subtitle', anonymous: false });
-      ok('A2-1 Ziel compute.amazonaws.com (Platzhalter-Knoten): anonym (omit), Antwort geliefert', r.fetched === 1 && r.cred === 'omit' && r.msgs.some((x) => /^done/.test(x)), r);
+      ok('Vertrag: Ziel compute.amazonaws.com (Platzhalter-Knoten): Sitzungsauftrag abgelehnt, kein Abruf, keine Regeländerung', r.fetched === 0 && W.updates === n0 &&
+        r.msgs.length === 1 && r.msgs[0] === 'error:nicht erlaubt: Ziel außerhalb der Sitzungsgrenze', r);
+      const a = await run(W, AWS, { url: P('https://compute.amazonaws.com/x'), purpose: 'subtitle', anonymous: true });
+      ok('Vertrag: Ziel compute.amazonaws.com ausdrücklich anonym → omit, Antwort geliefert', a.fetched === 1 && a.cred === 'omit' && a.msgs.some((x) => /^done/.test(x)), a);
+    }
+    // Vertragsmatrix: jeder Zweck mit Sitzungsvertrag × jede nicht darstellbare bzw. nicht zulässige Lage → null Abrufe,
+    // keine Regeländerung, benannter Grund; je Zweck Positivkontrolle (Sitzung) und Gegenprobe ausdrücklich anonym.
+    {
+      const WM = world();
+      await tick(50);
+      const ifr = (url) => Object.assign(top(url), { frameId: 4, tab: { id: 7, url: 'https://www.kadri-b.test/' } });
+      const cases = [
+        ['Dokument github.io → github.io', top('https://github.io/s'), 'https://github.io/x', 'Sitzungsgrenze nicht darstellbar'],
+        ['Dokument s3.amazonaws.com → s3.amazonaws.com', top('https://s3.amazonaws.com/b/s'), 'https://s3.amazonaws.com/b/x', 'Sitzungsgrenze nicht darstellbar'],
+        ['Dokument x.compute.amazonaws.com (Regel *.compute)', top('https://x.compute.amazonaws.com/s'), 'https://x.compute.amazonaws.com/x', 'Sitzungsgrenze nicht darstellbar'],
+        ['Dokument a.sch.uk (Regel *.sch.uk)', top('https://a.sch.uk/s'), 'https://a.sch.uk/x', 'Sitzungsgrenze nicht darstellbar'],
+        ['Ziel compute.amazonaws.com', top('https://www.amazonaws.com/s'), 'https://compute.amazonaws.com/x', 'Ziel außerhalb der Sitzungsgrenze'],
+        ['Ziel compute-1.amazonaws.com (Platzhalter-Knoten)', top('https://www.amazonaws.com/s'), 'https://compute-1.amazonaws.com/x', 'Ziel außerhalb der Sitzungsgrenze'],
+        ['https-Dokument → http derselben Site', top(), 'http://cdn.kadri-a.test/x', 'Ziel außerhalb der Sitzungsgrenze (Schema)'],
+        ['Zugangsdaten in der Adresse', top(), 'https://u:p@cdn.kadri-a.test/x', 'Zugangsdaten in der Adresse'],
+        ['iframe (kein Erstkontext)', ifr(DOCS), 'https://cdn.kadri-a.test/x', 'keine Sitzung in diesem Kontext'],
+        ['iframe auf github.io', ifr('https://github.io/s'), 'https://github.io/x', 'Sitzungsgrenze nicht darstellbar'],
+        ['documentId fehlt', top(undefined, { documentId: '' }), 'https://cdn.kadri-a.test/x', 'keine Sitzung in diesem Kontext'],
+        ['Dokument im BFCache (documentLifecycle cached)', top(undefined, { documentLifecycle: 'cached' }), 'https://cdn.kadri-a.test/x', 'keine Sitzung in diesem Kontext'],
+        ['Absender ohne Dokumentadresse', Object.assign(top(), { url: undefined }), 'https://cdn.kadri-a.test/x', 'Dokument unbekannt'],
+      ];
+      for (const p of ['subtitle', 'attachment-probe', 'browser-download', 'helper-pull', 'player-resolve', 'diagnose']) {
+        for (const [label, sender, url, why] of cases) {
+          const n0 = WM.updates;
+          const r = await run(WM, sender, { url: P(url), purpose: p, anonymous: false });
+          ok('Vertrag ' + p + ': ' + label + ' → Ablehnung „' + why + '“, null Abrufe, keine Regeländerung', r.fetched === 0 && WM.updates === n0 && r.raw.length === 1 &&
+            r.raw[0].t === 'error' && r.raw[0].msg === 'nicht erlaubt: ' + why && baseline(WM), { msgs: r.msgs, fetched: r.fetched, updates: WM.updates - n0 });
+        }
+        for (const [label, a] of [['fehlt', undefined], ['"false"', 'false'], ['null', null]]) {
+          const m = { url: P('https://cdn.kadri-a.test/x'), purpose: p };
+          if (a !== undefined) m.anonymous = a;
+          const r = await run(WM, top(), m);
+          ok('Vertrag ' + p + ': anonymous ' + label + ' → „Sitzungswunsch unklar“, null Abrufe', r.fetched === 0 && r.msgs.length === 1 && r.msgs[0] === 'error:nicht erlaubt: Sitzungswunsch unklar', r.msgs);
+        }
+        const pos = await run(WM, top(), { url: P('https://cdn.kadri-a.test/x'), purpose: p, anonymous: false });
+        ok('Vertrag ' + p + ': Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort', pos.fetched === 1 && pos.cred === 'include' && pos.msgs.some((x) => /^done/.test(x)), pos.msgs);
+        const an = await run(WM, top('https://github.io/s'), { url: P('https://github.io/x'), purpose: p, anonymous: true });
+        ok('Vertrag ' + p + ': ausdrücklich anonym auf github.io → omit, Antwort', an.fetched === 1 && an.cred === 'omit' && an.msgs.some((x) => /^done/.test(x)), an.msgs);
+        const fr = await run(WM, top(), { url: P('https://cdn.kadri-b.test/x'), purpose: p, anonymous: false });
+        if (p === 'diagnose') ok('Vertrag diagnose: fremde Site trotz Sitzungswunsch → abgelehnt (strengere Zweckgrenze bleibt)', fr.fetched === 0 && fr.msgs.some((x) => /keine Sitzung in diesem Kontext/.test(x)), fr.msgs);
+        else ok('Vertrag ' + p + ': Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung', fr.fetched === 1 && fr.cred === 'omit', fr.msgs);
+        const np = await run(WM, top('https://github.io/s'), { url: P('https://github.io/x'), purpose: '', anonymous: false });
+        if (p === 'subtitle') ok('Vertrag: ohne Zweck (kein Sitzungsvertrag) auf github.io → anonym (omit), nie Sitzung', np.fetched === 1 && np.cred === 'omit', np.msgs);
+      }
+      // Alle Platzhalterknoten der gebündelten PSL (Regel *.Q, Q selbst gehört zu einer darstellbaren Site): Sitzungsauftrag
+      // von www.<Site> an Q → abgelehnt, null Abrufe (vollständig, nicht nur Stichprobe)
+      {
+        const [pslBase, pslBoundary] = vm.runInContext('[pslBase, pslBoundary]', WM.ctx);
+        const dat = fs.readFileSync(path.join(ROOT, 'vendor', 'public_suffix_list.dat'), 'utf8').split('\n');
+        const Q = dat.filter((l) => l.startsWith('*.')).map((l) => l.slice(2).trim()).filter((q) => { const b = pslBase(q); return b && b !== q && pslBoundary(b); });
+        let bad = [], f0 = WM.fetches.length, n0 = WM.updates;
+        for (const q of Q) {
+          const site = pslBase(q);
+          const r = await run(WM, top('https://www.' + site + '/s'), { url: P('https://' + q + '/x'), purpose: 'subtitle', anonymous: false });
+          if (r.fetched !== 0 || r.msgs.length !== 1 || r.msgs[0] !== 'error:nicht erlaubt: Ziel außerhalb der Sitzungsgrenze') bad.push([q, r.msgs]);
+        }
+        ok('Vertrag: alle ' + Q.length + ' Platzhalterknoten der PSL → Sitzungsauftrag abgelehnt, null Abrufe, keine Regeländerung', Q.length === 165 && !bad.length &&
+          WM.fetches.length === f0 && WM.updates === n0, { n: Q.length, bad: bad.slice(0, 5) });
+      }
+      // Typprobe (fester Vertrag): auf nicht darstellbarer Grenze keine Anfrage, Antwort nur 'unknown'
+      for (const [label, sender, url] of [['github.io', top('https://github.io/s'), 'https://github.io/v.mp4'], ['compute.amazonaws.com', top('https://www.amazonaws.com/s'), 'https://compute.amazonaws.com/v.mp4']]) {
+        const n0 = WM.updates;
+        const r = await run(WM, sender, { url: P(url), purpose: 'media-type-probe' });
+        ok('Vertrag media-type-probe: ' + label + ' → keine Anfrage, Typ unknown, keine Regeländerung', r.fetched === 0 && WM.updates === n0 && r.raw.length === 1 && r.raw[0].t === 'type' && r.raw[0].type === 'unknown', r.msgs);
+      }
     }
     // Regel 85 steht in der Kopfphase einer Sitzung unter amazonaws.com, nicht unter kadri-a.test
     {
@@ -238,9 +317,10 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       const r = await run(W, top(), { url: u, purpose: 'media-type-probe' });
       ok('Typprobe: angemeldet (include), redirect error, Folgeschritt nicht gesendet', r.fetched === 1 && r.cred === 'include' && r.redirect === 'error' && r.sent.length === 1 && r.raw.length === 1 && r.raw[0].t === 'error' && !/kadri|https?:/.test(JSON.stringify(r.raw)), r);
     }
-    // Anonyme Anfragen behalten Weiterleitungen (auch fremde Site, Schema) – ohne Sitzung
+    // Anonyme Anfragen behalten Weiterleitungen (auch fremde Site, Schema) – ohne Sitzung. (iframe mit Sitzungswunsch:
+    // seit H1-Abschluss abgelehnt, siehe Vertragsmatrix; hier die ausdrücklich anonyme Anfrage aus dem iframe.)
     for (const [label, sender, m] of [['anonym verlangt', top(), { purpose: 'subtitle', anonymous: true }],
-      ['iframe (kein Erstkontext)', iframe, { purpose: 'subtitle', anonymous: false }], ['ohne Zweck', top(), { purpose: '', anonymous: false }]]) {
+      ['iframe, ausdrücklich anonym', iframe, { purpose: 'subtitle', anonymous: true }], ['ohne Zweck', top(), { purpose: '', anonymous: false }]]) {
       const a = P(S), b = P(SB), c = P(SH);
       W.chains[a] = b; W.chains[b] = c;
       const r = await run(W, sender, Object.assign({ url: a }, m));
@@ -314,6 +394,22 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     }
   }
 
+  // ---------- N-H1-8: Rücksetzfehler der Schutzregeln nach dem Abruf → wahrheitsgemäßer Fehler, Antwort verworfen ----------
+  if (!FF) {
+    const W7 = world();
+    await tick(50);
+    const f0 = W7.ctx.fetch;
+    let armed = false;
+    W7.ctx.fetch = async (u, o) => { if (armed) W7.failAdd = (r) => r.id === 80 && !(r.condition && r.condition.excludedRequestDomains); return f0(u, o); };
+    armed = true;
+    const r = await run(W7, top(), { url: P('https://cdn.kadri-a.test/x'), purpose: 'subtitle', anonymous: false });
+    armed = false; W7.failAdd = null;
+    ok('N-H1-8 Rücksetzfehler nach dem Abruf: nur „Schutzregeln konnten nicht zurückgesetzt werden“, keine Köpfe/Antwort', r.fetched === 1 &&
+      r.raw.length === 1 && r.raw[0].t === 'error' && r.raw[0].msg === 'Schutzregeln konnten nicht zurückgesetzt werden' && !leaks(r), r.msgs);
+    const r2 = await run(W7, top(), { url: P('https://cdn.kadri-a.test/x'), purpose: 'subtitle', anonymous: false });
+    ok('N-H1-8 danach: nächste Sitzungsanfrage läuft (Grundstellung neu hergestellt)', r2.fetched === 1 && r2.cred === 'include' && r2.msgs.some((x) => /^done/.test(x)) && baseline(W7), [r2.msgs, Array.from(W7.rules.keys())]);
+  }
+
   // ---------- N-H1-6: Sitzungsabsicht nur bei booleschem anonymous: false ----------
   {
     const W = world();
@@ -327,7 +423,8 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       const m = { url: P(T), purpose: 'subtitle' };
       if (a !== undefined) m.anonymous = a;
       let r = await run(W, top(), m);
-      ok('anonymous ' + label + ' (Zweck subtitle) → nie Sitzung (omit)', r.fetched === 1 && r.cred === 'omit', r);
+      // H1-Abschluss: unklarer Wunsch bei einem Zweck mit Sitzungsvertrag → gar keine Anfrage (früher: anonym, omit)
+      ok('anonymous ' + label + ' (Zweck subtitle) → nie Sitzung: keine Anfrage', r.fetched === 0 && r.msgs.some((x) => /^error:nicht erlaubt: Sitzungswunsch unklar/.test(x)), r);
       const d = { url: P(T), purpose: 'diagnose' };
       if (a !== undefined) d.anonymous = a;
       r = await run(W, top(), d);
@@ -345,7 +442,8 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     for (const [label, s] of [['fehlt', top(undefined, { documentId: undefined })], ['leer', top(undefined, { documentId: '' })], ['Zahl', top(undefined, { documentId: 5 })], ['Objekt', top(undefined, { documentId: {} })]]) {
       if (label === 'fehlt') delete s.documentId;
       const r = await run(W, s, { url: P(T), purpose: 'subtitle', anonymous: false });
-      ok('documentId ' + label + ' → keine Sitzung (kein Ersatz über die Tab-Adresse)', r.fetched === 1 && r.cred === 'omit', r);
+      // H1-Abschluss: Sitzungsauftrag ohne Dokumentkennung → Ablehnung vor dem Abruf (früher: anonym, omit)
+      ok('documentId ' + label + ' → keine Sitzung (kein Ersatz über die Tab-Adresse): keine Anfrage', r.fetched === 0 && r.msgs.some((x) => /keine Sitzung in diesem Kontext/.test(x)), r);
       const d = await run(W, s, { url: P(T), purpose: 'diagnose', anonymous: false });
       ok('documentId ' + label + ' → Diagnose C keine Anfrage', d.fetched === 0, d);
     }
@@ -387,9 +485,9 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
   // ---------- N-H1-8: wahrheitsgemäßer Diagnosetext bei Kontextverweigerung (src/080) ----------
   if (!FF) {
     const src = fs.readFileSync(path.join(ROOT, 'src', '080-helper-app.js'), 'utf8');
-    const m = /function hdlDiagErr\([\s\S]*?\n {2}\}\n/.exec(src);
-    let f = null;
-    try { if (m) { const c = { }; vm.createContext(c); vm.runInContext(m[0] + ';globalThis.f = hdlDiagErr;', c); f = c.f; } } catch (e) { f = null; }
+    const m = /function hdlDiagErr\([\s\S]*?\n {2}\}\n/.exec(src), ms = /function sessionRefusalText\([\s\S]*?\n {2}\}\n/.exec(src);
+    let f = null, g = null;
+    try { if (m && ms) { const c = { }; vm.createContext(c); vm.runInContext(ms[0] + m[0] + ';globalThis.f = hdlDiagErr; globalThis.g = sessionRefusalText;', c); f = c.f; g = c.g; } } catch (e) { f = null; }
     ok('Diagnose: Fehlertext-Funktion hdlDiagErr vorhanden', !!f, 'fehlt');
     if (f) {
       const ctxRef = f('nicht erlaubt: keine Sitzung in diesem Kontext');
@@ -398,6 +496,15 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       const rd = f('Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt');
       ok('Diagnose: gesperrte Weiterleitung → benannt, ohne Adresse', /Weiterleitung/.test(rd) && !/https?:/.test(rd), rd);
       ok('Diagnose: sonstiger Fehler → „Netzwerkfehler“', f('Failed to fetch') === 'Netzwerkfehler', f('Failed to fetch'));
+      // H1-Abschluss: Ablehnung eines Sitzungsauftrags verständlich, ohne „Netzschutz“, mit „kein Abruf“
+      for (const why of ['Sitzungsgrenze nicht darstellbar', 'Ziel außerhalb der Sitzungsgrenze', 'Ziel außerhalb der Sitzungsgrenze (Schema)', 'Zugangsdaten in der Adresse',
+        'keine Sitzung in diesem Kontext', 'Sitzungswunsch unklar', 'Dokument unbekannt']) {
+        const t = f('nicht erlaubt: ' + why);
+        ok('Diagnose: „' + why + '“ → „nicht zulässig (… – kein Abruf)“, nicht „Netzschutz“', /^nicht zulässig \(.*kein Abruf\)$/.test(t) && !/Netzschutz/.test(t) && g('nicht erlaubt: ' + why) === t, t);
+      }
+      ok('Diagnose: Grenze nicht darstellbar wird als solche benannt', /Anmeldegrenze dieser Seite nicht darstellbar/.test(f('nicht erlaubt: Sitzungsgrenze nicht darstellbar')), '');
+      ok('Diagnose: Rücksetzfehler der Schutzregeln → benannt, nicht „Netzwerkfehler“', f('Schutzregeln konnten nicht zurückgesetzt werden') === 'Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)', f('Schutzregeln konnten nicht zurückgesetzt werden'));
+      ok('Ablehnungstext nur für Gründe der Sitzungsgrenze (Netzschutz, Netzwerkfehler → leer)', g('nicht erlaubt: Adresse im eigenen Netz') === '' && g('Failed to fetch') === '' && g('') === '', '');
     }
     // Hintergrund: gescheiterte Sitzungsanfrage meldet die Möglichkeit einer gesperrten Weiterleitung (ohne Adresse)
     const W = world();

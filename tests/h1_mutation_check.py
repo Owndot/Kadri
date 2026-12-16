@@ -100,7 +100,9 @@ H1 = {
               [(BG, "  if (typeof sender.url !== 'string' || typeof sender.origin !== 'string' || sender.origin === 'null') return null;",
                 "  if (typeof sender.origin !== 'string' || sender.origin === 'null') return null;"),
                (BG, "  try { d = new URL(sender.url); } catch (e) { return null; }", "  try { d = new URL(sender.url || tab.url); } catch (e) { return null; }"),
-               (BG, "  try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }", "  try { d = new URL(sender.url || sender.tab.url); u = new URL(m.url); } catch (e) { return false; }"),
+               # (H1-Abschluss: Port in sessionRefusal)
+               (BG, "  try { d = new URL(sender && typeof sender.url === 'string' ? sender.url : ''); u = new URL(m.url); } catch (e) { return 'Dokument unbekannt'; }",
+                "  try { d = new URL(sender && typeof sender.url === 'string' ? sender.url : sender.tab.url); u = new URL(m.url); } catch (e) { return 'Dokument unbekannt'; }"),
                (BG, "    const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';",
                 "    const from = (port.sender && (port.sender.url || (port.sender.tab && port.sender.tab.url))) || '';")],
               ['h1ctx'],
@@ -170,8 +172,9 @@ H1 = {
 # entfernen nur die neue Prüfung (S1 bleibt wegen guard() äquivalent), S1g zusätzlich die guard()-Zeile, M2x/M8x/M10x alle
 # Stellen (Originalersetzungen von M2/M8/M10 + S1+G bzw. S2).
 # (H1 A2-1: Zielprüfung heißt jetzt inSessionBoundary – dieselbe Schwächung: Site-Prüfung des Ziels entfernt)
-S1 = (BG, "  return !!site && inSessionBoundary(site, u.hostname);\n}", "  return !!site;\n}")
-S2 = (BG, "  if (u.protocol !== d.protocol || u.username || u.password) return false;", "  if (u.username || u.password) return false;")
+# (H1-Abschluss: die Prüfungen stehen in sessionRefusal – Port: dieselben Zeilen dort entfernt)
+S1 = (BG, "  if (!inSessionBoundary(site, u.hostname)) return 'Ziel außerhalb der Sitzungsgrenze';\n", "")
+S2 = (BG, "  if (u.protocol !== d.protocol) return 'Ziel außerhalb der Sitzungsgrenze (Schema)';\n", "")
 G = (BG, "  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;\n", "")
 H1.update({
     'H1-S1': ('zentrale Grenze: Site-Prüfung des Ziels fehlt (Typprobe weiter durch typeProbeRefusal geschützt)', [S1], ['h1ctx', 'probe'],

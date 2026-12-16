@@ -185,12 +185,24 @@ def need(case, origin, kind='b'):
     return True
 
 
-def judge(ctx, case, res, hops, cookies=ALL_HTTPS, final_ok=True):
-    """hops: Liste (tag, url, erwartung) mit erwartung 'session'|'session-auth'|'blocked'|'anon'.
-    Sperrfälle: 0 Anfragen beim Ziel UND Erreichbarkeitskontrolle; danach keine weiteren Schritte; nichts erreicht den Aufrufer."""
+def judge(ctx, case, res, hops, cookies=ALL_HTTPS, final_ok=True, reason=None):
+    """hops: Liste (tag, url, erwartung) mit erwartung 'session'|'session-auth'|'blocked'|'anon'|'refused'.
+    Sperrfälle: 0 Anfragen beim Ziel UND Erreichbarkeitskontrolle; danach keine weiteren Schritte; nichts erreicht den Aufrufer.
+    'refused' (H1-Abschluss): Sitzungsauftrag vor dem ersten Abruf abgelehnt – 0 Anfragen bei JEDEM Schritt (der erste mit
+    Erreichbarkeitskontrolle), Aufrufer erhält nur die Ablehnung (optional mit genau diesem Grund)."""
     seen = [(t, S.brief(S.by_tag(t))) for t, _, _ in hops]
     report(case, hops=[(t, len(h), [(x['method'], x['cookies'], x['auth'], x['pauth']) for x in h]) for t, h in seen],
            answer=res.get('status') or res.get('error'))
+    if any(w == 'refused' for _, _, w in hops):
+        t, url, _ = hops[0]
+        if not reach(ctx, url):
+            invalid('%s – erster Schritt %s für den Browser nicht erreichbar (Kontrolle), Ablehnung nicht prüfbar' % (case, t), '')
+            return
+        check('%s: vor dem ersten Abruf abgelehnt – NULL Anfragen bei allen %d Schritten' % (case, len(hops)), all(len(h) == 0 for _, h in seen), [(t, len(h)) for t, h in seen])
+        e = str(res.get('error', '')) if isinstance(res, dict) else ''
+        check('%s: Aufrufer erhält nur die Ablehnung%s (kein Status, keine Marke, keine Endadresse)' % (case, ' „' + reason + '“' if reason else ''),
+              bridge_error(res) and e.startswith('nicht erlaubt: ') and (not reason or e == 'nicht erlaubt: ' + reason) and not leaked(res, hops[-1][0]), res)
+        return
     blocked = False
     for (t, url, want), (_, h) in zip(hops, seen):
         if want == 'blocked':
@@ -229,11 +241,11 @@ def chain(spec):
     return urls[0], list(zip(tags, urls))
 
 
-def run_chain(ctx, fr, case, spec, wants, purpose='subtitle', method='GET', cookies=ALL_HTTPS, anonymous=None, final_ok=True):
+def run_chain(ctx, fr, case, spec, wants, purpose='subtitle', method='GET', cookies=ALL_HTTPS, anonymous=None, final_ok=True, reason=None):
     start, hops = chain(spec)
     res = send(fr, start, purpose, anonymous, method)
     time.sleep(0.25)
-    judge(ctx, case, res, [(t, u, w) for (t, u), w in zip(hops, wants)], cookies, final_ok and method == 'GET')
+    judge(ctx, case, res, [(t, u, w) for (t, u), w in zip(hops, wants)], cookies, final_ok and method == 'GET', reason)
     return res
 
 
@@ -350,7 +362,8 @@ def psl_matrix(ctx, pg):
 
 
 def context_matrix(ctx, pg):
-    """Ohne Erstkontext keine Sitzung: Weiterleitung bleibt, aber ohne Cookies und ohne Anmeldung; Diagnose C: keine Anfrage."""
+    """Ohne Erstkontext keine Sitzung: Sitzungsauftrag abgelehnt (H1-Abschluss), ausdrücklich anonym ohne Cookies und ohne
+    Anmeldung mit Weiterleitung; Diagnose C: keine Anfrage."""
     cases = [('iframe A unter fremder Hauptseite B', top(BW, page(AW)), 'www.kadri-a.test:18443/page'),
              ('iframe derselben Site (andere Origin)', top(AW, page(ASUB)), 'x.cdn.kadri-a.test:18443/page'),
              ('verschachtelt A → B → A', top(AW, top(BW, page(AW))), 'www.kadri-a.test:18443/page'),
@@ -361,8 +374,14 @@ def context_matrix(ctx, pg):
         base = AH if not sub or 'www.kadri-a' in sub else ASUB
         if not fr or not ready(fr, base):
             invalid('N4 Kontext %s: Testbrücke nicht erreicht' % label, ''); continue
-        run_chain(ctx, fr, 'N4 Kontext %s: A → B /b/ (anonym)' % label, [(AH, 'r'), (BH, 'b')], ['anon', 'anon'], final_ok=False)
-        run_chain(ctx, fr, 'N4 Kontext %s: A → A /b/ (anonym, auch dieselbe Site)' % label, [(AH, 'r'), (AW, 'b')], ['anon', 'anon'], final_ok=False)
+        # H1-Abschluss: Sitzungsauftrag (anonymous false) ohne Erstkontext → vor dem ersten Abruf abgelehnt (bis 2068173: anonym
+        # ausgeführt, Weiterleitung gefolgt). Ausdrücklich anonym → anonymer Vertrag wie bisher.
+        run_chain(ctx, fr, 'N4 Kontext %s: Sitzungsauftrag A → B /b/ → abgelehnt' % label, [(AH, 'r'), (BH, 'b')], ['refused', 'refused'],
+                  reason='keine Sitzung in diesem Kontext')
+        run_chain(ctx, fr, 'N4 Kontext %s: Sitzungsauftrag A → A /b/ → abgelehnt (auch dieselbe Site)' % label, [(AH, 'r'), (AW, 'b')], ['refused', 'refused'],
+                  reason='keine Sitzung in diesem Kontext')
+        run_chain(ctx, fr, 'N4 Kontext %s: ausdrücklich anonym A → B /b/' % label, [(AH, 'r'), (BH, 'b')], ['anon', 'anon'], anonymous=True, final_ok=False)
+        run_chain(ctx, fr, 'N4 Kontext %s: ausdrücklich anonym A → A /b/ (auch dieselbe Site)' % label, [(AH, 'r'), (AW, 'b')], ['anon', 'anon'], anonymous=True, final_ok=False)
         start, hops = chain([(AH, 'r'), (BH, 'b')])
         res = send(fr, start, 'diagnose', False)
         time.sleep(0.25)

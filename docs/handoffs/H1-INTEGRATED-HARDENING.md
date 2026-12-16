@@ -23,7 +23,7 @@ Ursache: **zwei verschiedene Definitionen von „dieselbe Site“** an einer Sic
 - Die Durchsetzung im Browser (DNR-Regeln 80/82, `excludedRequestDomains: [site]`) vergleicht per **Domain-Suffix**.
 
 Für jede Site mit eingebetteten öffentlichen Endungen weichen beide ab: `amazonaws.com` umfasst als Suffix auch
-`evil.s3.amazonaws.com`, laut PSL eine andere Site. Die gebündelte Liste enthält 842 solcher Sites. Zusätzlich: Dokumente,
+`evil.s3.amazonaws.com`, laut PSL eine andere Site. ~~Die gebündelte Liste enthält 842 solcher Sites.~~ *(Korrektur H1-Abschluss: nicht reproduzierbar, zurückgezogen. Reproduzierbar mit `node tools/psl-stats.js`: 155 Sites mit eingebetteten Endungen, 1 168 minimale Teilbäume; siehe `docs/PSL-FREIGABEABHAENGIGKEIT.md`.)* Zusätzlich: Dokumente,
 deren Host selbst eine öffentliche Endung ist (`github.io`, `s3.amazonaws.com`), oder Sites mit Regel `*.site` (`sch.uk`):
 Dort ist **jede** Unterdomain eine andere Site, was sich mit Domain-Suffixen überhaupt nicht ausdrücken lässt.
 

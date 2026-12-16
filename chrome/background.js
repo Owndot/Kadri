@@ -332,24 +332,34 @@ function typeProbeNote(key, type) {
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET', anonymous: false,
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
-// ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2) ----------
-// Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt. Sitzung nur,
-// wenn ALLES zugleich gilt (sonst credentials 'omit' bzw. für einzelne Zwecke gar keine Anfrage):
-//  - ausdrücklich freigegebener Zweck (SESSION_PURPOSES); leerer oder unbekannter Zweck: nie
+// ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2; H1-Abschluss: Ablehnung statt anonymem Ersatz) ----------
+// Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt.
+// Einstufung jeder Anfrage VOR dem ersten Abruf (Vertrag H1-Abschluss):
+//  - Sitzungsauftrag: Zweck mit Sitzungsvertrag (SESSION_PURPOSES) UND anonymous === false (boolesch; prelude.js setzt
+//    false, wenn der Aufrufer nicht ausdrücklich anonym verlangt) UND das Ziel gehört nach PSL zur Site des sendenden
+//    Dokuments (guard). Ein Sitzungsauftrag läuft entweder vollständig innerhalb der Sitzungsgrenze MIT Sitzung oder
+//    wird vor dem ersten Abruf abgelehnt (sessionRefusal) – nie still anonym, kein anonymer Wiederholungsversuch.
+//  - Anonymer Auftrag: anonymous === true (ausdrücklich), Zweck ohne Sitzungsvertrag (leer/unbekannt: nie Sitzung) oder
+//    Ziel einer fremden Site (Anmeldung gibt es nur an die Seite selbst, P0). Bisheriger, eingeschränkter anonymer
+//    Vertrag: credentials 'omit', Weiterleitungen erlaubt, Netzschutz (guard, netGuard) unverändert.
+//  - Unklarer Auftrag: anonymous nicht boolesch bei einem Zweck mit Sitzungsvertrag → Ablehnung ('Sitzungswunsch unklar').
+// Sitzung nur, wenn ALLES zugleich gilt (sonst Ablehnung des Sitzungsauftrags):
 //  - Absender = Inhaltsskript dieser Erweiterung in einem Tab, mit vollständigen Angaben des Browsers
-//    (runtime.Port.sender: id, tab.id, frameId, url, origin, documentLifecycle) – fehlt eine, gibt es keine Sitzung
+//    (runtime.Port.sender: id, tab.id, frameId, url, origin, documentLifecycle, documentId) – fehlt eine: keine Sitzung
 //    (fail closed; kein Rückfall auf tab.url, keine Ersatzheuristik)
 //  - aktives Dokument (documentLifecycle 'active'; nicht prerender, Cache oder im Entladen)
 //  - Hauptfenster (frameId 0), Herkunft nicht opak, Herkunft = Origin der Dokumentadresse, Tab-Adresse mit derselben
 //    Origin (sonst inkonsistenter Schnappschuss, z. B. Navigation)
-//  - Ziel http(s) mit demselben Schema wie das Dokument und derselben Site (PSL) – genauer: innerhalb der Sitzungsgrenze
-//    (inSessionBoundary, H1 A2-1); Dokumente auf einer öffentlichen Endung selbst (github.io) bekommen keine Sitzung
-//  - der Aufrufer hat keine anonyme Anfrage verlangt (anonymous: true bleibt; anonymous: false erlaubt nie etwas)
+//  - die Sitzungsgrenze der Site ist mit den Sperrregeln darstellbar (pslBoundary; nicht bei Dokumenten direkt auf einer
+//    öffentlichen Endung wie github.io oder unter einer eigenen Platzhalterregel *.site)
+//  - Ziel http(s) mit demselben Schema wie das Dokument, ohne Zugangsdaten in der Adresse und innerhalb der
+//    Sitzungsgrenze (inSessionBoundary, H1 A2-1: nicht in einem eingebetteten fremden Teilbaum wie s3.amazonaws.com
+//    oder einem Platzhalterknoten wie compute.amazonaws.com)
 // Eingebettete und opake Dokumente erhalten vom Browser je nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen
-// andere Cookies; das bildet Kadri nicht nach, sondern sendet dort keine Sitzung. Der Zweck kommt vom Inhaltsskript
-// (prelude.js, feste Liste); er öffnet nichts allein – ohne den Kontext oben bleibt jede Anfrage anonym.
-// Wert = Verhalten, wenn der Aufrufer eine Sitzung wollte, sie aber nicht zulässig ist: 'anon' (anonym ausführen) oder
-// 'refuse' (nicht ausführen: anonym wäre irreführend – Typprobe, Diagnose „mit Browsersitzung“).
+// andere Cookies; das bildet Kadri nicht nach – ein Sitzungsauftrag von dort wird abgelehnt. Der Zweck kommt vom
+// Inhaltsskript (prelude.js, feste Liste); er öffnet nichts allein.
+// Wert = Verhalten bei einem Ziel einer FREMDEN Site trotz anonymous: false: 'anon' (anonym nach dem bisherigen Vertrag)
+// oder 'refuse' (nicht ausführen: anonym wäre irreführend – Typprobe, Diagnose „mit Browsersitzung“).
 const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
   'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
 // Adresse des anfragenden Dokuments (URL) – nur bei vollständigen, stimmigen Angaben des Browsers; sonst null.
@@ -376,16 +386,25 @@ function firstPartyContext(sender) {
   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
   return t.origin === d.origin;
 }
+// Warum darf dieser Sitzungsauftrag keine Sitzung mitnehmen? → Grund (Text) oder '' (Sitzung zulässig). Nach guard.
+// Die Reihenfolge bestimmt nur den Text; jeder Grund führt zur Ablehnung vor dem ersten Abruf.
+function sessionRefusal(m, sender) {
+  let d, u;
+  try { d = new URL(sender && typeof sender.url === 'string' ? sender.url : ''); u = new URL(m.url); } catch (e) { return 'Dokument unbekannt'; }
+  if (d.protocol !== 'https:' && d.protocol !== 'http:') return 'Dokument unbekannt';
+  const site = baseDomain(d.hostname);
+  if (!site || !pslBoundary(site)) return 'Sitzungsgrenze nicht darstellbar';
+  if (u.username || u.password) return 'Zugangsdaten in der Adresse';
+  if (u.protocol !== d.protocol) return 'Ziel außerhalb der Sitzungsgrenze (Schema)';
+  // H1 A2-1: Ziel muss in der Sitzungsgrenze liegen, wie die Sperrregeln sie ziehen (nicht nur dieselbe pslBase)
+  if (!inSessionBoundary(site, u.hostname)) return 'Ziel außerhalb der Sitzungsgrenze';
+  if (!firstPartyContext(sender)) return 'keine Sitzung in diesem Kontext';
+  return '';
+}
 // Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).)
 function sessionAllowed(m, sender) {
   if (m.anonymous !== false || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
-  if (!firstPartyContext(sender)) return false;
-  let d, u;
-  try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
-  if (u.protocol !== d.protocol || u.username || u.password) return false;
-  const site = baseDomain(d.hostname);
-  // H1 A2-1: Ziel muss in der Sitzungsgrenze liegen, wie die Sperrregeln sie ziehen (nicht nur dieselbe pslBase)
-  return !!site && inSessionBoundary(site, u.hostname);
+  return sessionRefusal(m, sender) === '';
 }
 // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
 const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
@@ -446,12 +465,19 @@ api.runtime.onConnect.addListener((port) => {
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
     const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
     // H1-NOGO N-H1-6: Sitzung nur auf den ausdrücklichen, booleschen Wunsch anonymous: false. Fehlt der Wert oder ist er
-    // kein Boolean, gibt es nie eine Sitzung; für 'refuse'-Zwecke (Typprobe, Diagnose C) dann gar keine Anfrage.
+    // kein Boolean, gibt es nie eine Sitzung; bei einem Zweck mit Sitzungsvertrag dann gar keine Anfrage (H1-Abschluss).
     const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
+    const contracted = typeof m.purpose === 'string' && Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose);
     let no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
-    if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
-    // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed – sonst anonym bzw. für 'refuse'-Zwecke gar nicht
+    if (!no && unclear && contracted) no = 'Sitzungswunsch unklar';
+    // H1-Abschluss: Sitzungsauftrag (Zweck mit Sitzungsvertrag, anonymous false, Ziel auf der Site des Dokuments – guard
+    // ließ m.anonymous auf false; ohne Dokumentadresse setzt guard es auf true und m.site bleibt leer) → mit Sitzung
+    // innerhalb der Grenze oder Ablehnung HIER, vor Regeln und Abruf. Kein anonymer Ersatz, kein Wiederholungsversuch.
+    if (!no && asked && contracted && !m.site) no = 'Dokument unbekannt';
+    if (!no && asked && contracted && m.anonymous === false) no = sessionRefusal(m, port.sender);
+    // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed (zweite, unabhängige Auswertung derselben Regeln)
     const session = !no && sessionAllowed(m, port.sender);
+    if (!no && asked && contracted && m.anonymous === false && !session) no = 'keine Sitzung in diesem Kontext';
     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
     m.anonymous = !session;
     if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
@@ -480,7 +506,11 @@ api.runtime.onConnect.addListener((port) => {
         credSites.clear();
         await stripUpdate();
         unlock(true);
-      } catch (e) { credSites.clear(); netReady = null; ac.abort(); unlock(false); throw e; }
+      } catch (e) {
+        credSites.clear(); netReady = null; ac.abort(); unlock(false);
+        // H1-NOGO N-H1-8: wahrheitsgemäß melden (nicht als Netzwerkfehler); die Antwort wird verworfen
+        throw new Error('Schutzregeln konnten nicht zurückgesetzt werden');
+      }
     };
     try {
       if (m.timeout > 0) tm = setTimeout(() => { timedOut = true; ac.abort(); }, m.timeout);

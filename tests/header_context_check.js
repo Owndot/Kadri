@@ -152,7 +152,8 @@ async function runHeaderTests(source, runtime) {
     const h=setup(), d=deferred(); h.setHold(d); await tick();
     const a=h.req('https://a.test/page','https://a.test/hold'); await tick();
     const b=h.req('https://b.test/page','https://b.test/check');
-    const c=h.req('https://c.test/page','https://c.test/check',{purpose:'player-resolve'});
+    // (ausdrücklich anonym: ohne booleschen anonymous-Wert lehnt Kadri einen Zweck mit Sitzungsvertrag seit H1-Abschluss ab)
+    const c=h.req('https://c.test/page','https://c.test/check',{purpose:'player-resolve',anonymous:true});
     d.resolve(); await Promise.all([a.done,b.done,c.done]);
     assert(h.calls[1].u.includes('c.test'),'player resolution did not get queue priority');
     output.push('player resolution precedes queued background work');

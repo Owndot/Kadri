@@ -158,12 +158,25 @@
     }
     return out;
   }
+  // H1-Abschluss: Ein Sitzungsauftrag (Abruf „mit Browsersitzung“ an die eigene Seite) läuft mit Sitzung oder wird vor
+  // dem ersten Abruf abgelehnt – nie still ohne Anmeldung. → verständlicher Grund für die Oberfläche, sonst ''. Nie mit
+  // Adresse. (Gründe aus chrome/background.js sessionRefusal und Anfragebehandlung.)
+  function sessionRefusalText(msg) {
+    const t = String(msg || '');
+    if (!/^nicht erlaubt: /.test(t)) return '';
+    if (/Sitzungsgrenze nicht darstellbar/.test(t)) return 'nicht zulässig (Anmeldegrenze dieser Seite nicht darstellbar – kein Abruf)';
+    if (/außerhalb der Sitzungsgrenze|Zugangsdaten in der Adresse/.test(t)) return 'nicht zulässig (Ziel außerhalb der Anmeldegrenze – kein Abruf)';
+    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar|Dokument unbekannt/.test(t)) return 'nicht zulässig (in diesem Kontext – kein Abruf)';
+    return '';
+  }
   // H1-NOGO N-H1-8: Fehlertext wahrheitsgemäß nach dem Grund des Hintergrunds (nie mit Adresse). Eine Sitzung, die in
   // diesem Kontext nicht zulässig ist (Rahmen, fremde Site, Absenderangaben unvollständig), ist kein Netzschutz.
   function hdlDiagErr(msg) {
     const t = String(msg || '');
-    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar/.test(t)) return 'nicht zulässig (in diesem Kontext)';
+    const s = sessionRefusalText(t);
+    if (s) return s;
     if (/^nicht erlaubt/.test(t)) return 'gesperrt (Netzschutz)';
+    if (/Schutzregeln konnten nicht zurückgesetzt werden/.test(t)) return 'Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)';
     if (/Weiterleitung/.test(t)) return 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt';
     return 'Netzwerkfehler';
   }
@@ -560,7 +573,7 @@
           timeout: 4000,
           onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.finalUrl) finish(r.finalUrl, desc(r.status, r.finalUrl)); },
           onload: (r) => finish((r && r.finalUrl) || u, desc(r && r.status, r && r.finalUrl)),
-          onerror: () => finish(u, 'Anfrage abgelehnt'),
+          onerror: (r) => finish(u, (typeof sessionRefusalText === 'function' && sessionRefusalText(r && r.error)) || 'Anfrage abgelehnt'),
           ontimeout: () => finish(u, 'Zeitüberschreitung'),
         });
       } catch (e) { finish(u, 'nicht möglich'); }

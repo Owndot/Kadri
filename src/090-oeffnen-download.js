@@ -145,7 +145,13 @@
           if (!allowed(target)) { dlBusy = false; return; }
           if (r && r.status >= 200 && r.status < 300 && big(b)) ok(b, target); else viaPage();
         },
-        onerror: viaPage, onabort: fail });
+        // H1-Abschluss: Hat Kadri den Sitzungsauftrag vor dem Abruf abgelehnt (Anmeldegrenze nicht darstellbar, Kontext),
+        // gibt es keinen Ersatzweg – weder anonym noch über die Seite; nur der Grund (ohne Adresse).
+        onerror: (r) => {
+          const why = typeof sessionRefusalText === 'function' ? sessionRefusalText(r && r.error) : '';
+          if (why) { dlBusy = false; toast('Download ' + why); return; }
+          viaPage();
+        }, onabort: fail });
     } catch (e) { viaPage(); }
   }
 

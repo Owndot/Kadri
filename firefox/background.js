@@ -142,9 +142,11 @@ function guard(m, fromUrl) {
 // ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2; gleiche Regeln wie chrome/background.js) ----------
 // Sitzung (Cookies, HTTP-Anmeldung) nur bei freigegebenem Zweck, vollständigen und stimmigen Absenderangaben des Browsers
 // (id, tab.id, frameId, url, origin, documentLifecycle 'active'), Hauptfenster, nicht opaker Herkunft, Tab mit derselben
-// Origin und Ziel mit demselben Schema und derselben Site. Sonst anonym (credentials 'omit') bzw. keine Anfrage.
-// Firefox liefert documentLifecycle laut Dokumentation nicht: Hier läuft damit jede Anfrage ohne Sitzung bzw. wird für
-// 'refuse'-Zwecke abgelehnt (fail closed, im echten Firefox nicht geprüft). prelude.js gibt den Zweck weiter (N-H1-4).
+// Origin und Ziel mit demselben Schema und derselben Site. Ein Sitzungsauftrag ohne diese Voraussetzungen wird vor dem
+// Abruf abgelehnt (H1-Abschluss); anonym ('omit') laufen nur ausdrücklich anonyme Aufträge, Zwecke ohne Sitzungsvertrag
+// und Ziele fremder Sites.
+// Firefox liefert documentLifecycle laut Dokumentation nicht: Hier wird damit jeder Sitzungsauftrag abgelehnt (fail
+// closed, im echten Firefox nicht geprüft; Firefox bleibt gesperrt). prelude.js gibt den Zweck weiter (N-H1-4).
 const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
   'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
 function senderDocument(sender) {
@@ -199,11 +201,17 @@ api.runtime.onConnect.addListener((port) => {
     if (m.t === 'abort') { ac.abort(); return; }
     if (m.t !== 'req') return;
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
-    // N-H1-6: Sitzung nur auf booleschen Wunsch anonymous: false; unklarer Wunsch → 'refuse'-Zwecke gar nicht
+    // N-H1-6: Sitzung nur auf booleschen Wunsch anonymous: false; unklarer Wunsch bei einem Zweck mit Sitzungsvertrag →
+    // gar keine Anfrage. H1-Abschluss (gleicher Vertrag wie chrome/background.js): Ein Sitzungsauftrag (Zweck mit
+    // Sitzungsvertrag, anonymous false, Ziel auf der Site des Dokuments) läuft mit Sitzung oder wird vor dem Abruf
+    // abgelehnt – nie still anonym. Ohne documentLifecycle (Firefox) heißt das: jeder Sitzungsauftrag wird abgelehnt.
     const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
+    const contracted = typeof m.purpose === 'string' && Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose);
     let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : '');
-    if (!no && unclear && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'Sitzungswunsch unklar';
+    if (!no && unclear && contracted) no = 'Sitzungswunsch unklar';
+    if (!no && asked && contracted && !m.site) no = 'Dokument unbekannt';
     const session = !no && sessionAllowed(m, port.sender);
+    if (!no && asked && contracted && m.anonymous === false && !session) no = 'keine Sitzung in diesem Kontext';
     if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
     m.anonymous = !session;
     if (no) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }

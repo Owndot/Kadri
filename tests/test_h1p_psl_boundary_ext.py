@@ -11,9 +11,13 @@ Vertrag nach der Korrektur:
     global.ssl.fastly.net, os.hedmark.no, IDN-Endungen), nicht nach erlaubten Schritten, nicht mit Challenge (401), nicht mit
     abschließendem Punkt oder Großschreibung. Beim gesperrten Ziel kommt NULL an; der Aufrufer erhält nur einen Fehler.
   - Gleiche Site (cdn.amazonaws.com, cdn.fastly.net) bleibt mit Sitzung erreichbar (Positivkontrollen).
-  - Dokumente direkt auf einer öffentlichen Endung (github.io, s3.amazonaws.com): keine Sitzung – jede Anfrage dort läuft
-    ohne Cookies und ohne Authorization (anonymer Vertrag), Diagnose „mit Browsersitzung“ wird verweigert.
-  - Ziel ist der reine Namensknoten eines Platzhalters (compute.amazonaws.com): anonym statt Sitzung.
+  - H1-Abschluss (Vertrag, Produktentscheidung): Dokumente direkt auf einer öffentlichen Endung (github.io,
+    s3.amazonaws.com) haben keine darstellbare Sitzungsgrenze. Ein Sitzungsauftrag (anonymous false, Zweck mit
+    Sitzungsvertrag) wird dort JE ZWECK vor dem ersten Abruf abgelehnt – NULL Anfragen bei jedem Schritt, auch zum eigenen
+    Host; kein anonymer Ersatz. Ausdrücklich anonyme Aufträge laufen nach dem anonymen Vertrag (ohne Cookies und ohne
+    Authorization, Weiterleitung gefolgt). (Bis 2068173: Sitzungsauftrag lief dort anonym – Originalprüfer g1/g1b.)
+  - Ziel ist der reine Namensknoten eines Platzhalters (compute.amazonaws.com): Sitzungsauftrag abgelehnt, ausdrücklich
+    anonym möglich.
   - Während der Kopfphase steht Regel 85 (block, nur Kadris eigene Anfragen); danach Grundstellung.
 
 Echter Chromium mit der ungepackten Testfassung (KADRI_EXT, background.js byte-gleich mit dist/chrome), echte lokale Server
@@ -88,9 +92,9 @@ def open_doc(pg, base):
     return fr
 
 
-def run(ctx, fr, case, spec, wants, purpose='subtitle', anonymous=False, final_ok=True):
+def run(ctx, fr, case, spec, wants, purpose='subtitle', anonymous=False, final_ok=True, reason=None):
     # anonymous=False: ausdrücklicher Sitzungswunsch (N-H1-6) – geprüft wird, was der Browser tatsächlich sendet
-    return H.run_chain(ctx, fr, case, spec, wants, purpose=purpose, cookies=SESSION, anonymous=anonymous, final_ok=final_ok)
+    return H.run_chain(ctx, fr, case, spec, wants, purpose=purpose, cookies=SESSION, anonymous=anonymous, final_ok=final_ok, reason=reason)
 
 
 def embedded(ctx, pg, sw):
@@ -111,8 +115,12 @@ def embedded(ctx, pg, sw):
     run(ctx, fr, 'A2-1 Großschreibung EVIL.S3.AMAZONAWS.COM', [(AWW, 'r'), (EVILUP, 'b')], ['session', 'blocked'])
     if need('A2-1 Positivkontrolle', ACDN):
         run(ctx, fr, 'A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com', [(AWW, 'r'), (ACDN, 'b')], ['session', 'session-auth'])
-    # Ziel = Namensknoten des Platzhalters: gehört zur Site, liegt aber im gesperrten Teilbaum → anonym, nie Sitzung
-    run(ctx, fr, 'A2-1 Ziel compute.amazonaws.com (Platzhalter-Knoten) → anonym', [(CMPQ, 'm')], ['anon'])
+    # Ziel = Namensknoten des Platzhalters: gehört zur Site, liegt aber im gesperrten Teilbaum → Sitzungsauftrag abgelehnt
+    # (H1-Abschluss; bis 2068173 anonym ausgeführt), ausdrücklich anonym bleibt der anonyme Vertrag
+    for p in PURPOSES:
+        run(ctx, fr, 'Vertrag %s: Ziel compute.amazonaws.com (Platzhalter-Knoten) → abgelehnt' % p, [(CMPQ, 'm')], ['refused'], purpose=p,
+            reason='Ziel außerhalb der Sitzungsgrenze')
+    run(ctx, fr, 'Vertrag: Ziel compute.amazonaws.com ausdrücklich anonym → anonym', [(CMPQ, 'm')], ['anon'], anonymous=True)
     # Regel 85 während der gehaltenen Kopfphase
     t1, t2 = H.tag('hold'), H.tag('hold')
     H.held(fr, H.R(AWW, H.F(EVIL, 'b', t2), t1, hold=3000), anonymous=False)
@@ -142,19 +150,26 @@ def embedded(ctx, pg, sw):
 
 
 def suffix_documents(ctx, pg, sw):
-    """Dokument direkt auf einer öffentlichen Endung: keine Sitzung, nur anonym (auch zum eigenen Host)."""
+    """H1-Abschluss: Dokument direkt auf einer öffentlichen Endung – Sitzungsauftrag je Zweck vor dem ersten Abruf
+    abgelehnt (auch zum eigenen Host, auch mit fremder Weiterleitung); ausdrücklich anonym nach dem anonymen Vertrag."""
     for doc, nxt in [(GH, GHX), (S3, EVIL)]:
         fr = open_doc(pg, doc)
         if not fr:
             continue
-        name = doc.split('//')[1].split(':')[0]
-        run(ctx, fr, 'A2-1 Dokument auf %s: eigener Host → anonym' % name, [(doc, 'm')], ['anon'])
-        run(ctx, fr, 'A2-1 Dokument auf %s → %s: alle Schritte anonym' % (name, nxt.split('//')[1].split(':')[0]), [(doc, 'r'), (nxt, 'm')], ['anon', 'anon'])
+        name, nname = doc.split('//')[1].split(':')[0], nxt.split('//')[1].split(':')[0]
+        for p in PURPOSES:
+            run(ctx, fr, 'Vertrag %s: Dokument auf %s, eigener Host → abgelehnt' % (p, name), [(doc, 'm')], ['refused'], purpose=p,
+                reason='Sitzungsgrenze nicht darstellbar')
+            run(ctx, fr, 'Vertrag %s: Dokument auf %s → %s → abgelehnt' % (p, name, nname), [(doc, 'r'), (nxt, 'm')], ['refused', 'refused'], purpose=p,
+                reason='Sitzungsgrenze nicht darstellbar')
+        # Ausdrücklich anonym: anonymer Vertrag (eigener Host, Weiterleitung zu fremder Site gefolgt)
+        run(ctx, fr, 'Vertrag: Dokument auf %s, ausdrücklich anonym → eigener Host anonym' % name, [(doc, 'm')], ['anon'], anonymous=True)
+        run(ctx, fr, 'Vertrag: Dokument auf %s → %s ausdrücklich anonym: alle Schritte anonym' % (name, nname), [(doc, 'r'), (nxt, 'm')], ['anon', 'anon'], anonymous=True)
         t = H.tag('diag')
         res = H.send(fr, H.F(doc, 'm', t), 'diagnose', False)
         time.sleep(0.25)
-        check('A2-1 Dokument auf %s: Diagnose mit Browsersitzung verweigert, kein Abruf' % name,
-              'keine Sitzung' in str(res.get('error', '')) and not S.by_tag(t), {'res': res, 'hits': len(S.by_tag(t))})
+        check('Vertrag: Dokument auf %s: Diagnose mit Browsersitzung abgelehnt (Grenze nicht darstellbar), kein Abruf' % name,
+              res.get('error') == 'nicht erlaubt: Sitzungsgrenze nicht darstellbar' and not S.by_tag(t), {'res': res, 'hits': len(S.by_tag(t))})
     H.final_rules(sw, 'A2-1 nach Dokumenten auf öffentlichen Endungen')
 
 
