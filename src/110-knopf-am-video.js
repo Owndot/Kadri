@@ -94,6 +94,7 @@
   let quiet = 0, tickN = 0;
   document.addEventListener('play', () => { quiet = 0; }, true);
   function tick() {
+    if (diagSession) diagSession.check();
     tickN++;
     if (quiet > 5 && tickN % 5 && !vp) return;
     if (hostEl && !hostEl.isConnected) attachHost();   // von der Seite entfernt? Wieder einsetzen.

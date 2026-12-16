@@ -1,8 +1,10 @@
   // ---------- Diagnose auch ohne Button: über das Violentmonkey-Menü ----------
-  function biggestVideo() {
+  function diagVideo() {
+    if (active && active.isConnected) return active;
+    const videos = allVideos();
     let best = null, area = 0;
-    allVideos().forEach((v) => { const a = visibleArea(v); if (a > area) { area = a; best = v; } });
-    return best || allVideos()[0] || null;
+    videos.forEach((v) => { const a = visibleArea(v); if (a > area) { area = a; best = v; } });
+    return best || videos[0] || null;
   }
   function videoReport() {
     const vids = allVideos();
@@ -50,7 +52,7 @@
       .replace(/[A-Za-z0-9_\-~.%+=]{24,}/g, (s) => (/[0-9]/.test(s) && /[A-Za-z]/.test(s) && !/^[a-z]+(\.[a-z]+)+$/i.test(s) ? s.slice(0, 4) + '…' : s));
   }
   // Ende einer Adresse für die Diagnose: ERST bereinigen, dann kürzen (sonst bliebe vom „?token=…“ nur der Wert übrig)
-  const urlTail = (u, n) => '…' + diagUrl(u).slice(-n);
+  const urlTail = (u, n) => '…' + diagUrl(u).replace(/^https?:\/\/[^/]+/, '').slice(-n);
   // ---------- Anonymisierte Diagnose (zum Weitergeben) ----------
   // Aus festen technischen Feldern neu zusammengesetzt – NICHT aus der Diagnose oben gefiltert. Keine Hostnamen,
   // Seitenadressen, Pfade, Abfragen, Video-Kennungen, Seitentitel oder Dateinamen. Danach entfernt ein Sicherheitsfilter
@@ -120,7 +122,7 @@
       ' · gemeldete Listen ' + netSeen.pl + ' · per Typ erkannt ' + netSeen.src +
       (IN_FRAME && fui.n ? ' · Knopf/Auswahl ' + (fui.local ? 'hier (Rückfall)' : fui.mode === 'remote' ? 'im Hauptfenster' : fui.mode === 'busy' ? 'nicht nötig' : 'hier') : '') +
       (!IN_FRAME && fuiTop.regs.size ? ' · Video in eingebettetem Fenster: ' + fuiTop.regs.size + ' – dessen Diagnose: lange auf ▶ drücken' : ''));
-    const v = active || biggestVideo();
+    const v = diagVideo();
     if (v) {
       let cs = '';
       try { cs = v.currentSrc || ''; } catch (e) {}
@@ -229,11 +231,14 @@
   function diagAnon() {
     try { return buildAnonReport(); } catch (e) { return 'Kadri – anonymisierte Diagnose: Fehler'; }
   }
+  function diagBrowser() {
+    const ua = navigator.userAgent, bm = /(Chrome|Firefox)\/(\d+)/.exec(ua);
+    return (bm ? bm[1] + ' ' + bm[2] : '?') + (/Android/.test(ua) ? ' · Android' : '');
+  }
   function buildAnonReport() {
     const L = [];
     L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.30');
-    const ua = navigator.userAgent, bm = /(Chrome|Firefox)\/(\d+)/.exec(ua);
-    L.push('Browser: ' + (bm ? bm[1] + ' ' + bm[2] : '?') + (/Android/.test(ua) ? ' · Android' : '') + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
+    L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
     const p = vp;
@@ -271,63 +276,140 @@
     hdlDiags.forEach((d, i) => L.push(' ' + (i + 1) + '. ' + hdlDiagText(d)));
     return anonScrub(L.join('\n'));
   }
-  // Ein Dialog pro Dokument. Auch vor dem Einfrieren im Zurück-/Vorwärts-Cache leeren.
+  // Eine Sitzung pro Dokument. Ein laufender Browserauftrag überlebt den Dialog.
   function closeDiag(container = root) {
-    const box = container && container.querySelector('.diag');
-    if (!box) return;
-    box.querySelector('textarea').value = '';
-    box.remove();
+    if (diagSession && (container === root || container.contains(diagSession.box))) diagSession.dispose();
   }
   addEventListener('pagehide', () => closeDiag());
 
   function showDiagBox() {
     ui();
     closeDiag();
-    const box = h('div', { class: 'diag' });
-    const ta = h('textarea', { readonly: 'readonly' });
+    const previous = root.activeElement || document.activeElement;
+    const box = h('div', { class: 'diag', role: 'dialog', 'aria-labelledby': 'diag-title' });
+    const ta = h('textarea', { readonly: 'readonly', 'aria-label': 'Diagnosebericht' });
     const status = h('div', { role: 'status' });
-    ta.value = diagAnon();
     const copy = h('button', { class: 'dfull' }, 'Vollständige Diagnose kopieren (mit Adressen)');
     const anon = h('button', { class: 'danon' }, 'Anonymisiert kopieren');
     const close = h('button', null, 'Schließen');
+    const events = new AbortController();
+    let snapshot, state = clipboardBusy ? 'prior' : 'idle';
 
-    // Kein copyText-Ersatzfeld im DOM der Website. Bei Ablehnung bleibt nur die Auswahl im Dialog.
-    // Eine verspätete Clipboard-Antwort darf nicht den Status einer neueren Auswahl überschreiben.
-    let selection = 0;
-    async function copyReport(full) {
-      const id = ++selection;
-      status.textContent = '';
+    // Nur bereits sichtbare Berichte überwachen. Kein resolve, kein DOM-Scan im Takt.
+    function remember() {
+      const v = diagVideo();
+      const media = Array.from(new Set([v, vp && vp.orig, vp && vp.vid].filter(Boolean)));
+      if (snapshot) snapshot.events.abort();
+      snapshot = { events: new AbortController(), href: location.href, active, count: lastVidCount,
+        player: vp, url: vp && vp.cur, video: vp && vp.vid,
+        media: media.map(el => ({ el, src: el.src, current: el.currentSrc, stream: el.srcObject, connected: el.isConnected })) };
+      for (const el of media) {
+        el.addEventListener('emptied', invalidate, { signal: snapshot.events.signal });
+        el.addEventListener('loadstart', invalidate, { signal: snapshot.events.signal });
+      }
+    }
+    function check() {
+      if (!box.isConnected) { dispose(); return; }
+      const s = snapshot;
+      if (s && (s.href !== location.href || s.active !== active || s.count !== lastVidCount ||
+        s.player !== vp || s.url !== (vp && vp.cur) || s.video !== (vp && vp.vid) ||
+        s.media.some(({ el, src, current, stream, connected }) => el.src !== src || el.currentSrc !== current ||
+          el.srcObject !== stream || el.isConnected !== connected))) invalidate();
+    }
+    function invalidate() {
+      if (!snapshot) return;
+      snapshot.events.abort();
+      snapshot = null;
+      ta.value = '';
+      state = 'idle';
+      render('Seite oder Video gewechselt. Bitte neu auswählen.');
+    }
+    function dispose() {
+      if (diagSession !== session) return;
+      events.abort();
+      if (snapshot) snapshot.events.abort();
+      diagSession = snapshot = null;
+      ta.value = status.textContent = '';
+      box.remove();
+      if (previous && previous.isConnected) previous.focus({ preventScroll: true });
+    }
+
+    // Volltexte nur direkt im echten Klick. Höchstens eine anonyme Folgekopie,
+    // nur solange die Auswahl noch gilt. Die Browseraktivierung kann dann fehlen.
+    function render(message) {
+      copy.disabled = clipboardBusy;
+      anon.disabled = state === 'queued' || state === 'anon';
+      status.textContent = [message && tr(message),
+        clipboardBusy && state !== 'queued' && tr('Kopie läuft. Schließen bricht sie nicht ab.')].filter(Boolean).join(' ');
+    }
+    function finished(ok) {
+      check();
+      if (diagSession !== session) return;
+      const action = state;
+      state = 'idle';
+      if (action === 'queued') {
+        submit(false);
+      } else if (action === 'prior' || !snapshot) {
+        render(snapshot ? 'Vorheriger Kopiervorgang beendet.' : 'Seite oder Video gewechselt. Bitte neu auswählen.');
+      } else if (ok) {
+        render(action === 'full' ? 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben'
+          : 'Anonymisierte Diagnose kopiert');
+      } else {
+        ta.select();
+        render('Bitte manuell kopieren. In der Zwischenablage kann noch die Vollfassung stehen.');
+      }
+    }
+    function submit(full) {
+      state = full ? 'full' : 'anon';
+      writeClipboard(ta.value);
+      if (clipboardBusy) render();
+    }
+    function choose(full) {
+      if (diagSession !== session || !box.isConnected || (full ? copy : anon).disabled) return;
       try {
         ta.value = full ? fullReport() : diagAnon();
+        remember();
       } catch (e) {
+        if (snapshot) snapshot.events.abort();
+        snapshot = null;
         ta.value = '';
-        status.textContent = tr('Diagnose konnte nicht erstellt werden');
+        state = 'idle';
+        render('Diagnose konnte nicht erstellt werden');
         return;
       }
       ta.select();
-      try {
-        await navigator.clipboard.writeText(ta.value);
-        if (id === selection) status.textContent = tr(full
-          ? 'Vollständige Diagnose kopiert – enthält Adressen, nur bewusst weitergeben'
-          : 'Anonymisierte Diagnose kopiert');
-      } catch (e) {
-        if (id === selection) status.textContent = tr('Bitte den markierten Text manuell kopieren');
+      if (!clipboardBusy) submit(full);
+      else {
+        state = 'queued';
+        render('Noch nicht kopiert. Die anonyme Kopie folgt nach der laufenden Kopie, solange der Bericht offen bleibt.');
       }
     }
-    copy.addEventListener('click', (e) => { if (e.isTrusted === true && box.isConnected) copyReport(true); });
-    anon.addEventListener('click', () => copyReport(false));
-    close.addEventListener('click', () => closeDiag());
-    // Im Player darf das Kontextmenü zur manuellen Textauswahl geöffnet werden.
+    const session = { box, dispose, check, finished };
+    diagSession = session;
+    ta.value = diagAnon();
+    remember();
+    render();
+    for (const event of ['popstate', 'hashchange']) addEventListener(event, invalidate, { signal: events.signal });
+    if (window.navigation) window.navigation.addEventListener('currententrychange', invalidate, { signal: events.signal });
+    copy.addEventListener('click', (e) => { if (e.isTrusted === true) choose(true); });
+    anon.addEventListener('click', () => choose(false));
+    close.addEventListener('click', dispose);
+    box.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dispose(); }
+    });
     ta.addEventListener('contextmenu', (e) => e.stopPropagation());
-    box.append(h('div', { class: 'dh' }, 'Video-Assistent · Diagnose'), ta, status, h('div', { class: 'db' }, anon, copy, close));
+    box.append(h('div', { class: 'dh', id: 'diag-title' }, 'Video-Assistent · Diagnose'),
+      h('div', null, 'Die Vollfassung enthält Hosts, Pfade und ggf. IDs. Vor dem Teilen prüfen.'),
+      ta, status, h('div', { class: 'db' }, anon, copy, close));
     // Im Vollbild sind Geschwister des Players weder sichtbar noch anklickbar.
     const container = (vp && vp.wrap) || root;
     container.append(box);
     attachHost();
     if (!hostEl || !hostEl.isConnected || !box.getBoundingClientRect().height) throw new Error('Fenster nicht sichtbar');
+    ta.focus({ preventScroll: true });
   }
   function fullReport() {
-    const v = active || biggestVideo();
+    const v = diagVideo();
     return diag(v, resolve(v)) + '\n' + videoReport();
   }
   function openDiag() {
@@ -381,7 +463,7 @@
       'IDs am Video: ' + (r.ids.slice(0, 12).join(', ') || '-'),
       'Meta-Einträge: ' + metaCount + ' (Schlüssel: ' + metaMap.size + ') | API-Antworten: ' + bodiesRead + ' | Netzwerk-Quellen: ' + sources.length,
       'Videos auf der Seite: ' + allVideos().length,
-      'Browser: ' + navigator.userAgent.slice(0, 120),
+      'Browser: ' + diagBrowser(),
       'Reihenfolge beim Tippen (' + ((r.list || []).length) + '):',
     ].concat((r.list || []).map((x, i) => ' ' + (i + 1) + '. ' + x.how + ' | ' + typeShort(x.u) + ' | ' + hostOf(x.u) + ' ' + urlTail(x.u, 40)))
     .concat([

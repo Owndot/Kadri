@@ -151,20 +151,22 @@
 
   let lastIntent = { url: '', t: 0, how: '' };
   let tapAt = 0, openTimes = null;   // Zeitmessung beim Öffnen des Players (Diagnose)
+  // Gemeinsame Sperre auch für Langdruck, Frame-Relay und Links. Kein Ersatzfeld im Seiten-DOM.
+  let clipboardBusy = false, diagSession = null;
+  async function writeClipboard(text, okMsg) {
+    clipboardBusy = true;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch (e) {}   // auch fehlende API und synchrone Ablehnung
+    clipboardBusy = false;
+    if (diagSession) diagSession.finished(ok);
+    else if (okMsg) toast(ok ? okMsg : 'Kopieren nicht möglich');
+  }
   function copyText(text, okMsg, allowed) {
     if (allowed && !allowed(text)) return;
-    const ok = () => toast(okMsg);
-    const fallback = () => {
-      if (allowed && !allowed(text)) return;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
-        document.documentElement.appendChild(ta); ta.select();
-        document.execCommand('copy'); ta.remove(); ok();
-      } catch (e) { toast('Kopieren nicht möglich'); }
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(ok, fallback);
-    return fallback();
+    if (clipboardBusy || diagSession) { toast('Kopieren blockiert. Diagnose schließen und laufende Kopie abwarten.'); return; }
+    return writeClipboard(text, okMsg);
   }
-
 

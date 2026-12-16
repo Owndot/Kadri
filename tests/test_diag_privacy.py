@@ -1,5 +1,5 @@
 """Lokale Diagnose mit offenem Test-Shadow-DOM. Nur synthetische Medien und Angaben."""
-from common import B, PORT, R, check, done, launch, shutdown, sync_playwright
+from common import B, PORT, R, check, done, launch, open_player, shutdown, sync_playwright, trusted_tap
 
 
 def open_dialog():
@@ -8,6 +8,123 @@ def open_dialog():
         await chrome.tabs.sendMessage(tab.id, {t: 'kadri-menu'}, {frameId: 0});
     }""")
     pg.locator('.diag textarea').last.wait_for()
+
+
+def controlled_clipboard():
+    """Nur im isolierten Inhaltsskript. Die echten Dialogereignisse bleiben unverändert."""
+    cdp = pg.context.new_cdp_session(pg)
+    worlds = []
+    cdp.on('Runtime.executionContextCreated', lambda event: worlds.append(event['context']))
+    cdp.send('Runtime.enable')
+    frame = cdp.send('Page.getFrameTree')['frameTree']['frame']['id']
+    world, = [w['id'] for w in worlds if w.get('origin', '').startswith('chrome-extension://')
+              and w['auxData']['frameId'] == frame and w['auxData']['type'] == 'isolated']
+
+    def run(js):
+        reply = cdp.send('Runtime.evaluate', {'contextId': world, 'expression': js, 'returnByValue': True})
+        if 'exceptionDetails' in reply:
+            raise RuntimeError('Clipboard-Prüfstand fehlgeschlagen')
+        return reply['result'].get('value')
+
+    run("""(() => {
+        window.pending = [];
+        window.writes = [];
+        navigator.clipboard.writeText = text => new Promise((resolve, reject) => {
+            writes.push(text.startsWith('Kadri 1.') ? 'full' :
+                        text.startsWith('Kadri – anonymisierte Diagnose') ? 'anon' : '?');
+            pending.push({resolve, reject});
+        });
+    })()""")
+    return run
+
+
+def pending_cases():
+    run = controlled_clipboard()
+    anon = pg.locator('.diag .danon')
+    status = pg.locator('.diag [role=status]')
+    pg.evaluate("const focusVideo = document.querySelector('video'); focusVideo.tabIndex=0; focusVideo.focus()")
+    open_dialog()
+    check('Benannter Dialog, beschriftetes Feld und Anfangsfokus',
+          pg.get_by_role('dialog', name='Kadri · Diagnose').count() == 1 and
+          field.evaluate("t => t.getRootNode().activeElement === t && !!t.getAttribute('aria-label')"))
+    pg.keyboard.press('Tab')
+    pg.keyboard.press('Tab')
+    pg.keyboard.press('Enter')
+    check('Tastatur startet genau eine Vollkopie', run('writes') == ['full'] and full.is_disabled())
+    anon.click()
+    check('Folgekopie wartet sichtbar, kein vorzeitiger Erfolg',
+          run('pending.length') == 1 and anon.is_disabled() and full.is_disabled()
+          and field.input_value().startswith('Kadri – anonymisierte Diagnose')
+          and 'Noch nicht kopiert' in status.inner_text())
+    run('pending.shift().resolve()')
+    check('Erst nach Abschluss läuft die anonyme Kopie',
+          run('writes') == ['full', 'anon'] and run('pending.length') == 1 and 'kopiert' not in status.inner_text())
+    run('pending.shift().reject()')
+    check('Ablehnung nach Vollkopie warnt, markiert und erlaubt neuen Versuch',
+          'manuell' in status.inner_text() and 'Vollfassung' in status.inner_text() and full.is_enabled()
+          and field.evaluate('t => t.selectionStart === 0 && t.selectionEnd === t.value.length'))
+    full.click()
+    anon.click()
+    run('pending.shift().reject()')
+    run('pending.shift().resolve()')
+    check('Auch nach abgelehnter Vollkopie stimmt der bestätigte Folgestatus',
+          run('writes.splice(0)') == ['full', 'anon', 'full', 'anon']
+          and status.inner_text() == 'Anonymisierte Diagnose kopiert')
+    full.click()
+    anon.click()
+    pg.keyboard.press('Escape')
+    check('Escape schließt und gibt Fokus zurück', field.count() == 0
+          and pg.evaluate("document.activeElement === document.querySelector('video')"))
+    open_dialog()
+    check('Wiederöffnen zeigt laufende Kopie ohne alte Adressen',
+          full.is_disabled() and 'läuft' in status.inner_text() and 'jetzt.html' not in field.input_value())
+    run('pending.shift().resolve()')
+    check('Keine Folgekopie oder fremde Erfolgsanzeige nach Schließen',
+          run('writes.splice(0)') == ['full'] and full.is_enabled() and 'kopiert' not in status.inner_text())
+    full.click()
+    anon.click()
+    pg.evaluate("history.pushState(null, '', '/anderes.html')")
+    run('pending.shift().resolve()')
+    check('Navigation verwirft die Vormerkung und den alten Bericht',
+          run('writes.splice(0)') == ['full'] and field.input_value() == '' and 'gewechselt' in status.inner_text())
+    for move, path in [(pg.go_back, '/anderes.html'), (pg.go_forward, '/jetzt.html')]:
+        full.click()
+        run('pending.shift().resolve()')
+        check('Frische Vollfassung vor History-Wechsel ' + path, path in field.input_value())
+        move()
+        check('History-Wechsel leert das Feld', field.input_value() == '' and 'gewechselt' in status.inner_text())
+    full.click()
+    anon.click()
+    pg.evaluate("document.querySelector('video').src = '/clip.webm?NurQuelle'")
+    pg.wait_for_function('document.querySelector("video").currentSrc.includes("NurQuelle")')
+    run('pending.shift().resolve()')
+    check('Reiner Quellenwechsel beendet die Auswahl ohne spätes Schreiben',
+          field.input_value() == '' and run('writes') == ['full', 'full', 'full'] and 'gewechselt' in status.inner_text())
+    pg.wait_for_function('document.querySelector("video").readyState >= 2')
+    full.click()
+    anon.click()
+    pg.evaluate('dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}))')
+    run('pending.shift().resolve()')
+    check('pagehide verwirft auch bei ausstehender Antwort jede Vormerkung',
+          field.count() == 0 and run('writes.length') == 4 and run('pending.length') == 0)
+
+
+def player_case():
+    open_player(pg, B + 'direct.html')
+    run = controlled_clipboard()
+    open_dialog()
+    check('Diagnose im Vollbild-Player', pg.evaluate('!!document.fullscreenElement')
+          and pg.locator('.vp > .diag').count() == 1)
+    full.click()
+    pg.locator('.diag .danon').click()
+    check('Player lässt sich mit offenem Dialog per echtem Tipp schließen',
+          trusted_tap(pg, 'Schließen', secs=4) == 'zugestellt')
+    pg.locator('.vp').wait_for(state='detached', timeout=5000)
+    check('Player-Abbau entfernt Dialog während der Kopie', field.count() == 0)
+    open_dialog()
+    run('pending.shift().resolve()')
+    check('Keine ausstehende Folgekopie aus dem abgebauten Player',
+          run('writes') == ['full'] and full.is_enabled() and 'kopiert' not in pg.locator('.diag [role=status]').inner_text())
 
 
 with sync_playwright() as p:
@@ -54,6 +171,9 @@ with sync_playwright() as p:
         pg.locator('.diag button').last.click()
         check('Schließen leert Text vor Entfernen', current.evaluate('t => !t.isConnected && t.value === ""'))
 
+        pending_cases()
+        player_case()
+
         # HTTP auf synthetischem Host ohne Clipboard-API. Ein MutationObserver der Seite erkennt auch
         # ein synchron entferntes Ersatzfeld. Keine Inhalte im Protokoll.
         pg.goto('http://diag.test:%d/direct.html' % PORT)
@@ -65,6 +185,15 @@ with sync_playwright() as p:
                 for (const r of records) for (const el of r.addedNodes) if (el.nodeName === 'TEXTAREA') fields++;
             }).observe(document.documentElement, {childList:true, subtree:true});
         }""")
+        pg.evaluate("document.querySelector('video').muted = false")
+        play = pg.locator('.pill.on button[aria-label="Im Videoplayer öffnen"]')
+        play.wait_for(timeout=10000)
+        play.hover()
+        pg.mouse.down()
+        pg.wait_for_timeout(850)
+        pg.mouse.up()
+        check('Langdruck ohne Clipboard-API meldet Fehler ohne Seitenfeld',
+              pg.locator('.toast').inner_text() == 'Kopieren nicht möglich' and pg.evaluate('fields === 0'))
         open_dialog()
         full.click()
         check('Manuelle Auswahl bleibt im Dialog', field.evaluate('t => t.value.startsWith("Kadri 1.") && t.selectionStart === 0 && t.selectionEnd === t.value.length'))

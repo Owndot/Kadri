@@ -4,6 +4,7 @@
   function openBrowserPlayer(orig, opts) {
     if (!orig) return;
     if (vp) closePlayer();
+    closeDiag();
     ui();
     hidePill();
     if (!root.querySelector('style.vpcss')) { const s = document.createElement('style'); s.className = 'vpcss'; s.textContent = VP_CSS; root.append(s); }

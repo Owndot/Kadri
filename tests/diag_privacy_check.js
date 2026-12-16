@@ -5,7 +5,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const source = fs.readFileSync(path.join(__dirname, '../src/280-diagnose.js'), 'utf8');
 const ctx = vm.createContext({ URL, addEventListener() {} });
 vm.runInContext('(function () {\n' + source.replace(/\}\)\(\);\s*$/, `
-  globalThis.t = { diagUrl, urlTail, diagAnon, videoReport, typeShort };
+  globalThis.t = { diag, diagUrl, urlTail, diagAnon, videoReport, typeShort };
 })();`), ctx);
 const { diagUrl, urlTail, diagAnon, videoReport, typeShort } = ctx.t;
 ctx.mediaTypeOf = (u) => u === 'https://cdn.test/movie?A' ? 'hls' : u === 'https://cdn.test/movie?B' ? 'dash' : '';
@@ -36,6 +36,23 @@ Object.assign(ctx, {
 });
 const report = videoReport();
 assert.ok(report.includes('film.mp4') && !report.includes('PRIVATE') && !report.includes('user'));
+// Jede Zeile der Vollfassung prüfen, auch Kurzfelder, Listen und weniger häufige Zweige.
+// Nur URL-Eingänge tragen Marker, feste technische Begriffe bleiben lesbar.
+const url = 'https://PRIVATE:PRIVATE@cdn.test/v;PRIVATE/movie.mp4?PRIVATE#PRIVATE';
+Object.assign(ctx, {
+  navigator: { userAgent: 'Chrome/151.0.1 PRIVATE' }, location: { href: url }, lastVia: '-', assetHits: new Map(),
+  assetFor: () => ({}), postUrlFor: () => url, fbVideoId: () => '42', vp: null, FB_MIRROR: false,
+  creditsFor: () => new Map(), bufCredit: new Map(), hdLog: '-', lastResolve: '-', PH: false, IG: false,
+  TT: true, ttLog: '-', ttPostUrl: () => url, openTimes: null, lastIntent: { url, t: 1, how: 'Test' },
+  hostOf: u => new URL(u).hostname, nextCancels: 0, hdlDiags: [], CONFIG: {}, plInfo: new Map(),
+  navAt: 0, segHits: new Map(), playingStream: () => ({ u: url }), encTag: () => '', metaCount: 0,
+  metaMap: new Map(), bodiesRead: 0, sources: [], recent: () => [url], lastNear: []
+});
+const full = ctx.t.diag({ currentSrc: url }, { best: url, ids: ['42'], list: [{ u: url, how: 'Test' }] });
+for (const line of full.split('\n')) assert.ok(!line.includes('PRIVATE'));
+assert.ok(full.includes('Video-ID im Kasten: 42') && full.includes('Browser: Chrome 151'));
+assert.equal(urlTail(url, 50), '…/v/movie.mp4');
+assert.ok(full.includes('MP4 | cdn.test …/v/movie.mp4'));
 Object.defineProperty(ctx, 'navigator', { get() { throw { name: 'PRIVATE', message: 'PRIVATE', stack: 'PRIVATE' }; } });
 assert.equal(diagAnon(), 'Kadri – anonymisierte Diagnose: Fehler');
 console.log('PASS Diagnosefelder, Kürzung und feste Fehlermeldung');

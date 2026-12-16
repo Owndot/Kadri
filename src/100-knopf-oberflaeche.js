@@ -52,6 +52,9 @@
 .dlm.wait .dlx{pointer-events:auto}
 .dlm .dlx{flex:none;align-items:center;margin-top:4px;color:rgba(255,255,255,.74);font-size:14px}
 .diag{position:fixed;overflow:auto;left:10px;right:10px;top:10%;bottom:10%;display:flex;flex-direction:column;gap:8px;background:#161616;color:#eee;border-radius:18px;padding:12px;font:13px/1.35 var(--font);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:2147483647;pointer-events:auto}
+.vp .diag{top:max(10%,calc(76px + var(--evp-st,env(safe-area-inset-top,0px))))}
+.vp:not(.locked):has(> .diag) .vtop > .vb:first-child{visibility:visible;opacity:1;pointer-events:auto}
+.diag button:disabled{opacity:.55;cursor:wait}
 .diag [role=status]:empty{display:none}
 .diag .dh{font-weight:700;font-size:15px}
 .diag textarea{flex:1;min-height:48px;min-width:0;width:100%;-webkit-user-select:text;user-select:text;background:#000;color:#9f9;border:0;border-radius:10px;padding:8px;font:11px/1.35 monospace;resize:none}
