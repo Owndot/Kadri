@@ -5,7 +5,7 @@ from common import B, HERE, check, done, launch, shutdown, sync_playwright
 
 common.EXT = os.environ.get('KADRI_PROD_EXT') or os.path.join(HERE, '..', 'dist', 'chrome')
 with sync_playwright() as p:
-    ctx, sw, _ = launch(p)
+    ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP diag.test 127.0.0.1, MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
     try:
         ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin=B.rstrip('/'))
         pg = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -62,6 +62,42 @@ with sync_playwright() as p:
         pg.wait_for_timeout(850)  # auch zwei bestehende 400-ms-Sichtprüfungen zulassen
         check('SPA-Wechsel entfernt den alten Text und Kopierstatus im Produkt',
               inspect("this.isConnected && !this.value && this.closest('.diag').textContent.includes('gewechselt')"))
+        # Dieselbe echte Seite auf einem unsicheren synthetischen Host. Das Browserprofil
+        # liest den Systeminhalt erst nach der Rückkehr zur sicheren Loopback-Herkunft.
+        pg.evaluate("navigator.clipboard.writeText('PROD_RESET')")
+        pg.goto('http://diag.test:%d/direct.html' % common.PORT)
+        pg.wait_for_function('document.querySelector("video").currentTime > 0')
+        pg.evaluate("""() => {
+            window.fields = 0;
+            new MutationObserver(rs => {
+                for (const r of rs) for (const n of r.addedNodes) if (n.nodeName === 'TEXTAREA') fields++;
+            }).observe(document.documentElement, {childList:true, subtree:true});
+            document.querySelector('video').muted = false;
+        }""")
+        pg.wait_for_timeout(1000)
+        check('Produktprüfung ohne Clipboard-API', pg.evaluate('!navigator.clipboard && !isSecureContext'))
+        x, y = common.button_center(pg)
+        pg.mouse.move(x, y)
+        pg.mouse.down()
+        pg.wait_for_timeout(850)
+        pg.mouse.up()
+        pg.wait_for_timeout(300)
+        dom = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+        roots = common._find(dom, lambda n: n.get('shadowRootType') == 'closed', [])
+        fields = [el for root in roots for el in common._find(root, lambda n: n.get('nodeName') == 'TEXTAREA', [])]
+        check('Langdruck öffnet ein Feld nur in Kadris geschlossenem Shadow-DOM', len(fields) == 1
+              and pg.evaluate('fields === 0 && !document.querySelector(".diag, textarea, [data-kadri-test]")'))
+        obj = cdp.send('DOM.resolveNode', {'backendNodeId': fields[0]['backendNodeId']})['object']['objectId']
+        text = inspect('this.value')
+        check('Nur anonymisierte Kurzdiagnose markiert, keine Vollauswahl',
+              text.startswith('Kadri – anonymisierte Diagnose') and not any(s in text for s in ('diag.test', 'direct.html', 'clip.webm'))
+              and inspect("this.selectionStart === 0 && this.selectionEnd === this.value.length && !this.closest('.diag').querySelector('.dfull')"))
+        pg.keyboard.press('Control+c')
+        pg.keyboard.press('Escape')
+        check('Escape trennt und leert die Auswahl', inspect('!this.isConnected && !this.value'))
+        pg.goto(B + 'direct.html')
+        check('Manuell kopierter Text stimmt vollständig mit der Auswahl überein',
+              pg.evaluate('navigator.clipboard.readText()') == text)
     finally:
         ctx.close()
         shutdown()

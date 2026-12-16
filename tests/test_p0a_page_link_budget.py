@@ -14,6 +14,7 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
   window.k = {
     openBrowserPlayer, notePlaylist, shareUrl, dashSummaryOf,
     selected: () => postUrlFor(v),
+    manualField: () => root?.querySelector('.diag textarea'),
     sharePost: () => onDownload(v, true),
     sharePage: () => root.querySelector('[aria-label="Link teilen"], [aria-label="Share link"]').click(),
     fromFrame: () => { active = v; return fuiFrameAct('share'); },
@@ -119,6 +120,23 @@ def cases(page):
       return calls;
     }''')
     check('Späte MPD-Klassifikation sperrt Medien-Kopierfallback', result == dict(shares=[B + 'clip.mp4'], copies=[]), result)
+
+    # Ein zuvor zulässiger Link kann während der manuellen Auswahl gesperrt werden.
+    page.goto(B)
+    setup(page)
+    result = page.evaluate("""async () => {
+      navigator.share = undefined;
+      navigator.clipboard.writeText = () => Promise.reject(new Error('Abgelehnt'));
+      const url = new URL('/clip.mp4', location.href).href;
+      await k.shareUrl(url);
+      const field = k.manualField();
+      const selected = field && field.value === url;
+      mark('/clip.mp4');
+      const canceled = field && !field.dispatchEvent(new Event('copy', {bubbles:true, cancelable:true}));
+      return {selected, canceled, cleared: !!field && !field.value && !field.isConnected};
+    }""")
+    check('Späte MPD-Einstufung stoppt auch die manuelle Linkkopie',
+          result == dict(selected=True, canceled=True, cleared=True), result)
 
     page.goto(B)
     setup(page)

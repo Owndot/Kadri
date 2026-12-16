@@ -544,11 +544,14 @@
     }
   }
   function pageDlKey(e) { if (e.key === 'Escape' && pageDlEl) { e.preventDefault(); pageDlClose(false, 'escape'); } }
-  addEventListener('popstate', () => {
+  // Für die Linkauswahl bleibt genau dieses interne Zurück identifizierbar,
+  // auch nachdem pageDlBackSettled die Kennung im selben Ereignis geleert hat.
+  const pageDlReturns = new WeakMap();
+  addEventListener('popstate', (event) => {
     const tok = pageDlHistTok();
     if (pageDlEl || pageDlBack) fuiLog('', 'blatt:popstate', (pageDlBack ? 'eigenes-zurueck ' : '') + 'eintrag=' + (tok ? (tok === pageDlHist ? 'eigen' : tok === pageDlBack ? 'alt' : 'fremd-kadri') : 'seite'));
     if (pageDlBack) {                       // das eigene Zurück – nie ein Grund, ein (neues) Blatt zu schließen
-      if (tok !== pageDlBack) pageDlBackSettled();
+      if (tok !== pageDlBack) { pageDlReturns.set(event, pageDlBack); pageDlBackSettled(); }
       return;
     }
     // Zurück-Taste: der eigene Eintrag des offenen Blatts ist nicht mehr der aktuelle

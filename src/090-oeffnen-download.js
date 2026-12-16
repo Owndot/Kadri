@@ -152,7 +152,7 @@
   let lastIntent = { url: '', t: 0, how: '' };
   let tapAt = 0, openTimes = null;   // Zeitmessung beim Öffnen des Players (Diagnose)
   // Gemeinsame Sperre auch für Langdruck, Frame-Relay und Links. Kein Ersatzfeld im Seiten-DOM.
-  let clipboardBusy = false, diagSession = null;
+  let clipboardBusy = false, diagSession = null, pendingShortcut = null;
   async function writeClipboard(text, okMsg) {
     clipboardBusy = true;
     let ok = false;
@@ -161,12 +161,25 @@
       ok = true;
     } catch (e) {}   // auch fehlende API und synchrone Ablehnung
     clipboardBusy = false;
-    if (diagSession) diagSession.finished(ok);
-    else if (okMsg) toast(ok ? okMsg : 'Kopieren nicht möglich');
+    if (diagSession) diagSession.finished(ok, okMsg);
+    else if (okMsg && pendingShortcut) {
+      const { valid, stop, allowed } = pendingShortcut;
+      pendingShortcut = null;
+      const current = valid();
+      stop();
+      if (!current || (allowed && !allowed(text))) return;
+      if (ok) toast(okMsg);
+      else manualCopy(text, allowed);
+    }
   }
   function copyText(text, okMsg, allowed) {
     if (allowed && !allowed(text)) return;
-    if (clipboardBusy || diagSession) { toast('Kopieren blockiert. Diagnose schließen und laufende Kopie abwarten.'); return; }
+    if (clipboardBusy || diagSession) {
+      toast(clipboardBusy ? 'Kopieren blockiert. Bitte laufende Kopie abwarten.' : 'Kopieren blockiert. Bitte zuerst den Dialog schließen.');
+      return;
+    }
+    // Eine verspätete Ablehnung darf keine alte Auswahl erneut anzeigen.
+    pendingShortcut = { allowed, ...watchCopyContext(() => { pendingShortcut = null; }, allowed) };
     return writeClipboard(text, okMsg);
   }
 

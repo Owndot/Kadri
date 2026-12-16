@@ -125,6 +125,15 @@ def pending_cases():
 def player_case():
     open_player(pg, B + 'direct.html')
     run = controlled_clipboard()
+    pg.evaluate('() => %s.querySelector(".vp").classList.add("ctl")' % R)
+    pg.locator('.vp button[aria-label="Mehr"]').press('Enter')
+    pg.locator('.vmenu.on .vmi').filter(has_text='Link teilen').press('Enter')
+    run('pending.shift().reject()')
+    field.wait_for(timeout=2000)
+    check('Manuelle Linkauswahl bleibt im Vollbild und enthält nur den Seitenlink',
+          pg.evaluate('!!document.fullscreenElement') and pg.locator('.vp > .diag').count() == 1
+          and field.input_value() == B + 'direct.html' and not full.count() and run('writes.splice(0)') == ['?'])
+    pg.keyboard.press('Escape')
     open_dialog()
     check('Diagnose im Vollbild-Player', pg.evaluate('!!document.fullscreenElement')
           and pg.locator('.vp > .diag').count() == 1)
@@ -138,6 +147,44 @@ def player_case():
     run('pending.shift().resolve()')
     check('Keine ausstehende Folgekopie aus dem abgebauten Player',
           run('writes') == ['full'] and full.is_enabled() and 'kopiert' not in pg.locator('.diag [role=status]').inner_text())
+
+
+def share_from_sheet():
+    pg.locator('.pill.on button[aria-label="Video speichern"]').click(timeout=6000)
+    pg.locator('.dli').filter(has_text='Teilen …').click(timeout=6000)
+
+
+def link_cases():
+    pg.goto(B + 'direct.html')
+    pg.wait_for_function('document.querySelector("video").currentTime > 0')
+    pg.evaluate("document.querySelector('video').muted = false")
+    run = controlled_clipboard()
+    share_from_sheet()
+    check('Linkkopie wartet ohne sichtbaren Text', run('pending.length') == 1 and not field.count())
+    pg.locator('.pill.on button[aria-label="Im Videoplayer öffnen"]').hover(timeout=5000)
+    pg.mouse.down()
+    pg.wait_for_timeout(850)
+    pg.mouse.up()
+    note = pg.locator('.toast').inner_text()
+    check('Laufende Linkkopie blockiert Langdruck ohne Verweis auf einen offenen Dialog',
+          'laufende Kopie' in note and 'schließen' not in note and run('pending.length') == 1)
+    run('pending.shift().reject()')
+    field.wait_for(timeout=3000)
+    check('Ablehnung bietet nur den Link manuell an', field.input_value() == B + 'clip.webm' and not full.count())
+    old = field.element_handle()
+    pg.evaluate("document.querySelector('video').src = '/clip.webm?wechsel'")
+    field.wait_for(state='detached', timeout=1500)
+    check('Medienwechsel entfernt die manuelle Auswahl', old.evaluate('t => !t.isConnected && !t.value'))
+    pg.wait_for_function('document.querySelector("video").currentTime > 0')
+    share_from_sheet()
+    pg.evaluate("history.replaceState(null, '', '/spa.html')")
+    run('pending.shift().reject()')
+    check('Späte Ablehnung nach Wechsel öffnet keinen Dialog', field.count() == 0 and run('writes.length') == 2)
+    share_from_sheet()
+    open_dialog()
+    run('pending.shift().resolve()')
+    check('Vorherige Linkkopie wird als solche bestätigt', pg.locator('.diag [role=status]').inner_text() == 'Link kopiert – in YTDLnis einfügen'
+          and field.input_value().startswith('Kadri – anonymisierte Diagnose'))
 
 
 with sync_playwright() as p:
@@ -186,6 +233,7 @@ with sync_playwright() as p:
 
         pending_cases()
         player_case()
+        link_cases()
 
         # HTTP auf synthetischem Host ohne Clipboard-API. Ein MutationObserver der Seite erkennt auch
         # ein synchron entferntes Ersatzfeld. Keine Inhalte im Protokoll.
@@ -205,8 +253,29 @@ with sync_playwright() as p:
         pg.mouse.down()
         pg.wait_for_timeout(850)
         pg.mouse.up()
-        check('Langdruck ohne Clipboard-API meldet Fehler ohne Seitenfeld',
-              pg.locator('.toast').inner_text() == 'Kopieren nicht möglich' and pg.evaluate('fields === 0'))
+        field.wait_for(timeout=4000)
+        check('Langdruck ohne API bietet ausschließlich markierte anonyme Diagnose im Dialog',
+              field.evaluate(r"""t => t.value.startsWith('Kadri – anonymisierte Diagnose') &&
+                  !/diag\.test|direct\.html|clip\.webm/.test(t.value) &&
+                  t.selectionStart === 0 && t.selectionEnd === t.value.length""")
+              and full.count() == 0 and pg.evaluate('fields === 0'))
+        check('Manueller Weg ohne Erfolgsmeldung',
+              'Nicht automatisch kopiert' in pg.locator('.diag [role=status]').inner_text()
+              and 'Diagnose kopiert' not in pg.locator('.toast').inner_text())
+        old = field.element_handle()
+        pg.keyboard.press('Escape')
+        check('Manueller Text wird beim Schließen geleert', old.evaluate('t => !t.value && !t.isConnected'))
+        share_from_sheet()
+        field.wait_for(timeout=4000)
+        link = field.input_value()
+        check('Auf HTTP ist der echte Link markiert, ohne Vollbericht oder Seitenfeld',
+              link == 'http://diag.test:%d/clip.webm' % PORT and full.count() == 0 and pg.evaluate('fields === 0')
+              and field.evaluate('t => t.selectionStart === 0 && t.selectionEnd === t.value.length'))
+        old = field.element_handle()
+        pg.keyboard.press('Control+c')
+        pg.evaluate("history.pushState(null, '', '/anderes.html')")
+        field.wait_for(state='detached', timeout=1500)
+        check('SPA-Wechsel entfernt den manuellen Link', old.evaluate('t => !t.value && !t.isConnected'))
         open_dialog()
         full.click()
         check('Manuelle Auswahl bleibt im Dialog', field.evaluate('t => t.value.startsWith("Kadri 1.") && t.selectionStart === 0 && t.selectionEnd === t.value.length'))
@@ -214,6 +283,8 @@ with sync_playwright() as p:
         check('Ehrlicher Kopierstatus', pg.evaluate('() => %s.querySelector(".diag").textContent.includes("manuell")' % R))
         pg.evaluate('dispatchEvent(new PageTransitionEvent("pagehide", {persisted:true}))')
         check('pagehide entfernt den Dialog', pg.locator('.diag').count() == 0)
+        pg.goto(B + 'direct.html')
+        check('Strg+C überträgt den markierten Link ins System', pg.evaluate('navigator.clipboard.readText()') == link)
     finally:
         ctx.close()
         shutdown()

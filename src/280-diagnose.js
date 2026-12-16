@@ -276,49 +276,83 @@
     hdlDiags.forEach((d, i) => L.push(' ' + (i + 1) + '. ' + hdlDiagText(d)));
     return anonScrub(L.join('\n'));
   }
+  // Gleiche Gültigkeit für laufende Kurzbefehle und sichtbare Texte. Keine neue Abfrageschleife.
+  function watchCopyContext(invalidate, link) {
+    const v = diagVideo();
+    const href = location.href, selected = active, count = lastVidCount;
+    const sheet = link && (pageDlHist || pageDlBack);
+    const player = vp, url = vp && vp.cur, video = vp && vp.vid;
+    const media = Array.from(new Set([v, vp && vp.orig, video].filter(Boolean)),
+      el => ({ el, src: el.src, current: el.currentSrc, stream: el.srcObject, connected: el.isConnected }));
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    function stop() { events.abort(); }
+    function changed(e) {
+      // „Teilen“ läuft vor pageDlClose. Nur das Zurück des eigenen Blatts auf dieselbe
+      // Adresse ausnehmen. Alle anderen Verlaufswechsel verwerfen die Auswahl.
+      if (sheet && href === location.href && (pageDlReturns.get(e) === sheet ||
+        (e.type === 'currententrychange' && e.navigationType === 'traverse' &&
+         pageDlBack === sheet && pageDlHistTok() !== sheet))) return;
+      stop();
+      invalidate();
+    }
+    for (const { el } of media) {
+      el.addEventListener('emptied', changed, options);
+      el.addEventListener('loadstart', changed, options);
+    }
+    addEventListener('popstate', changed, options);
+    addEventListener('hashchange', changed, options);
+    addEventListener('pagehide', changed, options);
+    if (window.navigation) window.navigation.addEventListener('currententrychange', changed, options);
+    const valid = () => !events.signal.aborted && href === location.href && selected === active &&
+      count === lastVidCount && player === vp && url === (vp && vp.cur) && video === (vp && vp.vid) &&
+      media.every(({ el, src, current, stream, connected }) => el.src === src && el.currentSrc === current &&
+        el.srcObject === stream && el.isConnected === connected);
+    return { stop, valid };
+  }
+
   // Eine Sitzung pro Dokument. Ein laufender Browserauftrag überlebt den Dialog.
   function closeDiag(container = root) {
+    if (pendingShortcut) { pendingShortcut.stop(); pendingShortcut = null; }
     if (diagSession && (container === root || container.contains(diagSession.box))) diagSession.dispose();
   }
   addEventListener('pagehide', () => closeDiag());
 
-  function showDiagBox() {
+  // Nur der ausdrücklich angeforderte Text, nie ein Vollbericht oder ein Seitenfeld.
+  function manualCopy(text, allowed) {
+    try {
+      showDiagBox({ text, allowed });
+    } catch (e) {
+      closeDiag();
+      toast('Kopieren nicht möglich');
+    }
+  }
+
+  function showDiagBox(manual) {
     ui();
     closeDiag();
     const previous = root.activeElement || document.activeElement;
     const box = h('div', { class: 'diag', role: 'dialog', 'aria-labelledby': 'diag-title' });
-    const ta = h('textarea', { readonly: 'readonly', 'aria-label': 'Diagnosebericht' });
+    const label = manual && manual.allowed ? 'Link' : 'Diagnosebericht';
+    const ta = h('textarea', { readonly: 'readonly', spellcheck: 'false', 'aria-label': label });
     const status = h('div', { role: 'status' });
     const copy = h('button', { class: 'dfull' }, 'Vollständige Diagnose kopieren (mit Adressen)');
     const anon = h('button', { class: 'danon' }, 'Anonymisiert kopieren');
     const close = h('button', null, 'Schließen');
-    const events = new AbortController();
     let snapshot, state = clipboardBusy ? 'prior' : 'idle';
 
-    // Nur bereits sichtbare Berichte überwachen. Kein resolve, kein DOM-Scan im Takt.
     function remember() {
-      const v = diagVideo();
-      const media = Array.from(new Set([v, vp && vp.orig, vp && vp.vid].filter(Boolean)));
-      if (snapshot) snapshot.events.abort();
-      snapshot = { events: new AbortController(), href: location.href, active, count: lastVidCount,
-        player: vp, url: vp && vp.cur, video: vp && vp.vid,
-        media: media.map(el => ({ el, src: el.src, current: el.currentSrc, stream: el.srcObject, connected: el.isConnected })) };
-      for (const el of media) {
-        el.addEventListener('emptied', invalidate, { signal: snapshot.events.signal });
-        el.addEventListener('loadstart', invalidate, { signal: snapshot.events.signal });
-      }
+      if (snapshot) snapshot.stop();
+      snapshot = watchCopyContext(invalidate, manual && manual.allowed);
     }
     function check() {
       if (!box.isConnected) { dispose(); return; }
-      const s = snapshot;
-      if (s && (s.href !== location.href || s.active !== active || s.count !== lastVidCount ||
-        s.player !== vp || s.url !== (vp && vp.cur) || s.video !== (vp && vp.vid) ||
-        s.media.some(({ el, src, current, stream, connected }) => el.src !== src || el.currentSrc !== current ||
-          el.srcObject !== stream || el.isConnected !== connected))) invalidate();
+      if (snapshot && (!snapshot.valid() || (manual && manual.allowed && !manual.allowed(ta.value)))) invalidate();
     }
     function invalidate() {
       if (!snapshot) return;
-      snapshot.events.abort();
+      if (manual) { dispose(); return; }
+      snapshot.stop();
       snapshot = null;
       ta.value = '';
       state = 'idle';
@@ -326,8 +360,7 @@
     }
     function dispose() {
       if (diagSession !== session) return;
-      events.abort();
-      if (snapshot) snapshot.events.abort();
+      if (snapshot) snapshot.stop();
       diagSession = snapshot = null;
       ta.value = status.textContent = '';
       box.remove();
@@ -342,13 +375,15 @@
       status.textContent = [message && tr(message),
         clipboardBusy && state !== 'queued' && tr('Kopie läuft. Schließen bricht sie nicht ab.')].filter(Boolean).join(' ');
     }
-    function finished(ok) {
+    function finished(ok, okMsg) {
       check();
       if (diagSession !== session) return;
       const action = state;
       state = 'idle';
       if (action === 'queued') {
         submit(false);
+      } else if (action === 'prior' && okMsg && snapshot) {
+        render(ok ? okMsg : 'Vorherige Kopie fehlgeschlagen.');
       } else if (action === 'prior' || !snapshot) {
         render(snapshot ? 'Vorheriger Kopiervorgang beendet.' : 'Seite oder Video gewechselt. Bitte neu auswählen.');
       } else if (ok) {
@@ -370,7 +405,7 @@
         ta.value = full ? fullReport() : diagAnon();
         remember();
       } catch (e) {
-        if (snapshot) snapshot.events.abort();
+        if (snapshot) snapshot.stop();
         snapshot = null;
         ta.value = '';
         state = 'idle';
@@ -386,27 +421,42 @@
     }
     const session = { box, dispose, check, finished };
     diagSession = session;
-    ta.value = diagAnon();
+    const buttons = h('div', { class: 'db' });
+    if (manual) {
+      const title = manual.allowed ? 'Link manuell kopieren' : 'Anonyme Diagnose manuell kopieren';
+      box.append(h('div', { class: 'dh', id: 'diag-title' }, title));
+      ta.value = manual.text;
+      manual.text = '';
+      status.textContent = tr('Nicht automatisch kopiert. Markierung lange drücken oder Strg+C verwenden.');
+      ta.addEventListener('copy', e => {
+        check();
+        if (diagSession !== session) e.preventDefault();
+        e.stopPropagation();
+      });
+    } else {
+      box.append(h('div', { class: 'dh', id: 'diag-title' }, 'Video-Assistent · Diagnose'),
+        h('div', null, 'Die Vollfassung enthält Hosts, Pfade und ggf. IDs. Vor dem Teilen prüfen.'));
+      ta.value = diagAnon();
+      copy.addEventListener('click', (e) => { if (e.isTrusted === true) choose(true); });
+      anon.addEventListener('click', () => choose(false));
+      buttons.append(anon, copy);
+      render();
+    }
     remember();
-    render();
-    for (const event of ['popstate', 'hashchange']) addEventListener(event, invalidate, { signal: events.signal });
-    if (window.navigation) window.navigation.addEventListener('currententrychange', invalidate, { signal: events.signal });
-    copy.addEventListener('click', (e) => { if (e.isTrusted === true) choose(true); });
-    anon.addEventListener('click', () => choose(false));
     close.addEventListener('click', dispose);
     box.addEventListener('keydown', e => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dispose(); }
     });
     ta.addEventListener('contextmenu', (e) => e.stopPropagation());
-    box.append(h('div', { class: 'dh', id: 'diag-title' }, 'Video-Assistent · Diagnose'),
-      h('div', null, 'Die Vollfassung enthält Hosts, Pfade und ggf. IDs. Vor dem Teilen prüfen.'),
-      ta, status, h('div', { class: 'db' }, anon, copy, close));
+    buttons.append(close);
+    box.append(ta, status, buttons);
     // Im Vollbild sind Geschwister des Players weder sichtbar noch anklickbar.
     const container = (vp && vp.wrap) || root;
     container.append(box);
     attachHost();
     if (!hostEl || !hostEl.isConnected || !box.getBoundingClientRect().height) throw new Error('Fenster nicht sichtbar');
     ta.focus({ preventScroll: true });
+    if (manual) ta.select();
   }
   function fullReport() {
     const v = diagVideo();

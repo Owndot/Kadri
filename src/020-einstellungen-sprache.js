@@ -194,7 +194,12 @@
     'Bitte manuell kopieren. In der Zwischenablage kann noch die Vollfassung stehen.': 'Please copy manually. The clipboard may still contain the full report.',
     'Noch nicht kopiert. Die anonyme Kopie folgt nach der laufenden Kopie, solange der Bericht offen bleibt.': 'Not copied yet. The anonymous copy follows the current copy if this report stays open.',
     'Kopieren nicht möglich': 'Cannot copy',
-    'Kopieren blockiert. Diagnose schließen und laufende Kopie abwarten.': 'Cannot copy now. Close diagnostics and wait for any pending copy to finish.',
+    'Kopieren blockiert. Bitte laufende Kopie abwarten.': 'Copy blocked. Wait for the current copy to finish.',
+    'Kopieren blockiert. Bitte zuerst den Dialog schließen.': 'Copy blocked. Close the dialog first.',
+    'Vorherige Kopie fehlgeschlagen.': 'Previous copy failed.',
+    'Link manuell kopieren': 'Copy link manually',
+    'Anonyme Diagnose manuell kopieren': 'Copy anonymous diagnostics manually',
+    'Nicht automatisch kopiert. Markierung lange drücken oder Strg+C verwenden.': 'Not copied automatically. Touch and hold the selection or press Ctrl+C.',
     'Diagnose konnte nicht erstellt werden': 'Could not create diagnostics',
     // Knöpfe & Bedienung
     'Im Videoplayer öffnen': 'Open in video player', 'Herunterladen (z. B. mit YTDLnis)': 'Download (e.g. with YTDLnis)',
