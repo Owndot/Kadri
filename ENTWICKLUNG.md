@@ -4,7 +4,7 @@
 
 [Architekturentscheidung und Prüfergebnisse](docs/diagnose-datenschutz.md) zum Stand `8108afd`.
 Die Vollfassung wird im Dialog erst auf echte Auswahl erstellt. Sie enthält weiterhin Adressen und Kennungen.
-Der Quellabgleich mit `tools/sync-src.sh` zeigt nur Unterschiede an.
+Die [Übergabe für v2](docs/handoffs/ASTRA-PRIVACY-LIFECYCLE-V2.md) beschreibt Kopiersperre, Navigation und Quellabgleich.
 
 Für die Sitzungsgrenzen dieses Stands gilt der [H1-Entwicklerbericht](docs/handoffs/P0-HARDENING-H1-NOGO-FIXES.md).
 Die folgenden Erläuterungen zu 1.12.13 und 1.12.14 beschreiben frühere Versionen.
