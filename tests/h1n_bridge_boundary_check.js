@@ -75,7 +75,7 @@ function world(opts = {}) {
       if (W.hang && W.hang(u)) return new Promise(() => {});
       let cur = u;
       for (let n = 0; n < 21; n++) {
-        const rs = Array.from(W.rules.values());
+        const rs = Array.from(W.rules.values()).filter((r) => !(W.ignore && W.ignore(r)));   // ignore: Browser wertet eine Regel anders aus
         const q = { url: cur, method: o.method || 'GET', tabId: -1, initiator: 'x' };
         if (blocked(rs, q)) { rec.steps.push({ u: cur, sent: false }); W.hops.push({ u: cur, sent: false }); throw new TypeError('Failed to fetch'); }
         rec.steps.push({ u: cur, sent: true }); W.hops.push({ u: cur, sent: true });
@@ -163,6 +163,74 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     await chain('http-Dokument: Positivkontrolle http A → http www.A', top(DOCH), 'http://cdn.kadri-a.test/r', ['http://www.kadri-a.test/x'], 'subtitle', [true, true]);
     await chain('PSL: x.github.io → y.github.io', top('https://x.github.io/s'), 'https://x.github.io/r', ['https://y.github.io/x'], 'subtitle', [true, false]);
     await chain('PSL: Positivkontrolle x.github.io → x.github.io', top('https://x.github.io/s'), 'https://x.github.io/r', ['https://x.github.io/x'], 'subtitle', [true, true]);
+    // H1 A2-1: eingebettete öffentliche Endungen – DNR vergleicht per Domain-Suffix, die Site kommt aus der PSL
+    const AWS = top('https://www.amazonaws.com/s');
+    for (const p of ['subtitle', 'diagnose', 'player-resolve']) {
+      await chain('A2-1 Zweck ' + p + ': www.amazonaws.com → evil.s3.amazonaws.com', AWS, 'https://www.amazonaws.com/r', ['https://evil.s3.amazonaws.com/x'], p, [true, false]);
+    }
+    for (const [label, from, to] of [['x.execute-api.us-east-1.amazonaws.com', 'https://www.amazonaws.com/r', 'https://x.execute-api.us-east-1.amazonaws.com/x'],
+      ['Platzhalter a.b.compute.amazonaws.com', 'https://www.amazonaws.com/r', 'https://a.b.compute.amazonaws.com/x'],
+      ['erst gleiche Site, dann s3-Bucket', 'https://www.amazonaws.com/r', 'https://cdn.amazonaws.com/r'],
+      ['fastly.net → x.global.ssl.fastly.net', 'https://www.fastly.net/r', 'https://x.global.ssl.fastly.net/x'],
+      ['hedmark.no → x.os.hedmark.no', 'https://www.hedmark.no/r', 'https://x.os.hedmark.no/x'],
+      ['bubble.io → x.cdn.bubble.io', 'https://www.bubble.io/r', 'https://x.cdn.bubble.io/x']]) {
+      const doc = top(new URL(from).origin + '/s');
+      if (label.startsWith('erst')) await chain('A2-1 ' + label, doc, from, [to, 'https://evil.s3.amazonaws.com/x'], 'subtitle', [true, true, false]);
+      else await chain('A2-1 ' + label, doc, from, [to], 'subtitle', [true, false]);
+    }
+    await chain('A2-1 Positivkontrolle www.amazonaws.com → cdn.amazonaws.com', AWS, 'https://www.amazonaws.com/r', ['https://cdn.amazonaws.com/x'], 'subtitle', [true, true]);
+    await chain('A2-1 Positivkontrolle www.fastly.net → cdn.fastly.net', top('https://www.fastly.net/s'), 'https://www.fastly.net/r', ['https://cdn.fastly.net/x'], 'subtitle', [true, true]);
+    // Dokument auf einer öffentlichen Endung (github.io, s3.amazonaws.com) bzw. unter *.site: keine Sitzung, auch nicht zum selben Host
+    for (const [label, doc] of [['github.io', 'https://github.io/s'], ['s3.amazonaws.com (Pfad-Bucket)', 'https://s3.amazonaws.com/b/s'], ['sch.uk (Regel *.sch.uk)', 'https://sch.uk/s']]) {
+      const o = new URL(doc).origin;
+      const u = P(o + '/r'); W.chains[u] = P('https://evil.' + new URL(doc).hostname + '/x');
+      const r = await run(W, top(doc), { url: u, purpose: 'subtitle', anonymous: false });
+      ok('A2-1 Dokument auf ' + label + ': keine Sitzung (omit), keine Kopfphasenregeln', r.fetched === 1 && r.cred === 'omit' && !r.fetch.rules.some((x) => x.id >= 80 && x.id <= 85 && x.id !== 80) && baseline(W), r);
+      const d = await run(W, top(doc), { url: P(o + '/d'), purpose: 'diagnose', anonymous: false });
+      ok('A2-1 Dokument auf ' + label + ': Diagnose mit Sitzung verweigert, kein Abruf', d.fetched === 0 && d.msgs.some((x) => /keine Sitzung/.test(x)), d);
+    }
+    // Ziel = reiner Namensknoten Q eines Platzhalters (*.compute.amazonaws.com): gehört zur Site, liegt aber im gesperrten
+    // Teilbaum – die Anfrage läuft anonym statt an der eigenen Sperrregel zu scheitern
+    {
+      const r = await run(W, AWS, { url: P('https://compute.amazonaws.com/x'), purpose: 'subtitle', anonymous: false });
+      ok('A2-1 Ziel compute.amazonaws.com (Platzhalter-Knoten): anonym (omit), Antwort geliefert', r.fetched === 1 && r.cred === 'omit' && r.msgs.some((x) => /^done/.test(x)), r);
+    }
+    // Regel 85 steht in der Kopfphase einer Sitzung unter amazonaws.com, nicht unter kadri-a.test
+    {
+      const u = P('https://www.amazonaws.com/r');
+      const r = await run(W, AWS, { url: u, purpose: 'subtitle', anonymous: false });
+      const r85 = r.fetch && r.fetch.rules.find((x) => x.id === 85);
+      ok('A2-1 Regel 85 während der Kopfphase (block, Priorität 9, OWN, s3.amazonaws.com enthalten)', r85 && r85.action.type === 'block' && r85.priority === 9 &&
+        r85.condition.requestDomains.includes('s3.amazonaws.com') && JSON.stringify(r85.condition.tabIds) === '[-1]' && JSON.stringify(r85.condition.initiatorDomains) === '["x"]', r85);
+      const k = await run(W, top(), { url: P('https://cdn.kadri-a.test/x'), purpose: 'subtitle', anonymous: false });
+      ok('A2-1 Site ohne eingebettete Endung: keine Regel 85', k.fetch && !k.fetch.rules.some((x) => x.id === 85) && k.fetch.rules.some((x) => x.id === 82), k.fetch && k.fetch.rules.map((x) => x.id));
+      ok('A2-1 danach Grundstellung', baseline(W), Array.from(W.rules.keys()));
+    }
+    // Regel 85 wird vom Browser nicht übernommen → Kontrolllesen scheitert, kein Abruf (fail closed)
+    {
+      const W5 = world();
+      await tick(50);
+      W5.dropAdd = (x) => x.id === 85;
+      const u = P('https://www.amazonaws.com/r'), v = P('https://evil.s3.amazonaws.com/x');
+      W5.chains[u] = v;
+      const r = await run(W5, AWS, { url: u, purpose: 'subtitle', anonymous: false });
+      ok('A2-1 ohne bestätigte Regel 85: kein Abruf (Kontrolllesen scheitert)', r.fetched === 0 && r.msgs.some((x) => /^error/.test(x)) && !leaks(r), { msgs: r.msgs, fetched: r.fetched, steps: r.fetch && r.fetch.steps });
+      ok('A2-1 ohne bestätigte Regel 85: danach Grundstellung', baseline(W5), Array.from(W5.rules.keys()));
+    }
+    // Zweite Linie: Der Browser wertet Regel 85 anders aus (steht, sperrt aber nicht) – der Schritt geht hinaus, doch der
+    // Aufrufer erhält weder Status, Köpfe, Adresse noch Inhalt der fremden Antwort
+    {
+      const W6 = world();
+      await tick(50);
+      W6.ignore = (x) => x.id === 85;
+      for (const p of ['subtitle', 'diagnose', 'player-resolve']) {
+        const u = P('https://www.amazonaws.com/r'), v = P('https://evil.s3.amazonaws.com/x');
+        W6.chains[u] = v;
+        const r = await run(W6, AWS, { url: u, purpose: p, anonymous: false });
+        ok('A2-1 zweite Linie (' + p + '): Regel 85 unwirksam → Schritt gesendet, Aufrufer erhält nur Fehler', r.sent.includes(v) && !leaks(r) && r.raw.length === 1 && r.raw[0].t === 'error' && !/amazonaws|https?:/.test(JSON.stringify(r.raw)), r.raw);
+        ok('A2-1 zweite Linie (' + p + '): danach Grundstellung', baseline(W6), Array.from(W6.rules.keys()));
+      }
+    }
     // Typprobe: fester Vertrag, redirect 'error' (keine Weiterleitung, auch nicht zu derselben Site)
     {
       const u = P('https://cdn.kadri-a.test/probe.mp4');

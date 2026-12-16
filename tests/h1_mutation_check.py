@@ -169,7 +169,8 @@ H1 = {
 # an der Basis; sessionAllowed vergleicht die Site). Schema: doppelt (typeProbeRefusal; sessionAllowed). Belegt durch: S1/S2
 # entfernen nur die neue Prüfung (S1 bleibt wegen guard() äquivalent), S1g zusätzlich die guard()-Zeile, M2x/M8x/M10x alle
 # Stellen (Originalersetzungen von M2/M8/M10 + S1+G bzw. S2).
-S1 = (BG, "  return !!site && site === baseDomain(u.hostname);\n}", "  return !!site;\n}")
+# (H1 A2-1: Zielprüfung heißt jetzt inSessionBoundary – dieselbe Schwächung: Site-Prüfung des Ziels entfernt)
+S1 = (BG, "  return !!site && inSessionBoundary(site, u.hostname);\n}", "  return !!site;\n}")
 S2 = (BG, "  if (u.protocol !== d.protocol || u.username || u.password) return false;", "  if (u.username || u.password) return false;")
 G = (BG, "  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;\n", "")
 H1.update({
