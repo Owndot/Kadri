@@ -1,0 +1,308 @@
+OK Schutzliste: 34 Endungen :: 34
+OK Gegenkontrolle normale Site www.kadri-a.test → cdn.kadri-a.test: Sitzung, 200, mit Cookie :: {"status": 200}
+OK Gegenkontrolle normale Site, Weiterleitung www → cdn: Sitzung bleibt :: {"status": 200}
+OK Gegenkontrolle PSL-Grenze a.eu.org → b.eu.org: abgelehnt :: {"r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a5qm19w7ywsa"}}
+OK github.io D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a2p2vd42e6uv"}}
+OK github.io D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK github.io D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK github.io W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK github.io W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK github.io W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK github.io W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK github.io E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ah20t5o0chal"}}
+OK gitlab.io D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "anuvb4nb0sdd"}}
+OK gitlab.io D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK gitlab.io D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK gitlab.io W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK gitlab.io W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK gitlab.io W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK gitlab.io W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK gitlab.io E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a2x0fplgqa5k"}}
+OK netlify.app D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "ad9ojmpmttvv"}}
+OK netlify.app D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK netlify.app D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK netlify.app W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK netlify.app W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK netlify.app W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK netlify.app W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK netlify.app E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a3709meaq1bf"}}
+OK vercel.app D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "apr2ygoxvfir"}}
+OK vercel.app D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK vercel.app D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK vercel.app W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK vercel.app W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK vercel.app W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK vercel.app W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK vercel.app E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ay1313zcgdi9"}}
+OK pages.dev D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "atg22wdhuab9"}}
+OK pages.dev D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK pages.dev D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK pages.dev W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK pages.dev W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK pages.dev W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK pages.dev W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK pages.dev E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "abc4qx1zb7d"}}
+OK workers.dev D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aj48sa0p1u5"}}
+OK workers.dev D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK workers.dev D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK workers.dev W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK workers.dev W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK workers.dev W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK workers.dev W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK workers.dev E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a8zfqpkidd0g"}}
+OK web.app D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a1p1xozup2z"}}
+OK web.app D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK web.app D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK web.app W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK web.app W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK web.app W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK web.app W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK web.app E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "awj2j7678cl"}}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 58192)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ssl.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2663)
+----------------------------------------
+OK firebaseapp.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aycpgkjjl4yb"}}
+OK firebaseapp.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK firebaseapp.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK firebaseapp.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK firebaseapp.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK firebaseapp.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK firebaseapp.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK firebaseapp.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "awtk4donm3tn"}}
+OK herokuapp.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "ami9cgn7nn4"}}
+OK herokuapp.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK herokuapp.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK herokuapp.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK herokuapp.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK herokuapp.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK herokuapp.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK herokuapp.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "axsidthlfnnj"}}
+OK appspot.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aqjuquf3e8f"}}
+OK appspot.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK appspot.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK appspot.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK appspot.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK appspot.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK appspot.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK appspot.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aevaco8c7u4f"}}
+OK blogspot.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a92ae98ys94c"}}
+OK blogspot.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK blogspot.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK blogspot.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK blogspot.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK blogspot.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK blogspot.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK blogspot.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aoxxn9bov6t"}}
+OK azurewebsites.net D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a7fr3evo90wb"}}
+OK azurewebsites.net D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK azurewebsites.net D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK azurewebsites.net W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK azurewebsites.net W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK azurewebsites.net W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK azurewebsites.net W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK azurewebsites.net E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aur6dznjjx8"}}
+OK cloudfront.net D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "acm1zmc8zh4"}}
+OK cloudfront.net D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK cloudfront.net D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK cloudfront.net W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK cloudfront.net W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK cloudfront.net W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK cloudfront.net W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK cloudfront.net E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "am2dcw35xwp"}}
+OK s3.amazonaws.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aemkedhgyubu"}}
+OK s3.amazonaws.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK s3.amazonaws.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK s3.amazonaws.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK s3.amazonaws.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK s3.amazonaws.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK s3.amazonaws.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK s3.amazonaws.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "afgdboq7gakt"}}
+OK onrender.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "af55addlaxwt"}}
+OK onrender.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK onrender.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK onrender.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK onrender.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK onrender.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK onrender.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK onrender.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a8diak0rpck"}}
+OK fly.dev D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "afwavg3q43o"}}
+OK fly.dev D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK fly.dev D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK fly.dev W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK fly.dev W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK fly.dev W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK fly.dev W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK fly.dev E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "amedmnxeb13"}}
+FAIL glitch.me D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.glitch.me:28443/m?tag=k214", "id": "atlucbtmxjyp", "status": 200, "text": "A2MARK-k214"}}
+OK glitch.me D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK glitch.me D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+FAIL glitch.me W1 Sitzung a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+FAIL glitch.me W2 Sitzung a→T: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK glitch.me W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK glitch.me W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+FAIL glitch.me E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://glitch.me:28443/m?tag=k225", "id": "a58vqdh06hdw", "status": 200, "text": "A2MARK-k225"}}
+OK repl.co D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "azwskkg9qmn"}}
+OK repl.co D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK repl.co D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK repl.co W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK repl.co W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK repl.co W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK repl.co W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK repl.co E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a2u8c2r632wq"}}
+OK surge.sh D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aknd1ob1zrbp"}}
+OK surge.sh D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK surge.sh D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK surge.sh W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK surge.sh W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK surge.sh W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK surge.sh W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK surge.sh E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a3q1614alzgt"}}
+OK ngrok.io D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a7dmk8sd4lr"}}
+OK ngrok.io D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK ngrok.io D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK ngrok.io W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK ngrok.io W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK ngrok.io W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK ngrok.io W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK ngrok.io E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "auwm5va4jbco"}}
+OK ngrok-free.app D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a66gm6rj4tia"}}
+OK ngrok-free.app D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK ngrok-free.app D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK ngrok-free.app W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK ngrok-free.app W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK ngrok-free.app W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK ngrok-free.app W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK ngrok-free.app E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "awseyyerkt7k"}}
+OK duckdns.org D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aezoqql8fxoq"}}
+OK duckdns.org D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK duckdns.org D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK duckdns.org W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK duckdns.org W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK duckdns.org W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK duckdns.org W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK duckdns.org E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ae0ahyp5wbnt"}}
+OK myshopify.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "apr2azun89ok"}}
+OK myshopify.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK myshopify.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK myshopify.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK myshopify.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK myshopify.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK myshopify.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK myshopify.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "axbsnovag8s"}}
+OK wixsite.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a0lj5okaou2fd"}}
+OK wixsite.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK wixsite.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK wixsite.com W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK wixsite.com W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK wixsite.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK wixsite.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK wixsite.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a3fiuwbmisjk"}}
+FAIL wordpress.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.wordpress.com:28443/m?tag=k318", "id": "arb6ir7k5bbi", "status": 200, "text": "A2MARK-k318"}}
+OK wordpress.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK wordpress.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+FAIL wordpress.com W1 Sitzung a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+FAIL wordpress.com W2 Sitzung a→T: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK wordpress.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK wordpress.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+FAIL wordpress.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://wordpress.com:28443/m?tag=k329", "id": "ai7x1pdvpg3", "status": 200, "text": "A2MARK-k329"}}
+FAIL tumblr.com D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.tumblr.com:28443/m?tag=k331", "id": "amano8cd9x0h", "status": 200, "text": "A2MARK-k331"}}
+OK tumblr.com D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK tumblr.com D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+FAIL tumblr.com W1 Sitzung a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+FAIL tumblr.com W2 Sitzung a→T: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK tumblr.com W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK tumblr.com W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+FAIL tumblr.com E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://tumblr.com:28443/m?tag=k342", "id": "aqp0ksjk89l", "status": 200, "text": "A2MARK-k342"}}
+FAIL neocities.org D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.neocities.org:28443/m?tag=k344", "id": "arf01klkfjgr", "status": 200, "text": "A2MARK-k344"}}
+OK neocities.org D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK neocities.org D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+FAIL neocities.org W1 Sitzung a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+FAIL neocities.org W2 Sitzung a→T: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK neocities.org W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK neocities.org W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+FAIL neocities.org E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://neocities.org:28443/m?tag=k355", "id": "acsg49pp9dem", "status": 200, "text": "A2MARK-k355"}}
+OK r2.dev D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "akw1z29z28tl"}}
+OK r2.dev D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK r2.dev D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK r2.dev W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK r2.dev W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK r2.dev W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK r2.dev W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK r2.dev E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a18vz524mdof"}}
+FAIL b-cdn.net D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.b-cdn.net:28443/m?tag=k370", "id": "adki9gl8ckxr", "status": 200, "text": "A2MARK-k370"}}
+OK b-cdn.net D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK b-cdn.net D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+FAIL b-cdn.net W1 Sitzung a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+FAIL b-cdn.net W2 Sitzung a→T: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK b-cdn.net W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK b-cdn.net W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+FAIL b-cdn.net E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 1, "r": {"finalUrl": "https://b-cdn.net:28443/m?tag=k381", "id": "aopwfrnm1kb", "status": 200, "text": "A2MARK-k381"}}
+OK translate.goog D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "avat8009j7yp"}}
+OK translate.goog D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK translate.goog D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK translate.goog W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK translate.goog W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK translate.goog W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK translate.goog W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK translate.goog E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ayqje3wg1lm"}}
+OK carrd.co D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "admigo1dl9zb"}}
+OK carrd.co D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK carrd.co D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK carrd.co W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK carrd.co W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK carrd.co W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK carrd.co W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK carrd.co E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ajbkfvm3ium"}}
+OK webflow.io D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a9v1bibqo3j5"}}
+OK webflow.io D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK webflow.io D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK webflow.io W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK webflow.io W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK webflow.io W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK webflow.io W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK webflow.io E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "azffvjxrumr"}}
+OK framer.app D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "ait1ihnimzeq"}}
+OK framer.app D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK framer.app D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK framer.app W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK framer.app W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK framer.app W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK framer.app W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK framer.app E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ad1sdz2t0co"}}
+OK notion.site D1 Sitzungswunsch a→b: vor dem Abruf abgelehnt, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "ae058oc1jo36"}}
+OK notion.site D2 ausdrücklich anonym a→b: 200, ohne Cookies :: {"n": 1, "status": 200}
+OK notion.site D3 Sitzungswunsch a→cdn.a: 200, mit Cookie :: {"hits": [["tgt_lax", "tgt_none"]], "r": null, "status": 200}
+OK notion.site W1 Sitzung a→b: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK notion.site W2 Sitzung a→T: Start 1, Ziel 0 :: {"r": {"code": "boundary", "error": "Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt"}, "start": [["tgt_lax", "tgt_none"]], "ziel": []}
+OK notion.site W3 Sitzung a→cdn.a: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [["tgt_lax", "tgt_none"]], "ziel": [["tgt_lax", "tgt_none"]]}
+OK notion.site W4 anonym a→b: Start 1, Ziel 1 :: {"r": {"status": 200}, "start": [[]], "ziel": [[]]}
+OK notion.site E1 Dokument auf der Endung, Sitzungswunsch: abgelehnt „nicht darstellbar“, 0 Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a05y68s4fqfig"}}
+FAIL Nachzählung beim Server nach Abschluss: 412 Marken wie erwartet :: [["refused", "k214"], ["refused", "k218"], ["refused", "k220"], ["refused", "k225"], ["refused", "k318"]]
+SUMMARY {"OK": 256, "FAIL": 21, "INVALID": 0, "INFO": 0}
+exit=1

@@ -1,0 +1,17 @@
+INFO public_suffix_list.dat SHA-256 d3e6243b51695327984abb3e2a5aa7077096867f75121e031e6a5a3840ca8bcd
+INFO psl.js SHA-256 8f5534e053d64e1e2404e5e795140e9884313d6bbd8f27ff9975f4b2a048e643
+OK   psl.js-Kopf nennt den SHA-256 der gebündelten Liste
+OK   Neuerzeugung mit tools/make-psl.js byteweise identisch
+OK   dist/chrome/psl.js = vendor/psl.js
+OK   dist/firefox/psl.js = vendor/psl.js
+OK   dist/test/psl.js = vendor/psl.js
+OK   dist/chrome/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/firefox/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/test/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/test-firefox/content.js enthält vendor/psl.js byteweise genau einmal
+INFO Kennzahlen {"rules":10397,"normal":10077,"wildcard":312,"exception":8,"sitesWithNestedSuffixes":155,"minimalNestedSubtrees":1168,"wildcardNodesInsideSites":165}
+OK   Kennzahl rules = 10397 (dokumentiert)  – 10397
+OK   Kennzahl sitesWithNestedSuffixes = 155 (dokumentiert)  – 155
+OK   Kennzahl minimalNestedSubtrees = 1168 (dokumentiert)  – 1168
+OK   Kennzahl wildcardNodesInsideSites = 165 (dokumentiert)  – 165
+ERGEBNIS: 13 von 13

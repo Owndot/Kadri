@@ -1,0 +1,3 @@
+PASS player download tap: selection only (no browser download, no YTDLnis, no share, no navigation)
+PASS source readiness: candidate, metadata, failure, switch, HLS/DASH, capture, signed URL and loadeddata
+PASS capability probe: temporary unsuitability (caps/find), A->B->A, late/replaced/rejected/unreachable, no storm, ready events

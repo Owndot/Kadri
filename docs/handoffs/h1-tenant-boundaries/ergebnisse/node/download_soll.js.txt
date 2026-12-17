@@ -1,0 +1,34 @@
+OK   a.eu.org → b.eu.org: Untertitel und Download verlangen anonym (anonymous true) – wie die PSL des Hintergrunds
+OK   www.kadri-a.test → cdn.kadri-a.test: Untertitel und Download verlangen Sitzung (anonymous false) – wie die PSL des Hintergrunds
+OK   www.kadri-a.test → cdn.kadri-b.test: Untertitel und Download verlangen anonym (anonymous true) – wie die PSL des Hintergrunds
+OK   x.github.io → y.github.io: Untertitel und Download verlangen anonym (anonymous true) – wie die PSL des Hintergrunds
+OK   www.example.co.uk → cdn.example.co.uk: Untertitel und Download verlangen Sitzung (anonymous false) – wie die PSL des Hintergrunds
+OK   www.example.co.uk → other.co.uk: Untertitel und Download verlangen anonym (anonymous true) – wie die PSL des Hintergrunds
+OK   www.abc.de → cdn.abc.de: Untertitel und Download verlangen Sitzung (anonymous false) – wie die PSL des Hintergrunds
+OK   Fehler „Ablehnung: Grenze nicht darstellbar“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (Anmeldegrenze dieser Seite nicht darstellbar – kein Abruf)“
+OK   Fehler „Ablehnung: andere Site“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (Ziel außerhalb der Anmeldegrenze – kein Abruf)“
+OK   Fehler „Ablehnung: Kontext“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (in diesem Kontext – kein Abruf)“
+OK   Fehler „Ablehnung: Wunsch unklar“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (Anmeldewunsch unklar – kein Abruf)“
+OK   Fehler „Ablehnung: Zweck ohne Vertrag“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (Anmeldewunsch unklar – kein Abruf)“
+OK   Fehler „Netzschutz (guard)“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download gesperrt (Netzschutz)“
+OK   Fehler „Schutzregeln fehlen“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „Freigabe fehlt“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „Regelphase gescheitert (Rohtext)“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „Rücksetzfehler“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)“
+OK   Fehler „Verbindung getrennt (Prelude)“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „Weiterleitung gesperrt“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download fehlgeschlagen (Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt)“
+OK   Fehler „Weiterleitung ins eigene Netz“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download fehlgeschlagen (Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt)“
+OK   Fehler „Netzwerkfehler“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download fehlgeschlagen (Netzwerkfehler)“
+OK   Fehler „ohne Fehlerart: Grenze nicht darstellbar“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download nicht zulässig (Anmeldegrenze dieser Seite nicht darstellbar – kein Abruf)“
+OK   Fehler „ohne Fehlerart: Schutzregeln fehlen“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „ohne Fehlerart: nicht bestätigt“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“
+OK   Fehler „ohne Fehlerart: Rücksetzfehler“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)“
+OK   Fehler „ohne Fehlerart: Weiterleitung“: kein Abruf über die Seite, kein zweiter Brückenaufruf, Hinweis „Download fehlgeschlagen (Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt)“
+OK   Zeitüberschreitung: kein Abruf über die Seite, Hinweis benannt
+OK   nach einem Fehler kann erneut gespeichert werden (kein hängender Zustand)
+OK   HTTP 403: kein Abruf über die Seite, Hinweis „Die Seite sperrt den Download“
+OK   HTTP 200, winzige Antwort: kein Abruf über die Seite, Hinweis „Die Seite sperrt den Download“
+OK   Positivkontrolle: erfolgreiche Antwort wird gespeichert, kein Seitenabruf
+OK   Brücke wirft beim Senden: kein Seitenabruf, Hinweis „abgebrochen“
+OK   ohne Brücke (Userscript): Abruf über die Seite ist der einzige Weg (unverändert)
+ERGEBNIS: 33 von 33

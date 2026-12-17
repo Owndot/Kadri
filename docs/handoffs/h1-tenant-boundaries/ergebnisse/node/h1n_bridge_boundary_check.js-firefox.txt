@@ -1,0 +1,45 @@
+OK   anonymous fehlt (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous fehlt (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "false" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "false" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 0 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 0 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous null (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous null (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous "true" (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous "true" (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous 1 (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous 1 (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   anonymous {} (Zweck subtitle) → nie Sitzung: keine Anfrage
+OK   anonymous {} (Zweck diagnose, refuse) → keine Anfrage (nie scheinbar angemeldet anonym)
+OK   Diagnose A/B (anonymous: true) bleibt möglich (omit)
+OK   Firefox-Prelude: GM_xmlhttpRequest im Nachbau ausführbar
+OK   Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben
+OK   Firefox-Prelude: unbekannter Zweck → leer
+OK   Firefox-Prelude: anonymous false bleibt false, fehlend → null (unklar, Hintergrund lehnt ab)
+OK   Firefox-Prelude: anonymous true → true
+OK   Firefox-Prelude: anonymous "false" → null
+OK   Firefox-Prelude: anonymous 0 → null
+OK   Firefox-Prelude: anonymous 1 → null
+OK   Firefox-Prelude: anonymous "true" → null
+OK   Firefox: Diagnose C (ohne documentLifecycle) → keine Anfrage, Ablehnung
+OK   firefox-Prelude: GM_xmlhttpRequest im Nachbau ausführbar
+OK   firefox-Prelude: anonymous true → true (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous false → false (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous fehlt → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous null → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous 0 → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous 1 → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous "false" → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous "true" → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: anonymous Objekt → null (unverändert oder unklar, nie geraten)
+OK   firefox-Prelude: Fehlerart session des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Fehlerart guard des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Fehlerart protection des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Fehlerart boundary des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Fehlerart network des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Fehlerart aborted des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)
+OK   firefox-Prelude: Zeitüberschreitung → ontimeout mit Fehlerart timeout
+OK   firefox-Prelude: Fehler ohne Fehlerart → protection (Ausgang unbekannt, nie „Netzwerkfehler“)
+OK   firefox-Prelude: Verbindung getrennt vor dem Ende → „getrennt“, Fehlerart protection
+ERGEBNIS: 44 von 44

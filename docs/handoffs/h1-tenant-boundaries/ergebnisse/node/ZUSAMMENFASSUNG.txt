@@ -1,0 +1,43 @@
+ZUSAMMENFASSUNG.txt | 
+confidential_names_check.js.txt | PASS: no confidential site name in 1691 tracked files
+dash_bind_check.js.txt | RESULT dash-bind PASS 34/34
+dash_diag_check.js.txt | ERGEBNIS: 32 bestanden
+dash_download_diag_check.js.txt | RESULT dash_download_diag PASS 19/19
+dash_epoch_b3_check.js.txt | RESULT B3 Medienepochen PASS 35/35
+dash_epoch_check.js.txt | RESULT dash-epoch PASS 13/13
+dash_evidence_contract_check.js.txt | RESULT Evidenzvertrag (Verbraucher) PASS 23/23
+dash_fresh_check.js.txt | ERGEBNIS: 32 von 32
+dash_manifest_model_check.js.txt | RESULT dash-manifest-model PASS 35/35
+dash_message_check.js.txt | RESULT dash-message PASS 64/64
+diag_privacy_check.js.txt | PASS Diagnosefelder, Kürzung und feste Fehlermeldung
+dl_sheet_unit_check.js.txt | RESULT dl-sheet-unit PASS 20/20
+download_diag_check.js.txt | RESULT download_diag PASS 102/102
+download_soll.js.txt | ERGEBNIS: 33 von 33
+download_source_check.js.txt | PASS capability probe: temporary unsuitability (caps/find), A->B->A, l
+ff_net_check.js.txt | ERGEBNIS: 19 von 19
+frame_ui_relay_check.js.txt | RESULT frame-ui-relay PASS 33/33
+frame_ui_result_check.js.txt | RESULT frame-ui-result PASS 42/42
+frame_ui_rid_check.js.txt | RESULT frame-ui-rid PASS 36/36
+guard_check.js-firefox.txt | ERGEBNIS: 21 von 21
+guard_check.js.txt | ERGEBNIS: 27 von 27
+h1_artifact_guard_check.js.txt | ERGEBNIS: 26 von 26
+h1_bridge_context_check.js-firefox.txt | ERGEBNIS: 207 von 207
+h1_bridge_context_check.js.txt | ERGEBNIS: 213 von 213
+h1n_bridge_boundary_check.js-firefox.txt | ERGEBNIS: 44 von 44
+h1n_bridge_boundary_check.js.txt | ERGEBNIS: 374 von 374
+h1n_guard_build_check.js.txt | ERGEBNIS: 28 von 28
+h1p_psl_boundary_check.js.txt | ERGEBNIS: 18 von 18
+h1t_tenant_boundary_check.js.txt | ERGEBNIS: 28 von 28
+header_context_check.js.txt | 
+helper_route_check.js.txt | PASS: direct MP4 downloads (C3) leave the content script only as kadri
+media_fixture_check.js.txt | PASS: downloadable MP4 fixtures are Android-playable; declared alterna
+media_registry_check.js.txt | PASS media registry: 140 checks (schema, kinds, roles, unknown, bindin
+pip_lifecycle_check.js.txt | PASS: background/return sends identical linear brightness, /end on hid
+player_priority_check.js.txt | PASS: actual player caller supplies purpose through Chrome adapter/bac
+popup_downloads_check.js.txt | PASS popup: history, completion lifetime, restart, individual errors, 
+proxy_initial_status_check.js.txt | PASS: actual proxyLoop retry initial timeout/error without re-pull, du
+proxy_memory_check.js.txt | PASS: eight 64MiB transfers across two jobs keep at most two complete 
+proxy_review_check.js.txt | PASS: actual rejected-upload/status cancellation drops queued batch, a
+psl_release_check.js.txt | ERGEBNIS: 13 von 13
+referrer_check.js.txt | PASS: Chrome/Firefox rules sanitize header values and match exact sign
+type_probe_bridge_check.js.txt | ERGEBNIS: 58 von 58

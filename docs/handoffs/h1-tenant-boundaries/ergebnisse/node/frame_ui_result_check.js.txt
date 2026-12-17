@@ -1,0 +1,43 @@
+PASS Auswahl, Antwort {ok:true} (oben angezeigt): kein Rückfall
+PASS Auswahl, Antwort {ok:false} (oben abgelehnt): Rückfall auf die Auswahl im Fenster
+PASS … dabei Knopf hier abgemeldet (genau eine Abmeldung, keine erneute Auswahl nach oben)
+PASS Auswahl, Antwort null (Hauptfenster nicht erreichbar): Rückfall auf die Auswahl im Fenster
+PASS … dabei Knopf hier abgemeldet (genau eine Abmeldung, keine erneute Auswahl nach oben)
+PASS Auswahl, Antwort Fehler beim Senden: Rückfall auf die Auswahl im Fenster
+PASS … dabei Knopf hier abgemeldet (genau eine Abmeldung, keine erneute Auswahl nach oben)
+PASS Auswahl, Antwort Antwort ohne ok: Rückfall auf die Auswahl im Fenster
+PASS … dabei Knopf hier abgemeldet (genau eine Abmeldung, keine erneute Auswahl nach oben)
+PASS überholte Anforderung mit {ok:false}: kein Rückfall, die neuere bleibt aktuell
+PASS … die aktuelle mit {ok:false}: genau ein Rückfall (mit ihrem Titel)
+PASS Knopf „dl“, Antwort {ok:false}: Hinweis „nicht ausgeführt – bitte erneut tippen“, genau eine Nachricht
+PASS Knopf „player“, Antwort {ok:false}: Hinweis „nicht ausgeführt – bitte erneut tippen“, genau eine Nachricht
+PASS Knopf „diag“, Antwort {ok:false}: Hinweis „nicht ausgeführt – bitte erneut tippen“, genau eine Nachricht
+PASS Knopf „share“, Antwort {ok:false}: Hinweis „nicht ausgeführt – bitte erneut tippen“, genau eine Nachricht
+PASS Knopf, Antwort {ok:false, gone}: Knopf weg, Hinweis „nichts gestartet … erneut tippen, sobald der Knopf wieder erscheint“
+PASS Knopf, Antwort {ok:false} mit eigenem Hinweis des Fensters: genau dieser Hinweis (kein zweiter)
+PASS Eintrag der Auswahl, Antwort {ok:false}: Hinweis „Auswahl nicht mehr aktuell – nichts gestartet. Bitte erneut auf ⬇ tippen“
+PASS … keine automatische Wiederholung (genau ein pick)
+PASS Eintrag, Antwort {ok:true}: kein Fehlerhinweis
+PASS Eintrag, Antwort {ok:true, ext:share}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Knopf, Antwort {ok:true, ext:share}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Eintrag, Antwort {ok:true, ext:share-page}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Knopf, Antwort {ok:true, ext:share-page}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Eintrag, Antwort {ok:true, ext:open}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Knopf, Antwort {ok:true, ext:open}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Eintrag, Antwort {ok:true, ext:ytdlnis}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Knopf, Antwort {ok:true, ext:ytdlnis}: keine Ausgabe im Hauptfenster, Hinweis auf Bestätigung im Fenster
+PASS Knopf, keine Antwort (null): „nicht mehr erreichbar“, Knopf weg (unverändert)
+PASS Eintrag, Antwort {ok:false, ext:share}: Aktion NICHT ausgeführt, Hinweis „nichts gestartet“, kein Wiederholen
+PASS Knopf, Antwort {ok:false, ext:share, toast}: Aktion NICHT ausgeführt, nur der Hinweis
+PASS Knopf, Antwort ohne ok mit ext:share: Aktion NICHT ausgeführt
+PASS Eintrag, Antwort {ok:false, ext:open}: Aktion NICHT ausgeführt, Hinweis „nichts gestartet“, kein Wiederholen
+PASS Knopf, Antwort {ok:false, ext:open, toast}: Aktion NICHT ausgeführt, nur der Hinweis
+PASS Knopf, Antwort ohne ok mit ext:open: Aktion NICHT ausgeführt
+PASS Eintrag, Antwort {ok:false, ext:ytdlnis}: Aktion NICHT ausgeführt, Hinweis „nichts gestartet“, kein Wiederholen
+PASS Knopf, Antwort {ok:false, ext:ytdlnis, toast}: Aktion NICHT ausgeführt, nur der Hinweis
+PASS Knopf, Antwort ohne ok mit ext:ytdlnis: Aktion NICHT ausgeführt
+PASS Eintrag, Antwort {ok:false, ext:copy}: Aktion NICHT ausgeführt, Hinweis „nichts gestartet“, kein Wiederholen
+PASS Knopf, Antwort {ok:false, ext:copy, toast}: Aktion NICHT ausgeführt, nur der Hinweis
+PASS Knopf, Antwort ohne ok mit ext:copy: Aktion NICHT ausgeführt
+PASS Knopf „diag“, Antwort {ok:true, ext:copy}: Diagnose kopiert (Gegenstück)
+RESULT frame-ui-result PASS 42/42

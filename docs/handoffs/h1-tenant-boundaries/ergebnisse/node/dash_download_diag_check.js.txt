@@ -1,0 +1,20 @@
+PASS caps: Antwort an den Aufrufer unverändert (dasselbe Objekt)
+PASS caps: zuletzt gemeldete Fähigkeiten festgehalten (MP4/HLS/DASH, Zeit)
+PASS caps: Helfer ohne DASH (alte Version) → dash nein
+PASS caps: nicht gekoppelt → nicht erreichbar, nur fester Code
+PASS caps: andere Aufrufe ändern den festgehaltenen Stand nicht
+PASS DASH-Auftrag: Typ dash (nicht hls)
+PASS DASH-Auftrag: Aufruf dashstart, Planung erfolgreich (gewählte Option), Ressourcen 3/13 (inkl. Init), Phase fetch
+PASS DASH-Auftrag: keine HLS-Angaben (erste Option, Segmentzahl/Fehlerort unbekannt)
+PASS DASH-Auftrag: Quelle und Bindung bleiben angegeben
+PASS DASH-Auftrag: anonym (keine Adresse, kein Token)
+PASS Statusabfrage: fragt den Helfer nach genau diesem Auftrag und übernimmt den Stand (4/13)
+PASS DASH-Fehler http_404: kein Browser-Vergleichsabruf (das MPD ist nicht die fehlerhafte Ressource)
+PASS DASH-Fehler http_404: Grund, HTTP-Status und „DASH-Ressource unbekannt“ angegeben
+PASS Abbruch: „cancelled“ bleibt endgültig (späte Statusantwort ändert nichts)
+PASS Abbruch: danach keine weitere Statusabfrage
+PASS DASH-Auftrag ohne kind in der Antwort: Typ dash (aus dem Start über dashstart)
+PASS dashplan abgelehnt: Typ dash · Zustand rejected · Grund manifest_mismatch · Phase dashplan · Aufruf dashplan · Planung abgelehnt
+PASS HLS unverändert: Typ hls, Planung erfolgreich (erste Option), Ressourcen 2/9
+PASS MP4 unverändert: Typ mp4
+RESULT dash_download_diag PASS 19/19

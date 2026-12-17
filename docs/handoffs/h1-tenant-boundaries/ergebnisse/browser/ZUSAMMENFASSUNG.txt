@@ -1,0 +1,9 @@
+0 test_h1p_psl_boundary_ext.py ERGEBNIS: 143 von 143 FAIL=0 INVALID=0 42s
+0 test_h1c_download_contract_ext.py ERGEBNIS: 19 von 19 FAIL=0 INVALID=0 66s
+0 test_h1_cookie_context_ext.py ERGEBNIS: 130 von 130 FAIL=0 INVALID=0 80s
+0 test_h1n_redirect_ui_ext.py ERGEBNIS: 25 von 25 FAIL=0 INVALID=0 59s
+0 test_h1n_redirect_boundary_ext.py ERGEBNIS: 300 von 300 FAIL=0 INVALID=0 88s
+0 test_p0a_auth_type_probe_ext.py ERGEBNIS: 35 von 35 FAIL=0 INVALID=0 267s
+FERTIG
+
+[exited with code 0]

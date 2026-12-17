@@ -1,0 +1,2 @@
+explicit groups 34 now same site 0 
+head 200, disconnect, retries 0, message: Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)

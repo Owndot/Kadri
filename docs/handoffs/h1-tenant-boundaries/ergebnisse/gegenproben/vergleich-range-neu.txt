@@ -1,0 +1,13 @@
+redirect 0 click 0 start [('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 0
+OK   redirect 0 start
+OK   redirect 0 target
+redirect 1 click 1 start [('bytes=0-', 'video', 'no-cors'), ('', 'empty', 'cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 1
+OK   redirect 1 start
+OK   redirect 1 target
+redirect 2 click 1 start [('', 'empty', 'cors'), ('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 1
+OK   redirect 2 start
+OK   redirect 2 target
+redirect 3 click 0 start [('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 0
+OK   redirect 3 start
+OK   redirect 3 target
+ERGEBNIS: 8 von 8
