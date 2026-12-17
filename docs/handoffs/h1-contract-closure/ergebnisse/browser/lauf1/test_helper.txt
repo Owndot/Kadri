@@ -1,0 +1,21 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34503 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OK   echter Kanal-Helfer (ChannelServer) läuft  – READY 9e82240c
+OK   ohne Kopplung: links wischen zeigt KEINE Helligkeit  – ['vside g r', '']
+OK   … rechts wischen zeigt KEINE Lautstärke  – ['vside g r', '']
+OK   … Einstellungen ohne „Helper-App“  – ['Design', 'Ambient', 'Fortschrittslinie', 'Vollbild', 'Beim Öffnen', 'Sprungweite', 'Spul-Vorschau', 'Spul-Lupe', 'Vibration', 'Halten', 'Wischsperre oben', 'Wischsperre unten', 'Auto-Drehen', 'Beim Verlassen', 'Download', 'Sprache', 'Zurücksetzen']
+OK   … Download-Menü ohne Helfer-Wege  – ['Helfer-App: keine speicherbare Quelle erkannt', 'Im Browser herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … Menü: Helfer-App nicht gekoppelt
+OK   … Gerät unberührt
+OK   Kopplung über die Einstellungsseite  – Verbunden
+OK   Menü: Helfer-App verbunden (über den Kanal)
+OK   mit Kopplung: links wischen zeigt Helligkeit und sie kommt am Gerät an  – [['vside g on l lit top', '100%'], {'bright': 1.0, 'overriding': True, 'volStep': 6.0, 'beats': 6.0, 'ends': 0.0, 'brights': 5.0, 'vols': 0.0}]
+OK   … rechts wischen: Lautstärke sichtbar und am Gerät  – [['vside g on r lit', '86%'], {'bright': 1.0, 'overriding': True, 'volStep': 13.0, 'beats': 7.0, 'ends': 0.0, 'brights': 5.0, 'vols': 5.0}]
+OK   … Einstellungen mit „Helper-App“  – ['Design', 'Ambient', 'Fortschrittslinie', 'Vollbild', 'Beim Öffnen', 'Sprungweite', 'Spul-Vorschau', 'Spul-Lupe', 'Vibration', 'Halten', 'Wischsperre oben', 'Wischsperre unten', 'Auto-Drehen', 'Beim Verlassen', 'Download', 'Helper-App', 'Sprache', 'Zurücksetzen']
+OK   … Helfer ohne Downloads: Download-Menü ohne Helfer-Wege, Browser-Wege da  – ['Helfer-App: keine speicherbare Quelle erkannt', 'Im Browser herunterladen', 'Im Browser öffnen', 'Hier speichern', 'Teilen …']
+OK   … Lebenszeichen erreichen das Gerät
+OK   Player zu: Helligkeit sofort zurück (end)  – {'bright': 0.5, 'overriding': False, 'volStep': 13.0, 'beats': 9.0, 'ends': 1.0, 'brights': 5.0, 'vols': 5.0}
+OK   alter Klartext-Port 47811 nie angesprochen  – []
+OK   kein alter Schlüssel gespeichert
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 18 von 18

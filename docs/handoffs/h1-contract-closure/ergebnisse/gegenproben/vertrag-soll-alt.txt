@@ -1,0 +1,112 @@
+OK Testfassung: background.js byte-identisch mit der Produktfassung
+FAIL Kette github.io → x.github.io/m, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aua0qssnhga"}, "start": 0}
+OK Kette github.io → x.github.io/m, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette github.io → x.github.io/m, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a3j41dvzkknu"}, "start": 0}
+OK Kette github.io → x.github.io/m, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette github.io → x.github.io/m, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ancz8pc68fkl"}, "start": 0}
+OK Kette github.io → x.github.io/m, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette github.io → x.github.io/m, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "azsbyretf8e"}, "start": 0}
+OK Kette github.io → x.github.io/m, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette github.io → x.github.io/m, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a92ox4vcdn8p"}, "start": 0}
+OK Kette github.io → x.github.io/m, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette github.io → x.github.io/m, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ajmseat2q8p8"}, "start": 0}
+OK Kette github.io → x.github.io/m, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aqgkpqzjhxxj"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "amt6n3p99zpo"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aq8gmgmg877"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a6vj673k31yv"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a39os2x47m4m"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aylvb37cfqve"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a5cn6jcnwqog"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a3md83gpqz7m"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a547ye2lnqxg"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aik3t675wl5n"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "au1hc19pcyt"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+FAIL Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aswy5ho672wb"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK direkt subtitle eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt subtitle eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt subtitle fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k78", "id": "az76gcpdezf8", "status": 200, "text": "A2MARK-k78"}}
+OK direkt subtitle fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt player-resolve eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt player-resolve eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt player-resolve fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k82", "id": "aeha4grkoibo", "status": 200, "text": "A2MARK-k82"}}
+OK direkt player-resolve fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt attachment-probe eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt attachment-probe eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt attachment-probe fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k86", "id": "a8nimdauqd76", "status": 200, "text": "A2MARK-k86"}}
+OK direkt attachment-probe fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt browser-download eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt browser-download eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt browser-download fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k90", "id": "amz1ma58b6e", "status": 200, "text": "A2MARK-k90"}}
+OK direkt browser-download fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt helper-pull eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt helper-pull eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt helper-pull fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k94", "id": "arlmylgxvqga", "status": 200, "text": "A2MARK-k94"}}
+OK direkt helper-pull fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt diagnose eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt diagnose eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt diagnose fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"error": "nicht erlaubt: keine Sitzung in diesem Kontext", "id": "axprl5okgkm"}}
+OK direkt diagnose fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt unknown eigene Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k100", "id": "avrbkyycxvl8", "status": 200, "text": "A2MARK-k100"}}
+OK direkt unknown eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt unknown fremde Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k102", "id": "ad3ocwaczlpk", "status": 200, "text": "A2MARK-k102"}}
+OK direkt unknown fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt leer eigene Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k104", "id": "a5cp46noc59", "status": 200, "text": "A2MARK-k104"}}
+OK direkt leer eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL direkt leer fremde Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-b.test:28443/m?tag=k106", "id": "a8f71i5crnpi", "status": 200, "text": "A2MARK-k106"}}
+OK direkt leer fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+FAIL Prelude anonymous fehlt → „Sitzungswunsch unklar“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k108", "id": "alpg4dfj6ep", "status": 200, "text": "A2MARK-k108"}}
+FAIL Prelude anonymous 0 → „Sitzungswunsch unklar“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k109", "id": "auxhijoo086", "status": 200, "text": "A2MARK-k109"}}
+FAIL Prelude anonymous 1 → „Sitzungswunsch unklar“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k110", "id": "apoqtyg3gnr", "status": 200, "text": "A2MARK-k110"}}
+FAIL Prelude anonymous "false" → „Sitzungswunsch unklar“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k111", "id": "arfs54g4vet", "status": 200, "text": "A2MARK-k111"}}
+FAIL Prelude anonymous "true" → „Sitzungswunsch unklar“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://www.kadri-a.test:28443/m?tag=k112", "id": "aebcdabsyn8", "status": 200, "text": "A2MARK-k112"}}
+OK Prelude anonymous false (Boolean) → Sitzung :: {"n": 1, "status": 200}
+OK Prelude anonymous true (Boolean) → anonym :: {"n": 1, "status": 200}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 43084)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1327, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1161, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ssl.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2663)
+----------------------------------------
+FAIL a.eu.org → b.eu.org, subtitle, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.eu.org:28443/m?tag=k115", "id": "awr1paivnzv", "status": 200, "text": "A2MARK-k115"}}
+OK a.eu.org → b.eu.org, subtitle, ausdrücklich anonym: Antwort ohne Cookies :: {"status": 200}
+FAIL a.eu.org → b.eu.org, browser-download, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 1, "r": {"finalUrl": "https://b.eu.org:28443/m?tag=k117", "id": "afj6efrtliyv", "status": 200, "text": "A2MARK-k117"}}
+OK a.eu.org → b.eu.org, browser-download, ausdrücklich anonym: Antwort ohne Cookies :: {"status": 200}
+FAIL Nachzählung beim Server nach Abschluss: 79 Fälle wie erwartet (abgelehnt = null Anfragen an Start und Ziel) :: [["refused", "k78"], ["refused", "k82"], ["refused", "k86"], ["refused", "k90"], ["refused", "k94"]]
+FAIL Antworten auf anonymous false, die ohne Sitzung ausgeführt wurden (Auditkennzahl): 0 :: ["subtitle fremde Site", "player-resolve fremde Site", "attachment-probe fremde Site", "browser-download fremde Site", "helper-pull fremde Site", "unknown eigene Site", "unknown fremde Site", "leer eigene Site", "leer fremde Site", "eu.org subtitle", "eu.org browser-download"]
+SUMMARY {"OK": 45, "FAIL": 37, "INVALID": 0, "INFO": 0}

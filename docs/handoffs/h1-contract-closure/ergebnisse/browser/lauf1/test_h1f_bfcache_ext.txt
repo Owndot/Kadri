@@ -1,0 +1,72 @@
+OK   K Kontrolle ohne Zwischenabruf (Lauf 1): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS K Kontrolle ohne Zwischenabruf (Lauf 1): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 1): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 1): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 2): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS K Kontrolle ohne Zwischenabruf (Lauf 2): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 2): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 2): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 3): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS K Kontrolle ohne Zwischenabruf (Lauf 3): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 3): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   K Kontrolle ohne Zwischenabruf (Lauf 3): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 1): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 1): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 1) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 1): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 1): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 2): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 2): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 2) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 2): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 2): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 3): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 3): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 3) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 3): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   S Zwischenabruf Sitzungsauftrag über Kadri (Lauf 3): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 1): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 1): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 1) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 1): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 1): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 2): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 2): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 2) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 2): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 2): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 3): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 3): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 3) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 3): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   N Zwischenabruf ausdrücklich anonym über Kadri (Lauf 3): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 1): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS P Zwischenabruf der Seite selbst (Lauf 1): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   P Zwischenabruf der Seite selbst (Lauf 1): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 1): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 2): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS P Zwischenabruf der Seite selbst (Lauf 2): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   P Zwischenabruf der Seite selbst (Lauf 2): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 2): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 3): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS P Zwischenabruf der Seite selbst (Lauf 3): {"bfcache": true, "notRestored": [], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": true}
+OK   P Zwischenabruf der Seite selbst (Lauf 3): Rückkehr AUS dem BFCache – ursprüngliche Dokumentkennung, aktiv, Hauptfenster, mit Sitzung  – {'same': True, 'life': 'active', 'cookies': ['lax']}
+OK   P Zwischenabruf der Seite selbst (Lauf 3): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 1): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 1): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 1) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 1): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 1): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 2): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 2): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 2) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 2): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 2): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 3): A, Sitzungsauftrag aus aktivem Hauptdokument → mit Sitzung  – {'cookies': ['lax'], 'life': 'active', 'frame': 0}
+MEAS R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 3): {"bfcache": false, "notRestored": [["CacheFlushed"]], "back_cookies": ["lax"], "back_life": "active", "same_doc_as_A": false}
+INVALID R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 3) – Rückkehr kam NICHT aus dem BFCache (kein Wiederherstellungstest)  – [['CacheFlushed']]
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 3): Rückkehr ohne BFCache = neues Dokument (neue Kennung), aktiv, mit Sitzung  – {'same': False, 'life': 'active', 'cookies': ['lax']}
+OK   R nur Regeländerung der Erweiterung (kein Abruf) (Lauf 3): Reload = neues Dokument (Kennung ≠ A und ≠ Rückkehr), mit Sitzung  – {'cookies': ['lax']}
+ZUSAMMENFASSUNG {"K Kontrolle ohne Zwischenabruf": [{"bfcache": true, "notRestored": []}, {"bfcache": true, "notRestored": []}, {"bfcache": true, "notRestored": []}], "S Zwischenabruf Sitzungsauftrag über Kadri": [{"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}], "N Zwischenabruf ausdrücklich anonym über Kadri": [{"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}], "P Zwischenabruf der Seite selbst": [{"bfcache": true, "notRestored": []}, {"bfcache": true, "notRestored": []}, {"bfcache": true, "notRestored": []}], "R nur Regeländerung der Erweiterung (kein Abruf)": [{"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}, {"bfcache": false, "notRestored": [["CacheFlushed"]]}]}
+ERGEBNIS: 45 von 45
+STATUS: PASS 45, FAIL 0, INVALID 9, NICHT AUSGEFÜHRT 0

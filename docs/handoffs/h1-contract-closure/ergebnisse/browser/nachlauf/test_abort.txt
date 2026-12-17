@@ -1,0 +1,13 @@
+OK   native header request started
+OK   queued abort callback
+OK   header abort callback
+OK   next request proceeds before held headers released
+OK   aborted queued request never reached server  – ['/hold', '/probe']
+OK   response body started
+OK   header grants removed before body abort
+OK   body abort callback
+OK   request works after body abort
+OK   native timeout server holds headers
+OK   native header deadline fires before server response  – {'id': 'native-header-timeout', 'error': 'timeout'}
+OK   header timeout cleans ownership and allows next request
+ERGEBNIS: 12 von 12

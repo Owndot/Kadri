@@ -1,0 +1,83 @@
+OK Testfassung: background.js byte-identisch mit der Produktfassung
+OK Kette github.io → x.github.io/m, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "amoez5ti6gs"}, "start": 0}
+OK Kette github.io → x.github.io/m, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette github.io → x.github.io/m, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a28f7jt82pni"}, "start": 0}
+OK Kette github.io → x.github.io/m, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette github.io → x.github.io/m, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aana0ucmhqp"}, "start": 0}
+OK Kette github.io → x.github.io/m, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette github.io → x.github.io/m, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "ad3arkxqaruu"}, "start": 0}
+OK Kette github.io → x.github.io/m, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette github.io → x.github.io/m, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "avn9kvvknjr"}, "start": 0}
+OK Kette github.io → x.github.io/m, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette github.io → x.github.io/m, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a4pmmvi6rp3u"}, "start": 0}
+OK Kette github.io → x.github.io/m, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "apwejrc9sxvg"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a67vyiir6wqc"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a8pejlvt42m8"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a4iw4i5sjemx"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aj28ysvacvf"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a8o9nsjvem39"}, "start": 0}
+OK Kette s3.amazonaws.com → evil.s3.amazonaws.com/m, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 200}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, subtitle, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "asulyce9nb7"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, subtitle, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, player-resolve, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "amt9gwk7ibnd"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, player-resolve, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, attachment-probe, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "aq9qdnnzqw7"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, attachment-probe, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, browser-download, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "a142bug162gb"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, browser-download, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, helper-pull, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "apxs5h291vy"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, helper-pull, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, diagnose, Sitzungswunsch: abgelehnt „Sitzungsgrenze nicht darstellbar“, null Anfragen :: {"end": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungsgrenze nicht darstellbar", "id": "av1ab4z8e4ep"}, "start": 0}
+OK Kette s3.amazonaws.com → victim.s3.amazonaws.com/b, diagnose, anonym: Start und Ziel ohne Cookies/Authorization :: {"r": ["finalUrl", "id", "status", "text"], "status": 401}
+OK direkt subtitle eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt subtitle eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt subtitle fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "alhymqjqqvfk"}}
+OK direkt subtitle fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt player-resolve eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt player-resolve eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt player-resolve fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a9r4bkmm59j"}}
+OK direkt player-resolve fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt attachment-probe eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt attachment-probe eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt attachment-probe fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "a25ehd7f9ve5h"}}
+OK direkt attachment-probe fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt browser-download eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt browser-download eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt browser-download fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "ak6w1aa8ucr"}}
+OK direkt browser-download fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt helper-pull eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt helper-pull eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt helper-pull fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "atmox7764rl"}}
+OK direkt helper-pull fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt diagnose eigene Site, Sitzungswunsch: genau eine Anfrage mit Sitzung :: {"n": 1, "status": 200}
+OK direkt diagnose eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt diagnose fremde Site, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aziqqd36my9"}}
+OK direkt diagnose fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt unknown eigene Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Zweck ohne Sitzungsvertrag", "id": "a3na4c7kniti"}}
+OK direkt unknown eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt unknown fremde Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Zweck ohne Sitzungsvertrag", "id": "aircx2e04hcp"}}
+OK direkt unknown fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt leer eigene Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Zweck ohne Sitzungsvertrag", "id": "aa8w2slbc0m"}}
+OK direkt leer eigene Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK direkt leer fremde Site, Sitzungswunsch: abgelehnt „Zweck ohne Sitzungsvertrag“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Zweck ohne Sitzungsvertrag", "id": "ahb5v1x2w9rl"}}
+OK direkt leer fremde Site, ausdrücklich anonym: Antwort, Anfrage ohne Cookies :: {"n": 1, "status": 200}
+OK Prelude anonymous fehlt → „Sitzungswunsch unklar“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungswunsch unklar", "id": "aksj1uwguhr"}}
+OK Prelude anonymous 0 → „Sitzungswunsch unklar“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungswunsch unklar", "id": "atzvi18unc1"}}
+OK Prelude anonymous 1 → „Sitzungswunsch unklar“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungswunsch unklar", "id": "abkbswkav09v"}}
+OK Prelude anonymous "false" → „Sitzungswunsch unklar“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungswunsch unklar", "id": "aqo4lhz488a"}}
+OK Prelude anonymous "true" → „Sitzungswunsch unklar“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Sitzungswunsch unklar", "id": "a6rg4plbhzf5"}}
+OK Prelude anonymous false (Boolean) → Sitzung :: {"n": 1, "status": 200}
+OK Prelude anonymous true (Boolean) → anonym :: {"n": 1, "status": 200}
+OK a.eu.org → b.eu.org, subtitle, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "aavfnqple22l"}}
+OK a.eu.org → b.eu.org, subtitle, ausdrücklich anonym: Antwort ohne Cookies :: {"status": 200}
+OK a.eu.org → b.eu.org, browser-download, Sitzungswunsch: abgelehnt „andere Site“, null Anfragen :: {"n": 0, "r": {"code": "session", "error": "nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)", "id": "anfj95o4g44j"}}
+OK a.eu.org → b.eu.org, browser-download, ausdrücklich anonym: Antwort ohne Cookies :: {"status": 200}
+OK Nachzählung beim Server nach Abschluss: 79 Fälle wie erwartet (abgelehnt = null Anfragen an Start und Ziel) :: []
+OK Antworten auf anonymous false, die ohne Sitzung ausgeführt wurden (Auditkennzahl): 0 :: []
+SUMMARY {"OK": 82, "FAIL": 0, "INVALID": 0, "INFO": 0}

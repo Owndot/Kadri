@@ -4,7 +4,8 @@ Seit H1 (A2-1) hängt die Sitzungsgrenze von Kadri direkt an der gebündelten Pu
 
 - welche Ziele zur Site eines Dokuments gehören (`pslBase`);
 - welche eingebetteten fremden Teilbäume die DNR-Regel 85 sperrt (`pslBoundary(site).nested`);
-- ob eine Sitzungsgrenze überhaupt darstellbar ist (`pslBoundary(site) !== null`).
+- ob eine Sitzungsgrenze überhaupt darstellbar ist (`pslBoundary(site) !== null`);
+- seit dem H1-Vertragsabschluss auch, ob ein Aufrufer im Inhaltsskript eine Sitzung **wünscht** (`ownSite` → `baseDomain` → `pslBase`). Dafür bettet `tools/build.js` (`pslInline`) `vendor/psl.js` byteweise in jedes `dist/*/content.js` ein. Aufrufer und Hintergrund treffen so dieselbe Site-Entscheidung (siehe `docs/handoffs/H1-CONTRACT-CLOSURE.md`).
 
 Ist sie nicht darstellbar, lehnt Kadri einen Sitzungsauftrag vor dem ersten Netzabruf ab (siehe `docs/handoffs/H1-FINALIZATION.md`).
 
@@ -35,7 +36,7 @@ Reproduzierbar mit `node tools/psl-stats.js`. Gezählt wird nach dieser Definiti
 ## Neuerzeugung
 
 1. Die Liste ausschließlich von `https://publicsuffix.org/list/public_suffix_list.dat` laden und als `vendor/public_suffix_list.dat` ablegen. Abrufdatum, Upstream-Commit (falls bekannt) und SHA-256 im Commit festhalten.
-2. `node tools/make-psl.js` ausführen. Das schreibt `vendor/psl.js` mit dem Listen-Hash im Kopf neu; der Bau kopiert die Datei nur.
+2. `node tools/make-psl.js` ausführen. Das schreibt `vendor/psl.js` mit dem Listen-Hash im Kopf neu; der Bau kopiert die Datei nur (als `psl.js` für den Hintergrund und eingebettet in `content.js`).
 3. `node tools/psl-stats.js` ausführen und die Kennzahlen hier sowie in `tests/psl_release_check.js` nachführen. Abweichungen sind zu begründen: Neue Sites mit eingebetteten Endungen bedeuten neue Sperr-Teilbäume, neue Endungen neue Ablehnungen.
 4. Bauen: `node tools/build.js --test --test-firefox`.
 
@@ -43,7 +44,7 @@ Reproduzierbar mit `node tools/psl-stats.js`. Gezählt wird nach dieser Definiti
 
 | Prüfung | Was sie belegt |
 |---|---|
-| `node tests/psl_release_check.js` | Hash im Kopf = Liste; Neuerzeugung byteweise identisch; `dist/*/psl.js` = `vendor/psl.js`; Kennzahlen = dokumentiert. Gegenprobe: eine entfernte Regel ergibt 3 FAIL. |
+| `node tests/psl_release_check.js` | Hash im Kopf = Liste; Neuerzeugung byteweise identisch; `dist/*/psl.js` = `vendor/psl.js`; `dist/*/content.js` enthält `vendor/psl.js` byteweise genau einmal; Kennzahlen = dokumentiert. Gegenprobe: eine entfernte Regel ergibt 3 FAIL; ein Bau ohne Einbettung 4 FAIL. |
 | `node tests/h1p_psl_boundary_check.js` | `pslBase`/`pslBoundary`-Fälle, Sitzungsfreigabe an PSL-Grenzen |
 | `node tests/h1n_bridge_boundary_check.js chrome/background.js` | Vertrag im Modell, darunter alle Platzhalterknoten innerhalb von Sites (Ablehnung ohne Abruf) |
 | `node tests/guard_check.js chrome/background.js`, `node tests/guard_check.js firefox/background.js`, `node tests/ff_net_check.js firefox/background.js` | Fremd-Site-Erkennung in beiden Hintergründen |

@@ -1,0 +1,21 @@
+PASS offenes Blatt: genau ein resize- und ein scroll-Listener
+PASS Blatt zweimal ersetzt: weiterhin genau ein Listenerpaar (alte entfernt)
+PASS … ersetztes Blatt behält den einen Verlaufseintrag
+PASS geschlossen: keine Listener übrig, eigenes Zurück genau einmal
+PASS 5× öffnen/schließen: keine Listener übrig, Verlauf wieder auf der Seite
+PASS ausstehendes Zurück: noch kein neuer Verlaufseintrag (würde sonst vom Zurück getroffen)
+PASS … danach genau ein neuer eigener Eintrag, Blatt bleibt offen
+PASS … Zurück-Taste schließt nur das Blatt, Seite bleibt (kein weiteres Zurück)
+PASS verspätetes Zurück ausstehend: Timeout setzt keinen neuen Eintrag, Blatt bleibt offen
+PASS … verspätetes popstate schließt das neue Blatt nicht; danach genau ein neuer eigener Eintrag
+PASS … Zurück-Taste schließt nur das Blatt; die Seite navigiert nicht zurück (kein weiteres history.back())
+PASS … auch später kein weiteres Zurück, kein neuer Eintrag
+PASS Zurück angewendet ohne popstate: Timeout trägt erst danach ein
+PASS fremder Eintrag nach dem eigenen: kein history.back() beim Schließen
+PASS … (gleiche Länge und Adresse wie der eigene Eintrag)
+PASS … trotzdem kein history.back(): der aktuelle Eintrag trägt nicht die eigene Kennung
+PASS … ebenso nach replaceState der Seite
+PASS eigener Eintrag übernimmt den Zustand der Seite und ergänzt nur die Kennung
+PASS fremde Zustandsform (kein Objekt): kein Eintrag, kein Zurück
+PASS META-Seiten: kein Verlaufseintrag, kein Zurück
+RESULT dl-sheet-unit PASS 20/20

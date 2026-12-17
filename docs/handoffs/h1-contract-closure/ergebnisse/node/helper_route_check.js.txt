@@ -1,0 +1,2 @@
+PASS: Kadri routes only the five control commands to the background channel; Firefox/userscript have no route; no legacy key or port
+PASS: direct MP4 downloads (C3) leave the content script only as kadri-download with url/name/id; no cookie path in the player

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<scratch>/auditfin/docs/handoffs/audit-h1-finalization-review/vertrag.py", line 105, in <module>
+    exercise(ctx, *case)
+    ~~~~~~~~^^^^^^^^^^^^
+  File "<scratch>/auditfin/docs/handoffs/audit-h1-finalization-review/vertrag.py", line 47, in exercise
+    assert not x and not y and set(r) == {'id', 'error'}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

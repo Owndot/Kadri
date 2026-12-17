@@ -1,0 +1,14 @@
+OK   first body pending
+OK   second body starts before first body released
+OK   player resolution succeeds while two downloads wait  – {'id': '0.nqo7rrode9', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8793/resolve', 'elapsed': 13.599999999627471}
+MEASUREMENT resolution_with_two_pending_bodies_ms 13.599999999627471
+MEASUREMENT player_handoff_with_downloads_ms 143
+OK   player plays while background downloads remain pending
+OK   both real downloads finish  – [{'id': '0.686s20jhjhn', 'status': 200, 'text': '', 'finalUrl': 'http://a.test:8793/download0', 'elapsed': 1215.3999999999069}, {'id': '0.2m604itar0h', 'status': 200, 'text': '', 'finalUrl': 'http://a.test:8793/download1', 'elapsed': 1230.2000000001863}]
+OK   slow headers active
+OK   active, ordinary and player requests all entered the native gate
+OK   queued work did not start before owner release  – ['/download0', '/download1', '/resolve', '/hold']
+OK   resolution after slow-header release  – {'id': '0.03zjlaajnox4', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8793/resolve?priority=1', 'elapsed': 57.799999999813735}
+OK   native player priority passes ordinary queued work without cancellation  – ['/download0', '/download1', '/resolve', '/hold', '/resolve?priority=1', '/ordinary']
+MEASUREMENT queued_resolution_ms 57.799999999813735
+ERGEBNIS: 10 von 10

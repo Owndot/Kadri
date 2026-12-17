@@ -1,0 +1,14 @@
+PASS loadstart selbst gesehen: Epoche „loadstart“, Beginn = loadstart (ohne Rückdatierung), sicher
+PASS … eine (frühere) Meldung von page.js ändert nichts daran
+PASS neues loadstart (neue MediaSource im selben Element): neuer Beginn, neue Generation
+PASS loadstart verpasst, page.js meldet es: KEINE Übernahme (nur Diagnose) – Beginn bleibt der Beobachtungsbeginn
+PASS … auch zukünftige oder unlesbare Meldungen ändern nichts
+PASS synthetisches loadstart der Seite (isTrusted false): neue Generation, aber unsicher – nichts zählt
+PASS nichts gemeldet (Shadow-DOM o. ä.): Beginn = Beobachtungsbeginn, ohne Toleranz, kein Rückgriff auf den Seitenstart
+PASS Quellwechsel ohne gesehenes loadstart: neuer Beginn „quellwechsel“, neue Generation
+PASS Seitenwechsel (dashNavMark): neue Generation „navigation“
+PASS Quelle erst nach loadstart gesetzt: neue Epoche „quellwechsel“ (restriktiv: spätere Grenze, nie frühere)
+PASS page.js: unechtes loadstart (isTrusted false) wird nicht gemeldet
+PASS page.js: echtes loadstart → „kadri-ls“ am Element mit Zeitstempel
+PASS page.js: auf „kadri-ls-hello“ (Kadri startet später) noch einmal gemeldet
+RESULT dash-epoch PASS 13/13

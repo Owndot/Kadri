@@ -1,0 +1,20 @@
+Prüfhosts 52446, Paare (Site, Host) 47444, Sites mit Grenze 20948, Sites ohne ausdrückbare Grenze 10852, bewusste Übersperrungen 165
+OK   Dichtheit: kein erlaubter Schritt erreicht eine andere PSL-Site
+OK   Gleichlauf: inSessionBoundary entspricht genau den gesetzten Sperrregeln
+OK   Vollständigkeit: gesperrt trotz gleicher Site nur für Namensknoten von *.Q-Regeln
+OK   Ausdrückbarkeit: pslBoundary null nur für öffentliche Endungen und Sites mit *.S
+OK   Gegenprobe: ohne Regel 85 findet dieselbe Auswertung Undichtheiten (5846)
+OK   sessionAllowed www.amazonaws.com → cdn.amazonaws.com = true
+OK   sessionAllowed www.amazonaws.com → evil.s3.amazonaws.com = false
+OK   sessionAllowed www.amazonaws.com → compute.amazonaws.com = false
+OK   sessionAllowed github.io → github.io = false
+OK   sessionAllowed s3.amazonaws.com → s3.amazonaws.com = false
+OK   sessionAllowed sch.uk → sch.uk = false
+OK   sessionAllowed x.github.io → x.github.io = true
+OK   sessionAllowed www.kadri-a.test → cdn.kadri-a.test = true
+OK   sessionAllowed www.ck → x.www.ck = true
+OK   sessionAllowed evil.s3.amazonaws.com → evil.s3.amazonaws.com = true
+OK   Regel 85 für amazonaws.com: minimal, sortiert, enthält s3/compute/us-east-1-Teilbäume  – 562
+OK   Keine Regel 85 für kadri-a.test, x.github.io, bbc.co.uk, 127.0.0.1
+OK   boundRules bricht für eine Site ohne ausdrückbare Grenze ab (fail closed)
+ERGEBNIS: 18 von 18

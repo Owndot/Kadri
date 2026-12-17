@@ -1,0 +1,70 @@
+OK   chrome: gleiche Seite: mit Anmeldung
+OK   chrome: fremder Server (Video-CDN), Sitzungswunsch: abgelehnt, kein Abruf
+OK   chrome: fremder Server (Video-CDN), ausdrücklich anonym: ohne Anmeldung
+OK   chrome: github.io: fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf
+OK   chrome: github.io: fremde Unterseite, ausdrücklich anonym: ohne Anmeldung
+OK   chrome: github.io: dieselbe Unterseite behält die Anmeldung
+OK   chrome: co.uk wird richtig als eine Seite erkannt (andere Site: Sitzungswunsch abgelehnt)
+OK   chrome: co.uk: andere Site ausdrücklich anonym: ohne Anmeldung
+OK   chrome: Router im eigenen Netz: abgelehnt
+OK   chrome: localhost (andere Dienste): abgelehnt
+OK   chrome: versteckt: 0x7f.1 (= 127.0.0.1): abgelehnt
+OK   chrome: versteckt: 2130706433 (= 127.0.0.1): abgelehnt
+OK   chrome: versteckt: [::ffff:192.168.0.1]: abgelehnt
+OK   chrome: alter Helfer-Port 127.0.0.1:47811: abgelehnt (auch GET)
+OK   chrome: Kanal-Port 127.0.0.1:47899 über diesen Weg: abgelehnt
+OK   chrome: POST an fremde Server: abgelehnt
+OK   chrome: file:/data: abgelehnt
+OK   chrome: Seite selbst im eigenen Netz: dorthin erlaubt
+OK   chrome: eu.org (Public Suffix List): fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf
+OK   chrome: eu.org (Public Suffix List): fremde Unterseite, ausdrücklich anonym: ohne Anmeldung
+OK   chrome: andere (anonyme) Anfragen folgen Weiterleitungen (Video-CDNs)
+OK   chrome: Schutzregeln stehen (40, 51–58, 70, 80), keine Freigabe 50 für den alten Port
+OK   chrome: Regel 40: nur POST an die vier Kanal-Pfade, nur eigene Anfragen
+OK   chrome: Regel 80 entfernt Cookie und Authorization
+OK   chrome: Medienserver: Freigabe nur für genau diese Adresse
+OK   chrome: Schutzregeln fehlen: Anfrage wird nicht gestellt
+OK   chrome: … auch nicht zum alten Helfer-Port
+OK   firefox: gleiche Seite: mit Anmeldung
+OK   firefox: fremder Server (Video-CDN), Sitzungswunsch: abgelehnt, kein Abruf
+OK   firefox: fremder Server (Video-CDN), ausdrücklich anonym: ohne Anmeldung
+OK   firefox: github.io: fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf
+OK   firefox: github.io: fremde Unterseite, ausdrücklich anonym: ohne Anmeldung
+OK   firefox: github.io: dieselbe Unterseite behält die Anmeldung
+OK   firefox: co.uk wird richtig als eine Seite erkannt (andere Site: Sitzungswunsch abgelehnt)
+OK   firefox: co.uk: andere Site ausdrücklich anonym: ohne Anmeldung
+OK   firefox: Router im eigenen Netz: abgelehnt
+OK   firefox: localhost (andere Dienste): abgelehnt
+OK   firefox: versteckt: 0x7f.1 (= 127.0.0.1): abgelehnt
+OK   firefox: versteckt: 2130706433 (= 127.0.0.1): abgelehnt
+OK   firefox: versteckt: [::ffff:192.168.0.1]: abgelehnt
+OK   firefox: alter Helfer-Port 127.0.0.1:47811: abgelehnt (auch GET)
+OK   firefox: Kanal-Port 127.0.0.1:47899 über diesen Weg: abgelehnt
+OK   firefox: POST an fremde Server: abgelehnt
+OK   firefox: file:/data: abgelehnt
+OK   firefox: Seite selbst im eigenen Netz: dorthin erlaubt
+OK   firefox: eu.org (Public Suffix List): fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf
+OK   firefox: eu.org (Public Suffix List): fremde Unterseite, ausdrücklich anonym: ohne Anmeldung
+OK   firefox: andere (anonyme) Anfragen folgen Weiterleitungen (Video-CDNs)
+OK   firefox Netz: erlaubt: https://example.com/a.vtt
+OK   firefox Netz: gesperrt: http://192.168.1.1/
+OK   firefox Netz: gesperrt: http://127.0.0.1:47811/x
+OK   firefox Netz: gesperrt: http://127.0.0.1:47899/p1/ch/hs
+OK   firefox Netz: gesperrt: https://rebind.example/x
+OK   firefox Netz: gesperrt: http://user@10.0.0.1/
+OK   firefox Netz: Anfragen der Seiten selbst unberührt
+OK   firefox Netz: Weiterleitung zum alten Helfer-Port: gesperrt
+OK   firefox Netz: Medienserver: die angefragte Adresse ist erreichbar
+OK   firefox Netz: gleichzeitige fremde Anfrage, die zur selben Adresse weiterleitet: gesperrt
+OK   firefox Netz: andere Adresse desselben Servers: gesperrt
+OK   firefox Netz: Weiterleitung des Medienservers selbst: gesperrt (unerwartet)
+OK   firefox Netz: nach der Anfrage: wieder gesperrt
+OK   firefox Netz: erste Adresse: Cookie und Authorization bleiben
+OK   firefox Netz: Weiterleitung innerhalb der Seite (cdn.): bleiben
+OK   firefox Netz: Weiterleitung zu einer anderen Seite: Cookie/Authorization entfernt, Rest bleibt
+OK   firefox Netz: eu.org: alice → bob gilt als andere Seite
+OK   firefox Netz: Schutz nicht aktiv: Anfrage wird nicht gestellt
+OK   firefox Netz: … alter Helfer-Port ebenfalls nicht
+OK   Chrome header contexts: process succeeded
+OK   Chrome header contexts: all scenarios executed  – ['OK   same URL parallel redirect isolated', 'OK   parallel B credentials do not authorize A redirect', 'OK   bodies run concurrently after grants removed', 'OK   queued abort removed', 'OK   worker startup purges orphaned session grant', 'OK   cleanup failure closes queue', 'OK   initialization failure is closed', 'OK   queue timeout and disconnect do not reach network', 'OK   setup failure recovers only after verified baseline', 'OK   cleanup failure recovers with orphan grants removed', 'OK   player resolution precedes queued background work', 'OK   active network abort releases gate after cleanup', 'OK   delayed headers time out without a body deadline', 'OK   two 8 MiB binary downloads stream concurrently', 'OK   baseline verification checks rule contents and retries', 'OK   legacy helper port refused without a fetch']
+ERGEBNIS: 69 von 69

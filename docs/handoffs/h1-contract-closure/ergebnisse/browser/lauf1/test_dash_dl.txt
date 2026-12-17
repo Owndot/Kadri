@@ -1,0 +1,32 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=34503 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OK   echter Kanal-Helfer mit MP4-, HLS- und DASH-Engine
+OK   Kopplung über die Einstellungsseite
+OK   ok: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   ok: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   ok: Netzfolge und Gate diagnostisch positiv  – DASH-Stückprüfung 1/1: Treffer 10 · Darstellungen mit Treffern 2 · längste Folge 5 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+OK   Player zeigt denselben E2-Hinweis ohne DASH-Aktion  – ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen']
+OK   langs: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   langs: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   nolang: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   nolang: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   same: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   same: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   heaac: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 no-plan · E3 audio-he-aac · E4 ok · E5 none · erste blockierende Ebene E2 (E2/no-plan)')
+OK   heaac: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   E3 weist HE-AAC weiterhin aus
+OK   drm: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Kein speicherbarer Download-Plan für diesen Stream – Stücke werden nicht zugeordnet'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 no-plan · E3 protected · E4 ok · E5 none · erste blockierende Ebene E2 (E2/no-plan)')
+OK   drm: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   E3 weist DRM weiterhin aus
+OK   unbound: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Noch keine Stücke dieses Manifests gesehen – Video einige Sekunden abspielen und erneut tippen'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 none · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/none)')
+OK   unbound: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   two: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 competing · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/competing)')
+OK   two: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   Zwei konkurrierende MPDs bleiben unterscheidbar
+OK   mismatch: E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion  – ([['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Passende Stücke im Netzwerk gesehen – DASH-Download gesperrt'], ['Schließen', '']], 'DASH-Ebenen: E1 read · E2 element-unproven · E3 ok · E4 ok · E5 none · erste blockierende Ebene E2 (E2/element-unproven)')
+OK   mismatch: Fähigkeiten bleiben sichtbar und Diagnose anonym
+OK   mismatch: Netzfolge und Gate diagnostisch positiv  – DASH-Stückprüfung 1/1: Treffer 10 · Darstellungen mit Treffern 2 · längste Folge 5 · Init-Abrufe 2 · prüfbare Darstellungen 3 · Ergebnis Netzfolge passt (stueckfolge) · Vorprüfung bestanden
+OK   Nach Medienwechsel und erneutem Öffnen bleibt DASH gesperrt
+OK   Kein DASH-Abruf beim Helfer, kein neuer Job, keine Datei  – []
+OK   Keine Seitenfehler  – []
+ERGEBNIS: 29 von 29

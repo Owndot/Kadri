@@ -1,0 +1,13 @@
+FAIL native header request started
+FAIL queued abort callback
+FAIL header abort callback
+FAIL next request proceeds before held headers released
+OK   aborted queued request never reached server  – []
+FAIL response body started
+OK   header grants removed before body abort
+FAIL body abort callback
+FAIL request works after body abort
+FAIL native timeout server holds headers
+FAIL native header deadline fires before server response  – {'id': 'native-header-timeout', 'error': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+FAIL header timeout cleans ownership and allows next request
+ERGEBNIS: 2 von 12
