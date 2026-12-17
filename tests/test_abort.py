@@ -24,7 +24,7 @@ def begin(pg,id,url,**extra):
     pg.evaluate("""o=>{window.__abortResults=window.__abortResults||{};
       if(!window.__abortListener){window.__abortListener=true;addEventListener('message',e=>{
       const d=e.data&&e.data.kadriTestRes;if(d)window.__abortResults[d.id]=d;});}
-      postMessage({kadriTestXhr:o},'*');}""",{'id':id,'url':url,**extra})
+      postMessage({kadriTestXhr:o},'*');}""",{'id':id,'url':url,'anonymous':True,**extra})
 def result(pg,id,timeout=10000):
     pg.wait_for_function('id=>!!window.__abortResults[id]',arg=id,timeout=timeout)
     return pg.evaluate('id=>window.__abortResults[id]',id)

@@ -87,9 +87,13 @@ const tgt = () => SAME + (++seq);
     ok('positiv: PSL a.github.io → eigene Adresse mit Sitzung', r.fetched === 1 && r.cred === 'include', r);
   }
   // ---------- Zweck: leer/unbekannt nie mit Sitzung (auch im Erstkontext) ----------
+  // H1-Vertragsabschluss: Sitzungswunsch (false) ohne Sitzungsvertrag → Ablehnung ohne Abruf (keine Zustimmung zu anonym);
+  // ausdrücklich anonym (true) → anonym (omit), wie bisher.
   for (const [label, p] of [['leer', ''], ['unbekannt', 'irgendwas'], ['fehlt', undefined], ['Objekt', { toString: () => 'subtitle' }]]) {
     const r = await run(top(), { url: tgt(), purpose: p });
-    ok('Zweck ' + label + ' aus dem Hauptfenster → anonym (omit)', r.fetched === 1 && r.cred === 'omit', r);
+    ok('Zweck ' + label + ' aus dem Hauptfenster, Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“), kein Abruf', r.fetched === 0 && r.msgs.join() === 'error:nicht erlaubt: Zweck ohne Sitzungsvertrag', r);
+    const a = await run(top(), { url: tgt(), purpose: p, anonymous: true });
+    ok('Zweck ' + label + ' aus dem Hauptfenster, ausdrücklich anonym → anonym (omit)', a.fetched === 1 && a.cred === 'omit', a);
   }
   const r0 = await run(top(), { url: tgt(), purpose: 'subtitle', anonymous: true });
   ok('anonymous:true des Aufrufers bleibt anonym (Erstkontext, freigegebener Zweck)', r0.fetched === 1 && r0.cred === 'omit', r0);
@@ -140,7 +144,7 @@ const tgt = () => SAME + (++seq);
   }
   // ---------- Kopfzeilen mit Anmeldedaten setzt Kadri nie (auch nicht anonym) ----------
   // (iframe: ausdrücklich anonym – ein Sitzungsauftrag würde seit H1-Abschluss vor dem Abruf abgelehnt)
-  for (const [label, sender, p, anon] of [['Erstkontext', top(), 'subtitle', false], ['iframe, ausdrücklich anonym', frame('https://www.kadri-a.test/embed', 'https://www.kadri-b.test/'), 'subtitle', true], ['Zweck leer', top(), '', false]]) {
+  for (const [label, sender, p, anon] of [['Erstkontext', top(), 'subtitle', false], ['iframe, ausdrücklich anonym', frame('https://www.kadri-a.test/embed', 'https://www.kadri-b.test/'), 'subtitle', true], ['Zweck leer, ausdrücklich anonym', top(), '', true]]) {
     const r = await run(sender, { url: tgt(), purpose: p, anonymous: anon, headers: { Authorization: 'Basic eDp5', Cookie: 'a=b', 'Proxy-Authorization': 'x', cookie2: 'c' } });
     const hk = Object.keys(r.headers || {}).map((k) => k.toLowerCase());
     ok('Aufrufer-Köpfe Authorization/Cookie/Proxy-Authorization/Cookie2 (' + label + ') werden nicht gesendet', r.fetched === 1 && !hk.some((k) => /^(authorization|cookie|cookie2|proxy-authorization)$/.test(k)), r);
@@ -167,8 +171,11 @@ const tgt = () => SAME + (++seq);
   if (FF) {
     const ffSender = { id: 'x', frameId: 0, tab: { id: 7, url: A }, url: A };
     for (const p of ['', 'subtitle', 'player-resolve']) {
+      // H1-Vertragsabschluss: Sitzungswunsch ohne darstellbaren Kontext → Ablehnung ohne Abruf; ausdrücklich anonym → omit
       const r = await run(ffSender, { url: tgt(), purpose: p });
-      ok('Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck "' + p + '" → keine Sitzung (fail closed)', r.fetched === 1 && r.cred === 'omit', r);
+      ok('Firefox: Hauptfenster mit Firefox-Absenderangaben (ohne origin/documentLifecycle), Zweck "' + p + '", Sitzungswunsch → abgelehnt, kein Abruf (fail closed)', r.fetched === 0 && /^error:nicht erlaubt: (keine Sitzung in diesem Kontext|Zweck ohne Sitzungsvertrag)$/.test(r.msgs.join()), r);
+      const a = await run(ffSender, { url: tgt(), purpose: p, anonymous: true });
+      ok('Firefox: dieselben Angaben, Zweck "' + p + '", ausdrücklich anonym → anonym (omit)', a.fetched === 1 && a.cred === 'omit', a);
     }
     const r = await run(top(), { url: tgt(), purpose: 'subtitle' });
     ok('Firefox: vollständige Angaben + Zweck → dieselbe Grenze wie Chrome (include)', r.fetched === 1 && r.cred === 'include', r);

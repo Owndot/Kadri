@@ -5,7 +5,7 @@ from common import *
 XHR = """o=>new Promise(resolve=>{
  const id=Math.random().toString(36), h=e=>{const d=e.data&&e.data.kadriTestRes;
  if(d&&d.id===id){removeEventListener('message',h);resolve(d);}};
- addEventListener('message',h);postMessage({kadriTestXhr:{...o,id}},'*');
+ addEventListener('message',h);postMessage({kadriTestXhr:{anonymous:!o.kadriPurpose,...o,id}},'*');
  setTimeout(()=>resolve({error:'harness deadline'}),15000);
 })"""
 with sync_playwright() as p:

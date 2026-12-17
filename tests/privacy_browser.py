@@ -70,7 +70,7 @@ def kadri_request(page, url, ref):
     return page.evaluate('''({url,ref})=>new Promise((resolve,reject)=>{
       const id=String(Math.random()), timer=setTimeout(()=>reject(new Error('Kadri timeout')),15000);
       const f=e=>{if(e.data?.kadriTestRes?.id===id){clearTimeout(timer);window.removeEventListener('message',f);resolve(e.data.kadriTestRes);}};
-      window.addEventListener('message',f);window.postMessage({kadriTestXhr:{id,url,headers:{Referer:ref},timeout:12000}},'*');
+      window.addEventListener('message',f);window.postMessage({kadriTestXhr:{id,url,headers:{Referer:ref},timeout:12000,anonymous:true}},'*');
     })''', {'url':url,'ref':ref})
 
 def main():

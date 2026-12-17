@@ -158,26 +158,51 @@
     }
     return out;
   }
-  // H1-Abschluss: Ein Sitzungsauftrag (Abruf „mit Browsersitzung“ an die eigene Seite) läuft mit Sitzung oder wird vor
-  // dem ersten Abruf abgelehnt – nie still ohne Anmeldung. → verständlicher Grund für die Oberfläche, sonst ''. Nie mit
-  // Adresse. (Gründe aus chrome/background.js sessionRefusal und Anfragebehandlung.)
-  function sessionRefusalText(msg) {
-    const t = String(msg || '');
-    if (!/^nicht erlaubt: /.test(t)) return '';
+  // H1-Vertragsabschluss: stabile Fehlerart der Brücke (prelude.js r.kadriError, gesetzt im Hintergrund) statt Textraten.
+  // Argument: Antwortobjekt der Brücke (onerror) oder – für ältere Aufrufer – nur der Fehlertext.
+  //   'session'    Sitzungsauftrag vor dem Abruf abgelehnt      'guard'   Netzschutz, vor dem Abruf
+  //   'protection' Schutzregeln fehlen/unbestätigt/nicht zurückgesetzt oder Ausgang unbekannt (Verbindung getrennt)
+  //   'boundary'   Weiterleitung/Endadresse gesperrt (bei Sitzung: Netzfehler oder Sperrgrenze, nicht unterscheidbar)
+  //   'network', 'timeout', 'aborted'
+  function kadriErrKind(r) {
+    const k = r && typeof r === 'object' && typeof r.kadriError === 'string' ? r.kadriError : '';
+    if (k) return k;
+    const t = String((r && typeof r === 'object' ? r.error : r) || '');
+    if (/Schutzregeln|Freigabe fehlt|Referrer protection|^getrennt$|^keine Verbindung$|^senden$/.test(t)) return 'protection';
+    if (/^nicht erlaubt: (Sitzungs|Ziel außerhalb|Zugangsdaten|keine Sitzung|Dokument unbekannt|Zweck ohne)/.test(t)) return 'session';
+    if (/^nicht erlaubt: Weiterleitung/.test(t)) return 'boundary';
+    if (/^nicht erlaubt/.test(t)) return 'guard';
+    if (/Weiterleitung/.test(t)) return 'boundary';
+    return 'network';
+  }
+  const kadriErrText = (r) => String((r && typeof r === 'object' ? r.error : r) || '');
+  // Ein Sitzungsauftrag (Abruf „mit Browsersitzung“ an die eigene Seite) läuft mit Sitzung oder wird vor dem ersten Abruf
+  // abgelehnt – nie still ohne Anmeldung. → verständlicher Grund für die Oberfläche, sonst ''. Nie mit Adresse.
+  function sessionRefusalText(r) {
+    if (kadriErrKind(r) !== 'session') return '';
+    const t = kadriErrText(r);
     if (/Sitzungsgrenze nicht darstellbar/.test(t)) return 'nicht zulässig (Anmeldegrenze dieser Seite nicht darstellbar – kein Abruf)';
     if (/außerhalb der Sitzungsgrenze|Zugangsdaten in der Adresse/.test(t)) return 'nicht zulässig (Ziel außerhalb der Anmeldegrenze – kein Abruf)';
-    if (/keine Sitzung in diesem Kontext|Sitzungswunsch unklar|Dokument unbekannt/.test(t)) return 'nicht zulässig (in diesem Kontext – kein Abruf)';
-    return '';
+    if (/Sitzungswunsch unklar|Zweck ohne Sitzungsvertrag/.test(t)) return 'nicht zulässig (Anmeldewunsch unklar – kein Abruf)';
+    return 'nicht zulässig (in diesem Kontext – kein Abruf)';
   }
-  // H1-NOGO N-H1-8: Fehlertext wahrheitsgemäß nach dem Grund des Hintergrunds (nie mit Adresse). Eine Sitzung, die in
+  // Schutzfehler (Fehlerart 'protection') → wahrheitsgemäßer Text, sonst ''. Ein Schutzfehler bricht sicher ab: kein
+  // Ersatzabruf (weder anonym noch über die Seite).
+  function protectionErrText(r) {
+    if (kadriErrKind(r) !== 'protection') return '';
+    if (/Schutzregeln konnten nicht zurückgesetzt werden/.test(kadriErrText(r))) return 'Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)';
+    return 'abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)';
+  }
+  // H1-NOGO N-H1-8: Fehlertext wahrheitsgemäß nach der Fehlerart des Hintergrunds (nie mit Adresse). Eine Sitzung, die in
   // diesem Kontext nicht zulässig ist (Rahmen, fremde Site, Absenderangaben unvollständig), ist kein Netzschutz.
-  function hdlDiagErr(msg) {
-    const t = String(msg || '');
-    const s = sessionRefusalText(t);
-    if (s) return s;
-    if (/^nicht erlaubt/.test(t)) return 'gesperrt (Netzschutz)';
-    if (/Schutzregeln konnten nicht zurückgesetzt werden/.test(t)) return 'Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)';
-    if (/Weiterleitung/.test(t)) return 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt';
+  function hdlDiagErr(r) {
+    const k = kadriErrKind(r);
+    if (k === 'session') return sessionRefusalText(r);
+    if (k === 'protection') return protectionErrText(r);
+    if (k === 'guard') return 'gesperrt (Netzschutz)';
+    if (k === 'boundary') return 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt';
+    if (k === 'timeout') return 'Zeitüberschreitung';
+    if (k === 'aborted') return 'abgebrochen';
     return 'Netzwerkfehler';
   }
   // Liste begrenzt (2 MiB, 15 s) über Kadris Hintergrund laden – Ergebnis nur intern: Text und Adresse nach Weiterleitungen
@@ -194,7 +219,7 @@
             try { t = new TextDecoder('utf-8').decode(new Uint8Array(r.response)); } catch (e) { end({ err: 'nicht lesbar' }); return; }
             end({ text: t, url: (r && r.finalUrl) || u });
           },
-          onerror: (r) => end({ err: hdlDiagErr(r && r.error) }),
+          onerror: (r) => end({ err: hdlDiagErr(r) }),
           ontimeout: () => end({ err: 'Zeitüberschreitung' }) });
       } catch (e) { end({ err: 'nicht möglich' }); }
     });
@@ -228,7 +253,7 @@
           onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.status) end('HTTP ' + r.status); },
           onprogress: (e) => { if (e && e.loaded > HDL_PROBE_MAX) end('abgebrochen (Größe)'); },
           onload: (r) => end('HTTP ' + ((r && r.status) || '?')),
-          onerror: (r) => end(hdlDiagErr(r && r.error)),
+          onerror: (r) => end(hdlDiagErr(r)),
           ontimeout: () => end('Zeitüberschreitung') });
       } catch (e) { end('nicht möglich'); }
     });
@@ -253,7 +278,8 @@
     if (!x || !u) { d.probe = 'nicht möglich'; return; }
     d.probe = 'läuft';
     const refOf = (v) => { try { return typeof mediaReferrer === 'function' ? mediaReferrer(v) || '' : ''; } catch (e) { return ''; } };
-    const sameSite = (v) => { try { return typeof baseDomain === 'function' && baseDomain(new URL(v).hostname) === baseDomain(location.hostname); } catch (e) { return false; } };
+    // dieselbe Site-Entscheidung wie alle Aufrufer und der Hintergrund (src/070 ownSite, PSL)
+    const sameSite = (v) => ownSite(v);
     // mode: 'none' (A), 'ref' (B, Referer Pflicht), 'opt' (C, Referer wenn zulässig); anonymous false nur bei C
     const run = async (mode, anonymous) => {
       const hdr = (v) => { const r = mode === 'none' ? '' : refOf(v); return r ? { Referer: r } : {}; };
@@ -568,12 +594,14 @@
         req = xhr({
           method: 'GET',
           kadriPurpose: 'player-resolve',
+          // H1-Vertragsabschluss: Wunsch ausdrücklich (vorher fehlte das Feld – der Prelude machte daraus false)
+          anonymous: !ownSite(u),
           url: u,
           headers: { Range: 'bytes=0-1', Referer: mediaReferrer(u) },   // wie der Web-Player der Seite
           timeout: 4000,
           onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.finalUrl) finish(r.finalUrl, desc(r.status, r.finalUrl)); },
           onload: (r) => finish((r && r.finalUrl) || u, desc(r && r.status, r && r.finalUrl)),
-          onerror: (r) => finish(u, (typeof sessionRefusalText === 'function' && sessionRefusalText(r && r.error)) || 'Anfrage abgelehnt'),
+          onerror: (r) => finish(u, (typeof hdlDiagErr === 'function' && hdlDiagErr(r)) || 'Anfrage abgelehnt'),
           ontimeout: () => finish(u, 'Zeitüberschreitung'),
         });
       } catch (e) { finish(u, 'nicht möglich'); }

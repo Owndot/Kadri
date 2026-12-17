@@ -245,7 +245,9 @@ async function allowExact(u) {
     return id;
   } catch (e) { return 0; }
 }
-// → Grund (Text), wenn die Anfrage nicht erlaubt ist; sonst ''. Setzt o.anonymous, wenn die Seite fremd ist.
+// → Grund (Text), wenn die Anfrage nicht erlaubt ist; sonst ''. Setzt m.site (Site des Dokuments, PSL).
+// H1-Vertragsabschluss: guard deutet den Wunsch des Aufrufers NICHT mehr um (früher m.anonymous = true bei fremder Site –
+// daraus wurde ein stiller Wechsel zu anonym). Ob das Ziel zur Site gehört, entscheidet sessionContractRefusal.
 function guard(m, fromUrl) {
   let u;
   try { u = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
@@ -256,7 +258,6 @@ function guard(m, fromUrl) {
   if (privateHost(u.hostname) && u.hostname !== site) return 'Adresse im eigenen Netz';
   const meth = String(m.method || 'GET').toUpperCase();
   if (meth !== 'GET' && meth !== 'HEAD') return 'nur GET';
-  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;
   m.site = site ? baseDomain(site) : '';
   return '';
 }
@@ -274,7 +275,7 @@ function b64(u8) {
 //  - fester Vertrag: genau ein GET mit Range 0-4095, ohne Körper, ohne Referer, cache no-store, Zeitgrenze 10 s;
 //    Methode, Köpfe, Daten, anonymous, site, responseType und timeout des Absenders werden verworfen
 //  - nur aus einem Tab dieser Erweiterung (Absender vom Browser gesetzt), nur gleiches Schema und dieselbe Site wie das
-//    Dokument des Absenders (PSL über guard: m.anonymous); sonst KEINE Anfrage (auch keine anonyme)
+//    Dokument des Absenders (PSL: m.site aus guard); sonst KEINE Anfrage (auch keine anonyme)
 //  - keine Weiterleitung (redirect: 'error'): kein Folgeschritt erreicht eine andere Site, ein anderes Schema oder Port
 //  - höchstens 4096 Bytes werden gelesen, danach Leser und Abruf abgebrochen (bei ignorierter Range kann der Server
 //    trotzdem mehr gesendet haben); kein Vollpuffer
@@ -335,14 +336,15 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
 // ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2; H1-Abschluss: Ablehnung statt anonymem Ersatz) ----------
 // Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt.
 // Einstufung jeder Anfrage VOR dem ersten Abruf (Vertrag H1-Abschluss):
-//  - Sitzungsauftrag: Zweck mit Sitzungsvertrag (SESSION_PURPOSES) UND anonymous === false (boolesch; prelude.js setzt
-//    false, wenn der Aufrufer nicht ausdrücklich anonym verlangt) UND das Ziel gehört nach PSL zur Site des sendenden
-//    Dokuments (guard). Ein Sitzungsauftrag läuft entweder vollständig innerhalb der Sitzungsgrenze MIT Sitzung oder
-//    wird vor dem ersten Abruf abgelehnt (sessionRefusal) – nie still anonym, kein anonymer Wiederholungsversuch.
-//  - Anonymer Auftrag: anonymous === true (ausdrücklich), Zweck ohne Sitzungsvertrag (leer/unbekannt: nie Sitzung) oder
-//    Ziel einer fremden Site (Anmeldung gibt es nur an die Seite selbst, P0). Bisheriger, eingeschränkter anonymer
-//    Vertrag: credentials 'omit', Weiterleitungen erlaubt, Netzschutz (guard, netGuard) unverändert.
-//  - Unklarer Auftrag: anonymous nicht boolesch bei einem Zweck mit Sitzungsvertrag → Ablehnung ('Sitzungswunsch unklar').
+// H1-Vertragsabschluss (Audit 619d387): Der Wunsch des Aufrufers wird am Port UNVERÄNDERT erfasst, bevor irgendeine
+// Prüfung ihn deutet; das Ziel entscheidet nur über die Zulässigkeit, nie über die Art des Auftrags.
+//  - anonymous === false → Sitzungsauftrag: läuft vollständig innerhalb der Sitzungsgrenze MIT Sitzung oder wird vor dem
+//    ersten Abruf abgelehnt (sessionContractRefusal) – auch bei fremder Site, Zweck ohne Sitzungsvertrag (leer/unbekannt),
+//    nicht darstellbarer Grenze oder unzulässigem Kontext. Nie still anonym, kein anonymer Wiederholungsversuch.
+//  - anonymous === true → anonymer Auftrag (ausdrücklich): bisheriger, eingeschränkter Vertrag – credentials 'omit',
+//    Weiterleitungen erlaubt, Netzschutz (guard, netGuard) unverändert; jeder Zweck.
+//  - alles andere (fehlend, 0, 'false', null …) → unklar: Ablehnung ('Sitzungswunsch unklar'). prelude.js gibt nur echte
+//    Booleans weiter; die Aufrufer setzen den Wunsch ausdrücklich (src/070 ownSite, dieselbe PSL wie hier).
 // Sitzung nur, wenn ALLES zugleich gilt (sonst Ablehnung des Sitzungsauftrags):
 //  - Absender = Inhaltsskript dieser Erweiterung in einem Tab, mit vollständigen Angaben des Browsers
 //    (runtime.Port.sender: id, tab.id, frameId, url, origin, documentLifecycle, documentId) – fehlt eine: keine Sitzung
@@ -358,10 +360,9 @@ const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: t
 // Eingebettete und opake Dokumente erhalten vom Browser je nach Vorfahrenkette, SameSite und Drittanbieter-Einstellungen
 // andere Cookies; das bildet Kadri nicht nach – ein Sitzungsauftrag von dort wird abgelehnt. Der Zweck kommt vom
 // Inhaltsskript (prelude.js, feste Liste); er öffnet nichts allein.
-// Wert = Verhalten bei einem Ziel einer FREMDEN Site trotz anonymous: false: 'anon' (anonym nach dem bisherigen Vertrag)
-// oder 'refuse' (nicht ausführen: anonym wäre irreführend – Typprobe, Diagnose „mit Browsersitzung“).
-const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
-  'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
+// Zwecke mit Sitzungsvertrag. Ein Sitzungswunsch (anonymous: false) mit einem anderen, leeren oder unbekannten Zweck wird
+// abgelehnt (H1-Vertragsabschluss) – nie anonym ausgeführt. Ausdrücklich anonyme Aufträge (true) dürfen jeden Zweck haben.
+const SESSION_PURPOSES = new Set(['media-type-probe', 'player-resolve', 'subtitle', 'attachment-probe', 'browser-download', 'diagnose', 'helper-pull']);
 // Adresse des anfragenden Dokuments (URL) – nur bei vollständigen, stimmigen Angaben des Browsers; sonst null.
 function senderDocument(sender) {
   if (!sender || sender.id !== api.runtime.id) return null;
@@ -401,14 +402,26 @@ function sessionRefusal(m, sender) {
   if (!firstPartyContext(sender)) return 'keine Sitzung in diesem Kontext';
   return '';
 }
-// Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).)
-function sessionAllowed(m, sender) {
-  if (m.anonymous !== false || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
-  return sessionRefusal(m, sender) === '';
+// Vertrag am Port (H1-Vertragsabschluss): wish = anonymous des Aufrufers, unverändert. → Ablehnungsgrund oder ''. Nach guard.
+function sessionContractRefusal(m, wish, sender) {
+  if (wish !== true && wish !== false) return 'Sitzungswunsch unklar';
+  if (wish === true) return '';
+  if (typeof m.purpose !== 'string' || !SESSION_PURPOSES.has(m.purpose)) return 'Zweck ohne Sitzungsvertrag';
+  if (!m.site) return 'Dokument unbekannt';
+  let h;
+  try { h = new URL(m.url).hostname; } catch (e) { return 'Dokument unbekannt'; }
+  if (baseDomain(h) !== m.site) return 'Ziel außerhalb der Sitzungsgrenze (andere Site)';
+  return sessionRefusal(m, sender);
+}
+// Darf diese Anfrage die Sitzung mitnehmen? (Nach guard; m.url ist http(s).) Zweite Auswertung derselben Regeln.
+function sessionAllowed(m, wish, sender) {
+  if (wish !== false || typeof m.purpose !== 'string' || !SESSION_PURPOSES.has(m.purpose)) return false;
+  return sessionContractRefusal(m, wish, sender) === '';
 }
 // Kopfzeilen, die eine Sitzung tragen, setzt Kadri nie selbst – auch nicht auf Wunsch des Aufrufers.
 const CRED_HEADERS = /^(cookie|cookie2|authorization|proxy-authorization)$/i;
-// → Grund, wenn keine angemeldete Typprobe stattfinden darf; sonst ''. (Nach guard: m.anonymous/m.site gesetzt.)
+// → Grund, wenn keine angemeldete Typprobe stattfinden darf; sonst ''. (Nach guard: m.site gesetzt; m.anonymous ist der
+// feste Wunsch false aus typeProbeRequest.)
 function typeProbeRefusal(m, sender, from) {
   if (!sender || sender.id !== api.runtime.id || !sender.tab) return 'kein Dokument';
   if (!firstPartyContext(sender)) return 'kein Erstkontext';
@@ -416,7 +429,7 @@ function typeProbeRefusal(m, sender, from) {
   try { a = new URL(from); b = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
   if (a.protocol !== b.protocol || (b.protocol !== 'https:' && b.protocol !== 'http:')) return 'anderes Schema';
   if (b.username || b.password) return 'Zugangsdaten';
-  if (m.anonymous || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
+  if (m.anonymous !== false || !m.site || baseDomain(a.hostname) !== baseDomain(b.hostname)) return 'andere Site';
   return '';
 }
 function typeProbeClassify(b) {
@@ -464,23 +477,18 @@ api.runtime.onConnect.addListener((port) => {
     if (probe) m = typeProbeRequest(m);   // fester Vertrag, nichts vom Absender übernehmen
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
     const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
-    // H1-NOGO N-H1-6: Sitzung nur auf den ausdrücklichen, booleschen Wunsch anonymous: false. Fehlt der Wert oder ist er
-    // kein Boolean, gibt es nie eine Sitzung; bei einem Zweck mit Sitzungsvertrag dann gar keine Anfrage (H1-Abschluss).
-    const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
-    const contracted = typeof m.purpose === 'string' && Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose);
-    let no = guard(m, from) || (probe ? typeProbeRefusal(m, port.sender, from) : '');
-    if (!no && unclear && contracted) no = 'Sitzungswunsch unklar';
-    // H1-Abschluss: Sitzungsauftrag (Zweck mit Sitzungsvertrag, anonymous false, Ziel auf der Site des Dokuments – guard
-    // ließ m.anonymous auf false; ohne Dokumentadresse setzt guard es auf true und m.site bleibt leer) → mit Sitzung
-    // innerhalb der Grenze oder Ablehnung HIER, vor Regeln und Abruf. Kein anonymer Ersatz, kein Wiederholungsversuch.
-    if (!no && asked && contracted && !m.site) no = 'Dokument unbekannt';
-    if (!no && asked && contracted && m.anonymous === false) no = sessionRefusal(m, port.sender);
-    // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed (zweite, unabhängige Auswertung derselben Regeln)
-    const session = !no && sessionAllowed(m, port.sender);
-    if (!no && asked && contracted && m.anonymous === false && !session) no = 'keine Sitzung in diesem Kontext';
-    if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+    // H1-Vertragsabschluss: Wunsch unverändert erfassen, BEVOR guard oder eine andere Prüfung etwas deutet (Audit 619d387 #1).
+    const wish = m.anonymous;
+    // Fehlerarten (stabil bis zur Oberfläche, prelude.js → r.kadriError): 'guard' Netzschutz, 'session' Sitzungsvertrag –
+    // beides vor dem ersten Abruf und vor jeder Regeländerung.
+    let no = guard(m, from), code = no ? 'guard' : '';
+    if (!no && probe) { no = typeProbeRefusal(m, port.sender, from); if (no) code = 'session'; }
+    if (!no) { no = sessionContractRefusal(m, wish, port.sender); if (no) code = 'session'; }
+    // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed (zweite Auswertung derselben Regeln)
+    const session = !no && sessionAllowed(m, wish, port.sender);
+    if (!no && wish === false && !session) { no = 'keine Sitzung in diesem Kontext'; code = 'session'; }
     m.anonymous = !session;
-    if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
+    if (no) { post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no, code }); return; }
     // Drosselung, keine Freigabe (B-1): ein gemerkter Versuch liefert höchstens einen einschränkenden Typ (hls/dash),
     // nie ein früheres 'file' – das gehörte einem anderen Dokument, Öffnungsvorgang oder Anmeldezustand.
     let probeKey = '';
@@ -494,7 +502,7 @@ api.runtime.onConnect.addListener((port) => {
     Object.keys(headers).forEach((k) => {
       if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } else if (CRED_HEADERS.test(k)) delete headers[k];
     });
-    let release = null, allowId = 0, headersChanged = false;
+    let release = null, allowId = 0, headersChanged = false, sent = false;
     const resetHeaders = async () => {
       if (!release) return;
       const unlock = release; release = null;
@@ -509,7 +517,8 @@ api.runtime.onConnect.addListener((port) => {
       } catch (e) {
         credSites.clear(); netReady = null; ac.abort(); unlock(false);
         // H1-NOGO N-H1-8: wahrheitsgemäß melden (nicht als Netzwerkfehler); die Antwort wird verworfen
-        throw new Error('Schutzregeln konnten nicht zurückgesetzt werden');
+        // Fehlerart 'protection' am Fehler selbst: ein zweiter, gelingender Rücksetzversuch im catch darf sie nicht zu 'network' machen
+        throw Object.assign(new Error('Schutzregeln konnten nicht zurückgesetzt werden'), { kadriCode: 'protection' });
       }
     };
     try {
@@ -519,13 +528,14 @@ api.runtime.onConnect.addListener((port) => {
       finally { clearTimeout(phaseTimer); }
       phaseTimer = setTimeout(() => { timedOut = true; ac.abort(); }, HEADER_TIMEOUT_MS);
       if (ac.signal.aborted) throw new Error('abgebrochen');
-      if (!(await netGuard())) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Schutzregeln fehlen' }); return; }
+      if (!(await netGuard())) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Schutzregeln fehlen', code: 'protection' }); return; }
       headersChanged = true; // even a rejected mutation is treated as uncertain
       // (Prüfung oben hat es schon erlaubt: Seite liegt selbst dort) – nur genau diese Adresse, ohne Weiterleitung
-      try { if (privateHost(new URL(m.url).hostname)) { allowId = await allowExact(m.url); if (!allowId) throw new Error('Freigabe'); } } catch (e) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Freigabe fehlt' }); return; }
+      try { if (privateHost(new URL(m.url).hostname)) { allowId = await allowExact(m.url); if (!allowId) throw new Error('Freigabe'); } } catch (e) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Freigabe fehlt', code: 'protection' }); return; }
       if (session && m.site) { credSites.set(m.site, new URL(from).protocol); await stripUpdate(); }
-      if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
+      if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw Object.assign(new Error('Referrer protection unavailable'), { kadriCode: 'protection' }); }
       if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden
+      sent = true;   // ab hier kann eine Anfrage hinausgehen; davor ist jeder Fehler ein Schutzfehler (Regeln nicht gesetzt)
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
         credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
@@ -538,10 +548,10 @@ api.runtime.onConnect.addListener((port) => {
       if (session) {
         let inside = false;
         try { const fu = new URL(res.url || m.url); inside = fu.protocol === new URL(from).protocol && inSessionBoundary(m.site, fu.hostname); } catch (e) {}
-        if (!inside) { try { ac.abort(); } catch (e) {} post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' }); return; }
+        if (!inside) { try { ac.abort(); } catch (e) {} post(probe ? { t: 'type', type: 'unknown' } : { t: 'error', timeout: false, msg: 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt', code: 'boundary' }); return; }
       }
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
-      try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}
+      try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz', code: 'boundary' }); return; } } catch (e) {}
       if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
       const hdr = [];
       res.headers.forEach((v, k) => hdr.push(k + ': ' + v));
@@ -576,14 +586,17 @@ api.runtime.onConnect.addListener((port) => {
       }
     } catch (e) {
       // Netzfehler einer angemeldeten Anfrage: kann ein an der Sperrgrenze beendeter Schritt sein – ohne Adresse melden
-      let msg = session && !timedOut && !ac.signal.aborted && e && e.name === 'TypeError' ? 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' : String((e && e.message) || e);
+      const bounded = session && !timedOut && !ac.signal.aborted && e && e.name === 'TypeError';
+      let msg = bounded ? 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt' : String((e && e.message) || e);
+      // H1-Vertragsabschluss: Fehler in der Regelphase (vor dem Abruf: Sperr-/Sitzungs-/Referer-Regeln) → 'protection', nie 'network'
+      let code = e && e.kadriCode ? e.kadriCode : timedOut ? 'timeout' : ac.signal.aborted ? 'aborted' : !sent ? 'protection' : bounded ? 'boundary' : 'network';
       // erst Grundstellung, dann melden: der Aufrufer sieht das Ende nie vor dem Abbau der Kopfphasenregeln
-      try { await resetHeaders(); } catch (x) { msg = 'Schutzregeln konnten nicht zurückgesetzt werden'; }
-      post({ t: 'error', timeout: timedOut, msg });
+      try { await resetHeaders(); } catch (x) { msg = 'Schutzregeln konnten nicht zurückgesetzt werden'; code = 'protection'; }
+      post({ t: 'error', timeout: timedOut, msg, code });
     } finally {
       clearTimeout(tm); clearTimeout(phaseTimer);
       try { await resetHeaders(); } catch (e) {
-        post({ t: 'error', timeout: false, msg: 'Schutzregeln konnten nicht zurückgesetzt werden' });
+        post({ t: 'error', timeout: false, msg: 'Schutzregeln konnten nicht zurückgesetzt werden', code: 'protection' });
       }
     }
   });

@@ -30,14 +30,18 @@
       const chunks = [];
       let size = 0;
       const call = (fn, arg) => { try { if (typeof fn === 'function') fn(arg); } catch (e) {} };
-      const fail = (kind, msg) => {
+      // kadriError: stabile Fehlerart des Hintergrunds (H1-Vertragsabschluss) – 'session' (Sitzungsauftrag vor dem Abruf
+      // abgelehnt), 'guard' (Netzschutz, vor dem Abruf), 'protection' (Schutzregeln fehlen/unbestätigt/nicht zurückgesetzt
+      // oder Ausgang unbekannt), 'boundary' (Weiterleitung/Endadresse gesperrt), 'network', 'timeout', 'aborted'.
+      const fail = (kind, msg, code) => {
         if (done) return;
         done = true; chunks.length = 0; size = 0;
-        const r = { status: 0, readyState: 4, finalUrl: o.url, responseText: '', response: null, responseHeaders: '', error: msg || '' };
+        const r = { status: 0, readyState: 4, finalUrl: o.url, responseText: '', response: null, responseHeaders: '', error: msg || '',
+          kadriError: code || (kind === 'timeout' ? 'timeout' : 'protection') };
         call(kind === 'timeout' ? (o.ontimeout || o.onerror) : o.onerror, r);
         try { port && port.disconnect(); } catch (e) {}
       };
-      try { port = api.runtime.connect({ name: 'kadri-xhr' }); } catch (e) { setTimeout(() => fail('error', 'keine Verbindung'), 0); return { abort() {} }; }
+      try { port = api.runtime.connect({ name: 'kadri-xhr' }); } catch (e) { setTimeout(() => fail('error', 'keine Verbindung', 'protection'), 0); return { abort() {} }; }
       port.onMessage.addListener((m) => {
         if (!m || done) return;
         if (m.t === 'head') {
@@ -71,16 +75,19 @@
           call(o.onloadend, r);
           try { port.disconnect(); } catch (e) {}
         } else if (m.t === 'error') {
-          fail(m.timeout ? 'timeout' : 'error', m.msg);
+          fail(m.timeout ? 'timeout' : 'error', m.msg, typeof m.code === 'string' ? m.code : '');
         }
       });
-      port.onDisconnect.addListener(() => { if (!done && !aborted) fail('error', 'getrennt'); });
+      port.onDisconnect.addListener(() => { if (!done && !aborted) fail('error', 'getrennt', 'protection'); });
       try {
         const bin = o.data == null ? null : binOf(o.data);
         port.postMessage({ t: 'req', method: o.method || 'GET', url: String(o.url || ''), headers: o.headers || {},
           data: o.data == null || bin ? null : String(o.data), dataB64: bin ? toB64(bin) : null,
-          purpose: PURPOSES.includes(o.kadriPurpose) ? o.kadriPurpose : '', timeout: +o.timeout || 0, anonymous: !!o.anonymous, responseType: o.responseType || '' });
-      } catch (e) { setTimeout(() => fail('error', 'senden'), 0); }
+          purpose: PURPOSES.includes(o.kadriPurpose) ? o.kadriPurpose : '', timeout: +o.timeout || 0,
+          // H1-Vertragsabschluss: Absicht unverändert – nur true (anonym) oder false (Sitzungswunsch); alles andere bleibt
+          // unklar (null) und wird im Hintergrund abgelehnt. Kein !!: fehlend/0 würden sonst zum Sitzungswunsch, 'false' zu anonym.
+          anonymous: o.anonymous === true || o.anonymous === false ? o.anonymous : null, responseType: o.responseType || '' });
+      } catch (e) { setTimeout(() => fail('error', 'senden', 'protection'), 0); }
       return {
         abort() {
           if (done) return;

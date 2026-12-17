@@ -27,7 +27,8 @@ function load(withWebRequest) {
     const msgs = [];
     const port = { name: 'kadri-xhr', sender: { url: from }, postMessage: (x) => { msgs.push(x); if (x.t === 'done' || x.t === 'error') res(msgs); },
       onDisconnect: { addListener() {} }, onMessage: { addListener: (f) => { port._f = f; } } };
-    onConnect(port); port._f(Object.assign({ t: 'req', method: 'GET', headers: {} }, m));
+    // H1-Vertragsabschluss: prelude.js sendet anonymous immer boolesch – hier ausdrücklich anonym (Schutz unabhängig vom Wunsch)
+    onConnect(port); port._f(Object.assign({ t: 'req', method: 'GET', headers: {}, anonymous: true }, m));
     setTimeout(() => res(msgs), 300);
   });
   return { L, ask, fetched, ctx };

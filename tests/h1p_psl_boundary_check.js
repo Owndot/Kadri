@@ -104,7 +104,8 @@ ok('Gegenprobe: ohne Regel 85 findet dieselbe Auswertung Undichtheiten (' + bad.
 
 // ---------- Sitzungsentscheidung am echten sessionAllowed ----------
 const sender = (url) => ({ id: 'x', frameId: 0, tab: { id: 7, url }, url, origin: new URL(url).origin, documentLifecycle: 'active', documentId: 'D0' });
-const sa = (doc, target) => G('sessionAllowed')({ url: target, anonymous: false, purpose: 'subtitle' }, sender(doc));
+// H1-Vertragsabschluss: wie am Port – erst guard (setzt m.site), dann sessionAllowed mit dem unveränderten Wunsch false
+const sa = (doc, target) => { const m = { url: target, method: 'GET', anonymous: false, purpose: 'subtitle' }; return !G('guard')(m, doc) && G('sessionAllowed')(m, false, sender(doc)); };
 for (const [doc, target, want] of [
   ['https://www.amazonaws.com/s', 'https://cdn.amazonaws.com/x', true],
   ['https://www.amazonaws.com/s', 'https://evil.s3.amazonaws.com/x', false],

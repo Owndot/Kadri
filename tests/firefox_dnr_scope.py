@@ -34,7 +34,7 @@ def browser(with_kadri):
 SWFETCH = 'const [u, init, done] = arguments; window.swFetch(u, init).then(done, (e) => done("error " + e));'
 XHR = '''const [o, done] = arguments; const id = Math.random().toString(36).slice(2);
   const h = (e) => { const d = e.data && e.data.kadriTestRes; if (d && d.id === id) { removeEventListener('message', h); done(d); } };
-  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id }, o) }, '*'); setTimeout(() => done({ error: 'kein Ergebnis' }), 15000);'''
+  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id, anonymous: !o.kadriPurpose }, o) }, '*'); setTimeout(() => done({ error: 'kein Ergebnis' }), 15000);'''
 
 def foreign_sw(d, label, prefix):
     d.get(P + 'setc?v=A')
@@ -77,7 +77,7 @@ try:
     threading.Thread(target=lambda: (wait_hits('f5', 2, 12), HEADER_BARRIERS['f5'].set()), daemon=True).start()
     res = d.execute_async_script('''const [o, u, done] = arguments; const id = Math.random().toString(36).slice(2);
       const own = new Promise((res) => { const h = (e) => { const d = e.data && e.data.kadriTestRes; if (d && d.id === id) { removeEventListener('message', h); res(d); } };
-        addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 20000); });
+        addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id, anonymous: !o.kadriPurpose }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 20000); });
       const sw = new Promise((r) => setTimeout(r, 300)).then(() => window.swFetch(u, { credentials: 'omit' }));
       Promise.all([own, sw]).then(done, (e) => done(String(e)));''', {'method': 'GET', 'url': url5, 'headers': {'Referer': P + 'direct.html'}}, url5)
     HEADER_BARRIERS['f5'].set()

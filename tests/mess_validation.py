@@ -24,7 +24,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',PORT+3),Stream)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 XHR="""o=>new Promise(resolve=>{const id=Math.random().toString(36),t=performance.now();
  const h=e=>{const d=e.data&&e.data.kadriTestRes;if(d&&d.id===id){removeEventListener('message',h);resolve({...d,ms:performance.now()-t});}};
- addEventListener('message',h);postMessage({kadriTestXhr:{...o,id}},'*');
+ addEventListener('message',h);postMessage({kadriTestXhr:{anonymous:!o.kadriPurpose,...o,id}},'*');
  setTimeout(()=>resolve({error:'measurement deadline'}),60000);
 })"""
 out={'label':args.label,'environment':'desktop Chromium, mobile viewport; not Android hardware',

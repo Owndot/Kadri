@@ -111,6 +111,15 @@ function defaults() {
   return '// beim Bau aus src/020-einstellungen-sprache.js erzeugt\nconst KADRI_DEFAULTS = ' + JSON.stringify(out, null, 1) + ';\n';
 }
 
+// H1-Vertragsabschluss: Das Inhaltsskript entscheidet „eigene Site?“ (Sitzungswunsch der Aufrufer) mit DERSELBEN Public
+// Suffix List wie der Hintergrund – vendor/psl.js byteweise unverändert eingebettet (tests/psl_release_check.js prüft das),
+// erst beim ersten Aufruf ausgewertet. Sichtbar im Skript als pslBase(host); baseDomain (src/070) nutzt sie.
+function pslInline() {
+  const src = fs.readFileSync(path.join(ROOT, 'vendor', 'psl.js'), 'utf8');
+  return '\n  // ===== Public Suffix List (vendor/psl.js, unverändert; siehe tools/build.js pslInline) =====\n' +
+    '  let kadriPslCache = null;\n  const kadriPsl = () => kadriPslCache || (kadriPslCache = (function () {\n' + src +
+    '\n  return { pslBase, pslBoundary };\n  })());\n  const pslBase = (host) => kadriPsl().pslBase(host);\n  // ===== Ende Public Suffix List =====\n';
+}
 function content(target, test) {
   let b = body;
   if (test) {
@@ -121,9 +130,9 @@ function content(target, test) {
     b += "\n    const __kadriTestRequests = new Map(); window.addEventListener('message', (e) => { const d = e.data; if (!d || e.source !== window) return; if (d.kadriTestAbort) { const q = __kadriTestRequests.get(d.kadriTestAbort); if (q) q.abort(); return; } if (!d.kadriTestXhr) return; const o = d.kadriTestXhr;" +
       " const back = (r) => { __kadriTestRequests.delete(o.id); window.postMessage({ kadriTestRes: Object.assign({ id: o.id }, r) }, '*'); };" +
       " const req = GM_xmlhttpRequest(Object.assign({}, o, { onload: (r) => back({ status: r.status, text: r.responseText, finalUrl: r.finalUrl })," +
-      " onerror: (r) => back({ error: (r && (r.error || r.statusText)) || 'Fehler' }), ontimeout: () => back({ error: 'timeout' }), onabort: () => back({ error: 'aborted' }) })); __kadriTestRequests.set(o.id, req); });\n";
+      " onerror: (r) => back({ error: (r && (r.error || r.statusText)) || 'Fehler', code: (r && r.kadriError) || '' }), ontimeout: () => back({ error: 'timeout' }), onabort: () => back({ error: 'aborted' }) })); __kadriTestRequests.set(o.id, req); });\n";
   }
-  const pre = fs.readFileSync(path.join(ROOT, target, 'prelude.js'), 'utf8').replace("(function () {\n  'use strict';", "(function () {\n  'use strict';\n  const KADRI_VERSION = " + JSON.stringify(VERSION) + ';');
+  const pre = fs.readFileSync(path.join(ROOT, target, 'prelude.js'), 'utf8').replace("(function () {\n  'use strict';", "(function () {\n  'use strict';\n  const KADRI_VERSION = " + JSON.stringify(VERSION) + ';' + pslInline());
   const epi = fs.readFileSync(path.join(ROOT, target, 'epilogue.js'), 'utf8');
   return '// Kadri ' + VERSION + ' – gebaut aus dem Skript ' + base + ' (siehe Repository). Lizenz: GPL-3.0\n' + pre + b + epi;
 }

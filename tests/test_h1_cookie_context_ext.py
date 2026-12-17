@@ -49,9 +49,14 @@ def top(base, frame_url):
     return base + 'top?frame=' + urllib.parse.quote(frame_url, safe='')
 
 
-def send(frame, url, purpose, anonymous=None, wait=8000):
+MISSING = object()   # Feld anonymous weglassen (unklarer Wunsch)
+
+
+def send(frame, url, purpose, anonymous=False, wait=8000):
+    # H1-Vertragsabschluss: Standard ist der ausdrückliche Sitzungswunsch (False) wie bei den Aufrufern des Produkts für die
+    # eigene Site; MISSING lässt das Feld weg (unklarer Wunsch → Ablehnung vor dem Abruf)
     r = {'url': url, 'method': 'GET', 'kadriPurpose': purpose}
-    if anonymous is not None:
+    if anonymous is not MISSING:
         r['anonymous'] = anonymous
     try:
         return frame.evaluate(BRIDGE, {'req': r, 'wait': wait})
@@ -87,7 +92,7 @@ def frame_of(pg, needle, secs=20):
     return None
 
 
-def measure(frame, base, ctx_label, purpose, anonymous=None):
+def measure(frame, base, ctx_label, purpose, anonymous=False):
     SEQ[0] += 1
     path = '/videos/h1c%d.mp4' % SEQ[0]
     i = len(S.LOG)
@@ -152,8 +157,7 @@ def bridge_matrix(pg):
             invalid('P2-2 Brücke: ' + label + ' – Inhaltsskript/Testbrücke im Dokument nicht erreicht (Fall nicht prüfbar)', '')
             continue
         for p in SESSION + NOSESSION:
-            anon = False if p == 'diagnose' else None
-            res, recs = measure(fr, base, label, p, anon)
+            res, recs = measure(fr, base, label, p, False)
             got = cookie_set(recs)
             report('Brücke %s Zweck "%s"' % (label, p), requests=len(recs), cookies=sorted(got), answer=res.get('status') or res.get('error'))
             if first and p in SESSION:
@@ -169,9 +173,22 @@ def bridge_matrix(pg):
                 check('P2-2: %s, Zweck "%s" ausdrücklich anonym → Anfrage ohne Cookies' % (label, p), len(arecs) == 1 and not cookie_set(arecs),
                       dict(requests=len(arecs), cookies=sorted(cookie_set(arecs))))
             else:
-                ok_reached = bool(recs) or bridge_error(res)
-                check('P2-2: %s, Zweck "%s" → keine Cookies beim Server' % (label, p), ok_reached and not got,
-                      dict(requests=len(recs), cookies=sorted(got), answer=res.get('status') or res.get('error')))
+                # H1-Vertragsabschluss (Audit 619d387 #1): Zweck ohne Sitzungsvertrag mit Sitzungswunsch → abgelehnt, NULL
+                # Anfragen (bis f561628: still anonym ausgeführt); ausdrücklich anonym → Anfrage ohne Cookies (Gegenprobe)
+                check('Vertrag: %s, Zweck "%s" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen' % (label, p),
+                      not recs and bridge_error(res) and 'Zweck ohne Sitzungsvertrag' in str(res.get('error')) and res.get('code') == 'session',
+                      dict(requests=len(recs), answer=res.get('error'), code=res.get('code')))
+                ares, arecs = measure(fr, base, label, p, True)
+                check('P2-2: %s, Zweck "%s" ausdrücklich anonym → Anfrage ohne Cookies' % (label, p), len(arecs) == 1 and not cookie_set(arecs),
+                      dict(requests=len(arecs), cookies=sorted(cookie_set(arecs))))
+        if first:
+            # H1-Vertragsabschluss: unklarer Wunsch (Feld fehlt, Zeichenkette "false", 0, null) → im echten Prelude nicht geraten,
+            # im Hintergrund vor dem Abruf abgelehnt; Fehlerart session
+            for lab, a in (('fehlt', MISSING), ('"false"', 'false'), ('0', 0), ('null', None)):
+                res, recs = measure(fr, base, label, 'subtitle', a)
+                check('Vertrag: %s, anonymous %s → „Sitzungswunsch unklar“, NULL Anfragen' % (label, lab),
+                      not recs and bridge_error(res) and 'Sitzungswunsch unklar' in str(res.get('error')) and res.get('code') == 'session',
+                      dict(requests=len(recs), answer=res.get('error'), code=res.get('code')))
         # Variante A/B der Diagnose (ausdrücklich anonym) bleibt überall möglich
         res, recs = measure(fr, base, label, 'diagnose', True)
         check('P2-2: %s, Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies' % label, len(recs) == 1 and not cookie_set(recs), dict(requests=len(recs), cookies=sorted(cookie_set(recs))))
@@ -222,7 +239,7 @@ def race(ctx, pg):
     hold, queued = '/videos/h1hold%d.mp4' % SEQ[0], '/videos/h1queued%d.mp4' % SEQ[0]
     i = len(S.LOG)
     # erste Anfrage hält die Kopfphase 5 s (Server antwortet spät), die zweite wartet in der Reihe
-    pg.evaluate('''([a, b]) => { for (const u of [a, b]) postMessage({ kadriTestXhr: { id: u, url: u, method: "GET", kadriPurpose: "subtitle" } }, "*"); }''',
+    pg.evaluate('''([a, b]) => { for (const u of [a, b]) postMessage({ kadriTestXhr: { id: u, url: u, method: "GET", kadriPurpose: "subtitle", anonymous: false } }, "*"); }''',
                 [HCA + hold[1:] + '?hold=5000', HCA + queued[1:]])
     time.sleep(1.0)
     held = S.since(i, path=hold)
@@ -247,10 +264,20 @@ def race(ctx, pg):
     SEQ[0] += 1
     path = '/videos/h1tab%d.mp4' % SEQ[0]
     i = len(S.LOG)
-    send(pb.main_frame, HCA + path[1:], 'subtitle')
+    res = send(pb.main_frame, HCA + path[1:], 'subtitle')
     time.sleep(0.3)
     recs = S.since(i, path=path)
-    check('P3-2 Tabwechsel: Tab B (andere Site) → Anfrage an Site A ohne Cookies', bool(recs) and not cookie_set(recs), sorted(cookie_set(recs)))
+    # H1-Vertragsabschluss (Audit 619d387 #1): Sitzungswunsch aus Tab B an Site A → abgelehnt, NULL Anfragen (bis f561628:
+    # still anonym ausgeführt); ausdrücklich anonym → Anfrage ohne Cookies
+    check('Vertrag P3-2 Tabwechsel: Tab B (andere Site), Sitzungswunsch an Site A → abgelehnt („andere Site“), NULL Anfragen', not recs and bridge_error(res) and
+          'Ziel außerhalb der Sitzungsgrenze (andere Site)' in str(res.get('error')) and res.get('code') == 'session', dict(requests=len(recs), answer=res.get('error')))
+    SEQ[0] += 1
+    path = '/videos/h1tab%d.mp4' % SEQ[0]
+    i = len(S.LOG)
+    send(pb.main_frame, HCA + path[1:], 'subtitle', True)
+    time.sleep(0.3)
+    recs = S.since(i, path=path)
+    check('P3-2 Tabwechsel: Tab B (andere Site) → ausdrücklich anonyme Anfrage an Site A ohne Cookies', bool(recs) and not cookie_set(recs), sorted(cookie_set(recs)))
     pb.close()
 
 

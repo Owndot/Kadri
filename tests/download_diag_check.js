@@ -39,7 +39,9 @@ function setup(kind = 'mp4', env = {}) {
   vm.createContext(ctx);
   const links = read('src/270-links-teilen.js');
   const linkContext = links.slice(links.indexOf('  function pageLinkAllowed('), links.indexOf('  // Link mit Titel teilen'));
-  vm.runInContext(read('src/045-media-source.js') + '\n' + read('src/080-helper-app.js').split('  // Einen früher gespeicherten')[0] + '\n' + read('src/105-download-knopf.js') + '\n' + linkContext +
+  // H1-Vertragsabschluss: echte ownSite-Funktion aus src/070 (nutzt die obige baseDomain/location des Modells)
+  const ext = read('src/070-extern-ytdlnis.js'), own = ext.slice(ext.indexOf('  function ownSite('), ext.indexOf('  function needsResolve('));
+  vm.runInContext(own + '\n' + read('src/045-media-source.js') + '\n' + read('src/080-helper-app.js').split('  // Einen früher gespeicherten')[0] + '\n' + read('src/105-download-knopf.js') + '\n' + linkContext +
     '\nglobalThis.api={pageDlStartMp4,pageDlPlan,onPageDownload,hdlDiagUpdate,hdlDiagText,diags:hdlDiags};', ctx);
   const anon = read('src/280-diagnose.js');
   vm.runInContext(anon.slice(anon.indexOf('  function anonScrub'), anon.indexOf('  function diagAnon')) + '\nglobalThis.scrub=anonScrub;', ctx);

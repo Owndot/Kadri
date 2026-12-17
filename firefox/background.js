@@ -123,7 +123,8 @@ if (api.webRequest && api.webRequest.onBeforeRequest && api.webRequest.onBeforeS
     netOk = true;
   } catch (e) { netOk = false; }
 }
-// → Grund (Text), wenn die Anfrage nicht erlaubt ist; sonst ''. Setzt o.anonymous, wenn die Seite fremd ist.
+// → Grund (Text), wenn die Anfrage nicht erlaubt ist; sonst ''. Setzt m.site (Site des Dokuments, PSL). Deutet den Wunsch
+// des Aufrufers nicht um (H1-Vertragsabschluss, wie chrome/background.js).
 function guard(m, fromUrl) {
   let u;
   try { u = new URL(m.url); } catch (e) { return 'ungültige Adresse'; }
@@ -134,7 +135,6 @@ function guard(m, fromUrl) {
   if (privateHost(u.hostname) && u.hostname !== site) return 'Adresse im eigenen Netz';
   const meth = String(m.method || 'GET').toUpperCase();
   if (meth !== 'GET' && meth !== 'HEAD') return 'nur GET';
-  if (!site || baseDomain(site) !== baseDomain(u.hostname)) m.anonymous = true;
   m.site = site ? baseDomain(site) : '';
   return '';
 }
@@ -143,12 +143,12 @@ function guard(m, fromUrl) {
 // Sitzung (Cookies, HTTP-Anmeldung) nur bei freigegebenem Zweck, vollständigen und stimmigen Absenderangaben des Browsers
 // (id, tab.id, frameId, url, origin, documentLifecycle 'active'), Hauptfenster, nicht opaker Herkunft, Tab mit derselben
 // Origin und Ziel mit demselben Schema und derselben Site. Ein Sitzungsauftrag ohne diese Voraussetzungen wird vor dem
-// Abruf abgelehnt (H1-Abschluss); anonym ('omit') laufen nur ausdrücklich anonyme Aufträge, Zwecke ohne Sitzungsvertrag
-// und Ziele fremder Sites.
+// Abruf abgelehnt; anonym ('omit') laufen nur ausdrücklich anonyme Aufträge (anonymous: true). Ein Sitzungswunsch
+// (false) an eine fremde Site oder mit einem Zweck ohne Sitzungsvertrag wird abgelehnt, ein unklarer Wunsch ebenso
+// (H1-Vertragsabschluss, wie chrome/background.js).
 // Firefox liefert documentLifecycle laut Dokumentation nicht: Hier wird damit jeder Sitzungsauftrag abgelehnt (fail
 // closed, im echten Firefox nicht geprüft; Firefox bleibt gesperrt). prelude.js gibt den Zweck weiter (N-H1-4).
-const SESSION_PURPOSES = { 'media-type-probe': 'refuse', 'player-resolve': 'anon', subtitle: 'anon', 'attachment-probe': 'anon',
-  'browser-download': 'anon', diagnose: 'refuse', 'helper-pull': 'anon' };
+const SESSION_PURPOSES = new Set(['media-type-probe', 'player-resolve', 'subtitle', 'attachment-probe', 'browser-download', 'diagnose', 'helper-pull']);
 function senderDocument(sender) {
   if (!sender || sender.id !== api.runtime.id) return null;
   const tab = sender.tab;
@@ -170,8 +170,18 @@ function firstPartyContext(sender) {
   try { t = new URL(sender.tab.url || ''); } catch (e) { return false; }
   return t.origin === d.origin;
 }
-function sessionAllowed(m, sender) {
-  if (m.anonymous !== false || typeof m.purpose !== 'string' || !Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose)) return false;
+function sessionContractRefusal(m, wish) {
+  if (wish !== true && wish !== false) return 'Sitzungswunsch unklar';
+  if (wish === true) return '';
+  if (typeof m.purpose !== 'string' || !SESSION_PURPOSES.has(m.purpose)) return 'Zweck ohne Sitzungsvertrag';
+  if (!m.site) return 'Dokument unbekannt';
+  let h;
+  try { h = new URL(m.url).hostname; } catch (e) { return 'Dokument unbekannt'; }
+  if (baseDomain(h) !== m.site) return 'Ziel außerhalb der Sitzungsgrenze (andere Site)';
+  return '';
+}
+function sessionAllowed(m, wish, sender) {
+  if (wish !== false || typeof m.purpose !== 'string' || !SESSION_PURPOSES.has(m.purpose)) return false;
   if (!firstPartyContext(sender)) return false;
   let d, u;
   try { d = new URL(sender.url); u = new URL(m.url); } catch (e) { return false; }
@@ -193,7 +203,7 @@ function b64(u8) {
 api.runtime.onConnect.addListener((port) => {
   if (port.name !== 'kadri-xhr') return;
   const ac = new AbortController();
-  let rule = 0, gone = false, timedOut = false, tm = 0;
+  let rule = 0, gone = false, timedOut = false, tm = 0, sent = false;
   const post = (m) => { if (gone) return; try { port.postMessage(m); } catch (e) { gone = true; } };
   port.onDisconnect.addListener(() => { gone = true; ac.abort(); dropRule(rule); clearTimeout(tm); });
   port.onMessage.addListener(async (m) => {
@@ -201,20 +211,16 @@ api.runtime.onConnect.addListener((port) => {
     if (m.t === 'abort') { ac.abort(); return; }
     if (m.t !== 'req') return;
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
-    // N-H1-6: Sitzung nur auf booleschen Wunsch anonymous: false; unklarer Wunsch bei einem Zweck mit Sitzungsvertrag →
-    // gar keine Anfrage. H1-Abschluss (gleicher Vertrag wie chrome/background.js): Ein Sitzungsauftrag (Zweck mit
-    // Sitzungsvertrag, anonymous false, Ziel auf der Site des Dokuments) läuft mit Sitzung oder wird vor dem Abruf
-    // abgelehnt – nie still anonym. Ohne documentLifecycle (Firefox) heißt das: jeder Sitzungsauftrag wird abgelehnt.
-    const asked = m.anonymous === false, unclear = typeof m.anonymous !== 'boolean';
-    const contracted = typeof m.purpose === 'string' && Object.prototype.hasOwnProperty.call(SESSION_PURPOSES, m.purpose);
-    let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : '');
-    if (!no && unclear && contracted) no = 'Sitzungswunsch unklar';
-    if (!no && asked && contracted && !m.site) no = 'Dokument unbekannt';
-    const session = !no && sessionAllowed(m, port.sender);
-    if (!no && asked && contracted && m.anonymous === false && !session) no = 'keine Sitzung in diesem Kontext';
-    if (!no && !session && asked && SESSION_PURPOSES[m.purpose] === 'refuse') no = 'keine Sitzung in diesem Kontext';
+    // H1-Vertragsabschluss (wie chrome/background.js): Wunsch unverändert vor guard erfassen; false → Sitzung innerhalb der
+    // Grenze oder Ablehnung vor dem Abruf, true → anonym, sonst unklar → Ablehnung. Ohne documentLifecycle (Firefox) heißt
+    // das: jeder Sitzungsauftrag wird abgelehnt.
+    const wish = m.anonymous;
+    let no = guard(m, port.sender && typeof port.sender.url === 'string' ? port.sender.url : ''), code = no ? 'guard' : '';
+    if (!no) { no = sessionContractRefusal(m, wish); if (no) code = 'session'; }
+    const session = !no && sessionAllowed(m, wish, port.sender);
+    if (!no && wish === false && !session) { no = 'keine Sitzung in diesem Kontext'; code = 'session'; }
     m.anonymous = !session;
-    if (no) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no }); return; }
+    if (no) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: ' + no, code }); return; }
     const headers = Object.assign({}, m.headers || {});
     let ref = '';
     Object.keys(headers).forEach((k) => {
@@ -222,19 +228,20 @@ api.runtime.onConnect.addListener((port) => {
     });
     try {
       // Schutz nicht aktiv (Listener ließ sich nicht setzen)? Dann nichts hinaus
-      if (!(await netGuard())) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Schutzregeln fehlen' }); return; }
+      if (!(await netGuard())) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Schutzregeln fehlen', code: 'protection' }); return; }
       let allowId = 0;
       if (privateHost(new URL(m.url).hostname)) allowId = await allowExact(m.url);   // (Prüfung oben: Seite liegt selbst dort)
       m.allowId = allowId;
-      if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw new Error('Referrer protection unavailable'); }
+      if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw Object.assign(new Error('Referrer protection unavailable'), { kadriCode: 'protection' }); }
       if (m.timeout > 0) tm = setTimeout(() => { timedOut = true; ac.abort(); }, m.timeout);
+      sent = true;   // davor ist jeder Fehler ein Schutzfehler (Regeln/Freigabe nicht gesetzt)
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
         // N-H1-1 (Firefox): ohne DNR-Sperrgrenze folgt eine angemeldete Anfrage keiner Weiterleitung (redirect 'error')
         credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: session ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
       });
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
-      try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz' }); return; } } catch (e) {}
+      try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz', code: 'boundary' }); return; } } catch (e) {}
       const hdr = [];
       res.headers.forEach((v, k) => hdr.push(k + ': ' + v));
       const head = { status: res.status, statusText: res.statusText, finalUrl: res.url || m.url, headers: hdr.join('\r\n'), type: res.headers.get('content-type') || '' };
@@ -267,7 +274,8 @@ api.runtime.onConnect.addListener((port) => {
         post(Object.assign({ t: 'done', text }, head));
       }
     } catch (e) {
-      post({ t: 'error', timeout: timedOut, msg: String((e && e.message) || e) });
+      post({ t: 'error', timeout: timedOut, msg: String((e && e.message) || e),
+        code: e && e.kadriCode ? e.kadriCode : timedOut ? 'timeout' : ac.signal.aborted ? 'aborted' : !sent ? 'protection' : session ? 'boundary' : 'network' });
     } finally {
       clearTimeout(tm);
       dropRule(rule); rule = 0;

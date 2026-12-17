@@ -80,7 +80,7 @@
       };
       try {
         // (Anmeldung/Cookies nur an die eigene Seite – fremde Server ohne)
-        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname), kadriPurpose: 'attachment-probe',
+        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: !ownSite(u), kadriPurpose: 'attachment-probe',
           onreadystatechange: (r) => { if (r && r.readyState >= 2) look(r); },
           onload: (r) => { look(r); fin(''); }, onerror: () => fin(''), ontimeout: () => fin('') });
       } catch (e) { fin(''); }
@@ -122,7 +122,9 @@
     };
     const fail = () => { dlBusy = false; if (onFail) onFail(); };
     const big = (b) => b && b.size > 20000;   // winzige Antworten sind Fehlerseiten, kein Video
-    // 2. Versuch: normal über die Seite (klappt bei Dateien derselben Seite oder mit Freigabe)
+    // Nur OHNE Kadri-Brücke (Userscript-Manager ohne GM-Anfragen): normal über die Seite. In Kadri gibt es diesen Weg
+    // nicht mehr (H1-Vertragsabschluss, Audit 619d387 #2): Er liefe am Schutz der Erweiterung vorbei (DNR-Sperrgrenze,
+    // Sitzungsvertrag) und schickte Cookies auch dorthin, wo Kadri ablehnte oder den Ausgang nicht kennt.
     const viaPage = () => {
       if (!allowed(u)) { dlBusy = false; return; }
       fetch(u, { credentials: 'include', referrerPolicy: 'strict-origin-when-cross-origin' }).then(async (r) => {
@@ -134,25 +136,28 @@
       }).catch(fail);
     };
     toast('Download startet …');
-    // 1. Versuch: über Violentmonkey – darf auch fremde Server und schickt die Seite als Herkunft mit
+    // Über die Brücke (Hintergrund): Sitzungswunsch nur für die eigene Site (ownSite, PSL), sonst ausdrücklich anonym
     const x = gmXhr();
     if (!x) { viaPage(); return; }
+    // Jeder Fehler der Brücke endet hier – mit wahrheitsgemäßem Grund, ohne zweiten Netzweg (kein Ersatzabruf über die
+    // Seite, kein anonymer Wiederholungsversuch). Gilt für Ablehnung, Netzschutz, Schutzfehler, gesperrte Weiterleitung,
+    // Netzwerkfehler, Zeitüberschreitung und unbekannten Ausgang (Verbindung getrennt).
+    const refused = (r) => {
+      dlBusy = false;
+      const why = typeof hdlDiagErr === 'function' ? hdlDiagErr(r) : '';
+      toast('Download ' + (why ? (/^(nicht zulässig|gesperrt|abgebrochen|Fehler)/.test(why) ? why : 'fehlgeschlagen (' + why + ')') : 'fehlgeschlagen'));
+    };
     try {
-      x({ method: 'GET', url: u, responseType: 'blob', headers: { Referer: mediaReferrer(u) }, timeout: 0, anonymous: baseDomain(hostOf(u)) !== baseDomain(location.hostname), kadriPurpose: 'browser-download',
+      x({ method: 'GET', url: u, responseType: 'blob', headers: { Referer: mediaReferrer(u) }, timeout: 0, anonymous: !ownSite(u), kadriPurpose: 'browser-download',
         onprogress: prog,
         onload: (r) => {
           const b = r && r.response, target = (r && r.finalUrl) || u;
           if (!allowed(target)) { dlBusy = false; return; }
-          if (r && r.status >= 200 && r.status < 300 && big(b)) ok(b, target); else viaPage();
+          // HTTP-Fehler oder winzige Antwort: kein zweiter Versuch über die Seite (würde Cookies anders senden)
+          if (r && r.status >= 200 && r.status < 300 && big(b)) ok(b, target); else fail();
         },
-        // H1-Abschluss: Hat Kadri den Sitzungsauftrag vor dem Abruf abgelehnt (Anmeldegrenze nicht darstellbar, Kontext),
-        // gibt es keinen Ersatzweg – weder anonym noch über die Seite; nur der Grund (ohne Adresse).
-        onerror: (r) => {
-          const why = typeof sessionRefusalText === 'function' ? sessionRefusalText(r && r.error) : '';
-          if (why) { dlBusy = false; toast('Download ' + why); return; }
-          viaPage();
-        }, onabort: fail });
-    } catch (e) { viaPage(); }
+        onerror: refused, ontimeout: refused, onabort: fail });
+    } catch (e) { refused({ kadriError: 'protection', error: 'senden' }); }
   }
 
   let lastIntent = { url: '', t: 0, how: '' };

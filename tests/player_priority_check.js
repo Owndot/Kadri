@@ -26,16 +26,18 @@ const fetch=async(u,o)=>{
 };
 new Function('chrome','fetch','URL','AbortController','setTimeout','clearTimeout','importScripts','pslBase','globalThis','btoa','atob',background)(api,fetch,URL,AbortController,setTimeout,clearTimeout,()=>{},x=>x,{chrome:api},btoa,atob);
 const context={chrome:api,KADRI_VERSION:'test',URL,AbortController,setTimeout,clearTimeout,console,ArrayBuffer,Uint8Array,Blob,atob,btoa};
-const injection="\nlet lastResolve='';const mediaReferrer=()=>'';const hostOf=u=>new URL(u).hostname;\n"+shared.slice(a)+"\nconst gmXhr=()=>GM_xmlhttpRequest;globalThis.testXhr=GM_xmlhttpRequest;globalThis.resolvePlayer=finalUrl;\n";
+// H1-Vertragsabschluss: finalUrlGM setzt anonymous: !ownSite(u); Seite page.test, Ziel media.test → fremd → anonym
+const injection="\nlet lastResolve='';const mediaReferrer=()=>'';const hostOf=u=>new URL(u).hostname;const ownSite=u=>new URL(u).hostname.endsWith('page.test');\n"+shared.slice(a)+"\nconst gmXhr=()=>GM_xmlhttpRequest;globalThis.testXhr=GM_xmlhttpRequest;globalThis.resolvePlayer=finalUrl;\n";
 vm.runInNewContext(fs.readFileSync(path.join(root,'chrome/prelude.js'),'utf8')+injection+fs.readFileSync(path.join(root,'chrome/epilogue.js'),'utf8'),context);
 (async()=>{
  let resolution;
  try{
-  await tick();context.testXhr({url:'https://media.test/hold',onerror(){}});await tick();assert.equal(calls.length,1);
-  context.testXhr({url:'https://media.test/normal1',onerror(){}});context.testXhr({url:'https://media.test/normal2',onerror(){}});
+  await tick();context.testXhr({url:'https://media.test/hold',anonymous:true,onerror(){}});await tick();assert.equal(calls.length,1);
+  context.testXhr({url:'https://media.test/normal1',anonymous:true,onerror(){}});context.testXhr({url:'https://media.test/normal2',anonymous:true,onerror(){}});
   resolution=context.resolvePlayer('https://media.test/player');await tick();assert.equal(calls.length,1,'active security owner was bypassed');
   releaseHold();await tick();assert.equal(calls[1],'https://media.test/player','actual player caller lost priority behind background work');
   assert.equal(messages.find(m=>m.url==='https://media.test/player').purpose,'player-resolve');
+  assert.equal(messages.find(m=>m.url==='https://media.test/player').anonymous,true,'player-resolve must send an explicit anonymous wish for a foreign target');
   assert.equal(await resolution,'https://cdn.test/clip.mp4');
   console.log('PASS: actual player caller supplies purpose through Chrome adapter/background and overtakes queued slow normals without bypassing active header ownership');
  }finally{ports.forEach(p=>p.disconnect());releaseHold();releaseSlow();if(resolution)await resolution;await tick();}

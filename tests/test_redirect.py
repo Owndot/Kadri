@@ -22,7 +22,7 @@ threading.Thread(target=tsrv.serve_forever, daemon=True).start()
 
 XHR = '''(o) => new Promise((res) => { const id = Math.random().toString(36).slice(2);
   const h = (e) => { const d = e.data && e.data.kadriTestRes; if (d && d.id === id) { removeEventListener('message', h); res(d); } };
-  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 15000); })'''
+  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id, anonymous: !o.kadriPurpose }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 15000); })'''
 PAR = '''(list) => Promise.all(list.map((o) => (%s)(o)))''' % XHR
 def xhr(pg, o): return pg.evaluate(XHR, o)
 def hits(tag): return [h for h in HDR_HITS if h['tag'] == tag]

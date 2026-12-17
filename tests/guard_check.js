@@ -48,10 +48,14 @@ function req(from, m) {
     out.push([name, want(fetched, fetched ? last() : null, err), JSON.stringify({ fetched, call: fetched ? last() : null, err })]);
   };
   await t('gleiche Seite: mit Anmeldung', 'https://www.ardmediathek.de/video/1', { url: 'https://api.ardmediathek.de/x' }, (f, c) => f && c.cred === 'include');
-  await t('fremder Server (Video-CDN): ohne Anmeldung', 'https://www.facebook.com/reel/1', { url: 'https://evil.example/steal' }, (f, c) => f && c.cred === 'omit');
-  await t('github.io: fremde Unterseite bekommt keine Anmeldung', 'https://opfer.github.io/video', { url: 'https://angreifer.github.io/x.vtt' }, (f, c) => f && c.cred === 'omit');
+  // H1-Vertragsabschluss: Sitzungswunsch (false) an eine fremde Site → Ablehnung ohne Abruf; ausdrücklich anonym (true) → omit
+  await t('fremder Server (Video-CDN), Sitzungswunsch: abgelehnt, kein Abruf', 'https://www.facebook.com/reel/1', { url: 'https://evil.example/steal' }, (f, c, e) => !f && /Ziel außerhalb der Sitzungsgrenze \(andere Site\)/.test(e));
+  await t('fremder Server (Video-CDN), ausdrücklich anonym: ohne Anmeldung', 'https://www.facebook.com/reel/1', { url: 'https://evil.example/steal', anonymous: true }, (f, c) => f && c.cred === 'omit');
+  await t('github.io: fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf', 'https://opfer.github.io/video', { url: 'https://angreifer.github.io/x.vtt' }, (f, c, e) => !f && /Ziel außerhalb der Sitzungsgrenze \(andere Site\)/.test(e));
+  await t('github.io: fremde Unterseite, ausdrücklich anonym: ohne Anmeldung', 'https://opfer.github.io/video', { url: 'https://angreifer.github.io/x.vtt', anonymous: true }, (f, c) => f && c.cred === 'omit');
   await t('github.io: dieselbe Unterseite behält die Anmeldung', 'https://opfer.github.io/video', { url: 'https://opfer.github.io/x.vtt' }, (f, c) => f && c.cred === 'include');
-  await t('co.uk wird richtig als eine Seite erkannt', 'https://www.bbc.co.uk/iplayer', { url: 'https://other.co.uk/x' }, (f, c) => f && c.cred === 'omit');
+  await t('co.uk wird richtig als eine Seite erkannt (andere Site: Sitzungswunsch abgelehnt)', 'https://www.bbc.co.uk/iplayer', { url: 'https://other.co.uk/x' }, (f, c, e) => !f && /Ziel außerhalb der Sitzungsgrenze \(andere Site\)/.test(e));
+  await t('co.uk: andere Site ausdrücklich anonym: ohne Anmeldung', 'https://www.bbc.co.uk/iplayer', { url: 'https://other.co.uk/x', anonymous: true }, (f, c) => f && c.cred === 'omit');
   await t('Router im eigenen Netz: abgelehnt', 'https://www.example.com/', { url: 'http://192.168.0.1/admin' }, (f, c, e) => !f && /eigenen Netz/.test(e));
   await t('localhost (andere Dienste): abgelehnt', 'https://www.example.com/', { url: 'http://127.0.0.1:8080/' }, (f, c, e) => !f && /eigenen Netz/.test(e));
   await t('versteckt: 0x7f.1 (= 127.0.0.1): abgelehnt', 'https://www.example.com/', { url: 'http://0x7f.1:8080/' }, (f, c, e) => !f && /eigenen Netz/.test(e));
@@ -62,8 +66,9 @@ function req(from, m) {
   await t('POST an fremde Server: abgelehnt', 'https://www.example.com/', { url: 'https://www.example.com/api', method: 'POST' }, (f, c, e) => !f && /nur GET/.test(e));
   await t('file:/data: abgelehnt', 'https://www.example.com/', { url: 'file:///etc/passwd' }, (f, c, e) => !f && /http/.test(e));
   await t('Seite selbst im eigenen Netz: dorthin erlaubt', 'http://192.168.0.5:8096/web', { url: 'http://192.168.0.5:8096/Videos/1' }, (f, c) => f && c.cred === 'include');
-  await t('eu.org (Public Suffix List): fremde Unterseite bekommt keine Anmeldung', 'https://alice.eu.org/video', { url: 'https://bob.eu.org/x.vtt' }, (f, c) => f && c.cred === 'omit');
-  await t('andere Anfragen folgen Weiterleitungen (Video-CDNs)', 'https://www.example.com/', { url: 'https://cdn.example.net/a.vtt' }, (f, c) => f && c.redirect === 'follow');
+  await t('eu.org (Public Suffix List): fremde Unterseite, Sitzungswunsch: abgelehnt, kein Abruf', 'https://alice.eu.org/video', { url: 'https://bob.eu.org/x.vtt' }, (f, c, e) => !f && /Ziel außerhalb der Sitzungsgrenze \(andere Site\)/.test(e));
+  await t('eu.org (Public Suffix List): fremde Unterseite, ausdrücklich anonym: ohne Anmeldung', 'https://alice.eu.org/video', { url: 'https://bob.eu.org/x.vtt', anonymous: true }, (f, c) => f && c.cred === 'omit');
+  await t('andere (anonyme) Anfragen folgen Weiterleitungen (Video-CDNs)', 'https://www.example.com/', { url: 'https://cdn.example.net/a.vtt', anonymous: true }, (f, c) => f && c.redirect === 'follow');
   if (!/firefox/.test(file)) {
     const ids = Array.from(rules.keys());
     out.push(['Schutzregeln stehen (40, 51–58, 70, 80), keine Freigabe 50 für den alten Port', [40, 51, 58, 70, 80].every((i) => ids.includes(i)) && !ids.includes(50), JSON.stringify(ids)]);

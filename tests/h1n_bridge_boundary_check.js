@@ -246,11 +246,25 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
         ok('Vertrag ' + p + ': Positivkontrolle Erstkontext, eigene Site → mit Sitzung (include), Antwort', pos.fetched === 1 && pos.cred === 'include' && pos.msgs.some((x) => /^done/.test(x)), pos.msgs);
         const an = await run(WM, top('https://github.io/s'), { url: P('https://github.io/x'), purpose: p, anonymous: true });
         ok('Vertrag ' + p + ': ausdrücklich anonym auf github.io → omit, Antwort', an.fetched === 1 && an.cred === 'omit' && an.msgs.some((x) => /^done/.test(x)), an.msgs);
+        // H1-Vertragsabschluss (Audit 619d387 #1): Sitzungswunsch an eine fremde Site → Ablehnung vor dem Abruf, mit Fehlerart
+        // 'session' (früher: still anonym ausgeführt). Ausdrücklich anonym an dieselbe fremde Site bleibt der anonyme Vertrag.
+        const n1 = WM.updates;
         const fr = await run(WM, top(), { url: P('https://cdn.kadri-b.test/x'), purpose: p, anonymous: false });
-        if (p === 'diagnose') ok('Vertrag diagnose: fremde Site trotz Sitzungswunsch → abgelehnt (strengere Zweckgrenze bleibt)', fr.fetched === 0 && fr.msgs.some((x) => /keine Sitzung in diesem Kontext/.test(x)), fr.msgs);
-        else ok('Vertrag ' + p + ': Ziel fremder Site → anonym nach bisherigem Vertrag (omit), keine Sitzung', fr.fetched === 1 && fr.cred === 'omit', fr.msgs);
-        const np = await run(WM, top('https://github.io/s'), { url: P('https://github.io/x'), purpose: '', anonymous: false });
-        if (p === 'subtitle') ok('Vertrag: ohne Zweck (kein Sitzungsvertrag) auf github.io → anonym (omit), nie Sitzung', np.fetched === 1 && np.cred === 'omit', np.msgs);
+        ok('Vertrag ' + p + ': Sitzungswunsch an fremde Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (andere Site)“, Fehlerart session, null Abrufe, keine Regeländerung',
+          fr.fetched === 0 && WM.updates === n1 && fr.raw.length === 1 && fr.raw[0].msg === 'nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)' && fr.raw[0].code === 'session', fr.raw);
+        const fa = await run(WM, top(), { url: P('https://cdn.kadri-b.test/x'), purpose: p, anonymous: true });
+        ok('Vertrag ' + p + ': fremde Site ausdrücklich anonym → omit, Antwort (Gegenprobe)', fa.fetched === 1 && fa.cred === 'omit' && fa.msgs.some((x) => /^done/.test(x)), fa.msgs);
+        if (p === 'subtitle') {
+          for (const [label, purpose] of [['leer', ''], ['unbekannt', 'xyz'], ['fehlt', undefined], ['Zahl', 7]]) {
+            const m = { url: P('https://github.io/x'), anonymous: false };
+            if (purpose !== undefined) m.purpose = purpose;
+            const np = await run(WM, top('https://github.io/s'), m);
+            ok('Vertrag: Zweck ' + label + ' mit Sitzungswunsch → Ablehnung „Zweck ohne Sitzungsvertrag“, null Abrufe (früher: anonym)', np.fetched === 0 && np.raw.length === 1 &&
+              np.raw[0].msg === 'nicht erlaubt: Zweck ohne Sitzungsvertrag' && np.raw[0].code === 'session', np.raw);
+            const na = await run(WM, top('https://github.io/s'), Object.assign({}, m, { anonymous: true }));
+            ok('Vertrag: Zweck ' + label + ' ausdrücklich anonym → omit, Antwort (Gegenprobe)', na.fetched === 1 && na.cred === 'omit' && na.msgs.some((x) => /^done/.test(x)), na.msgs);
+          }
+        }
       }
       // Alle Platzhalterknoten der gebündelten PSL (Regel *.Q, Q selbst gehört zu einer darstellbaren Site): Sitzungsauftrag
       // von www.<Site> an Q → abgelehnt, null Abrufe (vollständig, nicht nur Stichprobe)
@@ -320,7 +334,7 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     // Anonyme Anfragen behalten Weiterleitungen (auch fremde Site, Schema) – ohne Sitzung. (iframe mit Sitzungswunsch:
     // seit H1-Abschluss abgelehnt, siehe Vertragsmatrix; hier die ausdrücklich anonyme Anfrage aus dem iframe.)
     for (const [label, sender, m] of [['anonym verlangt', top(), { purpose: 'subtitle', anonymous: true }],
-      ['iframe, ausdrücklich anonym', iframe, { purpose: 'subtitle', anonymous: true }], ['ohne Zweck', top(), { purpose: '', anonymous: false }]]) {
+      ['iframe, ausdrücklich anonym', iframe, { purpose: 'subtitle', anonymous: true }], ['ohne Zweck, ausdrücklich anonym', top(), { purpose: '', anonymous: true }]]) {
       const a = P(S), b = P(SB), c = P(SH);
       W.chains[a] = b; W.chains[b] = c;
       const r = await run(W, sender, Object.assign({ url: a }, m));
@@ -361,12 +375,15 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       const u = P(S); W2.chains[u] = P(SW);
       let r = await run(W2, top(), { url: u, purpose: 'subtitle', anonymous: false });
       ok('Installationsfehler der Sperrregel → kein Abruf, Fehler', r.fetched === 0 && r.msgs.some((x) => /^error/.test(x)), r);
+      // H1-Vertragsabschluss: Fehler in der Regelphase heißt Schutzfehler (nie „Netzwerkfehler“): Fehlerart protection
+      ok('Installationsfehler der Sperrregel → Fehlerart protection', r.raw.length >= 1 && r.raw.every((x) => x.t === 'error' && x.code === 'protection'), r.raw);
       W2.failAdd = null;
       r = await run(W2, top(), { url: P(SB), purpose: 'subtitle', anonymous: true });
       ok('danach: Grundstellung wiederhergestellt, anonyme Anfrage läuft', r.fetched === 1 && baseline(W2), [r.msgs, Array.from(W2.rules.keys())]);
       W2.dropAdd = (r) => r.action && r.action.type === 'block' && !BASE.includes(r.id);
       r = await run(W2, top(), { url: P(S), purpose: 'subtitle', anonymous: false });
       ok('Sperrregel still nicht übernommen (Prüfung) → kein Abruf', r.fetched === 0 && r.msgs.some((x) => /^error/.test(x)), r);
+      ok('Sperrregel still nicht übernommen → Fehlerart protection', r.raw.length >= 1 && r.raw.every((x) => x.t === 'error' && x.code === 'protection'), r.raw);
       W2.dropAdd = null;
       r = await run(W2, top(), { url: P(S), purpose: 'subtitle', anonymous: false });
       ok('Positivkontrolle danach: Sitzungsanfrage läuft wieder', r.fetched === 1 && r.cred === 'include', r);
@@ -406,6 +423,18 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     armed = false; W7.failAdd = null;
     ok('N-H1-8 Rücksetzfehler nach dem Abruf: nur „Schutzregeln konnten nicht zurückgesetzt werden“, keine Köpfe/Antwort', r.fetched === 1 &&
       r.raw.length === 1 && r.raw[0].t === 'error' && r.raw[0].msg === 'Schutzregeln konnten nicht zurückgesetzt werden' && !leaks(r), r.msgs);
+    ok('N-H1-8 Rücksetzfehler (dauerhaft): Fehlerart protection', r.raw.length === 1 && r.raw[0].code === 'protection', r.raw);
+    // H1-Vertragsabschluss: Rücksetzen scheitert GENAU EINMAL (der zweite Versuch im catch gelingt) – Fehlerart bleibt protection
+    // (vorher Fehlerart network → Oberfläche hätte „Netzwerkfehler“ gemeldet)
+    {
+      let once = 0;
+      W7.ctx.fetch = async (u, o) => { if (armed) { once = 1; W7.failAdd = (x) => { if (x.id === 80 && !(x.condition && x.condition.excludedRequestDomains) && once > 0) { once--; return true; } return false; }; } return f0(u, o); };
+      armed = true;
+      const r1 = await run(W7, top(), { url: P('https://cdn.kadri-a.test/x1'), purpose: 'subtitle', anonymous: false });
+      armed = false; W7.failAdd = null; W7.ctx.fetch = f0;
+      ok('N-H1-8 Rücksetzfehler genau einmal: nur „Schutzregeln konnten nicht zurückgesetzt werden“, Fehlerart protection, keine Antwort', r1.fetched === 1 &&
+        r1.raw.length === 1 && r1.raw[0].t === 'error' && r1.raw[0].msg === 'Schutzregeln konnten nicht zurückgesetzt werden' && r1.raw[0].code === 'protection' && !leaks(r1), r1.raw);
+    }
     const r2 = await run(W7, top(), { url: P('https://cdn.kadri-a.test/x'), purpose: 'subtitle', anonymous: false });
     ok('N-H1-8 danach: nächste Sitzungsanfrage läuft (Grundstellung neu hergestellt)', r2.fetched === 1 && r2.cred === 'include' && r2.msgs.some((x) => /^done/.test(x)) && baseline(W7), [r2.msgs, Array.from(W7.rules.keys())]);
   }
@@ -474,7 +503,13 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       gm({ method: 'GET', url: 'https://cdn.kadri-a.test/x', kadriPurpose: 'unbekannt' });
       ok('Firefox-Prelude: Zweck diagnose wird an den Hintergrund weitergegeben', posted[0] && posted[0].purpose === 'diagnose', posted[0]);
       ok('Firefox-Prelude: unbekannter Zweck → leer', posted[1] && posted[1].purpose === '', posted[1]);
-      ok('Firefox-Prelude: anonymous immer boolesch', posted.every((x) => typeof x.anonymous === 'boolean'), posted);
+      // H1-Vertragsabschluss: der Prelude gibt den Wunsch unverändert weiter (Boolean) oder als null (unklar) – nie geraten
+      ok('Firefox-Prelude: anonymous false bleibt false, fehlend → null (unklar, Hintergrund lehnt ab)', posted[0].anonymous === false && posted[1].anonymous === null, posted);
+      const more = [['true', true, true], ['"false"', 'false', null], ['0', 0, null], ['1', 1, null], ['"true"', 'true', null]];
+      for (const [label, a, want] of more) {
+        gm({ method: 'GET', url: 'https://cdn.kadri-a.test/x', kadriPurpose: 'subtitle', anonymous: a });
+        ok('Firefox-Prelude: anonymous ' + label + ' → ' + JSON.stringify(want), posted[posted.length - 1].anonymous === want, posted[posted.length - 1]);
+      }
     }
     const W = world();
     await tick(50);
@@ -482,12 +517,57 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
     ok('Firefox: Diagnose C (ohne documentLifecycle) → keine Anfrage, Ablehnung', r.fetched === 0 && r.msgs.some((x) => /keine Sitzung in diesem Kontext/.test(x)), r);
   }
 
+  // ---------- H1-Vertragsabschluss: Prelude-Vertrag der eigenen Plattform (Wunsch und Fehlerart unverändert weiter) ----------
+  {
+    const pf = FF ? 'firefox' : 'chrome';
+    const pre = fs.readFileSync(path.join(ROOT, pf, 'prelude.js'), 'utf8');
+    const ports = [];
+    let gm = null;
+    try {
+      const at = pre.indexOf('function GM_xmlhttpRequest(o) {');
+      let i = pre.indexOf('{', at), depth = 0, end = -1;
+      for (; i < pre.length; i++) { if (pre[i] === '{') depth++; else if (pre[i] === '}' && --depth === 0) { end = i + 1; break; } }
+      const purposes = /const PURPOSES = \[[^\]]*\];/.exec(pre);
+      const connect = () => { const p = { posted: [], msg: [], disc: [], onMessage: { addListener: (f) => p.msg.push(f) }, onDisconnect: { addListener: (f) => p.disc.push(f) },
+        postMessage: (x) => p.posted.push(x), disconnect() {} }; ports.push(p); return p; };
+      const pctx = { api: { runtime: { id: 'x', connect } }, console, setTimeout, clearTimeout, btoa, atob, URL, Blob: globalThis.Blob, Uint8Array };
+      vm.createContext(pctx);
+      vm.runInContext('const toB64 = (u8) => ""; const binOf = (d) => null; const fromB64 = (s) => new Uint8Array(0);\n' + (purposes ? purposes[0] : '') + '\n' + pre.slice(at, end) + '\n;globalThis.gm = GM_xmlhttpRequest;', pctx);
+      gm = pctx.gm;
+    } catch (e) { console.log('INFO ' + pf + '-Prelude im Nachbau nicht ausführbar: ' + String(e.message || e).slice(0, 120)); }
+    ok(pf + '-Prelude: GM_xmlhttpRequest im Nachbau ausführbar', !!gm, '');
+    if (gm) {
+      const MISSING = {};
+      for (const [label, a, want] of [['true', true, true], ['false', false, false], ['fehlt', MISSING, null], ['null', null, null], ['0', 0, null], ['1', 1, null], ['"false"', 'false', null], ['"true"', 'true', null], ['Objekt', {}, null]]) {
+        const o = { method: 'GET', url: 'https://cdn.kadri-a.test/x', kadriPurpose: 'subtitle' };
+        if (a !== MISSING) o.anonymous = a;
+        gm(o);
+        const sent = ports[ports.length - 1].posted[0];
+        ok(pf + '-Prelude: anonymous ' + label + ' → ' + JSON.stringify(want) + ' (unverändert oder unklar, nie geraten)', sent && sent.anonymous === want, sent && sent.anonymous);
+      }
+      const err = (m) => { const seen = []; gm({ url: 'https://cdn.kadri-a.test/x', anonymous: true, onerror: (r) => seen.push(['error', r.kadriError, r.error]), ontimeout: (r) => seen.push(['timeout', r.kadriError, r.error]) });
+        const p = ports[ports.length - 1]; if (m === 'disconnect') p.disc.forEach((f) => f()); else p.msg.forEach((f) => f(m)); return seen; };
+      for (const code of ['session', 'guard', 'protection', 'boundary', 'network', 'aborted']) {
+        const r = err({ t: 'error', timeout: false, msg: 'x', code });
+        ok(pf + '-Prelude: Fehlerart ' + code + ' des Hintergrunds kommt unverändert beim Aufrufer an (kadriError)', r.length === 1 && r[0][0] === 'error' && r[0][1] === code, r);
+      }
+      let r = err({ t: 'error', timeout: true, msg: 'timeout', code: 'timeout' });
+      ok(pf + '-Prelude: Zeitüberschreitung → ontimeout mit Fehlerart timeout', r.length === 1 && r[0][0] === 'timeout' && r[0][1] === 'timeout', r);
+      r = err({ t: 'error', timeout: false, msg: 'x' });
+      ok(pf + '-Prelude: Fehler ohne Fehlerart → protection (Ausgang unbekannt, nie „Netzwerkfehler“)', r.length === 1 && r[0][1] === 'protection', r);
+      r = err('disconnect');
+      ok(pf + '-Prelude: Verbindung getrennt vor dem Ende → „getrennt“, Fehlerart protection', r.length === 1 && r[0][1] === 'protection' && r[0][2] === 'getrennt', r);
+    }
+  }
+
   // ---------- N-H1-8: wahrheitsgemäßer Diagnosetext bei Kontextverweigerung (src/080) ----------
   if (!FF) {
     const src = fs.readFileSync(path.join(ROOT, 'src', '080-helper-app.js'), 'utf8');
+    // H1-Vertragsabschluss: echte Fehlerart-Funktionen mitnehmen (kadriErrKind, kadriErrText, protectionErrText)
     const m = /function hdlDiagErr\([\s\S]*?\n {2}\}\n/.exec(src), ms = /function sessionRefusalText\([\s\S]*?\n {2}\}\n/.exec(src);
+    const mk = /function kadriErrKind\([\s\S]*?\n {2}\}\n/.exec(src), mt = /const kadriErrText = [^\n]*\n/.exec(src), mp = /function protectionErrText\([\s\S]*?\n {2}\}\n/.exec(src);
     let f = null, g = null;
-    try { if (m && ms) { const c = { }; vm.createContext(c); vm.runInContext(ms[0] + m[0] + ';globalThis.f = hdlDiagErr; globalThis.g = sessionRefusalText;', c); f = c.f; g = c.g; } } catch (e) { f = null; }
+    try { if (m && ms && mk && mt && mp) { const c = { }; vm.createContext(c); vm.runInContext(mk[0] + mt[0] + mp[0] + ms[0] + m[0] + ';globalThis.f = hdlDiagErr; globalThis.g = sessionRefusalText;', c); f = c.f; g = c.g; } } catch (e) { f = null; }
     ok('Diagnose: Fehlertext-Funktion hdlDiagErr vorhanden', !!f, 'fehlt');
     if (f) {
       const ctxRef = f('nicht erlaubt: keine Sitzung in diesem Kontext');
@@ -505,6 +585,16 @@ const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
       ok('Diagnose: Grenze nicht darstellbar wird als solche benannt', /Anmeldegrenze dieser Seite nicht darstellbar/.test(f('nicht erlaubt: Sitzungsgrenze nicht darstellbar')), '');
       ok('Diagnose: Rücksetzfehler der Schutzregeln → benannt, nicht „Netzwerkfehler“', f('Schutzregeln konnten nicht zurückgesetzt werden') === 'Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)', f('Schutzregeln konnten nicht zurückgesetzt werden'));
       ok('Ablehnungstext nur für Gründe der Sitzungsgrenze (Netzschutz, Netzwerkfehler → leer)', g('nicht erlaubt: Adresse im eigenen Netz') === '' && g('Failed to fetch') === '' && g('') === '', '');
+      // H1-Vertragsabschluss: die Fehlerart (Feld kadriError aus Hintergrund/Prelude) bestimmt den Text, nicht der Wortlaut
+      const E = (k, e) => ({ kadriError: k, error: e });
+      ok('Fehlerart session + „Zweck ohne Sitzungsvertrag“ → „Anmeldewunsch unklar – kein Abruf“', f(E('session', 'nicht erlaubt: Zweck ohne Sitzungsvertrag')) === 'nicht zulässig (Anmeldewunsch unklar – kein Abruf)', f(E('session', 'nicht erlaubt: Zweck ohne Sitzungsvertrag')));
+      ok('Fehlerart session + „andere Site“ → „Ziel außerhalb der Anmeldegrenze – kein Abruf“', f(E('session', 'nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)')) === 'nicht zulässig (Ziel außerhalb der Anmeldegrenze – kein Abruf)', '');
+      ok('Fehlerart protection (Text beliebig) → „abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)“', f(E('protection', 'Failed to fetch')) === 'abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)', f(E('protection', 'Failed to fetch')));
+      ok('Fehlerart protection, Prelude „getrennt“ → abgebrochen, nicht „Netzwerkfehler“', f(E('protection', 'getrennt')) === 'abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)', '');
+      ok('Fehlerart boundary → Weiterleitung benannt', f(E('boundary', 'x')) === 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt', '');
+      ok('Fehlerart guard → „gesperrt (Netzschutz)“', f(E('guard', 'nicht erlaubt: x')) === 'gesperrt (Netzschutz)', '');
+      ok('Fehlerart timeout/aborted/network', f(E('timeout', '')) === 'Zeitüberschreitung' && f(E('aborted', '')) === 'abgebrochen' && f(E('network', 'Schutzregeln fehlen')) === 'Netzwerkfehler', '');
+      ok('Ohne Fehlerart (Altpfad): „getrennt“ gilt als Schutzfehler, nicht als Netzwerkfehler', f({ error: 'getrennt' }) === 'abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)', f({ error: 'getrennt' }));
     }
     // Hintergrund: gescheiterte Sitzungsanfrage meldet die Möglichkeit einer gesperrten Weiterleitung (ohne Adresse)
     const W = world();

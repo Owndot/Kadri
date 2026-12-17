@@ -17,7 +17,7 @@ from common import *
 
 XHR = '''(o) => new Promise((res) => { const id = Math.random().toString(36).slice(2);
   const h = (e) => { const d = e.data && e.data.kadriTestRes; if (d && d.id === id) { removeEventListener('message', h); res(d); } };
-  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 15000); })'''
+  addEventListener('message', h); postMessage({ kadriTestXhr: Object.assign({ id, anonymous: !o.kadriPurpose }, o) }, '*'); setTimeout(() => res({ error: 'kein Ergebnis' }), 15000); })'''
 A = 'http://a.test:%d/' % PORT
 LAN = 'http://127.0.0.1:%d/' % PORT
 LOCALHOST = 'http://localhost:%d/' % PORT

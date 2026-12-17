@@ -4,6 +4,7 @@
 // 1. vendor/psl.js nennt im Kopf genau den SHA-256 von vendor/public_suffix_list.dat.
 // 2. tools/make-psl.js erzeugt aus dieser Liste in einem Wegwerfordner byteweise dieselbe vendor/psl.js.
 // 3. Der Bau kopiert vendor/psl.js unverändert in jedes Ziel (dist/chrome, dist/firefox, dist/test, sofern gebaut).
+// 3b. Das Inhaltsskript (dist/*/content.js) enthält vendor/psl.js byteweise genau einmal (gemeinsame Site-Entscheidung).
 // 4. Kennzahlen (tools/psl-stats.js) – zur Dokumentation, mit den in docs/PSL-FREIGABEABHAENGIGKEIT.md genannten Werten verglichen.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
@@ -29,6 +30,14 @@ for (const d of ['chrome', 'firefox', 'test']) {
   const f = path.join(ROOT, 'dist', d, 'psl.js');
   if (!fs.existsSync(f)) { console.log('INFO dist/' + d + ' nicht gebaut – übersprungen'); continue; }
   t(Buffer.compare(fs.readFileSync(f), js) === 0, 'dist/' + d + '/psl.js = vendor/psl.js');
+}
+// 3b. H1-Vertragsabschluss: das Inhaltsskript trägt dieselbe Liste (eingebettet von tools/build.js pslInline), damit
+//     Aufrufer und Hintergrund dieselbe Site-Entscheidung treffen. Geprüft: vendor/psl.js steht byteweise genau einmal darin.
+for (const d of ['chrome', 'firefox', 'test', 'test-firefox']) {
+  const f = path.join(ROOT, 'dist', d, 'content.js');
+  if (!fs.existsSync(f)) { console.log('INFO dist/' + d + '/content.js nicht gebaut – übersprungen'); continue; }
+  const c = fs.readFileSync(f), i = c.indexOf(js);
+  t(i >= 0 && c.indexOf(js, i + 1) < 0, 'dist/' + d + '/content.js enthält vendor/psl.js byteweise genau einmal');
 }
 const stats = JSON.parse(cp.execFileSync(process.execPath, [path.join(ROOT, 'tools', 'psl-stats.js'), ROOT]).toString());
 console.log('INFO Kennzahlen ' + JSON.stringify(stats));

@@ -311,10 +311,15 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
   // ---------- Normale Aufrufer unverändert ----------
   respond = (u, o, cc) => Promise.resolve({ status: 200, statusText: 'OK', url: u, headers: new Map([['content-type', 'text/plain']]), text: async () => 'ok' });
   n0 = calls.length;
-  msgs = await req(tab('https://www.example.com/'), { t: 'req', method: 'GET', url: 'https://cdn.example.com/a.vtt', headers: {} });
+  // H1-Vertragsabschluss: prelude.js gibt anonymous nur als Boolean weiter – ein normaler (anonymer) GM-Abruf trägt true
+  msgs = await req(tab('https://www.example.com/'), { t: 'req', method: 'GET', url: 'https://cdn.example.com/a.vtt', headers: {}, anonymous: true });
   c = lastSince(n0);
-  ok('normaler GM-Abruf unverändert: folgt Weiterleitungen, liefert head/done mit Text',
-    c.o.redirect === 'follow' && msgs.some((x) => x.t === 'head') && msgs.some((x) => x.t === 'done' && x.text === 'ok'), { o: c.o, msgs: msgs.map((x) => x.t) });
+  ok('normaler GM-Abruf (ausdrücklich anonym) unverändert: folgt Weiterleitungen, liefert head/done mit Text',
+    c && c.o.redirect === 'follow' && msgs.some((x) => x.t === 'head') && msgs.some((x) => x.t === 'done' && x.text === 'ok'), { o: c && c.o, msgs: msgs.map((x) => x.t) });
+  n0 = calls.length;
+  msgs = await req(tab('https://www.example.com/'), { t: 'req', method: 'GET', url: 'https://cdn.example.com/b.vtt', headers: {} });
+  ok('GM-Abruf ohne anonymous (unklarer Wunsch): abgelehnt („Sitzungswunsch unklar“), kein Abruf',
+    calls.length === n0 && msgs.length === 1 && msgs[0].t === 'error' && msgs[0].msg === 'nicht erlaubt: Sitzungswunsch unklar' && msgs[0].code === 'session', msgs);
 
   const pass = out.filter(Boolean).length;
   console.log('ERGEBNIS: %d von %d', pass, out.length);

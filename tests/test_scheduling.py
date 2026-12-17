@@ -34,7 +34,7 @@ XHR = """o => new Promise(resolve => {
  const id = Math.random().toString(36), begin=performance.now();
  const h=e=>{const d=e.data&&e.data.kadriTestRes;if(d&&d.id===id){
  removeEventListener('message',h);resolve({...d,elapsed:performance.now()-begin});}};
- addEventListener('message',h);postMessage({kadriTestXhr:{...o,id}},'*');
+ addEventListener('message',h);postMessage({kadriTestXhr:{anonymous:!o.kadriPurpose,...o,id}},'*');
  setTimeout(()=>{removeEventListener('message',h);resolve({error:'harness timeout'});},20000);
 })"""
 try:

@@ -68,11 +68,9 @@ def F(base, kind, t, **q):
 
 
 def send(frame, url, purpose='subtitle', anonymous=None, method='GET', wait=9000, **extra):
-    r = {'url': url, 'method': method, 'kadriPurpose': purpose}
-    if anonymous is not None:
-        r['anonymous'] = anonymous
-    if purpose == 'diagnose' and anonymous is None:
-        r['anonymous'] = False   # Diagnose C: ausdrücklich mit Browsersitzung
+    # H1-Vertragsabschluss: ohne Angabe ausdrücklich Sitzungswunsch (False) – bisher implizit, ein fehlendes Feld wird
+    # jetzt vor dem Abruf abgelehnt („Sitzungswunsch unklar“)
+    r = {'url': url, 'method': method, 'kadriPurpose': purpose, 'anonymous': False if anonymous is None else anonymous}
     r.update(extra)
     try:
         return frame.evaluate(BRIDGE, {'req': r, 'wait': wait})
@@ -340,8 +338,11 @@ def anonymous_matrix(ctx, pg):
         run_chain(ctx, fr, P + 'anonym (%s): A → B /b/ (Weiterleitung bleibt)' % lab, [(AH, 'r'), (BH, 'b')], ['anon', 'anon'], purpose=p, anonymous=True, final_ok=False)
         run_chain(ctx, fr, P + 'anonym (%s): A → B /c/ Challenge (kein Wiederholungsversuch mit Anmeldung)' % lab, [(AH, 'r'), (BH, 'c')], ['anon', 'anon'], purpose=p, anonymous=True, final_ok=False)
         run_chain(ctx, fr, P + 'anonym (%s): direkt B /b/' % lab, [(BH, 'b')], ['anon'], purpose=p, anonymous=True, final_ok=False)
-    # fremde Site direkt aus A (guard: anonym) mit Weiterleitung zu B
-    run_chain(ctx, fr, P + 'Ziel fremde Site (automatisch anonym): B → B', [(BH, 'r'), (BW, 'b')], ['anon', 'anon'], final_ok=False)
+    # fremde Site direkt aus A mit Weiterleitung zu B. H1-Vertragsabschluss (Audit 619d387 #1): Sitzungswunsch an eine fremde
+    # Site → vor dem ersten Abruf abgelehnt (bis f561628: „automatisch anonym“ ausgeführt); ausdrücklich anonym → wie bisher
+    run_chain(ctx, fr, P + 'Ziel fremde Site, Sitzungswunsch: B → B → abgelehnt', [(BH, 'r'), (BW, 'b')], ['refused', 'refused'],
+              reason='Ziel außerhalb der Sitzungsgrenze (andere Site)')
+    run_chain(ctx, fr, P + 'Ziel fremde Site, ausdrücklich anonym: B → B', [(BH, 'r'), (BW, 'b')], ['anon', 'anon'], anonymous=True, final_ok=False)
     # http-Dokument: Schema http bleibt, Schritt zu https A gesperrt
     pg.goto(page(AWP))
     fr = pg.main_frame
@@ -391,7 +392,7 @@ def context_matrix(ctx, pg):
 
 def held(fr, url, purpose='subtitle', **extra):
     rid = tag('fire')
-    r = {'id': rid, 'url': url, 'method': 'GET', 'kadriPurpose': purpose}
+    r = {'id': rid, 'url': url, 'method': 'GET', 'kadriPurpose': purpose, 'anonymous': False}   # H1-Vertragsabschluss: ausdrücklich
     r.update(extra)
     fr.evaluate(FIRE, r)
     return rid

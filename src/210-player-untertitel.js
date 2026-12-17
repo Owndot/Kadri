@@ -161,7 +161,7 @@
         if (!x) { fetch(u, { credentials: 'include', referrerPolicy: 'strict-origin-when-cross-origin' }).then((r) => (r.ok ? r.text() : ''), () => '').then(res, () => res('')); return; }
         try {
           // Anmeldung (Cookies) nur an die eigene Seite – Adressen fremder Server ohne
-          const anon = baseDomain(hostOf(u)) !== baseDomain(location.hostname);
+          const anon = !ownSite(u);
           x({ method: 'GET', url: u, timeout: 20000, headers: { Referer: mediaReferrer(u) }, anonymous: anon, kadriPurpose: 'subtitle',
             onload: (r) => res(r.status >= 200 && r.status < 300 ? String(r.responseText || '') : ''),
             onerror: () => res(''), ontimeout: () => res(''), onabort: () => res('') });

@@ -67,13 +67,22 @@
     'herokuapp.com', 'appspot.com', 'blogspot.com', 'azurewebsites.net', 'cloudfront.net', 's3.amazonaws.com', 'onrender.com', 'fly.dev',
     'glitch.me', 'repl.co', 'surge.sh', 'ngrok.io', 'ngrok-free.app', 'duckdns.org', 'myshopify.com', 'wixsite.com', 'wordpress.com',
     'tumblr.com', 'neocities.org', 'r2.dev', 'b-cdn.net', 'translate.goog', 'carrd.co', 'webflow.io', 'framer.app', 'notion.site'];
+  // H1-Vertragsabschluss: In Kadri gibt es die Public Suffix List auch hier (tools/build.js bettet vendor/psl.js ein) –
+  // dieselbe Site-Entscheidung wie der Hintergrund für alle Aufrufer. Die kurze Liste unten gilt nur ohne sie (Userscript).
   function baseDomain(host) {
+    if (typeof pslBase === 'function') return pslBase(host);
     const h = String(host || '').toLowerCase().replace(/\.$/, '');
     if (/^[\d.]+$/.test(h) || h.indexOf(':') >= 0) return h;   // IP-Adresse: nur sie selbst
     const p = h.split('.');
     for (const s of SHARED_SUFFIX) if (h === s || h.endsWith('.' + s)) return p.slice(-(s.split('.').length + 1)).join('.');
     // co.uk, com.au, … (zweite Stufe kurz, Land zweistellig)
     return p.length > 2 && p[p.length - 1].length === 2 && p[p.length - 2].length <= 3 ? p.slice(-3).join('.') : p.slice(-2).join('.');
+  }
+  // Sitzungswunsch der Aufrufer (H1-Vertragsabschluss): true nur für ein Ziel der eigenen Site (PSL, wie der Hintergrund).
+  // Jeder Aufrufer setzt damit anonymous ausdrücklich: anonymous: !ownSite(u). Ob die Sitzung dann zulässig ist (Grenze,
+  // Kontext, Schema …), entscheidet der Hintergrund – sonst lehnt er vor dem Abruf ab, nie still anonym.
+  function ownSite(u) {
+    try { const h = new URL(u, location.href).hostname, s = baseDomain(location.hostname); return !!h && !!s && baseDomain(h) === s; } catch (e) { return false; }
   }
   function needsResolve(u) {
     if (!u || PLAYLIST_RE.test(u) || META) return false;
