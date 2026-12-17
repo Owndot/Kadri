@@ -1,0 +1,11 @@
+# Auditprüfer drossel.js (be274d5, unverändert), Aufruf aus der Wurzel
+## Basis 85cc6d0
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: true
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+Exit 0
+## Behebung
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+Exit 0

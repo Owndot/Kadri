@@ -302,6 +302,16 @@ const TYPE_PROBE_BYTES = 4096, TYPE_PROBE_TIMEOUT_MS = 10000;
 // Wiederöffnen: War der letzte Versuch eine Datei (internes Merkmal ok – nie an den Aufrufer, nie als Freigabe), darf
 // frühestens 30 s danach ein neuer Versuch erfolgen (wieder ein echter Tipp, wieder ein Abruf, wieder nur dieser Vorgang).
 // Nach Fehler, Abbruch, unbekanntem oder einschränkendem Ergebnis bleibt die Sperre von 10 Minuten.
+// H2-Korrektur (Speicherformat, vor jeder Nutzung vollständig geprüft – typeProbeTable):
+//   kadriTypeProbeSalt     genau 32 Kleinbuchstaben-Hex (Pflicht, sobald ein Eintrag besteht)
+//   kadriTypeProbeThrottle Objekt (kein Array) aus höchstens 256 Einträgen „40 Hex → Eintrag“, je Site-Kürzel höchstens 32
+//   Eintrag                genau die Felder at (ganze Zahl ≥ 0, ms), s (genau 16 Hex), optional t ('hls'|'dash') ODER
+//                          ok (1) – nie beide (widersprüchlich: einschränkender Typ und bestätigte Datei)
+// Jede Abweichung (Formatfehler oder Widerspruch, der Freigabe, Platzzahl oder Sperrdauer beeinflusst) heißt: Zustand
+// beschädigt → keine neue Reservierung für irgendeine Site, nichts wird geschrieben (keine Bereinigung, kein neues Salz,
+// kein Zurücksetzen) – jede aktive Sperre behält ihren Platz. Erkennbar ist nur ein Formatfehler: Formal gültige, aber
+// verfälschte Werte (anderes gültiges Kürzel, gelöschte Tabelle, ältere Zeit) sind nicht unterscheidbar; dagegen schützt
+// nur, dass der Sitzungsspeicher allein vertrauenswürdigen Kontexten der Erweiterung zugänglich ist.
 const TYPE_PROBE_TTL_MS = 600000, TYPE_PROBE_SLOTS = 256, TYPE_PROBE_SITE_SLOTS = 32, TYPE_PROBE_REOPEN_MS = 30000;
 const TYPE_PROBE_STORE = 'kadriTypeProbeThrottle', TYPE_PROBE_SALT = 'kadriTypeProbeSalt', TYPE_PROBE_SKEW_MS = 5000;
 let typeProbeChain = Promise.resolve();
@@ -316,6 +326,15 @@ function typeProbeCanon(url) {
   if (!x.search) x.search = '';   // „…?“ und „…“ sind ein Platz
   return x.href;
 }
+function typeProbeEntryOk(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return false;
+  if (Object.keys(e).some((f) => f !== 'at' && f !== 's' && f !== 't' && f !== 'ok')) return false;
+  if (!Number.isSafeInteger(e.at) || e.at < 0) return false;
+  if (typeof e.s !== 'string' || !/^[0-9a-f]{16}$/.test(e.s)) return false;
+  if ('t' in e && e.t !== 'hls' && e.t !== 'dash') return false;
+  if ('ok' in e && e.ok !== 1) return false;
+  return !('t' in e && 'ok' in e);
+}
 async function typeProbeTable() {
   const store = api.storage && api.storage.session;
   if (!store || typeof store.get !== 'function' || typeof store.set !== 'function') throw new Error('kein Sitzungsspeicher');
@@ -323,12 +342,19 @@ async function typeProbeTable() {
   const all = got[TYPE_PROBE_STORE];
   let salt = got[TYPE_PROBE_SALT];
   if (all !== undefined && (!all || typeof all !== 'object' || Array.isArray(all))) throw new Error('Tabelle beschädigt');
+  const keys = Object.keys(all || {});
+  if (keys.length > TYPE_PROBE_SLOTS) throw new Error('Tabelle beschädigt');
+  const sites = new Map();
+  for (const k of keys) {
+    if (!/^[0-9a-f]{40}$/.test(k) || !typeProbeEntryOk(all[k])) throw new Error('Eintrag beschädigt');
+    const n = (sites.get(all[k].s) || 0) + 1;
+    if (n > TYPE_PROBE_SITE_SLOTS) throw new Error('Tabelle beschädigt');
+    sites.set(all[k].s, n);
+  }
   const now = Date.now(), t = {};
   let dirty = false;
-  for (const k of Object.keys(all || {})) {
+  for (const k of keys) {
     const e = all[k];
-    if (!/^[0-9a-f]{40}$/.test(k) || !e || typeof e !== 'object' || typeof e.at !== 'number' || !isFinite(e.at) ||
-        typeof e.s !== 'string') throw new Error('Eintrag beschädigt');
     if (e.at > now + TYPE_PROBE_SKEW_MS) { t[k] = Object.assign({}, e, { at: now }); delete t[k].ok; dirty = true; }
     else if (now - e.at <= TYPE_PROBE_TTL_MS) t[k] = e;
     else dirty = true;
@@ -352,6 +378,8 @@ function typeProbeReserve(url, site) {
     if (hit) {
       if (hit.t === 'hls' || hit.t === 'dash') { if (dirty) await save(); return { ok: false, type: hit.t }; }
       if (!(hit.ok === 1 && now - hit.at >= TYPE_PROBE_REOPEN_MS)) { if (dirty) await save(); return { ok: false, type: 'unknown' }; }
+      // (Wiederöffnen von einer anderen Site aus belegt deren Platz: auch dann höchstens 32 je Site)
+      if (hit.s !== s && Object.keys(t).filter((k) => t[k].s === s).length >= TYPE_PROBE_SITE_SLOTS) { if (dirty) await save(); return { ok: false, type: 'unknown' }; }
       t[key] = { at: now, s };   // Wiederöffnen nach bestätigter Datei: neuer Versuch, Merkmal verbraucht
       await save();
       return { ok: true, key };
@@ -372,8 +400,10 @@ function typeProbeNote(key, type) {
   if (!key || (type !== 'hls' && type !== 'dash' && type !== 'file')) return Promise.resolve();
   return typeProbeSerial(async () => {
     const { store, t } = await typeProbeTable();
-    if (!t[key]) return;
-    if (type === 'file') t[key].ok = 1; else t[key].t = type;
+    const e = t[key];
+    if (!e) return;
+    // nie widersprüchlich: ein einschränkender Typ verdrängt das Merkmal, ein Merkmal nie einen Typ
+    if (type === 'file') { if (e.t) return; e.ok = 1; } else { delete e.ok; e.t = type; }
     await store.set({ [TYPE_PROBE_STORE]: t });
   }).catch(() => {});
 }

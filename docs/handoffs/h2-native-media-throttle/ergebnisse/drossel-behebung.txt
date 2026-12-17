@@ -1,0 +1,43 @@
+PASS Kontrolle: Site A – Plätze 1..31 und der 32. reserviert, der 33. abgelehnt — {"p32":true,"p33":false}
+PASS Kontrolle: intakte zweite Site erhält bei voller Site A einen Platz — {"ok":true,"key":"373fc72d3e59ff1206b33abb571fdaf61ca77346"}
+PASS Kontrolle: die Ablehnung des 33. Versuchs schreibt nichts (Speicher unverändert bis zur zweiten Site) — 32
+PASS Formatfehler „leeres Site-Kürzel“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „gekürztes Site-Kürzel (15 Hex)“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „ungültiges Site-Kürzel (Nicht-Hex)“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Site-Kürzel in Großbuchstaben“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „überlanges Site-Kürzel (17 Hex)“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Site-Kürzel null“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Site-Kürzel fehlt“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Site-Kürzel als Zahl“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeit als Text“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeit gebrochen“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeit negativ“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeit fehlt“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Ergebnis t unbekannt („file“)“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Merkmal ok = true statt 1“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Merkmal ok = 2“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „widersprüchlich: ok = 1 und t = hls“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „unbekanntes Feld“ in 1 von 32: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeilenschlüssel 39 Hex“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeilenschlüssel in Großbuchstaben“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeile null“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Zeile als Array“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Tabelle als Array“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Tabelle null“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Salz fehlt bei vorhandenen Einträgen“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „Salz gekürzt (31 Hex)“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Formatfehler „33 Einträge mit demselben gültigen Kürzel (Widerspruch zur Platzzahl)“: kein weiterer Versuch (Site A und intakte Site B), Speicher unverändert — {"siteA":false,"siteB":false,"unchanged":true}
+PASS Kontrolle global: 8 Sites × 32 = 256 belegt, der 257. (neunte Site) abgelehnt — {"ok":false,"type":"unknown"}
+PASS 257 gültige Zeilen im Speicher (Widerspruch zur Obergrenze): kein weiterer Versuch, Speicher unverändert — {"r":false}
+PASS 257 Zeilen, davon 2 abgelaufen: kein weiterer Versuch, keine Bereinigung (Speicher unverändert) — {"r":false}
+PASS Ablauf: nach 600000 ms weiter voll (33. abgelehnt); nach 600001 ms abgelaufen → neuer Versuch, abgelaufene Einträge bereinigt — {"still":false,"after":true,"rows":1}
+PASS Zukunftszeit: kein Wiederöffnen nach 31 s (Merkmal verfällt), erst nach voller Sperrdauer ab Erkennung — {"r1":false,"r2":true}
+PASS Datei bestätigt: 29999 ms gesperrt, ab 30000 ms genau ein neuer Versuch (danach wieder gesperrt), nie ein Typ „file“ — {"f1":{"ok":false,"type":"unknown"},"f2":true,"f3":{"ok":false,"type":"unknown"}}
+PASS ohne bestätigte Datei: 10 min gesperrt (30 s reichen nicht), danach neuer Versuch; HLS-Befund bleibt einschränkend — {"u1":false,"u2":true,"h1":{"ok":false,"type":"hls"}}
+PASS Wiederöffnen derselben Adresse von einer vollen Site F aus: abgelehnt (F bleibt bei 32); von der eigenen Site E: erlaubt — {"fromF":false,"fromE":true}
+PASS Ergebnismeldungen erzeugen nie ok und t zugleich (einschränkender Typ gewinnt); Tabelle bleibt nutzbar — {"ex":{"at":1800000000000,"s":"53032bef0c53b31f","t":"hls"},"ey":{"at":1800000000000,"s":"53032bef0c53b31f","t":"dash"},"z":true}
+PASS parallel: 20 gleichzeitige Versuche bei 31 belegten Plätzen → genau einer; 12 gleichzeitige derselben Adresse → genau einer — {"par":1,"same":1}
+PASS nach Neustart: Site voll (32), dieselbe Adresse weiter gesperrt — {"after":false,"again":false}
+PASS beschädigter Zustand: auch nach Neustarts und 1 h kein Versuch, nichts bereinigt/zurückgesetzt (alle 32 Sperren behalten ihren Platz) — {"any":false}
+RESULT h2n_throttle_store PASS 41/41
+Exit 0
