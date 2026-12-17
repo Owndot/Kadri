@@ -1,0 +1,177 @@
+Desktop-Chromium | isolierte lokale Fixtures | Chrome for Testing 158.0.8127.88
+SHA-256 des Chrome-Archivs 59e3b43f8b3aaa292238fbdcfb36a93127debd53e212510dcdc2cc8812b4b57e
+Basis 9f0502fe22b7f0ccd5994f4b842df95ad3c64356
+Kandidat 85cc6d0b0fe06a4e14b1a2258d032d775987ccba
+find dist/chrome -type f ! -path '*/_metadata/*' | LC_ALL=C sort | xargs sha256sum | sha256sum
+Basis    b376f4682a2c5b3c385b0eee351bb95d2580f69a7407102e816c6417f2466bf4
+Kandidat 1fee8872c90427cbcf7a79517cf51af57c343233cf7c7361c7b130c001a8a113
+Testbau nach Rechenweg des Entwicklerberichts (MD5 der sortierten Prüfsummenzeilen)
+Basis 0e10f6ca8a0189bb82ffbcb5372b7b27, Kandidat 84122ae480031fe69e1f4bb56a10b6e1
+
+Ausgewählte Endstände, keine Summierung über Testebenen
+B = Basis, K = Kandidat. Nur die Mutationen und die gekennzeichneten Kontrollläufe sollen scheitern.
+B.b3                      Exit 1 ERGEBNIS: 14 von 16
+K.b3                      Exit 0 ERGEBNIS: 16 von 16
+B.kombi                   Exit 1 ERGEBNIS: 21 von 22
+K.kombi                   Exit 0 ERGEBNIS: 22 von 22
+B.exit                    Exit 1 ERGEBNIS: 10 von 11
+K.exit                    Exit 0 ERGEBNIS: 11 von 11
+exitcheck                 Exit 0 ERGEBNIS: 36 von 36
+h2_scope_bg               Exit 0 RESULT h2_scope_bg PASS 15/15
+h2_scope_hook             Exit 0 RESULT h2_scope_hook PASS 12/12
+h2_probe_throttle         Exit 0 RESULT h2_probe_throttle PASS 27/27
+type_probe_bridge         Exit 0 ERGEBNIS: 59 von 59
+dash_epoch_b3             Exit 0 RESULT B3 Medienepochen PASS 41/41
+h1t_tenant_boundary       Exit 0 ERGEBNIS: 28 von 28
+media                     Exit 0 ERGEBNIS: 21 von 21
+auth                      Exit 0 ERGEBNIS: 23 von 23
+authProd                  Exit 0 ERGEBNIS: 7 von 7
+p0a_auth_probe_binding    Exit 0 ERGEBNIS: 9 von 9
+uiRedirect                Exit 0 ERGEBNIS: 25 von 25
+dl_sheet                  Exit 0 ERGEBNIS: 41 von 41
+dash_bind                 Exit 0 ERGEBNIS: 32 von 32
+dash_msg                  Exit 0 ERGEBNIS: 23 von 23
+dash_urlparam             Exit 0 ERGEBNIS: 32 von 32
+dash_wrong_video          Exit 0 ERGEBNIS: 25 von 25
+budget                    Exit 1 ERGEBNIS: 13 von 14
+budget2                   Exit 0 ERGEBNIS: 14 von 14
+h39                       Exit 1 ERGEBNIS: 28 von 32
+h39solo                   Exit 1 ERGEBNIS: 31 von 32
+h211                      Exit 1 RESULT h2_probe_throttle FAIL 25/27
+Keine INVALID, keine vorzeitig beendeten gewerteten Programme. Technische Vorläufe ohne neue Medienanforderung nicht gewertet.
+budget unter Last, budget2 allein. h39 und h39solo = H3-9 unter Last und allein. h211 = H2-11.
+dash_bind in der Tabelle ist der Browserlauf. Der gleichnamige Node-Lauf hatte 41 von 41 und Exit 0.
+
+H23-base.final
+normal [True, 640, True] rules 0 {'own_start': 1, 'native_start': 1, 'resolve_start': 1, 'native_originalPieces': 1}
+Tabs 1 1
+controllerchange [True, 640, True] 0 1
+navigation 0
+auth-ok [True, 640, True] rules 0 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1, 'resolve_start': 1, 'native_originalPieces': 1}
+navigation 0
+own-swap [True, 352, True] rules 0 {'own_start': 1, 'native_start': 1, 'resolve_start': 1, 'native_originalPieces': 1}
+navigation 0
+auth-swap [True, 352, True] rules 0 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1, 'resolve_start': 1, 'native_originalPieces': 1}
+navigation 0
+own-list [True, 640, True] rules 0 {'own_start': 1, 'native_start': 4, 'native_variant': 2, 'native_init': 4, 'native_segments': 7, 'resolve_start': 1, 'native_originalPieces': 1}
+navigation 0
+auth-list [True, 640, True] rules 0 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 4, 'native_variant': 2, 'native_init': 4, 'native_segments': 7, 'resolve_start': 1, 'native_originalPieces': 1}
+navigation 0
+redirect [True, 640, True] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 2, 'native_end': 2, 'resolve_start': 1, 'resolve_end': 1, 'native_originalPieces': 1}
+navigation 0
+changed [True, 640, True] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 2, 'native_other': 2, 'resolve_start': 1, 'resolve_end': 1, 'native_originalPieces': 1}
+navigation 0
+pair [True, 640, True] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 4, 'native_end': 2, 'native_init': 4, 'native_segments': 7, 'resolve_start': 1, 'resolve_end': 1, 'native_originalPieces': 1}
+navigation 0
+twin [True, 640, True] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 4, 'native_twin': 2, 'native_init': 4, 'native_segments': 7, 'resolve_start': 1, 'resolve_end': 1, 'native_originalPieces': 1}
+navigation 0
+auth-tenant [] rules 0 {'own_start': 1, 'native_originalPieces': 2}
+navigation 0
+OK   Messreihe vollständig
+ERGEBNIS: 1 von 1
+
+H23.final
+normal [True, 640, True] rules 2 {'own_start': 1, 'native_start': 1, 'resolve_start': 1}
+Tabs 0 1
+controllerchange [] 0 1
+navigation 0
+auth-ok [True, 640, True] rules 2 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1}
+navigation 0
+own-swap [True, 352, True] rules 2 {'own_start': 1, 'native_start': 1, 'resolve_start': 1}
+navigation 0
+auth-swap [True, 352, True] rules 2 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1}
+navigation 0
+own-list [] rules 0 {'own_start': 1, 'native_start': 2, 'native_originalPieces': 1}
+navigation 0
+auth-list [] rules 0 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 2, 'native_originalPieces': 1}
+navigation 0
+redirect [True, 640, True] rules 3 {'own_start': 1, 'own_end': 1, 'native_start': 2, 'native_end': 2, 'resolve_start': 1, 'resolve_end': 1}
+navigation 0
+changed [] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 1, 'native_originalPieces': 1}
+navigation 0
+pair [] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 2, 'native_end': 1, 'native_originalPieces': 1}
+navigation 0
+twin [] rules 0 {'own_start': 1, 'own_end': 1, 'native_start': 2, 'native_originalPieces': 1}
+navigation 0
+auth-tenant [] rules 0 {'own_start': 1, 'native_originalPieces': 2}
+navigation 0
+OK   Messreihe vollständig
+ERGEBNIS: 1 von 1
+
+kontext
+Zwei Ports, Tab 7: beide Adressen zugelassen, nach Trennung nur erste
+Vorschau: bestätigte Menge wächst von 1 auf 2, beim Wechsel lokal geleert, Aufrufe prevScopeLost: 0
+HLS true Beleg verbraucht, Ablauf 1,close,next
+HLS false Beleg verbraucht, Ablauf commit,play
+
+drossel
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: true
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+
+single
+Kontrolle int True [('Sonstiges', 'Ziffern', 'int')]
+Kontrolle str True [('Sonstiges', 'Adresse', 'str'), ('Sonstiges', 'Dateityp', 'str'), ('Sonstiges', 'Pfad', 'str')]
+Kontrolle str True [('Sonstiges', 'Marker', 'str')]
+Kontrolle str False [('Sonstiges', 'Adresse', 'str'), ('Sonstiges', 'Parameter', 'str')]
+local []
+session []
+DNR Medienregeln 0
+Original True
+OK FAIL INVALID nicht ausgeführt 143 0 0 0
+
+load
+local []
+session []
+DNR Medienregeln 0
+Original True
+OK FAIL INVALID nicht ausgeführt 143 0 0 0
+
+perf
+158.0.8127.88 ms parse fp index gate bisIndex gesamt maxGesamt | Fehler,Reps,Zeitabbruch,Gate
+klein Basis 0.5 7.3 1.1 0.7 8.5 10.1 13.4 [('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok')]
+klein Kandidat 0.4 9.3 1.1 0.6 11.4 12 12.6 [('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok'), ('', 4, False, 'ok')]
+64 Proj., 5V+1A, $Number$, 3600 Stücke Basis 0.5 71.4 3.8 0.7 75.6 76.2 80.9 [('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple')]
+64 Proj., 5V+1A, $Number$, 3600 Stücke Kandidat 0.5 70.5 3.9 0.6 74.5 75.2 80.2 [('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple'), ('', 56, False, 'mpd-baseurl-multiple')]
+32 Proj., 40V+1A, Timeline 5000 S Basis 27 217.4 316.4 20.2 554.1 574.3 738.3 [('', 176, False, 'mpd-baseurl-multiple'), ('', 176, False, 'mpd-baseurl-multiple'), ('', 176, False, 'mpd-baseurl-multiple'), ('', 176, False, 'mpd-baseurl-multiple'), ('', 176, False, 'mpd-baseurl-multiple')]
+32 Proj., 40V+1A, Timeline 5000 S Kandidat 24 201.2 10 23.4 247.8 271.2 501.5 [('', 0, True, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple'), ('', 0, True, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple')]
+64 Proj., 8V+1A, Timeline 19999 S je Set Basis 96.2 423.6 738.7 71.9 1285.4 1359.6 1453.3 [('', 0, False, 'mpd-baseurl-multiple'), ('', 0, False, 'mpd-baseurl-multiple'), ('', 0, False, 'mpd-baseurl-multiple'), ('', 0, False, 'mpd-baseurl-multiple'), ('', 0, False, 'mpd-baseurl-multiple')]
+64 Proj., 8V+1A, Timeline 19999 S je Set Kandidat 93.6 201.2 22.3 77.3 320.6 397.9 430 [('time-limit', 0, False, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple'), ('time-limit', 0, False, 'mpd-baseurl-multiple')]
+1 Proj., 64V+1A, Timeline 19999 S Basis 106.8 527.4 662.3 95.8 1279 1377.6 1526.9 [('', 0, False, 'segments-limit'), ('', 0, False, 'segments-limit'), ('', 0, False, 'segments-limit'), ('', 0, False, 'segments-limit'), ('', 0, False, 'segments-limit')]
+1 Proj., 64V+1A, Timeline 19999 S Kandidat 100.7 201 25 101.9 330.3 440.1 532.2 [('time-limit', 0, False, 'mpd-time-limit'), ('time-limit', 0, False, 'segments-limit'), ('time-limit', 0, False, 'segments-limit'), ('time-limit', 0, False, 'segments-limit'), ('time-limit', 0, False, 'segments-limit')]
+
+Ergänzende Zählungen aus dem Testbau
+MEAS S1 während: {"otherError": 4, "otherRequests": 0}
+MEAS S2: {"error": 0, "ownSrc": true, "playing": true, "rulesAfter40s": 2}
+MEAS P2: {"decoded": true, "ext": 1, "native": 0, "previewSrc": false, "rules": 2}
+MEAS R0 sofort: {"decoded": false, "ext": 0, "seit": 12.2}
+MEAS R1 nach 31 s: {"decoded": true, "ext": 1}
+MEAS D1: {"allows": 2, "blocks": 1, "decoded": true, "finalAllowed": true, "nativeFinal": 1, "nativeOther": 0, "probeFinal": 1}
+MEAS D2: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "probeFinal": 1}
+MEAS D3: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "probeFinal": 1}
+MEAS M1 angemeldet: {"aborted": [true], "sent": [8257536], "status": [200], "total": 33554432}
+MEAS M1 eigene Probe: {"aborted": [true], "sent": [7536640], "status": [200], "total": 33554432}
+MEAS S3: {"decoded": true, "error": 0, "newIds": true, "otherRequests": 0, "ownSrcAfter": true, "playing": true, "rulesAfter": 2, "rulesBefore": 2, "rulesClosed": 0, "stopped": true, "t0": 1.7691, "t1": 7.8051}
+MEAS S4: {"decoded": true, "nativeAfter": 0, "ownSrcAfter": "", "rulesAfter": "nicht lesbar: Error", "rulesBefore": 2}
+MEAS W1 mit SW: {"ownSrc": ""}
+MEAS W1 Gegenkontrolle: {"decoded": true}
+
+H23-base.kombi
+INFO y01 Projektionen (unabhängig) / zulässig beim Helper: [4, 3]
+INFO y01 KOMBI Paare geprüft / gebunden: [4, 4]
+INFO y01 Helper FIRST: track-collision
+
+H23.kombi
+INFO y01 Projektionen (unabhängig) / zulässig beim Helper: [4, 3]
+INFO y01 KOMBI Paare geprüft / gebunden: [4, 3]
+INFO y01 Helper FIRST: track-collision
+
+H23-base.exit
+INFO Python thread-exception Exitcode: 0
+INFO Python os-exit0-after-fail Exitcode: 0
+INFO Node process-exit0-after-fail Exitcode: 0
+
+H23.exit
+INFO Python thread-exception Exitcode: 1
+INFO Python os-exit0-after-fail Exitcode: 0
+INFO Node process-exit0-after-fail Exitcode: 1
