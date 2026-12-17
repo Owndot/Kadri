@@ -1,0 +1,201 @@
+Eigene Läufe | Desktop-Chromium | Linux | Chrome for Testing 151.0.7922.34 | Node 24.22.3
+Basis        f39e466d8454ac4153a49b2356b9d8015ebca27c
+Kandidat     9f0502fe22b7f0ccd5994f4b842df95ad3c64356
+Baum         7d8f7ef95136fb3770bf38b45c3daf84be25403d
+SHA-256 der sortierten sha256sum-Zeilen relativ zu dist, ohne _metadata
+test f5616285 e337c0c871fc3dd10dc6bfd75b6b579cde21f78b359df757980cf2687964941b
+test f39e466  879fcae6935809bb96a55fb2e0817c5184c8a57187fac10b77eb4ac819f9e862
+test 9f0502f  46f7126db226d9a0143b1c3709ae6dc56f70148302313e533821e1746e58c021
+alle vier     238c5c2bc12b29a50c0a735baddaf54bc721a5159f75323afddd02e055fe76bc
+chrome/background.js und test/background.js in dist bytegleich
+
+psl_release
+INFO public_suffix_list.dat SHA-256 d3e6243b51695327984abb3e2a5aa7077096867f75121e031e6a5a3840ca8bcd
+INFO psl.js SHA-256 8f5534e053d64e1e2404e5e795140e9884313d6bbd8f27ff9975f4b2a048e643
+OK   psl.js-Kopf nennt den SHA-256 der gebündelten Liste
+OK   Neuerzeugung mit tools/make-psl.js byteweise identisch
+OK   dist/chrome/psl.js = vendor/psl.js
+OK   dist/firefox/psl.js = vendor/psl.js
+OK   dist/test/psl.js = vendor/psl.js
+OK   dist/chrome/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/firefox/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/test/content.js enthält vendor/psl.js byteweise genau einmal
+OK   dist/test-firefox/content.js enthält vendor/psl.js byteweise genau einmal
+INFO Kennzahlen {"rules":10397,"normal":10077,"wildcard":312,"exception":8,"sitesWithNestedSuffixes":155,"minimalNestedSubtrees":1168,"wildcardNodesInsideSites":165}
+OK   Kennzahl rules = 10397 (dokumentiert)  – 10397
+OK   Kennzahl sitesWithNestedSuffixes = 155 (dokumentiert)  – 155
+OK   Kennzahl minimalNestedSubtrees = 1168 (dokumentiert)  – 1168
+OK   Kennzahl wildcardNodesInsideSites = 165 (dokumentiert)  – 165
+ERGEBNIS: 13 von 13
+
+h1p_psl_boundary
+Prüfhosts 52471, Paare (Site, Host) 47464, Sites mit Grenze 20958, Sites ohne ausdrückbare Grenze 10857, bewusste Übersperrungen 165
+OK   Dichtheit: kein erlaubter Schritt erreicht eine andere PSL-Site
+OK   Gleichlauf: inSessionBoundary entspricht genau den gesetzten Sperrregeln
+OK   Vollständigkeit: gesperrt trotz gleicher Site nur für Namensknoten von *.Q-Regeln
+OK   Ausdrückbarkeit: pslBoundary null nur für öffentliche Endungen und Sites mit *.S
+OK   Gegenprobe: ohne Regel 85 findet dieselbe Auswertung Undichtheiten (5846)
+OK   sessionAllowed www.amazonaws.com → cdn.amazonaws.com = true
+OK   sessionAllowed www.amazonaws.com → evil.s3.amazonaws.com = false
+OK   sessionAllowed www.amazonaws.com → compute.amazonaws.com = false
+OK   sessionAllowed github.io → github.io = false
+OK   sessionAllowed s3.amazonaws.com → s3.amazonaws.com = false
+OK   sessionAllowed sch.uk → sch.uk = false
+OK   sessionAllowed x.github.io → x.github.io = true
+OK   sessionAllowed www.kadri-a.test → cdn.kadri-a.test = true
+OK   sessionAllowed www.ck → x.www.ck = true
+OK   sessionAllowed evil.s3.amazonaws.com → evil.s3.amazonaws.com = true
+OK   Regel 85 für amazonaws.com: minimal, sortiert, enthält s3/compute/us-east-1-Teilbäume  – 562
+OK   Keine Regel 85 für kadri-a.test, x.github.io, bbc.co.uk, 127.0.0.1
+OK   boundRules bricht für eine Site ohne ausdrückbare Grenze ab (fail closed)
+ERGEBNIS: 18 von 18
+
+h1t_tenant_boundary
+OK   Schutzliste src/070: 34 Hosting-Endungen, ohne Doppelte  – 34
+OK   alte Heuristik trennt a.T/b.T für alle 34 (Referenz)
+OK   vendor/psl.js trägt genau die Liste aus src/070 (Reihenfolge, Inhalt)
+OK   Gegenprobe-Aufbau: reine PSL ohne Mandantenregeln ableitbar
+OK   dist/chrome: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   dist/firefox: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   dist/test: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   dist/test-firefox: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   je Endung: a.T ≠ b.T, cdn.a.T = a.T, T ohne darstellbare Grenze (68 Fälle)
+OK   nie gröber als die reine PSL (Site und eingebettete Teilbäume, alle Regeln × 3 Ebenen) (52004 Fälle)
+OK   Abweichung von der reinen PSL nur unter Mandantenendungen (10 Fälle)
+OK   nie gröber als die alte Heuristik bei Mandantenhosts (204 Fälle)
+OK   wirksam neu gegenüber der gebündelten PSL genau: glitch.me, wordpress.com, tumblr.com, neocities.org, b-cdn.net  – ["glitch.me","wordpress.com","tumblr.com","neocities.org","b-cdn.net"]
+OK   dist/chrome Aufrufer: Sitzungswunsch nur für den eigenen Mandanten (ownSite, needsResolve) (102 Fälle)
+OK   dist/chrome Aufrufer: Gegenkontrollen normale Sites unverändert (4 Fälle)
+OK   dist/firefox Aufrufer: Sitzungswunsch nur für den eigenen Mandanten (ownSite, needsResolve) (102 Fälle)
+OK   dist/firefox Aufrufer: Gegenkontrollen normale Sites unverändert (4 Fälle)
+OK   Chrome direkt: Sitzungswunsch a.T → b.T vor dem Abruf abgelehnt (6 Zwecke × 34) (204 Fälle)
+OK   Chrome direkt: ausdrücklich anonym a.T → b.T zulässig (Gegenkontrolle) (204 Fälle)
+OK   Chrome direkt: Sitzung a.T → cdn.a.T zulässig, sessionAllowed (Positivkontrolle) (204 Fälle)
+OK   Chrome: Dokument auf der Endung selbst → keine Sitzung (68 Fälle)
+OK   Chrome Weiterleitung vor Versand: Regeln sperren b.T, T, x.b.T; lassen a.T, cdn.a.T (68 Fälle)
+OK   Chrome Endadressprüfung: inSessionBoundary nur im eigenen Mandanten (34 Fälle)
+OK   Chrome Typprobe: anderer Mandant = andere Site (34 Fälle)
+OK   Chrome Gegenkontrollen: normale Sites behalten die Sitzung, eu.org bleibt getrennt (4 Fälle)
+OK   Firefox: Kopfzeilenschutz registriert
+OK   Firefox direkt: Sitzungswunsch a.T → b.T abgelehnt „andere Site“ (68 Fälle)
+OK   Firefox Weiterleitung: Cookie nur innerhalb des eigenen Mandanten (onBeforeSendHeaders) (34 Fälle)
+ERGEBNIS: 28 von 28
+
+ui
+base 0 subtitle cookie 0
+OK   base pair 0 subtitle
+base 0 browser-download cookie 0
+OK   base pair 0 browser-download
+base 1 subtitle cookie 0
+OK   base pair 1 subtitle
+base 1 browser-download cookie 0
+OK   base pair 1 browser-download
+base 2 subtitle cookie 0
+OK   base pair 2 subtitle
+base 2 browser-download cookie 0
+OK   base pair 2 browser-download
+base 3 subtitle cookie 0
+OK   base pair 3 subtitle
+base 3 browser-download cookie 0
+OK   base pair 3 browser-download
+base 4 subtitle cookie 0
+OK   base pair 4 subtitle
+base 4 browser-download cookie 0
+OK   base pair 4 browser-download
+base 5 subtitle cookie 0
+OK   base pair 5 subtitle
+base 5 browser-download cookie 0
+OK   base pair 5 browser-download
+base 6 subtitle cookie 0
+OK   base pair 6 subtitle
+base 6 browser-download cookie 0
+OK   base pair 6 browser-download
+candidate 0 subtitle cookie 1
+OK   candidate pair 0 subtitle
+candidate 0 browser-download cookie 1
+OK   candidate pair 0 browser-download
+candidate 1 subtitle cookie 0
+OK   candidate pair 1 subtitle
+candidate 1 browser-download cookie 0
+OK   candidate pair 1 browser-download
+candidate 2 subtitle cookie 0
+OK   candidate pair 2 subtitle
+candidate 2 browser-download cookie 0
+OK   candidate pair 2 browser-download
+candidate 3 subtitle cookie 0
+OK   candidate pair 3 subtitle
+candidate 3 browser-download cookie 0
+OK   candidate pair 3 browser-download
+candidate 4 subtitle cookie 0
+OK   candidate pair 4 subtitle
+candidate 4 browser-download cookie 0
+OK   candidate pair 4 browser-download
+candidate 5 subtitle cookie 0
+OK   candidate pair 5 subtitle
+candidate 5 browser-download cookie 0
+OK   candidate pair 5 browser-download
+candidate 6 subtitle cookie 0
+OK   candidate pair 6 subtitle
+candidate 6 browser-download cookie 0
+OK   candidate pair 6 browser-download
+ERGEBNIS: 28 von 28
+
+mandanten 9f0502f
+Endung                     D1   D2   D3   W1   W2   W3   W4   E1
+github.io                  OK   OK   OK   OK   OK   OK   OK   OK
+gitlab.io                  OK   OK   OK   OK   OK   OK   OK   OK
+netlify.app                OK   OK   OK   OK   OK   OK   OK   OK
+vercel.app                 OK   OK   OK   OK   OK   OK   OK   OK
+pages.dev                  OK   OK   OK   OK   OK   OK   OK   OK
+workers.dev                OK   OK   OK   OK   OK   OK   OK   OK
+web.app                    OK   OK   OK   OK   OK   OK   OK   OK
+firebaseapp.com            OK   OK   OK   OK   OK   OK   OK   OK
+herokuapp.com              OK   OK   OK   OK   OK   OK   OK   OK
+appspot.com                OK   OK   OK   OK   OK   OK   OK   OK
+blogspot.com               OK   OK   OK   OK   OK   OK   OK   OK
+azurewebsites.net          OK   OK   OK   OK   OK   OK   OK   OK
+cloudfront.net             OK   OK   OK   OK   OK   OK   OK   OK
+s3.amazonaws.com           OK   OK   OK   OK   OK   OK   OK   OK
+onrender.com               OK   OK   OK   OK   OK   OK   OK   OK
+fly.dev                    OK   OK   OK   OK   OK   OK   OK   OK
+glitch.me                  OK   OK   OK   OK   OK   OK   OK   OK
+repl.co                    OK   OK   OK   OK   OK   OK   OK   OK
+surge.sh                   OK   OK   OK   OK   OK   OK   OK   OK
+ngrok.io                   OK   OK   OK   OK   OK   OK   OK   OK
+ngrok-free.app             OK   OK   OK   OK   OK   OK   OK   OK
+duckdns.org                OK   OK   OK   OK   OK   OK   OK   OK
+myshopify.com              OK   OK   OK   OK   OK   OK   OK   OK
+wixsite.com                OK   OK   OK   OK   OK   OK   OK   OK
+wordpress.com              OK   OK   OK   OK   OK   OK   OK   OK
+tumblr.com                 OK   OK   OK   OK   OK   OK   OK   OK
+neocities.org              OK   OK   OK   OK   OK   OK   OK   OK
+r2.dev                     OK   OK   OK   OK   OK   OK   OK   OK
+b-cdn.net                  OK   OK   OK   OK   OK   OK   OK   OK
+translate.goog             OK   OK   OK   OK   OK   OK   OK   OK
+carrd.co                   OK   OK   OK   OK   OK   OK   OK   OK
+webflow.io                 OK   OK   OK   OK   OK   OK   OK   OK
+framer.app                 OK   OK   OK   OK   OK   OK   OK   OK
+notion.site                OK   OK   OK   OK   OK   OK   OK   OK
+OK Nachzählung beim Server nach Abschluss: 412 Marken wie erwartet
+SUMMARY {"OK": 277, "FAIL": 0, "INVALID": 0, "INFO": 0}
+
+gegenprobe f39e466 (Teilmenge, erwarteter Exit 1)
+Endung                     D1   D2   D3   W1   W2   W3   W4   E1
+glitch.me                FAIL   OK   OK FAIL FAIL   OK   OK FAIL
+wordpress.com            FAIL   OK   OK FAIL FAIL   OK   OK FAIL
+tumblr.com               FAIL   OK   OK FAIL FAIL   OK   OK FAIL
+neocities.org            FAIL   OK   OK FAIL FAIL   OK   OK FAIL
+b-cdn.net                FAIL   OK   OK FAIL FAIL   OK   OK FAIL
+github.io                  OK   OK   OK   OK   OK   OK   OK   OK
+FAIL Nachzählung beim Server nach Abschluss: 76 Marken wie erwartet
+SUMMARY {"OK": 32, "FAIL": 21, "INVALID": 0, "INFO": 0}
+
+vergleich.js
+Altbestand 34/34, PSL unverändert, Regeln 10397 darunter feinere Regeln 82
+Neue normale Regeln ohne Unterregeln oder Konflikte: glitch.me, wordpress.com, tumblr.com, neocities.org, b-cdn.net
+OK Basis und Grenzen der Mandanten sowie aller vorhandenen Unterregeln
+OK Generator Reproduktion
+OK Generator Duplikat abgelehnt
+OK Generator Ausnahme abgelehnt
+OK Generator Feinere Regel am Testnamen konservativ abgelehnt
+OK Endadresse im Portablauf, nur boundary 102 eigene Antwort 34
