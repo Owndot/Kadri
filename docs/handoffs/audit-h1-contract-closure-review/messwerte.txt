@@ -1,0 +1,118 @@
+H1 Desktop-Chromium | Linux | Chrome for Testing 151.0.7922.34 | isoliertes Loopback
+Basis       f5616285dff023d75cb2e1c36354d4379c5c63ec
+Kandidat    f39e466d8454ac4153a49b2356b9d8015ebca27c
+SHA-256 der sortierten sha256sum-Zeilen ohne _metadata, relativ zu dist
+test vorher e337c0c871fc3dd10dc6bfd75b6b579cde21f78b359df757980cf2687964941b
+test neu    879fcae6935809bb96a55fb2e0817c5184c8a57187fac10b77eb4ac819f9e862
+alle vier   c0475f4c6f8bd902937c19f64b01f0efb0e80ff2aec88c85920e8ab4ea2cc527
+SHA-256 background.js Chrome/Test d0f7a51972749424df2c84c21b4c34287d17d7d410a0f7ab975feccbb1d4c023
+
+Modell aus Produktfassung
+explicit groups 34 now same site 5 glitch.me wordpress.com tumblr.com neocities.org b-cdn.net
+head 200, disconnect, retries 0, message: Download abgebrochen (Schutzregeln nicht verfügbar – kein Abruf)
+
+Vergleich über Untertitelmenü und Hier speichern | Exit 1
+0 abc.de, 1 eu.org, 2 wordpress.com, 3 neocities.org, 4 tumblr.com, 5 glitch.me, 6 b-cdn.net
+base 0 subtitle cookie 0
+OK   base pair 0 subtitle
+base 0 browser-download cookie 0
+OK   base pair 0 browser-download
+base 1 subtitle cookie 0
+OK   base pair 1 subtitle
+base 1 browser-download cookie 0
+OK   base pair 1 browser-download
+base 2 subtitle cookie 0
+OK   base pair 2 subtitle
+base 2 browser-download cookie 0
+OK   base pair 2 browser-download
+base 3 subtitle cookie 0
+OK   base pair 3 subtitle
+base 3 browser-download cookie 0
+OK   base pair 3 browser-download
+base 4 subtitle cookie 0
+OK   base pair 4 subtitle
+base 4 browser-download cookie 0
+OK   base pair 4 browser-download
+base 5 subtitle cookie 0
+OK   base pair 5 subtitle
+base 5 browser-download cookie 0
+OK   base pair 5 browser-download
+base 6 subtitle cookie 0
+OK   base pair 6 subtitle
+base 6 browser-download cookie 0
+OK   base pair 6 browser-download
+candidate 0 subtitle cookie 1
+OK   candidate pair 0 subtitle
+candidate 0 browser-download cookie 1
+OK   candidate pair 0 browser-download
+candidate 1 subtitle cookie 0
+OK   candidate pair 1 subtitle
+candidate 1 browser-download cookie 0
+OK   candidate pair 1 browser-download
+candidate 2 subtitle cookie 1
+FAIL candidate pair 2 subtitle
+candidate 2 browser-download cookie 1
+FAIL candidate pair 2 browser-download
+candidate 3 subtitle cookie 1
+FAIL candidate pair 3 subtitle
+candidate 3 browser-download cookie 1
+FAIL candidate pair 3 browser-download
+candidate 4 subtitle cookie 1
+FAIL candidate pair 4 subtitle
+candidate 4 browser-download cookie 1
+FAIL candidate pair 4 browser-download
+candidate 5 subtitle cookie 1
+FAIL candidate pair 5 subtitle
+candidate 5 browser-download cookie 1
+FAIL candidate pair 5 browser-download
+candidate 6 subtitle cookie 1
+FAIL candidate pair 6 subtitle
+candidate 6 browser-download cookie 1
+FAIL candidate pair 6 browser-download
+ERGEBNIS: 18 von 28
+
+Weiterleitung | zweiter Lauf | Exit 0
+redirect 0 click 0 start [('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 0
+OK   redirect 0 start
+OK   redirect 0 target
+redirect 1 click 1 start [('bytes=0-', 'video', 'no-cors'), ('', 'empty', 'cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 1
+OK   redirect 1 start
+OK   redirect 1 target
+redirect 2 click 1 start [('', 'empty', 'cors'), ('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 1
+OK   redirect 2 start
+OK   redirect 2 target
+redirect 3 click 0 start [('bytes=0-', 'video', 'no-cors')] target [('bytes=0-', 'video', 'no-cors')] CDP ['Media'] downloads requested 0
+OK   redirect 3 start
+OK   redirect 3 target
+ERGEBNIS: 8 von 8
+
+Originalprüfer Hier speichern | Exit 0 | Auszug ohne Pfade und Cookie-Namen
+Fall Start_ohne_Range Ziel_ohne_Range Ziel_alle Seite Downloads Antwort
+1 1 0 0 0 1 ['head', 'done']
+2 1 0 0 0 1 ['head', 'done']
+3 1 0 0 0 1 ['head', 'done']
+4 0 0 0 0 0 ['error:nicht erlaubt: keine Sitzung in diesem Kontext|session']
+5 0 0 0 0 0 ['error:Prüfprofil: Regeländerung abgelehnt|protection']
+6 1 0 0 0 0 ['error:Schutzregeln konnten nicht zurückgesetzt werden|protection']
+7 1 0 1 0 0 ['error:Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt|boundary']
+
+Weitere Eigenläufe | letzte Ergebniszeile | Exit 0
+ui ERGEBNIS: 19 von 19
+soll SUMMARY {"OK": 82, "FAIL": 0, "INVALID": 0, "INFO": 0}
+psl_release_check.js ERGEBNIS: 13 von 13
+h1n_bridge_boundary_check.js ERGEBNIS: 374 von 374
+h1_bridge_context_check.js ERGEBNIS: 213 von 213
+type_probe_bridge_check.js ERGEBNIS: 58 von 58
+download_diag_check.js RESULT download_diag PASS 102/102
+player_priority_check.js PASS: actual player caller supplies purpose through Chrome adapter/background and overtakes queued slow normals without bypassing active header ownership
+download_soll.js ERGEBNIS: 33 von 33
+
+Mutationen | Kontrolllauf und V5 stdout SHA-256
+b61a9457604d47a1ab659d087646a9481ef757f3308506408810a6edf1e90407
+V1-guard-deutet-wunsch ERGEBNIS: 368 von 374
+FAIL Vertrag subtitle: Sitzungswunsch an fremde Site → Ablehnung „Ziel außerhalb der Sitzungsgrenze (andere Site)“, Fehlerart session, null Abrufe, keine Regeländerung
+V2-unklar-erlaubt ERGEBNIS: 342 von 374
+FAIL Vertrag subtitle: anonymous fehlt → „Sitzungswunsch unklar“, null Abrufe
+V4-zweck-still-anonym ERGEBNIS: 370 von 374
+FAIL Vertrag: Zweck leer mit Sitzungswunsch → Ablehnung „Zweck ohne Sitzungsvertrag“, null Abrufe (früher: anonym)
+V5-kontextzeile-entfernt ERGEBNIS: 374 von 374
