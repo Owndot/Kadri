@@ -1,0 +1,14 @@
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS D1: {"allows": 2, "blocks": 1, "decoded": true, "finalAllowed": true, "nativeFinal": 1, "nativeOther": 0, "nativeStart": 1, "probeFinal": 1}
+MEAS D2: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 1, "nativeOther": 0, "nativeStart": 1, "probeFinal": 1}
+MEAS D2a: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 1, "probeFinal": 1}
+MEAS D3: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 1, "probeFinal": 1}
+MEAS D3b: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 1, "probeFinal": 1}
+FAIL D1: Weiterleitung A → B (eigene Probe liest B) – dekodiert; genau EINE Freigabe (B), 1 Sperre; A nativ nie abgerufen  – {'decoded': True, 'allows': 2, 'blocks': 1, 'probeFinal': 1, 'nativeFinal': 1, 'nativeOther': 0, 'nativeStart': 1, 'finalAllowed': True}
+FAIL D2: freigegebene Endadresse B leitet den nativen Abruf auf C weiter (am Server belegt) – C gesperrt (0 native Abrufe), kein Start  – {'decoded': False, 'allows': 0, 'blocks': 0, 'probeFinal': 1, 'nativeFinal': 1, 'nativeOther': 0, 'nativeStart': 1, 'finalAllowed': False}
+FAIL D2a: früheres D2 (Startadresse A leitet den nativen Abruf um) – A wird nativ nicht abgerufen, das andere Ziel nie; dekodiert über B  – {'decoded': False, 'allows': 0, 'blocks': 0, 'probeFinal': 1, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 1, 'finalAllowed': False}
+FAIL D3: zweistufige Weiterleitung A → B → C – dekodiert; Element lädt C direkt (eine Freigabe), A und B nativ nie  – {'decoded': False, 'allows': 0, 'blocks': 0, 'probeFinal': 1, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 1, 'finalAllowed': False}
+INVALID D3b: zweistufig, die Endadresse leitet den nativen Abruf weiter (am Server belegt) – neues Ziel gesperrt (0 native Abrufe), kein Start  – Positivkontrollen D1/D3 nicht erfüllt
+ERGEBNIS: 0 von 4
+STATUS: PASS 0, FAIL 4, INVALID 1, NICHT AUSGEFÜHRT 0
+Exit 1

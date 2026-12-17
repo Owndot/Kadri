@@ -1,0 +1,65 @@
+# Auditprüfer produkt.py (be274d5, unverändert) auf dem Produktbau der Behebung (endgültiger Stand)
+# Basis- und 85cc6d0-Werte: Audit messwerte.txt (H23-base.final, H23.final). Abbrüche redirect/changed/pair/twin: eigene
+# Vorbedingung des Prüfers (Zeile 94: assert hits['native_start']) – die Startadresse wird nativ nicht mehr abgerufen → INVALID.
+# Exit 5 bei redirect: zusätzlich Aufräumfehler von xvfb-run nach demselben AssertionError.
+## Behebung, Produktbau (endgültig): normal auth-ok own-swap auth-swap own-list auth-list auth-tenant
+normal [True, 640, True] rules 2 {'own_start': 1, 'native_start': 1, 'resolve_start': 1}
+Tabs 0 1
+controllerchange [] 0 1
+navigation 0
+auth-ok [True, 640, True] rules 2 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1}
+navigation 0
+own-swap [True, 352, True] rules 2 {'own_start': 1, 'native_start': 1, 'resolve_start': 1}
+navigation 0
+auth-swap [True, 352, True] rules 2 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 1}
+navigation 0
+own-list [] rules 0 {'own_start': 1, 'native_start': 2, 'native_originalPieces': 1}
+navigation 0
+auth-list [] rules 0 {'own_start': 1, 'extension_start': 1, 'extension_with_cookie': 1, 'native_start': 2, 'native_originalPieces': 1}
+navigation 0
+auth-tenant [] rules 0 {'own_start': 1, 'native_originalPieces': 2}
+navigation 0
+OK   Messreihe vollständig
+ERGEBNIS: 1 von 1
+Exit 0
+## Behebung: redirect (einzeln)
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+xvfb-run: error: problem while cleaning up temporary directory
+Exit 5
+## Behebung: changed (einzeln)
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## Behebung: pair (einzeln)
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## Behebung: twin (einzeln)
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1

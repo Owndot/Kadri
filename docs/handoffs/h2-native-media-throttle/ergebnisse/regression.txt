@@ -1,0 +1,91 @@
+# Vollregression (82 Browser- und Python-Prüfer, je eigener Netz-Namespace, 3 parallel), Testbau dist/test md5-Liste c2bc73df121cbe8b10892d697a98ae50
+# Spalten: Exit, Prüfer, Ergebnis, FAIL, INVALID, Dauer. Vergleich: Lauf der H2/H3-Basis 85cc6d0 (76 × Exit 0).
+0 dash_plan_helper_check.py ERGEBNIS: 565 von 565 FAIL=0 INVALID=0 27s
+0 s3d_dash_page_check.py  FAIL=0 INVALID=0 0s
+0 s3d_dash_page_e2e.py ERGEBNIS: 10 von 10 FAIL=0 INVALID=0 38s
+0 s3d_dash_page_redirect_e2e.py ERGEBNIS: 17 von 17 FAIL=0 INVALID=0 7s
+1 s4a_dash_player_matrix.py ERGEBNIS: 244 von 323 FAIL=79 INVALID=0 1443s
+0 test_abort.py ERGEBNIS: 12 von 12 FAIL=0 INVALID=0 18s
+0 test_attack.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 20s
+0 test_basic.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 21s
+0 test_dash_alt.py ERGEBNIS: 12 von 12 FAIL=0 INVALID=0 7s
+0 test_dash_backfill.py ERGEBNIS: 23 von 23 FAIL=0 INVALID=0 6s
+0 test_dash_bind.py ERGEBNIS: 32 von 32 FAIL=0 INVALID=0 53s
+0 test_dash_dl.py ERGEBNIS: 29 von 29 FAIL=0 INVALID=0 28s
+0 test_dash_fp.py ERGEBNIS: 32 von 32 FAIL=0 INVALID=0 3s
+0 test_dash_gate.py ERGEBNIS: 122 von 122 FAIL=0 INVALID=0 2s
+0 test_dash_mpd.py ERGEBNIS: 63 von 63 FAIL=0 INVALID=0 2s
+0 test_dash_msg.py ERGEBNIS: 23 von 23 FAIL=0 INVALID=0 27s
+0 test_dash_plan_window.py ERGEBNIS: 28 von 28 FAIL=0 INVALID=0 1s
+0 test_dash_start_unknown.py ERGEBNIS: 18 von 18 FAIL=0 INVALID=0 6s
+0 test_dash_urlparam.py ERGEBNIS: 32 von 32 FAIL=0 INVALID=0 9s
+0 test_dash_wrong_video.py ERGEBNIS: 25 von 25 FAIL=0 INVALID=0 5s
+0 test_detect.py ERGEBNIS: 4 von 4 FAIL=0 INVALID=0 8s
+0 test_diag_privacy.py ERGEBNIS: 49 von 49 FAIL=0 INVALID=0 12s
+0 test_diag_prod_ext.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 5s
+0 test_direct_dl.py ERGEBNIS: 87 von 87 FAIL=0 INVALID=0 67s
+0 test_dl_sheet.py ERGEBNIS: 41 von 41 FAIL=0 INVALID=0 46s
+0 test_dnr_scope.py ERGEBNIS: 15 von 15 FAIL=0 INVALID=0 7s
+0 test_facebook.py ERGEBNIS: 6 von 6 FAIL=0 INVALID=0 12s
+1 test_fbown.py ERGEBNIS: 11 von 13 FAIL=2 INVALID=0 79s
+0 test_fbpip.py ERGEBNIS: 5 von 5 FAIL=0 INVALID=0 9s
+0 test_frame_ui.py ERGEBNIS: 61 von 61 FAIL=0 INVALID=0 41s
+0 test_guard.py ERGEBNIS: 69 von 69 FAIL=0 INVALID=0 33s
+0 test_h1_cookie_context_ext.py ERGEBNIS: 130 von 130 FAIL=0 INVALID=0 82s
+0 test_h1_trusted_tap_ext.py ERGEBNIS: 10 von 10 FAIL=0 INVALID=0 59s
+0 test_h1c_download_contract_ext.py ERGEBNIS: 19 von 19 FAIL=0 INVALID=0 66s
+2 test_h1f_bfcache_ext.py ERGEBNIS: 45 von 45 FAIL=0 INVALID=9 47s
+0 test_h1f_diag_reset_ext.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 16s
+0 test_h1n_redirect_boundary_ext.py ERGEBNIS: 300 von 300 FAIL=0 INVALID=0 98s
+0 test_h1n_redirect_ui_ext.py ERGEBNIS: 25 von 25 FAIL=0 INVALID=0 64s
+0 test_h1p_psl_boundary_ext.py ERGEBNIS: 143 von 143 FAIL=0 INVALID=0 43s
+0 test_h2_media_scope_ext.py ERGEBNIS: 23 von 23 FAIL=0 INVALID=0 198s
+0 test_helper.py ERGEBNIS: 18 von 18 FAIL=0 INVALID=0 24s
+0 test_hls.py ERGEBNIS: 24 von 24 FAIL=0 INVALID=0 20s
+0 test_lan.py ERGEBNIS: 5 von 5 FAIL=0 INVALID=0 7s
+0 test_lazy.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 10s
+0 test_menu.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 21s
+0 test_metadata_seek.py ERGEBNIS: 3 von 3 FAIL=0 INVALID=0 2s
+0 test_mp4.py ERGEBNIS: 143 von 143 FAIL=0 INVALID=0 213s
+0 test_p0a_auth_dnr_ext.py ERGEBNIS: 4 von 4 FAIL=0 INVALID=0 21s
+0 test_p0a_auth_nogo_ext.py ERGEBNIS: 19 von 19 FAIL=0 INVALID=0 131s
+0 test_p0a_auth_probe_binding.py ERGEBNIS: 9 von 9 FAIL=0 INVALID=0 45s
+0 test_p0a_auth_prod_ext.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 41s
+0 test_p0a_auth_type_probe.py ERGEBNIS: 23 von 23 FAIL=0 INVALID=0 153s
+0 test_p0a_auth_type_probe_ext.py ERGEBNIS: 35 von 35 FAIL=0 INVALID=0 270s
+0 test_p0a_capture_fallback.py ERGEBNIS: 14 von 14 FAIL=0 INVALID=0 16s
+0 test_p0a_frame_share_lifecycle.py ERGEBNIS: 20 von 20 FAIL=0 INVALID=0 24s
+0 test_p0a_hls_variant_guard.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 10s
+0 test_p0a_manifest_identity.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 6s
+0 test_p0a_native_hls_completeness.py ERGEBNIS: 30 von 30 FAIL=0 INVALID=0 99s
+0 test_p0a_nocors_extension.py ERGEBNIS: 2 von 2 FAIL=0 INVALID=0 12s
+0 test_p0a_nocors_type.py ERGEBNIS: 16 von 16 FAIL=0 INVALID=0 99s
+0 test_p0a_page_link_budget.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 7s
+0 test_p0a_player_classification.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 4s
+0 test_p0a_preview_alternative.py ERGEBNIS: 5 von 5 FAIL=0 INVALID=0 10s
+0 test_p0a_redirect_provenance.py ERGEBNIS: 20 von 20 FAIL=0 INVALID=0 8s
+0 test_p0a_source_type.py ERGEBNIS: 26 von 26 FAIL=0 INVALID=0 70s
+0 test_p0a_type_eviction.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 61s
+0 test_p0a_type_overflow.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 14s
+0 test_p0b_m9_header_lifetime_ext.py ERGEBNIS: 27 von 27 FAIL=0 INVALID=0 73s
+0 test_p1_external_seek.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 24s
+0 test_p1_handback_seek.py ERGEBNIS: 9 von 9 FAIL=0 INVALID=0 29s
+0 test_p1_hls_reparse.py ERGEBNIS: 9 von 9 FAIL=0 INVALID=0 34s
+0 test_p1_media_playlist.py ERGEBNIS: 6 von 6 FAIL=0 INVALID=0 18s
+0 test_p1_probe_lifecycle.py ERGEBNIS: 14 von 14 FAIL=0 INVALID=0 76s
+0 test_p1_stall_watch.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 35s
+0 test_p2_hls_url_length.py ERGEBNIS: 9 von 9 FAIL=0 INVALID=0 41s
+0 test_p2_probe_effects.py ERGEBNIS: 6 von 6 FAIL=0 INVALID=0 46s
+0 test_pipall.py ERGEBNIS: 3 von 3 FAIL=0 INVALID=0 8s
+0 test_player_menu_access.py ERGEBNIS: 18 von 18 FAIL=0 INVALID=0 11s
+1 test_redirect.py ERGEBNIS: 22 von 25 FAIL=3 INVALID=0 11s
+0 test_scheduling.py ERGEBNIS: 10 von 10 FAIL=0 INVALID=0 5s
+0 test_streams.py ERGEBNIS: 5 von 5 FAIL=0 INVALID=0 13s
+0 test_worker_restart.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 4s
+# Abweichungen (Exit ≠ 0), alle wie an der Basis:
+#  test_fbown 11/13: dieselben 2 FAIL wie 85cc6d0 (Bestand seit H1).
+#  test_redirect 22/25: dieselben 3 FAIL wie 85cc6d0 (nur Zufallskennungen verschieden).
+#  test_h1f_bfcache_ext: 45 OK + 9 INVALID, identisch zu 85cc6d0 (Exit 2 = INVALID).
+#  s4a_dash_player_matrix 244/323: ohne Fixtures nicht vergleichbar (85cc6d0: 242/323).
+# An der Basis abweichend, hier Exit 0: test_mp4 143/143 (Basis einmal 142/143), test_dl_sheet 41/41 (Basis einmal 36/37).
+# test_mp4: kein Speichertreffer, daher keine Kategorie zu erfassen. Rohprotokolle lokal (enthalten synthetische Testwerte).
