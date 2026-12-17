@@ -23,6 +23,9 @@ try {
   fs.mkdirSync(path.join(tmp, 'tools')); fs.mkdirSync(path.join(tmp, 'vendor'));
   fs.copyFileSync(path.join(ROOT, 'tools', 'make-psl.js'), path.join(tmp, 'tools', 'make-psl.js'));
   fs.copyFileSync(path.join(ROOT, 'vendor', 'public_suffix_list.dat'), path.join(tmp, 'vendor', 'public_suffix_list.dat'));
+  // H1-Mandantengrenzen: die zweite Quelle (SHARED_SUFFIX) – Änderung der Liste ohne Neuerzeugung fällt hier auf
+  fs.mkdirSync(path.join(tmp, 'src'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'src', '070-extern-ytdlnis.js'), path.join(tmp, 'src', '070-extern-ytdlnis.js'));
   cp.execFileSync(process.execPath, [path.join(tmp, 'tools', 'make-psl.js')], { cwd: tmp, stdio: 'pipe' });
   t(Buffer.compare(fs.readFileSync(path.join(tmp, 'vendor', 'psl.js')), js) === 0, 'Neuerzeugung mit tools/make-psl.js byteweise identisch');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

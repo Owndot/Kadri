@@ -3,6 +3,13 @@
 // Mozilla Public License 2.0). Nur nötig, wenn die Liste erneuert wird – der normale Bau kopiert vendor/psl.js nur.
 //   node tools/make-psl.js
 // Die Regeln kommen in Kleinbuchstaben und als Punycode (so stehen Adressen in URL.hostname), ohne Kommentare.
+//
+// H1-Mandantengrenzen: Zusätzlich zur PSL gelten Kadris ausdrückliche Mandantengrenzen – die Hosting-Endungen aus
+// SHARED_SUFFIX in src/070-extern-ytdlnis.js (einzige Quelle; dieselbe Liste nutzt das Userscript ohne PSL). Unter
+// jeder davon ist jede Unterdomain eine eigene Site (angreifer.wordpress.com ≠ opfer.wordpress.com), auch wenn die
+// gebündelte PSL die Endung nicht kennt. Sie gehen als zusätzliche normale Regeln in dieselbe Auswertung ein: Es gilt
+// die längste passende Regel, also stets die feinere (strengere) der beiden Grenzen – nie eine gröbere. Wer die Liste
+// in src/070 ändert, muss dieses Werkzeug neu laufen lassen (tests/psl_release_check.js erzwingt das).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), url = require('url');
 const ROOT = path.join(__dirname, '..');
@@ -20,13 +27,26 @@ for (let line of dat.toString('utf8').split('\n')) {
   if (!a) { console.error('Regel nicht umwandelbar: ' + line); process.exit(1); }
   rules.push(pre + a.toLowerCase());
 }
+// ---------- Mandantengrenzen aus src/070 (SHARED_SUFFIX) ----------
+const srcFile = path.join(ROOT, 'src', '070-extern-ytdlnis.js');
+const lm = /const SHARED_SUFFIX = \[([^\]]*)\];/.exec(fs.readFileSync(srcFile, 'utf8'));
+if (!lm || !/^(\s*'[a-z0-9.-]+'\s*,?)+\s*$/.test(lm[1])) { console.error('SHARED_SUFFIX in src/070 nicht gefunden oder nicht lesbar'); process.exit(1); }
+const tenants = lm[1].match(/'[^']+'/g).map((x) => x.slice(1, -1));
+for (const t of tenants) {
+  if (url.domainToASCII(t) !== t || t.split('.').length < 2 || t.split('.').some((l) => !l)) { console.error('Mandantenendung ungültig: ' + t); process.exit(1); }
+}
+if (new Set(tenants).size !== tenants.length) { console.error('Mandantenendung doppelt'); process.exit(1); }
+const tsha = crypto.createHash('sha256').update(tenants.join(',')).digest('hex');
 const out = `// Erzeugt von tools/make-psl.js aus vendor/public_suffix_list.dat (SHA-256 ${sha}).
 // Public Suffix List, https://publicsuffix.org – Mozilla Public License 2.0 (siehe psl.LICENSE).
+// Dazu Kadris ausdrückliche Mandantengrenzen: ${tenants.length} Hosting-Endungen aus src/070-extern-ytdlnis.js SHARED_SUFFIX (SHA-256 ${tsha}).
+// Beide Listen gelten gemeinsam; die längste passende Regel entscheidet, also immer die strengere Trennung.
 // pslBase(host) → die „registrierbare Domain“ (eTLD+1): www.bbc.co.uk → bbc.co.uk, alice.eu.org → alice.eu.org.
 // Ist host selbst eine öffentliche Endung (github.io), kommt host zurück.
 // pslBoundary(site) → dieselbe Site in der Sprache von declarativeNetRequest (Domain-Suffix), siehe unten.
 'use strict';
 const PSL_LIST = ${JSON.stringify(rules.join(','))};
+const KADRI_TENANT_SUFFIXES = ${JSON.stringify(tenants.join(','))};
 const { pslBase, pslBoundary } = (() => {
   const R = new Set(), W = new Set(), X = new Set();
   for (const r of PSL_LIST.split(',')) {
@@ -34,6 +54,9 @@ const { pslBase, pslBoundary } = (() => {
     else if (r.startsWith('*.')) W.add(r.slice(2));
     else R.add(r);
   }
+  // H1-Mandantengrenzen: jede ausdrückliche Hosting-Endung als normale Regel (Unterdomains = eigene Sites). Die Auswertung
+  // nimmt die längste passende Regel – eine Mandantenendung kann eine PSL-Grenze nur verfeinern, nie vergröbern.
+  for (const t of KADRI_TENANT_SUFFIXES.split(',')) R.add(t);
   // Anzahl der Teile der öffentlichen Endung (längste passende Regel; Ausnahmen „!“ gehen vor; sonst Regel „*“ = 1)
   const suffixLen = (p) => {
     for (let i = 0; i < p.length; i++) {
@@ -94,5 +117,27 @@ const { pslBase, pslBoundary } = (() => {
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = { pslBase, pslBoundary };
 `;
+// Vor dem Schreiben: Jede Mandantenendung trennt im Ergebnis wirklich (keine PSL-Ausnahme „!“ hebt sie auf), und keine
+// Site wird gegenüber der reinen PSL gröber. Sonst kein neues vendor/psl.js.
+{
+  const vm = require('vm');
+  const load = (code) => vm.runInNewContext(code + '\n;({ pslBase, pslBoundary })', {});
+  const merged = load(out), pure = load(out.replace(/^const KADRI_TENANT_SUFFIXES = .*$/m, 'const KADRI_TENANT_SUFFIXES = "";').replace("for (const t of KADRI_TENANT_SUFFIXES.split(',')) R.add(t);", ''));
+  const bad = [];
+  for (const t of tenants) {
+    for (const [h, want] of [[t, t], ['a.' + t, 'a.' + t], ['b.a.' + t, 'a.' + t], ['www.' + t, 'www.' + t]]) {
+      if (merged.pslBase(h) !== want) bad.push(h + ' → ' + merged.pslBase(h) + ' (erwartet ' + want + ')');
+    }
+    if (merged.pslBoundary(t) !== null) bad.push(t + ': Sitzungsgrenze darstellbar');
+  }
+  for (const r of rules) {
+    const x = r.replace(/^!/, '').replace(/^\*\./, '');
+    for (const h of [x, 'a.' + x, 'b.a.' + x]) {
+      const m = merged.pslBase(h), p = pure.pslBase(h);
+      if (m !== p && !m.endsWith('.' + p)) bad.push(h + ': ' + m + ' gröber als PSL ' + p);
+    }
+  }
+  if (bad.length) { console.error('Mandantengrenzen nicht durchsetzbar:\n  ' + bad.slice(0, 20).join('\n  ')); process.exit(1); }
+}
 fs.writeFileSync(path.join(ROOT, 'vendor', 'psl.js'), out);
-console.log('vendor/psl.js: ' + rules.length + ' Regeln, ' + Math.round(out.length / 1024) + ' KB (Liste SHA-256 ' + sha + ')');
+console.log('vendor/psl.js: ' + rules.length + ' Regeln + ' + tenants.length + ' Mandantenendungen, ' + Math.round(out.length / 1024) + ' KB (Liste SHA-256 ' + sha + ')');

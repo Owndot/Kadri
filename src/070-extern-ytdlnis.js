@@ -69,6 +69,9 @@
     'tumblr.com', 'neocities.org', 'r2.dev', 'b-cdn.net', 'translate.goog', 'carrd.co', 'webflow.io', 'framer.app', 'notion.site'];
   // H1-Vertragsabschluss: In Kadri gibt es die Public Suffix List auch hier (tools/build.js bettet vendor/psl.js ein) –
   // dieselbe Site-Entscheidung wie der Hintergrund für alle Aufrufer. Die kurze Liste unten gilt nur ohne sie (Userscript).
+  // H1-Mandantengrenzen: SHARED_SUFFIX ist zugleich die einzige Quelle der Mandantengrenzen in vendor/psl.js
+  // (tools/make-psl.js übernimmt sie als zusätzliche Regeln; die strengere Trennung gilt). Nach jeder Änderung der Liste
+  // node tools/make-psl.js – sonst schlägt tests/psl_release_check.js fehl.
   function baseDomain(host) {
     if (typeof pslBase === 'function') return pslBase(host);
     const h = String(host || '').toLowerCase().replace(/\.$/, '');

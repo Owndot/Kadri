@@ -58,6 +58,7 @@ function dropRule(id) {
 //    Video-Server, Untertitel-Server usw. bekommen sie nicht
 // Welche Adressen gehören zur selben Seite? Nach der offiziellen Public Suffix List (psl.js, vor diesem Skript geladen):
 // www.bbc.co.uk und cdn.bbc.co.uk ja – angreifer.github.io und opfer.github.io, alice.eu.org und bob.eu.org nicht.
+// (H1-Mandantengrenzen: einschließlich Kadris ausdrücklicher Hosting-Endungen, strengere Trennung – siehe tools/make-psl.js)
 const baseDomain = (host) => pslBase(host);
 function privateHost(h) {
   h = String(h || '').toLowerCase().replace(/^\[|\]$/g, '');

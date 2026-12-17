@@ -104,6 +104,9 @@ async function refererRule(url, ref) {
 //    Video-Server, Untertitel-Server usw. bekommen sie nicht
 // Welche Adressen gehören zur selben Seite? Nach der offiziellen Public Suffix List (vendor/psl.js): www.bbc.co.uk und
 // cdn.bbc.co.uk ja – angreifer.github.io und opfer.github.io, alice.eu.org und bob.eu.org nicht. IP-Adressen nur sich selbst.
+// H1-Mandantengrenzen: psl.js enthält zusätzlich Kadris ausdrückliche Hosting-Endungen (src/070 SHARED_SUFFIX, z. B.
+// wordpress.com, glitch.me); es gilt die strengere Trennung. Dieselbe Entscheidung nutzen Freigabe, Sperrregeln 82/85
+// (pslBoundary), Endadressprüfung (inSessionBoundary) und die Aufrufer im Inhaltsskript.
 const baseDomain = (host) => pslBase(host);
 // H1 A2-1: Gehört host zur Sitzungsgrenze der Site – genau so, wie die Sperrregeln 82/85 (Domain-Suffix) sie ziehen?
 // Erfüllt nur, wenn pslBase(host) = site UND host in keinem fremden Teilbaum unter der Site liegt (pslBoundary). Für

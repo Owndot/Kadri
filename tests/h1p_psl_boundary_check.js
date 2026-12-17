@@ -55,7 +55,9 @@ function blockedBy(rs, h) {
 
 // ---------- Prüfhosts ----------
 const src = fs.readFileSync(PSLFILE, 'utf8');
-const LIST = JSON.parse(/const PSL_LIST = (".*?");/.exec(src)[1]).split(',');
+// H1-Mandantengrenzen: Kadris ausdrückliche Hosting-Endungen gehören zur selben Regelmenge (normale Regeln)
+const LIST = JSON.parse(/const PSL_LIST = (".*?");/.exec(src)[1]).split(',')
+  .concat(JSON.parse(/const KADRI_TENANT_SUFFIXES = (".*?");/.exec(src)[1]).split(','));
 const Wc = new Set(LIST.filter((r) => r.startsWith('*.')).map((r) => r.slice(2)));
 const hosts = new Set();
 const anc = (h) => { const p = h.split('.'), o = []; for (let i = 1; i < p.length; i++) o.push(p.slice(i).join('.')); return o; };
