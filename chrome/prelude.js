@@ -186,13 +186,15 @@
       const end = () => {
         if (dead) return false;
         dead = true; clearInterval(hb); failAll();
-        try { if (port) port.disconnect(); } catch (e) {}
-        port = null;
         return true;
       };
+      const cut = () => { const p = port; port = null; try { if (p) p.disconnect(); } catch (e) {} };
+      // H2-Korrektur: erst der Player (lost → Elemente entladen), dann den Port trennen (der Hintergrund entfernt daraufhin
+      // die Regeln) – nie umgekehrt, sonst könnte ein noch ladendes Element kurz ohne Sperre weiterladen.
       const gone = () => {
         if (!end()) return;
         if (lost) { try { lost(); } catch (e) {} }
+        cut();
         // Hintergrund wecken: sein Start entfernt nicht übernommene Eingrenzungsregeln nach einer Frist
         try { api.runtime.connect({ name: 'kadri-scope-wake' }).disconnect(); } catch (e) {}
       };
@@ -231,11 +233,11 @@
         let alive = false;
         try { alive = !!(api.runtime && api.runtime.id); } catch (e) { alive = false; }
         if (!alive) { gone(); return; }
-        if (++beat % 20 === 0) { try { if (port) port.postMessage({ t: 'ping' }); } catch (e) { const p = port; if (p) { try { p.disconnect(); } catch (x) {} } gone(); } }
+        if (++beat % 20 === 0) { try { if (port) port.postMessage({ t: 'ping' }); } catch (e) { gone(); } }
       }, 1000);
       return {
         set: (urls) => (resuming ? Promise.resolve(false) : ask(Array.isArray(urls) ? urls.map(String) : [], false)),
-        close: () => { end(); },
+        close: () => { end(); cut(); },
         onLost: (f) => { lost = f; },
       };
     };

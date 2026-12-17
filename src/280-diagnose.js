@@ -507,7 +507,7 @@
         ' | Vorschau (' + (CONFIG.seekPreview === 'thumb' ? 'kleines Bild' : 'im Bild') + '): ' + (vp ? (vp.prevWhy || (vp.mode === 'own' ? 'noch nicht gespult' : vp.fbPrev && (vp.fbBad || []).indexOf(vp.fbPrev) < 0 ? 'Bilder aus der MP4 (gespiegelt)' : 'nur Zeit (gespiegelt)')) : '-') +
         (vp && vp.prevFirst ? ' · erstes Bild nach ' + (vp.prevFirst / 1000).toFixed(1) + ' s' : '') + (vp && vp.prevMiss ? ' · ' + vp.prevMiss + '× ohne Bild' : '') +
         // H2: Zustand der Medienabruf-Eingrenzung (nur Zustand, Anzahl, Grund – keine Adressen)
-        ' | Abruf-Eingrenzung: ' + (!vp ? '-' : vp.scope ? (vp.scope.ok ? 'aktiv (' + vp.scope.urls.size + ' Adr.)' : 'ausstehend') : 'aus' + (vp.scopeWhy ? ' (zuletzt: ' + vp.scopeWhy + ')' : '')) +
+        ' | Abruf-Eingrenzung: ' + (!vp ? '-' : vp.scope ? (vp.scope.ok ? 'aktiv (1 Adr.)' : 'ausstehend') : 'aus' + (vp.scopeWhy ? ' (zuletzt: ' + vp.scopeWhy + ')' : '')) +
         (vp && vp.curViaSession ? ' · Quelle mit angemeldetem Einmalbeleg' : '') +
         ' | Lupe: ' + (vp ? vp.lupeWhy || 'noch nicht gespult' : '-') + (vp && vp.scrubSizes ? ' | Bildgrößen beim Spulen: ' + vp.scrubSizes : '') + (vp && vp.subsWhy ? ' | Untertitel der Seite: ' + vp.subsWhy : ''),
       'Stream-Nachweis: ' + (r.proof || '-') + ' | Listen gelesen: ' + plInfo.size + ' | Stück-Ordner: ' + segHits.size +

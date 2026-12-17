@@ -75,26 +75,29 @@ const ofTab = (D, tab) => Array.from(D.rules.values()).filter((r) => r.condition
 const shape = (D, tab) => ofTab(D, tab).map((r) => r.action.type + (r.condition.regexFilter ? ':' + r.condition.regexFilter : '')).sort();
 
 (async () => {
-  // 1 Setzen: genau 1 Sperre + Freigaben, exakt, nur Medien, nur dieser Tab
+  // 1 Setzen: genau 1 Sperre + genau EINE Freigabe (H2-Korrektur), exakt, nur Medien, nur dieser Tab
   let D = makeDnr(), bg = makeBg(D);
   let p = bg.connect(7);
-  let r = await p.send({ t: 'set', q: 1, urls: [U(1), U(2)] });
+  const r2 = await bg.connect(7).send({ t: 'set', q: 1, urls: [U(1), U(2)] });
+  check('H2-Korrektur: zwei Adressen in einem set – fail, keine Regel (je Port genau eine Adresse)', r2 && r2.t === 'fail' && ofTab(D, 7).length === 0, shape(D, 7));
+  let r = await p.send({ t: 'set', q: 1, urls: [U(1)] });
   const rs = ofTab(D, 7);
-  check('Positivkontrolle: set bestätigt (ok) – 1 Sperre, 2 exakte Freigaben, nur Medien, nur Tab 7',
-    r && r.t === 'ok' && rs.length === 3 && rs.filter((x) => x.action.type === 'block').length === 1 &&
+  check('Positivkontrolle: set bestätigt (ok) – 1 Sperre, 1 exakte Freigabe, nur Medien, nur Tab 7',
+    r && r.t === 'ok' && rs.length === 2 && rs.filter((x) => x.action.type === 'block').length === 1 &&
     rs.every((x) => x.condition.resourceTypes.join() === 'media' && x.condition.tabIds.join() === '7') &&
     rs.filter((x) => x.action.type === 'allow').every((x) => /^\^.*\$$/.test(x.condition.regexFilter) && x.condition.isUrlFilterCaseSensitive === true && x.priority > 2), shape(D, 7));
   // 2 Port endet → Regeln weg
   await p.drop();
   check('Port getrennt: Regeln des Ports entfernt', ofTab(D, 7).length === 0, shape(D, 7));
 
-  // 3 Ungültige Adressen → fail, Port beendet, keine Regeln
+  // 3 Ungültige Adressen → fail, keine Regeln (der Port bleibt: der Player entlädt zuerst und schließt dann selbst)
   p = bg.connect(8);
   r = await p.send({ t: 'set', q: 1, urls: ['http://u:p@cdn.kadri-a.test/x.mp4'] });
   const r5 = await bg.connect(8).send({ t: 'set', q: 1, urls: [U(1), U(2), U(3), U(4), U(5)] });
   const rh = await bg.connect(8).send({ t: 'set', q: 1, urls: ['HTTP://CDN.Kadri-a.test/v/1.mp4'] });
-  check('Zugangsdaten, mehr als 4 Adressen, nicht kanonisch (Schema/Host groß): fail, Port beendet, keine Regel',
-    r.t === 'fail' && p.closed && r5.t === 'fail' && rh.t === 'fail' && ofTab(D, 8).length === 0, JSON.stringify([r, r5, rh, p.closed]));
+  const r0 = await bg.connect(8).send({ t: 'set', q: 1, urls: [] });
+  check('Zugangsdaten, mehrere Adressen, nicht kanonisch, leer: fail, keine Regel, Port nicht vom Hintergrund getrennt',
+    r.t === 'fail' && !p.closed && r5.t === 'fail' && rh.t === 'fail' && r0.t === 'fail' && ofTab(D, 8).length === 0, JSON.stringify([r, r5, rh, r0, p.closed]));
 
   // 4 Absender: fremde Erweiterung bzw. ohne Tab → sofort getrennt, keine Regel
   const pf = bg.connect(9, { sender: { id: 'fremd', tab: { id: 9 } } });
@@ -141,22 +144,51 @@ const shape = (D, tab) => ofTab(D, tab).map((r) => r.action.type + (r.condition.
   check('neuer Hintergrund: belegte Kennungen verwaister Regeln übersprungen (kein Fehler „doppelte Kennung“)', r.t === 'ok' && shape(D, 1).length === 2 && shape(D, 2).length === 2,
     { r, t1: shape(D, 1), t2: shape(D, 2) });
 
-  // 8 Ersetzen innerhalb eines Ports (Vorschau ergänzt): ein Schritt, Sperre durchgehend
+  // 8 Wechsel innerhalb eines Ports (andere Quelle bzw. Vorschau übernimmt): ein Schritt, Sperre durchgehend, nie zwei Adressen
   D = makeDnr(); bg = makeBg(D);
   p = bg.connect(3);
   await p.send({ t: 'set', q: 1, urls: [U(1)] });
   D.log.length = 0;
-  r = await p.send({ t: 'set', q: 2, urls: [U(1), U(2)] });
-  check('Ergänzen: ok, alte Freigaben in EINEM Schritt ersetzt, Sperre durchgehend', r.t === 'ok' && D.log.length === 1 && D.log[0].has(3) && shape(D, 3).length === 3, shape(D, 3));
+  r = await p.send({ t: 'set', q: 2, urls: [U(2)] });
+  check('Wechsel: ok, alte Freigabe in EINEM Schritt ersetzt, Sperre durchgehend, danach genau U2',
+    r.t === 'ok' && D.log.length === 1 && D.log[0].has(3) && shape(D, 3).join() === ['allow:^' + U(2).replace(/[.]/g, '\\.') + '$', 'block'].join(), shape(D, 3));
 
-  // 9 Regelfehler → fail, Port beendet, keine Regeln dieses Ports
+  // 9 Regelfehler → fail; bisherige Regeln (Sperre + alte Freigabe) bleiben unverändert, Port nicht getrennt; erst das
+  //   Schließen durch den Player entfernt sie (H2-Korrektur: nie Regeln weg, bevor der Player entladen hat)
   D = makeDnr(); bg = makeBg(D);
   p = bg.connect(11);
+  await p.send({ t: 'set', q: 1, urls: [U(1)] });
+  const keep = shape(D, 11).join();
   D.fault.update = true;
-  r = await p.send({ t: 'set', q: 1, urls: [U(1)] });
+  r = await p.send({ t: 'set', q: 2, urls: [U(2)] });
   D.fault.update = false;
   await new Promise((res) => setTimeout(res, 30));
-  check('Regelfehler: fail, Port beendet, keine Regeln', r.t === 'fail' && p.closed && ofTab(D, 11).length === 0, r);
+  const kept = shape(D, 11).join();
+  await p.drop();
+  check('Regelfehler: fail, Regeln unverändert (Sperre bleibt), Port offen; nach dem Schließen keine Regeln',
+    r.t === 'fail' && kept === keep && !!keep && ofTab(D, 11).length === 0, { r, keep, kept });
+
+  // 11 H2-Korrektur: eine Adresse je Tab über alle Ports (keine Vereinigung von Freigaben zweier Player desselben Tabs)
+  D = makeDnr(); bg = makeBg(D);
+  const t1 = bg.connect(20), t2 = bg.connect(20);
+  const a1 = await t1.send({ t: 'set', q: 1, urls: [U(1)] });
+  const a2 = await t2.send({ t: 'set', q: 1, urls: [U(2)] });
+  const allowsOf = (tab) => ofTab(D, tab).filter((x) => x.action.type === 'allow').map((x) => x.condition.regexFilter);
+  const oneAfterRefusal = Array.from(new Set(allowsOf(20)));
+  const a3 = await t2.send({ t: 'set', q: 2, urls: [U(1)] });
+  const a4 = await t1.send({ t: 'set', q: 2, urls: [U(3)] });   // Wechsel, während ein anderer Port des Tabs U1 hält
+  const other = await bg.connect(21).send({ t: 'set', q: 1, urls: [U(2)] });
+  check('zweiter Port desselben Tabs mit anderer Adresse: fail, Tab behält genau eine Adresse; dieselbe Adresse: ok; Wechsel gegen einen anderen Halter: fail; anderer Tab unabhängig',
+    a1.t === 'ok' && a2.t === 'fail' && oneAfterRefusal.length === 1 && a3.t === 'ok' && a4.t === 'fail' && Array.from(new Set(allowsOf(20))).length === 1 && other.t === 'ok',
+    { a1: a1.t, a2: a2.t, a3: a3.t, a4: a4.t, other: other.t, allows: allowsOf(20) });
+  await t1.drop();
+  const t3 = bg.connect(20);
+  const b1 = await t3.send({ t: 'set', q: 1, urls: [U(4)] });
+  await t2.drop();
+  const b2 = await t3.send({ t: 'set', q: 2, urls: [U(4)] });
+  const b3 = await t3.send({ t: 'set', q: 3, urls: [U(5)] });
+  check('nach Ende des Halters ist die Adresse des Tabs wieder frei (ein Halter bleibt maßgeblich, solange er lebt)',
+    b1.t === 'fail' && b2.t === 'ok' && b3.t === 'ok' && Array.from(new Set(allowsOf(20))).length === 1, { b1: b1.t, b2: b2.t, b3: b3.t, allows: allowsOf(20) })
 
   // 10 Gegenkontrolle Prüfer: ohne Übernahme-Ersatz entstünden doppelte Sperren (zwei Sätze für Tab 5)
   D = makeDnr(); bg = makeBg(D);

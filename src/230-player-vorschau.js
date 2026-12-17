@@ -40,6 +40,8 @@
     // Dateibeleg; unmittelbar vor jeder Zuweisung neu geprüft. Sonst nur Zeit bzw. die bewachte hls.js-Vorschau.
     // H2: zusätzlich nur innerhalb der bestätigten Medienabruf-Eingrenzung dieses Players (src/170 st.nativeScopeHas). Ein
     // angemeldeter Dateibeleg ist nach dem Start des Hauptplayers verbraucht (P3-4) – die Vorschau erbt ihn nicht.
+    // H2-Korrektur: Die Vorschau lädt nativ nur die eine freigegebene Adresse des Players (st.nativeSrcOf) und erweitert
+    // die Freigabe nie (st.nativeScopeClaim); vor jedem Wechsel oder Ende der Freigabe wird sie entladen (st.prevScopeLost).
     const prevTypeOk = (u) => !!u && playbackAllowed(u) && mediaTypeFor(st, u) === 'file';
     const prevDirectOk = (u) => prevTypeOk(u) && st.nativeScopeHas(u);
     const prevScopeAsked = new Set();
@@ -52,7 +54,8 @@
       if (st.hls) return st.cur;
       const curRes = st.srcRes[st.cur] || 0;
       // (kleinere Datei nur mit eigenem Dateibeleg – eine Endung genügt nicht)
-      const low = st.sources.filter((u) => (st.srcRes[u] || 0) >= 144 && prevTypeOk(u)).sort((x, y) => st.srcRes[x] - st.srcRes[y])[0];
+      // (H2-Korrektur: lädt das Hauptelement nativ, ist nur dessen eine Adresse freigegeben – dann diese statt Zeit allein)
+      const low = st.sources.filter((u) => (st.srcRes[u] || 0) >= 144 && prevTypeOk(u) && (!st.nativeOn || st.nativeScopeHas(u))).sort((x, y) => st.srcRes[x] - st.srcRes[y])[0];
       return low && curRes && st.srcRes[low] < curRes ? low : st.cur;
     }
     // Gespiegelt (Facebook in Kadri): Facebook zeigt das Video schärfer als die fertige MP4 – deshalb spiegelt
@@ -118,11 +121,11 @@
           // Nur die Eingrenzung fehlt: einmal je Adresse um Aufnahme bitten, danach neu laden (nie ohne Bestätigung)
           if (prevTypeOk(u) && !prevScopeAsked.has(u) && prevScopeAsked.size < 8) {
             prevScopeAsked.add(u);
-            st.nativeScopeAdd(u).then((ok) => { if (ok && vp === st && pvs.key === key && !pvs.src && prevDirectOk(u)) { pvs.key = ''; prevLoad(); } });
+            st.nativeScopeClaim(u).then((ok) => { if (ok && vp === st && pvs.key === key && !pvs.src && prevDirectOk(u)) { pvs.key = ''; prevLoad(); } });
           }
           return false;
         }
-        pv.src = u;
+        pv.src = st.nativeSrcOf(u);   // (H2-Korrektur: dieselbe eine Adresse wie die Freigabe, src/170)
         pvs.loadAt = Date.now();
       }
       return true;
@@ -256,7 +259,7 @@
           (st.fbBad || (st.fbBad = [])).push(pvs.src); const k = pvs.key; prevReset(); pvs.key = k; prev.classList.add('noimg'); prev.classList.remove('img'); return;
         }
       } else if (pvs.src !== st.cur && off && prevDirectOk(st.cur)) {
-        const key = pvs.key; pvs.src = st.cur; pv.src = st.cur; pvs.key = key; return;
+        const key = pvs.key; pvs.src = st.cur; pv.src = st.nativeSrcOf(st.cur); pvs.key = key; return;
       }
       bucketFor();
       if (pvs.autoGrid) startGrid();
@@ -290,13 +293,13 @@
       setTimeout(() => {
         if (vp !== st || pvs.key !== k || pvs.src !== s || !playbackAllowed(k) || !prevDirectOk(s)) return;
         try { pv.removeAttribute('src'); pv.load(); } catch (e) {}
-        pvs.loadAt = Date.now(); pv.src = s;
+        pvs.loadAt = Date.now(); pv.src = st.nativeSrcOf(s);
       }, 800);
       return true;
     }
     pv.addEventListener('error', () => {
       if (!pvs.key) return;   // (Quelle wurde absichtlich entfernt)
-      if (st.mode === 'own' && pvs.src && pvs.src !== st.cur && !st.hls && prevDirectOk(st.cur)) { const k = pvs.key; pvs.src = st.cur; pv.src = st.cur; pvs.key = k; return; }
+      if (st.mode === 'own' && pvs.src && pvs.src !== st.cur && !st.hls && prevDirectOk(st.cur)) { const k = pvs.key; pvs.src = st.cur; pv.src = st.nativeSrcOf(st.cur); pvs.key = k; return; }
       if (pvReload()) return;
       prev.classList.add('noimg');
       st.prevWhy = 'nur Zeit (Ladefehler ' + ((pv.error && pv.error.code) || '?') + ')';

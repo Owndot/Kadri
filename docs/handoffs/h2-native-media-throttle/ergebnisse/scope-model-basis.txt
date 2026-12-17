@@ -1,0 +1,13 @@
+PASS E1 Positivkontrolle: nativer Start ohne Weiterleitung – set genau [a.mp4], danach src = a.mp4 und Wiedergabe — ["connect","set:a.mp4","commit","src:a.mp4","play"]
+FAIL E1 Weiterleitung A → B: set genau [b.mp4] (Start nicht zusätzlich), Element lädt b.mp4 direkt — ["connect","set:a.mp4+b.mp4","commit","src:a.mp4","play"]
+FAIL E2 Vorschau: dieselbe Adresse wie das Hauptelement → ja ohne neues set; andere Adresse → nein, kein set (Freigabe wächst nie) — ["set:a.mp4","set:a.mp4+low.mp4"]
+FAIL E2/E3 Vorschau ohne natives Hauptelement: übernimmt genau eine Adresse; Wechsel = Vorschau entladen VOR dem neuen set — ["connect","set:low.mp4","set:low.mp4+a.mp4"]
+FAIL E3 Freigabe endet (Quellenwechsel, Schließen, Übergabe): Vorschau und Hauptelement entladen, erst danach close — ["close"]
+FAIL E3 Eingrenzung verloren: entladen → close → nächste sichere Quelle — ["close","unload-prev","rm-src-main","load-main","next"]
+PASS E3 Ablehnung (fail): kein src gesetzt, Port geschlossen, nächste Quelle — ["connect","set:a.mp4","close","unload-prev","next"]
+FAIL E4 kein HLS gemeldet, Hook vorhanden: Start trotzdem nur unter Eingrenzung (set vor src) — ["commit","src:a.mp4","play"]
+PASS E4 Gegenkontrolle: weder HLS gemeldet noch Hook (anderer Bau) – unverändert ohne Eingrenzung — ["commit","src:a.mp4","play"]
+PASS E4 Gegenkontrolle: HLS gemeldet, aber kein Hook – kein nativer Start (fail closed) — ["next"]
+FAIL E5 Endadresse unzulässig (playbackAllowed): kein set, kein src, nächste Quelle — ["connect","set:a.mp4+b.mp4","commit","src:a.mp4","play"]
+RESULT h2n_scope_model FAIL 4/11
+rc=1

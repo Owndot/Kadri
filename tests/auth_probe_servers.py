@@ -15,6 +15,7 @@ Pfade:
   /m/<n>.mp4              HLS-Hauptliste (eine abspielbare Variante /hls2/a/index.m3u8); auth= wie oben
   /hls2/...               tests/web/hls2
   /r/<n>?to=URL&code=302  Weiterleitung (code 302/307); nativeto=URL: native Elementabrufe (ohne Origin, nicht bytes=0-4095) dorthin (H2)
+  /videos/…?nativeto=URL  H2-Korrektur: native Elementabrufe der Datei selbst (nicht Typprobe, nicht 2-Byte-Vorababruf) dorthin
   /sw2/<n>.mp4            sitzungsabhängig: mit Cookie sess2 echte MP4, ohne einen HLS-Master (Content-Type video/mp4,
                           kein CORS) mit der Variante /v2/<n>.m3u8
   /v2/<n>.m3u8            Variante: CORS-Leser (Origin vorhanden) erhalten MPD-Text, native Abrufe die echte Medienplaylist
@@ -211,6 +212,11 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.out(206, t, 'video/mp4', cors, {'Content-Range': 'bytes 0-%d/%d' % (len(t) - 1, len(t))})
         if not u.path.startswith('/videos/'):
             return self.out(404, b'', 'text/plain')
+        # nativeto=URL (H2-Korrektur): ein nativer Elementabruf der Datei selbst (ohne Origin, weder Typprobe noch 2-Byte-
+        # Vorababruf) wird weitergeleitet – die Proben lesen die Datei
+        if q.get('nativeto') and browser and not origin and self.headers.get('Range', '') not in ('bytes=0-4095', 'bytes=0-1'):
+            self.rec['status'] = 302
+            return self.out(302, b'', 'text/plain', True, {'Location': q['nativeto']})
         total = BIG if q.get('big') == '1' else len(CLIP)
         rng = '' if q.get('norange') == '1' else self.headers.get('Range', '')
         a, b, code = 0, total - 1, 200

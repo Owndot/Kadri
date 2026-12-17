@@ -38,9 +38,10 @@ function make(opts = {}) {
     setInterval: (f, ms) => { const t = setInterval(f, Math.max(1, Math.round(ms / 100))); timers.push(t); return t; }, clearInterval: (t) => clearInterval(t) });
   vm.runInContext(BLOCK + '\n;globalThis.__ms = mediaScope;', ctx);
   const h = ctx.__ms();
-  let lost = 0;
-  h.onLost(() => { lost++; });
-  return { h, ports, wakes, api, stop: () => timers.forEach((t) => clearInterval(t)), get lost() { return lost; }, failNext: (n = 1) => { failConnect = n; } };
+  let lost = 0, atLost = null;
+  // (H2-Korrektur: Zustand der Ports im Moment von onLost – der Player entlädt dort; getrennt werden darf erst danach)
+  h.onLost(() => { lost++; atLost = ports.map((p) => p.closedByClient); });
+  return { h, ports, wakes, api, stop: () => timers.forEach((t) => clearInterval(t)), get lost() { return lost; }, get atLost() { return atLost; }, failNext: (n = 1) => { failConnect = n; } };
 }
 const okAll = (m) => ({ t: 'ok', q: m.q });
 const U = ['http://cdn.kadri-a.test/v/1.mp4'];
@@ -65,6 +66,8 @@ const U = ['http://cdn.kadri-a.test/v/1.mp4'];
   m.ports[0].drop();
   await tick();
   check('Übernahme abgelehnt (fail): onLost genau einmal, Hintergrund geweckt', m.lost === 1 && m.wakes.length === 1, { lost: m.lost, wakes: m.wakes.length });
+  check('H2-Korrektur: onLost (Player entlädt) VOR dem Trennen des Ports; danach getrennt',
+    !!m.atLost && m.atLost[1] === false && m.ports[1].closedByClient === true, { atLost: m.atLost, after: m.ports.map((p) => p.closedByClient) });
 
   // 3 Übernahme ohne Antwort (5 s) → onLost
   m = make({ auto: (msg, i) => (i === 0 ? { t: 'ok', q: msg.q } : null) });
@@ -138,7 +141,8 @@ const U = ['http://cdn.kadri-a.test/v/1.mp4'];
   m = make({ auto: okAll, pingThrows: true });
   await m.h.set(U);
   await tick(260);   // 20 Takte à 10 ms
-  check('Lebenszeichen scheitert → onLost', m.lost === 1, { lost: m.lost });
+  check('Lebenszeichen scheitert → onLost, erst danach getrennt (H2-Korrektur)', m.lost === 1 && !!m.atLost && m.atLost[0] === false && m.ports[0].closedByClient === true,
+    { lost: m.lost, atLost: m.atLost });
   m.stop();
 
   summary('h2_scope_hook');

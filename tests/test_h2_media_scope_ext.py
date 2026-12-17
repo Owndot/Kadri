@@ -15,8 +15,9 @@ S2  Lebenszeichen: nach 40 s Wiedergabe stehen die Regeln noch, die Wiedergabe l
 R0  sofortiges Wiederöffnen einer angemeldeten Adresse: kein weiterer angemeldeter Abruf
 R1  Wiederöffnen nach 31 s (nach bestätigter Datei): genau ein neuer angemeldeter Abruf, dekodiert
 M1  Datenmenge bei ignorierter Range (angemeldete und eigene Probe): gemessen, abgebrochen
-D1  Weiterleitung A → B: nur die von der eigenen Probe beobachtete Endadresse B zusätzlich freigegeben, dekodiert
-D2  anderes Ziel beim nativen Abruf: gesperrt;  D3 zweistufige Weiterleitung: Zwischenstation gesperrt (Funktionsverlust)
+D1  Weiterleitung A → B: genau eine Freigabe (B), das Element lädt B direkt, dekodiert (H2-Korrektur)
+D2  die Endadresse leitet den nativen Abruf weiter: gesperrt;  D2a Startadresse leitet um: A nativ nie abgerufen
+D3  zweistufig A → B → C: Element lädt C direkt, dekodiert;  D3b Endadresse leitet weiter: gesperrt
 S3  Neustart des Service Workers während der Wiedergabe: Eingrenzung übernommen (Regeln bestehen, neuer Port ersetzt sie in
     einem Schritt), Wiedergabe läuft weiter, andere Medien weiter gesperrt; nach dem Schließen keine Regeln
 S4  Erweiterung während der Wiedergabe neu geladen (kein neuer Port möglich): natives Laden endet (fail closed)
@@ -275,14 +276,23 @@ def run(ctx, sw):
       else:
           invalid('R0/R1: Voraussetzung (P2 dekodiert mit angemeldeter Probe) fehlt', dict(ext=len(ext_n), decoded=ok))
 
-    # ---------- D1–D3 Weiterleitung (H2): nur die von der eigenen Probe beobachtete Endadresse wird zusätzlich freigegeben ----------
+    # ---------- D1–D3 Weiterleitung ----------
+    # H2-Korrektur (Audit be274d5): Freigegeben wird nur noch EINE Adresse – nach einer Weiterleitung die von der eigenen
+    # Probe beobachtete Endadresse, die das Element dann direkt lädt. Die Startadresse ruft das Element nativ nicht mehr ab;
+    # ein beim nativen Abruf geändertes Ziel der Startadresse (früheres D2) ist damit gegenstandslos (D2a: gemessen, dass A
+    # nativ nicht abgerufen wird). Die frühere Sperrabdeckung „geändertes Ziel“ ersetzt D2: Die freigegebene Endadresse
+    # selbst leitet den nativen Abruf weiter → das neue Ziel bleibt gesperrt. Früheres D3 (zweistufig: Zwischenstation
+    # gesperrt, Funktionsverlust) wird zur Positivkontrolle D3 (Element lädt die Endadresse direkt); D3b ersetzt die
+    # Sperrabdeckung (Endadresse leitet weiter). D2/D2a/D3b hängen an der Positivkontrolle D1.
     if want('D'):
       q_ = lambda x: urllib.parse.quote(x, safe='')
-      cases = [('D1', CA + 'r/d1?to=' + q_(CA + 'videos/d1.mp4'), '/videos/d1.mp4', None),
-               ('D2', CA + 'r/d2?to=' + q_(CA + 'videos/d2.mp4') + '&nativeto=' + q_(CA + 'videos/d2x.mp4'), '/videos/d2.mp4', '/videos/d2x.mp4'),
-               ('D3', CA + 'r/d3a?to=' + q_(CA + 'r/d3b?to=' + q_(CA + 'videos/d3.mp4')), '/videos/d3.mp4', '/r/d3b')]
+      cases = [('D1', CA + 'r/d1?to=' + q_(CA + 'videos/d1.mp4'), '/videos/d1.mp4', [], ['/r/d1']),
+               ('D2', CA + 'r/d2?to=' + q_(CA + 'videos/d2.mp4?nativeto=' + q_(CA + 'videos/d2x.mp4')), '/videos/d2.mp4', ['/videos/d2x.mp4'], ['/r/d2']),
+               ('D2a', CA + 'r/d2a?to=' + q_(CA + 'videos/d2a.mp4') + '&nativeto=' + q_(CA + 'videos/d2ax.mp4'), '/videos/d2a.mp4', ['/videos/d2ax.mp4'], ['/r/d2a']),
+               ('D3', CA + 'r/d3a?to=' + q_(CA + 'r/d3b?to=' + q_(CA + 'videos/d3.mp4')), '/videos/d3.mp4', [], ['/r/d3a', '/r/d3b']),
+               ('D3b', CA + 'r/d3c?to=' + q_(CA + 'r/d3d?to=' + q_(CA + 'videos/d3e.mp4?nativeto=' + q_(CA + 'videos/d3x.mp4'))), '/videos/d3e.mp4', ['/videos/d3x.mp4'], ['/r/d3c', '/r/d3d'])]
       res = {}
-      for label, src, fin_path, other_path in cases:
+      for label, src, fin_path, other_paths, start_paths in cases:
           open_page(pg, page_for(src))
           i = len(S.LOG)
           tap(pg)
@@ -292,19 +302,29 @@ def run(ctx, sw):
           blocks = [r for r in rules if r['action']['type'] == 'block']
           probe_fin = [e for e in S.LOG[i:] if e['path'] == fin_path and e['origin'] != 'none']
           nat_fin = native(i, fin_path)
-          nat_other = native(i, other_path) if other_path else []
+          nat_other = [e for p_ in other_paths for e in native(i, p_)]
+          nat_start = [e for p_ in start_paths for e in native(i, p_)]
           close(pg)
           res[label] = dict(decoded=ok, allows=len(allows), blocks=len(blocks), probeFinal=len(probe_fin), nativeFinal=len(nat_fin), nativeOther=len(nat_other),
-                            finalAllowed=any(fin_path.replace('.', '\\.') in a for a in allows))
+                            nativeStart=len(nat_start), finalAllowed=any(fin_path.replace('.', '\\.') in a for a in allows))
           report(label, **res[label])
-      d1, d2, d3 = res['D1'], res['D2'], res['D3']
-      check('D1: Weiterleitung A → B (eigene Probe liest B) – dekodiert; Freigaben genau A und B, 1 Sperre; nativer Abruf von B',
-            d1['decoded'] and d1['allows'] == 2 and d1['blocks'] == 1 and d1['finalAllowed'] and d1['nativeFinal'] >= 1, d1)
-      # (Nach dem gesperrten Ziel scheitert das Laden und der Player gibt die Eingrenzung frei – Regeln danach nicht mehr lesbar.)
-      guarded('D2: Server leitet den nativen Abruf auf ein anderes Ziel C als bei der Probe – C gesperrt (0 native Abrufe), kein Start',
-              not d2['decoded'] and d2['nativeOther'] == 0 and d2['probeFinal'] >= 1, d1['decoded'], d2, why='Positivkontrolle D1 nicht erfüllt')
-      guarded('D3: zweistufige Weiterleitung A → B → C – Zwischenstation B gesperrt (0 native Abrufe), kein Start (bewusster Funktionsverlust)',
-              not d3['decoded'] and d3['nativeOther'] == 0, d1['decoded'], d3, why='Positivkontrolle D1 nicht erfüllt')
+      d1 = res['D1']
+      # (Ob B dabei das Netz erreicht, hängt vom Mediencache des Renderers ab: Das Original der Seite spielte dieselbe Datei
+      #  schon vor dem Tipp – nativeFinal wird darum nur berichtet.)
+      check('D1: Weiterleitung A → B (eigene Probe liest B) – dekodiert; genau EINE Freigabe (B), 1 Sperre; A nativ nie abgerufen',
+            d1['decoded'] and d1['allows'] == 1 and d1['blocks'] == 1 and d1['finalAllowed'] and d1['nativeStart'] == 0, d1)
+      # (nativeFinal >= 1: Der Server hat den nativen Abruf von B tatsächlich weitergeleitet – ein abgebrochener Player allein
+      #  belegt keine Sperre.)
+      guarded('D2: freigegebene Endadresse B leitet den nativen Abruf auf C weiter (am Server belegt) – C gesperrt (0 native Abrufe), kein Start',
+              not res['D2']['decoded'] and res['D2']['nativeOther'] == 0 and res['D2']['probeFinal'] >= 1 and res['D2']['nativeFinal'] >= 1 and res['D2']['nativeStart'] == 0, d1['decoded'], res['D2'],
+              why='Positivkontrolle D1 nicht erfüllt')
+      guarded('D2a: früheres D2 (Startadresse A leitet den nativen Abruf um) – A wird nativ nicht abgerufen, das andere Ziel nie; dekodiert über B',
+              res['D2a']['decoded'] and res['D2a']['nativeStart'] == 0 and res['D2a']['nativeOther'] == 0, d1['decoded'], res['D2a'], why='Positivkontrolle D1 nicht erfüllt')
+      check('D3: zweistufige Weiterleitung A → B → C – dekodiert; Element lädt C direkt (eine Freigabe), A und B nativ nie',
+            res['D3']['decoded'] and res['D3']['allows'] == 1 and res['D3']['finalAllowed'] and res['D3']['nativeStart'] == 0, res['D3'])
+      guarded('D3b: zweistufig, die Endadresse leitet den nativen Abruf weiter (am Server belegt) – neues Ziel gesperrt (0 native Abrufe), kein Start',
+              not res['D3b']['decoded'] and res['D3b']['nativeOther'] == 0 and res['D3b']['nativeFinal'] >= 1 and res['D3b']['nativeStart'] == 0, res['D3']['decoded'] and d1['decoded'], res['D3b'],
+              why='Positivkontrollen D1/D3 nicht erfüllt')
 
     # ---------- M1 Datenmenge bei ignorierter Range (gemessen, Loopback) ----------
     if want('M1'):

@@ -690,9 +690,15 @@ api.runtime.onConnect.addListener((port) => {
 // nicht. Der Player verbindet sich neu und meldet seine zuletzt bestätigten Adressen; jedes „set“ ersetzt in EINEM
 // Schritt die eigenen und alle verwaisten Regeln desselben Tabs (keine Lücke ohne Sperre). Verwaiste Regeln, die niemand
 // übernimmt, entfernt der Hintergrund SCOPE_GRACE_MS nach seinem Start (bis dahin bleibt der Tab gesperrt: fail closed).
-const SCOPE_ID0 = 900001, SCOPE_ID1 = 999999, SCOPE_URLS = 4, SCOPE_PORTS = 64, SCOPE_GRACE_MS = 15000;
+// H2-Korrektur (Audit be274d5): Eine Adresse belegt weder Zweck noch Bytes eines späteren Abrufs; jede zusätzlich
+// freigegebene Adresse kann als Variante oder Stück einer anderen dienen. Darum: je Port genau EINE Adresse, und je Tab
+// halten alle lebenden Ports dieselbe Adresse (ein zweiter Player desselben Tabs mit einer anderen Adresse wird abgelehnt
+// – keine Vereinigung von Freigaben). Ein abgelehntes oder gescheitertes „set“ ändert nichts und trennt den Port nicht:
+// Sperre und bisherige Freigabe bleiben, bis der Player seine Elemente entladen und den Port selbst geschlossen hat.
+const SCOPE_ID0 = 900001, SCOPE_ID1 = 999999, SCOPE_URLS = 1, SCOPE_PORTS = 64, SCOPE_GRACE_MS = 15000;
 let scopeNext = SCOPE_ID0, scopePorts = 0, scopeChain = Promise.resolve();
 const scopeLive = new Set();
+const scopeHeld = new Map();   // lebender Port (Kennung) → { tab, url } seiner bestätigten Freigabe
 const scopeInRange = (r) => r && r.id >= SCOPE_ID0 && r.id <= SCOPE_ID1;
 function scopeSerial(fn) { const p = scopeChain.then(fn, fn); scopeChain = p.catch(() => {}); return p; }
 // Regeln des Bereichs, die keinem lebenden Port gehören (optional nur die eines Tabs)
@@ -733,6 +739,7 @@ function scopePort(port) {
   if (!sender || sender.id !== api.runtime.id || typeof tab !== 'number' || tab < 0 || scopePorts >= SCOPE_PORTS) { try { port.disconnect(); } catch (e) {} return; }
   scopePorts++;
   let ids = [], gone = false;
+  const me = {};
   const dnr = api.declarativeNetRequest;
   const reply = (m) => { if (gone) return; try { port.postMessage(m); } catch (e) {} };
   const drop = () => scopeSerial(async () => {
@@ -743,18 +750,19 @@ function scopePort(port) {
   const finish = () => {
     if (gone) return;
     gone = true; scopePorts--;
+    scopeHeld.delete(me);
     drop().catch(() => { setTimeout(scopePurgeOrphans, 1000); });
   };
-  const fail = () => { finish(); try { port.disconnect(); } catch (e) {} };
   port.onDisconnect.addListener(finish);
   port.onMessage.addListener(async (m) => {
     if (!m || gone) return;
     if (m.t === 'ping') return;   // Lebenszeichen (hält den Hintergrund wach)
     if (m.t !== 'set' || typeof m.q !== 'number') return;
     const urls = Array.isArray(m.urls) ? Array.from(new Set(m.urls.map(scopeUrl))) : [];
-    if (!urls.length || urls.length > SCOPE_URLS || urls.some((u) => !u)) { reply({ t: 'fail', q: m.q }); fail(); return; }
+    if (urls.length !== SCOPE_URLS || urls.some((u) => !u)) { reply({ t: 'fail', q: m.q }); return; }
     const ok = await scopeSerial(async () => {
       if (gone) return false;
+      for (const [p, h] of scopeHeld) if (p !== me && h.tab === tab && h.url !== urls[0]) return false;   // eine Adresse je Tab
       const before = await dnr.getSessionRules();
       const nids = scopeIds(1 + urls.length, new Set(before.map((r) => r.id)));
       if (!nids) return false;
@@ -771,10 +779,12 @@ function scopePort(port) {
       } catch (e) { nids.forEach((id) => scopeLive.delete(id)); return false; }
       ids.forEach((id) => scopeLive.delete(id));
       ids = nids;
+      scopeHeld.set(me, { tab, url: urls[0] });   // installiert (auch wenn die Prüfung danach scheitert)
       const have = await dnr.getSessionRules();
       return rules.every((r) => have.some((h) => canonical(h) === canonical(r)));
     }).catch(() => false);
-    if (ok && !gone) reply({ t: 'ok', q: m.q }); else { reply({ t: 'fail', q: m.q }); fail(); }
+    // (gescheitert: nichts trennen – der Player entlädt zuerst und schließt dann selbst, src/170 scopeLost)
+    reply({ t: ok && !gone ? 'ok' : 'fail', q: m.q });
   });
 }
 

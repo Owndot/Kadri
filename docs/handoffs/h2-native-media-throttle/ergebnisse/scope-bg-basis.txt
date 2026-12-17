@@ -1,0 +1,20 @@
+FAIL H2-Korrektur: zwei Adressen in einem set – fail, keine Regel (je Port genau eine Adresse) — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block
+FAIL Positivkontrolle: set bestätigt (ok) – 1 Sperre, 1 exakte Freigabe, nur Medien, nur Tab 7 — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block,block
+FAIL Port getrennt: Regeln des Ports entfernt — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block
+FAIL Zugangsdaten, mehrere Adressen, nicht kanonisch, leer: fail, keine Regel, Port nicht vom Hintergrund getrennt — [{"t":"fail","q":1},{"t":"fail","q":1},{"t":"fail","q":1},{"t":"fail","q":1},true]
+PASS Absender nicht Kadri bzw. ohne Tab: Port sofort getrennt, keine Regel
+PASS Neustart: Sitzungsregeln des Tabs bestehen weiter (Eingrenzung wirkt ohne Port fort) — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+PASS Übernahme: set bestätigt, genau 1 Sperre + 1 Freigabe, neue Kennungen (verwaiste ersetzt) — [object Object]
+PASS Übernahme in EINEM Schritt: kein Zwischenzustand ohne Sperre für den Tab — 5
+PASS Frist nach dem Start: übernommene Regeln bleiben — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+PASS danach Port getrennt: alles entfernt — 
+PASS ohne Übernahme: verwaiste Regeln bis zur Frist bestehend (kein anderer Tab entfernt sie), danach entfernt; lebende Regeln anderer Tabs bleiben — [object Object]
+PASS Frist-Timer ist SCOPE_GRACE_MS = 15 s (keine sofortige Bereinigung beim Start)
+PASS neuer Hintergrund: belegte Kennungen verwaister Regeln übersprungen (kein Fehler „doppelte Kennung“) — [object Object]
+PASS Wechsel: ok, alte Freigabe in EINEM Schritt ersetzt, Sperre durchgehend, danach genau U2 — allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block
+FAIL Regelfehler: fail, Regeln unverändert (Sperre bleibt), Port offen; nach dem Schließen keine Regeln — [object Object]
+FAIL zweiter Port desselben Tabs mit anderer Adresse: fail, Tab behält genau eine Adresse; dieselbe Adresse: ok; Wechsel gegen einen anderen Halter: fail; anderer Tab unabhängig — [object Object]
+FAIL nach Ende des Halters ist die Adresse des Tabs wieder frei (ein Halter bleibt maßgeblich, solange er lebt) — [object Object]
+PASS Übernahme lässt keine zweite Regelmenge desselben Tabs zurück — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+RESULT h2_scope_bg FAIL 11/18
+rc=1

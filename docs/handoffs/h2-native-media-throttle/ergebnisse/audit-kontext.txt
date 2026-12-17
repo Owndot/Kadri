@@ -1,0 +1,23 @@
+# Auditprüfer kontext.js (be274d5, unverändert), Aufruf aus der Wurzel des jeweiligen Stands
+## Basis 85cc6d0
+Zwei Ports, Tab 7: beide Adressen zugelassen, nach Trennung nur erste
+Vorschau: bestätigte Menge wächst von 1 auf 2, beim Wechsel lokal geleert, Aufrufe prevScopeLost: 0
+HLS true Beleg verbraucht, Ablauf 1,close,next
+HLS false Beleg verbraucht, Ablauf commit,play
+Exit 0
+## Behebung (Arbeitsstand fix/h2-native-media-throttle)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'fail' !== 'ok'
+
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'fail',
+  expected: 'ok',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Exit 1
+# Abbruch in kontext.js Zeile 28: zweiter Port desselben Tabs mit anderer Adresse erhält „fail“ (gewollte Änderung:
+# eine Adresse je Tab). Die übrigen drei Aussagen (Vorschau, HLS true/false) misst kontext.js damit nicht → INVALID
+# (Vorbedingung des Prüfers). Ersatz: tests/h2n_scope_model_check.js E2–E4, tests/h2_scope_bg_check.js (Tab-Exklusivität).
