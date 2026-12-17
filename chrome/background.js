@@ -285,53 +285,96 @@ function b64(u8) {
 //  - Antwort an das Inhaltsskript nur { t: 'type', type: 'file' | 'hls' | 'dash' | 'unknown' } – keine Köpfe, Bytes,
 //    Adressen oder Cookies
 const TYPE_PROBE_BYTES = 4096, TYPE_PROBE_TIMEOUT_MS = 10000;
-// Höchstens ein angemeldeter Versuch je Adresse (ohne Fragment) in 10 Minuten – auch nach 401/403, Fehler, Abbruch oder
+// Höchstens ein angemeldeter Versuch je Adresse (ohne Fragment) in 10 Minuten (Ausnahme H2: Wiederöffnen nach bestätigter
+// Datei, siehe unten) – auch nach 401/403, Fehler, Abbruch oder
 // Zeitüberschreitung, über Neuladen, Tabs und Neustarts des Service Workers hinweg (NO-GO B-4): Die Sperre liegt im
 // Sitzungsspeicher des Browsers (chrome.storage.session, nur vertrauenswürdige Kontexte der Erweiterung, bestehende
 // Berechtigung „storage“). Er endet mit der Browsersitzung; ein Browserneustart beginnt also leer.
 // Gespeichert wird je Versuch nur ein zweckgebundener SHA-256-Schlüssel der Adresse (keine Adresse, keine Query, kein
-// Cookie, kein Antwortinhalt) mit Zeitpunkt und höchstens einem einschränkenden Ergebnis (hls/dash) – nie 'file' (B-1).
+// Cookie, kein Antwortinhalt) mit Zeitpunkt, gesalzenem Site-Kürzel und höchstens einem einschränkenden Ergebnis (hls/dash)
+// – nie 'file' als Ergebnis (B-1); das Merkmal ok steuert nur die Sperrdauer.
 // Die Reservierung erfolgt serialisiert VOR dem Abruf. Ist die Tabelle mit 256 gültigen Einträgen voll, gibt es keinen
 // neuen Versuch (kein Verdrängen aktiver Sperren). Jeder Speicher- oder Hashfehler: kein Abruf (die Sperre öffnet nie).
-const TYPE_PROBE_TTL_MS = 600000, TYPE_PROBE_SLOTS = 256, TYPE_PROBE_STORE = 'kadriTypeProbeThrottle';
+// H2 P3-3: Schlüssel mit einem zufälligen Salz je Browsersitzung (im selben Sitzungsspeicher; ohne Salz keine Zuordnung
+// gespeicherter Schlüssel zu bekannten Adressen) über die kanonische Adresse (ohne Fragment, ohne leeres „?“). Je Site
+// höchstens 32 der 256 Plätze. Beschädigte Einträge oder Tabellen, fehlendes Salz bei vorhandenen Einträgen: kein Abruf.
+// Einträge aus der Zukunft (Uhr zurückgestellt) gelten als frisch gesperrt (ab jetzt volle Sperrzeit), nie als abgelaufen.
+// Wiederöffnen: War der letzte Versuch eine Datei (internes Merkmal ok – nie an den Aufrufer, nie als Freigabe), darf
+// frühestens 30 s danach ein neuer Versuch erfolgen (wieder ein echter Tipp, wieder ein Abruf, wieder nur dieser Vorgang).
+// Nach Fehler, Abbruch, unbekanntem oder einschränkendem Ergebnis bleibt die Sperre von 10 Minuten.
+const TYPE_PROBE_TTL_MS = 600000, TYPE_PROBE_SLOTS = 256, TYPE_PROBE_SITE_SLOTS = 32, TYPE_PROBE_REOPEN_MS = 30000;
+const TYPE_PROBE_STORE = 'kadriTypeProbeThrottle', TYPE_PROBE_SALT = 'kadriTypeProbeSalt', TYPE_PROBE_SKEW_MS = 5000;
 let typeProbeChain = Promise.resolve();
 function typeProbeSerial(fn) { const p = typeProbeChain.then(fn, fn); typeProbeChain = p.catch(() => {}); return p; }
-async function typeProbeKey(url) {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kadri-media-type-probe\n' + noHash(url)));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+const hex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('');
+async function typeProbeHash(salt, kind, value) {
+  return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kadri-media-type-probe\n' + salt + '\n' + kind + '\n' + value))).slice(0, 40);
+}
+function typeProbeCanon(url) {
+  const x = new URL(url);
+  x.hash = '';
+  if (!x.search) x.search = '';   // „…?“ und „…“ sind ein Platz
+  return x.href;
 }
 async function typeProbeTable() {
   const store = api.storage && api.storage.session;
   if (!store || typeof store.get !== 'function' || typeof store.set !== 'function') throw new Error('kein Sitzungsspeicher');
-  const all = (await store.get(TYPE_PROBE_STORE))[TYPE_PROBE_STORE];
+  const got = await store.get([TYPE_PROBE_STORE, TYPE_PROBE_SALT]);
+  const all = got[TYPE_PROBE_STORE];
+  let salt = got[TYPE_PROBE_SALT];
+  if (all !== undefined && (!all || typeof all !== 'object' || Array.isArray(all))) throw new Error('Tabelle beschädigt');
   const now = Date.now(), t = {};
-  if (all && typeof all === 'object') {
-    for (const k of Object.keys(all)) {
-      const e = all[k];
-      if (e && typeof e.at === 'number' && now - e.at >= 0 && now - e.at <= TYPE_PROBE_TTL_MS) t[k] = e;
-    }
+  let dirty = false;
+  for (const k of Object.keys(all || {})) {
+    const e = all[k];
+    if (!/^[0-9a-f]{40}$/.test(k) || !e || typeof e !== 'object' || typeof e.at !== 'number' || !isFinite(e.at) ||
+        typeof e.s !== 'string') throw new Error('Eintrag beschädigt');
+    if (e.at > now + TYPE_PROBE_SKEW_MS) { t[k] = Object.assign({}, e, { at: now }); delete t[k].ok; dirty = true; }
+    else if (now - e.at <= TYPE_PROBE_TTL_MS) t[k] = e;
+    else dirty = true;
   }
-  return { store, t };
+  if (typeof salt !== 'string' || !/^[0-9a-f]{32}$/.test(salt)) {
+    if (salt !== undefined || Object.keys(all || {}).length) throw new Error('Salz fehlt oder beschädigt');
+    salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    await store.set({ [TYPE_PROBE_SALT]: salt });
+  }
+  return { store, t, salt, dirty, now };
 }
 // → { ok: true, key } (Versuch reserviert) oder { ok: false, type } (gedrosselt/Fehler: kein Abruf)
-function typeProbeReserve(url) {
+function typeProbeReserve(url, site) {
   return typeProbeSerial(async () => {
-    const key = await typeProbeKey(url);
-    const { store, t } = await typeProbeTable();
+    if (typeof site !== 'string' || !site) return { ok: false, type: 'unknown' };
+    const { store, t, salt, dirty, now } = await typeProbeTable();
+    const key = await typeProbeHash(salt, 'url', typeProbeCanon(url));
+    const s = (await typeProbeHash(salt, 'site', site)).slice(0, 16);
     const hit = t[key];
-    if (hit) return { ok: false, type: hit.t === 'hls' || hit.t === 'dash' ? hit.t : 'unknown' };
-    if (Object.keys(t).length >= TYPE_PROBE_SLOTS) return { ok: false, type: 'unknown' };
-    t[key] = { at: Date.now() };
-    await store.set({ [TYPE_PROBE_STORE]: t });
+    const save = async () => { await store.set({ [TYPE_PROBE_STORE]: t }); };
+    if (hit) {
+      if (hit.t === 'hls' || hit.t === 'dash') { if (dirty) await save(); return { ok: false, type: hit.t }; }
+      if (!(hit.ok === 1 && now - hit.at >= TYPE_PROBE_REOPEN_MS)) { if (dirty) await save(); return { ok: false, type: 'unknown' }; }
+      t[key] = { at: now, s };   // Wiederöffnen nach bestätigter Datei: neuer Versuch, Merkmal verbraucht
+      await save();
+      return { ok: true, key };
+    }
+    const keys = Object.keys(t);
+    if (keys.length >= TYPE_PROBE_SLOTS || keys.filter((k) => t[k].s === s).length >= TYPE_PROBE_SITE_SLOTS) {
+      if (dirty) await save();
+      return { ok: false, type: 'unknown' };
+    }
+    t[key] = { at: now, s };
+    await save();
     return { ok: true, key };
   }).catch(() => ({ ok: false, type: 'unknown' }));
 }
-// Nach dem Abruf nur ein einschränkendes Ergebnis vermerken; die Sperre selbst bleibt in jedem Fall bestehen.
+// Nach dem Abruf: einschränkendes Ergebnis (hls/dash) bzw. das interne Merkmal „Datei bestätigt“ vermerken. Die Sperre
+// selbst bleibt in jedem Fall bestehen; das Merkmal gibt nie einen Typ heraus.
 function typeProbeNote(key, type) {
-  if (!key || (type !== 'hls' && type !== 'dash')) return Promise.resolve();
+  if (!key || (type !== 'hls' && type !== 'dash' && type !== 'file')) return Promise.resolve();
   return typeProbeSerial(async () => {
     const { store, t } = await typeProbeTable();
-    if (t[key]) { t[key].t = type; await store.set({ [TYPE_PROBE_STORE]: t }); }
+    if (!t[key]) return;
+    if (type === 'file') t[key].ok = 1; else t[key].t = type;
+    await store.set({ [TYPE_PROBE_STORE]: t });
   }).catch(() => {});
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET', anonymous: false,
@@ -466,6 +509,7 @@ async function typeProbeRead(res, ac) {
 
 // ---------- 1. Anfragen ----------
 api.runtime.onConnect.addListener((port) => {
+  if (port.name === 'kadri-scope') { scopePort(port); return; }   // Abschnitt 2b (ein Verteiler für alle Ports)
   if (port.name !== 'kadri-xhr') return;
   const ac = new AbortController();
   let rule = 0, gone = false, timedOut = false, tm = 0, phaseTimer = 0, started = false;
@@ -496,7 +540,7 @@ api.runtime.onConnect.addListener((port) => {
     // nie ein früheres 'file' – das gehörte einem anderen Dokument, Öffnungsvorgang oder Anmeldezustand.
     let probeKey = '';
     if (probe) {
-      const r = await typeProbeReserve(m.url);   // Reservierung vor dem Abruf, übersteht Neustarts (B-4)
+      const r = await typeProbeReserve(m.url, m.site);   // Reservierung vor dem Abruf, übersteht Neustarts (B-4)
       if (!r.ok) { post({ t: 'type', type: r.type }); return; }
       probeKey = r.key;
     }
@@ -604,6 +648,105 @@ api.runtime.onConnect.addListener((port) => {
     }
   });
 });
+
+// ---------- 2b. Medienabruf-Eingrenzung (H2 P2-1, src/170) ----------
+// Für jeden nativen Start eines Kadri-Players (Typbeleg ≠ späterer Elementabruf): Medienabrufe (resourceType media) im
+// Tab des Absenders nur für die gemeldeten, exakten Adressen; alle anderen Medienabrufe dieses Tabs sind gesperrt – auch
+// Varianten und Stücke einer nativ gestarteten HLS-Liste und jede nicht gemeldete Station einer Weiterleitung. Die Regeln
+// gelten nur für diesen Tab (tabIds), nie für Kadris eigene Abrufe (tabId -1, Regeln 40–84) und keine anderen Arten
+// (fetch/XHR der Seite). Keine neue Berechtigung (declarativeNetRequest besteht).
+// Lebensdauer = Port: Ende des Ports (Schließen, Navigation, Quellwechsel, Fehler) entfernt die Regeln dieses Ports.
+// Neustart des Hintergrunds: Sitzungsregeln bestehen im Browser weiter (die Eingrenzung bleibt wirksam), die Ports
+// nicht. Der Player verbindet sich neu und meldet seine zuletzt bestätigten Adressen; jedes „set“ ersetzt in EINEM
+// Schritt die eigenen und alle verwaisten Regeln desselben Tabs (keine Lücke ohne Sperre). Verwaiste Regeln, die niemand
+// übernimmt, entfernt der Hintergrund SCOPE_GRACE_MS nach seinem Start (bis dahin bleibt der Tab gesperrt: fail closed).
+const SCOPE_ID0 = 900001, SCOPE_ID1 = 999999, SCOPE_URLS = 4, SCOPE_PORTS = 64, SCOPE_GRACE_MS = 15000;
+let scopeNext = SCOPE_ID0, scopePorts = 0, scopeChain = Promise.resolve();
+const scopeLive = new Set();
+const scopeInRange = (r) => r && r.id >= SCOPE_ID0 && r.id <= SCOPE_ID1;
+function scopeSerial(fn) { const p = scopeChain.then(fn, fn); scopeChain = p.catch(() => {}); return p; }
+// Regeln des Bereichs, die keinem lebenden Port gehören (optional nur die eines Tabs)
+function scopeOrphans(rules, tab) {
+  return rules.filter((r) => scopeInRange(r) && !scopeLive.has(r.id) &&
+    (tab === undefined || (r.condition && Array.isArray(r.condition.tabIds) && r.condition.tabIds.length === 1 && r.condition.tabIds[0] === tab)));
+}
+function scopePurgeOrphans() {
+  return scopeSerial(async () => {
+    const dnr = api.declarativeNetRequest;
+    const ids = scopeOrphans(await dnr.getSessionRules()).map((r) => r.id);
+    if (ids.length) await dnr.updateSessionRules({ removeRuleIds: ids });
+  }).catch(() => {});
+}
+setTimeout(scopePurgeOrphans, SCOPE_GRACE_MS);
+function scopeIds(n, taken) {
+  const out = [];
+  for (let tries = 0; out.length < n && tries <= SCOPE_ID1 - SCOPE_ID0; tries++) {
+    const id = scopeNext++;
+    if (scopeNext > SCOPE_ID1) scopeNext = SCOPE_ID0;
+    if (!scopeLive.has(id) && !taken.has(id)) out.push(id);
+  }
+  return out.length === n ? out : null;
+}
+// Exakte Adresse (ohne Fragment, wie der Browser sie anfragt): nur http(s), ohne Zugangsdaten, begrenzt
+function scopeUrl(u) {
+  try {
+    if (typeof u !== 'string' || u.length > 4096) return '';
+    const x = new URL(u);
+    if ((x.protocol !== 'https:' && x.protocol !== 'http:') || x.username || x.password) return '';
+    x.hash = '';
+    return x.href === noHash(u) ? x.href : '';   // nur bereits kanonische Adressen (der Player meldet sie so)
+  } catch (e) { return ''; }
+}
+// Port „kadri-scope“ (verteilt im Listener aus Abschnitt 1; „kadri-scope-wake“ weckt nur den Hintergrund und wird verworfen)
+function scopePort(port) {
+  const sender = port.sender, tab = sender && sender.tab ? sender.tab.id : -1;
+  if (!sender || sender.id !== api.runtime.id || typeof tab !== 'number' || tab < 0 || scopePorts >= SCOPE_PORTS) { try { port.disconnect(); } catch (e) {} return; }
+  scopePorts++;
+  let ids = [], gone = false;
+  const dnr = api.declarativeNetRequest;
+  const reply = (m) => { if (gone) return; try { port.postMessage(m); } catch (e) {} };
+  const drop = () => scopeSerial(async () => {
+    const old = ids; ids = [];
+    if (old.length) { try { await dnr.updateSessionRules({ removeRuleIds: old }); } finally { old.forEach((id) => scopeLive.delete(id)); } }
+  });
+  // Ende genau einmal: Regeln dieses Ports entfernen (Fehler dabei: verwaiste Regeln später bereinigen)
+  const finish = () => {
+    if (gone) return;
+    gone = true; scopePorts--;
+    drop().catch(() => { setTimeout(scopePurgeOrphans, 1000); });
+  };
+  const fail = () => { finish(); try { port.disconnect(); } catch (e) {} };
+  port.onDisconnect.addListener(finish);
+  port.onMessage.addListener(async (m) => {
+    if (!m || gone) return;
+    if (m.t === 'ping') return;   // Lebenszeichen (hält den Hintergrund wach)
+    if (m.t !== 'set' || typeof m.q !== 'number') return;
+    const urls = Array.isArray(m.urls) ? Array.from(new Set(m.urls.map(scopeUrl))) : [];
+    if (!urls.length || urls.length > SCOPE_URLS || urls.some((u) => !u)) { reply({ t: 'fail', q: m.q }); fail(); return; }
+    const ok = await scopeSerial(async () => {
+      if (gone) return false;
+      const before = await dnr.getSessionRules();
+      const nids = scopeIds(1 + urls.length, new Set(before.map((r) => r.id)));
+      if (!nids) return false;
+      const cond = { tabIds: [tab], resourceTypes: ['media'] };
+      const rules = [{ id: nids[0], priority: 2, action: { type: 'block' }, condition: cond }].concat(urls.map((u, i) => ({
+        id: nids[i + 1], priority: 3, action: { type: 'allow' },
+        condition: Object.assign({ regexFilter: '^' + esc(u) + '$', isUrlFilterCaseSensitive: true }, cond),
+      })));
+      // ein Schritt: eigene alte Regeln und verwaiste Regeln dieses Tabs (früherer Hintergrund) durch die neuen ersetzen
+      const remove = Array.from(new Set(ids.concat(scopeOrphans(before, tab).map((r) => r.id))));
+      nids.forEach((id) => scopeLive.add(id));
+      try {
+        await dnr.updateSessionRules({ removeRuleIds: remove, addRules: rules });
+      } catch (e) { nids.forEach((id) => scopeLive.delete(id)); return false; }
+      ids.forEach((id) => scopeLive.delete(id));
+      ids = nids;
+      const have = await dnr.getSessionRules();
+      return rules.every((r) => have.some((h) => canonical(h) === canonical(r)));
+    }).catch(() => false);
+    if (ok && !gone) reply({ t: 'ok', q: m.q }); else { reply({ t: 'fail', q: m.q }); fail(); }
+  });
+}
 
 // ---------- 3. Nachladen bei Bedarf (spart Speicher und Akku auf jeder Seite) ----------
 //  - hls.js (620 KB) erst, wenn ein Stream abgespielt wird

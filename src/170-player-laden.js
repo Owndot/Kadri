@@ -117,6 +117,92 @@
       st.holdOrig = false;
       try { orig.muted = true; orig.pause(); } catch (e) {}
     }
+    // ----- H2 P2-1: Medienabruf-Eingrenzung für jeden nativen Start -----
+    // Ein Typbeleg (eigene oder angemeldete Probe) ist eine Momentaufnahme. Der spätere Abruf des Elements ist ein neuer
+    // Abruf, dessen Antwort der Server frei wählt; loadedmetadata belegt nicht, dass dasselbe Medium kam. Kann der Browser
+    // HLS nativ abspielen, könnte eine als Datei belegte Adresse dem Element eine HLS-Liste liefern, deren Varianten und
+    // Stücke am bewachten hls.js-Loader vorbei geladen würden. Darum lädt Kadri nativ nur unter einer bestätigten
+    // Eingrenzung des Hintergrunds (KADRI_HOOKS.mediaScope → chrome/background.js „kadri-scope“): Medienabrufe dieses
+    // Tabs nur für die freigegebenen Adressen dieses Players, alle anderen gesperrt. Eine Weiterleitung führt nur zu der
+    // Endadresse, an der die eigene Probe die Datei gelesen hat (mediaProbeFinal, ebenfalls exakt freigegeben); jede
+    // andere oder weitere Station endet gesperrt. Ein Neustart des Hintergrunds lässt die Regeln bestehen; der Hook
+    // übernimmt sie mit einem neuen Port (chrome/prelude.js). Fehlt die Eingrenzung, scheitert sie oder endet sie (Port
+    // getrennt ohne bestätigte Übernahme), gibt es keinen bzw. keinen weiteren nativen Abruf (fail closed). Abrufe eines Service Workers der Seite sieht die
+    // Eingrenzung nicht: Kontrolliert einer das Dokument, startet Kadri nicht nativ und beendet ein laufendes natives Laden.
+    // (Userscript-Bau ohne Hintergrund: unverändert, Restrisiko im Bericht H2-H3.)
+    const nativeHls = (() => { try { return !!vid.canPlayType('application/vnd.apple.mpegurl'); } catch (e) { return true; } })();
+    const scopeNeeded = IS_KADRI && nativeHls;
+    const swControlled = () => { try { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) { return true; } };
+    const scopeKey = (u) => { try { const x = new URL(u, location.href); x.hash = ''; return /^https?:$/.test(x.protocol) && x.href.length <= 4096 ? x.href : ''; } catch (e) { return ''; } };
+    const scopeHook = () => (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && typeof KADRI_HOOKS.mediaScope === 'function' ? KADRI_HOOKS.mediaScope : null);
+    const SCOPE_MAX_URLS = 4;
+    const scopeTargets = (u) => { const f = mediaProbeFinal(u); return f ? [u, f] : [u]; };
+    // Darf ein Element dieses Players u jetzt nativ laden? (Hauptplayer nach scopeSet, Vorschau über prevDirectOk)
+    st.nativeScopeHas = (u) => {
+      if (!scopeNeeded) return true;
+      const k = scopeKey(u), sc = st.scope;
+      return !!k && !!sc && sc.ok && sc.urls.has(k) && !swControlled();
+    };
+    // Ersetzt die Freigaben dieses Players durch genau diese Adressen → Promise<bool> (true erst nach Bestätigung)
+    function scopeSet(urls) {
+      if (!scopeNeeded) return Promise.resolve(true);
+      const keys = Array.from(new Set(urls.map(scopeKey)));
+      const no = (why) => { st.scopeWhy = why; return Promise.resolve(false); };
+      if (!keys.length || keys.length > SCOPE_MAX_URLS || keys.some((k) => !k)) return no('Adresse nicht eingrenzbar');
+      if (swControlled()) return no('Service Worker der Seite');
+      const hook = scopeHook();
+      if (!hook) return no('nicht verfügbar');
+      if (!st.scope) {
+        let h = null;
+        try { h = hook(); } catch (e) { h = null; }
+        if (!h) return no('keine Verbindung');
+        const sc = { h: h, urls: new Set(), ok: false, gen: 0 };
+        st.scope = sc;
+        h.onLost(() => { if (st.scope === sc) scopeLost('getrennt'); });
+      }
+      const sc = st.scope, gen = ++sc.gen;
+      sc.ok = false;   // bis zur Bestätigung gilt keine Freigabe dieses Players
+      return Promise.resolve(sc.h.set(keys)).then((ok) => {
+        if (st.scope !== sc || sc.gen !== gen) return false;
+        if (!ok) { scopeLost('nicht bestätigt'); return false; }   // Zustand unsicher: Eingrenzung ganz beenden
+        sc.ok = true; sc.urls = new Set(keys);
+        return true;
+      }, () => { if (st.scope === sc) scopeLost('Fehler'); return false; });
+    }
+    // Vorschau: eine weitere Adresse zu den Freigaben dieses Players (höchstens SCOPE_MAX_URLS)
+    st.nativeScopeAdd = (u) => {
+      if (!scopeNeeded) return Promise.resolve(true);
+      const sc = st.scope;
+      if (sc && !sc.ok) return Promise.resolve(false);   // eine Anfrage läuft (z. B. Start des Hauptplayers): nicht überholen
+      return scopeSet((sc ? Array.from(sc.urls) : []).concat(scopeTargets(u)));
+    };
+    // Eingrenzung beendet: was nativ geladen wurde, sofort stoppen (Hauptplayer → nächste sichere Quelle, Vorschau → nur Zeit)
+    function scopeLost(why) {
+      const sc = st.scope;
+      if (!sc) return;
+      st.scope = null;
+      st.scopeWhy = why;
+      try { sc.h.close(); } catch (e) {}
+      if (vp !== st) return;
+      try { if (st.prevScopeLost) st.prevScopeLost(); } catch (e) {}
+      if (st.nativeOn && st.mode === 'own' && !st.hls) {
+        st.nativeOn = false;
+        try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
+        tryNext();
+      }
+    }
+    function scopeRelease() {
+      const sc = st.scope;
+      st.nativeOn = false;
+      if (!sc) return;
+      st.scope = null;
+      try { sc.h.close(); } catch (e) {}
+    }
+    st.cleanup.push(scopeRelease);
+    if (scopeNeeded) {
+      const onCtl = () => { if (st.scope) scopeLost('Service Worker'); };
+      try { navigator.serviceWorker.addEventListener('controllerchange', onCtl); st.cleanup.push(() => { try { navigator.serviceWorker.removeEventListener('controllerchange', onCtl); } catch (e) {} }); } catch (e) {}
+    }
     // ----- Laden: Quellen der Reihe nach, zuletzt Bild vom Original übernehmen -----
     let metadataSeekPending = false;
     function tryNext() {
@@ -124,6 +210,8 @@
       metadataSeekPending = true;
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
+      scopeRelease();   // jede Freigabe gehört genau einem Ladeschritt
+      st.curViaSession = false;
       while (st.idx < st.sources.length && !playbackAllowed(st.sources[st.idx])) st.idx++;
       if (st.idx >= st.sources.length) { useCapture(); return; }
       const u = st.sources[st.idx++];
@@ -162,7 +250,7 @@
           if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
           ap.left = 0;
           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
-          return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = mediaEvidenceKey(u); return r; });
+          return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = { key: mediaEvidenceKey(u), used: false }; return r; });
         };
         mediaProbe(u).then(viaSession, () => '').then(again, again);
         return;
@@ -223,9 +311,21 @@
         return;
       }
       if (type !== 'file') { tryNext(); return; }   // kein eigener Dateibeleg (auch .mp4 ohne lesbare Probe): nicht nativ
-      commitOwnLoad();
-      vid.src = u;
-      vid.play().catch(() => {});
+      const viaSession = authFileTake(st, u);   // H2 P3-4: ab hier verbraucht, auch wenn der Start scheitert
+      const nativeStart = () => {
+        st.curViaSession = viaSession;   // (H2 P3-6: kein zusätzlicher Vorababruf dieser Adresse, src/180 prefetchExt)
+        st.nativeOn = true;
+        commitOwnLoad();
+        vid.src = u;
+        vid.play().catch(() => {});
+      };
+      if (!scopeNeeded) { nativeStart(); return; }
+      const rev = st.sourceRevision;
+      scopeSet(scopeTargets(u)).then((ok) => {
+        if (!(vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own')) return;
+        if (!ok || !playbackAllowed(u)) { st.scopeWhy = st.scopeWhy || 'nicht bestätigt'; tryNext(); return; }
+        nativeStart();
+      });
     }
     vid.addEventListener('loadedmetadata', () => {
       if (st.mode !== 'own') return;

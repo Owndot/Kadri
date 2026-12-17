@@ -1,0 +1,88 @@
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS T1: {"nativeMaster": 2, "nativeVariant": 0, "ownSrcSet": false, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tt/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}, {"auth": false, "cookies": ["lax"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/tt/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}]}
+OK   T1 (P2-1): angemeldeter Dateibeleg, Element erhält HLS-Master – 0 native Variantenabrufe  – {'nativeMaster': 2, 'nativeVariant': 0}
+MEAS T2: {"nativeMaster": 2, "nativeVariant": 0, "ownSrcSet": false, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}]}
+OK   T2: eigener Dateibeleg, Element erhält HLS-Master – 0 native Variantenabrufe  – {'nativeMaster': 2, 'nativeVariant': 0}
+MEAS P1: {"allow": 1, "block": 1, "decoded": true, "exact": true, "mediaOnly": true, "pageFetch": 206, "previewSrcSame": true, "rules": 2, "tabIds": [157188628]}
+OK   P1: Positivkontrolle MP4 – dekodiert; Regeln: 1 Sperre + 1 Freigabe genau dieser Adresse, nur Medienabrufe, nur dieser Tab  – {'decoded': True, 'rules': [{'action': {'type': 'block'}, 'condition': {'resourceTypes': ['media'], 'tabIds': [157188628]}, 'id': 900005, 'priority': 2}, {'action': {'type': 'allow'}, 'condition': {'isUrlFilterCaseSensitive': True, 'regexFilter': '^http://cdn\\.kadri-a\\.test:8791/videos/p1\\.mp4$', 'resourceTypes': ['media'], 'tabIds': [157188628]}, 'id': 900006, 'priority': 3}]}
+OK   P1: fetch der Seite bleibt unberührt (206); Vorschau lädt dieselbe Adresse unter der Eingrenzung  – {'pageFetch': 206, 'previewSrc': 'http://cdn.kadri-a.test:8791/videos/p1.mp4'}
+MEAS P1 Vorababruf (player-resolve, 2 Bytes): {"n": 1}
+MEAS S1 während: {"otherError": 4, "otherRequests": 0}
+OK   S1: andere Medien der Seite im selben Tab während der Eingrenzung – 0 Abrufe (bewusster Funktionsverlust)  – []
+MEAS S2: {"error": 0, "ownSrc": true, "playing": true, "rulesAfter40s": 2}
+OK   S2: nach 40 s stehen die Regeln noch, das Element behält seine Quelle und spielt fehlerfrei  – {'rules': 2, 'playing': True, 'error': 0}
+MEAS P1 nach Schließen: {"otherRequests": 1, "rules": 0}
+OK   P1/S1: nach dem Schließen keine Eingrenzungsregeln mehr; andere Medien der Seite laden wieder  – {'rules': [], 'other': 1}
+MEAS P2: {"decoded": true, "ext": 1, "native": 0, "previewSrc": false, "rules": 2}
+OK   P2: angemeldete MP4 – genau eine angemeldete Probe, dekodiert unter Eingrenzung (2 Regeln)  – {'decoded': True, 'ext': 1, 'rules': 2}
+OK   P2 (P3-4): die Vorschau erbt den verbrauchten Einmalbeleg nicht (kein src am Vorschauelement)  – {'previewSrc': ''}
+OK   P2 (P3-6): kein zusätzlicher Vorababruf (2 Bytes) der Quelle mit angemeldetem Einmalbeleg  – []
+MEAS R0 sofort: {"decoded": false, "ext": 0, "seit": 12.1}
+OK   R0: sofortiges Wiederöffnen (< 30 s) – kein weiterer angemeldeter Abruf, kein Start mit dem früheren Beleg  – {'decoded': False, 'ext': 0}
+MEAS R1 nach 31 s: {"decoded": true, "ext": 1}
+OK   R1: Wiederöffnen nach 31 s – genau ein neuer angemeldeter Abruf (echter Tipp), dekodiert  – {'decoded': True, 'ext': 1}
+MEAS D1: {"allows": 2, "blocks": 1, "decoded": true, "finalAllowed": true, "nativeFinal": 1, "nativeOther": 0, "probeFinal": 1}
+MEAS D2: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "probeFinal": 1}
+MEAS D3: {"allows": 0, "blocks": 0, "decoded": false, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "probeFinal": 1}
+OK   D1: Weiterleitung A → B (eigene Probe liest B) – dekodiert; Freigaben genau A und B, 1 Sperre; nativer Abruf von B  – {'decoded': True, 'allows': 2, 'blocks': 1, 'probeFinal': 1, 'nativeFinal': 1, 'nativeOther': 0, 'finalAllowed': True}
+OK   D2: Server leitet den nativen Abruf auf ein anderes Ziel C als bei der Probe – C gesperrt (0 native Abrufe), kein Start  – {'decoded': False, 'allows': 0, 'blocks': 0, 'probeFinal': 1, 'nativeFinal': 0, 'nativeOther': 0, 'finalAllowed': False}
+OK   D3: zweistufige Weiterleitung A → B → C – Zwischenstation B gesperrt (0 native Abrufe), kein Start (bewusster Funktionsverlust)  – {'decoded': False, 'allows': 0, 'blocks': 0, 'probeFinal': 1, 'nativeFinal': 0, 'nativeOther': 0, 'finalAllowed': False}
+MEAS M1 angemeldet: {"aborted": [true], "sent": [6356992], "status": [200], "total": 33554432}
+OK   M1 angemeldet: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vor dem Ende abgebrochen (übertragen: MEAS)  – {'sent': [6356992]}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34204)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS M1 eigene Probe: {"aborted": [true], "sent": [7995392], "status": [200], "total": 33554432}
+OK   M1 eigene Probe: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vor dem Ende abgebrochen (übertragen: MEAS)  – {'sent': [7995392]}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34220)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS S3: {"decoded": true, "error": 0, "newIds": true, "otherRequests": 0, "ownSrcAfter": true, "playing": true, "rulesAfter": 2, "rulesBefore": 2, "rulesClosed": 0, "stopped": true, "t0": 1.761, "t1": 7.7751}
+OK   S3: Neustart des Service Workers – Wiedergabe läuft unter übernommener Eingrenzung weiter (gleiche Regeln, neue Kennungen, keine verwaisten)  – {'ownSrc': 'http://cdn.kadri-a.test:8791/videos/s3.mp4', 'playing': True, 't': (1.761, 7.7751), 'error': 0, 'before': [900024, 900025], 'after': [900001, 900002]}
+OK   S3: nach dem Neustart andere Medien des Tabs weiter gesperrt (0 Abrufe); nach dem Schließen keine Regeln  – {'other': [], 'closed': []}
+MEAS S4: {"decoded": true, "nativeAfter": 0, "ownSrcAfter": "", "rulesAfter": "nicht lesbar: Error", "rulesBefore": 2}
+OK   S4: Erweiterung neu geladen (kein neuer Port möglich) – natives Laden endet (kein src, keine weiteren nativen Abrufe)  – {'ownSrc': '', 'native': 0, 'rulesAfter': 'nicht lesbar: Error'}
+MEAS W1 mit SW: {"ownSrc": ""}
+MEAS W1 Gegenkontrolle: {"decoded": true}
+OK   W1: Dokument von einem Service Worker der Seite kontrolliert – kein nativer Start (Gegenkontrolle ohne SW dekodiert)  – {'ownSrc': ''}
+ERGEBNIS: 21 von 21

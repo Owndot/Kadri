@@ -1,0 +1,13 @@
+PASS Positivkontrolle: Trennen nach Bestätigung → genau ein neuer Port mit resume und denselben Adressen, bestätigt → kein onLost — [object Object]
+PASS nach der Übernahme arbeitet set normal weiter (neuer Port, ohne resume) — [object Object],[object Object]
+PASS Übernahme abgelehnt (fail): onLost genau einmal, Hintergrund geweckt — [object Object]
+PASS Übernahme ohne Antwort: nach der Frist (5 s) onLost, vorher nicht — [object Object]
+PASS zweites Trennen während der Übernahme: onLost, kein weiterer Port — [object Object]
+PASS Trennen vor einer Bestätigung: set → false, onLost, kein neuer Port — [object Object]
+PASS nach einer Ablehnung (fail) und Trennen: kein Wiederaufbau, onLost — [object Object]
+PASS neuer Port nicht möglich: onLost — [object Object]
+PASS set während der Übernahme: false
+PASS close durch den Player: Port beendet, kein Wiederaufbau, kein onLost — [object Object]
+PASS Lebendprüfung: runtime.id fehlt (verwaistes Inhaltsskript) → onLost, kein neuer Port; vorher kein onLost (Positivkontrolle) — [object Object]
+PASS Lebenszeichen scheitert → onLost — [object Object]
+RESULT h2_scope_hook PASS 12/12

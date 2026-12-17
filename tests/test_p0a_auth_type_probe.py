@@ -51,10 +51,25 @@ def run(page):
     page.evaluate('() => { log.plays = 0; k.state() && k.closePlayer(); }')
     page.wait_for_timeout(1200)
     s = snap(page)
-    check('K1: Beleg nach 9,5 s – vorher kein eigenes natives Laden, genau ein Hook-Aufruf, danach dekodiert und zurückgegeben',
-          early['ownSrc'] == 0 and early['open'] and n_early == 1 and ok and calls(page) == 1 and s['plays'] == 1,
+    # H2 P3-4 (Erwartung geändert): Der angemeldete Dateibeleg gilt für genau einen nativen Ladevorgang des Hauptplayers.
+    # Die Übergabe an das Original nach dem Schließen sieht ihn nicht mehr – kein Originalstart (bis H1: plays == 1).
+    check('K1: Beleg nach 9,5 s – vorher kein eigenes natives Laden, genau ein Hook-Aufruf, danach dekodiert; '
+          'Original nicht mit dem verbrauchten Beleg gestartet (H2 P3-4)',
+          early['ownSrc'] == 0 and early['open'] and n_early == 1 and ok and calls(page) == 1 and s['plays'] == 0,
           dict(ownSrcBefore=early['ownSrc'], openBefore=early['open'], calls=calls(page), decoded=ok, plays=s['plays'],
                native=S.count('/f/k1.mp4', since, 'video')))
+
+    # Positivkontrolle der Übergabe (H2): derselbe Ablauf, vor dem Schließen ein dokumentweiter Dateibeleg (wie aus einer
+    # eigenen lesbaren Probe) – das Original wird gestartet. Erst damit belegt der folgende Negativfall etwas.
+    u = MS + 'f/k1p.mp4'
+    setup(page, u, 'file')
+    page.evaluate('k.openBrowserPlayer(v, { userTap: true })')
+    okp = wait(page, 'decoded()', timeout=15000)
+    page.evaluate("u => { k.noteMediaType(u, 'file'); log.plays = 0; k.closePlayer(); }", u)
+    page.wait_for_timeout(1200)
+    sp = snap(page)
+    check('K1 Positivkontrolle: dokumentweiter Dateibeleg – Original nach dem Schließen gestartet', okp and sp['plays'] == 1,
+          dict(decoded=okp, plays=sp['plays']))
 
     # Später HLS-Beleg sticht den Dateibeleg: keine Rückgabe
     u = MS + 'f/k1b.mp4'
@@ -64,8 +79,8 @@ def run(page):
     page.evaluate("u => { k.noteMediaType(u, 'hls'); log.plays = 0; k.closePlayer(); }", u)
     page.wait_for_timeout(1200)
     s = snap(page)
-    check('K1: späterer HLS-Beleg nach angemeldetem Dateibeleg – kein Originalstart', ok and s['plays'] == 0 and page.evaluate('u => k.mediaTypeOf(u)', u) == 'hls',
-          dict(decoded=ok, plays=s['plays']))
+    guarded('K1: späterer HLS-Beleg nach angemeldetem Dateibeleg – kein Originalstart', ok and s['plays'] == 0 and page.evaluate('u => k.mediaTypeOf(u)', u) == 'hls',
+            okp and sp['plays'] == 1, dict(decoded=ok, plays=s['plays']), why='Positivkontrolle der Übergabe nicht erfüllt')
 
     # ---------- K2 HLS-Beleg der angemeldeten Probe, Kinder als MPD bekannt ----------
     for name, close_after, label in (('k2', 4000, 'offen 4 s'), ('k2b', 1000, 'Schließen vor der Masterantwort (3 s)')):

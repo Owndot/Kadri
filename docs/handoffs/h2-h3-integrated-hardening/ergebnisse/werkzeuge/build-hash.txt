@@ -1,0 +1,2 @@
+84122ae480031fe69e1f4bb56a10b6e1  -
+# Berechnung: (find dist/test -type f -not -path "*/_metadata/*" | sort | xargs md5sum | md5sum) nach node tools/build.js --test

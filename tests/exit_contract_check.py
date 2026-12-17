@@ -29,9 +29,13 @@ PY = {
     'explicit-exit1':  "check('a', True); done(); sys.exit(1)",
     'check-after-done-fail': "check('a', True); done(); check('nachgereicht', False)",
     'measure':         "measurement_only('Test')",
+    # H3 (N-T-1): Ausnahme in einem Nebenthread, danach done() bzw. explizites sys.exit(0)
+    'thread-exception': "import threading\ncheck('a', True)\nt = threading.Thread(target=lambda: 1/0); t.start(); t.join()\ndone()",
+    'thread-exc-exit0': "import threading\ncheck('a', True)\nt = threading.Thread(target=lambda: 1/0); t.start(); t.join()\ndone(); sys.exit(0)",
 }
 WANT = {'pass': 0, 'fail': 1, 'invalid': 2, 'not-run': 2, 'no-checks': 2, 'no-done': 3, 'early-exit0': 3, 'exit0-after-fail': 1,
-        'crash-before': 1, 'crash-after': 1, 'syntaxerror-js': 1, 'explicit-exit1': 1, 'check-after-done-fail': 1, 'measure': 3}
+        'crash-before': 1, 'crash-after': 1, 'syntaxerror-js': 1, 'explicit-exit1': 1, 'check-after-done-fail': 1, 'measure': 3,
+        'thread-exception': 1, 'thread-exc-exit0': 1}
 with tempfile.TemporaryDirectory() as d:
     for k, body in PY.items():
         f = os.path.join(d, 'case_%s.py' % k.replace('-', '_'))
@@ -53,8 +57,14 @@ with tempfile.TemporaryDirectory() as d:
         'throw': "check('a', true); throw new Error('Absturz');",
         'reject': "(async () => { check('a', true); throw new Error('Absturz async'); })();",
         'no-checks-summary': "summary('x');",
+        # H3 (N-T-1): spätere Zuweisung durch das Prüfprogramm nach einem FAIL bzw. vor summary()
+        'exitcode0-after-fail': "check('a', true); check('b', false); summary('x'); process.exitCode = 0;",
+        'exit0-after-fail': "check('a', true); check('b', false); summary('x'); process.exit(0);",
+        'exit0-before-summary': "check('a', true); process.exit(0);",
+        'exitcode0-pass': "check('a', true); summary('x'); process.exitCode = 0;",
     }
-    JWANT = {'pass': 0, 'fail': 1, 'no-summary': 3, 'hang-free-end': 3, 'throw': 1, 'reject': 1, 'no-checks-summary': 1}
+    JWANT = {'pass': 0, 'fail': 1, 'no-summary': 3, 'hang-free-end': 3, 'throw': 1, 'reject': 1, 'no-checks-summary': 1,
+             'exitcode0-after-fail': 1, 'exit0-after-fail': 1, 'exit0-before-summary': 3, 'exitcode0-pass': 0}
     for k, body in JS.items():
         f = os.path.join(d, 'case_%s.js' % k.replace('-', '_'))
         open(f, 'w').write("const { check, summary } = require(%r);\n%s\n" % (LIB, body))
@@ -81,6 +91,21 @@ with tempfile.TemporaryDirectory() as d:
         r2 = subprocess.run(['node', os.path.join(HERE, chk), os.path.join(d, 'fehlt.js')], capture_output=True, text=True, timeout=60)
         check('%s: fehlende Eingabe (Absturz) → Exitcode ≠ 0' % chk, r2.returncode != 0, r2.returncode)
 
+# H3 (N-T-1): nicht abfangbare Umgehungen (os._exit, process.exit(0), process.exitCode = 0) verwendet kein Prüfprogramm unter
+# tests/ – statisch geprüft (ausgenommen dieser Vertragsprüfer selbst, der sie nur als Fallkörper erzeugt)
+import re
+BYPASS = re.compile(r'os\._exit\(|process\.exit\(\s*0\s*\)|process\.exitCode\s*=\s*0\b')
+hits = []
+for dp, dn, fn in os.walk(HERE):
+    dn[:] = [x for x in dn if x not in ('__pycache__', 'node_modules')]
+    for n in fn:
+        if not n.endswith(('.py', '.js')): continue
+        f = os.path.join(dp, n)
+        if os.path.abspath(f) in (os.path.abspath(__file__), os.path.join(HERE, 'common.py')): continue
+        try: t = open(f, encoding='utf-8', errors='replace').read()
+        except Exception: continue
+        if BYPASS.search(t): hits.append(os.path.relpath(f, ROOT))
+check('statisch: kein Prüfprogramm unter tests/ verwendet os._exit, process.exit(0) oder process.exitCode = 0', not hits, hits[:10])
 pass_ = sum(res)
 print('ERGEBNIS: %d von %d' % (pass_, len(res)))
 sys.exit(0 if res and all(res) else 1)

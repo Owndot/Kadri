@@ -1,0 +1,2 @@
+1001d9b063b42f0257f207921c32e75e  dist/test/content.js
+8215757dfd0471d1dd5a407410caae55  dist/test/background.js

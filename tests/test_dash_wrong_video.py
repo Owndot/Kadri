@@ -21,7 +21,8 @@ cut = scope['cut']
 player = mod('180')
 player_menu = cut(player, '    function dashList(', '    // Gehört der laufende') + cut(
     player, '    function dlMenu(', '    // Tipp: immer die Auswahl')
-diagnose = cut(mod('280'), '  const anonKind = ', '  function diagAnon()')
+# diagVideo (seit 4fb898d von diagFrameSources benutzt) gehört zum Ausschnitt – sonst endet der Prüfer vor jeder Aussage
+diagnose = cut(mod('280'), '  function diagVideo()', '  function videoReport()') + cut(mod('280'), '  const anonKind = ', '  function diagAnon()')
 # Die Annex-I-Fixture stellt anonExt bereits für den Ressourcenbeobachter bereit.
 diagnose = diagnose[:diagnose.index('  const anonExt = ')] + diagnose[diagnose.index('  const anonCount = '):]
 units = (cut(mod('040'), '  function dashSummaryOf(', '  try {\n    new PerformanceObserver(')

@@ -1,0 +1,4 @@
+OK   Seite verbietet Bild-in-Bild: mit Kadri trotzdem erlaubt, Kamera-Verbot bleibt  – [True, True, False]
+OK   … Knopf öffnet das kleine Fenster  – True
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 3 von 3

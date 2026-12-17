@@ -1,0 +1,7 @@
+OK   Ein Probe-GET je Adresse (Fragment ohne Wirkung), Range bytes=0-4095  – {'result': ['file', 'file', 'file'], 'gets': 1, 'range': 'bytes=0-4095'}
+OK   Einmaladresse: Probe ist der erste Abruf und verbraucht sie (gemessen), Befund HLS, keine native Freigabe  – {'gets': 2, 'probe': 'hls', 'type': 'hls', 'start': False, 'second': 403}
+OK   Range ignoriert (Server sendet 200 mit 341917 Bytes): ein GET, Befund aus den ersten Bytes, Lesen danach abgebrochen  – {'gets': 1, 'contentLength': 341917, 'probe': 'file', 'type': 'file'}
+OK   503 bei der Probe: unbelegt (claimed-file), 30 s keine Wiederholung, keine Freigabe  – {'gets': 1, 'a': '', 'b': '', 'type': 'claimed-file', 'start': False}
+OK   Nach Ablauf (31 s): erneute Probe ohne CORS unlesbar, weiterhin claimed-file, keine Freigabe  – {'gets': 2, 'c': '', 'type': 'claimed-file', 'start': False}
+OK   Nach Verdrängung aus dem Probecache: zweite Probe derselben Adresse (gemessen), Befund HLS bleibt, keine Freigabe  – {'gets': 2, 'a': 'hls', 'b': 'hls', 'type': 'hls', 'start': False}
+ERGEBNIS: 6 von 6

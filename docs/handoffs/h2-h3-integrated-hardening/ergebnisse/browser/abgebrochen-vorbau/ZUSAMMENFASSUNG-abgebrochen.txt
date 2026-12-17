@@ -1,0 +1,32 @@
+0 test_abort.py ERGEBNIS: 12 von 12 FAIL=0 INVALID=0 19s
+0 test_attack.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 22s
+0 test_basic.py ERGEBNIS: 7 von 7 FAIL=0 INVALID=0 22s
+0 test_dash_alt.py ERGEBNIS: 12 von 12 FAIL=0 INVALID=0 6s
+1 test_dash_backfill.py ERGEBNIS: 21 von 23 FAIL=2 INVALID=0 5s
+0 test_dash_fp.py ERGEBNIS: 32 von 32 FAIL=0 INVALID=0 3s
+0 test_dash_gate.py ERGEBNIS: 122 von 122 FAIL=0 INVALID=0 2s
+0 test_dash_mpd.py ERGEBNIS: 63 von 63 FAIL=0 INVALID=0 2s
+0 test_dash_dl.py ERGEBNIS: 29 von 29 FAIL=0 INVALID=0 26s
+0 test_dash_plan_window.py ERGEBNIS: 28 von 28 FAIL=0 INVALID=0 2s
+1 test_dash_start_unknown.py ERGEBNIS: 12 von 18 FAIL=6 INVALID=0 5s
+0 test_dash_msg.py ERGEBNIS: 23 von 23 FAIL=0 INVALID=0 26s
+0 test_dash_wrong_video.py ERGEBNIS: 25 von 25 FAIL=0 INVALID=0 5s
+0 test_dash_urlparam.py ERGEBNIS: 32 von 32 FAIL=0 INVALID=0 10s
+0 test_dash_bind.py ERGEBNIS: 30 von 30 FAIL=0 INVALID=0 47s
+0 test_detect.py ERGEBNIS: 4 von 4 FAIL=0 INVALID=0 8s
+0 test_diag_prod_ext.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 6s
+0 test_diag_privacy.py ERGEBNIS: 49 von 49 FAIL=0 INVALID=0 12s
+0 test_dnr_scope.py ERGEBNIS: 15 von 15 FAIL=0 INVALID=0 6s
+0 test_facebook.py ERGEBNIS: 6 von 6 FAIL=0 INVALID=0 11s
+0 test_dl_sheet.py ERGEBNIS: 41 von 41 FAIL=0 INVALID=0 46s
+0 test_fbpip.py ERGEBNIS: 5 von 5 FAIL=0 INVALID=0 9s
+0 test_direct_dl.py ERGEBNIS: 87 von 87 FAIL=0 INVALID=0 68s
+0 test_frame_ui.py ERGEBNIS: 61 von 61 FAIL=0 INVALID=0 42s
+0 test_guard.py ERGEBNIS: 69 von 69 FAIL=0 INVALID=0 33s
+1 test_fbown.py ERGEBNIS: 11 von 13 FAIL=2 INVALID=0 80s
+Terminated
+Terminated
+Terminated
+143 test_h1_trusted_tap_ext.py  FAIL=0 INVALID=0 53s
+143 test_h1_cookie_context_ext.py  FAIL=0 INVALID=0 55s
+143 test_h1c_download_contract_ext.py  FAIL=0 INVALID=0 50s

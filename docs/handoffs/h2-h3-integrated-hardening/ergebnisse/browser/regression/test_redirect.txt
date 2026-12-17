@@ -1,0 +1,26 @@
+FAIL eigene Seite: Cookie und Authorization kommen an  – [{'id': 'bqq9v5wwcla', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8790/hdr?tag=a1'}, [{'tag': 'a1', 'host': 'a.test:8790', 'cookie': '', 'auth': '', 'ref': ''}]]
+FAIL Weiterleitung innerhalb der Seite (cdn.a.test): Cookie kommt an  – [{'id': 'zrm7anecumd', 'status': 200, 'text': 'ok', 'finalUrl': 'http://cdn.a.test:8790/hdr?tag=c1'}, [{'tag': 'c1', 'host': 'cdn.a.test:8790', 'cookie': '', 'auth': '', 'ref': ''}]]
+OK   Weiterleitung zu b.test: dort weder Cookie noch Authorization  – [{'id': 'xrq2ovjjtg', 'status': 200, 'text': 'ok', 'finalUrl': 'https://b.test:8792/hdr?tag=b1'}, [{'tag': 'b1', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]]
+FAIL Gegenprobe ohne Regel: der Browser allein schickte den Cookie von b.test mit  – [{'tag': 'b0', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]
+OK   … Regel wieder da: wieder nichts  – [{'tag': 'b2', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]
+OK   direkt an b.test (fremde Seite): ohne Anmeldung  – [{'id': 'j3abqpcx96c', 'status': 200, 'text': 'ok', 'finalUrl': 'https://b.test:8792/hdr?tag=b3'}, [{'tag': 'b3', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]]
+OK   alter Helfer-Port: gesperrt, nie erreicht  – [[{'id': 'j8j6a7jg9g', 'error': 'nicht erlaubt: Adresse im eigenen Netz', 'code': 'guard'}, {'id': 'hb93a6b5gio', 'error': 'nicht erlaubt: Adresse im eigenen Netz', 'code': 'guard'}, {'id': '5ol5zw182en', 'error': 'nicht erlaubt: Adresse im eigenen Netz', 'code': 'guard'}, {'id': 'dp2u7brggr', 'error': 'nicht erlaubt: Adresse im eigenen Netz', 'code': 'guard'}], []]
+OK   gleichzeitige Weiterleitung ins eigene Netz: gesperrt, Ziel nie erreicht  – [[{'id': 'z85vbflkps', 'error': 'Failed to fetch', 'code': 'network'}, {'id': 'do8e6exasvm', 'error': 'Failed to fetch', 'code': 'network'}, {'id': 'dkgpd0ac3es', 'error': 'Failed to fetch', 'code': 'network'}, {'id': 'eu48oh7lxg', 'error': 'Failed to fetch', 'code': 'network'}], []]
+OK   Medienserver: die eigene Anfrage geht durch  – {'id': 't69spnmqw4a', 'status': 200, 'text': 'ok', 'finalUrl': 'http://127.0.0.1:8790/slow?ms=2000'}
+OK   … gleichzeitige fremde Weiterleitung auf denselben Server: gesperrt  – [{'id': 'v6dinbmivcn', 'error': 'Failed to fetch', 'code': 'network'}, []]
+OK   Medienserver: eigene Dateien mit Anmeldung erreichbar  – {'id': 'i0m3v2ic2oq', 'status': 200, 'text': 'ok', 'finalUrl': 'http://127.0.0.1:8790/hdr?tag=l1'}
+OK   Weiterleitung des Medienservers (unerwartet): gesperrt  – [{'id': '6u2to1vxvsi', 'error': 'Failed to fetch', 'code': 'network'}, []]
+OK   exact URL: legitimate request reached server  – [{'tag': 'exact-grant', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': ''}]
+OK   exact URL: both contexts entered while headers held
+OK   exact URL: concurrent foreign redirect blocked  – [{'id': 'oedqk4g4bm', 'error': 'Failed to fetch', 'code': 'network'}, [{'tag': 'exact-grant', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': ''}]]
+OK   B credential request is active  – [{'tag': 'b-active', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]
+OK   credentials: both contexts entered while headers held
+OK   parallel B request does not authorize A redirect  – [{'id': 'quqcdzn7dc9', 'status': 200, 'text': 'ok', 'finalUrl': 'https://b.test:8792/hdr?tag=b-parallel'}, [{'tag': 'b-parallel', 'host': 'b.test:8792', 'cookie': '', 'auth': '', 'ref': ''}]]
+OK   ohne Schutzregeln: keine Anfrage hinaus  – [{'id': '225f0qr3eho', 'error': 'nicht erlaubt: Schutzregeln fehlen', 'code': 'protection'}, []]
+OK   … auch nicht zum alten Helfer-Port  – [{'id': 'q63hj9e3d2r', 'error': 'nicht erlaubt: Adresse im eigenen Netz', 'code': 'guard'}, []]
+OK   Regeln wieder setzbar: Anfragen gehen wieder  – {'id': 'yj2z9kg6ey', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8790/hdr?tag=f2'}
+OK   native cleanup failure leaves a confirmed orphan, request fails closed  – [{'id': '6w7xlp6exla', 'error': 'Schutzregeln konnten nicht zurückgesetzt werden', 'code': 'protection'}, {'failed': True, 'orphan': True}]
+OK   repeated native DNR failure prevents the next network request  – {'id': 'zmmw505we5', 'error': 'nicht erlaubt: Schutzregeln fehlen', 'code': 'protection'}
+OK   successful native recovery removes orphan before foreign redirect  – {'id': 'xawghz1lxb', 'error': 'Failed to fetch', 'code': 'network'}
+OK   native recovery resumes requests and clears temporary grants/credentials  – [{'id': 'k2qf5blau1', 'status': 200, 'text': 'ok', 'finalUrl': 'http://a.test:8790/hdr?tag=recovery-normal'}, {'orphan': False, 'exemptions': []}]
+ERGEBNIS: 22 von 25

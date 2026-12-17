@@ -245,16 +245,31 @@ const strip = () => (rules.get(80) || { condition: {} }).condition.excludedReque
   msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/storefail.mp4'));
   storeFail = false;
   ok('B-4 Speicherfehler: kein Abruf, unknown (das Limit öffnet sich nicht)', calls.length === n0 && msgs[0] && msgs[0].type === 'unknown', { fetched: calls.length - n0, msgs });
-  // TTL
+  // TTL – H2 (Wiederöffnen): Die volle Sperre von 10 min gilt für jeden Versuch ohne bestätigte Datei (hier 403). Nach einer
+  // bestätigten Datei ist ein neuer Versuch frühestens nach 30 s möglich (eigener Fall darunter; tests/h2_probe_throttle_check.js).
+  respond = answer(403, FTYP);
   n0 = calls.length;
   await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
   clockShift = 599000;
   await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
   const before = calls.length - n0;
+  respond = answer(206, FTYP);
   clockShift = 601000;
   msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/ttl.mp4'));
   clockShift = 0;
-  ok('B-4 Sperrzeit: nach 9:59 kein Abruf, nach 10:01 ein neuer zulässiger Versuch', before === 1 && calls.length - n0 === 2 && msgs[0] && msgs[0].type === 'file', { before, total: calls.length - n0 });
+  ok('B-4 Sperrzeit ohne bestätigte Datei (403): nach 9:59 kein Abruf, nach 10:01 ein neuer zulässiger Versuch', before === 1 && calls.length - n0 === 2 && msgs[0] && msgs[0].type === 'file', { before, total: calls.length - n0 });
+  // H2 Wiederöffnen nach bestätigter Datei: vor 30 s gesperrt (kein früheres file als Ergebnis), ab 30 s genau ein neuer Abruf
+  n0 = calls.length;
+  await req(tab('https://www.example.com/'), probe('https://cdn.example.com/reopen.mp4'));
+  clockShift = 29000;
+  const early = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/reopen.mp4'));
+  const beforeR = calls.length - n0;
+  clockShift = 31000;
+  msgs = await req(tab('https://www.example.com/'), probe('https://cdn.example.com/reopen.mp4'));
+  clockShift = 0;
+  ok('H2 Wiederöffnen nach bestätigter Datei: nach 29 s kein Abruf (unknown), nach 31 s genau ein neuer Abruf (file)',
+    beforeR === 1 && early[0] && early[0].type === 'unknown' && calls.length - n0 === 2 && msgs[0] && msgs[0].type === 'file',
+    { beforeR, early: early[0] && early[0].type, total: calls.length - n0 });
   // voll: aktive Einträge werden nicht verdrängt
   respond = answer(403, FTYP);
   for (let i = 0; i < 300; i++) await req(tab('https://www.example.com/'), probe('https://cdn.example.com/full/' + i + '.mp4'), 200);

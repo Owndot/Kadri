@@ -239,9 +239,11 @@
   // nicht indiziert (nicht prüfbar) – keine eigene Dauerschätzung hier.
   // win undefined: aus demselben Modell berechnen (dashPlanWindows), sonst nicht prüfbar.
   function dashSegmentIndex(parsed, mpdUrl, uq, win) {
-    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '', noplan: 0, planLimit: false, planNone: false };
+    const out = { reps: [], single: 0, overflow: false, multi: false, urlparam: '', noplan: 0, planLimit: false, planNone: false, combos: null, time: false };
     if (!parsed || !parsed.root || typeof mpdUrl !== 'string') return out;
     if (win === undefined) win = typeof dashPlanWindows === 'function' ? dashPlanWindows(parsed, mpdUrl) : null;
+    // H3 (N-B4-1): zulässige vollständige Projektionen für die Kombinationsprüfung der Bindung (src/038 dashComboAdmitted)
+    if (win && win.plan && Array.isArray(win.plan.combos)) out.combos = win.plan.combos;
     // P0-B NO-GO B4: Fenster NUR aus der zulässigen Planmitgliedschaft (src/039 dfpPlanAdmit, win.plan) – je Darstellung UND
     // Teil-Auswahl der BaseURL-Kette; ein bloßes Manifestfenster (ohne plan) genügt nicht (fail-closed)
     const admit = win && win.plan && win.plan.admit instanceof Map ? win.plan.admit : null;
@@ -287,10 +289,15 @@
           const seen = new Set();
           rAlts.forEach((alt) => {
             if (out.reps.length >= DASH_IDX.records) { out.overflow = true; return; }
+            if (dashBudgetSpent()) { out.time = true; return; }
+            const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;
+            const inPlan = !!w && Number.isSafeInteger(w.first) && Number.isSafeInteger(w.count) && w.first >= 0 && w.count > 0;
+            // H3 (R-PERF): ohne Planmitgliedschaft wird der Eintrag nie verwendet – den (teuren) Stückindex nur so lange bauen,
+            // bis feststeht, dass es überhaupt eine erkennbare Stückfolge ohne Plan gibt (planNone braucht nur das)
+            if (!inPlan && out.noplan > 0) { out.noplan++; return; }
             const rec = dashIndexRep(r, a, per, alt.base, g, gs, alt.sel.join(';'), out, upq && upq[g] === true ? upQuery : null);
             if (!rec) return;
-            const w = admit ? admit.get(g + '|' + alt.sel.join(';')) : null;
-            if (!w || !Number.isSafeInteger(w.first) || !Number.isSafeInteger(w.count) || w.first < 0 || w.count <= 0) { out.noplan++; return; }
+            if (!inPlan) { out.noplan++; return; }
             rec.lo = w.first; rec.hi = w.first + w.count;   // Planfenster [lo, hi)
             // gleiche Adressen über verschiedene Alternativen: einmal (die erste Alternative in Dokumentreihenfolge)
             const sig = rec.mode === 'list' ? 'L|' + Array.from(rec.list.keys()).join('\n') + '|' + rec.init : rec.re.source + '|' + rec.init;
@@ -303,7 +310,9 @@
     });
     // P0-B NO-GO B4: Stückfolgen wären erkennbar, aber keine Darstellung gehört zu einem zulässigen Helper-Plan (Format, Aufbau,
     // Grenzen, zu viele Projektionen): eigener Grund statt „nicht prüfbar“/„keine Treffer“ (src/046 E2/no-plan)
-    out.planNone = out.reps.length === 0 && out.noplan > 0;
+    // H3 (R-PERF): Zeitbudget überschritten → nichts indiziert (nicht prüfbar), nie ein Teilindex
+    if (out.time || dashBudgetLate()) { out.time = true; out.overflow = true; out.reps = []; out.combos = null; }
+    out.planNone = out.reps.length === 0 && out.noplan > 0 && !out.time;
     return out;
   }
   // Eintrag einer Darstellung für EINE Basis (src/038 vor S4b-6: die einzige) – null, wenn keine Stückfolge erkennbar
@@ -351,13 +360,13 @@
                 rep.times = new Map();
                 let t = 0, n = 0;
                 const ss = dashKids(tl, 'S');
-                for (let k = 0; k < ss.length && n < DASH_IDX.timeline; k++) {
+                for (let k = 0; k < ss.length && n < DASH_IDX.timeline && !dashBudgetSpent(); k++) {
                   const S = ss[k], d = Number(S.getAttribute('d'));
                   if (S.getAttribute('t') != null) t = Number(S.getAttribute('t'));
                   let rr = Number(S.getAttribute('r') || 0);
                   if (!(d > 0) || !isFinite(t)) break;
                   if (rr < 0) { const nx = ss[k + 1] && ss[k + 1].getAttribute('t') != null ? Number(ss[k + 1].getAttribute('t')) : NaN; rr = isFinite(nx) ? Math.max(0, Math.ceil((nx - t) / d) - 1) : DASH_IDX.timeline; }
-                  for (let j = 0; j <= rr && n < DASH_IDX.timeline; j++) { rep.times.set(String(t), n++); t += d; }
+                  for (let j = 0; j <= rr && n < DASH_IDX.timeline && !dashBudgetSpent(); j++) { rep.times.set(String(t), n++); t += d; }
                 }
               } else rep.dur = Number(tplAttr(chain, 'duration')) || 0;
               if (!rep.times && !(rep.dur > 0)) { out.single++; return null; }
@@ -456,6 +465,32 @@
   // DASH_RECENT ms. Drei irgendwann beobachtete benachbarte Nummern (alt + neu) binden nicht. Sonst ambiguous mit Grund.
   // Zeitliche Nähe allein bindet nie. (Sehr lange Stücke – über ~20 s – können so ambiguous bleiben: bewusst vorsichtig.)
   const DASH_RUN = 3, DASH_RECENT = 20000, DASH_SPAN = 45000;
+  // H3 (R-PERF): hartes Zeitbudget für die Auswertung eines gelesenen MPD auf dem Hauptthread (Abdruck mit Planmitgliedschaft
+  // src/039, Stückindex dashSegmentIndex, Vorprüfung dashGateFor). Überschreitung ist klebrig und immer fail-closed: kein
+  // Abdruck (Grund time-limit), kein Index (nicht prüfbar) – nie ein Teilergebnis, das lockerer wäre als das vollständige.
+  // Geprüft wird in den Schleifen über Elemente, Stücke und Projektionen (je 256 Schritte ein Blick auf die Uhr).
+  const DASH_BUDGET = Object.freeze({ fp: 200, index: 200, gate: 200 });
+  const dashBudget = { end: Infinity, n: 0, over: false };
+  function dashBudgetStart(ms) { dashBudget.end = performance.now() + ms; dashBudget.n = 0; dashBudget.over = false; }
+  function dashBudgetStop() { const over = dashBudget.over; dashBudget.end = Infinity; dashBudget.n = 0; dashBudget.over = false; return over; }
+  function dashBudgetSpent() {
+    if (dashBudget.over) return true;
+    if (dashBudget.end === Infinity || (++dashBudget.n & 255)) return false;
+    if (performance.now() > dashBudget.end) dashBudget.over = true;
+    return dashBudget.over;
+  }
+  // Endprüfung mit Blick auf die Uhr: ein Ergebnis, das erst nach Fristablauf fertig ist, gilt nie (auch ohne Schleifenblick)
+  function dashBudgetLate() {
+    if (!dashBudget.over && dashBudget.end !== Infinity && performance.now() > dashBudget.end) dashBudget.over = true;
+    return dashBudget.over;
+  }
+  // Ein Aufruf mit Budget: fn() läuft mit Frist, danach ist die Frist wieder aufgehoben; over = Frist überschritten
+  function dashWithBudget(ms, fn) {
+    dashBudgetStart(ms);
+    let v, over = false;
+    try { v = fn(); } finally { over = dashBudgetStop(); }
+    return { v: v, over: over };
+  }
   // P0-B NO-GO B3: EINE dokumentbezogene, monotone Zeitachse für Medienepochen und Stückabrufe – dieselbe wie Resource Timing
   // (timeOrigin + startTime/responseEnd). Die Wanduhr (Date.now) wird für DASH-Evidenz nie verwendet und nie mit dieser Achse
   // gemischt. Läuft die Achse (Testuhr, Fehler der Umgebung) je zurück oder ist sie nicht lesbar, gilt für dieses Dokument
@@ -474,14 +509,28 @@
   // (keine/unsichere Epoche: from 0, NaN oder Infinity) zählt nichts.
   const dashFromValid = (x) => typeof x === 'number' && isFinite(x) && x > 0;
   function dashHitAdmit(h, from, now) {
-    if (!h || !dashFromValid(from) || typeof now !== 'number' || !isFinite(now)) return false;
+    // H3 (N-B3-1): eine gebrochene Achse schließt jede Zuordnung – auch innerhalb der Auswertung, die den Bruch erst bemerkt
+    if (dashClockBroken || !h || !dashFromValid(from) || typeof now !== 'number' || !isFinite(now)) return false;
     const s = h.s, t = h.t;
     return typeof s === 'number' && isFinite(s) && s > 0 && typeof t === 'number' && isFinite(t) && s > from && s <= t && t <= now;
+  }
+  // H3 (N-B4-1): Gibt es EINE zulässige vollständige Projektion (src/039 dfpPlanAdmit combos), die alle getroffenen
+  // Darstellungen anbietet und deren Auswahl die vereinigte Teilauswahl der Treffer enthält? Ohne Projektionsliste ist nur eine
+  // Bindung über genau EINE Darstellung prüfbar (ihre Teilauswahl ist für sich im Index zugelassen); über mehrere: nein.
+  function dashComboAdmitted(combos, pick, reps) {
+    if (!Array.isArray(combos)) return reps.size <= 1;
+    return combos.some((c) => {
+      if (!c || !(c.pick instanceof Map) || !(c.reps instanceof Set)) return false;
+      for (const r of reps) if (!c.reps.has(r)) return false;
+      for (const [k, v] of pick) if (!c.pick.has(k) || String(c.pick.get(k)) !== v) return false;
+      return true;
+    });
   }
   // c.now wird nicht mehr verwendet: „jetzt“ ist immer dashNow() (dieselbe Achse wie die Abrufe)
   function dashBindDecision(c) {
     const res = {}, now = dashNow(), from = c.from, vid = c.video || {};
-    const fromOk = dashFromValid(from);
+    // H3 (N-B3-1): bemerkt erst DIESES dashNow() einen Achsenbruch, ist schon diese Auswertung unsicher
+    const fromOk = dashFromValid(from) && !dashClockBroken;
     const runOf = (xs) => { let best = 0, cur = 0, prev = -2; xs.forEach((x) => { cur = x === prev + 1 ? cur + 1 : 1; prev = x; if (cur > best) best = cur; }); return best; };
     // längste Folge je Darstellung innerhalb eines Zeitfensters [Ende − DASH_SPAN, Ende]; Enden = Abrufzeiten.
     // any: über alle Fenster; recent: nur Fenster, deren Ende höchstens DASH_RECENT zurückliegt
@@ -522,7 +571,7 @@
       if (m.urlparam) { r.reason = 'urlparam'; return; }   // S4b-8: Annex I nicht (sicher) auswertbar – keine Bindung
       if (m.noplan) { r.reason = 'kein-plan'; return; }   // P0-B NO-GO B4: kein zulässiger Helper-Plan – keine Planfenster
       if (!m.checkable || m.overflow) { r.reason = 'nicht-pruefbar'; return; }
-      if (!fromOk || !isFinite(now)) { r.reason = 'epoche-unsicher'; return; }   // keine sichere Medienepoche: nicht prüfbar
+      if (!fromOk || !isFinite(now) || dashClockBroken) { r.reason = 'epoche-unsicher'; return; }   // keine sichere Medienepoche: nicht prüfbar
       if (!n) { r.reason = unknown ? 'start-unknown' : 'keine-treffer'; return; }
       // S4b-6: Alternative (BaseURL) der Treffer – je Darstellung genau eine (kein stiller CDN-Wechsel in einer Folge),
       // über alle Darstellungen widerspruchsfrei (gleiche Wahl für gemeinsame Ebenen); daraus die Auswahl für den Helfer
@@ -537,6 +586,8 @@
       if (competing) { r.reason = 'alt-competing'; return; }
       const order = (x, y) => { const kx = 'mpsr'.indexOf(x[0]), ky = 'mpsr'.indexOf(y[0]); return kx !== ky ? kx - ky : (Number(x.slice(1)) || 0) - (Number(y.slice(1)) || 0); };
       r.alt = Array.from(pick.keys()).sort(order).map((k) => k + ':' + pick.get(k)).join(';');
+      // H3 (N-B4-1): die vereinigte Auswahl muss zu EINER zulässigen vollständigen Projektion gehören (sonst kein Plan)
+      if (!dashComboAdmitted(m.combos, pick, new Set(by.keys()))) { r.reason = 'kein-plan'; return; }
       // keine zusammenhängende Serie: entweder nie (zu-wenig-folge) oder nur früher (nicht-aktiv, z. B. Werbung vorher)
       if (co.any < DASH_RUN) { r.reason = 'zu-wenig-folge'; return; }
       if (vid.othersPlaying) { r.reason = 'mehrere-videos'; return; }

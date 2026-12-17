@@ -285,6 +285,12 @@
       if (m) mediaPut(ctx, x.u, m[1], m[2], m[3], m[4], q(x.u));
       else if (!/^MP4 mit Ton/.test(how)) mediaPut(ctx, x.u, 'page-metadata', 'near', 'ambiguous', ['near'], q(x.u));
     });
+    // Gesperrte DASH-Manifeste nur als Beobachtung (nie gebunden): Rolle und Zuordnung für Diagnose und DASH-Ebenen.
+    // Auswahl, Wiedergabe und Ausgabe sperren sie weiter über mediaSourceAllowed.
+    ((r && r.dashSeen) || []).forEach((x) => {
+      const m = MEDIA_HOW.find((e) => e[0].test(String(x.how || '')));
+      if (m && m[1] === 'network') mediaPut(ctx, x.u, m[1], m[2], m[3] === 'bound' ? 'ambiguous' : m[3], m[4]);
+    });
     try { dashObserveFor(v, ctx); } catch (e) {}
     return ctx;
   }

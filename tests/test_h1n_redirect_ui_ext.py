@@ -221,6 +221,9 @@ def main():
                                               ('U3 Positivkontrolle A → www.A', AW, AW, False, False)]:
                     if N.need(label, sd):
                         pg = fresh(pg); player_stage(ctx, pg, label, md, sd, mb, sb)
+                # H2: Die Medienabruf-Eingrenzung (900001–999999) lebt so lange wie Kadris Player – zuerst die letzte Seite
+                # schließen; danach gilt weiterhin: nur Grundstellung (also auch keine Eingrenzungsregel mehr)
+                pg = fresh(pg); time.sleep(1.5)
                 N.final_rules(sw, 'U')
             finally:
                 ctx.close()

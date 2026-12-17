@@ -30,6 +30,9 @@
     'AudioChannelConfiguration', 'Location', 'PatchLocation', 'EventStream', 'InbandEventStream', 'FailoverContent', 'Preselection',
     'ProducerReferenceTime', 'UTCTiming']);
   const dfpFail = (reason) => { const e = new Error(reason); e.dfp = reason; throw e; };
+  // H3 (R-PERF): Zeitbudget (src/038 dashBudgetSpent) – Überschreitung ist ein fataler Grund wie eine Strukturgrenze
+  const dfpTick = () => { if (typeof dashBudgetSpent === 'function' && dashBudgetSpent()) dfpFail('time-limit'); };
+  const dfpTimeOver = (e) => !!e && e.dfp === 'time-limit';
   const dfpTrim = (s) => String(s).replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');   // nur XML-Leerraum (nicht JS-trim)
 
   // ---------- Zahlen (DashNum) ----------
@@ -283,7 +286,7 @@
         if (t.length > DFP.MAX_TEXT) dfpFail('text-length');
         me.text = t;
       }
-      for (let c = el.firstElementChild; c; c = c.nextElementSibling) visit(c, me, depth + 1);
+      for (let c = el.firstElementChild; c; c = c.nextElementSibling) { dfpTick(); visit(c, me, depth + 1); }
     };
     if (++cnt.elements > DFP.MAX_ELEMENTS) dfpFail('limits');
     const root = dfpEl('MPD', attrsOf(top));
@@ -632,11 +635,11 @@
           line('r.unsupported', r.templateExtra.length ? r.templateExtra.join(',') : null);
           if (r.tl) {
             line('r.timeline', String(r.tlCount));
-            for (let k = 0; k < r.tlCount; k++) line('r.S', (r.tl[k * 3] === null ? '-' : String(r.tl[k * 3])) + ',' + r.tl[k * 3 + 1] + ',' + r.tl[k * 3 + 2]);
+            for (let k = 0; k < r.tlCount; k++) dfpTick(), line('r.S', (r.tl[k * 3] === null ? '-' : String(r.tl[k * 3])) + ',' + r.tl[k * 3 + 1] + ',' + r.tl[k * 3 + 2]);
           }
           if (r.list) {
             line('r.list', String(r.list.length) + (r.listRanges ? ',ranges' : ''));
-            for (let k = 0; k < r.list.length; k++) out('r.SegmentURL=' + dfpEsc(r.list[k]) + '|' + dfpEsc(r.listRange ? r.listRange[k] : null) + '\n');
+            for (let k = 0; k < r.list.length; k++) dfpTick(), out('r.SegmentURL=' + dfpEsc(r.list[k]) + '|' + dfpEsc(r.listRange ? r.listRange[k] : null) + '\n');
           }
         });
       });
@@ -740,6 +743,7 @@
     if (r.tl !== null) {
       let end = -1;
       for (let k = 0; k < r.tlCount; k++) {
+        dfpTick();
         let t = r.tl[k * 3];
         const d = r.tl[k * 3 + 1], rr = r.tl[k * 3 + 2];
         if (d <= 0) return ex('zero-duration');
@@ -793,6 +797,7 @@
     for (const [t, d, cnt] of runs) {
       maxD = Math.max(maxD, d);
       for (let j = 0; j < cnt; j++) {
+        dfpTick();
         const s0 = t + j * d - pto, e0 = s0 + d;   // exakt: t + d·cnt ≤ 2^53−1 geprüft
         if (e0 <= 0 || s0 >= ceilT) continue;
         if (first < 0) first = ord + j;
@@ -840,7 +845,8 @@
       const tree = dfpTree(parsed.root.ownerDocument);
       const m = dfpModel(tree, documentUrl, DFP_FIRST);
       const gate = dfpGate(m, m.ctx);
-      return dfpWithPlan(dfpWindows(m), dfpPlanAdmit(tree, documentUrl, m, gate));
+      const w = dfpWithPlan(dfpWindows(m), dfpPlanAdmit(tree, documentUrl, m, gate));
+      return typeof dashBudgetLate === 'function' && dashBudgetLate() ? null : w;
     } catch (e) { return null; }
   }
   // P0-B NO-GO B4 (F-B4-1..4): Planmitgliedschaft wie der gepinnte Helper. Ein Stück kann nur zu einer Folge beitragen, wenn
@@ -852,7 +858,11 @@
   // Mehr als DFP_PROJ vollständige Projektionen: konservativ KEINE Fenster (limit) – nichts zählt, dokumentiert.
   const DFP_PROJ = 64;
   function dfpPlanAdmit(tree, documentUrl, m0, gate0) {
-    const admit = new Map(), out = { admit: admit, projections: 0, admitted: 0, limit: false };
+    // H3 (N-B4-1): combos = jede zulässige VOLLSTÄNDIGE Projektion mit ihrer Auswahl (Schlüssel → Index) und den Darstellungen,
+    // die sie anbietet. Eine Bindung über Treffer mehrerer Darstellungen ist nur zulässig, wenn EINE dieser Projektionen alle
+    // getroffenen Darstellungen und die vereinigte Auswahl der Treffer enthält (src/038 dashBindDecision) – sonst ergäben zwei
+    // je für sich zulässige Teilprojektionen eine Gesamtauswahl, die der Helfer ablehnt.
+    const admit = new Map(), out = { admit: admit, projections: 0, admitted: 0, limit: false, combos: [] };
     const keys = [];
     if (m0.baseAlts) keys.push(['m', m0.baseAlts.length]);
     m0.periods.forEach((p) => { if (p.baseAlts) keys.push(['p' + p.index, p.baseAlts.length]); });
@@ -872,6 +882,9 @@
       const wins = dfpWindows(m);
       if (!wins) return;
       out.admitted++;
+      const reps = new Set();
+      gate.video.concat(gate.audio).forEach((o) => { if (wins[o.index] && m.reps[o.index]) reps.add(o.index); });
+      out.combos.push({ pick: new Map(pick), reps: reps });
       gate.video.concat(gate.audio).forEach((o) => {
         const w = wins[o.index], r = m.reps[o.index];
         if (!w || !r) return;
@@ -885,9 +898,13 @@
     for (let n = 0; n < total; n++) {
       const pick = new Map(keys.map((k, i) => [k[0], idx[i]]));
       const sel = keys.map((k, i) => k[0] + ':' + idx[i]).join(';');
-      try { const m = dfpModel(tree, documentUrl, dfpSelection(sel)); take(m, dfpGate(m, m.ctx), pick); } catch (e) { /* Projektion abgelehnt */ }
+      dfpTick();
+      // (H3 R-PERF: eine Zeitüberschreitung ist keine Ablehnung dieser Projektion – sie beendet die ganze Auswertung)
+      try { const m = dfpModel(tree, documentUrl, dfpSelection(sel)); take(m, dfpGate(m, m.ctx), pick); } catch (e) { if (dfpTimeOver(e)) throw e; }
       for (let i = keys.length - 1; i >= 0; i--) { if (++idx[i] < keys[i][1]) break; idx[i] = 0; }
     }
+    // (eine in dfpGate abgefangene Überschreitung der letzten Projektion: klebrig, hier fatal – nie ein Teilplan)
+    if (typeof dashBudgetLate === 'function' && dashBudgetLate()) dfpFail('time-limit');
     return out;
   }
   // Planfenster (Manifest, FIRST-Projektion – Diagnose/Abgleich) mit der zulässigen Planmitgliedschaft als nicht aufzählbarer
@@ -1054,7 +1071,9 @@
       // P0-B B4: Planfenster je Darstellung aus GENAU dieser Expansion (dieselbe wie Vorprüfung und Helfer-Plan) – für den
       // Stückindex (src/038): nur Stücke in [first, first+count) können zu einer Folge beitragen.
       // P0-B NO-GO B4: dazu die zulässige Planmitgliedschaft über alle vollständigen BaseURL-Projektionen (win.plan)
-      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: dfpWithPlan(dfpWindows(m), dfpPlanAdmit(root, documentUrl, m, gate)) };
+      const win = dfpWithPlan(dfpWindows(m), dfpPlanAdmit(root, documentUrl, m, gate));
+      if (typeof dashBudgetLate === 'function' && dashBudgetLate()) dfpFail('time-limit');   // H3 R-PERF: auch eine abgefangene Überschreitung
+      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: win };
     } catch (e) {
       return { error: e && e.dfp ? e.dfp : 'internal' };
     }
@@ -1070,11 +1089,17 @@
       const t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
       dfpPrescan(t);
       const tree = dfpTree(parsed.root.ownerDocument);
-      if (alt === null || alt === undefined) { const m0 = dfpModel(tree, documentUrl, null); return dfpGate(m0, m0.ctx); }
+      if (alt === null || alt === undefined) {
+        const m0 = dfpModel(tree, documentUrl, null), g0 = dfpGate(m0, m0.ctx);
+        if (typeof dashBudgetLate === 'function' && dashBudgetLate()) dfpFail('time-limit');
+        return g0;
+      }
       // wie dashplan v2: erst das ganze MPD (alle Alternativen), dann die Projektion der Auswahl
       dfpModel(tree, documentUrl, DFP_FIRST);
       const m = dfpModel(tree, documentUrl, dfpSelection(alt));
-      return dfpGate(m, m.ctx);
+      const g = dfpGate(m, m.ctx);
+      if (typeof dashBudgetLate === 'function' && dashBudgetLate()) dfpFail('time-limit');
+      return g;
     } catch (e) {
       return fatal(e && e.dfp ? e.dfp : 'internal');
     }

@@ -2,7 +2,8 @@
 # beobachtete Stückabrufe in Folge (je Darstellung) – nie über zeitliche Nähe. Video per MSE aus fMP4-Stücken.
 # Fälle: BaseURL-Kette (MPD ohne Endung, nur Content-Type), SegmentTimeline ($Time$), SegmentList, Namensraum-Präfix
 # (dash:MPD), MPD unter einer .m3u8-Adresse (Inhalt schlägt Adresse), konkurrierende MPDs, zu wenige Stücke, Stücke aus
-# einem Web-Worker (unsichtbar → ambiguous), kein MPD (feed mit eingebettetem dash:MPD → verworfen), Medienwechsel.
+# einem Web-Worker (unsichtbar → ambiguous), kein MPD (feed mit eingebettetem dash:MPD → verworfen; auch unter einer .mpd-Adresse:
+# keine Beobachtung ohne gültig gelesenes MPD, H3; ebenso eine nie gelesene .mpd-Adresse), Medienwechsel.
 # Diagnose Stufe 1: Beobachter-Zählung (getrennt vom Zeitleisten-Puffer) und stufenweiser MPD-Abgleich – Stücke mit
 # abweichender Query, gleichem Pfad auf anderem Host oder Zeiten außerhalb der Zeitleiste werden gezählt, binden aber nie.
 # Geprüft über den Hinweis im Download-Menü (kein Angebot!) und die anonymisierte Diagnose (Treffer, Grund).
@@ -49,6 +50,10 @@ CASES = {
                 'extra': ['/y/f/seg000.m4s', '/y/f/seg001.m4s', '/y/f/seg002.m4s']},
     'worker':  {'mpd': ['/y/w/manifest'], 'play': 'num:/y/segs/', 'worker': True},
     'notmpd':  {'mpd': ['/y/n/feed'], 'play': 'num:/y/segs/'},
+    # H3 (Beobachtung ≠ Zulassung): Adresse MIT .mpd-Endung, deren Text kein MPD ist – nie gültig gelesen, also auch keine Beobachtung
+    'notmpdx': {'mpd': ['/y/n/feed.mpd'], 'play': 'num:/y/segs/'},
+    # … und eine .mpd-Adresse, die nie gelesen wurde (404): Endung allein ist keine Beobachtung
+    'unread':  {'mpd': ['/y/n/gone.mpd'], 'play': 'num:/y/segs/'},
     'switch':  {'mpd': ['/y/c/manifest'], 'play': 'num:/y/segs/', 'switch': 'num:/y/z/'},
     # Identität über die Query: zwei MPDs mit gleichem Pfad, andere Query; Stücke gleichen Pfads mit ?video=A
     'qtwo':    {'mpd': ['/y/q/manifest.mpd?video=A', '/y/q/manifest.mpd?video=B'], 'play': 'num:/y/q/:?video=A'},
@@ -62,6 +67,7 @@ MPDS = {'/y/c/manifest': mpd(TPL_NUM, base='/y/segs/'), '/y/t/manifest.mpd': mpd
         '/y/p/manifest': mpd(TPL_NUM.replace('<Seg', '<dash:Seg').replace('<Rep', '<dash:Rep'), base='/y/segs/', prefix='dash'),
         '/y/h/stream.m3u8': mpd(TPL_NUM, base='/y/segs/'), '/y/k1/manifest.mpd': mpd(TPL_NUM, base='/y/segs/'),
         '/y/k2/manifest.mpd': mpd(TPL_NUM, base='/y/segs/'), '/y/f/manifest.mpd': mpd(TPL_NUM), '/y/w/manifest': mpd(TPL_NUM, base='/y/segs/'),
+        '/y/n/feed.mpd': ('<?xml version="1.0"?><feed xmlns:dash="%s"><title>x</title><dash:MPD type="static"><dash:Period/></dash:MPD></feed>' % NS).encode(),
         '/y/n/feed': ('<?xml version="1.0"?><feed xmlns:dash="%s"><title>x</title><dash:MPD type="static"><dash:Period/></dash:MPD></feed>' % NS).encode()}
 PAGE = '''<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>DASH</title></head>
 <body style="margin:0;background:#000"><video id=v muted autoplay playsinline style="width:100%%;height:100vh;display:block"></video><script>
@@ -217,6 +223,12 @@ with sync_playwright() as p:
     open_case('notmpd'); it = hint(); dg = diag()
     check('kein MPD (feed mit eingebettetem dash:MPD, Content-Type DASH): verworfen und gezählt, kein Manifest-Eintrag, kein DASH-Hinweis',
           'MPD-Texte verworfen: not-mpd ×1' in dg and 'dash:manifest' not in dg and 'DASH-Stückprüfung' not in dg and not any('DASH' in x for x in it), (it, lines(dg)))
+    open_case('notmpdx'); it = hint(); dg = diag()
+    check('H3: kein MPD unter einer .mpd-Adresse (Text verworfen, nie gültig gelesen): verworfen und gezählt, kein Manifest-Eintrag (keine Beobachtung), kein DASH-Hinweis',
+          'MPD-Texte verworfen: not-mpd ×1' in dg and 'dash:manifest' not in dg and 'DASH-Stückprüfung' not in dg and not any('DASH' in x for x in it) and anon(dg), (it, lines(dg)))
+    open_case('unread'); it = hint(); dg = diag()
+    check('H3: .mpd-Adresse nie gelesen (404): keine Beobachtung – kein Manifest-Eintrag, keine Stückprüfung, kein DASH-Hinweis',
+          'dash:manifest' not in dg and 'DASH-Stückprüfung' not in dg and not any('DASH' in x for x in it) and anon(dg), (it, lines(dg)))
     open_case('switch', played=2); time.sleep(1.0); it = hint(); dg = diag()
     check('Medienwechsel (neues Medium ohne Stücke dieses MPD): die alten Treffer zählen nicht mehr – nicht gebunden', not any(x in it for x in OFFERS)
           and re.search(r'DASH-Stückprüfung 1/1: Treffer 0 .* Ergebnis ambiguous \(keine-treffer\)', dg) and 'Bindung bound(' not in dg, (it, lines(dg)))

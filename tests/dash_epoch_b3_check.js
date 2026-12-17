@@ -290,4 +290,42 @@ const has = (w, k) => typeof w.E[k] === 'function';
   const e = w.E.dashEpochOf(v);
   ok('B3-33 Epoche trägt Generation und Sicherheitsangabe (gen ganzzahlig, safe true nach echtem loadstart, from = at)', Number.isInteger(e.gen) && e.safe === true && e.from === e.at, e);
 }
+// ---------- H3: N-B3-1 (Achsenbruch erst im dashNow() derselben Auswertung) ----------
+{
+  const w = world(), v = w.video();
+  at(w, 200000); w.fire('loadstart', v); at(w, 201000);
+  const hs = [hitAt(0, 200100, 200150), hitAt(1, 200200, 200250), hitAt(2, 200300, 200350)];
+  const ctl = w.decide(v, hs);
+  ok('B3-H1 Kontrolle: sichere Epoche, drei Folgestücke → bound', ctl.state === 'bound' && ctl.hits === 3, ctl);
+  // Grenze noch sicher gelesen (dashFromOf), dann springt die Achse zurück – bemerkt erst im dashNow() der Auswertung
+  const from = w.E.dashFromOf(v);
+  at(w, 200900);
+  const r = w.E.dashBindDecision({ manifests: [{ key: 'M', hits: hs, duration: 0, checkable: true }], from: from, video: { duration: 0, othersPlaying: false } }).M;
+  ok('B3-H2 N-B3-1: Achsenbruch im dashNow() derselben Auswertung → diese Auswertung epoche-unsicher, 0 Treffer', r.state !== 'bound' && r.reason === 'epoche-unsicher' && r.hits === 0, { from, r });
+  ok('B3-H3 N-B3-1: dashHitAdmit nach dem Bruch → nie zulässig (gemeinsamer Vertrag aller Verbraucher)', has(w, 'dashHitAdmit') && w.E.dashHitAdmit({ s: ORIGIN + 200950, t: ORIGIN + 200960 }, ORIGIN + 200000, ORIGIN + 201000) === false);
+}
+// ---------- H3: N-B3-2 (Seitenwechsel macht eine unsichere Epoche nicht wieder sicher) ----------
+{
+  const w = world(), v = w.video();
+  at(w, 210000); w.fire('loadstart', v);
+  at(w, 210100); w.fire('loadstart', v, { isTrusted: false });   // synthetisch: Epoche unsicher
+  at(w, 210200); if (has(w, 'dashNavMark')) w.E.dashNavMark();   // pushState der Seite, kein Medienereignis
+  const e = w.E.dashEpochOf(v);   // Seitenwechsel erkannt (Grenze = jetzt); danach angefragte Stücke
+  at(w, 211000);
+  const r = w.decide(v, [hitAt(0, 210300, 210350), hitAt(1, 210400, 210450), hitAt(2, 210500, 210550)]);
+  ok('B3-H4 N-B3-2: synthetisches Ereignis, dann Seitenwechsel ohne Medienereignis → Epoche bleibt unsicher, keine Bindung', has(w, 'dashNavMark') && e.by === 'navigation' && e.safe === false && r.state !== 'bound' && r.hits === 0, { e, r });
+  at(w, 212000); w.fire('loadstart', v);   // echtes Medienereignis
+  at(w, 213000);
+  const r2 = w.decide(v, [hitAt(0, 212100, 212150), hitAt(1, 212200, 212250), hitAt(2, 212300, 212350)]);
+  ok('B3-H5 N-B3-2 Positivkontrolle: erst ein echtes loadstart macht die Epoche wieder sicher → bound', r2.state === 'bound' && r2.hits === 3, r2);
+}
+{
+  const w = world(), v = w.video();
+  at(w, 220000); w.fire('loadstart', v);
+  at(w, 220200); if (has(w, 'dashNavMark')) w.E.dashNavMark();   // Seitenwechsel aus sicherer Epoche
+  const e = w.E.dashEpochOf(v);
+  at(w, 221000);
+  const r = w.decide(v, [hitAt(0, 220300, 220350), hitAt(1, 220400, 220450), hitAt(2, 220500, 220550)]);
+  ok('B3-H6 Kontrolle: Seitenwechsel aus sicherer Epoche → neue sichere Generation ab Erkennen, danach angefragte Stücke binden', e.by === 'navigation' && e.safe === true && r.state === 'bound', { e, r });
+}
 summary('B3 Medienepochen');

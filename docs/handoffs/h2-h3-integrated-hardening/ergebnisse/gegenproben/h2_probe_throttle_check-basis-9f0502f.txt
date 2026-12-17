@@ -1,0 +1,28 @@
+PASS Positivkontrolle: erster Versuch reserviert — [object Object]
+PASS zweiter Versuch derselben Adresse gesperrt (unknown, kein Abruf) — [object Object]
+FAIL kanonisch: „#…“, „?“ und „?#…“ teilen den Platz der Adresse (gesperrt) — [object Object],[object Object],[object Object]
+PASS Gegenkontrolle: andere Query ist eine andere Adresse (reserviert) — [object Object]
+PASS Wiederöffnen: nach bestätigter Datei vor 30 s gesperrt — [object Object]
+FAIL Wiederöffnen: nach 30 s ein neuer Versuch (Positivkontrolle) — [object Object]
+PASS Wiederöffnen: danach sofort wieder gesperrt (Merkmal verbraucht, kein früheres file als Ergebnis) — [object Object]
+PASS gespeichert wird nie ein Typ „file“ (nur das interne Merkmal ok) — {"kadriTypeProbeThrottle":{"4f30b520c55a7454239acc07a025318749553c92":{"at":1800000000000}}}
+PASS HLS-Befund: nach 60 s weiterhin kein Abruf, Ergebnis hls — [object Object]
+PASS ohne bestätigte Datei: nach 30 s und genau 10 min gesperrt — [object Object],[object Object]
+PASS ohne bestätigte Datei: nach Ablauf der 10 min neuer Versuch (Positivkontrolle) — [object Object]
+FAIL je Site höchstens 32 Plätze: 32 reserviert, der 33. gesperrt — [object Object]
+PASS Gegenkontrolle: eine andere Site erhält weiter einen Platz — [object Object]
+PASS Gesamtgrenze: 256 Plätze belegt, ein weiterer (neue Site) gesperrt — [object Object]
+FAIL beschädigt (Tabelle kein Objekt): kein Abruf — [object Object]
+FAIL beschädigt (Tabelle Feld): kein Abruf — [object Object]
+FAIL beschädigt (Eintrag ohne Zeit): kein Abruf — [object Object]
+FAIL beschädigt (Eintrag mit Text-Zeit): kein Abruf — [object Object]
+FAIL beschädigt (fremder Schlüssel): kein Abruf — [object Object]
+FAIL beschädigt (Eintrag ohne Site): kein Abruf — [object Object]
+FAIL Salz fehlt bei vorhandenen Einträgen bzw. ist beschädigt: kein Abruf (kein neues Salz, das alte Sperren entwerten würde) — [object Object],[object Object]
+FAIL Uhr zurückgestellt: Eintrag aus der Zukunft sperrt sofort und die volle Sperrzeit ab jetzt — [object Object],[object Object]
+PASS Uhr zurückgestellt: nach der vollen Sperrzeit ab Erkennung wieder ein Versuch (Positivkontrolle) — [object Object]
+FAIL Salz je Browsersitzung: dieselbe Adresse ergibt in zwei Sitzungen verschiedene Schlüssel — c039d2c8bf5da1a6e3f3849953cd6a649d481107,c039d2c8bf5da1a6e3f3849953cd6a649d481107
+PASS gespeichert: weder Adresse, Pfad, Query noch Host (nur gesalzene Schlüssel, Zeit, Site-Kürzel) — {"c039d2c8bf5da1a6e3f3849953cd6a649d481107":{"at":1800000000000}}
+PASS Speicherfehler (lesen bzw. schreiben): kein Abruf — [object Object],[object Object]
+FAIL ohne Site des Dokuments: kein Abruf — [object Object]
+RESULT h2_probe_throttle FAIL 14/27

@@ -1,0 +1,14 @@
+OK   vor Menü erreicht keinen neuen Playlistrequest  – {'known': True, 'requests': 0, 'mainEvents': 0, 'offered': False, 'auto': True}
+OK   altes Menü erreicht keinen neuen Playlistrequest  – {'known': True, 'requests': 0, 'mainEvents': 0, 'offered': False, 'auto': True}
+OK   automatisch erreicht keinen neuen Playlistrequest  – {'known': True, 'requests': 0, 'mainEvents': 1, 'offered': False, 'auto': True}
+OK   verspätet erreicht keinen neuen Playlistrequest  – {'known': True, 'requests': 0, 'mainEvents': 1, 'offered': False, 'auto': True}
+OK   Initiale Wahl lässt bekannte hohe Variante aus  – {'requests': 0}
+OK   MPD-Veto gilt nach erneutem Öffnen
+OK   MPD-Veto gilt nach Quellwechsel in neuer Medien-Epoche  – {'epochBefore': 4, 'epochAfter': 5, 'requests': 0}
+OK   HLS-Vorschau dekodiert mit erlaubter Variante, MPD bleibt gesperrt  – {'requests': 0, 'previewEvents': 0}
+OK   Erlaubter manueller Wechsel mit separater Query dekodiert
+OK   Erlaubter automatischer Wechsel dekodiert
+OK   Zentrale Grenze umfasst alternative Audio- und Untertitel-Playlists  – {'Audio': 0, 'Untertitel': 0}
+OK   Interner Master-Retry prüft die nachträgliche Klassifikation  – {'initialAndRetry': 1}
+OK   MP4-Positivkontrolle dekodiert
+ERGEBNIS: 13 von 13

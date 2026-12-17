@@ -307,7 +307,8 @@
   //    Beobachtungsbeginn ('beobachtet') bzw. erster Blick auf eine geänderte Quelle ('quellwechsel', auch '' → Quelle);
   //    gefundene Elemente erhalten eigene Listener (Ereignisse im Shadow-DOM erreichen das Dokument nicht).
   //  - kadri-ls (page.js, seitengesteuert) ist NUR Diagnose: keine Rückdatierung, keine Übernahme, nie ein Treffer.
-  //  - Seitenwechsel (src/040 checkNav → dashNavMark): neue Generation 'navigation' ab dem Erkennen.
+  //  - Seitenwechsel (src/040 checkNav → dashNavMark): neue Generation 'navigation' ab dem Erkennen; sie übernimmt die
+  //    Unsicherheit der vorigen Epoche (H3 N-B3-2) und macht sie nie selbst wieder sicher.
   //  Zugehörigkeit eines Abrufs: src/038 dashHitAdmit (Anfragebeginn streng nach der Grenze, Antwortende nicht in der Zukunft).
   const dashEpoch = new WeakMap(), dashEpochLs = new WeakMap(), dashEpochEv = new WeakSet(), dashEpochEl = new WeakSet();
   let dashGenSeq = 0, dashNavGen = 0, dashNavT = 0;
@@ -355,7 +356,9 @@
     dashEpochNote(v);
     let r = dashEpoch.get(v);
     if (!r) r = { gen: 0, t: NaN, by: 'unbekannt', src: '', nav: dashNavGen, safe: false };
-    else if (r.nav !== dashNavGen) r = dashEpochNew(v, 'navigation', true, r.src);
+    // H3 (N-B3-2): ein Seitenwechsel beginnt eine neue Generation, macht aber eine unsichere Epoche (synthetisches Ereignis)
+    // nicht wieder sicher – das kann nur ein echtes Medienereignis oder ein selbst beobachteter Quellwechsel
+    else if (r.nav !== dashNavGen) r = dashEpochNew(v, 'navigation', r.safe, r.src);
     const safe = r.safe && !dashClockBroken && isFinite(r.t) && r.t > 0;
     return { from: safe ? r.t : Infinity, by: r.by, at: r.t, gen: r.gen, safe: safe };
   }
@@ -371,7 +374,7 @@
     const res = dashBindDecision({
       manifests: list.map((e) => ({ key: e.key, hits: e.p.dashHits || [], duration: e.p.dash.type === 'static' ? e.p.dash.duration : 0,
         checkable: !!(e.p.dashIdx && e.p.dashIdx.reps.length), overflow: !!(e.p.dashIdx && e.p.dashIdx.overflow), urlparam: (e.p.dashIdx && e.p.dashIdx.urlparam) || '',
-        noplan: !!(e.p.dashIdx && e.p.dashIdx.planNone) })),
+        noplan: !!(e.p.dashIdx && e.p.dashIdx.planNone), combos: e.p.dashIdx ? e.p.dashIdx.combos : null })),
       from: dashFromOf(v), video: { duration: v.duration, othersPlaying: others } });
     return { list: list, res: res };
   }
@@ -499,7 +502,14 @@
     // Alle anderen Seiten: Liste möglicher Quellen, die beste zuerst.
     // Was der Web-Player GERADE lädt (Netzwerk) ist zuverlässiger als Angaben in der Seitenbeschreibung.
     const list = [];
-    const add = (url, how) => { if (mediaSourceAllowed(url) && !list.some((x) => x.u === url)) list.push({ u: url, how: how }); };
+    // Gesperrte DASH-Manifeste (src/045) nie in die Auswahlliste – nur als Beobachtung für Registry und Diagnose (r.dashSeen).
+    const dashSeen = [];
+    const add = (url, how) => {
+      if (!url || list.some((x) => x.u === url)) return;
+      if (mediaSourceAllowed(url)) list.push({ u: url, how: how });
+      // (nur ein tatsächlich gelesenes, gültiges MPD – eine bloße Typangabe oder ein verworfener Text ist kein Manifest)
+      else if (mediaIsDashManifest(url) && dashSummaryOf(url) && dashSeen.length < 8 && !dashSeen.some((x) => x.u === url)) dashSeen.push({ u: url, how: how });
+    };
     const single = countEligible() <= 1;
     // Seite A: komplette MP4 mit Ton zuerst (beste Qualität vorn), der Stream nur als Ausweich
     if (PH && phCache && phCache.length) phCache.forEach((c) => add(c.u, 'MP4 mit Ton' + (c.res ? ' · ' + c.res + 'p' : '')));
@@ -537,6 +547,7 @@
       list.forEach((x) => { delete x.c; delete x.i; });
     }
     r.list = list.slice(0, 8);
+    r.dashSeen = dashSeen;
     if (r.list.length) { r.best = r.list[0].u; r.how = r.list[0].how; }
     return r;
   }

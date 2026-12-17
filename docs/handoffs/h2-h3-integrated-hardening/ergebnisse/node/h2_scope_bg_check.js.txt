@@ -1,0 +1,16 @@
+PASS Positivkontrolle: set bestätigt (ok) – 1 Sperre, 2 exakte Freigaben, nur Medien, nur Tab 7 — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block
+PASS Port getrennt: Regeln des Ports entfernt — 
+PASS Zugangsdaten, mehr als 4 Adressen, nicht kanonisch (Schema/Host groß): fail, Port beendet, keine Regel — [{"t":"fail","q":1},{"t":"fail","q":1},{"t":"fail","q":1},true]
+PASS Absender nicht Kadri bzw. ohne Tab: Port sofort getrennt, keine Regel
+PASS Neustart: Sitzungsregeln des Tabs bestehen weiter (Eingrenzung wirkt ohne Port fort) — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+PASS Übernahme: set bestätigt, genau 1 Sperre + 1 Freigabe, neue Kennungen (verwaiste ersetzt) — [object Object]
+PASS Übernahme in EINEM Schritt: kein Zwischenzustand ohne Sperre für den Tab — 5
+PASS Frist nach dem Start: übernommene Regeln bleiben — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+PASS danach Port getrennt: alles entfernt — 
+PASS ohne Übernahme: verwaiste Regeln bis zur Frist bestehend (kein anderer Tab entfernt sie), danach entfernt; lebende Regeln anderer Tabs bleiben — [object Object]
+PASS Frist-Timer ist SCOPE_GRACE_MS = 15 s (keine sofortige Bereinigung beim Start)
+PASS neuer Hintergrund: belegte Kennungen verwaister Regeln übersprungen (kein Fehler „doppelte Kennung“) — [object Object]
+PASS Ergänzen: ok, alte Freigaben in EINEM Schritt ersetzt, Sperre durchgehend — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,allow:^http://cdn\.kadri-a\.test/v/2\.mp4$,block
+PASS Regelfehler: fail, Port beendet, keine Regeln — [object Object]
+PASS Übernahme lässt keine zweite Regelmenge desselben Tabs zurück — allow:^http://cdn\.kadri-a\.test/v/1\.mp4$,block
+RESULT h2_scope_bg PASS 15/15

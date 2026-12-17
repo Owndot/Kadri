@@ -14,11 +14,16 @@ Pfade:
                           (delay: vor dem Kopf; slowbody: Kopf sofort, Körper erst nach ms)
   /m/<n>.mp4              HLS-Hauptliste (eine abspielbare Variante /hls2/a/index.m3u8); auth= wie oben
   /hls2/...               tests/web/hls2
-  /r/<n>?to=URL&code=302  Weiterleitung (code 302/307)
+  /r/<n>?to=URL&code=302  Weiterleitung (code 302/307); nativeto=URL: native Elementabrufe (ohne Origin, nicht bytes=0-4095) dorthin (H2)
   /sw2/<n>.mp4            sitzungsabhängig: mit Cookie sess2 echte MP4, ohne einen HLS-Master (Content-Type video/mp4,
                           kein CORS) mit der Variante /v2/<n>.m3u8
   /v2/<n>.m3u8            Variante: CORS-Leser (Origin vorhanden) erhalten MPD-Text, native Abrufe die echte Medienplaylist
                           (tests/web/hls2/a, Stücke unter /v2/)
+  /tt/<n>.mp4             H2 P2-1 (angemeldet): Seitenprobe 403, Typprobe der Erweiterung echte MP4 (206), jeder andere
+                          (native) Abruf ein HLS-Master (video/mp4, kein CORS) mit der Variante /v2/<n>.m3u8
+  /tta/<n>.mp4            H2 P2-1 (unangemeldet): Seitenprobe (CORS) echte MP4, native Abrufe der HLS-Master wie /tt/
+  /swpage?src=URL         Seite wie /page, registriert zusätzlich den Service Worker /swk.js (leitet alle Abrufe weiter,
+                          clients.claim) und lädt sich einmal neu, bis er das Dokument kontrolliert (window.swctl)
   /top?frame=URL[&sandbox=1]   Hauptseite mit iframe (Drittkontext); sandbox=1: sandbox="allow-scripts" (opake Herkunft)
   /multi?src=URL&alt=URL,URL...  Seite mit <video src> und weiteren <source>-Kandidaten
   /page?…&mark=URL,URL    die Seite liest diese Adressen per CORS-fetch (page.js meldet sie Kadri)
@@ -132,6 +137,29 @@ class H(http.server.BaseHTTPRequestHandler):
             alts = ''.join('<source src="%s" type="video/mp4">' % a.replace('"', '%22') for a in q.get('alt', '').split(',') if a)
             body = (PAGE % q.get('src', '').replace('"', '%22')).replace('></video>', '>' + alts + '</video>')
             return self.out(200, body.encode(), 'text/html; charset=utf-8')
+        if u.path == '/swpage':
+            body = (PAGE % q.get('src', '').replace('"', '%22')).replace('</script>',
+                    'window.swctl = !!navigator.serviceWorker.controller; if (!swctl) navigator.serviceWorker.register("/swk.js").then(() => navigator.serviceWorker.ready).then(() => { if (!navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => location.reload()); });</script>')
+            return self.out(200, body.encode(), 'text/html; charset=utf-8')
+        if u.path == '/swk.js':
+            return self.out(200, b"self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{ if (e.request.mode !== 'navigate') e.respondWith(fetch(e.request)); });",
+                            'application/javascript', False)
+        if u.path.startswith('/tt/') or u.path.startswith('/tta/'):
+            name = u.path.rsplit('/', 1)[1].rsplit('.', 1)[0]
+            anon = u.path.startswith('/tta/')
+            if kind == 'page' and not anon:
+                return self.out(403, b'', 'text/plain')
+            if kind == 'none':   # nativer Abruf (Element): HLS-Master statt der geprüften Datei
+                base = '%s://%s' % ('https' if self.server.server_port == HTTPS_PORT else 'http', self.headers.get('Host'))
+                t = ('#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-STREAM-INF:BANDWIDTH=150000,RESOLUTION=320x180,CODECS="vp09.00.10.08,opus"\n'
+                     '%s/v2/%s.m3u8\n' % (base, name)).encode()
+                return self.out(200, t, 'video/mp4', cors=False)
+            rng = self.headers.get('Range', '')
+            a, b = 0, len(CLIP) - 1
+            if rng.startswith('bytes='):
+                x, _, y = rng[6:].partition('-')
+                a = int(x or 0); b = min(int(y) if y else b, b)
+            return self.out(206, CLIP[a:b + 1], 'video/mp4', True, {'Content-Range': 'bytes %d-%d/%d' % (a, b, len(CLIP)), 'Accept-Ranges': 'bytes'})
         if u.path.startswith('/sw2/'):
             if 'sess2' not in names:   # abgemeldet: HLS-Master, als video/mp4 ausgeliefert, ohne CORS
                 base = '%s://%s' % ('https' if self.server.server_port == HTTPS_PORT else 'http', self.headers.get('Host'))
@@ -150,7 +178,12 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self.out(200, f.read_bytes(), 'video/mp4', cors=False)
             return self.out(404, b'', 'text/plain')
         if u.path.startswith('/r/'):
-            return self.out(int(q.get('code', '302')), b'', 'text/plain', True, {'Location': q.get('to', '/')})
+            # nativeto=URL (H2): ein nativer Elementabruf (Browser, ohne Origin, nicht die Typprobe bytes=0-4095; über http
+            # fehlen Sec-Fetch-*) wird anderswohin weitergeleitet als jede Probe
+            to = q.get('to', '/')
+            if q.get('nativeto') and browser and not origin and self.headers.get('Range', '') != 'bytes=0-4095':
+                to = q['nativeto']
+            return self.out(int(q.get('code', '302')), b'', 'text/plain', True, {'Location': to})
         if u.path.startswith('/hls2/'):
             f = (WEB / 'hls2' / u.path[6:]).resolve()
             if str(f).startswith(str(WEB / 'hls2')) and f.is_file():

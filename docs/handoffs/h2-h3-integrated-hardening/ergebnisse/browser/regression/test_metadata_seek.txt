@@ -1,0 +1,4 @@
+OK   intentional opening keeps playback position  – [10, 10]
+OK   new source does not inherit opening position  – {'time': 0.000685, 'source': ''}
+OK   new source remains playable without page errors  – []
+ERGEBNIS: 3 von 3

@@ -1,0 +1,28 @@
+OK   Schutzliste src/070: 34 Hosting-Endungen, ohne Doppelte  – 34
+OK   alte Heuristik trennt a.T/b.T für alle 34 (Referenz)
+OK   vendor/psl.js trägt genau die Liste aus src/070 (Reihenfolge, Inhalt)
+OK   Gegenprobe-Aufbau: reine PSL ohne Mandantenregeln ableitbar
+OK   dist/chrome: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   dist/firefox: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   dist/test: psl.js eingebettet und kopiert, Mandantenliste darin
+OK   je Endung: a.T ≠ b.T, cdn.a.T = a.T, T ohne darstellbare Grenze (68 Fälle)
+OK   nie gröber als die reine PSL (Site und eingebettete Teilbäume, alle Regeln × 3 Ebenen) (52004 Fälle)
+OK   Abweichung von der reinen PSL nur unter Mandantenendungen (10 Fälle)
+OK   nie gröber als die alte Heuristik bei Mandantenhosts (204 Fälle)
+OK   wirksam neu gegenüber der gebündelten PSL genau: glitch.me, wordpress.com, tumblr.com, neocities.org, b-cdn.net  – ["glitch.me","wordpress.com","tumblr.com","neocities.org","b-cdn.net"]
+OK   dist/chrome Aufrufer: Sitzungswunsch nur für den eigenen Mandanten (ownSite, needsResolve) (102 Fälle)
+OK   dist/chrome Aufrufer: Gegenkontrollen normale Sites unverändert (4 Fälle)
+OK   dist/firefox Aufrufer: Sitzungswunsch nur für den eigenen Mandanten (ownSite, needsResolve) (102 Fälle)
+OK   dist/firefox Aufrufer: Gegenkontrollen normale Sites unverändert (4 Fälle)
+OK   Chrome direkt: Sitzungswunsch a.T → b.T vor dem Abruf abgelehnt (6 Zwecke × 34) (204 Fälle)
+OK   Chrome direkt: ausdrücklich anonym a.T → b.T zulässig (Gegenkontrolle) (204 Fälle)
+OK   Chrome direkt: Sitzung a.T → cdn.a.T zulässig, sessionAllowed (Positivkontrolle) (204 Fälle)
+OK   Chrome: Dokument auf der Endung selbst → keine Sitzung (68 Fälle)
+OK   Chrome Weiterleitung vor Versand: Regeln sperren b.T, T, x.b.T; lassen a.T, cdn.a.T (68 Fälle)
+OK   Chrome Endadressprüfung: inSessionBoundary nur im eigenen Mandanten (34 Fälle)
+OK   Chrome Typprobe: anderer Mandant = andere Site (34 Fälle)
+OK   Chrome Gegenkontrollen: normale Sites behalten die Sitzung, eu.org bleibt getrennt (4 Fälle)
+OK   Firefox: Kopfzeilenschutz registriert
+OK   Firefox direkt: Sitzungswunsch a.T → b.T abgelehnt „andere Site“ (68 Fälle)
+OK   Firefox Weiterleitung: Cookie nur innerhalb des eigenen Mandanten (onBeforeSendHeaders) (34 Fälle)
+ERGEBNIS: 27 von 27

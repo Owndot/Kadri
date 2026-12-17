@@ -1,0 +1,6 @@
+OK   gespiegelt: Bild-in-Bild-Knopf da (Schild aktiv)  – flex
+OK   verdeckt beim Spiegeln: Seite bekommt es nicht mit, ihr Video läuft weiter  – [{'paused': False, 'bySite': 0, 'sawHidden': 0}, [False, 1]]
+OK   … Kadri bekommt die Meldung trotzdem (kadri-vis)  – [False, 1]
+OK   Player zu: Seite bekommt „verdeckt“ wieder und hält selbst an  – {'paused': True, 'bySite': 1, 'sawHidden': 5}
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 5 von 5

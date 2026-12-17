@@ -667,7 +667,9 @@
     // Weiterleitung schon beim Laden im Hintergrund auflösen (2 Bytes), damit "In App öffnen" sofort klappt
     st.prefetchExt = () => {
       const u = st.mode === 'own' ? st.cur : '';
-      if (vp !== st || !u || !playbackAllowed(u) || !needsResolve(u)) return;
+      // H2 P3-6: Beruht die laufende Quelle auf dem angemeldeten Einmalbeleg, kein zusätzlicher Vorababruf dieser Adresse
+      // (Einmal-/signierte Adressen); „In App öffnen“ löst sie bei Bedarf weiterhin auf.
+      if (vp !== st || !u || st.curViaSession || !playbackAllowed(u) || !needsResolve(u)) return;
       if (st.extSelection && st.extSelection.origin === u && st.extSelection.current()) return;
       const current = playerOutputContext();
       const allowed = mediaOutputFor(u, null, orig);

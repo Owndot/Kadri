@@ -8,13 +8,23 @@ function check(name, value, info) { assert.ok(value, name + (info === undefined 
 // P0-B NO-GO B3: „jetzt“ ist in dashBindDecision immer dashNow() (Dokumentachse performance.timeOrigin + performance.now()),
 // nicht mehr c.now. Die Testuhr CLK wird je Aufruf auf das bisherige „now“ gestellt – die Erwartungen bleiben unverändert.
 const CLK = { v: 0 };
-const ctx = { console, URL, Map, Set, Math, Number, String, Array, Object, JSON, isFinite, performance: { timeOrigin: 0, now: () => CLK.v } };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, 'src/038-dash-manifest.js'), 'utf8') + '\nglobalThis.D = dashBindDecision;', ctx);
-const D = ctx.D, NOW = 1e6;
+// H3 (N-B3-1): ein Rücksprung der Dokumentachse schließt seither jede Auswertung des Dokuments. Die Fälle hier sind voneinander
+// unabhängige Szenarien mit eigenem „jetzt“ (teils früher als das vorige) – darum je Entscheidung ein frisches Dokument
+// (eigener Kontext), damit kein Szenario die Uhr des nächsten bricht. Der Achsenbruch selbst: tests/dash_epoch_b3_check.js.
+const SRC038 = fs.readFileSync(path.join(root, 'src/038-dash-manifest.js'), 'utf8') + '\nglobalThis.D = dashBindDecision;';
+const D = (c) => {
+  const ctx = { console, URL, Map, Set, Math, Number, String, Array, Object, JSON, isFinite, performance: { timeOrigin: 0, now: () => CLK.v } };
+  vm.createContext(ctx);
+  vm.runInContext(SRC038, ctx);
+  return ctx.D(c);
+};
+const NOW = 1e6;
 // (S4b-6 P1: jeder Treffer trägt seinen Anfragebeginn s – hier kurz vor der Ankunft; ohne s zählt ein Treffer nie, siehe unten)
 const hits = (rep, idxs, t) => idxs.map((i, k) => ({ rep, idx: i, t: (t || NOW - 5000) + k * 100, s: (t || NOW - 5000) + k * 100 - 50 }));
-const man = (key, hs, extra) => Object.assign({ key, hits: hs, duration: 600, checkable: true }, extra || {});
+// H3 (N-B4-1): wie im Produkt (src/060 dashBindingFor) trägt jeder Eintrag die zulässigen vollständigen Projektionen des Plans.
+// Standard: EINE Projektion ohne BaseURL-Alternativen, die alle Darstellungen 0–7 anbietet (Prüfer-MPDs ohne Alternativen).
+const ALL = () => [{ pick: new Map(), reps: new Set([0, 1, 2, 3, 4, 5, 6, 7]) }];
+const man = (key, hs, extra) => Object.assign({ key, hits: hs, duration: 600, checkable: true, combos: ALL() }, extra || {});
 const run = (ms, video, from) => (CLK.v = NOW, D)({ manifests: ms, from: from === undefined ? NOW - 60000 : from, now: NOW, video: Object.assign({ duration: 600, othersPlaying: false }, video || {}) });
 
 let r = run([man('A', hits(0, [10, 11, 12]))]);
@@ -101,5 +111,30 @@ check('zusammenhängende Serie nur früher, jetzt nur ein Einzelstück: ambiguou
   check('kein zulässiger Helper-Plan: ambiguous (kein-plan), auch mit Folge', r.NP.state === 'ambiguous' && r.NP.reason === 'kein-plan', r.NP);
   const r2 = run([man('OK', hits(0, [10, 11, 12]), { noplan: false })]);
   check('… Kontrolle mit Plan: bound', r2.OK.state === 'bound', r2.OK);
+}
+// H3 (N-B4-1): Treffer mehrerer Darstellungen binden nur, wenn EINE zulässige vollständige Projektion alle getroffenen
+// Darstellungen anbietet und die vereinigte Teilauswahl enthält (Audit-Fall y01: Video s0:0 aus s0:0;s1:1, Ton s1:0 aus
+// s0:1;s1:0 – je für sich zulässig, zusammen s0:0;s1:0 = track-collision, keine zulässige Projektion).
+{
+  const altHits = (rep, idxs, alt) => hits(rep, idxs).map((h) => Object.assign(h, { alt }));
+  const y01 = [{ pick: new Map([['s0', 0], ['s1', 1]]), reps: new Set([0, 1]) }, { pick: new Map([['s0', 1], ['s1', 0]]), reps: new Set([0, 1]) },
+    { pick: new Map([['s0', 1], ['s1', 1]]), reps: new Set([0, 1]) }];   // s0:0;s1:0 abgelehnt (track-collision)
+  const kombi = altHits(0, [10, 11, 12], 's0:0').concat(altHits(1, [10, 11, 12], 's1:0'));
+  const r = run([man('K', kombi, { combos: y01 })]);
+  check('N-B4-1: zwei je zulässige Teilauswahlen (s0:0 | s1:0), vereinigt s0:0;s1:0 ohne zulässige Projektion → kein-plan', r.K.state === 'ambiguous' && r.K.reason === 'kein-plan', r.K);
+  const ok = altHits(0, [10, 11, 12], 's0:0').concat(altHits(1, [10, 11, 12], 's1:1'));
+  const r2 = run([man('K', ok, { combos: y01 })]);
+  check('N-B4-1 Positivkontrolle: vereinigt s0:0;s1:1 liegt in einer zulässigen Projektion → bound', r2.K.state === 'bound' && r2.K.alt === 's0:0;s1:1', r2.K);
+  const split = [{ pick: new Map(), reps: new Set([0]) }, { pick: new Map(), reps: new Set([1]) }];
+  const r3 = run([man('S', hits(0, [10, 11, 12]).concat(hits(1, [10, 11, 12])), { combos: split })]);
+  check('N-B4-1: Darstellungen 0 und 1 nur in verschiedenen Projektionen → kein-plan', r3.S.reason === 'kein-plan' && r3.S.state === 'ambiguous', r3.S);
+  const r4 = run([man('U', hits(0, [10, 11]).concat(hits(1, [12, 13, 14])), { combos: undefined })]);
+  check('N-B4-1: ohne Projektionsliste über zwei Darstellungen → kein-plan (fail-closed)', r4.U.reason === 'kein-plan', r4.U);
+  const r5 = run([man('U', hits(0, [10, 11, 12]), { combos: undefined })]);
+  check('N-B4-1: ohne Projektionsliste, eine Darstellung (im Index einzeln zugelassen) → bound', r5.U.state === 'bound', r5.U);
+  const r6 = run([man('E', hits(0, [10, 11, 12]), { combos: [] })]);
+  check('N-B4-1: leere Projektionsliste (keine zulässige Projektion) → kein-plan', r6.E.reason === 'kein-plan', r6.E);
+  const r7 = run([man('X', altHits(0, [10, 11, 12], 's2:0'), { combos: y01 })]);
+  check('N-B4-1: Teilauswahl mit einem Schlüssel, den keine Projektion kennt → kein-plan', r7.X.reason === 'kein-plan', r7.X);
 }
 console.log('RESULT dash-bind PASS ' + passed + '/' + passed);

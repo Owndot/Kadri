@@ -38,13 +38,21 @@
     // Kleinste Qualität desselben Videos (lädt viel schneller); Streams nutzen ohnehin die kleinste Stufe
     // Natives Laden in die Vorschau: dieselbe Entscheidung wie beim Hauptplayer (src/170) – zulässige Adresse mit eigenem
     // Dateibeleg; unmittelbar vor jeder Zuweisung neu geprüft. Sonst nur Zeit bzw. die bewachte hls.js-Vorschau.
-    const prevDirectOk = (u) => !!u && playbackAllowed(u) && mediaTypeFor(st, u) === 'file';
+    // H2: zusätzlich nur innerhalb der bestätigten Medienabruf-Eingrenzung dieses Players (src/170 st.nativeScopeHas). Ein
+    // angemeldeter Dateibeleg ist nach dem Start des Hauptplayers verbraucht (P3-4) – die Vorschau erbt ihn nicht.
+    const prevTypeOk = (u) => !!u && playbackAllowed(u) && mediaTypeFor(st, u) === 'file';
+    const prevDirectOk = (u) => prevTypeOk(u) && st.nativeScopeHas(u);
+    const prevScopeAsked = new Set();
+    st.prevScopeLost = () => {
+      if (!pvs.src || pvs.hls) return;
+      const k = pvs.key; prevReset(); pvs.key = k; prev.classList.add('noimg'); st.prevWhy = 'nur Zeit (Eingrenzung beendet)';
+    };
     function previewSrc(key) {
       if (st.mode !== 'own') return key;
       if (st.hls) return st.cur;
       const curRes = st.srcRes[st.cur] || 0;
       // (kleinere Datei nur mit eigenem Dateibeleg – eine Endung genügt nicht)
-      const low = st.sources.filter((u) => (st.srcRes[u] || 0) >= 144 && prevDirectOk(u)).sort((x, y) => st.srcRes[x] - st.srcRes[y])[0];
+      const low = st.sources.filter((u) => (st.srcRes[u] || 0) >= 144 && prevTypeOk(u)).sort((x, y) => st.srcRes[x] - st.srcRes[y])[0];
       return low && curRes && st.srcRes[low] < curRes ? low : st.cur;
     }
     // Gespiegelt (Facebook in Kadri): Facebook zeigt das Video schärfer als die fertige MP4 – deshalb spiegelt
@@ -104,7 +112,16 @@
         hp.loadSource(u);
         hp.attachMedia(pv);
       } else {
-        if (!prevDirectOk(u)) { prevReset(); pvs.key = key; prev.classList.add('noimg'); st.prevWhy = 'nur Zeit (Quelle ohne Dateibeleg)'; return false; }
+        if (!prevDirectOk(u)) {
+          prevReset(); pvs.key = key; prev.classList.add('noimg');
+          st.prevWhy = prevTypeOk(u) ? 'nur Zeit (keine Eingrenzung)' : 'nur Zeit (Quelle ohne Dateibeleg)';
+          // Nur die Eingrenzung fehlt: einmal je Adresse um Aufnahme bitten, danach neu laden (nie ohne Bestätigung)
+          if (prevTypeOk(u) && !prevScopeAsked.has(u) && prevScopeAsked.size < 8) {
+            prevScopeAsked.add(u);
+            st.nativeScopeAdd(u).then((ok) => { if (ok && vp === st && pvs.key === key && !pvs.src && prevDirectOk(u)) { pvs.key = ''; prevLoad(); } });
+          }
+          return false;
+        }
         pv.src = u;
         pvs.loadAt = Date.now();
       }

@@ -1,0 +1,5 @@
+OK   Stream ohne Endung (nur Content-Type): eigener Player über hls.js, nicht Spiegeln  – {'mirror': False, 'src': 'blob:', 'dur': 60}
+OK   … Diagnose: die Liste steht vorn in der Reihenfolge  – [' 1. Stream (läuft gerade, geprüft) | M3U8 | 127.0.0.1 …/stream/master', ' 1. 400×225 | pausiert | sichtbar 90000 | blob:']
+OK   … auch bei endungslosen Listen keine Abfrage in der Vollfassung
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 4 von 4

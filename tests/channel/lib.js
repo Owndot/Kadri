@@ -108,9 +108,19 @@ async function expectError(promise, kind) {
   try { await promise; return 'no error'; }
   catch (e) { return e && e.kind === kind ? true : 'got ' + (e && e.kind) + ': ' + (e && e.message); }
 }
+let summarized = false;
 function summary(label) {
+  summarized = true;
   console.log('RESULT ' + label + ' ' + (failures ? 'FAIL' : 'PASS') + ' ' + passes + '/' + (passes + failures));
   process.exitCode = failures || !passes ? 1 : 0;
 }
+// H3 (N-T-1): der Exitcode folgt beim Prozessende dem EIGENEN Zustand, nicht einer späteren Zuweisung des Prüfprogramms
+// (exitCode auf null gesetzt oder exit mit null nach einem FAIL). Nur strenger, nie lockerer: ein schon von null verschiedener
+// Code bleibt; ohne summary() nach check() 3, mit FAIL oder ohne bestandene Prüfung 1.
+process.on('exit', (code) => {
+  if (!checkStarted) return;
+  const own = !summarized ? 3 : failures || !passes ? 1 : 0;
+  if (own && !code) process.exitCode = own;
+});
 
 module.exports = { ROOT, loadChannel, startHelper, check, expectError, summary };

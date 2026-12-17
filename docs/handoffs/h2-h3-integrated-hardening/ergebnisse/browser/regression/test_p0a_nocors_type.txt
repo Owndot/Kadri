@@ -1,0 +1,17 @@
+OK   A1 .mp4-HLS ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart, kein Seek  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   A6 .mp4?token ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   A1 Wiederaufnahme aus: 0 MPD-Kind-Abrufe  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   A2 .mp4-HLS mit CORS: 0 MPD-Kind-Abrufe (hls.js, fail-closed)  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 1, 'mode': ''}
+OK   R1 .mp4 -> 302 -> endungsloser Master ohne CORS: 0 MPD-Kind-Abrufe  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   R2 .mp4 -> 302 -> .mp4-Master ohne CORS: 0 MPD-Kind-Abrufe  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   R5 gleiche Herkunft .mp4 -> 302 -> fremde Site ohne CORS: 0 MPD-Kind-Abrufe  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   R6 .mp4?a=1 -> 302 -> .mp4?b=2 ohne CORS: 0 MPD-Kind-Abrufe  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': ''}
+OK   F2 Schließen vor der Masterantwort (3 s verzögert): 0 MPD-Kind-Abrufe, kein Originalstart  – {'kidsOpen': 0, 'kidsTotal': 0, 'nativeMedia': 0, 'playsOpen': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'mode': 'own'}
+OK   Wiederöffnen der .mp4-HLS-Quelle ohne CORS: 0 MPD-Kind-Abrufe, kein Originalstart  – {'kids': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Laufendes fremdherkunftiges Original ohne CORS: 0 neue Abrufe an die MPD-Variante, kein Kadri-Start, läuft weiter  – {'running': True, 'kids': 0, 'modeOpen': '', 'plays': 0, 'stillRunning': True}
+OK   Positiv: MP4 mit CORS dekodiert per eigenem Dateibeleg, Rückgabe  – {'decoded': True, 'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 1, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': False}
+OK   Positiv: endungslose MP4 mit CORS dekodiert per eigenem Dateibeleg, Rückgabe  – {'decoded': True, 'plays': 1, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 1, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': False}
+OK   Funktionsverlust: MP4 ohne CORS ohne lesbaren Dateibeleg – kein nativer Kadri-Abruf, kein Originalstart  – {'nativeMedia': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Funktionsverlust: endungslose MP4 ohne CORS ohne lesbaren Dateibeleg – kein nativer Kadri-Abruf, kein Originalstart  – {'nativeMedia': 0, 'plays': 0, 'seeks': 0, 'hlsMade': 0, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': True}
+OK   Positiv: erlaubter endungsloser Master mit CORS über hls.js, manueller und automatischer Wechsel, Rückgabe  – {'hlsPath': True, 'plays': 1, 'seeks': 0, 'hlsMade': 1, 'hlsLive': 0, 'ownSrc': 0, 'prevSrc': 0, 'open': False, 'mode': '', 'paused': False}
+ERGEBNIS: 16 von 16

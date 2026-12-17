@@ -1,0 +1,28 @@
+PASS Positivkontrolle: erster Versuch reserviert — [object Object]
+PASS zweiter Versuch derselben Adresse gesperrt (unknown, kein Abruf) — [object Object]
+PASS kanonisch: „#…“, „?“ und „?#…“ teilen den Platz der Adresse (gesperrt) — [object Object],[object Object],[object Object]
+PASS Gegenkontrolle: andere Query ist eine andere Adresse (reserviert) — [object Object]
+PASS Wiederöffnen: nach bestätigter Datei vor 30 s gesperrt — [object Object]
+PASS Wiederöffnen: nach 30 s ein neuer Versuch (Positivkontrolle) — [object Object]
+PASS Wiederöffnen: danach sofort wieder gesperrt (Merkmal verbraucht, kein früheres file als Ergebnis) — [object Object]
+PASS gespeichert wird nie ein Typ „file“ (nur das interne Merkmal ok) — {"kadriTypeProbeSalt":"67af45b8ca198279b6b30f875d6371e0","kadriTypeProbeThrottle":{"49063548ee5dcda2d7ee72d6cbc892cdc11812f9":{"at":1800000030000,"s":"8b6686962f3dd25a"}}}
+PASS HLS-Befund: nach 60 s weiterhin kein Abruf, Ergebnis hls — [object Object]
+PASS ohne bestätigte Datei: nach 30 s und genau 10 min gesperrt — [object Object],[object Object]
+PASS ohne bestätigte Datei: nach Ablauf der 10 min neuer Versuch (Positivkontrolle) — [object Object]
+PASS je Site höchstens 32 Plätze: 32 reserviert, der 33. gesperrt — [object Object]
+PASS Gegenkontrolle: eine andere Site erhält weiter einen Platz — [object Object]
+PASS Gesamtgrenze: 256 Plätze belegt, ein weiterer (neue Site) gesperrt — [object Object]
+PASS beschädigt (Tabelle kein Objekt): kein Abruf — [object Object]
+PASS beschädigt (Tabelle Feld): kein Abruf — [object Object]
+PASS beschädigt (Eintrag ohne Zeit): kein Abruf — [object Object]
+PASS beschädigt (Eintrag mit Text-Zeit): kein Abruf — [object Object]
+PASS beschädigt (fremder Schlüssel): kein Abruf — [object Object]
+PASS beschädigt (Eintrag ohne Site): kein Abruf — [object Object]
+PASS Salz fehlt bei vorhandenen Einträgen bzw. ist beschädigt: kein Abruf (kein neues Salz, das alte Sperren entwerten würde) — [object Object],[object Object]
+PASS Uhr zurückgestellt: Eintrag aus der Zukunft sperrt sofort und die volle Sperrzeit ab jetzt — [object Object],[object Object]
+PASS Uhr zurückgestellt: nach der vollen Sperrzeit ab Erkennung wieder ein Versuch (Positivkontrolle) — [object Object]
+PASS Salz je Browsersitzung: dieselbe Adresse ergibt in zwei Sitzungen verschiedene Schlüssel — 8aa99af384dcdc648dddba40c90d003bdd29a494,f2fd171dbe6b70f45d6295951f5e7fba7f748f05
+PASS gespeichert: weder Adresse, Pfad, Query noch Host (nur gesalzene Schlüssel, Zeit, Site-Kürzel) — {"8aa99af384dcdc648dddba40c90d003bdd29a494":{"at":1800000000000,"s":"411eee3af9637259"}}
+PASS Speicherfehler (lesen bzw. schreiben): kein Abruf — [object Object],[object Object]
+PASS ohne Site des Dokuments: kein Abruf — [object Object]
+RESULT h2_probe_throttle PASS 27/27

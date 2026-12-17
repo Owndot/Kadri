@@ -1,0 +1,13 @@
+0 channel_browser_check.js RESULT channel-browser PASS 34/34
+0 channel_integration_check.js RESULT channel-integration PASS 74/74
+0 channel_mutation_check.js CHANNEL MUTATION RESULT PASS 53 mutants
+0 channel_netguard_failure_check.js RESULT channel-netguard-failure PASS 4/4
+0 channel_unit_check.js RESULT channel-unit PASS 45/45
+0 dash_integration_check.js RESULT dash-integration PASS 26/26
+0 dash_unit_check.js RESULT dash-unit PASS 104/104
+0 download_integration_check.js RESULT download-integration PASS 44/44
+0 download_regression_check.js RESULT download-predecessor PASS (durability, restart and unknown-state regressions detected)
+0 download_unit_check.js RESULT download_unit PASS 143/143
+0 hls_integration_check.js RESULT hls-integration PASS 109/109
+0 hls_unit_check.js RESULT hls-unit PASS 97/97
+0 p4_identity_check.js PASS: P4 test extension identity (separate from existing and C3 test identities)

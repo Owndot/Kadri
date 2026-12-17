@@ -167,7 +167,7 @@
         b.list.forEach((e, i) => {
           const r = b.res[e.key] || {};
           L.push('DASH-Stückprüfung ' + (i + 1) + '/' + b.list.length + ': Treffer ' + (r.hits || 0) + ' · Darstellungen mit Treffern ' + (r.reps || 0) +
-            ' · längste Folge ' + (r.run || 0) + ' · Init-Abrufe ' + (e.p.dashInit || 0) + ' · prüfbare Darstellungen ' + (e.p.dashIdx ? e.p.dashIdx.reps.length : 0) +
+            ' · längste Folge ' + (r.run || 0) + ' · Init-Abrufe ' + (e.p.dashInit || 0) + ' · prüfbare Darstellungen ' + (e.p.dashIdx ? e.p.dashIdx.reps.length : 0) + (e.p.dashIdx && e.p.dashIdx.time ? ' (Zeitgrenze)' : '') +
             ' · Ergebnis ' + (r.state === 'bound' ? 'Netzfolge passt' : r.state || '?') + ' (' + (r.reason || '?') + ')' +
             (r.unknownStart ? ' · Anfragebeginn unbekannt ' + r.unknownStart + ' (start-unknown, nicht gezählt)' : '') +
             // S3g: S3-Vorprüfung dieses MPD (am gelesenen Text, src/039) – fester Code, auch wenn es (noch) nicht gebunden ist
@@ -506,6 +506,9 @@
         ' | Helfer-Download: ' + (hdlDiags.length ? hdlDiags.map(hdlDiagText).join(' || ') : '-') +
         ' | Vorschau (' + (CONFIG.seekPreview === 'thumb' ? 'kleines Bild' : 'im Bild') + '): ' + (vp ? (vp.prevWhy || (vp.mode === 'own' ? 'noch nicht gespult' : vp.fbPrev && (vp.fbBad || []).indexOf(vp.fbPrev) < 0 ? 'Bilder aus der MP4 (gespiegelt)' : 'nur Zeit (gespiegelt)')) : '-') +
         (vp && vp.prevFirst ? ' · erstes Bild nach ' + (vp.prevFirst / 1000).toFixed(1) + ' s' : '') + (vp && vp.prevMiss ? ' · ' + vp.prevMiss + '× ohne Bild' : '') +
+        // H2: Zustand der Medienabruf-Eingrenzung (nur Zustand, Anzahl, Grund – keine Adressen)
+        ' | Abruf-Eingrenzung: ' + (!vp ? '-' : vp.scope ? (vp.scope.ok ? 'aktiv (' + vp.scope.urls.size + ' Adr.)' : 'ausstehend') : 'aus' + (vp.scopeWhy ? ' (zuletzt: ' + vp.scopeWhy + ')' : '')) +
+        (vp && vp.curViaSession ? ' · Quelle mit angemeldetem Einmalbeleg' : '') +
         ' | Lupe: ' + (vp ? vp.lupeWhy || 'noch nicht gespult' : '-') + (vp && vp.scrubSizes ? ' | Bildgrößen beim Spulen: ' + vp.scrubSizes : '') + (vp && vp.subsWhy ? ' | Untertitel der Seite: ' + vp.subsWhy : ''),
       'Stream-Nachweis: ' + (r.proof || '-') + ' | Listen gelesen: ' + plInfo.size + ' | Stück-Ordner: ' + segHits.size +
         (function () { const p = playingStream(navAt); return p ? ' | lädt gerade: ' + hostOf(p.u) + ' ' + urlTail(p.u, 40) : ''; })(),

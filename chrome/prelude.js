@@ -172,7 +172,74 @@
       port.onDisconnect.addListener(() => fin(''));
       try { port.postMessage({ t: 'req', purpose: 'media-type-probe', url: String(url || '') }); } catch (e) { fin(''); }
     });
-    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe };
+    // H2 P2-1: Medienabruf-Eingrenzung eines Players (src/170). Eigener Port „kadri-scope“; der Hintergrund setzt für
+    // den Tab des Absenders Medienabrufe nur auf die gemeldeten Adressen frei und entfernt die Regeln, sobald der Port
+    // endet. set(urls) → Promise<bool> (true erst nach bestätigten Regeln); close(); onLost(f): Eingrenzung endgültig
+    // beendet – der Player stoppt dann jedes native Laden. Ein Lebenszeichen alle 20 s hält den Hintergrund wach.
+    // Unerwartet getrennt (Neustart des Hintergrunds): Die Sitzungsregeln bestehen im Browser weiter. Genau ein neuer
+    // Port meldet die zuletzt bestätigten Adressen; der Hintergrund ersetzt die verwaisten Regeln dieses Tabs in einem
+    // Schritt. Scheitert das (keine Verbindung, keine Bestätigung binnen 5 s, erneutes Trennen), endet die Eingrenzung.
+    const mediaScope = () => {
+      let port = null, dead = false, q = 0, hb = 0, lost = null, last = null, refused = false, resuming = false;
+      const wait = new Map();
+      const failAll = () => { wait.forEach((f) => f(false)); wait.clear(); };
+      const end = () => {
+        if (dead) return false;
+        dead = true; clearInterval(hb); failAll();
+        try { if (port) port.disconnect(); } catch (e) {}
+        port = null;
+        return true;
+      };
+      const gone = () => {
+        if (!end()) return;
+        if (lost) { try { lost(); } catch (e) {} }
+        // Hintergrund wecken: sein Start entfernt nicht übernommene Eingrenzungsregeln nach einer Frist
+        try { api.runtime.connect({ name: 'kadri-scope-wake' }).disconnect(); } catch (e) {}
+      };
+      const ask = (urls, resume) => new Promise((resolve) => {
+        if (dead || !port) { resolve(false); return; }
+        const n = ++q;
+        wait.set(n, (ok) => { if (ok) last = urls; else refused = true; resolve(ok); });
+        setTimeout(() => { if (wait.has(n)) { wait.delete(n); resolve(false); } }, 5000);
+        try { port.postMessage({ t: 'set', q: n, urls: urls, resume: !!resume }); } catch (e) { wait.delete(n); resolve(false); }
+      });
+      const open = () => {
+        const p = api.runtime.connect({ name: 'kadri-scope' });
+        port = p;
+        p.onMessage.addListener((m) => {
+          if (p !== port || !m || (m.t !== 'ok' && m.t !== 'fail') || !wait.has(m.q)) return;
+          const f = wait.get(m.q); wait.delete(m.q); f(m.t === 'ok');
+        });
+        p.onDisconnect.addListener(() => {
+          if (p !== port || dead) return;
+          port = null; failAll();
+          const urls = last;
+          // abgelehnt, nie bestätigt oder schon ein Wiederaufbau getrennt: Eingrenzung beendet
+          if (refused || !urls || resuming) { gone(); return; }
+          resuming = true;
+          try { open(); } catch (e) { gone(); return; }
+          ask(urls, true).then((ok) => { if (dead) return; if (ok) resuming = false; else gone(); });
+        });
+      };
+      try { open(); } catch (e) { return null; }
+      // Lebendprüfung je Sekunde: Wird die Erweiterung neu geladen oder entfernt, verwaist dieses Skript (runtime.id fehlt)
+      // – nicht jede Fassung meldet das dem Port. Dann endet die Eingrenzung sofort (kein Wiederaufbau möglich). Alle 20 s
+      // ein Lebenszeichen an den Hintergrund; scheitert es, gilt der Port als getrennt.
+      let beat = 0;
+      hb = setInterval(() => {
+        if (dead) return;
+        let alive = false;
+        try { alive = !!(api.runtime && api.runtime.id); } catch (e) { alive = false; }
+        if (!alive) { gone(); return; }
+        if (++beat % 20 === 0) { try { if (port) port.postMessage({ t: 'ping' }); } catch (e) { const p = port; if (p) { try { p.disconnect(); } catch (x) {} } gone(); } }
+      }, 1000);
+      return {
+        set: (urls) => (resuming ? Promise.resolve(false) : ask(Array.isArray(urls) ? urls.map(String) : [], false)),
+        close: () => { end(); },
+        onLost: (f) => { lost = f; },
+      };
+    };
+    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaScope: mediaScope };
     try {
       api.runtime.onMessage.addListener((m) => {
         if (m && m.t === 'kadri-src' && typeof KADRI_HOOKS.onSrc === 'function') { try { KADRI_HOOKS.onSrc(m.u, m.k); } catch (e) {} }

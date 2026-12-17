@@ -139,8 +139,12 @@ with sync_playwright() as p:
     r = pg.evaluate(PJS, [big, P + 'manifest.mpd' + LQ])
     # P0-B NO-GO B4 (geplante Erwartungsänderung): 4095 × 1 Optionen > 256 (Helper: options-limit) – kein zulässiger Plan, darum
     # nichts indiziert (planNone; vorher bis zu 64 Einträge aus dem Manifestfenster). Laufzeitgrenzen und Query-Auswertung unverändert.
-    check('Leistung: 4096 Darstellungen + Descriptor + Query 2000 Zeichen: Abdruck < 3 s, Lesen samt Index < 4 s, Plan abgelehnt (options-limit) → nichts indiziert, alle Darstellungen mit Query',
-          not r['err'] and r['urlq'] == 4096 and r['fp'] < 3000 and r['note'] < 4000 and r['records'] == 0 and r['planNone'] and r['up'] == '', r)
+    # H3 R-PERF (geplante Erwartungsänderung): Im Produktweg (notePlaylist) gilt das Zeitbudget je Stufe (src/038 DASH_BUDGET).
+    # Überschreitet der Abdruck es, endet die Auswertung fail-closed mit 'time-limit' statt mit 'options-limit' – in beiden
+    # Fällen wird nichts indiziert. Welcher Grund eintritt, hängt von der Rechenzeit ab; beide sind zulässig, sonst nichts.
+    check('Leistung: 4096 Darstellungen + Descriptor + Query 2000 Zeichen: Abdruck < 3 s, Lesen samt Index < 4 s, Plan abgelehnt (options-limit) oder Zeitgrenze (time-limit) → nichts indiziert, alle Darstellungen mit Query',
+          not r['err'] and r['urlq'] == 4096 and r['fp'] < 3000 and r['note'] < 4000 and r['records'] == 0 and
+          ((r['planNone'] and r['up'] == '') or (not r['planNone'] and r['up'] == 'time-limit')), r)
     r = pg.evaluate(PJS, [big.replace(UQ, UQ * 17), P + 'manifest.mpd' + LQ])
     check('… 17 Descriptoren: kontrolliert abgelehnt (urlparam-limits), nichts indiziert', r['err'] == 'urlparam-limits' and r['records'] == 0 and r['up'] == 'urlparam-limits', r)
     br.close()

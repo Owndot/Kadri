@@ -1,0 +1,6 @@
+OK   Netzwerk-Regeln aktiv (Kanal zur Helfer-App erlaubt, eigenes Netz gesperrt, keine Regel 50 für den alten Port)  – [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80]
+OK   öffentliche Adresse: erreichbar  – 200
+OK   Weiterleitung ins eigene Netz: gesperrt, das Ziel wird gar nicht erreicht  – ['gesperrt', []]
+OK   direkt ins eigene Netz (ohne Erlaubnis): gesperrt  – gesperrt
+OK   Seite im eigenen Netz: deren Untertitel lädt Kadri trotzdem (Ausnahme nur für diese Adresse)  – ['Aus', 'English', 'Datei laden …', 'Größe', 'Lage']
+ERGEBNIS: 5 von 5

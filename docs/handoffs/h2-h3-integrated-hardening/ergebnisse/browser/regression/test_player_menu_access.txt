@@ -1,0 +1,19 @@
+OK   Enter auf Mehr setzt Fokus ins Menü
+OK   Pfeil ab fokussiert zweite Zeile
+OK   Pos1 erreicht erste Zeile
+OK   Ende erreicht Einstellungen
+OK   Untermenü erhält Fokus
+OK   Aktualisierung hält Fokus auf umgeschalteter Zeile
+OK   Escape geht eine Ebene zurück
+OK   Zweites Escape gibt Fokus an Mehr zurück
+OK   Verborgene Menüzeilen nehmen keinen Fokus an
+OK   Steuerung bleibt bei Tastaturfokus über die Ausblendfrist sichtbar
+OK   Tab verlässt Menü ohne Fokusfalle
+OK   Menüziele mindestens 48 Pixel bei 320 × 480
+OK   Letzte Zeile und Zurück erreichbar bei 320 × 480
+OK   Zurücktipp öffnet Hauptmenü bei 320 × 480
+OK   Menüziele mindestens 48 Pixel bei 480 × 300
+OK   Letzte Zeile und Zurück erreichbar bei 480 × 300
+OK   Zurücktipp öffnet Hauptmenü bei 480 × 300
+OK   Player bleibt offen, keine Seitenfehler
+ERGEBNIS: 18 von 18

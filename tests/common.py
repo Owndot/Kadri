@@ -59,6 +59,15 @@ def _excepthook(t, v, tb):
     _RUN['exc'] = True
     _prev_excepthook(t, v, tb)
 sys.excepthook = _excepthook
+# H3 (N-T-1): eine nicht abgefangene Ausnahme in einem Thread des Prüfprogramms ist ebenfalls ein Absturz (Exitcode 1), auch
+# nach done(). (Ausnahmen in Handlern von http.server laufen über socketserver.handle_error, nicht hierüber.) Nicht abfangbar
+# bleibt nur os._exit – dagegen prüft exit_contract_check.py statisch, dass kein Prüfprogramm es verwendet.
+import threading
+_prev_thread_hook = threading.excepthook
+def _thread_excepthook(a):
+    _RUN['exc'] = True
+    _prev_thread_hook(a)
+threading.excepthook = _thread_excepthook
 def measurement_only(why):
     """Messmodus ohne Prüfurteil: Ende mit Exitcode 3 (nie PASS)."""
     _RUN['measure'] = why
@@ -71,7 +80,10 @@ def final_code():
 @atexit.register
 def _enforce_exit_contract():
     code = final_code()
-    if _RUN['exc']: return   # Absturz: Python endet bereits mit 1 (Traceback ausgegeben) – nie PASS
+    if _RUN['exc']:   # Absturz (Haupt- oder Nebenthread): nie PASS – ein Exitcode 0 wird zu 1
+        try: sys.stdout.flush(); sys.stderr.flush()
+        except Exception: pass
+        os._exit(1)
     if _RUN['measure']: print('STATUS: MESSUNG (%s) – kein Prüfurteil, kein PASS' % _RUN['measure'], flush=True)
     elif not _RUN['done']: print('STATUS: UNVOLLSTÄNDIG – Abschluss (done) nicht erreicht, kein PASS', flush=True)
     if code != 0:

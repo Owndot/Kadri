@@ -1,0 +1,11 @@
+OK   echter Kanal-Helfer mit Download-Engine
+OK   Kopplung über die Einstellungsseite
+MEAS rst-kontrolle: {"injected": 0, "A": "HTTP 200", "B": "HTTP 200", "browserCompare": 2, "cookies": false}
+OK   Gegenprobe ohne Fehlerinjektion: A und B HTTP 200  – ('HTTP 200', 'HTTP 200')
+MEAS rst-fehler: {"injected": 1, "A": "Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)", "B": "HTTP 200", "browserCompare": 2, "cookies": false}
+OK   N-H1-8 UI: Rücksetzfehler bei A → „Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)“, nicht Netzwerkfehler/HTTP  – Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen)
+OK   N-H1-8 UI: danach B normal (HTTP 200) – Grundstellung vor B neu hergestellt  – HTTP 200
+OK   N-H1-8: Vergleichsabrufe ohne Cookies  – [{'path': '/videos/rst-fehler.mp4', 'browser': True, 'cookie': False, 'range': ''}, {'path': '/videos/rst-fehler.mp4', 'browser': True, 'cookie': False, 'range': ''}]
+OK   N-H1-8 UI: Diagnose ohne Adresse  – Typ mp4 · Zustand failed · Grund http_404 nach 2 s · HTTP 404 · Phase mp4-get · Aufruf start · Quelle mp4/unknown 360p · Herkunft player/own-player · Bindung bound:own-player-loaded · im Player geladen ja · Identität diese Wiedergabe · Höhe observed · Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft 4, gepuffert 12 s, gespielt 1 s · Alter beim Start 0 s · Auswahl noch aktuell ja · Browser-Vergleich (Browser-User-Agent): A ohne Cookies/Referer Fehler (Schutzregeln nicht zurückgesetzt – Ergebnis verworfen) · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt) · nach dem Fehler: wird 20 s beobachtet
+OK   N-H1-8: am Ende keine temporären Regeln (verwaiste Freigabe von A entfernt)  – 0
+ERGEBNIS: 8 von 8

@@ -1,0 +1,113 @@
+PASS Desktop-Helfer gestartet
+PASS Download-Modus (nur 127.0.0.1:46803 erlaubt)
+PASS Helfer ohne HLS: MP4 ja, HLS nein (Status ohne „hls“) — {"reachable":true,"supported":true,"hls":false,"ctx":false,"dash":false,"dashAlt":false,"dashUrlq":false}
+PASS Helfer ohne HLS: hlsplan → unsupported, kein Abruf beim Medienserver — unsupported
+PASS HLS-Engine an
+PASS Helfer mit HLS meldet die Fähigkeit — {"reachable":true,"supported":true,"hls":true,"ctx":true,"dash":false,"dashAlt":false,"dashUrlq":false}
+PASS valid HLS planning beyond 5 s succeeds with production transport — elapsed=6417
+PASS slow plan fetches each playlist exactly once, no segments or credentials
+PASS slow plan creates no job or publication
+PASS Plan: zwei Qualitäten mit eigener Tonspur, Dauer 24 s, keine Adresse — {"planId":"e9fb6d27cccd0fe63a4cecfdf20a7e6d","duration":24,"options":[{"id":"7deec430484dc95f06f4860f","height":720,"width":1280,"bandwidth":800000,"audio":{"lang":"de","name":"Deutsch"},"codecs":"ok"},{"id":"1e47e4c448a7f7702247ce81","height":360,"width":640,"bandwidth":300000,"audio":{"lang":"de","name":"Deutsch"},"codecs":"ok"}],"job":null}
+PASS Stream gespeichert (echte Engine, 2 Listen + 12 Segmente) — {"id":"90b273643ee5bc396922f8745422cc77","name":"Mein Stream","state":"done","bytes":24576,"total":24576,"reason":"","at":1797507704305,"kind":"hls","done":0,"of":12,"phase":""}
+PASS … Datei beim Helfer veröffentlicht — Mein_Stream.mp4:24576
+PASS … keine Teil-Datei
+PASS Helfer sendet weder Cookie noch Authorization noch Referer
+PASS Kadris Speicher: keine Adresse, kein Token — [{"id":"90b273643ee5bc396922f8745422cc77","key":"c4bbe33b5cb928c621987d38074c051ba97531b6d42d6c994f9aed5b7092997b","skey":"1ff693f6f85da813c3eae6f18724da4a84af49934f1fb22ecf59f5490a7964b3","kind":"hls","name":"Mein Stream","named":true,"state":"starting","bytes":0,"total":-1,"reason":"","done":0,"of":0,"phase":"","at":1797507704305,"seen":0}]
+[{"id":"90b273643ee5bc396922f8745422cc77","key":"c4bbe33b5cb928c621987d38074c051ba97531b6d42d6c994f9aed5b7092997b","skey":"1ff693f6f85da813c3eae6f18724da4a84af49934f1fb22ecf59f5490a7964b3","kind":"hls","name":"Mein Stream","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":0,"phase":"fetch","at":1797507704305,"seen":1797507704331,"wait":"","loc":null}]
+[{"id":"90b273643ee5bc396922f8745422cc77","key":"c4bbe33b5cb928c621987d38074c051ba97531b6d42d6c994f9aed5b7092997b","skey":"1ff693f6f85da813c3eae6f18724da4a84af49934f1fb22ecf59f5490a7964b3","kind":"hls","name":"Mein Stream","named":true,"state":"running","bytes":0,"total":-1,"reason":"","done":0,"of":12,"phase":"fetch","at":1797507704305,"seen":1797507704338,"wait":"","loc":null}]
+[{"id":"90b273643ee5bc396922f8745422cc77","key":"c4bbe33b5cb928c621987d38074c051ba97531b6d42d6c994f9aed5b7092997b","skey":"1ff693f6f85da813c3eae6f18724da4a84af49934f1fb22ecf59f5490a7964b3","kind":"hls","name":"Mein Stream","named":true,"state":"done","bytes":24576,"total":24576,"reason":"","done":0,"of":12,"phase":"","at":1797507704305,"seen":1797507704543,"wait":"","loc":null}]
+PASS Fertige Quelle: neuer Plan nennt keinen laufenden Auftrag
+PASS Adresse abgelaufen (403): unterbrochen, nicht fehlgeschlagen — {"id":"bf50914f0b443dfa5e5d59c6abf03a9b","name":"Abgelaufen","state":"interrupted","bytes":8192,"total":-1,"reason":"http_403","at":1797507704578,"kind":"hls","done":4,"of":12,"phase":"","loc":{"at":"video_segment","index":4,"variant":1,"audio":0}}
+PASS Neuer Plan (neues Token) nennt den unterbrochenen Auftrag
+PASS Fortsetzen: gleiche Kennung, fertig — {"id":"bf50914f0b443dfa5e5d59c6abf03a9b","name":"Abgelaufen","state":"done","bytes":24576,"total":24576,"reason":"","at":1797507704578,"kind":"hls","done":0,"of":12,"phase":""}
+PASS Fortsetzen: verifizierte Segmente per starkem ETag bestätigt statt neu geladen — refetched=8 confirmed=4
+PASS Helfer nach hartem Abbruch neu gestartet (Kopplung, Journal, HLS bleiben)
+PASS Nach Prozessabbruch: unterbrochen (restarted) — {"id":"332791a100ed8d611b330e775253e4c8","name":"Neustart","state":"interrupted","bytes":0,"total":-1,"reason":"restarted","at":1797507705204,"kind":"hls","done":2,"of":12,"phase":""}
+PASS … fortgesetzt und fertig — {"id":"332791a100ed8d611b330e775253e4c8","name":"Neustart","state":"done","bytes":24576,"total":24576,"reason":"","at":1797507705204,"kind":"hls","done":0,"of":12,"phase":""}
+PASS Abbruch: cancelled, keine Datei, keine Teil-Datei — {"id":"da6447e37bcfa1321a9c2b6fa6e3ee89","name":"Abbruch","state":"cancelled","bytes":10240,"total":-1,"reason":"","at":1797507706188,"kind":"hls","done":0,"of":12,"phase":""}
+PASS Abgebrochene Quelle: kein Fortsetzen angeboten
+PASS Kanal neu gestartet (alle Sitzungen ungültig)
+PASS Plan an alte Sitzung gebunden → automatisch neu geplant, gleiche Auswahl, fertig — {"id":"38c4b29610fea400efdd64dd11c18964","name":"Neue Sitzung","state":"done","bytes":24576,"total":24576,"reason":"","at":1797507706938,"kind":"hls","done":0,"of":12,"phase":""}
+PASS Geänderte Liste: fehlgeschlagen mit plan_changed, kein stilles Weiterladen — {"id":"886ce8e7a51f1389a84189b0b900db1d","name":"Geändert","state":"failed","bytes":0,"total":-1,"reason":"plan_changed","at":1797507707174,"kind":"hls","done":0,"of":0,"phase":""}
+PASS HTTP 412 at master.m3u8 preserves helper planning rejection — plan
+PASS HTTP 412 diagnostic distinguishes entry playlist from video playlist
+PASS HTTP 412: one failed anonymous GET, no retry, no segments, no publication
+PASS HTTP 412 at v0.m3u8 preserves helper planning rejection — plan
+PASS HTTP 412 diagnostic distinguishes entry playlist from video playlist
+PASS HTTP 412: one failed anonymous GET, no retry, no segments, no publication
+PASS plan source: rejected at hlsplan with http_404
+PASS plan source: exact anonymous helper planning phase/count
+PASS plan source: actual server response proves HTTP 404
+PASS plan source: no credentials and fresh HLS requests use GET without Range
+PASS plan source: no automatic retry of the missing resource
+PASS plan source: no publication
+PASS plan video: rejected at hlsplan with http_404
+PASS plan video: exact anonymous helper planning phase/count
+PASS plan video: actual server response proves HTTP 404
+PASS plan video: no credentials and fresh HLS requests use GET without Range
+PASS plan video: no automatic retry of the missing resource
+PASS plan video: no publication
+PASS plan audio: rejected at hlsplan with http_404
+PASS plan audio: exact anonymous helper planning phase/count
+PASS plan audio: actual server response proves HTTP 404
+PASS plan audio: no credentials and fresh HLS requests use GET without Range
+PASS plan audio: no automatic retry of the missing resource
+PASS plan audio: no publication
+PASS source expires after plan: planning succeeds before the failing fetch
+PASS source expires after plan: old helper reports interrupted/http_404 without exact resource — {"id":"045908df0673551a13146800ea5815e7","name":"Synthetic HTTP","state":"interrupted","bytes":0,"total":-1,"reason":"http_404","at":1797507707428,"kind":"hls","done":0,"of":0,"phase":"","loc":{"at":"master","index":-1,"variant":0,"audio":0}}
+PASS source expires after plan: actual server response proves HTTP 404
+PASS source expires after plan: no credentials and fresh HLS requests use GET without Range
+PASS source expires after plan: no automatic retry of the missing resource
+PASS source expires after plan: no publication
+PASS video unavailable after plan: planning succeeds before the failing fetch
+PASS video unavailable after plan: old helper reports interrupted/http_404 without exact resource — {"id":"2e0116cff78e1f6203518815c8052362","name":"Synthetic HTTP","state":"interrupted","bytes":0,"total":-1,"reason":"http_404","at":1797507707651,"kind":"hls","done":0,"of":0,"phase":"","loc":{"at":"video_list","index":-1,"variant":0,"audio":0}}
+PASS video unavailable after plan: actual server response proves HTTP 404
+PASS video unavailable after plan: no credentials and fresh HLS requests use GET without Range
+PASS video unavailable after plan: no automatic retry of the missing resource
+PASS video unavailable after plan: no publication
+PASS audio unavailable after plan: planning succeeds before the failing fetch
+PASS audio unavailable after plan: old helper reports interrupted/http_404 without exact resource — {"id":"e86e677761b39deba7c4f73d24ad304e","name":"Synthetic HTTP","state":"interrupted","bytes":0,"total":-1,"reason":"http_404","at":1797507707870,"kind":"hls","done":0,"of":0,"phase":"","loc":{"at":"audio_list","index":-1,"variant":0,"audio":0}}
+PASS audio unavailable after plan: actual server response proves HTTP 404
+PASS audio unavailable after plan: no credentials and fresh HLS requests use GET without Range
+PASS audio unavailable after plan: no automatic retry of the missing resource
+PASS audio unavailable after plan: no publication
+PASS only second quality unavailable: planning succeeds before the failing fetch
+PASS planning does not fetch the second media playlist
+PASS only second quality unavailable: old helper reports interrupted/http_404 without exact resource — {"id":"a85adeef4741691d82adeccab9fa0955","name":"Synthetic HTTP","state":"interrupted","bytes":0,"total":-1,"reason":"http_404","at":1797507708089,"kind":"hls","done":0,"of":0,"phase":"","loc":{"at":"video_list","index":-1,"variant":1,"audio":0}}
+PASS only second quality unavailable: actual server response proves HTTP 404
+PASS only second quality unavailable: no credentials and fresh HLS requests use GET without Range
+PASS only second quality unavailable: no automatic retry of the missing resource
+PASS only second quality unavailable: no publication
+PASS first video segment: planning succeeds before the failing fetch
+PASS first video segment: old helper reports interrupted/http_404 without exact resource — {"id":"dc189c99f0a4765c3a2b85f28cffe7ce","name":"Synthetic HTTP","state":"interrupted","bytes":2048,"total":-1,"reason":"http_404","at":1797507708310,"kind":"hls","done":1,"of":12,"phase":"","loc":{"at":"video_segment","index":0,"variant":0,"audio":0}}
+PASS first video segment: actual server response proves HTTP 404
+PASS first video segment: no credentials and fresh HLS requests use GET without Range
+PASS first video segment: no automatic retry of the missing resource
+PASS first video segment: no publication
+PASS later video segment: planning succeeds before the failing fetch
+PASS later video segment: old helper reports interrupted/http_404 without exact resource — {"id":"2c0b57575e093ac84f626bf3a341ba96","name":"Synthetic HTTP","state":"interrupted","bytes":8192,"total":-1,"reason":"http_404","at":1797507708533,"kind":"hls","done":4,"of":12,"phase":"","loc":{"at":"video_segment","index":4,"variant":0,"audio":0}}
+PASS late failure preserves already fetched resources
+PASS later video segment: actual server response proves HTTP 404
+PASS later video segment: no credentials and fresh HLS requests use GET without Range
+PASS later video segment: no automatic retry of the missing resource
+PASS later video segment: no publication
+PASS first audio segment: planning succeeds before the failing fetch
+PASS first audio segment: old helper reports interrupted/http_404 without exact resource — {"id":"dca8d372ea1df37182d8f079a248ebad","name":"Synthetic HTTP","state":"interrupted","bytes":12288,"total":-1,"reason":"http_404","at":1797507708752,"kind":"hls","done":6,"of":12,"phase":"","loc":{"at":"audio_segment","index":0,"variant":0,"audio":0}}
+PASS first audio segment: actual server response proves HTTP 404
+PASS first audio segment: no credentials and fresh HLS requests use GET without Range
+PASS first audio segment: no automatic retry of the missing resource
+PASS first audio segment: no publication
+PASS segment redirect to missing resource: planning succeeds before the failing fetch
+PASS segment redirect to missing resource: old helper reports interrupted/http_404 without exact resource — {"id":"bf1d4ee9d31efed2ca457774c89373ab","name":"Synthetic HTTP","state":"interrupted","bytes":2048,"total":-1,"reason":"http_404","at":1797507708971,"kind":"hls","done":1,"of":12,"phase":"","loc":{"at":"video_segment","index":0,"variant":0,"audio":0}}
+PASS segment redirect to missing resource: actual server response proves HTTP 404
+PASS segment redirect to missing resource: no credentials and fresh HLS requests use GET without Range
+PASS segment redirect to missing resource: no automatic retry of the missing resource
+PASS segment redirect to missing resource: no publication
+PASS redirect chain captured as 302 then 404
+PASS Helfer meldet "ctx":1
+PASS Ohne Kontext: Hauptliste 404, kein Plan (bisheriger Weg unverändert) — plan http_404
+PASS Mit Seitenherkunft als Referer: Stream gespeichert — {"id":"df7f01ffca2f047626c23b44b44d05db","name":"Mit Referer","state":"done","bytes":24576,"total":24576,"reason":"","at":1797507709254,"kind":"hls","done":0,"of":12,"phase":""}
+PASS … Hauptliste, Video-/Tonliste und Segmente abgerufen
+PASS … jede Anfrage: genau die Herkunft als Referer, Browser-UA, kein 404, nie Cookie/Authorization — [{"path":"/s/withref/master.m3u8","method":"GET","cookie":"","auth":"","referer":"http://site.example/","range":"","ifRange":"","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"},{"path":"/s/withref/v0.m3u8","method":"GET","cookie":"","auth":"","referer":"http://site.example/","range":"","ifRange":"","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"},{"path":"/s/withref/a.m3u8","method":"GET","cookie":"","auth":"","referer":"http://site.example/","range":"","ifRange":"","ua":"Mozilla/5.0 (Linux; Android 15; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36"}]
+PASS … Kontext nicht in Kadris Speicher
+RESULT hls-integration PASS 109/109

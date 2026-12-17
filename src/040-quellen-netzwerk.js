@@ -269,12 +269,22 @@
     return { asset: currentAsset(startAt.get(v) || 0), sure: false, via: 'Netzwerk (unsicher)' };
   }
 
-  function addSource(raw) {
+  // (mpdPending: als MPD behauptete, noch nicht gelesene Adressen – Zustand unten bei urlKey/plInfo)
+  function addSource(raw, at) {
     let u;
     try { u = new URL(raw, location.href).href; } catch (e) { return; }
     if (!/^https?:/i.test(u) || SEGMENT_RE.test(u) || SPLIT_CDN_RE.test(hostOf(u))) return;
     const key = dashUrlKey(u);
-    if (u.length > MEDIA_IDENTITY_URL_LIMIT || (!dashIdentityHasSuffix(key) && !admitMediaIdentity(key))) return;
+    if (u.length > MEDIA_IDENTITY_URL_LIMIT) return;
+    // Beobachtung ist keine Zulassung (H3, bc830c8): Ein tatsächlich gelesenes, gültiges MPD (dashInfo) bleibt auch ohne
+    // Endung als Manifest beobachtbar (Rolle, Bindung, Diagnose) – eine bloße Typbehauptung (Content-Type, verworfener
+    // Text) dagegen nicht. Jede Auswahl daraus prüft weiterhin mediaSourceAllowed (src/045).
+    const mpd = dashIdentityHasSuffix(key) || dashInfo.has(mediaIdentityKey(u));
+    if (!mpd && (mediaKindOf(u, '') === 'dash' || knownMpdIdentity(u))) {
+      if (!mpdPending.has(u)) { mpdPending.set(u, Date.now()); if (mpdPending.size > 16) mpdPending.delete(mpdPending.keys().next().value); }
+      return;
+    }
+    if (!mpd && !admitMediaIdentity(key)) return;
     const i = sources.findIndex((s) => s.u === u);
     if (i >= 0) {
       // die Seite lädt sie erneut (z. B. zurück zu einem früheren Video): gilt ab jetzt wieder als neu.
@@ -283,7 +293,7 @@
       const s = sources.splice(i, 1)[0]; s.t = Date.now(); sources.push(s);
       return;
     }
-    sources.push({ u: u, t: Date.now() });
+    sources.push({ u: u, t: typeof at === 'number' ? at : Date.now() });
     if (sources.length > 40) sources.shift();
   }
 
@@ -297,6 +307,10 @@
   const plInfo = new Map();    // urlKey → { u, kids:Set(urlKey), segDirs:[Ordner], dur, live, t }
   const segHits = new Map();   // Ordner der Stücke → zuletzt geladen
   const plParts = new Map();   // urlKey eines Stücks/Init/Unterliste aus einer gelesenen Liste → Rolle (Quellenmodell)
+  // H3 (bc830c8): als MPD behauptete Adressen (Typkennzeichen, Content-Type), deren Text noch nicht gelesen ist – mit dem
+  // Zeitpunkt der Beobachtung vorgemerkt (addSource); erst ein gültig gelesenes MPD macht sie zur Beobachtung (notePlaylist).
+  // (Hier beim übrigen Listenzustand: notePlaylist und die Ausschnitt-Prüfer ab urlKey sehen ihn.)
+  const mpdPending = new Map();   // Adresse -> Zeitpunkt
   const netSeen = { pl: 0, src: 0 };   // Meldungen des Mitlesers in der Seite (page.js) – nur gezählt, für die Diagnose
   // DASH (S2): verworfene MPD-Texte je Grund (nur gezählt) und die letzten beobachteten Abrufe (nur Pfad + Zeit), damit ein
   // später gelesenes MPD seine schon geladenen Stücke noch zuordnen kann. Privat; nie gespeichert; Adressen nie in die Diagnose (dort nur Zählungen).
@@ -445,6 +459,21 @@
     if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'file';
     return '';
   }
+  // H2 P2-1 (Weiterleitung): Endadresse, an der die eigene Probe einer Adresse eine Datei gelesen hat (nur nach einer
+  // Weiterleitung, nur bei 'file'). Die Medienabruf-Eingrenzung (src/170) gibt genau diese eine beobachtete Endadresse
+  // zusätzlich frei – jede andere Station (geänderte oder mehrstufige Weiterleitung beim späteren nativen Abruf) bleibt gesperrt.
+  const probeFinals = new Map();   // Schlüssel -> Endadresse (Schlüssel)
+  function notePerProbeFinal(key, url) {
+    const fin = url ? mediaEvidenceKey(url) : '';
+    probeFinals.delete(key);
+    if (!fin || fin === key) return;
+    probeFinals.set(key, fin);
+    if (probeFinals.size > 256) probeFinals.delete(probeFinals.keys().next().value);
+  }
+  function mediaProbeFinal(u) {
+    const key = mediaEvidenceKey(u), fin = key ? probeFinals.get(key) : '';
+    return fin && mediaTypeOf(fin) === 'file' ? fin : '';
+  }
   function mediaProbe(u) {
     const key = mediaEvidenceKey(u);
     if (!key) return Promise.resolve('');
@@ -470,6 +499,7 @@
       if (timedOut) return '';
       const type = mediaProbeType(buf.subarray(0, 4096));
       if (type) { noteMediaType(u, type); if (res.url) noteMediaType(res.url, type); }
+      notePerProbeFinal(key, type === 'file' && res.redirected ? res.url : '');
       return type;
     };
     let timedOut = false, limit = 0;
@@ -517,10 +547,25 @@
   }
   // Typ einer Adresse für genau einen Öffnungsvorgang: dokumentweite Belege (mediaTypeOf) plus ein angemeldeter
   // Dateibeleg, der diesem Vorgang gehört. Ein restriktiver Beleg sticht ihn immer (mediaTypeOf liefert dann hls/dash).
+  // H2 P3-4: Der angemeldete Dateibeleg gilt für genau EINEN nativen Ladevorgang des Hauptplayers (st.authFile =
+  // { key, used }). authFileTake verbraucht ihn unmittelbar vor diesem Start – auch wenn der Start danach scheitert.
+  // Vorschau, Übergabe an das Original, Qualitätswechsel, Rückfall und ein zweiter Versuch derselben Adresse sehen ihn
+  // danach nicht mehr: Sie brauchen einen eigenen, dokumentweiten Beleg.
   function mediaTypeFor(st, u) {
     const t = mediaTypeOf(u);
-    if ((t === 'claimed-file' || t === '') && st && st.authFile && st.authFile === mediaEvidenceKey(u)) return 'file';
+    if ((t === 'claimed-file' || t === '') && authFileOpen(st, u)) return 'file';
     return t;
+  }
+  function authFileOpen(st, u) {
+    const a = st && st.authFile;
+    return !!(a && typeof a === 'object' && a.used === false && a.key && a.key === mediaEvidenceKey(u));
+  }
+  // → true, wenn dieser Start allein auf dem angemeldeten Beleg beruht (der dann verbraucht ist)
+  function authFileTake(st, u) {
+    const t = mediaTypeOf(u);
+    if ((t !== 'claimed-file' && t !== '') || !authFileOpen(st, u)) return false;
+    st.authFile.used = true;
+    return true;
   }
   function admitMediaIdentity(key) {
     if (!key || key.length > MEDIA_IDENTITY_URL_LIMIT || dashIdentityHasSuffix(key) ||
@@ -611,7 +656,8 @@
         let uq = null, win = null;
         try {
           const doc = new URL(base, location.href).href.split('#')[0];
-          const f = dashFingerprint(text, parsed, doc);
+          // H3 (R-PERF): Abdruck samt Planmitgliedschaft mit hartem Zeitbudget (src/038 DASH_BUDGET) – sonst Grund time-limit
+          const f = dashWithBudget(DASH_BUDGET.fp, () => dashFingerprint(text, parsed, doc)).v;
           info.dashFp = f && f.fp ? { fp: f.fp, gate: f.gate, url: doc, multi: !!f.multi, urlq: !!f.urlq } : { error: (f && f.error) || 'fp' };
           // S4b-6: mehrere BaseURL – für die Vorprüfung der später gebundenen Auswahl (dashGateFor) Text und Baum behalten
           if (f && f.fp && f.multi) info.dashSrc = { text: text, parsed: parsed, doc: doc };
@@ -620,10 +666,12 @@
           // P0-B B4: Planfenster aus derselben Expansion wie Abdruck und Vorprüfung (ohne Abdruck: keine → nicht prüfbar)
           win = f && f.fp && Array.isArray(f.win) ? f.win : null;
         } catch (e) { info.dashFp = { error: 'fp' }; uq = { error: 'fp' }; }
-        try { info.dashIdx = dashSegmentIndex(parsed, base, uq, win); } catch (e) { info.dashIdx = null; }
+        try { info.dashIdx = dashWithBudget(DASH_BUDGET.index, () => dashSegmentIndex(parsed, base, uq, win)).v; } catch (e) { info.dashIdx = null; }
         info.dashHits = []; info.dashInit = 0;
         for (const key of keys) { dashInfo.delete(key); dashInfo.set(key, info); }
         while (dashInfo.size > 40) dashInfo.delete(dashInfo.keys().next().value);
+        // H3 (bc830c8): gelesenes MPD als beobachtet nachtragen (mit dem Zeitpunkt seiner Beobachtung, falls vorgemerkt)
+        mpdPending.forEach((t, x) => { if (keys.has(mediaIdentityKey(x))) { mpdPending.delete(x); if (!sources.some((s) => s.u === x)) addSource(x, t); } });
         // schon geladene Stücke (Kadri startet in Fenstern oft erst nach den ersten Abrufen) nachträglich zuordnen
         if (info.dashIdx) recentRes.forEach((x) => dashHit(info, x.k, x.t, x.s));   // (mit Anfragebeginn bzw. null = unbekannt)
         info.live = /\btype\s*=\s*["']dynamic["']/.test(text);
@@ -761,7 +809,7 @@
     if (!alt) return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, altError: why || 'baseurl-undetermined', gate: null, played: played, urlq: urlq };
     // (je Auswahl einmal gerechnet: das MPD ändert sich unter derselben Adresse nicht, ein neuer Text ergibt ein neues info)
     let gate = p.dashGateAlt && p.dashGateAlt.alt === alt ? p.dashGateAlt.gate : null;
-    if (!gate) { try { gate = dashGateFor(p.dashSrc.text, p.dashSrc.parsed, p.dashSrc.doc, alt); } catch (e) { gate = null; } p.dashGateAlt = { alt: alt, gate: gate }; }
+    if (!gate) { try { gate = dashWithBudget(DASH_BUDGET.gate, () => dashGateFor(p.dashSrc.text, p.dashSrc.parsed, p.dashSrc.doc, alt)).v; } catch (e) { gate = null; } p.dashGateAlt = { alt: alt, gate: gate }; }
     return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, alt: alt, gate: gate, played: played, urlq: urlq };
   }
   function dashSummaryOf(u) { const p = dashInfo.get(mediaIdentityKey(u)); return p && p.dash ? p.dash : null; }

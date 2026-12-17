@@ -1,0 +1,16 @@
+OK   ohne Kadri: F1 fremder SW: Cookie und Authorization kommen bei der eigenen Seite an  – ['status 200', [{'tag': 'pf1', 'host': 'a.test:8790', 'cookie': 'c=A', 'auth': 'Bearer sw-123', 'ref': 'http://a.test:8790/sw_foreign.js'}]]
+OK   ohne Kadri: F2 fremder SW: 127.0.0.1 erreicht den Listener  – ['opaque', [{'tag': 'pf2', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   ohne Kadri: F3 fremder SW: localhost erreicht den Listener  – ['opaque', [{'tag': 'pf3', 'host': 'localhost:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   ohne Kadri: F4 fremder SW: Weiterleitung ins eigene Netz erreicht den Listener  – ['opaque', [{'tag': 'pf4', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   mit Kadri: F1 fremder SW: Cookie und Authorization kommen bei der eigenen Seite an  – ['status 200', [{'tag': 'kf1', 'host': 'a.test:8790', 'cookie': 'c=A', 'auth': 'Bearer sw-123', 'ref': 'http://a.test:8790/sw_foreign.js'}]]
+OK   mit Kadri: F2 fremder SW: 127.0.0.1 erreicht den Listener  – ['opaque', [{'tag': 'kf2', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   mit Kadri: F3 fremder SW: localhost erreicht den Listener  – ['opaque', [{'tag': 'kf3', 'host': 'localhost:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   mit Kadri: F4 fremder SW: Weiterleitung ins eigene Netz erreicht den Listener  – ['opaque', [{'tag': 'kf4', 'host': '127.0.0.1:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/'}]]
+OK   mit Kadri: fremder SW verhält sich genau wie ohne Kadri  – [{'f1': True, 'f2': True, 'f3': True, 'f4': True}, {'f1': True, 'f2': True, 'f3': True, 'f4': True}]
+OK   F5 Kadris Referer-Regel steht, während beide Anfragen laufen  – 1
+OK   F5 Kadris eigene Anfrage trägt ihren Referer (Regel wirkt)  – [{'tag': 'f5', 'host': 'a.test:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/direct.html'}, {'tag': 'f5', 'host': 'a.test:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/sw_foreign.js'}]
+OK   F5 … der gleichzeitige fremde SW an dieselbe Adresse bekommt ihn nicht  – [{'tag': 'f5', 'host': 'a.test:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/direct.html'}, {'tag': 'f5', 'host': 'a.test:8790', 'cookie': '', 'auth': '', 'ref': 'http://a.test:8790/sw_foreign.js'}]
+OK   O1 Kadri: Weiterleitung ins eigene Netz (127.0.0.1) gesperrt  – [{'id': 's94q75dsp8g', 'error': 'Failed to fetch', 'code': 'network'}, []]
+OK   O2 Kadri: Weiterleitung zu localhost gesperrt  – [{'id': 'tqvajta4pki', 'error': 'Failed to fetch', 'code': 'network'}, []]
+OK   O3 Regeln 40, 51–58, 70, 80 stehen nur für Kadri (Initiator = Erweiterung, kein Tab)  – [[40, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [51, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [52, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [53, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [54, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [55, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [56, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [57, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [58, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [70, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]], [80, ['cjgiinfmoggmpkcdhienefnjiokbdegn'], [-1]]]
+ERGEBNIS: 15 von 15

@@ -1,0 +1,14 @@
+OK   Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos  – {'mirror': False, 'src': 'https://scontent-ber1-1.xx.fbcdn.net/o1/v/t2/f2/m367/4492197337662979.mp4?efg=eyJ2ZW5jb2RlX3RhZyI6ICJ4cHZfcHJvZ3Jlc3NpdmUuRkFDRUJPT0suLkMzLjcyMC5wcm9ncmVzc2l2ZV9oMjY0LWJhc2ljLWdlbjJfNzIwcCIsICJ4cHZfYXNzZXRfaWQiOiAiNDQ5MjE5NzMzNzY2Mjk3OSJ9', 'dur': 30, 'pip': True, 'vnopip': False}
+OK   … Bild-in-Bild möglich (Knopf da, nicht gesperrt)  – {'mirror': False, 'src': 'https://scontent-ber1-1.xx.fbcdn.net/o1/v/t2/f2/m367/4492197337662979.mp4?efg=eyJ2ZW5jb2RlX3RhZyI6ICJ4cHZfcHJvZ3Jlc3NpdmUuRkFDRUJPT0suLkMzLjcyMC5wcm9ncmVzc2l2ZV9oMjY0LWJhc2ljLWdlbjJfNzIwcCIsICJ4cHZfYXNzZXRfaWQiOiAiNDQ5MjE5NzMzNzY2Mjk3OSJ9', 'dur': 30, 'pip': True, 'vnopip': False}
+OK   … MP4 mit anderer Länge → spiegeln statt falsches Video  – {'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}
+OK   … auch beim Spiegeln Bild-in-Bild (Schild)  – {'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}
+OK   … Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)  – (False, True)
+OK   … MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)  – {'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}
+FAIL … beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)  – (False, True)
+OK   … unklar, welches Video läuft → spiegeln  – {'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}
+OK   … und kein Vorschaubild geraten (vier Reels rundherum)  – (False, True)
+OK   Startseite: unsicher → spiegeln  – {'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}
+FAIL … Vorschaubild aus der MP4 des Beitrags  – (False, True)
+OK   … MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit  – [{'mirror': True, 'src': '', 'dur': inf, 'pip': True, 'vnopip': False}, (False, True)]
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 11 von 13

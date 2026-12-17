@@ -62,8 +62,11 @@ def run(page):
     page.evaluate('() => { log.plays = 0; k.state() && k.closePlayer(); }')
     page.wait_for_timeout(1200)
     s = snap(page)
-    check('B-1 positiv: Dateibeleg des laufenden Öffnungsvorgangs – dekodiert und zurückgegeben', ok and s['plays'] == 1 and calls(page) == 1,
-          dict(decoded=ok, plays=s['plays'], calls=calls(page)))
+    # H2 P3-4 (Erwartung geändert): Der Beleg ist mit dem nativen Start des Hauptplayers verbraucht; die Übergabe an das
+    # Original nach dem Schließen startet es damit nicht mehr (bis H1: plays == 1). Positivkontrolle der Übergabe mit
+    # dokumentweitem Dateibeleg: tests/test_p0a_auth_type_probe.py „K1 Positivkontrolle“.
+    check('B-1 positiv: Dateibeleg des laufenden Öffnungsvorgangs – dekodiert; Original nicht mit dem verbrauchten Beleg gestartet (H2 P3-4)',
+          ok and s['plays'] == 0 and calls(page) == 1, dict(decoded=ok, plays=s['plays'], calls=calls(page)))
 
     # Der angemeldete Dateibeleg ist kein dokumentweiter Beleg: Vorschau/Typabfrage außerhalb des Vorgangs sehen ihn nicht
     check('B-1: angemeldeter Dateibeleg nicht dokumentweit (mediaTypeOf außerhalb des Vorgangs)', page.evaluate('u => k.mediaTypeOf(u)', u) != 'file',
