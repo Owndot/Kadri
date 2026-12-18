@@ -1,0 +1,38 @@
+OK   canary
+PRE guest ['Media']
+OK   guest tap
+START guest True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 302781, 'appended': 268812, 'seeks': 1, 'firstMs': 42, 'why': ''}
+OK   guest player
+COLOR guest [3.84, 255, 24, 0]
+OK   guest anonymous version
+NET guest {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 15} {'Fetch': 17} ctl writes 322135 CDP payload 302781 CDP complete 307364
+OK   guest stable anonymous
+OK   guest no native
+OK   guest foreign anonymous
+PRE identity ['Media']
+OK   identity tap
+START identity True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 302781, 'appended': 268812, 'seeks': 1, 'firstMs': 29, 'why': ''}
+OK   identity player
+COLOR identity [3.84, 0, 14, 253]
+FAIL identity anonymous version
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 14} {'Fetch': 17} ctl writes 322135 CDP payload 302781 CDP complete 307364
+FAIL identity stable anonymous
+OK   identity no native
+OK   identity foreign anonymous
+PRE cross ['Media']
+OK   cross tap
+START cross True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 77, 'why': ''}
+OK   cross player
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 17} {'Fetch': 20} ctl writes 10688259 CDP payload 9983747 CDP complete 9989752
+FAIL cross stable anonymous
+OK   cross no native
+OK   cross foreign anonymous
+PRE return ['Media']
+OK   return tap
+START return True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 52, 'why': ''}
+OK   return player
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 17} {'Fetch': 20} ctl writes 10903522 CDP payload 9983747 CDP complete 9989752
+FAIL return stable anonymous
+OK   return no native
+OK   return foreign anonymous
+ERGEBNIS: 19 von 23

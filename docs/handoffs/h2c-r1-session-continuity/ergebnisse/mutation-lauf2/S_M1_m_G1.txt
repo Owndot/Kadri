@@ -1,0 +1,32 @@
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 37134)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS G1: {"bufTotal": 35.9, "closeClick": true, "closed": true, "cls": "eigener Player (blob/MediaSource)", "coverage": 23214724, "ctl": {"appended": 33748964, "firstMs": 169, "path": "progressiv", "read": 33794787, "requests": 50, "seeks": 3, "state": "spielt", "why": ""}, "ctl0": {"appended": 9782469, "firstMs": 169, "path": "progressiv", "read": 9905876, "requests": 18, "seeks": 1, "state": "spielt", "why": ""}, "fileBytes": 45545940, "fn": {"back": true, "backClick": true, "backDelta": -9.75, "fwd": true, "fwdClick": true, "fwdDelta": 10.16, "pause": true, "pauseClick": true, "progress": true, "resume": true, "resumeClick": true, "seekBar": false, "seekInvalid": [], "seekLanded": 5.2, "seekMs": [206, 197], "seeks": [{"abweichung": -5.987, "bild": {"ct": 101.928, "lag": 0.098, "mt": 101.92, "n": 2548, "rgb": [0, 14, 253]}, "breite": 258, "bufBefore": [[4, 29.93]], "ist": 101.92, "label": "vor", "laeuft": true, "ms": 206, "soll": 107.907, "verdict": "FAIL", "vorherGepuffert": false, "why": "gezeigtes Bild bei 101.92 s statt Soll 107.91 s", "x": 303, "zeitmarkeVsPraesentation": 0.0}, {"abweichung": -5.967, "bild": {"ct": 0.095, "lag": 0.113, "mt": 0.08, "n": 2, "rgb": [0, 14, 253]}, "breite": 258, "bufBefore": [[101, 120]], "ist": 0.08, "label": "zurück", "laeuft": true, "ms": 197, "soll": 6.047, "verdict": "FAIL", "vorherGepuffert": false, "why": "gezeigtes Bild bei 0.08 s statt Soll 6.05 s", "x": 84, "zeitmarkeVsPraesentation": 0.0}], "sound": true, "soundAfterSeek": true, "targetBufferedBefore": false}, "hint": null, "kadriNetSrc": [false, false, false], "kadriReqAfterClose": 0, "net": {"ctl": {"n": 50, "sent": 34711255}, "element": {"n": 1, "sent": 13238272}, "probe": {"n": 1, "sent": 4096}}, "netReopen": {"ctl": {"n": 19, "sent": 11560303}}, "origAfterClose": {"paused": true, "rs": 4, "t": 4.834351}, "reopen": {"cls": "eigener Player (blob/MediaSource)", "progress": true, "sound": true, "start_s": 0.79}, "start_s": 0.9}
+OK   G1: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'eigener Player (blob/MediaSource)', 'net': {'ctl': {'n': 50, 'sent': 34711255}, 'element': {'n': 1, 'sent': 13238272}, 'probe': {'n': 1, 'sent': 4096}}}
+FAIL G1: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'eigener Player (blob/MediaSource)', 'fn': {'progress': True, 'sound': True, 'seeks': [{'label': 'vor', 'soll': 107.907, 'x': 303, 'breite': 258, 'vorherGepuffert': False, 'bild': {'mt': 101.92, 'ct': 101.928, 'rgb': [0, 14, 253], 'n': 2548, 'lag': 0.098}, 'ms': 206, 'ist': 101.92, 'abweichung': -5.987, 'zeitmarkeVsPraesentation': 0.0, 'verdict': 'FAIL', 'why': 'gezeigtes Bild bei 101.92 s statt Soll 107.91 s', 'laeuft': True, 'bufBefore': [[4, 29.93]]}, {'label': 'zurück', 'soll': 6.047, 'x': 84, 'breite': 258, 'vorherGepuffert': False, 'bild': {'mt': 0.08, 'ct': 0.095, 'rgb': [0, 14, 253], 'n': 2, 'lag': 0.113}, 'ms': 197, 'ist': 0.08, 'abweichung': -5.967, 'zeitmarkeVsPraesentation': 0.0, 'verdict': 'FAIL', 'why': 'gezeigtes Bild bei 0.08 s statt Soll 6.05 s', 'laeuft': True, 'bufBefore': [[101, 120]]}], 'seekBar': False, 'seekInvalid': [], 'targetBufferedBefore': False, 'seekMs': [206, 197], 'seekLanded': 5.2, 'soundAfterSeek': True, 'pauseClick': True, 'pause': True, 'resumeClick': True, 'resume': True, 'fwdClick': True, 'fwd': True, 'fwdDelta': 10.16, 'backClick': True, 'back': True, 'backDelta': -9.75}, 'closed': True, 'after': 0, 'reopen': {'cls': 'eigener Player (blob/MediaSource)', 'start_s': 0.79, 'progress': True, 'sound': True}}
+FAIL G1 Sprung vor an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 107.91 s (Ist 101.92, Zeitmarke)  – {'soll': 107.907, 'ist': 101.92, 'abweichung': -5.987, 'why': 'gezeigtes Bild bei 101.92 s statt Soll 107.91 s', 'x': 303, 'breite': 258, 'bild': {'mt': 101.92, 'ct': 101.928, 'rgb': [0, 14, 253], 'n': 2548, 'lag': 0.098}, 'zeitmarkeVsPraesentation': 0.0}
+FAIL G1 Sprung zurück an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 6.05 s (Ist 0.08, Zeitmarke)  – {'soll': 6.047, 'ist': 0.08, 'abweichung': -5.967, 'why': 'gezeigtes Bild bei 0.08 s statt Soll 6.05 s', 'x': 84, 'breite': 258, 'bild': {'mt': 0.08, 'ct': 0.095, 'rgb': [0, 14, 253], 'n': 2, 'lag': 0.113}, 'zeitmarkeVsPraesentation': 0.0}
+FAIL G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) 23214724 von 45545940 Bytes < 50 %; gesendet insgesamt 34715351  – {'ctl': {'n': 50, 'sent': 34711255}, 'element': {'n': 1, 'sent': 13238272}, 'probe': {'n': 1, 'sent': 4096}}
+TABELLE Fall | Klasse | Start s | Fortschritt | Ton | Pause | Weiter | +10 | −10 | Sprung ungepuffert (ms) | Schließen | Wiederöffnen | Puffer s | Abrufe Kadri | Bytes Kadri gesendet | Bytes gelesen | Datei
+TABELLE G1 | eigener Player (blob/MediaSource) | 0.9 | ja | ja | ja | ja | ja | ja | nein ([206, 197]) | ja | eigener Player (blob/MediaSource) | 35.9 | 51 | 34715351 | 33794787 | 45545940
+ERGEBNIS: 1 von 5

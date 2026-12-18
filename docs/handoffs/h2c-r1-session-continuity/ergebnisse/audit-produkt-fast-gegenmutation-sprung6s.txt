@@ -1,0 +1,22 @@
+OK   canary
+PRE fast ['Media', 'Media']
+OK   fast tap
+START fast True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10716199, 'appended': 10595056, 'seeks': 1, 'firstMs': 49, 'why': ''}
+OK   fast player
+OK   pause
+OK   paused
+OK   resume
+FRAME fast [4.84, 123, 127, 125]
+JUMP fast {"target": 93.488, "frame": [87.6, 130, 121, 136], "before": [[1.92, 29.93]], "after": [[87, 112.94]], "readBefore": 10716199, "stats": {"state": "spielt", "path": "progressiv", "requests": 32, "read": 20492301, "appended": 20403142, "seeks": 2, "firstMs": 49, "why": ""}}
+FAIL fast frame
+JUMP fast {"target": 15.814, "frame": [9.84, 123, 129, 123], "before": [[87, 112.94]], "after": [[8, 35.93]], "readBefore": 20492301, "stats": {"state": "spielt", "path": "progressiv", "requests": 46, "read": 30926766, "appended": 30872039, "seeks": 3, "firstMs": 49, "why": ""}}
+FAIL fast frame
+OK   close
+OK   handback
+OK   reopen
+PRIV fast 1659 [1, 1] 5 [False, False, False, False, True]
+OK   fast privacy
+NET fast {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 47} {'Fetch': 67} ctl writes 44149491 CDP payload 42309941 CDP complete 42332646
+OK   fast no native
+OK   fast foreign anonymous
+ERGEBNIS: 12 von 14

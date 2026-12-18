@@ -1,0 +1,20 @@
+TABELLE Medium | Phase | Paare | Median Ton−Bild ms | Spanne ms | Kadri − Referenz ms
+MEAS AV avc: {"closeClick": true, "kadri_reopen": {"beeps": 7, "err": "", "flashes": 7, "median": -4.3, "n": 7, "raw": [-4.4, -4.3, -4.3, -4.2, -4.2, -4.3, -4.3], "spread": 0.3}, "kadri_reopen_src": "blob", "kadri_seek": {"beeps": 7, "err": "", "flashes": 7, "median": -3.0, "n": 7, "raw": [-3.2, -3.1, -3.0, -3.2, -1.9, -3.0, -2.9], "spread": 1.3}, "kadri_src": "blob", "kadri_start": {"beeps": 6, "err": "", "flashes": 7, "median": -8.2, "n": 6, "raw": [-8.3, -8.2, -8.3, -8.1, -8.0, -8.2], "spread": 0.3}, "ref_seek": {"beeps": 6, "err": "", "flashes": 7, "median": -8.4, "n": 6, "raw": [-8.5, -8.5, -8.4, -8.4, -8.4, -8.4], "spread": 0.2}, "ref_start": {"beeps": 7, "err": "", "flashes": 7, "median": 1.2, "n": 7, "raw": [1.1, 1.1, 1.3, 1.2, 1.2, 1.3, -15.3], "spread": 16.5}, "seekClick": true}
+TABELLE H.264/AAC | ref_start | 7 | 1.2 | 16.5 | –
+TABELLE H.264/AAC | ref_seek | 6 | -8.4 | 0.2 | –
+TABELLE H.264/AAC | kadri_start | 6 | -8.2 | 0.3 | -4.6
+TABELLE H.264/AAC | kadri_seek | 7 | -3.0 | 1.3 | 0.6
+TABELLE H.264/AAC | kadri_reopen | 7 | -4.3 | 0.3 | -0.7
+OK   H.264/AAC Bild-Ton-Gleichlauf Start: |Kadri − native Referenz| ≤ 45 ms (Median, 6 Paare)  – {'kadri': -8.2, 'ref': -3.6, 'raw': [-8.3, -8.2, -8.3, -8.1, -8.0, -8.2], 'err': ''}
+OK   H.264/AAC Bild-Ton-Gleichlauf nach „10 s vor“: |Kadri − native Referenz| ≤ 45 ms (Median, 7 Paare)  – {'kadri': -3.0, 'ref': -3.6, 'raw': [-3.2, -3.1, -3.0, -3.2, -1.9, -3.0, -2.9], 'err': ''}
+OK   H.264/AAC Bild-Ton-Gleichlauf nach Wiederöffnen: |Kadri − native Referenz| ≤ 45 ms (Median, 7 Paare)  – {'kadri': -4.3, 'ref': -3.6, 'raw': [-4.4, -4.3, -4.3, -4.2, -4.2, -4.3, -4.3], 'err': ''}
+MEAS AV vp9: {"closeClick": true, "kadri_reopen": {"beeps": 7, "err": "", "flashes": 7, "median": -9.1, "n": 7, "raw": [-9.1, -9.1, -9.1, -9.2, -9.0, -9.0, -9.0], "spread": 0.2}, "kadri_reopen_src": "blob", "kadri_seek": {"beeps": 7, "err": "", "flashes": 7, "median": -22.1, "n": 7, "raw": [-22.1, -22.1, -22.3, -22.1, -22.1, -22.0, -22.0], "spread": 0.3}, "kadri_src": "blob", "kadri_start": {"beeps": 6, "err": "", "flashes": 7, "median": -19.1, "n": 6, "raw": [-19.3, -19.1, -19.1, -19.1, -19.0, -19.1], "spread": 0.3}, "ref_seek": {"beeps": 6, "err": "", "flashes": 7, "median": -8.6, "n": 6, "raw": [-8.7, -8.6, -8.6, -8.6, -8.4, -8.5], "spread": 0.3}, "ref_start": {"beeps": 7, "err": "", "flashes": 7, "median": 0.9, "n": 7, "raw": [0.8, 0.8, 0.9, 0.9, 0.9, 0.9, 1.0], "spread": 0.2}, "seekClick": true}
+TABELLE VP9/Opus | ref_start | 7 | 0.9 | 0.2 | –
+TABELLE VP9/Opus | ref_seek | 6 | -8.6 | 0.3 | –
+TABELLE VP9/Opus | kadri_start | 6 | -19.1 | 0.3 | -15.3
+TABELLE VP9/Opus | kadri_seek | 7 | -22.1 | 0.3 | -18.2
+TABELLE VP9/Opus | kadri_reopen | 7 | -9.1 | 0.2 | -5.2
+OK   VP9/Opus Bild-Ton-Gleichlauf Start: |Kadri − native Referenz| ≤ 45 ms (Median, 6 Paare)  – {'kadri': -19.1, 'ref': -3.8499999999999996, 'raw': [-19.3, -19.1, -19.1, -19.1, -19.0, -19.1], 'err': ''}
+OK   VP9/Opus Bild-Ton-Gleichlauf nach „10 s vor“: |Kadri − native Referenz| ≤ 45 ms (Median, 7 Paare)  – {'kadri': -22.1, 'ref': -3.8499999999999996, 'raw': [-22.1, -22.1, -22.3, -22.1, -22.1, -22.0, -22.0], 'err': ''}
+OK   VP9/Opus Bild-Ton-Gleichlauf nach Wiederöffnen: |Kadri − native Referenz| ≤ 45 ms (Median, 7 Paare)  – {'kadri': -9.1, 'ref': -3.8499999999999996, 'raw': [-9.1, -9.1, -9.1, -9.2, -9.0, -9.0, -9.0], 'err': ''}
+ERGEBNIS: 6 von 6

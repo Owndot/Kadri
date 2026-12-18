@@ -1,0 +1,57 @@
+OK   canary
+PRE appW ['Media']
+OK   appW tap
+START appW True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 85, 'why': ''}
+OK   appW player
+OK   no prefetch
+OK   more
+APP appW [(0, True), (0, True)]
+OK   appW resolve
+NET appW {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 18, ('resolve', 0, False, True, False): 1, ('resolve', 0, True, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 10716199 CDP payload 10716199 CDP complete 10722561
+OUT appW [('intent', True), ('intent', True)]
+OK   appW no native
+OK   appW foreign anonymous
+PRE appF ['Media']
+OK   appF tap
+START appF True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 71, 'why': ''}
+OK   appF player
+OK   no prefetch
+OK   more
+APP appF [(0, True), (1, True)]
+OK   appF resolve
+NET appF {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('resolve', 0, False, True, False): 1, ('resolve', 1, True, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 11635974 CDP payload 10716199 CDP complete 10722561
+OUT appF [('intent', True), ('intent', True)]
+OK   appF no native
+OK   appF foreign anonymous
+PRE appB ['Media']
+OK   appB tap
+START appB True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 49, 'why': ''}
+OK   appB player
+OK   no prefetch
+OK   more
+APP appB [(0, True)]
+OK   appB resolve
+NET appB {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 18, ('resolve', 0, False, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 10716199 CDP payload 10716199 CDP complete 10722561
+OUT appB [('intent', False), ('intent', False)]
+OK   appB no native
+OK   appB foreign anonymous
+PRE save ['Media']
+OK   save tap
+START save True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 24, 'why': ''}
+OK   save player
+OK   download menu
+OK   save original
+SAVE 1 False True False
+NET save {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 16, ('other', 0, False, True, False): 1} {'Fetch': 17} ctl writes 340431 CDP payload 321077 CDP complete 326318
+OK   save no native
+OK   save foreign anonymous
+PRE preview ['Media']
+OK   preview tap
+START preview True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 34, 'why': ''}
+OK   preview player
+PREVIEW [True, True] True blob
+OK   time only
+NET preview {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 33} {'Fetch': 34} ctl writes 22163608 CDP payload 21243833 CDP complete 21255193
+OK   preview no native
+OK   preview foreign anonymous
+ERGEBNIS: 33 von 33

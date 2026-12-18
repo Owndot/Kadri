@@ -1,0 +1,12 @@
+MEAS R-identity/0: {"chain": "B:film.mp4 probe - 206 | B:film.mp4 ctl - 302", "ctl": {}, "expect": "rot", "kadriCookie": 0, "kadriN": 2, "mainSrc": null, "native": 1, "own": false, "start_s": null, "step": 0, "t401": null, "texts": [[0.63, "Dieses Video lässt sich hier nicht im eigenen Player zeigen – kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)"]]}
+MEAS C-cors/0: {"chain": "F:end.mp4 probe - 206 | F:end.mp4 ctl C 206", "ctl": {}, "expect": "rot", "kadriCookie": 1, "kadriN": 2, "mainSrc": null, "native": 1, "own": false, "start_s": null, "step": 0, "t401": null, "texts": [[0.58, "Dieses Video lässt sich hier nicht im eigenen Player zeigen – kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)"]]}
+FAIL R-identity: eigener Player, gezeigtes Bild ROT beim Start und nach Sprung vor/zurück (None)  – {'colors': [None], 'chain': 'B:film.mp4 probe - 206 | B:film.mp4 ctl - 302'}
+FAIL R-identity: Sprünge treffen das vorab berechnete Soll (gezeigtes Bild)  – []
+FAIL R-identity: 0 angemeldete Kadri-Abrufe in diesem Vorgang (2 Abrufe)  – B:film.mp4 probe - 206 | B:film.mp4 ctl - 302
+FAIL C-cors: eigener Player, gezeigtes Bild ROT beim Start und nach Sprung vor/zurück (None)  – {'colors': [None], 'chain': 'F:end.mp4 probe - 206 | F:end.mp4 ctl C 206'}
+FAIL C-cors: Sprünge treffen das vorab berechnete Soll (gezeigtes Bild)  – []
+FAIL C-cors: 0 angemeldete Kadri-Abrufe in diesem Vorgang (2 Abrufe)  – F:end.mp4 probe - 206 | F:end.mp4 ctl C 206
+TABELLE Fall | Schritt | Erwartet | Start | vor | zurück | Kadri-Abrufe | davon mit Cookie | Seitenoriginal | Kette
+TABELLE R-identity | 0 | rot | – | None None→None | None None→None | 2 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302
+TABELLE C-cors | 0 | rot | – | None None→None | None None→None | 2 | 1 | 1 | F:end.mp4 probe - 206 | F:end.mp4 ctl C 206
+ERGEBNIS: 0 von 6
