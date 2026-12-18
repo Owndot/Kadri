@@ -1,0 +1,85 @@
+# Bisherige Prüfer unverändert auf dem neuen Stand (aus der Regression): FAIL/INVALID = Funktionsverlust bzw. Vorbedingung (eigenes natives Laden)
+## test_h2n_native_roles_ext
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS N1: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N2: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N3: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N3b: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-ext/a": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N4: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N5: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N6: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N7: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N8: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+FAIL N1 Positivkontrolle MP4: dekodiert, Suchen per Range spielt weiter, 0 HLS-Abrufe, Regeln 1 Sperre + 1 Freigabe (genau diese Adresse)  – {'decoded': False, 'mainSrc': '', 'prevSrc': '', 'rules': {'block': 0, 'allow': []}, 'roles': {'probe-own/a': 1, 'orig/o-seg002': 1, 'orig/o-seg003': 1}, 'blockedAttempts': {}, 'seek': None}
+FAIL N2 Positivkontrolle Weiterleitung A → B (eigene Probe liest B): dekodiert  – {'decoded': False, 'mainSrc': '', 'prevSrc': '', 'rules': {'block': 0, 'allow': []}, 'roles': {'probe-own/a': 1, 'probe-own/b': 1, 'orig/o-seg002': 1, 'orig/o-seg003': 1}, 'blockedAttempts': {}, 'seek': None}
+INVALID N2 Weiterleitung: Freigabe genau EINER Adresse (1 Sperre + 1 Freigabe), keine nativen HLS-Abrufe  – N2 dekodiert nicht
+MEAS N3 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N3 Audit pair (Variante = Weiterleitungsziel B): 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N3b Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N3b angemeldeter Beleg, Variante B: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N4 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N4 Audit twin (andere Variante): 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N5 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N5 Startadresse A als Variante von B: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N6 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N6 Selbstbezug Master → Variante an derselben Adresse: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N7 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N7 Selbstbezug Medienliste → Stücke an derselben Adresse: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+INVALID N8 Vorschau parallel zur Weiterleitungsquelle: Freigaben bleiben genau eine Adresse; Vorschau lädt dieselbe Adresse wie das Hauptelement; kein abgewiesener Medienversuch  – Hauptelement dekodiert nicht
+ERGEBNIS: 0 von 2
+STATUS: PASS 0, FAIL 2, INVALID 8, NICHT AUSGEFÜHRT 0
+## test_h2_media_scope_ext
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS T1: {"nativeMaster": 0, "nativeVariant": 0, "ownSrcSet": false, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tt/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}, {"auth": false, "cookies": ["lax"], "dest": "", "host": "cdn.kadri-a.test", "origin": "ext", "path": "/tt/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": false, "sent": 4096, "status": 206}]}
+INVALID T1: Fall nicht erreicht (angemeldete Probe 206 und nativer Startversuch nötig)  – {'probes': [{'path': '/tt/t1.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 403, 'sent': 0}, {'path': '/tt/t1.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}], 'nativeMaster': 0}
+MEAS T2: {"nativeMaster": 0, "nativeVariant": 0, "ownSrcSet": false, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}]}
+INVALID T2: Fall nicht erreicht (eigene Probe 206 und nativer Startversuch nötig)  – {'probes': [{'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 4096}], 'nativeMaster': 0}
+MEAS P1: {"allow": 0, "block": 0, "decoded": false, "exact": false, "mediaOnly": true, "pageFetch": 206, "previewSrcSame": false, "rules": 0, "tabIds": []}
+FAIL P1: Positivkontrolle MP4 – dekodiert; Regeln: 1 Sperre + 1 Freigabe genau dieser Adresse, nur Medienabrufe, nur dieser Tab  – {'decoded': False, 'rules': []}
+FAIL P1: fetch der Seite bleibt unberührt (206); Vorschau lädt dieselbe Adresse unter der Eingrenzung  – {'pageFetch': 206, 'previewSrc': ''}
+MEAS P1 Vorababruf (player-resolve, 2 Bytes): {"n": 0}
+MEAS S1 während: {"otherError": null, "otherRequests": 1}
+FAIL S1: andere Medien der Seite im selben Tab während der Eingrenzung – 0 Abrufe (bewusster Funktionsverlust)  – [{'path': '/videos/other.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-', 'dest': '', 'origin': 'none', 'cookies': ['lax'], 'auth': False, 'ref': True, 'status': 206, 'sent': 341917}]
+Traceback (most recent call last):
+  File "<repo>/tests/test_h2_media_scope_ext.py", line 474, in <module>
+    run(ctx, sw)
+    ~~~^^^^^^^^^
+  File "<repo>/tests/test_h2_media_scope_ext.py", line 214, in run
+    pg.evaluate('() => { const v = %s; v.currentTime = 0; v.play().catch(() => {}); }' % q('.vv'))
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9413, in evaluate
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.evaluate(expression=expression, arg=mapping.to_impl(arg))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 474, in evaluate
+    return await self._main_frame.evaluate(expression, arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 346, in evaluate
+    await self._channel.send(
+    ...<6 lines>...
+    )
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot set properties of null (setting 'currentTime')
+    at eval (eval at evaluate (:311:30), <anonymous>:1:110)
+    at UtilityScript.evaluate (<anonymous>:318:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+## tests/h2n_scope_model_check.js (mit diesem Stand entfernt; prüfte den entfernten Abschnitt) – Ausgabe vor dem Entfernen:
+<repo>/tests/h2n_scope_model_check.js:19
+  if (a < 0 || b <= a) throw new Error('Abschnitt fehlt: ' + file + ' ' + start);
+                       ^
+
+Error: Abschnitt fehlt: src/170-player-laden.js const nativeHls =
+    at part (<repo>/tests/h2n_scope_model_check.js:19:30)

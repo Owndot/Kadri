@@ -1,0 +1,17 @@
+# Gegenmutationen H2 (b), werkzeuge/mut_b.py – Lauf 1 (alle 8): B-M5/B-M7/B-M8 NICHT ERKANNT
+# B-M5: Browserpfad nicht erreichbar (Typ nach der HLS-Probe nicht claimed-file, may() vor jedem Start erneut); B-M7: Vorbedingung von P zu schwach (Zustand nach dem Tipp statt Ereignis der Seite) → Prüfer verschärft (pausedByPage); B-M8: fbown-Vorschaubild schon auf 638ba06 FAIL (kein Dateibeleg für die Facebook-MP4), Pfad im Browser nicht beobachtbar
+ERKANNT | B-M1 Sperre aus (NATIVE_NET_START wahr) | aktiv=True | b:K1,N1,N6,N7 rc=1  FAIL=3 [N1 MP4 mit eigener Probe: echter Tipp, Kadri entscheidet (Probe am Server) – 0 von Kadri ausgelöste nativ]
+ERKANNT | B-M2 Dateibeleg lädt wieder nativ (Wache im Dateizweig entfernt) | aktiv=True | b:K1,N1,N6,N7 rc=1  FAIL=3 [N1 MP4 mit eigener Probe: echter Tipp, Kadri entscheidet (Probe am Server) – 0 von Kadri ausgelöste nativ]
+ERKANNT | B-M3 Seitenelement gilt immer als steuerbar (origDriveOk wahr) | aktiv=True | b:H,P,V rc=1 STATUS: PASS 1, FAIL 2, INVALID 1, NICHT AUSGEFÜHRT 0 FAIL=2 [H Schließen: das von Kadri angehaltene Original mit Netzadresse startet Kadri nicht wieder (bleibt angeha]
+ERKANNT | B-M4 Übergabewache ohne Steuerbarkeitsprüfung (origStartGuard) | aktiv=True | b:H rc=1  FAIL=1 [H Schließen: das von Kadri angehaltene Original mit Netzadresse startet Kadri nicht wieder (bleibt angeha]
+NICHT ERKANNT | B-M5 Fortsetzen nach Schließen ohne Steuerbarkeitsprüfung (Probe/Start) | aktiv=True | b:H rc=0  FAIL=0
+ERKANNT | B-M6 Bedienung wirkt beim Spiegeln wieder aufs Original (M) | aktiv=True | b:V rc=1  FAIL=1 [V gespiegelt (gleiches Origin): Wiedergabe-Knopf und „10 s vor“ in Kadri ändern das Original nicht (spiel]
+NICHT ERKANNT | B-M7 Spiegeln startet angehaltenes Netz-Original | aktiv=True | b:P rc=2 STATUS: PASS 0, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0 FAIL=0
+NICHT ERKANNT | B-M8 Vorschau lädt wieder nativ (prevDirectOk ohne Sperre) | aktiv=True | fbinv rc=0 fbown Vorschaubild-OK=0 FAIL=0
+
+# Lauf 2 (B-M5, B-M7, B-M8 mit verschärftem P bzw. zusätzlichem Modellprüfer h2b_native_decision_check.js)
+ERKANNT | B-M5 Fortsetzen nach Schließen ohne Steuerbarkeitsprüfung (Probe/Start) | aktiv=True | b:H rc=0  FAIL=0 | node rc=1 RESULT h2b_native_decision FAIL 32/33 FAIL=1 [B Rückweg (handBack/resume): nicht steuerbares Original – keine Probe, kein Start]
+ERKANNT | B-M7 Spiegeln startet angehaltenes Netz-Original | aktiv=True | b:K1,P rc=1  FAIL=1 [P Original beim Tipp von der Seite angehalten (Netzadresse, gleiches Origin): Kadri startet es nicht – bl]
+ERKANNT | B-M8 Vorschau lädt wieder nativ (prevDirectOk ohne Sperre) | aktiv=True | fbinv rc=0 fbown Vorschaubild-OK=0 FAIL=0 | node rc=1 RESULT h2b_native_decision FAIL 32/33 FAIL=1 [B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk, M() steuert nur ]
+
+# Ergebnis: 8/8 erkannt (B-M5 und B-M8 nur durch den Modell-/Bestandsprüfer; im Browser auf dem neuen Stand nicht erreichbar)

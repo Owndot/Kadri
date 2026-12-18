@@ -1,0 +1,5 @@
+# h1t_tenant_boundary_check.js je Bauvariante, dieselben Artefakte je Zeile (Kopien der Bäume, build.js wie angegeben); Basis = 85cc6d0
+fix | build.js --test | dist: chrome firefox test | ERGEBNIS: 27 von 27
+fix | build.js --test --test-firefox | dist: chrome firefox test test-firefox | ERGEBNIS: 28 von 28
+base | build.js --test | dist: chrome firefox test | ERGEBNIS: 27 von 27
+base | build.js --test --test-firefox | dist: chrome firefox test test-firefox | ERGEBNIS: 28 von 28

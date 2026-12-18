@@ -1,0 +1,34 @@
+PASS A0 Entscheidungsfunktionen in src/260 auffindbar — {"a":5898,"b":6246}
+PASS A Erweiterung: Netzadresse http, geladen → nicht steuerbar — false
+PASS A Erweiterung: Netzadresse https, geladen → nicht steuerbar — false
+PASS A Erweiterung: Netzadresse mit .mp4 und geladen (Endung/Typ allein kein Beleg) → nicht steuerbar — false
+PASS A Erweiterung: nur src gesetzt (Netz), currentSrc leer → nicht steuerbar — false
+PASS A Erweiterung: data:-Adresse (kein Seiten-Datenstrom) → nicht steuerbar — false
+PASS A Erweiterung: blob: (MediaSource der Seite), geladen → steuerbar — true
+PASS A Erweiterung: srcObject (Datenstrom der Seite), Metadaten → steuerbar — true
+PASS A Erweiterung: blob:, aber noch nichts geladen (readyState 0) → nicht steuerbar — false
+PASS A Erweiterung: srcObject, readyState 0 → nicht steuerbar — false
+PASS A Erweiterung: Element wirft beim Lesen → nicht steuerbar — false
+PASS A Erweiterung: kein Element → nicht steuerbar — false
+PASS A Userscript (NATIVE_NET_START): Netzadresse http, geladen → unverändert steuerbar
+PASS A Userscript (NATIVE_NET_START): Netzadresse https, geladen → unverändert steuerbar
+PASS A Userscript (NATIVE_NET_START): Netzadresse mit .mp4 und geladen (Endung/Typ allein kein Beleg) → unverändert steuerbar
+PASS B Hauptelement lädt Dateibeleg (170-player-laden.js): Stelle eindeutig und mit Wache „if (!NATIVE_NET_START) {“ — {"hits":1,"line":243}
+PASS B Vorschau lädt Quelle (230-player-vorschau.js): Stelle eindeutig und mit Wache „if (!prevDirectOk(u)) {“ — {"hits":1,"line":116}
+PASS B Vorschau wechselt auf laufende Datei (Länge) (230-player-vorschau.js): Stelle eindeutig und mit Wache „prevDirectOk(st.cur)“ — {"hits":1,"line":250}
+PASS B Vorschau lädt einmal neu (230-player-vorschau.js): Stelle eindeutig und mit Wache „prevDirectOk(s)“ — {"hits":1,"line":284}
+PASS B Vorschau folgt dem Quellwechsel (230-player-vorschau.js): Stelle eindeutig und mit Wache „prevDirectOk(st.cur)“ — {"hits":1,"line":290}
+PASS B Spiegeln startet Original (170-player-laden.js): Stelle eindeutig und mit Wache „origDriveOk(orig)“ — {"hits":1,"line":323}
+PASS B Hängerhilfe: Sprung (vorher may()) (260-player-schliessen.js): Stelle eindeutig und mit Wache „!may()“ — {"hits":1,"line":13}
+PASS B Hängerhilfe: Start (260-player-schliessen.js): Stelle eindeutig und mit Wache „if (!may())“ — {"hits":1,"line":15}
+PASS B Übergabe: Positionsabgleich (260-player-schliessen.js): Stelle eindeutig und mit Wache „may()“ — {"hits":1,"line":156}
+PASS B Übergabe: Start (nur über start()) (260-player-schliessen.js): Stelle eindeutig und mit Wache „const start = () => {“ — {"hits":1,"line":160}
+PASS B Bestand vollständig: keine unbekannte Quellzuweisung bzw. kein unbekannter Start/Sprung am Seitenelement — []
+PASS B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk, M() steuert nur ein steuerbares Original
+PASS B Spiegeln: angehaltenes, nicht steuerbares Original → schließen statt starten (useCapture)
+PASS B Rückweg (handBack/resume): nicht steuerbares Original – keine Probe, kein Start
+PASS B keine Eingrenzungsaufrufe mehr im Inhaltsskript (kadri-scope ruhend)
+PASS C dist/chrome: __KADRI__ = true, NATIVE_NET_START = !IS_KADRI (gesperrt)
+PASS C dist/firefox: __KADRI__ = true, NATIVE_NET_START = !IS_KADRI (gesperrt)
+PASS C dist/test: __KADRI__ = true, NATIVE_NET_START = !IS_KADRI (gesperrt)
+RESULT h2b_native_decision PASS 33/33

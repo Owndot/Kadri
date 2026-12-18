@@ -1,0 +1,20 @@
+FAIL B-1 T2D Dokument A angemeldet: genau eine angemeldete Probe (Cookie sess2, 206), eigener Player dekodiert (positive Kontrolle)  – {'decoded': False, 'ext': [{'path': '/sw2/t2d.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'sess2', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+OK   B-1 T2D Dokument B abgemeldet (Adresse liefert HLS, Variante als MPD bekannt): kein eigenes natives Laden, 0 native Master-, 0 native Variantenabrufe  – {'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0, 'ext': 0}
+FAIL B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe  – {'first': False, 'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0}
+OK   B-1 Kontrolle (leeres Gedächtnis, abgemeldet): Probe erkennt HLS, kein eigenes natives Laden, 0/0  – {'ext': [{'path': '/sw2/t2c.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 200, 'sent': 148}], 'ownSrc': False, 'nativeMaster': 0, 'nativeVariant': 0}
+OK   B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben  – {'ownSrc': False, 'ext': 1, 'nativeMaster': 2}
+OK   B-2 T3 http, MP4 ohne CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3 http, MP4 ohne CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+OK   B-2 T3 https, MP4 ohne CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3 https, MP4 ohne CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+OK   B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve): keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+OK   B-2 T3P https, MP4 mit CORS: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 T3P https, MP4 mit CORS: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+OK   B-2 verschachtelt A→B→A: weder Typprobe noch player-resolve senden Lax/Strict-Cookies, die der Browser dem eingebetteten Dokument verweigert  – {'probe': [], 'resolve': []}
+OK   B-2 verschachtelt A→B→A: keine angemeldete Abfrage aus dem eingebetteten Kontext (Typprobe/player-resolve ohne Cookies)  – {'probe': [], 'resolve': []}
+FAIL B-2 positiv: Hauptfenster derselben Site – eine angemeldete Probe, dekodiert  – {'decoded': False, 'ext': [{'path': '/videos/t3top.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'ext', 'cookies': ['lax', 'strict'], 'auth': False, 'ref': False, 'status': 206, 'sent': 4096}]}
+FAIL B-2 positiv: eingebettet, öffentliche MP4 mit CORS – eigener Player dekodiert ohne angemeldeten Abruf  – {'result': {'decoded': False, 'probe': []}}
+OK   B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers  – {'attempts': [1, 0, 0], 'stopped': True}
+OK   Danach keine hängenden Ausnahmen (keine temporären Regeln, Regel 80 ohne Ausnahme-Domains)  – {'temp': []}
+ERGEBNIS: 15 von 19

@@ -1,0 +1,29 @@
+# test_h2b_mp4_function_ext.py, Produktbau dist/chrome, 638ba06 (derselbe Prüfer)
+MEAS K: {"afterTap": {}, "elementAfterTap": 0, "kadriNetSrc": [], "page": "fremdes Origin"}
+MEAS R1: {"afterTap": {"probe": 3}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.04, "start": true}, "kadriNetSrc": [true, true], "page": "fremdes Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS R2: {"afterTap": {"element": 1, "probe": 3}, "closed": true, "cls": "eigener Player", "elementAfterTap": 1, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.02, "start": true}, "kadriNetSrc": [true, true], "page": "fremdes Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS R3: {"afterTap": {"probe": 3}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.02, "start": true}, "kadriNetSrc": [true, true], "page": "gleiches Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS R4: {"afterTap": {"probe": 3}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.01, "start": true}, "kadriNetSrc": [true, true], "page": "fremdes Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS L1: {"afterTap": {"probe": 1, "probe-verweigert": 1}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.01, "start": true}, "kadriNetSrc": [true], "page": "fremdes Origin", "reopen": {"cls": "Seitenvideo angehalten – Knopf erscheint erst, wenn die Seite wieder spielt", "origPaused": true}, "toast": null}
+MEAS L2: {"afterTap": {"probe": 3}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.03, "start": true}, "kadriNetSrc": [true, true], "page": "gleiches Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS S1: {"afterTap": {}, "closed": true, "cls": "Spiegel steuerbar", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.02, "start": true}, "kadriNetSrc": [false, false], "page": "fremdes Origin", "reopen": {"cls": "Spiegel steuerbar", "start": true}, "toast": null}
+MEAS H1: {"afterTap": {"cors": 55}, "closed": true, "cls": "eigener Player", "elementAfterTap": 0, "fn": {"pause": true, "pauseClick": true, "resume": true, "resumeClick": true, "seek": true, "seekClick": true, "seekDelta": 12.01, "start": true}, "kadriNetSrc": [false, false], "page": "fremdes Origin", "reopen": {"cls": "eigener Player", "start": true}, "toast": null}
+MEAS Kontrolle K ohne Tipp (Information): {"elementAfterTap": 0}
+FAIL R1: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True, True], 'cls': 'eigener Player', 'afterTap': {'probe': 3}}
+FAIL R2: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True, True], 'cls': 'eigener Player', 'afterTap': {'probe': 3, 'element': 1}}
+FAIL R3: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True, True], 'cls': 'eigener Player', 'afterTap': {'probe': 3}}
+FAIL R4: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True, True], 'cls': 'eigener Player', 'afterTap': {'probe': 3}}
+FAIL L1: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True], 'cls': 'eigener Player', 'afterTap': {'probe-verweigert': 1, 'probe': 1}}
+FAIL L2: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [True, True], 'cls': 'eigener Player', 'afterTap': {'probe': 3}}
+OK   S1: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [False, False], 'cls': 'Spiegel steuerbar', 'afterTap': {}}
+OK   H1: Kadris Hauptelement ohne Netzadresse als Quelle (kein natives Laden; Öffnen und Wiederöffnen)  – {'kadriNetSrc': [False, False], 'cls': 'eigener Player', 'afterTap': {'cors': 55}}
+TABELLE Fall | Seite | Klasse | Start | Spulen | Pause | Weiter | Wiederöffnen
+TABELLE R1 | fremdes Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+TABELLE R2 | fremdes Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+TABELLE R3 | gleiches Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+TABELLE R4 | fremdes Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+TABELLE L1 | fremdes Origin | eigener Player | ja | ja | ja | ja | Seitenvideo angehalten – Knopf erscheint erst, wenn die Seite wieder spielt
+TABELLE L2 | gleiches Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+TABELLE S1 | fremdes Origin | Spiegel steuerbar | ja | ja | ja | ja | Spiegel steuerbar, Start ja
+TABELLE H1 | fremdes Origin | eigener Player | ja | ja | ja | ja | eigener Player, Start ja
+ERGEBNIS: 2 von 8

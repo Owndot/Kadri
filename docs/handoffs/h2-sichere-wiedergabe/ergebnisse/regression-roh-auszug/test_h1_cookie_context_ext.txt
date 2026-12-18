@@ -1,0 +1,130 @@
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck subtitle → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck attachment-probe → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck browser-download → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck helper-pull → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck player-resolve → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   P2-2 positiv: Hauptfenster https (Erstkontext), Zweck diagnose → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'nonesec', 'strict']  – {'requests': 1, 'cookies': ['lax', 'nonesec', 'strict']}
+OK   Vertrag: Hauptfenster https (Erstkontext), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: Hauptfenster https (Erstkontext), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: Hauptfenster https (Erstkontext), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: Hauptfenster https (Erstkontext), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: Hauptfenster https (Erstkontext), anonymous fehlt → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster https (Erstkontext), anonymous "false" → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster https (Erstkontext), anonymous 0 → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster https (Erstkontext), anonymous null → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   P2-2: Hauptfenster https (Erstkontext), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck subtitle → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck attachment-probe → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck browser-download → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck helper-pull → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck player-resolve → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   P2-2 positiv: Hauptfenster http (Erstkontext), Zweck diagnose → genau eine Anfrage mit den Cookies, die die Seite selbst erhielte ['lax', 'strict']  – {'requests': 1, 'cookies': ['lax', 'strict']}
+OK   Vertrag: Hauptfenster http (Erstkontext), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: Hauptfenster http (Erstkontext), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: Hauptfenster http (Erstkontext), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: Hauptfenster http (Erstkontext), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: Hauptfenster http (Erstkontext), anonymous fehlt → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster http (Erstkontext), anonymous "false" → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster http (Erstkontext), anonymous 0 → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   Vertrag: Hauptfenster http (Erstkontext), anonymous null → „Sitzungswunsch unklar“, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Sitzungswunsch unklar', 'code': 'session'}
+OK   P2-2: Hauptfenster http (Erstkontext), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "subtitle", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "subtitle" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "attachment-probe", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "attachment-probe" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "browser-download", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "browser-download" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "helper-pull", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "helper-pull" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "player-resolve", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "player-resolve" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 0, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (https), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe A unter fremder Hauptseite B (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "subtitle", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "subtitle" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "attachment-probe", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "attachment-probe" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "browser-download", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "browser-download" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "helper-pull", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "helper-pull" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "player-resolve", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "player-resolve" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 0, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe A unter fremder Hauptseite B (http), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe A unter fremder Hauptseite B (http), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "subtitle", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "subtitle" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "attachment-probe", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "attachment-probe" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "browser-download", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "browser-download" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "helper-pull", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "helper-pull" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "player-resolve", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "player-resolve" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: verschachtelt A→B→A (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 0, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: verschachtelt A→B→A (https), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: verschachtelt A→B→A (https), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: verschachtelt A→B→A (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "subtitle", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "subtitle" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "attachment-probe", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "attachment-probe" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "browser-download", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "browser-download" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "helper-pull", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "helper-pull" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "player-resolve", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "player-resolve" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe derselben Site, andere Origin (https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 0, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: iframe derselben Site, andere Origin (https), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: iframe derselben Site, andere Origin (https), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: iframe derselben Site, andere Origin (https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "subtitle", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "subtitle" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "attachment-probe", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "attachment-probe" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "browser-download", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "browser-download" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "helper-pull", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "helper-pull" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "player-resolve", Sitzungsauftrag → abgelehnt („keine Sitzung in diesem Kontext“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "player-resolve" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Diagnose „mit Browsersitzung“ → keine Anfrage  – {'requests': 0, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   Vertrag: opakes Hauptfenster (CSP sandbox, https), Zweck "irgendwas" mit Sitzungswunsch → abgelehnt („Zweck ohne Sitzungsvertrag“, Fehlerart session), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Zweck ohne Sitzungsvertrag', 'code': 'session'}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Zweck "irgendwas" ausdrücklich anonym → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2: opakes Hauptfenster (CSP sandbox, https), Diagnose ohne Sitzung (anonym) → Anfrage ohne Cookies  – {'requests': 1, 'cookies': []}
+OK   P2-2 Weiterleitung https → http derselben Site (Herabstufung): erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+OK   P2-2 Weiterleitung https → http derselben Site (Herabstufung): Zielschritt nie gesendet (NULL Anfragen), Aufrufer erhält nur einen Fehler ohne Status  – {'final': 0, 'status': None, 'error': 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt', 'body': 0}
+OK   P2-2 Weiterleitung https → https fremde Site: erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+OK   P2-2 Weiterleitung https → https fremde Site: Zielschritt nie gesendet (NULL Anfragen), Aufrufer erhält nur einen Fehler ohne Status  – {'final': 0, 'status': None, 'error': 'Netzwerkfehler oder Weiterleitung außerhalb der Seite gesperrt', 'body': 0}
+OK   P2-2 Weiterleitung https → https derselben Site (Positivkontrolle): erster Schritt (dieselbe Site, https) mit Sitzung  – ['lax', 'nonesec', 'strict']
+OK   P2-2 Weiterleitung https → https derselben Site (Positivkontrolle): Zielschritt mit genau ['lax', 'nonesec', 'strict']  – ['lax', 'nonesec', 'strict']
+ssl.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] unexpected eof while reading (_ssl.c:2663)
+OK   P3-2 Navigation zwischen Port/Anfrage und Abruf: die wartende Anfrage des alten Dokuments geht nicht (oder ohne Cookies) hinaus  – []
+OK   P3-2 Tabwechsel: Hauptfenster A im Hintergrund-Tab bleibt Erstkontext (mit Sitzung, Positivkontrolle)  – ['lax', 'nonesec', 'strict']
+OK   Vertrag P3-2 Tabwechsel: Tab B (andere Site), Sitzungswunsch an Site A → abgelehnt („andere Site“), NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: Ziel außerhalb der Sitzungsgrenze (andere Site)'}
+OK   P3-2 Tabwechsel: Tab B (andere Site) → ausdrücklich anonyme Anfrage an Site A ohne Cookies  – []
+INVALID P2-2 UI Hauptfenster https (Positivkontrolle) – Player öffnet nicht
+INVALID P2-2 UI iframe A unter fremder Hauptseite B (https) – Player öffnet nicht
+OK   danach keine hängenden Ausnahmen (keine temporären Regeln, keine Regel 81, Regel 80 ohne Ausnahme)  – {'temp': []}
+OK   Vertrag Drittanbieter-Cookies gesperrt: Sitzungsauftrag aus dem iframe abgelehnt, NULL Anfragen  – {'requests': 0, 'answer': 'nicht erlaubt: keine Sitzung in diesem Kontext'}
+OK   P2-2 Drittanbieter-Cookies gesperrt: ausdrücklich anonyme Anfrage aus dem iframe ohne Cookies  – []
+OK   P2-2 partitioniertes Cookie (Partition B) aus dem iframe: Kadri sendet es nicht  – []
+OK   P2-2 Erstkontext bei Drittanbieter-Sperre: Sitzung (nonesec) bleibt, ohne das partitionierte Cookie der Partition B  – ['nonesec']
+ERGEBNIS: 125 von 125
+STATUS: PASS 125, FAIL 0, INVALID 2, NICHT AUSGEFÜHRT 0

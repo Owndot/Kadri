@@ -1,0 +1,10 @@
+# Auditprüfer kontext.js (be274d5, unverändert), neuer Stand: INVALID – der Prüfer schneidet den Eingrenzungsabschnitt (nativeScopeClaim/prevScopeLost) aus src/170 und src/230; dieser Code ist mit (b) entfernt, die Vorbedingung assert(a>=0 && b>a) scheitert. Keine Aussage gemessen.
+node:internal/assert/utils:77
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert(a>=0 && b>a)
+
+Exit 1

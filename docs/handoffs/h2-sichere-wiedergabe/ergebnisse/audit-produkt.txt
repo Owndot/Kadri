@@ -1,0 +1,52 @@
+# Auditprüfer produkt.py (be274d5, unverändert) auf dem Produktbau des neuen Stands: alle Fälle INVALID – eigene Vorbedingung des Prüfers
+# (Zeile 94: assert hits['own_start'] and hits['native_start']): Kadri startet MP4 nicht mehr nativ. Gleichwertige Gegenprobe: test_h2b_no_native_ext.py N2 (Weiterleitung), N3 (pair), N4 (twin).
+## normal auth-ok own-swap auth-swap own-list auth-list auth-tenant
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## redirect
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## changed
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## pair
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1
+## twin
+Traceback (most recent call last):
+  File "<pruefer>/produkt.py", line 120, in <module>
+    try: run(ctx,sw)
+         ~~~^^^^^^^^
+  File "<pruefer>/produkt.py", line 94, in run
+    assert hits['own_start'] and (case=='auth-tenant' or hits['native_start'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Exit 1

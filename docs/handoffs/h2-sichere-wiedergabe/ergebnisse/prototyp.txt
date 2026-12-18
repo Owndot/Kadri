@@ -1,0 +1,49 @@
+# docs/handoffs/h2-sichere-wiedergabe/prototyp/pruefe_prototyp.py – Chromium ohne Erweiterung, isoliertes Netz
+OK   C1 Start: Bild läuft (progressiv (umgepackt)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.016119, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C1 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10, "bytes": 193857, "size": 548213}
+OK   C1 Spulen auf 25 s: läuft ab dort weiter (Keyframe-Index), Puffer weiter begrenzt, kein Media-Abruf  – {"t": 27.01, "index": null, "buffered": [[24, 34]], "maxBuffered": 10, "bytes": 326527, "requests": 11, "error": ""}
+OK   C2 Start: Bild läuft (progressiv (umgepackt)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.007783, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C2 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10, "bytes": 215290, "size": 548213}
+OK   C2 Spulen auf 25 s: läuft ab dort weiter (Keyframe-Index), Puffer weiter begrenzt, kein Media-Abruf  – {"t": 27.02, "index": null, "buffered": [[24, 34]], "maxBuffered": 10, "bytes": 347960, "requests": 13, "error": ""}
+OK   C3 Start: Bild läuft (fragmentiert (durchgereicht)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.017748, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C3 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10.0, "bytes": 198943, "size": 545167}
+OK   C3 Spulen auf 25 s: läuft ab dort weiter (Keyframe-Index), Puffer weiter begrenzt, kein Media-Abruf  – {"t": 27.01, "index": "mfra (20 Fragmente)", "buffered": [[24.006562, 34.006562]], "maxBuffered": 10.0, "bytes": 335551, "requests": 13, "error": ""}
+OK   C4 abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "keine MP4 (Anfang ist kein ftyp)", "requests": 1, "appended": 0, "types": ["Fetch"], "src": ""}
+OK   C5 abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "stts und stsz passen nicht", "requests": 1, "appended": 0, "types": ["Fetch"], "src": ""}
+OK   C6 abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "Quelle geändert (Gesamtgröße)", "requests": 5, "appended": 84292, "types": ["Fetch"], "src": ""}
+OK   C7 Schließen bricht den laufenden (gedrosselten) Abruf ab – Server sieht den Abbruch, danach kein Abruf, Element ohne Quelle  – {"inflightAborted": 1, "after": 0, "aborted": 0, "src": ""}
+OK   C8 Start: Bild läuft (progressiv (umgepackt)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.016607, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C8 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10, "bytes": 193857, "size": 548213}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 38330)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+OK   C9 abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "kein Zugriff (Failed to fetch)", "requests": 1, "appended": 0, "types": ["Fetch"], "src": ""}
+OK   C10 Start: Bild läuft (progressiv (umgepackt)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.007382, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C10 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10, "bytes": 193857, "size": 548213}
+OK   C10 Spulen auf 20 s: läuft ab dort weiter (Keyframe-Index), Puffer weiter begrenzt, kein Media-Abruf  – {"t": 22.02, "index": null, "buffered": [[20, 28]], "maxBuffered": 10, "bytes": 300013, "requests": 10, "error": ""}
+OK   C10b abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "Content-Range nicht lesbar (fremdes Origin ohne Access-Control-Expose-Headers?)", "requests": 1, "appended": 0, "types": ["Fetch"], "src": ""}
+OK   C12 Start: Bild läuft (fragmentiert (durchgereicht)), nur Fetch-Abrufe (CDP), Element-Quelle blob:  – {"t": 3.01075, "w": 320, "src": "blob", "types": ["Fetch"], "state": "spielt", "error": ""}
+OK   C12 begrenzt: gepuffert ≤ 13 s (voraus 6 + zurück 3 + Abschnitt), abgerufen < 60 % der Datei nach ~3 s  – {"maxBuffered": 10.0, "bytes": 202375, "size": 544335}
+OK   C12 Spulen auf 25 s: läuft ab dort weiter (Keyframe-Index), Puffer weiter begrenzt, kein Media-Abruf  – {"t": 27.01, "index": null, "buffered": [[24.006562, 34.006562]], "maxBuffered": 10.0, "bytes": 348727, "requests": 46, "error": ""}
+OK   C11 abgelehnt vor/ohne Übergabe der falschen Daten; kein nativer Abruf (CDP: kein Media), kein Rückfall  – {"error": "keine Bereichsantwort (HTTP 200)", "requests": 1, "appended": 0, "types": ["Fetch"], "src": ""}
+ERGEBNIS: 24 von 24

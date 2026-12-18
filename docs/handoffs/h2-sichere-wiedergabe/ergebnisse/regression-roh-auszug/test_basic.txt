@@ -1,0 +1,8 @@
+FAIL Datei: eigener Player spielt die Datei, Seitenvideo angehalten  – ['', False, False]
+OK   Stream: Player spielt über hls.js der Erweiterung  – ['blob:', 60]
+OK   Diagnose über das Kadri-Symbol: Fenster offen, beim Öffnen nur die ANONYMISIERTE Fassung im Feld (mit Version)  – ['Kadri · Diagnose', 'Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30']
+OK   … vor der ausdrücklichen Auswahl keine Adresse der Seite im Feld  – Kadri – anonymisierte Diagnose · Kadri 1.12.18 · Skript 19.30
+OK   … „Vollständige Diagnose kopieren (mit Adressen)“ zeigt erst dann die vollständige Fassung (Version zuerst)  – Kadri 1.12.18 (Basis 19.30)
+OK   Einstellung bleibt gespeichert (auch nach Neuladen)  – ['10 s', '15 s', '15 s', {'skipSeconds': 15}]
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 6 von 7

@@ -1,0 +1,10 @@
+INVALID 1 Sitzung (Hauptfenster A, Datei cdn.A) – Player öffnet nicht
+INVALID 2 anonym (Hauptfenster A, Datei cdn.B) – Player öffnet nicht
+INVALID 3 a.eu.org → b.eu.org – Player öffnet nicht
+INVALID 4 iframe A unter B (Sitzungswunsch) – Player öffnet nicht
+INVALID 5 Schutzfehler in der Regelphase – Player öffnet nicht
+INVALID 6 Rücksetzfehler nach dem Abruf – Player öffnet nicht
+INVALID 7 Weiterleitung cdn.A → cdn.B (Sitzung) – Player öffnet nicht
+OK   am Ende keine temporären Regeln und keine Sitzungsausnahme (Grundstellung)  – 0
+ERGEBNIS: 1 von 1
+STATUS: PASS 1, FAIL 0, INVALID 7, NICHT AUSGEFÜHRT 0

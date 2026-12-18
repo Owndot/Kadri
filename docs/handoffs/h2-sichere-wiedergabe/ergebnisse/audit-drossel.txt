@@ -1,0 +1,10 @@
+# Auditprüfer drossel.js (be274d5, unverändert), Aufruf aus der Wurzel, neuer Stand (Drossel unverändert seit 4c3f387)
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+Exit 0
+
+# tests/h2n_throttle_store_check.js, neuer Stand
+PASS nach Neustart: Site voll (32), dieselbe Adresse weiter gesperrt — {"after":false,"again":false}
+PASS beschädigter Zustand: auch nach Neustarts und 1 h kein Versuch, nichts bereinigt/zurückgesetzt (alle 32 Sperren behalten ihren Platz) — {"any":false}
+RESULT h2n_throttle_store PASS 41/41

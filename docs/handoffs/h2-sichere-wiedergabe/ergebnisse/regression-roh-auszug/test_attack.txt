@@ -1,0 +1,9 @@
+OK   Werbung kann sich nicht als Player groß/Vollbild machen (auch nach Tipp, mit geratenem Schlüssel)  – [120, 'static', False]
+OK   … und bekommt keine Angaben der Seite (Titel, Adresse)  – []
+OK   Programmcode im Titel: läuft nicht, nur Text im Player  – [0, 0, 'Titel <img src=x onerror="window.__xss=1"> <script>window.__xss=2</script>127.0.0.1']
+OK   gefälschte Meldungen (30 MB, 150 000 Zeilen, javascript:, kaputt): kein Hänger (0.0 s), keine Fehler  – [0.04, []]
+FAIL … danach spielt Kadri normal (eigene Datei)
+OK   falsche Koppel-Seite (andere Adresse): Schlüssel wird nicht übernommen
+OK   gestohlener Schlüssel von Seite A hilft auf Seite B nicht (kein Vergrößern, keine Adresse)  – [1, [120, 'static', False], []]
+OK   keine Fehler der Seite  – []
+ERGEBNIS: 7 von 8

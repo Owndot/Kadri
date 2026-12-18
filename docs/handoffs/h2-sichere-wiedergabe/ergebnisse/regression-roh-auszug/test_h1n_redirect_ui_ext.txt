@@ -1,0 +1,13 @@
+OK   U U1 Typprobe A → B: Typprobe – erster Schritt genau einmal mit Sitzung  – [('none', 'empty', 'bytes=0-4095', ['lax', 'nonesec', 'strict'], False, 302)]
+OK   U U1 Typprobe A → B: Typprobe – Weiterleitungsziel NULL Anfragen (redirect error, auch dieselbe Site)  – []
+OK   U U3 Typprobe A → www.A: Typprobe – erster Schritt genau einmal mit Sitzung  – [('none', 'empty', 'bytes=0-4095', ['lax', 'nonesec', 'strict'], False, 302)]
+OK   U U3 Typprobe A → www.A: Typprobe – Weiterleitungsziel NULL Anfragen (redirect error, auch dieselbe Site)  – []
+INVALID U U1 A → fremde Site B: player-resolve nicht ausgelöst (Voraussetzung)  – []
+INVALID U U1 A → fremde Site B: Kadris Player spielt nicht – Untertitel/Speichern nicht prüfbar
+INVALID U U2 Untertitel https A → http A: player-resolve nicht ausgelöst (Voraussetzung)  – []
+INVALID U U2 Untertitel https A → http A: Kadris Player spielt nicht – Untertitel/Speichern nicht prüfbar
+INVALID U U3 Positivkontrolle A → www.A: player-resolve nicht ausgelöst (Voraussetzung)  – []
+INVALID U U3 Positivkontrolle A → www.A: Kadris Player spielt nicht – Untertitel/Speichern nicht prüfbar
+OK   U: danach nur Grundstellung (keine temporären Regeln, Regel 80 ohne Ausnahme)  – [(40, 'allow'), (51, 'block'), (52, 'block'), (53, 'block'), (54, 'block'), (55, 'block'), (56, 'block'), (57, 'block'), (58, 'block'), (70, 'block'), (80, 'modifyHeaders')]
+ERGEBNIS: 5 von 5
+STATUS: PASS 5, FAIL 0, INVALID 6, NICHT AUSGEFÜHRT 0
