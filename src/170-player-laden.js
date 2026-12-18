@@ -249,8 +249,9 @@
           const activeHls = () => vp === st && st.hls === hls && st.cur === u;
           // R1/HLS: JEDER Abruf dieser Instanz (Playlists, Segmente, Init, Schlüssel, Nebenspuren) läuft über denselben
           // geprüften Loader (src/125 hlsSafeConfig) und fragt unmittelbar vor dem Versand die Sitzungsentscheidung des
-          // Öffnungsvorgangs: angemeldet nur dieselbe Origin ohne Weiterleitung, sonst ausdrücklich ohne Cookies. Nach
-          // anonymem Verlauf (auch aus MP4) erreicht W daher höchstens eine anonyme Anfrage.
+          // Öffnungsvorgangs: angemeldet nur dieselbe Origin ohne Weiterleitung (Ausnahme: das Manifest mit offenem Ticket,
+          // wie der erste MP4-Abruf), sonst ausdrücklich ohne Cookies. Nach anonymem Verlauf (auch aus MP4) erreicht W
+          // daher höchstens eine anonyme Anfrage.
           const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url);
           const startPosition = st.startTime > 1 ? st.startTime : -1;
           // Masteranalyse für einen späteren nativen Originalstart: beginnt vor dem ersten Abruf (src/125)
@@ -264,7 +265,7 @@
               return true;
             }, (response, context) => {
               if (activeHls()) hlsMasterText(st, u, masterRun, (response && response.url) || context.url, response && response.data);
-            }, openingSession())));
+            }, openingSession(), true)));
           st.hls = hls;
           hls.on(Hls.Events.ERROR, (ev, data) => {
             if (!activeHls() || !data || !data.fatal) return;

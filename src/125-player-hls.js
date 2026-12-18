@@ -20,6 +20,13 @@
   // und MP4-Controller):
   //  - Sitzung nur, solange der Vorgang angemeldet ist, an dieselbe Origin, und OHNE Weiterleitung (redirect 'error'):
   //    eine angemeldete Anfrage kann so nie über eine fremde Origin laufen, kein offener, unklarer Verlauf.
+  //  - Einzige Ausnahme, wie beim ersten Abruf des MP4-Controllers: das Manifest des Hauptplayers (erster Abruf der
+  //    Instanz, nichts anderes von ihr unterwegs) darf angemeldet Weiterleitungen folgen – mit OFFENEM Ticket: solange
+  //    es unterwegs ist, erhält kein anderer Abruf die Sitzung (take senkt), und unmittelbar mit den Antwortköpfen
+  //    entscheidet settle: nur Endadresse derselben Origin mit Kette in ihr (Typ 'basic') behält die Sitzung; über
+  //    eine fremde Origin (Typ 'cors'), Fehler, Abbruch oder Zeitüberschreitung → Absenken. hls.js nimmt dafür vom
+  //    fetchSetup ein Thenable an (request.then(self.fetch)); so liegt settle genau an den Antwortköpfen.
+  //    Die Vorschau folgt nie (ihr Manifest liefe parallel zur Wiedergabe und würde die Sitzung sonst senken).
   //  - Alles andere ausdrücklich anonym (credentials 'omit', jede Weiterleitung ohne Cookies). Ein anonymer Versand
   //    (fremde Origin oder Vorgang bereits anonym) senkt die Entscheidung sofort – auch für spätere MP4-Abrufe.
   //  - Ohne Entscheidungsobjekt: anonym. Ohne fetch-Loader in dieser Umgebung: kein HLS (Ende vor jedem Versand).
@@ -43,18 +50,27 @@
     return Object.assign(cfg, { loader, pLoader: loader, fLoader: loader, emeEnabled: false, cmcd: undefined,
       enableInterstitialPlayback: false, xhrSetup: undefined, fetchSetup: undefined, progressive: false });
   }
-  function hlsRequest(session, url, init) {
-    const tk = session ? session.take(url, m4sameOrigin(url), false) : { cred: 'omit' };
-    const opt = tk.cred === 'same-origin' ? { credentials: 'same-origin', redirect: 'error' } : { credentials: 'omit', redirect: 'follow' };
-    return new Request(url, Object.assign({}, init, opt));
+  function hlsRequest(session, url, init, follow) {
+    const tk = session ? session.take(url, m4sameOrigin(url), !!follow) : { cred: 'omit', open: false };
+    if (tk.cred !== 'same-origin') return new Request(url, Object.assign({}, init, { credentials: 'omit', redirect: 'follow' }));
+    if (!tk.open) return new Request(url, Object.assign({}, init, { credentials: 'same-origin', redirect: 'error' }));
+    const req = new Request(url, Object.assign({}, init, { credentials: 'same-origin', redirect: 'follow' }));
+    let done = false;
+    const settle = (fin, r) => { if (!done) { done = true; session.settle(tk, fin, r); } };
+    return { then(send) {
+      let p;
+      try { p = Promise.resolve(send(req)); } catch (e) { settle('', null); return Promise.reject(e); }
+      return p.then((r) => { settle(r ? (r.url || url) : '', r || null); return r; }, (e) => { settle('', null); throw e; });
+    } };
   }
-  function guardedHlsLoader(allowed, rejected, onManifest, session) {
+  // follow: nur der Hauptplayer (src/170); dort folgt allein das Manifest angemeldet Weiterleitungen (s. o.)
+  function guardedHlsLoader(allowed, rejected, onManifest, session, follow) {
     // Wie bisher: Zulässigkeit je Adresse und Playlist (allowed); BaseLoader ruft loadInternal auch bei Retries auf.
     // Neu: dieselbe Klasse für alle Abrufarten (hlsSafeConfig), Versand nur über hlsRequest.
     return class extends hlsFetchLoader() {
       constructor(config) {
         super(config);
-        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init);
+        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init, !!follow && context.type === 'manifest');
       }
       // Dokumentierte Loader-Schnittstelle: der empfangene Mastertext geht zusätzlich an die Masteranalyse (src/170).
       load(context, config, callbacks) {

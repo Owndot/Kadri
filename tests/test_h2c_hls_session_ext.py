@@ -15,6 +15,9 @@ Gezählt werden nur Kadris Abrufe (Seite markiert ihre eigenen mit X-Page). Erfa
                 W/end.mp4 (HLS → MP4), danach wird die alte Antwort geliefert → MP4 an W anonym, ROT, kein HLS-Abruf danach
   H-fresh     frische Auswahl W/master (Sitzung): Master, Level, Segment mit Sitzung → BLAU
   H-anew      wie H-seg; danach Schließen, Seite neu mit W/master, neuer Tipp (neue Auswahl) → wieder Sitzung, BLAU
+  H-mredir    frische Auswahl W/go.m3u8 → 302 → W/master (Manifest folgt angemeldet innerhalb von W) → alles mit Sitzung, BLAU
+  H-mhop      frische Auswahl W/go.m3u8 → 302 → B/x.m3u8 → 302 → W/master: das Manifest verlässt die Origin
+                → W/master kommt ohne Cookie an (Browser), Level und Segment danach nur anonym, ROT
 Aufruf: KADRI_EXT=<dist/chrome> TMPDIR=<medien> python3 test_h2c_hls_session_ext.py   (H2C_ONLY=H-seg,…; isoliertes Netz)"""
 import collections, http.server, json, os, subprocess, threading, time
 
@@ -42,6 +45,12 @@ CASES = collections.OrderedDict([
                       expect='rot', anon=True, wait=22)),
     ('H-fresh', dict(pagefetch=[('W', 'master.m3u8')], master='W', level='W', seg=['W/part.ts'], expect='blau', allCookie=True)),
     ('H-anew', dict(ANON, seg=['W/part.ts'], expect='rot', anon=True, reach='part.ts', anew=('W', 'master.m3u8'))),
+    # Manifest mit Weiterleitung (einziger angemeldeter Abruf, der folgen darf – offenes Ticket, settle an den Antwortköpfen):
+    # innerhalb von W bleibt die Sitzung; über B hinweg kommt W/master schon ohne Cookie an, danach alles anonym
+    ('H-mredir', dict(pagefetch=[('W', 'go.m3u8')], hops={('W', 'go.m3u8'): ('W', 'master.m3u8')}, master='W', level='W',
+                      seg=['W/part.ts'], expect='blau', allCookie=True)),
+    ('H-mhop', dict(pagefetch=[('W', 'go.m3u8')], hops={('W', 'go.m3u8'): ('B', 'x.m3u8'), ('B', 'x.m3u8'): ('W', 'master.m3u8')},
+                    master='W', level='W', seg=['W/part.ts'], expect='rot', anon=True, reach='part.ts')),
 ])
 MEDIA = {}
 LOG = []
@@ -131,7 +140,7 @@ class Srv(http.server.BaseHTTPRequestHandler):
             e['status'] = 302
             return self.send(302, b'', dict(hd, Location='%s/%s/%s' % (BASE[nxt[0]], case, nxt[1])))
         blue = cookie and not page and not native
-        if path == 'master.m3u8':
+        if path == 'master.m3u8' or (path == 'go.m3u8' and page):
             lvl = '%s/%s/level.m3u8' % (BASE[c['level']], case) if host == c['master'] or page else '%s/%s/level.m3u8' % (W, case)
             if host == 'W' and c.get('anew') and STATE['step'] == 1:
                 lvl = '%s/%s/level.m3u8' % (W, case)
