@@ -1,0 +1,197 @@
+2573087060a65462ac54b3e05c6fddc0fc1925af 06e486fa1503f1ab9b8f3df32ad0e24ef71c9584
+6db17c9e4daa3c1f9d5d034ac4f6ed4d729e0ae6 2573087060a65462ac54b3e05c6fddc0fc1925af
+e364c863394b6063b8c50c24235cf4abe97f4c39 6db17c9e4daa3c1f9d5d034ac4f6ed4d729e0ae6
+fce7867c22e8e19cdcc974bd3cf25a3d9883a8f0 e364c863394b6063b8c50c24235cf4abe97f4c39
+3cbfe6e9edfc8f2ca708893d8b54fe7fdfcd3aba fce7867c22e8e19cdcc974bd3cf25a3d9883a8f0
+
+
+--- rotalt Exit 1
+COLOR guest [3.92, 255, 24, 0]
+NET guest {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 15} {'Fetch': 17}
+COLOR identity [3.72, 0, 14, 253]
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 14} {'Fetch': 17}
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 17} {'Fetch': 20}
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 16} {'Fetch': 20}
+ERGEBNIS: 19 von 23
+
+--- neualt Exit 0
+COLOR guest [3.76, 255, 24, 0]
+NET guest {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 15} {'Fetch': 17}
+COLOR identity [3.72, 255, 24, 0]
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 15} {'Fetch': 17}
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 17} {'Fetch': 20}
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 18} {'Fetch': 20}
+JUMP fast {"target": 93.488, "frame": [93.64, 123, 128, 124], "before": [[1.92, 29.93]], "after": [[93, 118.93]], "readBefore": 10747066, "stats": {"state": "spielt", "path": "progressiv", "requests": 32, "read": 20507867, "appended": 20418804, "seeks": 2, "firstMs": 71, "why": ""}}
+JUMP fast {"target": 15.814, "frame": [15.88, 126, 127, 124], "before": [[93, 118.93]], "after": [[14, 41.92]], "readBefore": 20507867, "stats": {"state": "spielt", "path": "progressiv", "requests": 46, "read": 30955193, "appended": 30900562, "seeks": 3, "firstMs": 71, "why": ""}}
+PRIV fast 1659 [1, 1] 5 [False, False, False, False, True]
+NET fast {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 45} {'Fetch': 66}
+ERGEBNIS: 36 von 36
+
+--- rot Exit 1
+TABELLE Fall | Schritt | Erwartet | Start | vor | zurück | Kadri-Abrufe | davon mit Cookie | Seitenoriginal | Kette
+TABELLE R-identity | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 36 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+TABELLE R-probe | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 40 | 36 | 1 | B:film.mp4 probe - 302 | W:end.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+TABELLE R-guest | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 40 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×38
+TABELLE R-etag | 0 | rot | – | None None→None | None None→None | 5 | 2 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 200 ×2
+TABELLE R-return | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 35 | 1 | F:film.mp4 probe - 206 | F:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×35
+TABELLE R-port | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 35 | 1 | W2:film.mp4 probe - 206 | W2:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×35
+TABELLE R-portdirect | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 38 | 0 | 1 | W2:end.mp4 probe - 206 | W2:end.mp4 ctl - 206 ×37
+TABELLE R-wbw | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 40 | 38 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | B:x.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+TABELLE R-retry | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 40 | 37 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×2 | W:end.mp4 ctl C 503 | W:end.mp4 ctl C 206 ×34
+TABELLE R-deny | 0 | reject | – | None None→None | None None→None | 3 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 401
+TABELLE R-fallback | 0 | reject | blau | blau 62.326→62.36 | blau 10.543→10.56 | 42 | 39 | 3 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 401 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×38
+TABELLE C-direct | 0 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 38 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×37
+TABELLE C-ww | 0 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 39 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | W:end.mp4 ctl C 206 ×37
+TABELLE C-guest | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | W:end.mp4 probe - 206 | W:end.mp4 ctl - 206 ×38
+TABELLE C-cors | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 37 | 0 | 1 | F:end.mp4 probe - 206 | F:end.mp4 ctl - 206 ×36
+TABELLE C-wb | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 40 | 2 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | B:end.mp4 ctl - 206 ×38
+TABELLE C-switch | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 36 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+TABELLE C-switch | 1 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 38 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×37
+TABELLE C-switch | 2 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 36 | 0 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+ERGEBNIS: 33 von 54
+
+--- neu Exit 0
+TABELLE Fall | Schritt | Erwartet | Start | vor | zurück | Kadri-Abrufe | davon mit Cookie | Seitenoriginal | Kette
+TABELLE R-identity | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×37
+TABELLE R-probe | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | B:film.mp4 probe - 302 | W:end.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×36
+TABELLE R-guest | 0 | rot | rot | rot 62.326→62.32 | rot 10.543→10.56 | 38 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×36
+TABELLE R-etag | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 38 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×36
+TABELLE R-return | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | F:film.mp4 probe - 206 | F:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×37
+TABELLE R-port | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | W2:film.mp4 probe - 206 | W2:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×37
+TABELLE R-portdirect | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 37 | 0 | 1 | W2:end.mp4 probe - 206 | W2:end.mp4 ctl - 206 ×36
+TABELLE R-wbw | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 41 | 2 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | B:x.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×38
+TABELLE R-retry | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 40 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×3 | W:end.mp4 ctl - 503 | W:end.mp4 ctl - 206 ×34
+TABELLE R-deny | 0 | reject | – | None None→None | None None→None | 3 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 401
+TABELLE R-fallback | 0 | reject | – | None None→None | None None→None | 4 | 0 | 3 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 401 ×2
+TABELLE C-direct | 0 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 39 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×38
+TABELLE C-ww | 0 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 40 | 40 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | W:end.mp4 ctl C 206 ×38
+TABELLE C-guest | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | W:end.mp4 probe - 206 | W:end.mp4 ctl - 206 ×38
+TABELLE C-cors | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 38 | 0 | 1 | F:end.mp4 probe - 206 | F:end.mp4 ctl - 206 ×37
+TABELLE C-wb | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 40 | 2 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | B:end.mp4 ctl - 206 ×38
+TABELLE C-switch | 0 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 39 | 0 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×37
+TABELLE C-switch | 1 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 38 | 38 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×37
+TABELLE C-switch | 2 | rot | rot | rot 62.326→62.36 | rot 10.543→10.56 | 38 | 0 | 0 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 ×37
+ERGEBNIS: 54 von 54
+
+--- modell Exit 0
+RESULT h2c_mp4_ctl PASS 96/96
+
+--- sprung Exit 0
+OK   G1 Sprung vor an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 107.91 s (Ist 107.92, Zeitmarke)  – {'soll': 107.907, 'ist': 107.92, 'abweichung': 0.013, 'why': None, 'x': 303, 'breite': 258, 'bild': {'mt': 107.92, 'ct': 107.918, 'rgb': [0, 14, 253], 'n': 2698, 'lag': 0.053}, 'zeitmarkeVsPraesentation': 0.0}
+OK   G1 Sprung zurück an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 6.05 s (Ist 6.08, Zeitmarke)  – {'soll': 6.047, 'ist': 6.08, 'abweichung': 0.033, 'why': None, 'x': 84, 'breite': 258, 'bild': {'mt': 6.08, 'ct': 6.087, 'rgb': [0, 14, 253], 'n': 152, 'lag': 0.115}, 'zeitmarkeVsPraesentation': 0.0}
+OK   G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) 20923023 von 45552768 Bytes < 50 %; gesendet insgesamt 30750249  – {'ctl': {'n': 45, 'sent': 30746153}, 'probe': {'n': 1, 'sent': 4096}}
+ERGEBNIS: 5 von 5
+
+--- mut Exit 0
+ERKANNT | erwartet: erkennen | R-M1 Korrektur zurückgesetzt (Anmeldedaten je Abruf aus dem Ziel, Stand 06e486f) | aktiv=True | s:R-identity,R-wbw,C-direct rc=1 ERGEBNIS: 5 von 9 FAIL=4
+ERKANNT | erwartet: erkennen | R-M7 Wiederverwendung: anonym erreichte Endadresse nicht an anonym gebunden (anonOnly) | aktiv=True | s:R-fallback rc=1 ERGEBNIS: 0 von 1 FAIL=1
+ERKANNT | erwartet: erkennen | S-M1 Sprung landet 6 s zu früh (Audit-Gegenmutation) | aktiv=True | m:G1 rc=1 ERGEBNIS: 1 von 5 FAIL=4
+
+--- nativ Exit 0
+MEAS K1 {"tapped": null, "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1}, "native": {}, "blockedAttempts": {}, "maxScopeRules": 0}
+MEAS N6 {"tapped": true, "roles": {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "native": {}, "blockedAttempts": {}, "maxScopeRules": 0}
+MEAS N7 {"tapped": true, "roles": {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "native": {}, "blockedAttempts": {}, "maxScopeRules": 0}
+MEAS K7 {"tapped": null, "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1}, "native": {}, "blockedAttempts": {}, "maxScopeRules": 0}
+ERGEBNIS: 4 von 4
+
+--- h1 Exit 0
+APP appW [(0, True), (0, True)]
+OUT appW [('intent', True), ('intent', True)]
+APP appF [(0, True), (1, True)]
+OUT appF [('intent', True), ('intent', True)]
+APP appB [(0, True)]
+OUT appB [('intent', False), ('intent', False)]
+SAVE 1 False True False
+JUMP fast {"target": 93.488, "frame": [93.52, 124, 128, 125], "before": [[1.92, 29.93]], "after": [[93, 118.93]], "readBefore": 10747066, "stats": {"state": "spielt", "path": "progressiv", "requests": 32, "read": 20507867, "appended": 20418804, "seeks": 2, "firstMs": 46, "why": ""}}
+JUMP fast {"target": 15.814, "frame": [15.84, 127, 127, 125], "before": [[93, 118.93]], "after": [[14, 41.92]], "readBefore": 20507867, "stats": {"state": "spielt", "path": "progressiv", "requests": 46, "read": 30955193, "appended": 30900562, "seeks": 3, "firstMs": 46, "why": ""}}
+PRIV fast 1659 [1, 1] 5 [False, False, False, False, True]
+PRIV reject 1583 [1, 1] 0 [False, False, False, False, True]
+PRIV hidden 1184 [2, 0] 0 [False, False, False, False, True]
+PRIV late 1187 [2, 0] 0 [False, False, False, False, True]
+ERGEBNIS: 57 von 57
+
+--- wechsel Exit 1
+TRACE plain own False color - page 3 requests 4
+TRACE cors own True color blau page 3 requests 21
+FAIL cors ab anonymer Ankunft null Sitzungsabrufe
+TRACE probe own True color blau page 3 requests 19
+FAIL probe ab anonymer Ankunft null Sitzungsabrufe
+TRACE late own True color blau page 3 requests 21
+FAIL late ab anonymer Ankunft null Sitzungsabrufe
+TRACE retry own True color rot page 2 requests 22
+FAIL retry ab anonymer Ankunft null Sitzungsabrufe
+TRACE retryLater own True color rot page 2 requests 21
+TRACE hidden own True color rot page 3 requests 20
+TRACE single own False color - page 2 requests 3
+TRACE direct own True color blau page 2 requests 18
+ERGEBNIS: 18 von 22
+
+--- einzeln-probe Exit 1
+CDP probe [["Fetch", "film", 1], ["Fetch", "end", 3], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE probe own True color blau page 3 requests 20
+SERVER probe [["W", "end", "page", true, 206, 1, 180, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 219, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 234, "", null], ["B", "film", "probe", false, 302, 1, 3110, "bytes=0-4095", null], ["W", "end", "probe", false, 401, 1, 3124, "bytes=0-4095", null], ["W", "end", "probe", true, 206, 1, 3130, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 17, 3142, "bytes=0-65535", null]]
+FAIL probe ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 1 von 2
+
+--- einzeln-cors Exit 1
+CDP cors [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "MissingAllowOriginHeader", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE cors own True color blau page 3 requests 21
+SERVER cors [["W", "end", "page", true, 206, 1, 137, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 197, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 208, "", null], ["B", "film", "probe", false, 206, 1, 3102, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 3119, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 3122, "bytes=0-65535", null], ["W", "end", "probe", true, 206, 1, 3130, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 17, 3138, "bytes=0-65535", null]]
+FAIL cors ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 1 von 2
+
+--- einzeln-late Exit 1
+CDP late [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 14]]
+TRACE late own True color blau page 3 requests 20
+SERVER late [["W", "end", "page", true, 206, 1, 169, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 194, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 203, "", null], ["B", "film", "probe", false, 206, 1, 3068, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 3089, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 3097, "bytes=0-65535", 13797], ["W", "end", "probe", true, 206, 1, 12088, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 16, 12093, "bytes=0-65535", null]]
+FAIL late ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 1 von 2
+
+--- einzeln-retry Exit 1
+CDP retry [["Fetch", "start", 2], ["failure", "other", 1], ["Fetch", "film", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "start", 1], ["Fetch", "film", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE retry own True color rot page 2 requests 23
+SERVER retry [["W", "start", "page", true, 206, 1, 188, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 247, "", null], ["W", "start", "probe", true, 206, 1, 3192, "bytes=0-4095", null], ["W", "start", "ctl", true, 302, 1, 3214, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 3218, "bytes=0-65535", null], ["W", "end", "ctl", false, 503, 1, 3221, "bytes=0-65535", null], ["W", "start", "ctl", true, 302, 1, 3624, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 3629, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 17, 3631, "bytes=0-65535", null]]
+FAIL retry ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 2 von 3
+
+--- kontrollen Exit 0
+CDP single [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1]]
+TRACE single own False color - page 2 requests 3
+SERVER single [["B", "film", "page", false, 206, 1, 168, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 199, "", null], ["B", "film", "probe", false, 206, 1, 3114, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 3132, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 3134, "bytes=0-65535", null]]
+CDP plain [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 2]]
+TRACE plain own False color - page 3 requests 4
+SERVER plain [["W", "end", "page", true, 206, 1, 35, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 47, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 53, "", null], ["B", "film", "probe", false, 206, 1, 2786, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 2798, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 2, 2800, "bytes=0-65535", null]]
+CDP hidden [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE hidden own True color rot page 3 requests 20
+SERVER hidden [["W", "end", "page", true, 206, 1, 30, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 43, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 47, "", null], ["B", "film", "probe", false, 206, 1, 2771, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 2785, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 18, 2794, "bytes=0-65535", null]]
+CDP retryLater [["Fetch", "start", 2], ["failure", "other", 1], ["Fetch", "film", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 14]]
+TRACE retryLater own True color rot page 2 requests 21
+SERVER retryLater [["W", "start", "page", true, 206, 1, 24, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 27, "", null], ["W", "start", "probe", true, 206, 1, 2752, "bytes=0-4095", null], ["W", "start", "ctl", true, 302, 1, 2766, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 2768, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 3, 2769, "bytes=0-65535", null], ["W", "end", "ctl", false, 503, 1, 2791, "bytes=90364-108586", null], ["W", "end", "ctl", false, 206, 14, 3197, "bytes=90364-108586", null]]
+CDP direct [["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE direct own True color blau page 2 requests 17
+SERVER direct [["W", "end", "page", true, 206, 1, 19, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 24, "", null], ["W", "end", "probe", true, 206, 1, 2755, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 16, 2765, "bytes=0-65535", null]]
+ERGEBNIS: 14 von 14
+
+--- R_M1_node_h2c_mp4_ctl_check_js.txt
+RESULT h2c_mp4_ctl FAIL 90/96
+
+--- R_M1_s_R_identity_R_wbw_C_direct.txt
+TABELLE R-identity | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 36 | 1 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×36
+TABELLE R-wbw | 0 | rot | blau | blau 62.326→62.36 | blau 10.543→10.56 | 41 | 39 | 1 | W:a.mp4 probe C 206 | W:a.mp4 ctl C 302 | B:x.mp4 ctl - 302 | W:end.mp4 ctl - 206 | W:end.mp4 ctl C 206 ×37
+TABELLE C-direct | 0 | blau | blau | blau 62.326→62.36 | blau 10.543→10.56 | 39 | 39 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×38
+ERGEBNIS: 5 von 9
+
+--- R_M7_s_R_fallback.txt
+TABELLE R-fallback | 0 | reject | blau | blau 62.326→62.36 | blau 10.543→10.56 | 41 | 38 | 3 | B:film.mp4 probe - 206 | B:film.mp4 ctl - 302 | W:end.mp4 ctl - 401 | W:end.mp4 ctl C 206 ×38
+ERGEBNIS: 0 von 1
+
+--- S_M1_m_G1.txt
+FAIL G1 Sprung vor an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 107.91 s (Ist 101.92, Zeitmarke)  – {'soll': 107.907, 'ist': 101.92, 'abweichung': -5.987, 'why': 'gezeigtes Bild bei 101.92 s statt Soll 107.91 s', 'x': 303, 'breite': 258, 'bild': {'mt': 101.92, 'ct': 101.927, 'rgb': [0, 14, 253], 'n': 2548, 'lag': 0.077}, 'zeitmarkeVsPraesentation': 0.0}
+FAIL G1 Sprung zurück an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll 6.05 s (Ist 0.08, Zeitmarke)  – {'soll': 6.047, 'ist': 0.08, 'abweichung': -5.967, 'why': 'gezeigtes Bild bei 0.08 s statt Soll 6.05 s', 'x': 84, 'breite': 258, 'bild': {'mt': 0.08, 'ct': 0.07, 'rgb': [0, 14, 253], 'n': 2, 'lag': 0.095}, 'zeitmarkeVsPraesentation': 0.0}
+ERGEBNIS: 1 von 5
+
+--- S_M1_s_C_direct.txt
+TABELLE C-direct | 0 | blau | blau | blau 62.326→56.36 | blau 10.543→4.56 | 42 | 42 | 1 | W:end.mp4 probe C 206 | W:end.mp4 ctl C 206 ×41
+ERGEBNIS: 2 von 3
+PASS Modell: Qualitätswahl im Vorgang omit, neue direkte Wahl same-origin
+PASS R-M6 108 Kombinationen, Fremdziel mit inkonsistentem Modus unterscheidbar
