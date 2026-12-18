@@ -510,6 +510,7 @@
         ' | Natives Laden: ' + (NATIVE_NET_START ? 'erlaubt (Userscript)' : 'gesperrt (H2)' + (vp && vp.nativeWhy ? ' · ' + vp.nativeWhy : '') +
           (vp && vp.viewOnly ? ' · gespiegelt ohne Steuerung' : '')) +
         (vp && vp.curViaSession ? ' · Quelle mit angemeldetem Einmalbeleg' : '') +
+        (vp && vp.authProbeSkipped ? ' · angemeldete Typprobe ausgelassen (kein verwertbarer Zweck)' : '') +
         ' | Lupe: ' + (vp ? vp.lupeWhy || 'noch nicht gespult' : '-') + (vp && vp.scrubSizes ? ' | Bildgrößen beim Spulen: ' + vp.scrubSizes : '') + (vp && vp.subsWhy ? ' | Untertitel der Seite: ' + vp.subsWhy : ''),
       'Stream-Nachweis: ' + (r.proof || '-') + ' | Listen gelesen: ' + plInfo.size + ' | Stück-Ordner: ' + segHits.size +
         (function () { const p = playingStream(navAt); return p ? ' | lädt gerade: ' + hostOf(p.u) + ' ' + urlTail(p.u, 40) : ''; })(),

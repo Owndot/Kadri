@@ -171,6 +171,9 @@
         const viaSession = (t) => {
           const ap = st.authProbe;
           if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
+          // H2-C: nur, wenn ihr Ergebnis eine zulässige Aktion tragen kann (src/040 authProbeUseful) – sonst null
+          // angemeldete Abrufe; das Budget bleibt unberührt, der Verzicht ist in der Diagnose sichtbar.
+          if (!authProbeUseful()) { st.authProbeSkipped = (st.authProbeSkipped || 0) + 1; return t; }
           ap.left = 0;
           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
           return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = { key: mediaEvidenceKey(u), used: false }; return r; });

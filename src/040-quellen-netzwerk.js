@@ -522,6 +522,13 @@
   // Öffnungsvorgang bindet (st.authFile, mediaTypeFor). Kein Zwischenspeicher, kein geteiltes Versprechen: jeder
   // Öffnungsvorgang fragt selbst; die Drosselung je Adresse liegt im Hintergrund und gibt nie 'file' zurück (B-1).
   // Restrisiko: eine Einmal- oder signierte Adresse wird dadurch zusätzlich – mit Sitzung – abgerufen.
+  // H2-C: Wofür ein Ergebnis taugt. 'file' trägt nur einen nativen Start (src/170, Vorschau src/230, Übergabe src/125) –
+  // in der Erweiterung gesperrt (NATIVE_NET_START); der kontrollierte MP4-Weg liest selbst ohne Sitzung fremder Origins
+  // und braucht den Beleg nicht. 'hls'/'dash' schränken nur Wege ein, die in der Erweiterung ohnehin geschlossen sind:
+  // hls.js liest dieselbe Adresse mit denselben Rechten wie die gescheiterte eigene Probe, das Original startet Kadri
+  // mit Netzadresse nicht (src/260 origDriveOk), Vorschau und nativer Start sind gesperrt. Also keine angemeldete Probe,
+  // solange kein Ergebnis eine zulässige Aktion tragen kann. Echter Tipp, Einmalbudget und Drossel bleiben unverändert.
+  function authProbeUseful() { return NATIVE_NET_START; }
   function authTypeProbeHook() {
     return IS_KADRI && typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && typeof KADRI_HOOKS.typeProbe === 'function' ? KADRI_HOOKS.typeProbe : null;
   }
