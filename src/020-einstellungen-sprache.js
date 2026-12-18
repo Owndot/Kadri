@@ -252,6 +252,8 @@
     'Drehen ist hier nicht möglich – dreh das Handy mit aktivierter Auto-Drehung': 'Rotating isn’t possible here – turn your phone with auto-rotate on',
     'Diese Qualität gehörte zu einem anderen Video': 'This quality belonged to another video',
     'Dieses Video lässt sich hier nicht im eigenen Player zeigen': 'This video can’t be shown in the player here',
+    'Gespiegelt': 'Mirrored', 'Kadri steuert dieses Seitenvideo nicht': 'Kadri doesn’t control this page video',
+    'MP4 nicht kontrolliert abspielbar': 'MP4 can’t be played in controlled mode', 'fremde Quelle ohne Freigabe: weder lesbar noch spiegelbar': 'other site’s video without permission: neither readable nor mirrorable',
     'Dieses Video gibt es hier nur mit getrennter Bild- und Tonspur': 'This video only exists with separate video and audio here',
     'Bereite Video vor …': 'Preparing video …', 'Erkenne Video …': 'Detecting video …', 'Bereite Download vor …': 'Preparing download …',
     'Download wird vorbereitet …': 'Preparing download …', 'Suche die Videodatei …': 'Looking for the video file …',

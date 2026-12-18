@@ -53,6 +53,8 @@ const SITES = [
   ['230-player-vorschau.js', /pvs\.loadAt = Date\.now\(\); pv\.src = s;/, 'prevDirectOk(s)', 3, 'Vorschau lädt einmal neu'],
   ['230-player-vorschau.js', /pvs\.src = st\.cur; pv\.src = st\.cur; pvs\.key = k; return;/, 'prevDirectOk(st.cur)', 0, 'Vorschau folgt dem Quellwechsel'],
   ['170-player-laden.js', /\borig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
+  // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse
+  ['127-player-mp4.js', /this\.v\.src = url;/, 'const url = this.blob = URL.createObjectURL(ms);', 16, 'kontrollierte MP4: blob: der eigenen MediaSource'],
   ['260-player-schliessen.js', /o\.currentTime = c \+ 0\.05;/, '!may()', 7, 'Hängerhilfe: Sprung (vorher may())'],
   ['260-player-schliessen.js', /const pr = o\.play\(\); if \(pr && pr\.catch\) pr\.catch\(\(\) => \{\}\);$/m, 'if (!may())', 1, 'Hängerhilfe: Start'],
   ['260-player-schliessen.js', /try \{ o\.currentTime = target; \} catch/, 'may()', 2, 'Übergabe: Positionsabgleich'],

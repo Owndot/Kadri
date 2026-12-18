@@ -247,6 +247,14 @@
       L.push('Player: offen · Modus ' + p.mode + ' · Wiedergabe ' + (p.hls ? 'hls' : anonKind(p.cur || '')) +
         (v ? ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p' : '') +
         ' · Helfer-Downloads ' + (p.hdl ? (p.hdl.ok ? 'unterstützt (HLS ' + (p.hdl.hls ? 'ja' : 'nein') + ', DASH ' + (p.hdl.dash ? 'ja' : 'nein') + ')' : p.hdl.pending ? 'wird geprüft' : 'nicht bestätigt') : '-'));
+      // H2-C: kontrollierte MP4 – nur Zustand, Weg und Zählwerte; Gründe sind feste Texte, trotzdem geschrubbt
+      if (p.ctl || p.ctlWhy) {
+        const cs = p.ctl && p.ctl.stats;
+        L.push('MP4 kontrolliert: ' + (cs ? cs.state + ' · ' + (cs.path || '-') + (cs.index ? ' (' + cs.index + ')' : '') + ' · ' + anonScrub(cs.codecs || '-') +
+          ' · ' + cs.requests + ' Abrufe · ' + Math.round(cs.read / 1024) + ' KiB gelesen · Puffer max ' + cs.maxBuffered + ' s' +
+          (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
+      }
+      if (p.authProbeSkipped) L.push('Angemeldete Typprobe: ausgelassen (kein verwertbarer Zweck)');
       [['Originalvideo', p.media && p.media.orig], ['eigener Player', p.media && p.media.own]].forEach((c) => {
         if (!c[1]) return;
         let snap = [];
@@ -510,6 +518,11 @@
         ' | Natives Laden: ' + (NATIVE_NET_START ? 'erlaubt (Userscript)' : 'gesperrt (H2)' + (vp && vp.nativeWhy ? ' · ' + vp.nativeWhy : '') +
           (vp && vp.viewOnly ? ' · gespiegelt ohne Steuerung' : '')) +
         (vp && vp.curViaSession ? ' · Quelle mit angemeldetem Einmalbeleg' : '') +
+        // H2-C: kontrollierte MP4 (Zustand, Weg, Zählwerte – keine Adressen)
+        ' | MP4 kontrolliert: ' + (vp && vp.ctl ? (function (s) {
+          return s.state + ' · ' + (s.path || '-') + (s.index ? ' (' + s.index + ')' : '') + ' · ' + (s.codecs || '-') + ' · ' + s.requests + ' Abrufe · ' +
+            Math.round(s.read / 1024) + ' KiB gelesen · Puffer max ' + s.maxBuffered + ' s' + (s.retries ? ' · ' + s.retries + ' Wiederholungen' : '');
+        })(vp.ctl.stats) : vp && vp.ctlWhy ? 'abgelehnt · ' + vp.ctlWhy : '-') +
         (vp && vp.authProbeSkipped ? ' · angemeldete Typprobe ausgelassen (kein verwertbarer Zweck)' : '') +
         ' | Lupe: ' + (vp ? vp.lupeWhy || 'noch nicht gespult' : '-') + (vp && vp.scrubSizes ? ' | Bildgrößen beim Spulen: ' + vp.scrubSizes : '') + (vp && vp.subsWhy ? ' | Untertitel der Seite: ' + vp.subsWhy : ''),
       'Stream-Nachweis: ' + (r.proof || '-') + ' | Listen gelesen: ' + plInfo.size + ' | Stück-Ordner: ' + segHits.size +

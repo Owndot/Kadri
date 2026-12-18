@@ -488,6 +488,9 @@
       if (!f) return '';
       const res = await f(key, { headers: { Range: 'bytes=0-4095' }, credentials: 'same-origin', redirect: 'follow', signal: ac ? ac.signal : undefined });
       if (!res || !(res.ok || res.status === 206) || !res.body || !res.body.getReader) return '';
+      // H2-C: vollständige Antwort trotz Range – der kontrollierte Pfad (src/127) braucht Teilbereiche und fragt dann
+      // nicht ein zweites Mal ab (src/170 startCtl, mediaProbeNoRange)
+      if (res.status === 200) entry.noRange = true;
       const rd = res.body.getReader();
       let buf = new Uint8Array(0);
       while (buf.length < 4096) {
@@ -512,6 +515,12 @@
     mediaProbes.delete(key); mediaProbes.set(key, entry);
     if (mediaProbes.size > 256) mediaProbes.delete(mediaProbes.keys().next().value);
     return entry.p;
+  }
+  // H2-C: Hat die eigene Probe dieser Adresse Range ignoriert (200)? Gilt wie ein unbelegter Befund nur PROBE_MISS_MS –
+  // danach darf der Controller mit genau einem eigenen, früh abgebrochenen Abruf erneut prüfen.
+  function mediaProbeNoRange(u) {
+    const key = mediaEvidenceKey(u), hit = key ? mediaProbes.get(key) : null;
+    return !!(hit && hit.noRange && Date.now() - hit.at < PROBE_MISS_MS);
   }
   // ---------- Angemeldete Typprobe (nur Kadri-Erweiterung, Chrome) ----------
   // Folgt nur auf eine leere eigene Probe (unlesbar, CORS, 401/403) innerhalb eines Öffnungsvorgangs (src/170). Der

@@ -669,7 +669,8 @@
       const u = st.mode === 'own' ? st.cur : '';
       // H2 P3-6: Beruht die laufende Quelle auf dem angemeldeten Einmalbeleg, kein zusätzlicher Vorababruf dieser Adresse
       // (Einmal-/signierte Adressen); „In App öffnen“ löst sie bei Bedarf weiterhin auf.
-      if (vp !== st || !u || st.curViaSession || !playbackAllowed(u) || !needsResolve(u)) return;
+      // H2-C: kontrollierte Quelle (st.ctl): kein zusätzlicher Abruf – „In App öffnen“ löst bei Bedarf selbst auf.
+      if (vp !== st || !u || st.curViaSession || st.ctl || !playbackAllowed(u) || !needsResolve(u)) return;
       if (st.extSelection && st.extSelection.origin === u && st.extSelection.current()) return;
       const current = playerOutputContext();
       const allowed = mediaOutputFor(u, null, orig);

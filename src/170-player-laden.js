@@ -126,7 +126,39 @@
     // Eine als Datei belegte Quelle wird übersprungen (nächste Quelle, zuletzt Spiegelung des laufenden Originals). Die
     // tabweite Medienabruf-Eingrenzung (chrome/background.js „kadri-scope“) braucht damit kein Wiedergabeweg mehr: Kadri
     // ändert beim Abspielen keine Netzregeln und sperrt keine anderen Medien. Userscript (NATIVE_NET_START): unverändert.
-    st.cleanup.push(() => { st.nativeOn = false; });
+    // H2-C: Eine als Datei belegte Quelle spielt Kadri in der Erweiterung kontrolliert über MediaSource (src/127): geprüfte
+    // Teilbereiche, eigene Fragmente, blob: am Element. Scheitert das, folgt die nächste Quelle bzw. die Spiegelung – nie
+    // ein nativer Abruf. Der Controller gehört genau einem Ladeschritt (Revision, Quelle, eigener Modus).
+    function ctlStop() { if (st.ctl) { const c = st.ctl; st.ctl = null; c.close(); } }
+    st.cleanup.push(() => { st.nativeOn = false; ctlStop(); });
+    function startCtl(u) {
+      if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte MP4-Wiedergabe hier nicht verfügbar'; tryNext(); return; }
+      // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
+      if (mediaProbeNoRange(u)) {
+        st.ctlWhy = 'Server liefert keine Teilbereiche (Range ignoriert)'; st.ctlFails = (st.ctlFails || 0) + 1;
+        showInd('MP4 nicht kontrolliert abspielbar – ' + st.ctlWhy);
+        tryNext(); return;
+      }
+      const rev = st.sourceRevision;
+      let ctl = null;
+      const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own' && !!ctl && st.ctl === ctl;
+      st.ctlWhy = '';
+      ctl = new Mp4Ctl(vid, u, {
+        allowed: (x) => current() && playbackAllowed(u) && playbackAllowed(x),
+        onReady: () => { if (current()) commitOwnLoad(); },   // erst jetzt das Original anhalten (vorher läuft es weiter)
+        noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
+        onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why].join('|'); },
+        onFail: (why) => {
+          if (!current()) return;
+          st.ctl = null; st.ctlWhy = why; st.ctlFails = (st.ctlFails || 0) + 1;
+          showInd('MP4 nicht kontrolliert abspielbar – ' + why);
+          tryNext();
+        },
+      });
+      st.ctl = ctl;
+      ctl.open();
+      vid.play().catch(() => {});
+    }
     // ----- Laden: Quellen der Reihe nach, zuletzt Bild vom Original übernehmen -----
     let metadataSeekPending = false;
     function tryNext() {
@@ -134,6 +166,7 @@
       metadataSeekPending = true;
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
+      ctlStop();
       st.curViaSession = false;
       while (st.idx < st.sources.length && !playbackAllowed(st.sources[st.idx])) st.idx++;
       if (st.idx >= st.sources.length) { useCapture(); return; }
@@ -237,8 +270,9 @@
         return;
       }
       if (type !== 'file') { tryNext(); return; }   // kein eigener Dateibeleg (auch .mp4 ohne lesbare Probe): nicht nativ
-      // H2 (b): Auch ein Dateibeleg erlaubt in der Erweiterung keinen nativen Netzabruf (src/010 NATIVE_NET_START)
-      if (!NATIVE_NET_START) { st.nativeWhy = 'Datei belegt – natives Laden in der Erweiterung gesperrt (H2)'; tryNext(); return; }
+      // H2 (b): Auch ein Dateibeleg erlaubt in der Erweiterung keinen nativen Netzabruf (src/010 NATIVE_NET_START).
+      // H2-C: stattdessen kontrolliert über MediaSource.
+      if (!NATIVE_NET_START) { startCtl(u); return; }
       const viaSession = authFileTake(st, u);   // H2 P3-4: ab hier verbraucht, auch wenn der Start scheitert
       st.curViaSession = viaSession;   // (H2 P3-6: kein zusätzlicher Vorababruf dieser Adresse, src/180 prefetchExt)
       st.nativeOn = true;
@@ -302,15 +336,18 @@
       // solange die Seite es abspielt.
       if (orig.paused && ((originalUrl && !origSourceAllowed(st, originalUrl, playbackAllowed)) || !origDriveOk(orig))) {
         st.closePaused = true;
-        toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen');
+        toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen' + (st.ctlWhy ? ' – ' + st.ctlWhy : ''));
         closePlayer();
         return;
       }
       st.holdOrig = false;
       if (!st.openStat.swap) st.openStat.how = 'gespiegelt';
-      let ms = null;
-      try { ms = orig.captureStream ? orig.captureStream() : (orig.mozCaptureStream ? orig.mozCaptureStream() : null); } catch (e) {}
-      if (!ms) { toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen'); closePlayer(); return; }
+      let ms = null, capWhy = '';
+      try { ms = orig.captureStream ? orig.captureStream() : (orig.mozCaptureStream ? orig.mozCaptureStream() : null); } catch (e) {
+        // H2-C: ehrlicher Grund – Chromium verweigert das Spiegeln fremder Daten ohne Freigabe ausdrücklich („cross-origin“)
+        if (e && /cross-origin/i.test(String(e.message))) capWhy = 'fremde Quelle ohne Freigabe: weder lesbar noch spiegelbar';
+      }
+      if (!ms) { toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen' + ((st.ctlWhy || capWhy) ? ' – ' + (st.ctlWhy || capWhy) : '')); closePlayer(); return; }
       st.mode = 'capture';
       st.cur = '';
       // gespiegelt: Bild-in-Bild nur in Kadri mit Schild (sonst hielte die Seite ihr Video im Hintergrund an)
@@ -329,7 +366,7 @@
       updateUI();
       watchMirror(ms);
       st.viewOnly = !origDriveOk(orig);   // H2 (b): nur ansehen – Start, Pause, Spulen bleiben bei der Seite
-      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht');
+      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht' + (st.ctlWhy ? ' – MP4: ' + st.ctlWhy : ''));
       if (st.prevWarm) setTimeout(() => { if (vp === st && st.mode === 'capture') st.prevWarm(); }, 1500);
     }
     // Spiegeln am Leben halten: Facebook/Instagram laden ein Reel am Ende jeder Schleife NEU ins Videoelement.
