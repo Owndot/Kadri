@@ -14,7 +14,9 @@ Pfade:
   /r?code=302&to=LOC&tag=T     Weiterleitung (301/302/303/307/308) mit Location = LOC unverändert (relativ, absolut,
                                protokollrelativ); to=SELF: auf sich selbst (Schleife); hold=<ms> verzögert den Kopf
   /m/<n>?tag=T                 200 text/plain „H1N-MARK-<tag>“ (synthetische Antwortmarke, CORS *); <n>.vtt: WebVTT mit
-                               der Marke als Stichwort; <n>.mp4: Video (Range). nocors=1 (jeder Pfad): ohne CORS-Freigabe
+                               der Marke als Stichwort; <n>.mp4: Video (Range). nocors=1 (jeder Pfad): ohne CORS-Freigabe;
+                               expose=1: zusätzlich Access-Control-Expose-Headers (Content-Range/-Length) – nötig, damit
+                               Kadris kontrollierte MP4-Wiedergabe (H2-C) die Teilbereiche einer fremden Quelle prüfen kann
   /b/<n>, /c/<n>?tag=T         Basic (Realm kadri-h1n): ohne gültige Anmeldung 401 + WWW-Authenticate, sonst 200 Marke.
                                /b/ wird beim Hinterlegen besucht (Chrome sendet dort vorab), /c/ nie (erst nach Challenge)
   /d/<n>?tag=T                 Digest MD5, qop=auth (Realm kadri-h1n-d), sonst wie /b/
@@ -94,6 +96,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         if self.q.get('nocors') != '1':
             self.send_header('Access-Control-Allow-Origin', '*')
+            if self.q.get('expose') == '1':
+                self.send_header('Access-Control-Expose-Headers', 'Content-Range, Content-Length')
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()

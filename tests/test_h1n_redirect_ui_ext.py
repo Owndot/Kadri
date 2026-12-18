@@ -127,7 +127,9 @@ def probe_stage(ctx, pg, label, dest, cookies=N.ALL_HTTPS):
 def player_stage(ctx, pg, label, mdest, sdest, mblocked, sblocked, cookies=N.ALL_HTTPS):
     """Lesbare Quelle (CORS) → Kadris Player startet: player-resolve (Range 0-1), Untertitel, „Hier speichern“."""
     tv, tv2, ts, ts2 = N.tag('uv'), N.tag('uv'), N.tag('us'), N.tag('us')
-    v = AH + '/r.mp4?' + urllib.parse.urlencode({'code': '302', 'tag': tv, 'to': mdest + '/m/x.mp4?tag=' + tv2})
+    # expose=1: Teilbereichsangaben lesbar – seit H2-C spielt Kadri eine fremde MP4 nur mit lesbarem Content-Range
+    # kontrolliert ab; ohne diese Freigabe lehnt der Player ab und dieser Aufrufpfad bliebe unerreichbar.
+    v = AH + '/r.mp4?' + urllib.parse.urlencode({'code': '302', 'tag': tv, 'expose': '1', 'to': mdest + '/m/x.mp4?expose=1&tag=' + tv2})
     sub = AH + '/r.vtt?' + urllib.parse.urlencode({'code': '302', 'tag': ts, 'to': sdest + '/b/x.vtt?tag=' + ts2})
     downloads = []
     pg.on('download', lambda d: downloads.append(d))
