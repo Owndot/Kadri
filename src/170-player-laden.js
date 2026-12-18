@@ -117,115 +117,16 @@
       st.holdOrig = false;
       try { orig.muted = true; orig.pause(); } catch (e) {}
     }
-    // ----- H2 P2-1: Medienabruf-Eingrenzung für jeden nativen Start -----
-    // Ein Typbeleg (eigene oder angemeldete Probe) ist eine Momentaufnahme. Der spätere Abruf des Elements ist ein neuer
-    // Abruf, dessen Antwort der Server frei wählt; loadedmetadata belegt nicht, dass dasselbe Medium kam. Kann der Browser
-    // HLS nativ abspielen, könnte eine als Datei belegte Adresse dem Element eine HLS-Liste liefern, deren Varianten und
-    // Stücke am bewachten hls.js-Loader vorbei geladen würden. Darum lädt Kadri nativ nur unter einer bestätigten
-    // Eingrenzung des Hintergrunds (KADRI_HOOKS.mediaScope → chrome/background.js „kadri-scope“): Medienabrufe dieses
-    // Tabs nur für GENAU EINE Adresse dieses Players, alle anderen gesperrt. Ein neuer Hintergrund übernimmt die Regeln mit
-    // einem neuen Port (chrome/prelude.js). Fehlt die Eingrenzung, scheitert sie oder endet sie, gibt es keinen bzw. keinen
-    // weiteren nativen Abruf (fail closed). Abrufe eines Service Workers der Seite sieht die Eingrenzung nicht: Kontrolliert
-    // einer das Dokument, startet Kadri nicht nativ und beendet ein laufendes natives Laden.
-    // H2-Korrektur (Audit be274d5, Rollen gemessen: tests/test_h2n_native_roles_ext.py):
-    //  - Eine Adresse allein belegt weder den Zweck noch die Bytes eines späteren Abrufs. Darum gibt es je Player und je Tab
-    //    nur noch EINE freigegebene Adresse: die, die das Element selbst lädt. Nach einer Weiterleitung lädt das Element
-    //    direkt die von der eigenen Probe beobachtete Endadresse (nativeSrcOf) – die Startadresse wird nicht mehr
-    //    zusätzlich freigegeben (vorher: Start + Ende, so konnte das eine als Variante des anderen geladen werden).
-    //  - Die Vorschau erweitert die Freigabe nie: Sie lädt nativ nur dieselbe Adresse wie das Hauptelement, oder – wenn das
-    //    Hauptelement nicht nativ lädt – übernimmt sie die eine Freigabe des Players.
-    //  - Vor jedem Wechsel oder Ende der Freigabe werden beide Elemente entladen (removeAttribute('src') + load()), erst
-    //    danach ändert bzw. endet die Regel. Kein Element lädt also ohne die Sperre weiter.
-    //  - Bietet der Hintergrund die Eingrenzung an (Chrome-Bau), gilt sie unabhängig von canPlayType.
-    // Bleibende, technisch nicht unterscheidbare Restmenge (Bericht H2-NATIVE-MEDIA-THROTTLE, offene Produktentscheidung):
-    // Liefert die eine freigegebene Adresse selbst eine HLS-Liste, die wieder auf sie verweist, lädt Chromium sie erneut
-    // (Wiederlesen, Variante, Init, Stücke) – vor dem Senden nicht von einem Dateiabruf derselben Adresse zu trennen.
-    // (Userscript-Bau ohne Hintergrund: unverändert, Restrisiko im Bericht H2-H3.)
-    const nativeHls = (() => { try { return !!vid.canPlayType('application/vnd.apple.mpegurl'); } catch (e) { return true; } })();
-    const scopeHook = () => (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && typeof KADRI_HOOKS.mediaScope === 'function' ? KADRI_HOOKS.mediaScope : null);
-    const scopeNeeded = IS_KADRI && (nativeHls || !!scopeHook());
-    const swControlled = () => { try { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch (e) { return true; } };
-    const scopeKey = (u) => { try { const x = new URL(u, location.href); x.hash = ''; return /^https?:$/.test(x.protocol) && x.href.length <= 4096 ? x.href : ''; } catch (e) { return ''; } };
-    // Die eine Adresse, die ein Element für die Quelle u nativ abruft (ohne Eingrenzung: u selbst)
-    const nativeSrcOf = (u) => { if (!scopeNeeded) return u; const f = mediaProbeFinal(u); return f || u; };
-    st.nativeSrcOf = nativeSrcOf;
-    // Darf ein Element dieses Players die Quelle u jetzt nativ laden? (Hauptplayer nach scopeSet, Vorschau über prevDirectOk)
-    st.nativeScopeHas = (u) => {
-      if (!scopeNeeded) return true;
-      const k = scopeKey(nativeSrcOf(u)), sc = st.scope;
-      return !!k && !!sc && sc.ok && sc.url === k && !swControlled();
-    };
-    // Jedes Element dieses Players, das nativ lädt, sofort entladen (vor jeder Änderung oder dem Ende der Freigabe)
-    function unloadNative() {
-      try { if (st.prevScopeLost) st.prevScopeLost(); } catch (e) {}
-      if (st.nativeOn) {
-        st.nativeOn = false;
-        try { vid.removeAttribute('src'); vid.load(); } catch (e) {}
-      }
-    }
-    // Setzt die eine Freigabe dieses Players auf die Adresse u → Promise<bool> (true erst nach Bestätigung)
-    function scopeSet(u) {
-      if (!scopeNeeded) return Promise.resolve(true);
-      const k = scopeKey(u);
-      const no = (why) => { st.scopeWhy = why; return Promise.resolve(false); };
-      if (!k) return no('Adresse nicht eingrenzbar');
-      if (swControlled()) return no('Service Worker der Seite');
-      if (st.scope && st.scope.ok && st.scope.url === k) return Promise.resolve(true);
-      const hook = scopeHook();
-      if (!hook) return no('nicht verfügbar');
-      if (st.scope) unloadNative();   // Wechsel: kein Element lädt die bisherige Adresse weiter
-      if (!st.scope) {
-        let h = null;
-        try { h = hook(); } catch (e) { h = null; }
-        if (!h) return no('keine Verbindung');
-        const sc = { h: h, url: '', ok: false, gen: 0 };
-        st.scope = sc;
-        h.onLost(() => { if (st.scope === sc) scopeLost('getrennt'); });
-      }
-      const sc = st.scope, gen = ++sc.gen;
-      sc.ok = false; sc.url = '';   // bis zur Bestätigung gilt keine Freigabe dieses Players
-      return Promise.resolve(sc.h.set([k])).then((ok) => {
-        if (st.scope !== sc || sc.gen !== gen) return false;
-        if (!ok) { scopeLost('nicht bestätigt'); return false; }   // Zustand unsicher: Eingrenzung ganz beenden
-        sc.ok = true; sc.url = k;
-        return true;
-      }, () => { if (st.scope === sc) scopeLost('Fehler'); return false; });
-    }
-    // Vorschau: nur die eine Adresse des Players – dieselbe wie das Hauptelement, oder (lädt es nicht nativ) die Freigabe
-    // übernehmen. Nie eine zweite Adresse.
-    st.nativeScopeClaim = (u) => {
-      if (!scopeNeeded) return Promise.resolve(true);
-      if (st.nativeOn) return Promise.resolve(st.nativeScopeHas(u));
-      const sc = st.scope;
-      if (sc && !sc.ok) return Promise.resolve(false);   // eine Anfrage läuft (z. B. Start des Hauptplayers): nicht überholen
-      const n = nativeSrcOf(u);
-      if (!playbackAllowed(n)) return Promise.resolve(false);
-      return scopeSet(n);
-    };
-    // Eingrenzung beendet: was nativ geladen wurde, zuerst stoppen, dann den Port schließen (Hauptplayer → nächste
-    // sichere Quelle, Vorschau → nur Zeit)
-    function scopeLost(why) {
-      const sc = st.scope;
-      if (!sc) return;
-      st.scope = null;
-      st.scopeWhy = why;
-      const main = st.nativeOn && st.mode === 'own' && !st.hls;
-      if (vp === st) unloadNative(); else { st.nativeOn = false; try { vid.removeAttribute('src'); vid.load(); } catch (e) {} }
-      try { sc.h.close(); } catch (e) {}
-      if (vp === st && main) tryNext();
-    }
-    function scopeRelease() {
-      const sc = st.scope;
-      unloadNative();   // erst entladen, dann die Freigabe beenden
-      if (!sc) return;
-      st.scope = null;
-      try { sc.h.close(); } catch (e) {}
-    }
-    st.cleanup.push(scopeRelease);
-    if (scopeNeeded) {
-      const onCtl = () => { if (st.scope) scopeLost('Service Worker'); };
-      try { navigator.serviceWorker.addEventListener('controllerchange', onCtl); st.cleanup.push(() => { try { navigator.serviceWorker.removeEventListener('controllerchange', onCtl); } catch (e) {} }); } catch (e) {}
-    }
+    // ----- H2 (Produktentscheidung b): kein nativer Netzabruf eines eigenen Elements in der Erweiterung -----
+    // Ein Typbeleg (eigene oder angemeldete Probe) ist eine Momentaufnahme; der spätere Abruf des Elements ist ein neuer
+    // Abruf, dessen Antwort der Server frei wählt. Chromium mit eingebautem HLS spielt eine HLS-Liste auch unter Endung
+    // .mp4 und Typ video/mp4 und lädt danach Varianten, Init und Stücke selbst – am bewachten hls.js-Loader vorbei, auch an
+    // derselben Adresse (Wiederlesen, Selbstverweis; vor dem Senden nicht von einem Dateiabruf unterscheidbar, Bericht
+    // H2-NATIVE-MEDIA-THROTTLE). Darum lädt Kadri in der Erweiterung keine Netzadresse nativ (NATIVE_NET_START, src/010):
+    // Eine als Datei belegte Quelle wird übersprungen (nächste Quelle, zuletzt Spiegelung des laufenden Originals). Die
+    // tabweite Medienabruf-Eingrenzung (chrome/background.js „kadri-scope“) braucht damit kein Wiedergabeweg mehr: Kadri
+    // ändert beim Abspielen keine Netzregeln und sperrt keine anderen Medien. Userscript (NATIVE_NET_START): unverändert.
+    st.cleanup.push(() => { st.nativeOn = false; });
     // ----- Laden: Quellen der Reihe nach, zuletzt Bild vom Original übernehmen -----
     let metadataSeekPending = false;
     function tryNext() {
@@ -233,7 +134,6 @@
       metadataSeekPending = true;
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
-      scopeRelease();   // jede Freigabe gehört genau einem Ladeschritt
       st.curViaSession = false;
       while (st.idx < st.sources.length && !playbackAllowed(st.sources[st.idx])) st.idx++;
       if (st.idx >= st.sources.length) { useCapture(); return; }
@@ -334,23 +234,14 @@
         return;
       }
       if (type !== 'file') { tryNext(); return; }   // kein eigener Dateibeleg (auch .mp4 ohne lesbare Probe): nicht nativ
+      // H2 (b): Auch ein Dateibeleg erlaubt in der Erweiterung keinen nativen Netzabruf (src/010 NATIVE_NET_START)
+      if (!NATIVE_NET_START) { st.nativeWhy = 'Datei belegt – natives Laden in der Erweiterung gesperrt (H2)'; tryNext(); return; }
       const viaSession = authFileTake(st, u);   // H2 P3-4: ab hier verbraucht, auch wenn der Start scheitert
-      const src = nativeSrcOf(u);   // H2-Korrektur: genau die eine Adresse, die das Element abruft
-      if (!playbackAllowed(src)) { tryNext(); return; }
-      const nativeStart = () => {
-        st.curViaSession = viaSession;   // (H2 P3-6: kein zusätzlicher Vorababruf dieser Adresse, src/180 prefetchExt)
-        st.nativeOn = true;
-        commitOwnLoad();
-        vid.src = src;
-        vid.play().catch(() => {});
-      };
-      if (!scopeNeeded) { nativeStart(); return; }
-      const rev = st.sourceRevision;
-      scopeSet(src).then((ok) => {
-        if (!(vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own')) return;
-        if (!ok || !playbackAllowed(u) || !playbackAllowed(src)) { st.scopeWhy = st.scopeWhy || 'nicht bestätigt'; tryNext(); return; }
-        nativeStart();
-      });
+      st.curViaSession = viaSession;   // (H2 P3-6: kein zusätzlicher Vorababruf dieser Adresse, src/180 prefetchExt)
+      st.nativeOn = true;
+      commitOwnLoad();
+      vid.src = u;
+      vid.play().catch(() => {});
     }
     vid.addEventListener('loadedmetadata', () => {
       if (st.mode !== 'own') return;
@@ -402,8 +293,11 @@
       bridgeDrop();
       dropPoster();
       const originalUrl = srcOf(orig);
-      // Ein angehaltenes Original startet Kadri nur mit positiver Quellenentscheidung (src/260 origSourceAllowed).
-      if (orig.paused && originalUrl && !origSourceAllowed(st, originalUrl, playbackAllowed)) {
+      // Ein angehaltenes Original startet Kadri nur mit positiver Quellenentscheidung (src/260 origSourceAllowed) und –
+      // H2 (b) – nur, wenn die Seite es selbst über einen eigenen Datenstrom geladen hat (src/260 origDriveOk): Ein
+      // Element mit Netzadresse würde beim Start selbst laden (natives HLS nicht ausschließbar). Es wird nur gespiegelt,
+      // solange die Seite es abspielt.
+      if (orig.paused && ((originalUrl && !origSourceAllowed(st, originalUrl, playbackAllowed)) || !origDriveOk(orig))) {
         st.closePaused = true;
         toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen');
         closePlayer();
@@ -426,11 +320,13 @@
       vid.play().catch(() => {});
       orig.playbackRate = st.speed;
       try { orig.muted = st.origMuted; } catch (e) {}   // hier kommt der Ton vom Original – also Ton wieder an
-      if (orig.paused) orig.play().catch(() => {});
+      if (orig.paused && origDriveOk(orig)) orig.play().catch(() => {});
       spin.classList.remove('on');
       autoOrient(orig.videoWidth, orig.videoHeight);
       updateUI();
       watchMirror(ms);
+      st.viewOnly = !origDriveOk(orig);   // H2 (b): nur ansehen – Start, Pause, Spulen bleiben bei der Seite
+      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht');
       if (st.prevWarm) setTimeout(() => { if (vp === st && st.mode === 'capture') st.prevWarm(); }, 1500);
     }
     // Spiegeln am Leben halten: Facebook/Instagram laden ein Reel am Ende jeder Schleife NEU ins Videoelement.

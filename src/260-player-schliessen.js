@@ -99,6 +99,19 @@
   function origSourceAllowed(st, url, allowed) {
     return !url || (allowed(url) && hlsNativeStartAllowed(st, url));
   }
+  // H2 (b): Ein Start oder eine Positionsänderung durch Kadri lässt das Element der Seite selbst laden. Lädt es eine
+  // Netzadresse (currentSrc http/https), könnte das natives HLS sein – mit ungeprüften Folgeabrufen, die erst Kadri
+  // auslöst. Erlaubt ist das nur, wenn die Seite das Element bereits über einen eigenen Datenstrom (MediaSource/Blob oder
+  // srcObject) geladen hat: Dann holt die Seite die Daten selbst, der Browser wählt keine Ressource. Ein Element ohne
+  // geladene Daten (readyState 0) startet Kadri nie. Userscript (NATIVE_NET_START): unverändert.
+  function origPageDriven(o) {
+    if (NATIVE_NET_START) return true;
+    try { return !!o.srcObject || /^blob:/i.test(o.currentSrc || o.src || ''); } catch (e) { return false; }
+  }
+  function origDriveOk(o) {
+    if (NATIVE_NET_START) return true;
+    try { return !!o && o.readyState >= 1 && origPageDriven(o); } catch (e) { return false; }
+  }
   function origStartGuard(st) {
     const o = st.orig, url = srcOf(o);
     let same = null;
@@ -110,6 +123,7 @@
       if (!valid) return false;
       try {
         if (!(same() && srcOf(o) === url)) { valid = false; return false; }
+        if (!origDriveOk(o)) return false;   // H2 (b): Netzadresse oder nicht geladen – Kadri startet/verstellt nicht
         return origSourceAllowed(st, url, (u) => mediaRegistry.playbackAllowed(mediaRegistry.contextFor(o), u));
       } catch (e) { valid = false; return false; }
     };
@@ -148,6 +162,7 @@
     };
     const resume = () => {
       if (may()) { start(); return; }
+      if (!origDriveOk(o)) return;   // H2 (b): Netzadresse – Start bleibt der Seite (keine Probe, kein Start)
       // Typ nur behauptet (Endung) oder unbekannt: eigene Probe, danach dieselbe Übergabe erneut prüfen
       const url = srcOf(o), type = url ? mediaTypeOf(url) : 'none';
       if (type !== 'claimed-file' && type !== '') return;

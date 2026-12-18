@@ -145,14 +145,12 @@
     // Der Auftrag liegt im Hintergrund (überdauert Browser- und Helfer-Neustart); der Player fragt nur nach dem Stand,
     // solange er offen und sichtbar ist.
     const hdlUrl = () => {
-      const dd = directUrl();
-      // (H2-Korrektur: nach einer Weiterleitung lädt das Element direkt die beobachtete Endadresse, src/170 nativeSrcOf)
-      const d = dd && st.nativeSrcOf ? st.nativeSrcOf(dd) : dd;
+      const d = directUrl();
       // st.cur ist beim Öffnen zunächst nur ein Kandidat. Das sichtbare Bild kann noch vom Seitenplayer kommen.
       // Erst die tatsächlich geladene eigene Quelle freigeben; auch bei Qualitätswechseln keine alte Datei nehmen.
       if (!d || vid.readyState < 2 || vid.error || vid.srcObject) return '';
       try { if (vid.currentSrc !== new URL(d).href) return ''; } catch (e) { return ''; }
-      return !/\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(dd) ? dd : '';
+      return !/\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(d) ? d : '';
     };
     st.hdl = { ok: false, hls: false, dash: false, checked: '', pending: null, gen: 0, job: null, url: '', busy: false, timer: 0 };
     // ---------- Downloadauswahl aus dem gemeinsamen Quellenbestand (P2) ----------
@@ -247,7 +245,7 @@
     function hdlPlaySample(u) {
       const el = vid;   // (eigener Name: die Freigabeprüfung oben bleibt in den Mutationsproben eindeutig)
       if (vp !== st || !el || el.srcObject) return null;
-      try { if (!u || (el.currentSrc !== new URL(u).href && el.currentSrc !== new URL(st.nativeSrcOf ? st.nativeSrcOf(u) : u).href)) return null; } catch (e) { return null; }
+      try { if (!u || el.currentSrc !== new URL(u).href) return null; } catch (e) { return null; }
       const me = el.error;
       return { rs: el.readyState, w: el.videoWidth || 0, h: el.videoHeight || 0, buf: ranges(el.buffered), played: ranges(el.played),
         err: me ? me.code : 0, paused: !!el.paused };

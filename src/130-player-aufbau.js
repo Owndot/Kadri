@@ -148,7 +148,10 @@
     st.wrap = wrap; st.vid = vid;
     st.aspect = 'contain'; st.zoom = 1; st.panX = 0; st.panY = 0; st.qualPinned = null;
 
-    const M = () => (st.mode === 'capture' ? orig : vid);   // was gerade steuert: eigenes Video oder das Original
+    // was gerade steuert: eigenes Video oder das Original. H2 (b): Ein gespiegeltes Original mit Netzadresse (src/260
+    // origDriveOk) steuert Kadri nicht – Start und Spulen ließen es selbst laden (natives HLS nicht ausschließbar). Die
+    // Bedienung wirkt dann nur auf die eigene Spiegelansicht (srcObject, kein Netzabruf); die Seite spielt unverändert.
+    const M = () => (st.mode === 'capture' && origDriveOk(orig) ? orig : vid);
     // Ton beim Spiegeln: Chrome spielt ihn weiter über das Original. Firefox (mozCaptureStream) leitet ihn in die
     // Spiegelung um – dort kommt er also aus unserem Video, und die Lautstärke wird dort geregelt.
     const VOL = () => (st.mode === 'capture' && !FF_CAP ? orig : vid);

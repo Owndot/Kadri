@@ -31,6 +31,13 @@
   // laufende Helfer-App nur, was auch ohne sie geht (keine Helligkeit usw.).
   const IS_KADRI = typeof __KADRI__ !== 'undefined' && !!__KADRI__;
   const HIDE_NO_HELPER = IS_KADRI;
+  // H2 (Produktentscheidung b): In der Erweiterung lädt Kadri eine Netzadresse nie nativ in ein eigenes Videoelement
+  // (Hauptplayer und Vorschau). Chromium mit eingebautem HLS erkennt eine HLS-Liste am Inhalt – auch unter Endung .mp4,
+  // Typ video/mp4 und nach einer Dateiprobe – und lädt dann Varianten und Stücke ungeprüft nach, auch an derselben Adresse.
+  // Ob ein Browser kein eingebautes HLS hat, belegt kein einzelnes Signal (canPlayType, Endung, Typ, frühere Probe);
+  // darum gilt das auch für jeden anderen Erweiterungsbau. Wiedergabe nur über Wege ohne nativen Netzabruf des Elements:
+  // kontrolliertes HLS (hls.js über MediaSource, src/170) und Spiegelung (srcObject). Userscript unverändert.
+  const NATIVE_NET_START = !IS_KADRI;
   // In einem Fenster ohne eigene Quelle übernimmt die Hauptseite (sonst gäbe es zwei Buttons)
   try {
     const fe = window.frameElement;
