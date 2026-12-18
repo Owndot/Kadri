@@ -12,6 +12,10 @@
   //    Wiederholung und jeden Sprung dieses Controllers; sie kann nur sinken, nie steigen. Eine Weiterleitung, die
   //    festgehaltene Endadresse oder eine Rückkehr zur Seiten-Origin (W → B → W) verleiht keine Sitzung: Eine anonym
   //    begonnene Auswahl bleibt anonym, eine Kette über eine fremde Origin ebenfalls (Antworttyp 'cors' statt 'basic').
+  //    Darüber steht die gemeinsame Entscheidung des Öffnungsvorgangs (m4session, R1-Lebenszyklus): Typprobe, jede
+  //    Controllerinstanz, Wiederholung, Quellen- und Qualitätswechsel fragen sie unmittelbar vor jedem Abruf; nach dem
+  //    ersten anonymen oder unklaren Schritt bleibt der ganze Vorgang anonym. Der eigene Modus sinkt schon mit den
+  //    Antwortköpfen des ersten Abrufs bzw. bei dessen Fehler – vor jeder Statusprüfung und vor jeder Wiederholung.
   //    Je Abruf wird zusätzlich die konkrete Zieladresse geprüft (m4credFor). If-Range ist davon getrennt: nur gleiche
   //    Origin (kein Preflight, keine neuen CORS-Anforderungen) und starker ETag – unabhängig vom Sitzungsmodus.
   //  - Jede Antwort: 206, Content-Range genau wie angefragt, gleiche Gesamtgröße, passende Länge, dieselbe Endadresse (nach
@@ -650,6 +654,40 @@
     if (cred !== 'same-origin' || !m4sameOrigin(fin)) return 'omit';
     return r.type === 'basic' || (!r.redirected && r.type === undefined) ? 'same-origin' : 'omit';
   }
+  // R1-Lebenszyklus: EINE Sitzungsentscheidung je Öffnungsvorgang (st.sess, src/130/170), gemeinsam für eigene Typprobe
+  // (src/040) und jeden Controller (auch neue Instanzen, andere Kandidaten, Wiederholungen, Qualitätswahl). Sie kann nur
+  // sinken. Ablauf je Abruf, synchron unmittelbar vor dem Versand (take) und unmittelbar nach den Antwortköpfen (settle):
+  //  - Jeder anonyme Versand (fremde Origin, oder der Aufrufer will keine Sitzung) senkt sie sofort – ab da läuft die Folge
+  //    anonym, auch wenn das Ziel unbekannt bleibt (CORS-Fehler, ausstehende Antwort).
+  //  - Ein angemeldeter Abruf, der Weiterleitungen folgt, kann die Origin verlassen: er ist bis zu seiner Antwort „offen“.
+  //    Solange einer offen ist, erhält kein weiterer Abruf die Sitzung (gleichzeitig = unklar → Absenken).
+  //  - settle: Nur eine Antwort mit Endadresse derselben Origin und Kette in ihr (m4credAfter) lässt die Sitzung bestehen.
+  //    Fehler, Abbruch, Zeitüberschreitung oder Schließen ohne Antwort (fin leer) gelten als unklar → Absenken.
+  //  - Ein Ticket wirkt genau einmal; ein verspätetes settle (alte Instanz, abgebrochener Abruf) findet es geschlossen
+  //    und kann nichts mehr ändern. Keine Stelle setzt die Entscheidung zurück: Rechte kommen nur mit einem neuen
+  //    Öffnungsvorgang (neue ausdrückliche Auswahl), nie durch Reihenfolge, Callback oder Antwort.
+  // Unabhängig von der Ereignisreihenfolge gilt: Nach dem ersten anonymen oder unklaren Schritt trägt kein take mehr
+  // 'same-origin', denn take prüft den Zustand synchron vor dem Versand und nur absenkende Übergänge existieren.
+  function m4session() {
+    const g = { cred: 'same-origin', open: 0, why: '' };
+    g.lower = (why) => { if (g.cred !== 'omit') { g.cred = 'omit'; g.why = why || 'anonym'; } };
+    // want: Der Aufrufer selbst würde die Sitzung senden (eigene Obergrenze, z. B. Controllermodus); follow: Weiterleitungen
+    g.take = (target, want, follow) => {
+      if (!m4sameOrigin(target)) { g.lower('Abruf an fremde Origin'); return { cred: 'omit', open: false }; }
+      if (!want) { g.lower('anonymer Abruf'); return { cred: 'omit', open: false }; }
+      if (g.cred !== 'same-origin') return { cred: 'omit', open: false };
+      if (g.open > 0) { g.lower('gleichzeitiger Abruf bei offenem Verlauf'); return { cred: 'omit', open: false }; }
+      if (follow) g.open++;
+      return { cred: 'same-origin', open: !!follow };
+    };
+    g.settle = (t, fin, r) => {
+      if (!t || !t.open) return;
+      t.open = false; g.open--;
+      if (!fin || !r) g.lower('Verlauf unklar (Fehler, Abbruch oder Zeitüberschreitung)');
+      else if (m4credAfter('same-origin', fin, r) !== 'same-origin') g.lower('Weiterleitung über eine fremde Origin');
+    };
+    return g;
+  }
   // hooks: allowed(url) – gilt dieser Ladeschritt und ist die Adresse zulässig; onReady(); onFail(why, kind);
   // anonOnly – nur anonym (R1); onMode(endadresse, credentials) – festgelegter Modus nach der ersten Antwort;
   // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
@@ -662,7 +700,11 @@
       this.dead = false; this.epoch = 0; this.ac = null; this.inflight = 0; this.final = ''; this.total = 0; this.val = null;
       // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller. anonOnly: der Aufrufer
       // kennt diese Adresse in diesem Öffnungsvorgang schon als anonym erreichte Endadresse (kein Rechtegewinn durch Wiederverwendung)
-      this.sess = m4sameOrigin(url) && !this.h.anonOnly; this.cred = this.sess ? 'same-origin' : 'omit';
+      // Zusätzlich die gemeinsame Entscheidung des Öffnungsvorgangs (session, m4session): ist sie schon anonym, gilt das von
+      // Anfang an; vor jedem Abruf wird sie erneut gefragt (take).
+      const g = this.h.session;
+      this.sess = m4sameOrigin(url) && !this.h.anonOnly && !(g && g.cred !== 'same-origin');
+      this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
       this.onSeeking = () => this.seeking();
@@ -686,7 +728,12 @@
       if (!this.live(ep)) throw m4abort();
       if (!this.h.allowed(target)) throw m4no('Quelle nicht mehr zulässig', 'stale');
       const headers = { Range: 'bytes=' + lo + '-' + (hi - 1) };
-      const cred = m4credFor(this.cred, target);   // R1: festgelegter Modus, zusätzlich gegen das konkrete Ziel geprüft
+      // R1: festgelegter Modus, zusätzlich gegen das konkrete Ziel geprüft – und unmittelbar vor dem Versand die gemeinsame
+      // Entscheidung des Öffnungsvorgangs (Ticket; offen, solange ein angemeldeter Abruf Weiterleitungen folgen kann)
+      let cred = m4credFor(this.cred, target);
+      const g = this.h.session, tk = g ? g.take(target, cred === 'same-origin', first) : null;
+      if (tk) cred = tk.cred;
+      const settle = (fin, res) => { if (tk) g.settle(tk, fin, res); };
       // If-Range getrennt von den Anmeldedaten: nur gleiche Origin (kein Preflight) und starker ETag
       if (!first && m4sameOrigin(target) && this.val && this.val.strong) headers['If-Range'] = this.val.etag;
       const ac = new AbortController();
@@ -700,13 +747,22 @@
           r = await f(target, { method: 'GET', headers: headers, credentials: cred, cache: 'no-store',
             redirect: first ? 'follow' : 'error', mode: 'cors', signal: ac.signal });
         } catch (e) {
+          // ohne Antwort (CORS-Fehler, Netzfehler, Abbruch, Zeitüberschreitung): Verlauf unklar – nie wieder Sitzung
+          settle('', null);
+          if (first) this.cred = 'omit';
           if (timedOut) throw m4no('Zeitüberschreitung', 'transient');
           if (ac.signal.aborted || !this.live(ep)) throw m4abort();
           throw first ? m4no('kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)', 'access') : m4no('Netzfehler', 'transient');
         }
-        // R1: erreichte Endadresse und ihr Modus – schon vor jeder Statusprüfung dem Öffnungsvorgang melden (auch eine
-        // abgelehnte anonyme Antwort, z. B. 401, macht die Adresse für diesen Vorgang zur anonymen Adresse)
-        if (first && this.h.onMode) this.h.onMode(r.url || target, m4credAfter(cred, r.url || target, r));
+        // R1: erreichte Endadresse und ihr Modus – vor jeder Statusprüfung festhalten: gemeinsame Entscheidung (settle),
+        // eigener Modus (gilt sofort auch für eine Wiederholung nach 503 an der Startadresse) und Meldung an den
+        // Öffnungsvorgang (auch eine abgelehnte anonyme Antwort, z. B. 401, macht die Adresse zur anonymen Adresse)
+        if (first) {
+          const reached = r.url || target, after = m4credAfter(cred, reached, r);
+          settle(reached, r);
+          if (after === 'omit') this.cred = 'omit';
+          if (this.h.onMode) this.h.onMode(reached, after);
+        }
         if (r.status !== 206) {
           drop();
           if (r.status === 200) throw first ? m4no('Server liefert keine Teilbereiche (Range ignoriert)', 'range') : m4no('Quelle geändert (vollständige Antwort statt Teilbereich)', 'changed');
@@ -762,6 +818,7 @@
         if (e && e.name === 'AbortError') throw timedOut ? m4no('Zeitüberschreitung', 'transient') : m4abort();
         throw e;
       } finally {
+        settle('', null);   // falls noch offen (unerwarteter Ausgang): unklar → Absenken; sonst ohne Wirkung
         clearTimeout(tm);
         this.inflight--;
         if (this.ac === ac) this.ac = null;

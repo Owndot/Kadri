@@ -11,6 +11,9 @@
 //   S  Sitzungsmodus (R1): Obergrenze aus der Auswahl, nach der ersten Antwort festgelegt, nur sinkend – anonym begonnene
 //      Auswahl bleibt nach Rückleitung zur Seiten-Origin, Wiederholung und Sprung anonym; W → B → W anonym; W → W und
 //      direkte Auswahl mit Sitzung; anderer Port = fremde Origin; If-Range davon getrennt.
+//   S10–S14 Lebenszyklus: erste Antwort 503 nach Weiterleitung über fremde Origin → Wiederholung anonym; gemeinsame
+//      Entscheidung des Öffnungsvorgangs (m4session) über neue Controllerinstanzen, Fehler ohne Antwort, Abbruch mit
+//      verspäteter Antwort; direkte Sitzung bleibt erhalten (vollständige Ereignisfolgen: h2c_session_gate_check.js).
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -26,7 +29,7 @@ const s040 = src('040-quellen-netzwerk.js'), s045 = src('045-media-source.js');
 const helpers = slice(s045, '  const MEDIA_LIMITS = ', '  const MEDIA_KINDS') + slice(s045, '  function mediaUrlOk(', '  // Typ aus Pfad') +
   'const DASH_ROOT_RE = ' + /const DASH_ROOT_RE = (\/.*\/);/.exec(s040)[1] + ';\n' + slice(s040, '  function mediaProbeType(', '  // H2 P2-1');
 const MOD = src('127-player-mp4.js');
-const EXPORTS = ['MP4C', 'Mp4Ctl', 'mp4cSupported', 'm4moov', 'm4box', 'm4top', 'm4timeline', 'm4plan', 'm4runs', 'm4frag', 'm4init', 'm4chunk', 'm4moof', 'm4sniff', 'Mp4Reject'];
+const EXPORTS = ['MP4C', 'Mp4Ctl', 'm4session', 'mp4cSupported', 'm4moov', 'm4box', 'm4top', 'm4timeline', 'm4plan', 'm4runs', 'm4frag', 'm4init', 'm4chunk', 'm4moof', 'm4sniff', 'Mp4Reject'];
 
 class FakeURL extends URL {
   static createObjectURL(ms) { const u = 'blob:https://site.test/' + (++FakeURL.n); FakeURL.map.set(u, ms); return u; }
@@ -184,7 +187,7 @@ async function openWith(file, opt) {
   const url = (opt && opt.url) || 'https://site.test/v.mp4';
   let ok = true;
   const c = new M.Mp4Ctl(v, url, { allowed: (x) => ok && /^https:\/\//.test(x), onReady: () => ev.ready++, onFail: (why, kind) => { ev.fail = { why, kind }; }, noteType: (k) => ev.types.push(k),
-    anonOnly: !!(opt && opt.anonOnly), onMode: (fin, cred) => ev.modes.push([fin, cred]) });
+    anonOnly: !!(opt && opt.anonOnly), onMode: (fin, cred) => ev.modes.push([fin, cred]), session: (opt && opt.session) || undefined });
   c.open();
   return { S, M, v, ev, c, deny: () => { ok = false; } };
 }
@@ -593,6 +596,58 @@ async function main() {
       JSON.stringify(a.ev.modes) === JSON.stringify([['https://site.test/end.mp4', 'omit']]) && r.S.log.every((x) => x.cred === 'omit') && r.ev.modes[0][1] === 'omit',
       { modes: a.ev.modes, creds: r.S.log.map((x) => x.cred) });
     a.c.close(); r.c.close();
+  }
+  {
+    const creds = (t, from) => t.S.log.slice(from || 0).map((r) => r.cred);
+    // S10 erste Antwort 503 nach W → B → W (Antworttyp 'cors'), noch vor jeder 206: die Wiederholung an der Startadresse W
+    // ist anonym (Modus sinkt mit den Antwortköpfen, vor der Statusprüfung) – auch ohne gemeinsame Entscheidung
+    const a = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://site.test/end.mp4', rtype: 'cors',
+      mutate: (req, r) => { if (req.n === 0) { r.status = 503; delete r.hd['Content-Range']; } } });
+    await until(() => a.S.log.length >= 3);
+    check('S10 erste Antwort 503 nach Kette über fremde Origin: Wiederholung an W/a und alles danach ohne Anmeldedaten',
+      a.S.log[0].cred === 'same-origin' && a.S.log[1].url === 'https://site.test/a.mp4' && creds(a, 1).every((c) => c === 'omit') && a.c.stats.retries >= 1,
+      { log: a.S.log.slice(0, 3).map((r) => [r.url, r.cred]), retries: a.c.stats.retries });
+    a.c.close();
+    // S11 gemeinsame Entscheidung über Controllerinstanzen: Controller 1 an fremder Quelle B (anonymer Versand senkt sie),
+    // Controller 2 an W (andere Kandidatenadresse, neue Instanz, direkt W) – jeder Abruf anonym
+    const g = a.M.m4session();
+    const b1 = await openWith(V, { url: 'https://cdn.other.test/v.mp4', session: g });
+    await until(() => b1.S.log.length >= 1); b1.c.close();
+    const b2 = await openWith(V, { url: 'https://site.test/end.mp4', session: g });
+    await until(() => b2.S.log.length >= 3);
+    check('S11 anonymer Versand senkt den Öffnungsvorgang: neue Instanz an W danach nur anonym', g.cred === 'omit' && creds(b2).every((c) => c === 'omit'),
+      { gate: g.cred, creds: creds(b2) });
+    b2.c.close();
+    // S12 Fehler ohne Antwort (CORS-Sperre nach Weiterleitung): Verlauf unklar → Öffnungsvorgang anonym, neue Instanz an W anonym
+    const g2 = a.M.m4session();
+    const c1 = await openWith(V, { url: 'https://site.test/a.mp4', session: g2, mutate: (req, r) => { if (req.n === 0) r.throw = true; return r; } });
+    await until(() => c1.ev.fail);
+    const c2 = await openWith(V, { url: 'https://site.test/end.mp4', session: g2 });
+    await until(() => c2.S.log.length >= 3);
+    check('S12 erster Abruf ohne Antwort (CORS-Sperre): Öffnungsvorgang anonym, kein zweiter Versuch mit Sitzung, neue Instanz anonym',
+      c1.S.log.length === 1 && c1.S.log[0].cred === 'same-origin' && g2.cred === 'omit' && g2.open === 0 && creds(c2).every((c) => c === 'omit'),
+      { first: creds(c1), gate: [g2.cred, g2.open], second: creds(c2) });
+    c2.c.close();
+    // S13 verspätete Antwort: erster angemeldeter Abruf hängt (offen), Schließen (Abbruch) – die neue Instanz startet, solange
+    // der alte Verlauf offen bzw. unklar ist, nur anonym; eine danach eintreffende alte Antwort gibt keine Rechte zurück
+    const g3 = a.M.m4session();
+    const d1 = await openWith(V, { url: 'https://site.test/a.mp4', session: g3, delay: (req) => (req.n === 0 ? 300 : 0) });
+    await until(() => d1.S.log.length >= 1);
+    const openBefore = g3.open;
+    const d2 = await openWith(V, { url: 'https://site.test/end.mp4', session: g3 });   // gleichzeitig: alter Verlauf noch offen
+    d1.c.close();
+    await until(() => d2.S.log.length >= 3); await sleep(400);
+    check('S13 offener angemeldeter Verlauf + gleichzeitiger Start + Abbruch: neue Instanz nur anonym, Entscheidung bleibt anonym',
+      openBefore === 1 && g3.cred === 'omit' && g3.open === 0 && creds(d2).every((c) => c === 'omit'), { openBefore, gate: [g3.cred, g3.open], creds: creds(d2) });
+    d2.c.close();
+    // S14 Gegenprobe: direkte Auswahl in W mit gemeinsamer Entscheidung (Kette in W, Antwort 'basic') – Sitzung bleibt,
+    // kein offener Verlauf übrig
+    const g4 = a.M.m4session();
+    const e1 = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://site.test/end.mp4', rtype: 'basic', session: g4 });
+    await until(() => e1.S.log.length >= 3);
+    check('S14 direkte Auswahl W (Kette in W): alle Abrufe mit Sitzung, Entscheidung bleibt same-origin, nichts offen',
+      creds(e1).every((c) => c === 'same-origin') && g4.cred === 'same-origin' && g4.open === 0, { creds: creds(e1), gate: [g4.cred, g4.open] });
+    e1.c.close();
   }
   console.log('RESULT h2c_mp4_ctl ' + (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + (pass + fail) + (inv ? ' INVALID ' + inv : ''));
   process.exit(fail ? 1 : 0);

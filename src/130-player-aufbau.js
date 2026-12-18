@@ -21,6 +21,7 @@
       framed: IN_FRAME, rfs: false, fsWait: null,   // eingebettetes Fenster: Hauptseite übernimmt Vollbild/Drehen
     };
     st.authProbe = opts && opts.userTap === true && !IN_FRAME ? { key: mediaEvidenceKey(srcOf(orig)), left: 1 } : null;
+    st.sess = m4session();   // R1-Lebenszyklus: eine Sitzungsentscheidung je Öffnungsvorgang, nur sinkend (src/127, src/170)
     vp = st;
     const playbackCtx = () => mediaRegistry.contextFor(orig);
     // Gemeinsamer Quellenbestand: Kontext des Originals und Kennungen der zulässigen Wiedergabekandidaten.

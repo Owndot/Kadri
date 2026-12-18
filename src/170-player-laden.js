@@ -130,11 +130,15 @@
     // Teilbereiche, eigene Fragmente, blob: am Element. Scheitert das, folgt die nächste Quelle bzw. die Spiegelung – nie
     // ein nativer Abruf. Der Controller gehört genau einem Ladeschritt (Revision, Quelle, eigener Modus).
     function ctlStop() { if (st.ctl) { const c = st.ctl; st.ctl = null; c.close(); } }
+    // R1-Lebenszyklus: die eine Sitzungsentscheidung dieses Öffnungsvorgangs (src/127 m4session, angelegt in src/130).
+    // Typprobe und jeder Controller fragen sie unmittelbar vor jedem Abruf; sie sinkt nur. Neuer Öffnungsvorgang = neue
+    // Entscheidung (ausdrückliche Auswahl); automatischer Quellenwechsel, Wiederholung und Qualitätswahl gehören dazu.
+    function openingSession() { return st.sess || (st.sess = m4session()); }
     st.cleanup.push(() => { st.nativeOn = false; ctlStop(); });
     function startCtl(u) {
       if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte MP4-Wiedergabe hier nicht verfügbar'; tryNext(); return; }
       // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
-      if (mediaProbeNoRange(u)) {
+      if (mediaProbeNoRange(u, openingSession())) {
         st.ctlWhy = 'Server liefert keine Teilbereiche (Range ignoriert)'; st.ctlFails = (st.ctlFails || 0) + 1;
         showInd('MP4 nicht kontrolliert abspielbar – ' + st.ctlWhy);
         tryNext(); return;
@@ -149,6 +153,7 @@
         // als eigene Quelle drankommt (automatischer Quellenwechsel nach Ablehnung, Qualitätswechsel): kein zweiter Versuch
         // mit Sitzung an derselben Adresse. Eine neue Auswahl (Schließen, neuer Tipp) beginnt wieder bei der Seite.
         anonOnly: !!(st.anonFinals && st.anonFinals.has(u)),
+        session: openingSession(),
         onMode: (fin, cred) => {
           if (vp !== st || cred !== 'omit' || !m4sameOrigin(fin)) return;
           const s = st.anonFinals || (st.anonFinals = new Set());
@@ -216,6 +221,9 @@
         const viaSession = (t) => {
           const ap = st.authProbe;
           if (t || !current() || !ap || ap.left < 1 || !ap.key || mediaEvidenceKey(u) !== ap.key) return t;
+          // R1: in einem anonym gewordenen Öffnungsvorgang kein Brückenauftrag mit Sitzung – und kein stiller anonymer
+          // Ersatz: die angemeldete Probe entfällt ganz (Budget bleibt unberührt)
+          if (openingSession().cred !== 'same-origin') return t;
           // H2-C: nur, wenn ihr Ergebnis eine zulässige Aktion tragen kann (src/040 authProbeUseful) – sonst null
           // angemeldete Abrufe; das Budget bleibt unberührt, der Verzicht ist in der Diagnose sichtbar.
           if (!authProbeUseful()) { st.authProbeSkipped = (st.authProbeSkipped || 0) + 1; return t; }
@@ -223,7 +231,7 @@
           // Angemeldeter Dateibeleg nur für DIESEN Öffnungsvorgang (B-1): nie dokumentweit, nie für einen späteren
           return mediaAuthProbe(u).then((r) => { if (r === 'file' && current()) st.authFile = { key: mediaEvidenceKey(u), used: false }; return r; });
         };
-        mediaProbe(u).then(viaSession, () => '').then(again, again);
+        mediaProbe(u, openingSession()).then(viaSession, () => '').then(again, again);
         return;
       }
       if (type === 'hls' || PLAYLIST_RE.test(u)) {
@@ -238,7 +246,10 @@
         if (typeof Hls !== 'undefined' && Hls.isSupported() && typeof Hls.DefaultConfig.loader.prototype.loadInternal === 'function') {
           // Untertitel zeichnet der Player selbst (⋯ → Untertitel) – hls.js lädt sie nur
           const activeHls = () => vp === st && st.hls === hls && st.cur === u;
-          const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url);
+          // R1: hls.js lädt Adressen derselben Origin immer mit Sitzung – in einem anonym gewordenen Öffnungsvorgang daher
+          // dort nichts laden (Ende vor dem Versand); fremde Origins lädt hls.js ohnehin ohne Sitzung
+          const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url) &&
+            !(openingSession().cred !== 'same-origin' && m4sameOrigin(url));
           const startPosition = st.startTime > 1 ? st.startTime : -1;
           // Masteranalyse für einen späteren nativen Originalstart: beginnt vor dem ersten Abruf (src/125)
           const masterRun = hlsMasterBegin(st, u);

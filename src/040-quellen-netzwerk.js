@@ -474,9 +474,17 @@
     const key = mediaEvidenceKey(u), fin = key ? probeFinals.get(key) : '';
     return fin && mediaTypeOf(fin) === 'file' ? fin : '';
   }
-  function mediaProbe(u) {
-    const key = mediaEvidenceKey(u);
-    if (!key) return Promise.resolve('');
+  // R1-Lebenszyklus (src/127 m4session): session = gemeinsame Sitzungsentscheidung des Öffnungsvorgangs. Sie bestimmt die
+  // Anmeldedaten unmittelbar vor dem Versand (take) und erfährt jeden Ausgang (settle: Antwortköpfe, oder unklar bei
+  // Fehler, CORS-Sperre, Abbruch, Zeitüberschreitung). Zwischenspeicher und laufende Versprechen sind nach Modus getrennt:
+  // Ein Befund aus einem anderen Modus (anonym/angemeldet) oder einer älteren Öffnung wird nicht als eigener übernommen;
+  // ein Treffer sendet nichts. Ohne session (Fortsetzen nach dem Schließen, src/260): bisheriges Verhalten (same-origin).
+  function probeMode(session) { return session && session.cred !== 'same-origin' ? 'omit' : 'same-origin'; }
+  function probeKey(ukey, mode) { return mode === 'omit' ? ukey + '\nomit' : ukey; }
+  function mediaProbe(u, session) {
+    const ukey = mediaEvidenceKey(u);
+    if (!ukey) return Promise.resolve('');
+    const mode = probeMode(session), key = probeKey(ukey, mode);
     const hit = mediaProbes.get(key);
     if (hit && (hit.type === undefined || hit.type || Date.now() - hit.at < PROBE_MISS_MS)) {
       if (hit.type) noteMediaType(u, hit.type);   // bekannter Befund wirkt bei jedem Treffer erneut
@@ -486,7 +494,12 @@
     const run = async () => {
       const f = rawFetch || (typeof fetch === 'function' ? fetch : null);
       if (!f) return '';
-      const res = await f(key, { headers: { Range: 'bytes=0-4095' }, credentials: 'same-origin', redirect: 'follow', signal: ac ? ac.signal : undefined });
+      // Entscheidung unmittelbar vor dem Versand; die Probe folgt Weiterleitungen (offen bis zu den Antwortköpfen)
+      tk = session ? session.take(ukey, mode === 'same-origin', true) : { cred: 'same-origin', open: false };
+      let res;
+      try {
+        res = await f(ukey, { headers: { Range: 'bytes=0-4095' }, credentials: tk.cred, redirect: 'follow', signal: ac ? ac.signal : undefined });
+      } finally { settleProbe(res && res.url ? res.url : (res ? ukey : ''), res || null); }
       if (!res || !(res.ok || res.status === 206) || !res.body || !res.body.getReader) return '';
       // H2-C: vollständige Antwort trotz Range – der kontrollierte Pfad (src/127) braucht Teilbereiche und fragt dann
       // nicht ein zweites Mal ab (src/170 startCtl, mediaProbeNoRange)
@@ -502,12 +515,14 @@
       if (timedOut) return '';
       const type = mediaProbeType(buf.subarray(0, 4096));
       if (type) { noteMediaType(u, type); if (res.url) noteMediaType(res.url, type); }
-      notePerProbeFinal(key, type === 'file' && res.redirected ? res.url : '');
+      notePerProbeFinal(ukey, type === 'file' && res.redirected ? res.url : '');
       return type;
     };
+    let tk = null;
+    const settleProbe = (fin, res) => { if (session && tk) session.settle(tk, fin, res); };
     let timedOut = false, limit = 0;
     const expire = new Promise((resolve) => {
-      limit = setTimeout(() => { timedOut = true; try { if (ac) ac.abort(); } catch (e) {} resolve(''); }, PROBE_TIMEOUT_MS);
+      limit = setTimeout(() => { timedOut = true; settleProbe('', null); try { if (ac) ac.abort(); } catch (e) {} resolve(''); }, PROBE_TIMEOUT_MS);
     });
     const entry = { p: null, type: undefined, at: 0 };
     entry.p = Promise.race([run().catch(() => ''), expire])
@@ -518,8 +533,8 @@
   }
   // H2-C: Hat die eigene Probe dieser Adresse Range ignoriert (200)? Gilt wie ein unbelegter Befund nur PROBE_MISS_MS –
   // danach darf der Controller mit genau einem eigenen, früh abgebrochenen Abruf erneut prüfen.
-  function mediaProbeNoRange(u) {
-    const key = mediaEvidenceKey(u), hit = key ? mediaProbes.get(key) : null;
+  function mediaProbeNoRange(u, session) {
+    const ukey = mediaEvidenceKey(u), hit = ukey ? mediaProbes.get(probeKey(ukey, probeMode(session))) : null;
     return !!(hit && hit.noRange && Date.now() - hit.at < PROBE_MISS_MS);
   }
   // ---------- Angemeldete Typprobe (nur Kadri-Erweiterung, Chrome) ----------
