@@ -487,7 +487,7 @@ def verdict(res):
 def build_media():
     DATA['_hls'] = media_pl('', 'init.mp4', lambda i: SEG[i]).encode()
     DATA['_mpd'] = b'<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"><Period><AdaptationSet/></Period></MPD>\n'
-    if not ONLY or ONLY & {'E4', 'E8', 'E9'}:
+    if any(c.get('file') == 'large' for k, c in CASES.items() if not ONLY or k in ONLY):
         DATA['large'] = Path(h2c_media.large()).read_bytes()
     fs = DATA['fs']
     ftyp = fs[:int.from_bytes(fs[:4], 'big')]
