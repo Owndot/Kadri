@@ -1,0 +1,32 @@
+b8624056c658ac475ee6d285c38b9991d40420b3 ad25493242728f9bb2cb3ef5de757bf272246c38 9a6de09a8c452bb1fbde7d6c9e48a76527e01c5b
+98fc770b66a7b5e2a44acd63e7389aea0b5e5b20 b8624056c658ac475ee6d285c38b9991d40420b3 277617ddde3f20ec7c524eb2d174c1815b257289
+9e52d2675c76de8cc3b5cd79e0ed47e4f3090d3f 98fc770b66a7b5e2a44acd63e7389aea0b5e5b20 2194734461ceef5415ccd284a2a13a8920e6e8c2
+a6a60b308253a3eec047f6523aa0139c8971854e 9e52d2675c76de8cc3b5cd79e0ed47e4f3090d3f 8d24830348d493eca33cac82201d80200edb6802
+06e486fa1503f1ab9b8f3df32ad0e24ef71c9584 a6a60b308253a3eec047f6523aa0139c8971854e 922fdc2165b5d1370409f488ba59248e06d4ec77
+51ab11ffc1118b71afaa21f60da8229f5adf7484e8b3fb2b0dc478d2e64714bc  dist/chrome/background.js
+8365854ad396a382fd91ea044ac21fc3dedb7faa3d28c99ee3ecb303e18992e9  dist/chrome/content.js
+85cc6d0
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: true
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+638ba06
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+ad25493
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+neu
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+RESULT h2n_throttle_store PASS 41/41
+RESULT h2_probe_throttle PASS 27/27
+RESULT h2c_mp4_ctl PASS 86/86
+RESULT h2b_native_decision PASS 33/33
+RESULT h2b_native_decision PASS 34/34
+OK   E4b: Range ignoriert schon bei der eigenen Typprobe – genau dieser eine Abruf (200, früh abgebrochen, vom Server gesendet [8388608]), kein weiterer Abruf des Controllers
+OK   E9: schnelles Spulen (5 Sprünge, gedrosselte Leitung) – Wiedergabe an der letzten Stelle; überholte Ziele samt beim ersten Sprung laufendem Fülleabruf: höchstens ein Abruf je Sprung, jeder vorzeitig beendet (5 Abrufe, 1638400 Bytes)
+OK   E10 stockende Quelle + Sprung: Wiedergabe am Ziel nach 1.03 s (< 5 s, nicht erst nach der 15-s-Frist), hängender Abruf beendet
+OK   E11 stockende Quelle + Schließen: hängende Verbindung binnen 1,5 s beendet (0.71 s)

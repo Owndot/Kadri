@@ -1,0 +1,295 @@
+--- cdp85 Exit 1
+K1 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+N3 tap True decoded False roles {"hls-entry/a": 1, "hls-follow/other/variant/b": 1, "hls-follow/same/reread/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1} blocked {"init.mp4": 1, "seg000.m4s": 1} scope 0
+N4 tap True decoded False roles {"hls-entry/a": 1, "hls-follow/same/reread/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {"t.mp4": 1} scope 0
+ERGEBNIS: 1 von 3
+CDP {"K1/pre/Media/a": 2, "K1/pre/Media/rest": 8, "N3/pre/Media/a": 2, "N3/pre/Media/rest": 6, "N3/tap/Fetch/a": 1, "N3/tap/Fetch/b": 1, "N3/tap/Media/a": 2, "N3/tap/Media/b": 1, "N3/tap/Media/rest": 4, "N4/pre/Media/a": 2, "N4/pre/Media/rest": 6, "N4/tap/Fetch/a": 1, "N4/tap/Media/a": 2, "N4/tap/Media/rest": 2, "N4/tap/Media/t": 1}
+--- rot638 Exit 1
+K1 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+N6 tap True decoded False roles {"hls-entry/a": 1, "hls-follow/same/reread/a": 1, "hls-follow/same/variant/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {"init.mp4": 1, "seg000.m4s": 1} scope 0
+N7 tap True decoded False roles {"hls-entry/a": 1, "hls-follow/same/reread/a": 1, "hls-follow/same/segment/a": 4, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+K7 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+ERGEBNIS: 2 von 4
+CDP {"K1/pre/Media/a": 2, "K1/pre/Media/rest": 8, "K7/pre/Media/a": 2, "K7/pre/Media/rest": 8, "N6/pre/Media/a": 2, "N6/pre/Media/rest": 6, "N6/tap/Fetch/a": 1, "N6/tap/Media/a": 3, "N6/tap/Media/rest": 4, "N7/pre/Media/a": 2, "N7/pre/Media/rest": 6, "N7/tap/Fetch/a": 1, "N7/tap/Media/a": 6, "N7/tap/Media/rest": 2}
+--- b Exit 0
+K1 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+N3b tap True decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-ext/a": 1, "probe-own/a": 1} blocked {} scope 0
+ERGEBNIS: 2 von 2
+--- cdp Exit 0
+ERGEBNIS: 8 von 8
+CDP {"K1/pre/Media/a": 2, "K1/pre/Media/rest": 8, "K7/pre/Media/a": 2, "K7/pre/Media/rest": 8, "N3/pre/Media/a": 2, "N3/pre/Media/rest": 6, "N3/tap/Fetch/a": 2, "N3/tap/Fetch/b": 2, "N3/tap/Media/rest": 2, "N3b/pre/Media/a": 2, "N3b/pre/Media/rest": 6, "N3b/tap/Fetch/a": 1, "N3b/tap/Media/rest": 2, "N4/pre/Media/a": 2, "N4/pre/Media/rest": 6, "N4/tap/Fetch/a": 2, "N4/tap/Media/rest": 2, "N6/pre/Media/a": 2, "N6/pre/Media/rest": 6, "N6/tap/Fetch/a": 2, "N6/tap/Media/rest": 2, "N7/pre/Media/a": 2, "N7/pre/Media/rest": 6, "N7/tap/Fetch/a": 2, "N7/tap/Media/rest": 2, "V/pre/Media/a": 2, "V/pre/Media/rest": 6, "V/tap/Fetch/a": 2, "V/tap/Media/rest": 3}
+--- native Exit 0
+K1 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+N1 tap True decoded False roles {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+N2 tap True decoded False roles {"ctl/a": 1, "ctl/b": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1} blocked {} scope 0
+N3 tap True decoded False roles {"ctl/a": 1, "ctl/b": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1} blocked {} scope 0
+N3b tap True decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+N4 tap True decoded False roles {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+N5 tap True decoded False roles {"ctl/a": 1, "ctl/b": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1} blocked {} scope 0
+N6 tap True decoded False roles {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+N7 tap True decoded False roles {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1} blocked {} scope 0
+K7 tap None decoded False roles {"orig/o-seg002": 1, "orig/o-seg003": 1} blocked {} scope 0
+N8 tap True decoded False roles {"ctl/a": 1, "ctl/b": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1, "probe-own/b": 1} blocked {} scope 0
+H tap True decoded True roles {"ctl/a": 2, "hls-ctl/init": 2, "hls-ctl/seg000": 2, "hls-ctl/seg001": 2, "hls-ctl/seg002": 2, "hls-ctl/seg003": 2, "hls-ctl/seg004": 2, "hls-ctl/seg005": 2, "hls-ctl/seg006": 2, "hls-ctl/seg007": 2, "hls-ctl/seg008": 2, "hls-ctl/seg009": 1, "hls-ctl/seg010": 1, "hls-ctl/seg011": 1, "orig/o-seg002": 1, "probe-ext/a": 1, "probe-own/a": 1} blocked {} scope 0
+P tap True decoded True roles {"ctl/a": 5, "orig/o-seg002": 1, "probe-own/a": 1} blocked {} scope 0
+V tap True decoded True roles {"ctl/a": 1, "orig/o-seg002": 1, "orig/o-seg003": 1, "orig/o-seg004": 1, "probe-own/a": 1} blocked {} scope 0
+ERGEBNIS: 15 von 15
+--- achse Exit 0
+BG H 2B False
+ERGEBNIS: 4 von 4
+CDP {"H/pre/Media/a": 2, "H/pre/Media/rest": 6, "H/tap/Fetch/a": 1, "H/tap/Media/rest": 1, "H/tap/XHR/a": 2, "H/tap/XHR/rest": 23, "K1/pre/Media/a": 2, "K1/pre/Media/rest": 8, "N3b/pre/Media/a": 2, "N3b/pre/Media/rest": 6, "N3b/tap/Fetch/a": 1, "N3b/tap/Media/rest": 2}
+--- funktion Exit 0
+A1 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 18, "sent": 514020}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 36.0 36.87 37.97
+A2 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 24, "sent": 636441}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 2.0 1.02 2.22
+A3 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 24, "sent": 634841}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 2.0 1.02 2.12
+B1 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 20, "sent": 987615}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 36.0 36.87 37.97
+B2 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 25, "sent": 1172695}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 2.0 1.02 2.15
+B3 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 33, "sent": 998107}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 36.1 36.94 38.12
+G1 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 30, "sent": 19456415}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 108.0 110.6 111.81
+X1 Hinweis afterClose None net {"ctl": {"n": 1, "sent": 65536}, "probe": {"n": 1, "sent": 4096}} aim/target/landed None None None
+X2 Hinweis afterClose None net {"probe": {"n": 1, "sent": 4096}} aim/target/landed None None None
+ERGEBNIS: 19 von 19
+--- schutz Exit 0
+E1 net {"ctl": {"cookie": 1, "n": 1, "sent": 487}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E1b net {"ctl": {"cookie": 1, "n": 1, "sent": 118}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E2 net {"ctl": {"cookie": 15, "n": 15, "sent": 1701393}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E2b net {"ctl": {"cookie": 14, "n": 14, "sent": 640067}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E2c net {"ctl": {"cookie": 12, "n": 12, "sent": 599839}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E3 net {"ctl": {"cookie": 15, "n": 15, "sent": 742727}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E4 net {"ctl": {"cookie": 1, "n": 1, "sent": 5570560}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E4b net {"probe": {"cookie": 1, "n": 1, "sent": 8388608}} afterClose 0 maxOpen 1
+E5 net {"ctl": {"cookie": 18, "n": 18, "sent": 762675}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E6 net {"ctl": {"cookie": 2, "n": 2, "sent": 65544}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E7 net {"ctl": {"cookie": 62, "n": 62, "sent": 3088200}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E8 net {"ctl": {"cookie": 8, "n": 8, "sent": 2161730}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose None maxOpen 2
+E9 net {"ctl": {"cookie": 20, "n": 20, "sent": 9239415}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 2
+E10 net {"ctl": {"cookie": 24, "n": 24, "sent": 14119294}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+E11 net {"ctl": {"cookie": 19, "n": 19, "sent": 10899171}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose None maxOpen 1
+L1 net {"probe": {"cookie": 0, "n": 1, "sent": 0}} afterClose 0 maxOpen 1
+L2 net {"ctl": {"cookie": 20, "n": 20, "sent": 987615}, "probe": {"cookie": 1, "n": 1, "sent": 4096}} afterClose 0 maxOpen 1
+ERGEBNIS: 39 von 39
+--- ui Exit 2
+INVALID U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)
+INVALID U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)
+INVALID U U1 A → fremde Site B: player-resolve nicht ausgelöst (Voraussetzung)
+INVALID U U2 Untertitel https A → http A: player-resolve nicht ausgelöst (Voraussetzung)
+INVALID U U3 Positivkontrolle A → www.A: player-resolve nicht ausgelöst (Voraussetzung)
+ERGEBNIS: 15 von 15
+STATUS: PASS 15, FAIL 0, INVALID 5, NICHT AUSGEFÜHRT 0
+--- nogo Exit 1
+FAIL B-1 T2D Dokument A angemeldet: genau eine angemeldete Probe (Cookie sess2, 206), eigener Player dekodiert (positive Kontrolle)
+FAIL B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe
+FAIL B-1 Kontrolle (leeres Gedächtnis, abgemeldet): Probe erkennt HLS, kein eigenes natives Laden, 0/0
+FAIL B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben
+FAIL B-2 positiv: Hauptfenster derselben Site
+INVALID B-2 positiv: eingebettet, öffentliche MP4 mit CORS (anonym)
+FAIL B-2 positiv: eingebettet, öffentliche MP4 mit CORS
+FAIL B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers
+ERGEBNIS: 12 von 19
+STATUS: PASS 12, FAIL 7, INVALID 1, NICHT AUSGEFÜHRT 0
+--- nogo2 Exit 1
+FAIL B-1 T2D Dokument A angemeldet: genau eine angemeldete Probe (Cookie sess2, 206), eigener Player dekodiert (positive Kontrolle)
+FAIL B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe
+FAIL B-1 Kontrolle (leeres Gedächtnis, abgemeldet): Probe erkennt HLS, kein eigenes natives Laden, 0/0
+FAIL B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben
+INVALID B-2 T3 https, MP4 ohne CORS
+INVALID B-2 T3P http, MP4 mit CORS (Probe lesbar, danach player-resolve)
+FAIL B-2 positiv: Hauptfenster derselben Site
+FAIL B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers
+ERGEBNIS: 9 von 15
+STATUS: PASS 9, FAIL 6, INVALID 2, NICHT AUSGEFÜHRT 0
+--- privacy Exit 0
+ERGEBNIS: 6 von 6
+--- sync Exit 1
+TABELLE H.264/AAC | ref_start | 5 | 52.7 | 66.9 | –
+TABELLE H.264/AAC | ref_seek | 6 | 34.9 | 22.8 | –
+TABELLE H.264/AAC | kadri_start | 6 | 4.8 | 19.9 | -39.0
+TABELLE H.264/AAC | kadri_seek | 6 | -15.8 | 13.5 | -59.6
+TABELLE H.264/AAC | kadri_reopen | 7 | 34.9 | 83.5 | -8.9
+TABELLE VP9/Opus | ref_start | 7 | 36.9 | 85.6 | –
+TABELLE VP9/Opus | ref_seek | 6 | 41.1 | 63.6 | –
+TABELLE VP9/Opus | kadri_start | 6 | 63.3 | 72.1 | 24.3
+TABELLE VP9/Opus | kadri_seek | 7 | -22.9 | 100.9 | -61.9
+TABELLE VP9/Opus | kadri_reopen | 7 | -3.7 | 106.9 | -42.7
+ERGEBNIS: 4 von 6
+--- solo Exit 0
+TABELLE H.264/AAC | ref_start | 7 | 8.2 | 16.7 | –
+TABELLE H.264/AAC | ref_seek | 6 | -9.8 | 0.2 | –
+TABELLE H.264/AAC | kadri_start | 6 | -6.4 | 0.2 | -5.6
+TABELLE H.264/AAC | kadri_seek | 7 | -4.2 | 0.3 | -3.4
+TABELLE H.264/AAC | kadri_reopen | 7 | -9.5 | 0.4 | -8.7
+TABELLE VP9/Opus | ref_start | 7 | -18.1 | 1.8 | –
+TABELLE VP9/Opus | ref_seek | 6 | -2.5 | 0.2 | –
+TABELLE VP9/Opus | kadri_start | 6 | -4.9 | 10.2 | 5.4
+TABELLE VP9/Opus | kadri_seek | 7 | -11.6 | 0.3 | -1.3
+TABELLE VP9/Opus | kadri_reopen | 7 | -10.9 | 1.0 | -0.6
+ERGEBNIS: 6 von 6
+--- avprod Exit 0
+ZIEL 21.61 22.35
+ZIEL 21.6 22.34
+TABELLE H.264/AAC | ref_start | 7 | 23.0 | 40.0 | –
+TABELLE H.264/AAC | ref_seek | 6 | -2.8 | 20.6 | –
+TABELLE H.264/AAC | kadri_start | 6 | 10.5 | 16.8 | 0.4
+TABELLE H.264/AAC | kadri_seek | 7 | -1.9 | 0.2 | -12.0
+TABELLE H.264/AAC | kadri_reopen | 7 | -21.7 | 16.7 | -31.8
+TABELLE VP9/Opus | ref_start | 7 | -18.5 | 0.3 | –
+TABELLE VP9/Opus | ref_seek | 6 | -2.0 | 0.3 | –
+TABELLE VP9/Opus | kadri_start | 6 | -9.6 | 0.3 | 0.7
+TABELLE VP9/Opus | kadri_seek | 7 | -13.4 | 0.9 | -3.2
+TABELLE VP9/Opus | kadri_reopen | 6 | -16.8 | 0.3 | -6.6
+ERGEBNIS: 6 von 6
+--- original Exit 1
+OK   canary
+PRE identity ['Media']
+START identity True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 302781, 'appended': 268812, 'seeks': 1, 'firstMs': 57, 'why': ''}
+COLOR identity [3.8, 0, 14, 253]
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 14} {'Fetch': 17} ctl writes 322135 CDP payload 302781 CDP complete 307364
+FAIL identity stable anonymous
+PRE fast ['Media', 'Media']
+START fast True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 48, 'why': ''}
+OK   paused
+OK   resume
+FRAME fast [5.2, 123, 128, 126]
+JUMP fast {"target": 93.488, "frame": [93.52, 124, 128, 125], "before": [[1.92, 29.93]], "after": [[93, 118.93]], "readBefore": 10747066, "stats": {"state": "spielt", "path": "progressiv", "requests": 32, "read": 20507867, "appended": 20418804, "seeks": 2, "firstMs": 48, "why": ""}}
+JUMP fast {"target": 15.814, "frame": [15.8, 128, 126, 126], "before": [[93, 118.93]], "after": [[14, 41.92]], "readBefore": 20507867, "stats": {"state": "spielt", "path": "progressiv", "requests": 46, "read": 30955193, "appended": 30900562, "seeks": 3, "firstMs": 48, "why": ""}}
+OK   handback
+OK   reopen
+PRIV fast 1648 [1, 1] 5 [False, False, False, False, True]
+NET fast {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 46} {'Fetch': 66} ctl writes 43426156 CDP payload 41600848 CDP complete 41623204
+PRE reject ['Media']
+START reject False 1280 False {'state': 'abgelehnt', 'path': '', 'requests': 1, 'read': 65536, 'appended': 0, 'seeks': 0, 'firstMs': 0, 'why': 'HLS-Liste statt MP4'}
+PRIV reject 1583 [1, 1] 0 [False, False, False, False, True]
+NET reject {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 1} {'Fetch': 2} ctl writes 65536 CDP payload 65536 CDP complete 65882
+PRE hidden ['Media']
+START hidden False None False {}
+PRIV hidden 1184 [2, 0] 0 [False, False, False, False, True]
+NET hidden {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1} {'Fetch': 2} ctl writes 65536 CDP payload 0 CDP complete 0
+PRE late ['Media']
+START late True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10747066, 'appended': 10626019, 'seeks': 1, 'firstMs': 50, 'why': ''}
+FRAME late [4.16, 124, 128, 124]
+JUMP late {"target": 93.488, "frame": null, "before": [[1.92, 29.93]], "after": null, "readBefore": 10747066, "stats": {}}
+PRIV late 1187 [2, 0] 0 [False, False, False, False, True]
+NET late {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 1} {'Fetch': 21} ctl writes 12415439 CDP payload 11502785 CDP complete 11509504
+PRE av1 ['Media']
+START av1 True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 688570, 'appended': 654583, 'seeks': 1, 'firstMs': 23, 'why': ''}
+FRAME av1 [3.88, 128, 122, 119]
+JUMP av1 {"target": 31.132, "frame": [31.24, 130, 118, 133], "before": [[2, 30]], "after": [[20, 32]], "readBefore": 735903, "stats": {"state": "spielt", "path": "progressiv", "requests": 17, "read": 786366, "appended": 757067, "seeks": 2, "firstMs": 23, "why": ""}}
+FAIL av1 frame
+NET av1 {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 15, ('ctl', 0, False, True, True): 1} {'Fetch': 18} ctl writes 786366 CDP payload 786366 CDP complete 791959
+PRE switch ['Media']
+START switch True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 5, 'read': 156678, 'appended': 1183, 'seeks': 1, 'firstMs': 0, 'why': ''}
+SWITCH 1280 320 320 0
+NET switch {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 7} {'Fetch': 9} ctl writes 1752954 CDP payload 1752954 CDP complete 1755051
+PRE slow ['Media']
+START slow True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 5, 'read': 156678, 'appended': 1183, 'seeks': 1, 'firstMs': 0, 'why': ''}
+FRAME slow [8.4, 123, 129, 123]
+JUMP slow {"target": 93.488, "frame": [93.48, 124, 129, 125], "before": [[1.92, 11.93]], "after": [[93, 96.94]], "readBefore": 156678, "stats": {"state": "spielt", "path": "progressiv", "requests": 11, "read": 4773978, "appended": 3893507, "seeks": 2, "firstMs": 1356, "why": ""}}
+JUMP slow {"target": 15.814, "frame": [15.8, 128, 126, 126], "before": [[93, 96.94]], "after": [[14, 17.92]], "readBefore": 4773978, "stats": {"state": "spielt", "path": "progressiv", "requests": 14, "read": 6523386, "appended": 5402083, "seeks": 3, "firstMs": 1356, "why": ""}}
+NET slow {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 11, ('ctl', 0, False, True, True): 6} {'Fetch': 18} ctl writes 8148182 CDP payload 8099649 CDP complete 7039275
+PRE cross ['Media']
+START cross True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 92, 'why': ''}
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 17} {'Fetch': 20} ctl writes 10923643 CDP payload 10010989 CDP complete 10016994
+FAIL cross stable anonymous
+PRE mix ['Media']
+START mix True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 83, 'why': ''}
+FRAME mix [4.36, 255, 24, 0]
+JUMP mix {"target": 62.326, "frame": [62.48, 0, 14, 253], "before": [[2, 30]], "after": [[62, 80]], "readBefore": 321077, "stats": {"state": "spielt", "path": "progressiv", "requests": 25, "read": 485730, "appended": 475137, "seeks": 2, "firstMs": 83, "why": ""}}
+NET mix {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 16, ('ctl', 0, False, True, True): 9} {'Fetch': 26} ctl writes 505084 CDP payload 485730 CDP complete 493593
+PRE return ['Media']
+START return True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 132, 'why': ''}
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 16} {'Fetch': 20} ctl writes 10010989 CDP payload 10010989 CDP complete 10016994
+FAIL return stable anonymous
+PRE cors ['Media']
+START cors True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 90, 'why': ''}
+NET cors {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 18} {'Fetch': 19} ctl writes 10010989 CDP payload 10010989 CDP complete 10016994
+PRE away ['Media']
+START away True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 156, 'why': ''}
+NET away {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 1, ('ctl', 2, True, False, False): 18} {'Fetch': 20} ctl writes 10923643 CDP payload 10010989 CDP complete 10016994
+PRE appW ['Media']
+START appW True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10747066, 'appended': 10626019, 'seeks': 1, 'firstMs': 160, 'why': ''}
+APP appW [(0, True), (0, True)]
+NET appW {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 18, ('resolve', 0, False, True, False): 1, ('resolve', 0, True, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 10747066 CDP payload 10747066 CDP complete 10753428
+OUT appW [('intent', True), ('intent', True)]
+PRE appF ['Media']
+START appF True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 42, 'why': ''}
+APP appF [(0, True), (1, True)]
+NET appF {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('resolve', 0, False, True, False): 1, ('resolve', 1, True, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 11659720 CDP payload 10747066 CDP complete 10753428
+OUT appF [('intent', True), ('intent', True)]
+PRE appB ['Media']
+START appB True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 48, 'why': ''}
+APP appB [(0, True)]
+NET appB {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('resolve', 0, False, True, False): 1} {'Fetch': 20, 'Document': 2} ctl writes 11659720 CDP payload 10747066 CDP complete 10753428
+OUT appB [('intent', False), ('intent', False)]
+ERGEBNIS: 94 von 98
+--- vergleich Exit 1
+OK   canary
+PRE guest ['Media']
+START guest True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 302781, 'appended': 268812, 'seeks': 1, 'firstMs': 119, 'why': ''}
+COLOR guest [3.68, 255, 24, 0]
+NET guest {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 15} {'Fetch': 17} ctl writes 322135 CDP payload 302781 CDP complete 307364
+PRE identity ['Media']
+START identity True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 302781, 'appended': 268812, 'seeks': 1, 'firstMs': 34, 'why': ''}
+COLOR identity [3.72, 0, 14, 253]
+FAIL identity anonymous version
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 14} {'Fetch': 17} ctl writes 322135 CDP payload 302781 CDP complete 307364
+FAIL identity stable anonymous
+PRE cross ['Media']
+START cross True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 143, 'why': ''}
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 17} {'Fetch': 20} ctl writes 10923643 CDP payload 10010989 CDP complete 10016994
+FAIL cross stable anonymous
+PRE return ['Media']
+START return True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 87, 'why': ''}
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 1, ('ctl', 0, True, True, False): 16} {'Fetch': 20} ctl writes 10010989 CDP payload 10010989 CDP complete 10016994
+FAIL return stable anonymous
+PRE slow ['Media']
+START slow True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 8, 'read': 1785722, 'appended': 1602387, 'seeks': 2, 'firstMs': 1390, 'why': ''}
+FRAME slow [9.36, 124, 128, 125]
+JUMP slow {"target": 93.488, "frame": [93.48, 124, 128, 125], "before": [[1.92, 13.93]], "after": [[93, 94.93]], "readBefore": 1785722, "stats": {"state": "spielt", "path": "progressiv", "requests": 13, "read": 5182959, "appended": 4649016, "seeks": 3, "firstMs": 1390, "why": ""}}
+JUMP slow {"target": 15.814, "frame": [15.8, 128, 126, 126], "before": [[93, 94.93]], "after": [[14, 15.94]], "readBefore": 5182959, "stats": {"state": "spielt", "path": "progressiv", "requests": 16, "read": 6719375, "appended": 6157592, "seeks": 4, "firstMs": 1390, "why": ""}}
+NET slow {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 13, ('ctl', 0, False, True, True): 5} {'Fetch': 19} ctl writes 8245871 CDP payload 8196719 CDP complete 7070809
+PRE av1 ['Media']
+START av1 True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 15, 'read': 688570, 'appended': 654583, 'seeks': 1, 'firstMs': 20, 'why': ''}
+FRAME av1 [4.08, 128, 120, 121]
+JUMP av1 {"target": 35.837, "frame": [35.96, 117, 125, 124], "before": [[2, 30]], "after": [[24, 30], [34, 46]], "readBefore": 735903, "stats": {"state": "spielt", "path": "progressiv", "requests": 22, "read": 1021600, "appended": 1003981, "seeks": 2, "firstMs": 20, "why": ""}}
+NET av1 {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 16, ('ctl', 0, False, True, True): 6} {'Fetch': 23} ctl writes 1068029 CDP payload 1021600 CDP complete 1028969
+PRE switch ['Media']
+START switch True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 5, 'read': 156678, 'appended': 1183, 'seeks': 1, 'firstMs': 0, 'why': ''}
+SWITCH 1280 320 320 0
+NET switch {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 8} {'Fetch': 9} ctl writes 2113402 CDP payload 1752954 CDP complete 1755051
+ERGEBNIS: 37 von 41
+--- speichern Exit 0
+OK   canary
+PRE save ['Media']
+START save True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 60, 'why': ''}
+SAVE 1 False True False
+NET save {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 15, ('other', 0, False, True, False): 1} {'Fetch': 17} ctl writes 321077 CDP payload 321077 CDP complete 326318
+ERGEBNIS: 7 von 7
+--- preview Exit 0
+OK   canary
+PRE preview ['Media']
+START preview True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 120, 'why': ''}
+PREVIEW [True, True] True blob
+NET preview {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 33} {'Fetch': 34} ctl writes 21256068 CDP payload 21256068 CDP complete 21267428
+ERGEBNIS: 6 von 6
+--- mprobe Exit 1
+L1 net {"bg": {"cookie": 1, "n": 1, "sent": 4096}, "ctl": {"cookie": 0, "n": 1, "sent": 0}, "probe": {"cookie": 0, "n": 1, "sent": 0}} afterClose 0 maxOpen 1
+ERGEBNIS: 1 von 2
+--- mreg Exit 0
+G1 eigener Player (blob/MediaSource) afterClose 0 net {"ctl": {"n": 33, "sent": 21700466}, "probe": {"n": 1, "sent": 4096}} aim/target/landed 108.0 104.6 105.78
+ERGEBNIS: 3 von 3
+--- zielneu Exit 1
+OK   canary
+PRE fast ['Media', 'Media']
+START fast True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 10010989, 'appended': 9887478, 'seeks': 1, 'firstMs': 113, 'why': ''}
+OK   paused
+OK   resume
+FRAME fast [4.96, 123, 127, 126]
+JUMP fast {"target": 93.488, "frame": [87.6, 130, 122, 136], "before": [[1.92, 29.93]], "after": [[87, 112.94]], "readBefore": 10747066, "stats": {"state": "spielt", "path": "progressiv", "requests": 32, "read": 20506776, "appended": 20417713, "seeks": 2, "firstMs": 113, "why": ""}}
+FAIL fast frame
+JUMP fast {"target": 15.814, "frame": [9.84, 123, 129, 123], "before": [[87, 112.94]], "after": [[8, 35.93]], "readBefore": 20506776, "stats": {"state": "spielt", "path": "progressiv", "requests": 46, "read": 30965868, "appended": 30911237, "seeks": 3, "firstMs": 113, "why": ""}}
+FAIL fast frame
+OK   handback
+OK   reopen
+PRIV fast 1649 [1, 1] 5 [False, False, False, False, True]
+NET fast {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 46} {'Fetch': 66} ctl writes 41644697 CDP payload 41644697 CDP complete 41667045
+ERGEBNIS: 12 von 14
