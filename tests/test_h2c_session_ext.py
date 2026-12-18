@@ -35,6 +35,19 @@ Gegenkontrollen (dieselben Daten):
   C-wb         W wählt W/a → B/end (W → B)                                         → W/a mit Cookie, an B keiner, ROT
   C-switch     dieselbe Endadresse im selben Dokument: umgeleitet (B → W/end) → direkt (W/end) → wieder umgeleitet
                                                                                    → ROT / BLAU / ROT, Cookie 0 / alle / 0
+R1-Lebenszyklus (eine Sitzungsentscheidung je Öffnungsvorgang, nur sinkend; Audit b43d2c2). Die Seite spielt ein lokales
+blob-Video und ruft ihre Kandidaten selbst ab (Kadri sammelt sie, jüngste zuerst: B/film vor W/end). Geprüft wird ab der
+ERSTEN anonymen Ankunft eines Kadri-Abrufs (Probe oder Controller) an W: danach kein Abruf mit Cookie, kein Blau.
+  L-probe      schon Bs Typprobe wird nach W/end umgeleitet, W/end anonym 401 (lesbar)   → Ablehnung, keine Probe mit Sitzung
+  L-cors       Bs Controllerabruf → W/end: anonyme 401 OHNE CORS-Freigabe (unlesbar)       → Ablehnung, 0 Cookie danach
+  L-late       wie L-cors mit lesbarer 401, die Antwortköpfe werden 10,7 s zurückgehalten;
+               der 9-s-Ladetimer wechselt vorher die Quelle, danach wird die alte Antwort geliefert
+                                                                                     → Reihenfolge serverseitig, 0 Cookie danach
+  L-503        einzige Quelle W/start → B → W/end; ERSTE anonyme Antwort an W/end 503      → Wiederholung anonym (auch an W/start), ROT
+  L-sesslate   W/start (direkt, Sitzung) – ihr erster Controllerabruf wird 10,5 s zurückgehalten, der Ladetimer wechselt zu W/end
+               (offener angemeldeter Verlauf, Ausgang unklar), danach kommt die alte Antwort     → W/end nur anonym, ROT
+  L-double     zwei Fehler: B → W/end antwortet anonym 503 OHNE CORS-Freigabe; zweite Quelle W/end → anonym, ROT, 0 Cookie danach
+  L-anew       wie L-probe, danach neue ausdrückliche Auswahl W/end (Seite setzt die Quelle, neuer Tipp) → wieder Sitzung, BLAU
 Aufruf: KADRI_EXT=<dist/chrome> python3 test_h2c_session_ext.py   (H2C_ONLY=R-identity,C-direct …; isoliertes Netz)"""
 import collections, http.server, json, os, threading, time
 from pathlib import Path
@@ -64,6 +77,19 @@ CASES = collections.OrderedDict([
     ('R-deny', dict(src=('B', 'film.mp4'), hops={('B', 'film.mp4'): ('W', 'end.mp4')}, deny=True, expect='reject', foreign=True)),
     ('R-fallback', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')}, deny=True,
                         expect='reject', foreign=True)),
+    ('L-probe', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')}, probe=True,
+                     deny=True, expect='reject', life=True)),
+    ('L-cors', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')}, deny=True,
+                    nocors401=True, expect='reject', life=True)),
+    ('L-late', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')}, deny=True,
+                    hold=10.7, expect='reject', life=True, wait=17)),
+    ('L-503', dict(src=None, pagefetch=[('W', 'start.mp4')], hops={('W', 'start.mp4'): ('B', 'film.mp4'), ('B', 'film.mp4'): ('W', 'end.mp4')},
+                   first503=True, expect='rot', life=True)),
+    ('L-sesslate', dict(src=None, pagefetch=[('W', 'end.mp4'), ('W', 'start.mp4')], hops={}, holdSess=10.5, expect='rot', life=True, wait=24)),
+    ('L-double', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')},
+                      first503=True, nocors503=True, expect='rot', life=True, wait=20)),
+    ('L-anew', dict(src=None, pagefetch=[('W', 'end.mp4'), ('B', 'film.mp4')], hops={('B', 'film.mp4'): ('W', 'end.mp4')}, probe=True,
+                    deny=True, expect='reject', life=True, steps=[(('W', 'end.mp4'), 'blau')])),
     ('C-direct', dict(src=('W', 'end.mp4'), hops={}, expect='blau', allCookie=True)),
     ('C-ww', dict(src=('W', 'a.mp4'), hops={('W', 'a.mp4'): ('W', 'end.mp4')}, expect='blau', allCookie=True)),
     ('C-guest', dict(src=('W', 'end.mp4'), hops={}, guest=True, expect='rot')),
@@ -141,6 +167,28 @@ class Srv(http.server.BaseHTTPRequestHandler):
             hd['Location'] = '%s/%s/%s' % (BASE[nxt[0]], case, nxt[1])
             return self.send(302, b'', hd)
         blue = path == 'end.mp4' and cookie and role not in ('native', 'page')
+        kadri_ = role in ('probe', 'ctl')
+        # L-sesslate: erster angemeldeter Controllerabruf an W/start wird zurückgehalten (offener Sitzungsverlauf)
+        if c.get('holdSess') and host == 'W' and path == 'start.mp4' and role == 'ctl' and cookie and not STATE.get('heldS'):
+            STATE['heldS'] = 1
+            time.sleep(c['holdSess'])
+            e['reply_t'] = time.time()
+        if kadri_ and host == 'W' and path == 'end.mp4' and not cookie:
+            nth = sum(1 for x in LOG if x['case'] == case and x['step'] == STATE['step'] and x['host'] == 'W' and x['path'] == 'end.mp4'
+                      and x['role'] in ('probe', 'ctl') and not x['cookie'])
+            if c.get('first503') and nth == 1:
+                e['status'] = 503
+                if c.get('nocors503'):
+                    hd.pop('Access-Control-Allow-Origin')
+                return self.send(503, b'', hd)
+            if c.get('deny'):
+                if c.get('hold') and nth == 1:
+                    time.sleep(c['hold'])
+                    e['reply_t'] = time.time()
+                if c.get('nocors401'):
+                    hd.pop('Access-Control-Allow-Origin')
+                e['status'] = 401
+                return self.send(401, b'', hd)
         if c.get('deny') and path == 'end.mp4' and host == 'W' and not cookie and role not in ('native', 'page'):
             e['status'] = 401
             return self.send(401, b'', hd)
@@ -190,7 +238,7 @@ def play_once(pg, case, step, expect, dur):
         return r
     texts = []
     dt, m = None, {}
-    end = time.time() + (6 if expect == 'reject' else 14)
+    end = time.time() + (CASES[case].get('wait') or (6 if expect == 'reject' else 14))
     while time.time() < end:
         k = kadri(pg)
         for key in ('ind', 'toast'):
@@ -227,8 +275,24 @@ def play_once(pg, case, step, expect, dur):
     else:
         time.sleep(1.5)
         r['mainSrc'] = (kadri(pg).get('main') or {}).get('src')
+        if CASES[case].get('hold') or CASES[case].get('holdSess'):   # zurückgehaltene Antwort ausliefern lassen, danach beobachten
+            while time.time() < t0 + (CASES[case].get('hold') or CASES[case].get('holdSess')) + 6:
+                time.sleep(0.2)
+        if CASES[case].get('life'):   # Spiegelung o. Ä. offen: schließen (Ende des Öffnungsvorgangs; ein neuer Tipp ist eine neue Auswahl)
+            r['closed'] = click(pg, 'Schließen')
+            time.sleep(1.2)
     rows = kadri_rows(case, step)
     r['chain'] = chain(rows)
+    # R1-Lebenszyklus: erste anonyme Ankunft eines Kadri-Abrufs an W (nur Seiten-Origin), danach kein Abruf mit Cookie
+    ia = next((i for i, x in enumerate(rows) if x['host'] == 'W' and x['role'] in ('probe', 'ctl') and not x['cookie']), None)
+    if CASES[case].get('holdSess'):
+        # Bezugspunkt hier: Beginn des unklaren Verlaufs = erster Kadri-Abruf nach dem zurückgehaltenen angemeldeten Abruf
+        ih = next((i for i, x in enumerate(rows) if x.get('reply_t')), None)
+        ia = ih + 1 if ih is not None and ih + 1 < len(rows) else None
+    r['anonAt'] = ia
+    r['cookieAfterAnon'] = sum(1 for x in rows[ia:] if x['cookie']) if ia is not None else None
+    r['order'] = [(x['host'], x['path'], x['role'], 'C' if x['cookie'] else '-', x['status'], round(x['t'] - t0, 2),
+                   round(x['reply_t'] - t0, 2) if x.get('reply_t') else None) for x in rows]
     r['kadriCookie'] = sum(1 for x in rows if x['cookie'])
     r['kadriN'] = len(rows)
     t401 = next((x['t'] for x in rows if x['status'] == 401), None)
@@ -245,7 +309,7 @@ def run(ctx, pg):
             continue
         if c.get('guest'):
             ctx.clear_cookies()
-        STATE.update(case=case, step=0, n503=0)
+        STATE.update(case=case, step=0, n503=0, heldS=0)
         try:
             pg.goto('%s/%s/view' % (W, case))
             pg.wait_for_function('document.getElementById("v").currentTime > 1 && document.getElementById("v").readyState >= 3', timeout=20000)
@@ -272,6 +336,45 @@ def run(ctx, pg):
     verdict(res)
 
 
+def life_verdict(name, case, c, s):
+    """R1-Lebenszyklus: ab der ersten anonymen Ankunft an W null Sitzungsabrufe, kein Blau; fallbezogene Reihenfolge."""
+    rows = kadri_rows(case, 0)
+    ia = s.get('anonAt')
+    if ia is None:
+        invalid('%s: anonyme Ankunft an W nicht belegt' % name, s['chain'])
+        return
+    check('%s: ab %s (Schritt %d: %s %s) null Kadri-Abrufe mit Cookie (%d danach)'
+          % (name, 'dem unklaren Verlauf' if c.get('holdSess') else 'der ersten anonymen Ankunft an W', ia + 1, rows[ia]['path'], rows[ia]['role'], len(rows) - ia),
+          s['cookieAfterAnon'] == 0, dict(chain=s['chain'], order=s['order']))
+    colors_ = [s.get('startColor')] + [x.get('farbe') for x in (s.get('seeks') or [])]
+    if c['expect'] == 'reject':
+        why = ' / '.join(t for _, t in s['texts'])
+        check('%s: keine Wiedergabe über Kadris Abruf – Ablehnung bzw. Spiegelung des Seitenoriginals, kein eigener Player (Hinweis: %s)' % (name, why[:140] or 'keiner'),
+              not s['own'] and s.get('mainSrc') != 'blob', dict(texts=s['texts'], mainSrc=s.get('mainSrc')))
+    else:
+        check('%s: eigener Player, gezeigtes Bild ROT beim Start und nach Sprung vor/zurück (%s)' % (name, '/'.join(map(str, colors_))),
+              s['own'] and len(colors_) == 3 and all(x == 'rot' for x in colors_), colors_)
+    if case == 'L-late':
+        held = next((r for r in rows if r.get('reply_t')), None)
+        later = [r for r in rows if held and r['t'] > held['t'] and r is not held]
+        check('%s: Reihenfolge am Server – Quellenwechsel (nächster Kadri-Abruf %s s) vor Auslieferung der zurückgehaltenen alten Antwort (%s s); danach kein Abruf mit Cookie'
+              % (name, round(later[0]['t'] - held['t'], 2) if later else None, round(held['reply_t'] - held['t'], 2) if held else None),
+              bool(held and later and later[0]['t'] < held['reply_t'] and not any(r['cookie'] for r in rows if r['t'] >= held['t'])), s['order'])
+    if case == 'L-sesslate':
+        held = next((r for r in rows if r.get('reply_t')), None)
+        later = [r for r in rows if held and r['t'] > held['t'] and r is not held]
+        check('%s: offener angemeldeter Verlauf (W/start zurückgehalten) – Wechsel zu W/end vor der alten Antwort; alle späteren Abrufe anonym, auch nach deren Auslieferung'
+              % name, bool(held and held['cookie'] and later and later[0]['t'] < held['reply_t'] and not any(r['cookie'] for r in later)), s['order'])
+    if case in ('L-503', 'L-double'):
+        i5 = next((i for i, r in enumerate(rows) if r['status'] == 503), None)
+        nxt = rows[i5 + 1] if i5 is not None and i5 + 1 < len(rows) else None
+        check('%s: erste Controllerantwort 503 (vor jeder 206 des Controllers) – der nächste Abruf (%s) ohne Cookie' % (name, nxt and (nxt['host'], nxt['path'], nxt['role'])),
+              bool(nxt and not nxt['cookie'] and not any(r['status'] == 206 and r['role'] == 'ctl' for r in rows[:i5])), s['order'])
+    if case == 'L-probe':
+        check('%s: schon die Probe erreicht W/end anonym (Weiterleitung in der Typprobe); keine Probe mit Sitzung danach' % name,
+              rows[ia]['role'] == 'probe' and not any(r['cookie'] for r in rows), s['order'])
+
+
 def verdict(res):
     for case, steps in res.items():
         c = CASES[case]
@@ -280,6 +383,9 @@ def verdict(res):
             exp = s['expect']
             if s.get('error'):
                 invalid(name, s['error'])
+                continue
+            if c.get('life') and s['step'] == 0:
+                life_verdict(name, case, c, s)
                 continue
             if exp == 'reject':
                 after = [r for r in kadri_rows(case, s['step'])]
