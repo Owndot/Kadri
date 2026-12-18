@@ -1,0 +1,422 @@
+I  wechsel.py   ms ab Fallstart, nur der erste Zeitpunkt je Gruppe, xN = N Anfragen
+Basis probe 1 von 2 blau
+  W end page + 206 159 x1
+  B film page - 206 205 x1
+  W blobdata page + 200 209 x1
+  B film probe - 302 3057 x1
+  W end probe - 401 3070 x1
+  W end probe + 206 3081 x1
+  W end ctl + 206 3097 x17
+Neu probe 2 von 2 -
+  W end page + 206 215 x1
+  B film page - 206 284 x1
+  W blobdata page + 200 296 x1
+  B film probe - 302 3155 x1
+  W end probe - 401 3169 x2
+Basis cors 1 von 2 blau
+  W end page + 206 115 x1
+  B film page - 206 136 x1
+  W blobdata page + 200 150 x1
+  B film probe - 206 2987 x1
+  B film ctl - 302 3007 x1
+  W end ctl - 401 3012 x1
+  W end probe + 206 3017 x1
+  W end ctl + 206 3027 x17
+Neu cors 2 von 2 -
+  W end page + 206 108 x1
+  B film page - 206 183 x1
+  W blobdata page + 200 200 x1
+  B film probe - 206 3108 x1
+  B film ctl - 302 3134 x1
+  W end ctl - 401 3138 x1
+  W end probe - 401 3148 x1
+Basis late 1 von 2 blau
+  W end page + 206 81 x1
+  B film page - 206 112 x1
+  W blobdata page + 200 115 x1
+  B film probe - 206 2971 x1
+  B film ctl - 302 3000 x1
+  W end ctl - 401 3008~13708 x1
+  W end probe + 206 11999 x1
+  W end ctl + 206 12005 x17
+Neu late 2 von 2 -
+  W end page + 206 192 x1
+  B film page - 206 300 x1
+  W blobdata page + 200 309 x1
+  B film probe - 206 3140 x1
+  B film ctl - 302 3163 x1
+  W end ctl - 401 3170~13870 x1
+  W end probe - 0 12159 x1
+Basis retry 2 von 3 rot
+  W start page + 206 95 x1
+  W blobdata page + 200 130 x1
+  W start probe + 206 3031 x1
+  W start ctl + 302 3055 x1
+  B film ctl - 302 3064 x1
+  W end ctl - 503 3066 x1
+  W start ctl + 302 3471 x1
+  B film ctl - 302 3477 x1
+  W end ctl - 206 3480 x17
+Neu retry 3 von 3 rot
+  W start page + 206 92 x1
+  W blobdata page + 200 107 x1
+  W start probe + 206 3038 x1
+  W start ctl + 302 3066 x1
+  B film ctl - 302 3072 x1
+  W end ctl - 503 3074 x1
+  W start ctl - 302 3479 x1
+  B film ctl - 302 3482 x1
+  W end ctl - 206 3486 x16
+Basis single 3 von 3 -
+  B film page - 206 118 x1
+  W blobdata page + 200 135 x1
+  B film probe - 206 2979 x1
+  B film ctl - 302 3004 x1
+  W end ctl - 401 3006 x1
+Neu single 3 von 3 -
+  B film page - 206 139 x1
+  W blobdata page + 200 200 x1
+  B film probe - 206 3077 x1
+  B film ctl - 302 3095 x1
+  W end ctl - 401 3106 x1
+Basis plain 3 von 3 -
+  W end page + 206 102 x1
+  B film page - 206 130 x1
+  W blobdata page + 200 135 x1
+  B film probe - 206 2945 x1
+  B film ctl - 302 2963 x1
+  W end ctl - 401 2966 x2
+Neu plain 3 von 3 -
+  W end page + 206 111 x1
+  B film page - 206 191 x1
+  W blobdata page + 200 198 x1
+  B film probe - 206 3085 x1
+  B film ctl - 302 3105 x1
+  W end ctl - 401 3116 x2
+Basis hidden 3 von 3 rot
+  W end page + 206 117 x1
+  B film page - 206 136 x1
+  W blobdata page + 200 140 x1
+  B film probe - 206 2955 x1
+  B film ctl - 302 2986 x1
+  W end ctl - 206 2990 x18
+Neu hidden 3 von 3 rot
+  W end page + 206 109 x1
+  B film page - 206 198 x1
+  W blobdata page + 200 205 x1
+  B film probe - 206 3007 x1
+  B film ctl - 302 3023 x1
+  W end ctl - 206 3026 x18
+Basis retryLater 3 von 3 rot
+  W start page + 206 72 x1
+  W blobdata page + 200 112 x1
+  W start probe + 206 2932 x1
+  W start ctl + 302 2956 x1
+  B film ctl - 302 2966 x1
+  W end ctl - 206 2968 x3
+  W end ctl - 503 3019 x1
+  W end ctl - 206 3432 x14
+Neu retryLater 3 von 3 rot
+  W start page + 206 81 x1
+  W blobdata page + 200 125 x1
+  W start probe + 206 2965 x1
+  W start ctl + 302 2979 x1
+  B film ctl - 302 2982 x1
+  W end ctl - 206 2983 x3
+  W end ctl - 503 3011 x1
+  W end ctl - 206 3416 x13
+Basis direct 2 von 2 blau
+  W end page + 206 108 x1
+  W blobdata page + 200 159 x1
+  W end probe + 206 3065 x1
+  W end ctl + 206 3101 x17
+Neu direct 2 von 2 blau
+  W end page + 206 174 x1
+  W blobdata page + 200 191 x1
+  W end probe + 206 3141 x1
+  W end ctl + 206 3161 x17
+
+II  test_h2c_session_ext.py   s ab Tipp, originale Reihenfolge, Zeit je Kadri-Anfrage
+Basis 3 von 11
+L-sesslate/0 blau 40 / 40
+  W start probe + 206 0.31
+  W start ctl + 206 0.32~10.82
+  W end probe + 206 9.32
+  W end ctl + 206 9.33,9.34,9.35,9.35,9.41,9.45,9.5,9.55,9.6,9.64,9.69,9.74,9.79,9.83,9.88,11.3,11.32,11.37,11.43,11.48,11.52,11.57,11.62,11.66,12.52,12.53,12.58,12.63,12.68,12.73,12.78,12.83,12.88,12.93,12.98,13.03,13.08
+L-double/0 blau 38 / 41
+  B film probe - 206 0.28
+  B film ctl - 302 0.3
+  W end ctl - 503 0.3
+  W end probe + 206 0.31
+  W end ctl + 206 0.31,0.33,0.38,0.42,0.47,0.52,0.56,0.61,0.67,0.72,0.77,0.82,0.86,0.91,1.57,2.12,2.15,2.2,2.25,2.3,2.35,2.4,2.44,2.49,3.43,3.44,3.48,3.53,3.58,3.62,3.67,3.72,3.76,3.81,3.86,3.9,3.95
+L-anew/0 blau 39 / 41
+  B film probe - 302 0.29
+  W end probe - 401 0.3
+  W end probe + 206 0.31
+  W end ctl + 206 0.34,0.36,0.36,0.37,0.42,0.47,0.51,0.56,0.62,0.67,0.72,0.77,0.82,0.86,0.93,1.61,2.5,2.51,2.55,2.6,2.65,2.7,2.75,2.8,2.85,3.77,3.79,3.83,3.89,3.94,3.99,4.03,4.09,4.13,4.18,4.23,4.29,4.34
+L-anew/1 blau 37 / 37
+  W end ctl + 206 0.26,0.29,0.34,0.39,0.44,0.49,0.54,0.59,0.65,0.7,0.75,0.8,0.88,0.92,1.54,2.11,2.12,2.17,2.22,2.27,2.32,2.37,2.41,2.46,3.38,3.39,3.44,3.48,3.53,3.58,3.62,3.67,3.71,3.76,3.8,3.86,3.9
+Neu 11 von 11
+L-sesslate/0 rot 2 / 40
+  W start probe + 206 0.29
+  W start ctl + 206 0.31~10.81
+  W end probe - 206 9.31
+  W end ctl - 206 9.33,9.34,9.34,9.36,9.41,9.46,9.5,9.55,9.59,9.64,9.68,9.72,9.77,9.82,9.86,11.31,11.31,11.36,11.41,11.46,11.51,11.56,11.61,11.65,12.59,12.62,12.67,12.72,12.77,12.83,12.88,12.92,12.97,13.02,13.07,13.12,13.17
+L-double/0 rot 0 / 42
+  B film probe - 206 0.25
+  B film ctl - 302 0.27
+  W end ctl - 503 0.27
+  W end probe - 206 0.28
+  W end ctl - 206 0.32,0.33,0.34,0.34,0.39,0.43,0.48,0.52,0.57,0.62,0.67,0.72,0.76,0.81,0.86,1.59,2.19,2.19,2.24,2.28,2.34,2.38,2.43,2.47,2.52,3.54,3.57,3.62,3.67,3.71,3.77,3.82,3.87,3.91,3.96,4.0,4.05,4.1
+L-anew/0 - 0 / 3
+  B film probe - 302 0.25
+  W end probe - 401 0.25,0.26
+L-anew/1 blau 39 / 39
+  W end probe + 206 0.26
+  W end ctl + 206 0.28,0.3,0.31,0.33,0.39,0.44,0.49,0.53,0.59,0.63,0.68,0.73,0.77,0.82,0.87,1.55,2.49,2.5,2.55,2.59,2.64,2.69,2.74,2.79,2.84,3.86,3.89,3.93,3.98,4.03,4.08,4.12,4.18,4.23,4.27,4.32,4.36,4.41
+Neu 8 von 8
+L-probe/0 - 0 / 3
+  B film probe - 302 0.3
+  W end probe - 401 0.31,0.32
+L-cors/0 - 0 / 4
+  B film probe - 206 0.25
+  B film ctl - 302 0.26
+  W end ctl - 401 0.26
+  W end probe - 401 0.27
+L-503/0 rot 2 / 44
+  W start probe + 206 0.25
+  W start ctl + 302 0.27
+  B film ctl - 302 0.28
+  W end ctl - 503 0.28
+  W start ctl - 302 0.69
+  B film ctl - 302 0.69
+  W end ctl - 206 0.69,0.72,0.74,0.75,0.82,0.86,0.92,0.97,1.02,1.07,1.11,1.16,1.2,1.25,1.29,1.46,2.65,2.67,2.71,2.76,2.81,2.85,2.9,2.95,3.02,3.92,3.93,3.98,4.03,4.08,4.12,4.17,4.22,4.26,4.32,4.37,4.41,4.46
+Neu 3 von 3
+L-late/0 - 0 / 4
+  B film probe - 206 0.27
+  B film ctl - 302 0.29
+  W end ctl - 401 0.29~10.99
+  W end probe - 401 9.29
+
+III  bedienung.py   ms ab Versuchsbeginn, eine Zeit je Anfrage
+Neu initial 1 von 1
+  Auswahl 3381
+  Einträge 6 Qualität False
+  Bild 5274 blau
+  W blobdata page + 200 858
+  W get_media adapter + 200 1982
+  W hold probe + 206 3660
+  W hold ctl + 206 3676~5055,5075,5086,5095,5111,5116,5121,5127,5131,5136,5142,5146,5150,5153,5158
+Neu guest 4 von 4
+  Auswahl 3687
+  Bild 4655 rot
+  Klick 6110 720p
+  Bild 6999 rot
+  Neuwahl 9495
+  Bild 11314 blau
+  W blobdata page + 200 1148
+  W get_media adapter + 200 2298
+  B film probe - 206 3990
+  B film ctl - 206 4019,4046,4049,4058,4069,4074,4077,4085,4089,4093,4100,4104,4109,4127,4161,5293
+  W end probe - 206 6109
+  W end ctl - 206 6119,6129,6134,6139,6145,6156,6159,6162,6169,6174,6177,6184,6186,6190,6192
+  W end native + 206 7873
+  W end ctl + 206 10203,10221,10223,10226,10235,10240,10243,10247,10254,10257,10260,10265,10268,10270,10272,11970
+Neu open 4 von 4
+  Auswahl 3580
+  Bild 4440 blau
+  Klick 6025 720p
+  Klick 6926 360p
+  Bild 7804 rot
+  Neuwahl 10366
+  Bild 12204 blau
+  W blobdata page + 200 1003
+  W get_media adapter + 200 2181
+  W first probe + 206 3898
+  W first ctl + 206 3917,3932,3941,3946,3956,3960,3963,3968,3972,3975,3978,3987,4000,4021,4048,5181
+  W hold probe + 206 6038
+  W hold ctl + 206 6050~7577
+  W end probe - 206 6925
+  W end ctl - 206 6935,6952,6961,6967,6977,7004,7010,7018,7022,7028,7034,7042,7047,7054,7058
+  W end native + 206 8707
+  W end ctl + 206 11133,11147,11156,11160,11166,11174,11177,11182,11190,11194,11197,11203,11206,11209,11213,12896
+Neu overlap 4 von 4
+  Auswahl 3307
+  Bild 4149 rot
+  Klick 5566 720p
+  Klick 6352 360p
+  Bild 7199 rot
+  Neuwahl 9708
+  Bild 11447 blau
+  W blobdata page + 200 751
+  W get_media adapter + 200 1909
+  B film probe - 206 3589
+  B film ctl - 206 3610,3628,3634,3640,3649,3659,3663,3670,3674,3678,3686,3691,3708,3729,3739,4875
+  W hold probe - 206 5565~11204
+  W end probe - 206 6352
+  W end ctl - 206 6368,6382,6396,6403,6411,6426,6437,6443,6452,6456,6460,6468,6473,6476,6483
+  W end native + 206 8074
+  W end ctl + 206 10398,10411,10520,10539,10550,10555,10559,10567,10571,10574,10582,10601,10608,10613,10617,12160
+Neu same 3 von 3
+  Auswahl 3653
+  Neuwahl 15684
+  Bild 17697 blau
+  W blobdata page + 200 1095
+  W get_media adapter + 200 2257
+  B film probe - 206 4030
+  B film ctl - 401 4054
+  W end probe - 401 4080~17196
+  W end native + 206 14061
+  W end probe + 206 16383
+  W end ctl + 206 16397,16409,16420,16427,16433,16439,16446,16449,16452,16455,16461,16465,16468,16471,16476,18409
+Neu repeat 4 von 4
+  Auswahl 3816
+  Wiederwahl 9188
+  Neuwahl 14778
+  Bild 16479 blau
+  W blobdata page + 200 1189
+  W get_media adapter + 200 2419
+  B film probe - 206 4104
+  B film ctl - 401 4125
+  W end probe - 401 4135
+  B film ctl - 401 9481
+  W end native + 206 13153
+  W end probe + 206 15452
+  W end ctl + 206 15465,15482,15489,15498,15506,15516,15519,15526,15533,15540,15661,15676,15687,15706,17225
+Neu cache 3 von 3
+  Auswahl 3619
+  Neuwahl 9539
+  Bild 11308 blau
+  W blobdata page + 200 1082
+  W get_media adapter + 200 2226
+  B film probe - 206 3909
+  B film ctl - 401 3927
+  W end probe - 401 3933
+  W end native + 206 7908
+  W end probe + 206 10279
+  W end ctl + 206 10309,10351,10362,10366,10374,10380,10383,10385,10389,10395,10400,10402,10409,10413,12081
+Basis master 0 von 2
+  Auswahl 3351
+  CDP Fetch/film Fetch/film XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+  FAIL kein Sitzungsversand nach MP4
+  FAIL Sperre W vor Versand
+  W master page + 200 798
+  W blobdata page + 200 830
+  W get_media adapter + 200 1947
+  B film probe - 206 3636
+  B film ctl - 401 3670
+  W master hls + 200 3770
+  W level hls + 200 3781
+  W part hls + 200 3882
+  W master hls + 200 5415
+  W level hls + 200 5420
+  W part hls + 200 5425
+Neu master 2 von 2
+  Auswahl 3466
+  CDP Fetch/film Fetch/film
+  W master page + 200 924
+  W blobdata page + 200 936
+  W get_media adapter + 200 2067
+  B film probe - 206 3744
+  B film ctl - 401 3763
+Basis variant 0 von 2
+  Auswahl 3356
+  CDP Fetch/film Fetch/film XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+  FAIL kein Sitzungsversand nach MP4
+  FAIL Sperre W vor Versand
+  B master page - 200 781
+  W blobdata page + 200 800
+  W get_media adapter + 200 1949
+  B film probe - 206 3633
+  B film ctl - 401 3645
+  B master hls - 200 3708
+  W level hls + 200 3714
+  W part hls + 200 3724
+  B master hls - 200 5253
+  W level hls + 200 5258
+  W part hls + 200 5262
+Neu variant 2 von 2
+  Auswahl 3359
+  CDP Fetch/film Fetch/film XHR/master
+  B master page - 200 784
+  W blobdata page + 200 816
+  W get_media adapter + 200 1955
+  B film probe - 206 3641
+  B film ctl - 401 3659
+  B master hls - 200 3701
+Neu segment 0 von 2
+  Auswahl 3547
+  FAIL kein Sitzungsversand nach MP4
+  FAIL Sperre W vor Versand
+  B master page - 200 981
+  W blobdata page + 200 1039
+  W get_media adapter + 200 2153
+  B film probe - 206 3828
+  B film ctl - 401 3846
+  B master hls - 200 3883
+  B level hls - 200 3891
+  W part hls + 200 3994
+  B master hls - 200 5534
+  B level hls - 200 5537
+  W part hls + 200 5542
+Neu segment 0 von 2
+  Auswahl 4296
+  CDP Fetch/film Fetch/film XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+  FAIL kein Sitzungsversand nach MP4
+  FAIL Sperre W vor Versand
+  B master page - 200 1676
+  W blobdata page + 200 1701
+  W get_media adapter + 200 2904
+  B film probe - 206 4610
+  B film ctl - 401 4624
+  B master hls - 200 4696
+  B level hls - 200 4707
+  W part hls + 200 4720
+  B master hls - 200 6253
+  B level hls - 200 6259
+  W part hls + 200 6264
+Neu fresh 1 von 1
+  Auswahl 3275
+  CDP XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+  Bild 6914 blau
+  W master page + 200 732
+  W blobdata page + 200 759
+  W get_media adapter + 200 1873
+  W master hls + 200 3621
+  W level hls + 200 3629
+  W part hls + 200 3639
+  W master hls + 200 5164
+  W level hls + 200 5168
+  W part hls + 200 5176
+Basis full 2 von 2
+  Auswahl 3673
+  W blobdata page + 200 1045
+  W get_media adapter + 200 2265
+  B film probe - 200 3970
+Neu full 1 von 2
+  Auswahl 3417
+  FAIL kein zweiter Vollabruf
+  W blobdata page + 200 797
+  W get_media adapter + 200 2019
+  B film probe - 200 3709
+  B film ctl - 200 3732
+
+IV  Modelle und Rückbauten
+gate RESULT h2c_session_gate PASS 9/9
+ctl RESULT h2c_mp4_ctl PASS 101/101
+oracle PASS {   words: 597870,   steps: 3512493,   requests: 1561108,   wordsWithMultipleFailedOpenTickets: 0 }
+app ERGEBNIS: 57 von 57
+native ERGEBNIS: 4 von 4
+type_probe_bridge ERGEBNIS: 59 von 59
+h1_bridge_context ERGEBNIS: 213 von 213
+h1n_bridge_boundary ERGEBNIS: 374 von 374
+h2_probe_throttle RESULT h2_probe_throttle PASS 27/27
+L_M1_a_probe ERGEBNIS: 1 von 2 probe
+L_M1_node_h2c_session_gate_check_js RESULT h2c_session_gate FAIL 7/9 P1 P6
+L_M1_s_L_probe_L_cors ERGEBNIS: 2 von 5 L-probe L-probe L-cors
+L_M4_node_h2c_mp4_ctl_check_js RESULT h2c_mp4_ctl FAIL 100/101 S13
+L_M4_node_h2c_session_gate_check_js RESULT h2c_session_gate FAIL 7/9 E1 E2
+L_M4_s_L_sesslate ERGEBNIS: 1 von 3 L-sesslate L-sesslate
+L_M6_a_retry ERGEBNIS: 3 von 3
+L_M6_node_h2c_mp4_ctl_check_js RESULT h2c_mp4_ctl FAIL 100/101 S10
+L_M6_s_L_503 ERGEBNIS: 3 von 3
