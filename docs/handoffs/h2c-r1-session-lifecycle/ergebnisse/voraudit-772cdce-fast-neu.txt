@@ -1,0 +1,77 @@
+OK   canary
+PRE fast ['Media', 'Media']
+OK   fast tap
+START fast True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10716199, 'appended': 10595056, 'seeks': 1, 'firstMs': 360, 'why': ''}
+OK   fast player
+OK   pause
+OK   paused
+OK   resume
+FRAME fast [6.76, 124, 128, 124]
+JUMP fast {"target": 93.488, "frame": [93.56, 124, 129, 125], "before": [[1.92, 31.94]], "after": [[93, 118.93]], "readBefore": 11477894, "stats": {"state": "spielt", "path": "progressiv", "requests": 33, "read": 21253599, "appended": 21166904, "seeks": 2, "firstMs": 360, "why": ""}}
+OK   fast frame
+JUMP fast {"target": 15.814, "frame": [15.84, 127, 127, 125], "before": [[93, 118.93]], "after": [[14, 41.92]], "readBefore": 21253599, "stats": {"state": "spielt", "path": "progressiv", "requests": 47, "read": 31675469, "appended": 31623206, "seeks": 3, "firstMs": 360, "why": ""}}
+OK   fast frame
+OK   close
+OK   handback
+OK   reopen
+PRIV fast 1659 [1, 1] 5 [False, False, False, False, True]
+OK   fast privacy
+NET fast {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 20, ('ctl', 0, False, True, True): 46} {'Fetch': 67} ctl writes 44106258 CDP payload 42266708 CDP complete 42289423
+OK   fast no native
+OK   fast foreign anonymous
+PRE mix ['Media']
+OK   mix tap
+START mix True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 115, 'why': ''}
+OK   mix player
+FRAME mix [4.44, 255, 24, 0]
+JUMP mix {"target": 62.326, "frame": [62.56, 0, 14, 253], "before": [[2, 30]], "after": [[62, 80]], "readBefore": 321077, "stats": {"state": "spielt", "path": "progressiv", "requests": 25, "read": 485730, "appended": 475137, "seeks": 2, "firstMs": 115, "why": ""}}
+OK   mix frame
+OK   red to blue observed
+NET mix {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 16, ('ctl', 0, False, True, True): 9} {'Fetch': 26} ctl writes 505084 CDP payload 485730 CDP complete 493593
+OK   mix no native
+OK   mix foreign anonymous
+PRE late ['Media']
+OK   late tap
+START late True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10716199, 'appended': 10595056, 'seeks': 1, 'firstMs': 174, 'why': ''}
+OK   late player
+FRAME late [4.4, 124, 127, 124]
+JUMP late {"target": 93.488, "frame": null, "before": [[1.92, 29.93]], "after": null, "readBefore": 10716199, "stats": {}}
+OK   late rejection
+PRIV late 1187 [2, 0] 0 [False, False, False, False, True]
+OK   late privacy
+NET late {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 19, ('ctl', 0, False, True, True): 1} {'Fetch': 21} ctl writes 12393591 CDP payload 11473816 CDP complete 11480535
+OK   late no native
+OK   late foreign anonymous
+PRE reject ['Media']
+OK   reject tap
+START reject False 1280 False {'state': 'abgelehnt', 'path': '', 'requests': 1, 'read': 65536, 'appended': 0, 'seeks': 0, 'firstMs': 0, 'why': 'HLS-Liste statt MP4'}
+OK   reject rejection
+PRIV reject 1583 [1, 1] 0 [False, False, False, False, True]
+OK   reject privacy
+NET reject {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 1} {'Fetch': 2} ctl writes 65536 CDP payload 65536 CDP complete 65882
+OK   reject no native
+OK   reject foreign anonymous
+PRE hidden ['Media']
+OK   hidden tap
+START hidden False None False {}
+OK   hidden rejection
+PRIV hidden 1184 [2, 0] 0 [False, False, False, False, True]
+OK   hidden privacy
+NET hidden {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1} {'Fetch': 2} ctl writes 65536 CDP payload 0 CDP complete 0
+OK   hidden no native
+OK   hidden foreign anonymous
+PRE cors ['Media']
+OK   cors tap
+START cors True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 70, 'why': ''}
+OK   cors player
+NET cors {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 18} {'Fetch': 19} ctl writes 10903522 CDP payload 9983747 CDP complete 9989752
+OK   cors no native
+OK   cors foreign anonymous
+PRE away ['Media']
+OK   away tap
+START away True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 19, 'read': 10716199, 'appended': 10595056, 'seeks': 1, 'firstMs': 80, 'why': ''}
+OK   away player
+NET away {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 1, ('ctl', 2, True, False, False): 19} {'Fetch': 21} ctl writes 11635974 CDP payload 10716199 CDP complete 10722561
+OK   away no native
+OK   away foreign anonymous
+ERGEBNIS: 44 von 44

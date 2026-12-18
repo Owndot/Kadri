@@ -1,0 +1,71 @@
+OK   canary
+PRE guest ['Media']
+OK   guest tap
+START guest True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 171, 'why': ''}
+OK   guest player
+COLOR guest [4.44, 255, 24, 0]
+OK   guest anonymous version
+NET guest {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 16} {'Fetch': 18} ctl writes 340431 CDP payload 321077 CDP complete 325988
+OK   guest stable anonymous
+OK   guest no native
+OK   guest foreign anonymous
+PRE identity ['Media']
+OK   identity tap
+START identity True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 321077, 'appended': 289444, 'seeks': 1, 'firstMs': 110, 'why': ''}
+OK   identity player
+COLOR identity [4.28, 255, 24, 0]
+OK   identity anonymous version
+NET identity {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 16} {'Fetch': 18} ctl writes 321077 CDP payload 321077 CDP complete 325988
+OK   identity stable anonymous
+OK   identity no native
+OK   identity foreign anonymous
+PRE cross ['Media']
+OK   cross tap
+START cross True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 178, 'why': ''}
+OK   cross player
+NET cross {('probe', 2, False, False, False): 1, ('ctl', 2, False, False, False): 1, ('ctl', 0, True, False, False): 18} {'Fetch': 20} ctl writes 10903522 CDP payload 9983747 CDP complete 9989752
+OK   cross stable anonymous
+OK   cross no native
+OK   cross foreign anonymous
+PRE return ['Media']
+OK   return tap
+START return True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 18, 'read': 9983747, 'appended': 9860140, 'seeks': 1, 'firstMs': 152, 'why': ''}
+OK   return player
+NET return {('probe', 1, False, False, False): 1, ('ctl', 1, False, False, False): 1, ('ctl', 0, True, False, False): 18} {'Fetch': 20} ctl writes 10903522 CDP payload 9983747 CDP complete 9989752
+OK   return stable anonymous
+OK   return no native
+OK   return foreign anonymous
+PRE slow ['Media']
+OK   slow tap
+START slow True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 8, 'read': 1750234, 'appended': 1599571, 'seeks': 2, 'firstMs': 1600, 'why': ''}
+OK   slow player
+FRAME slow [10.36, 123, 129, 124]
+JUMP slow {"target": 93.488, "frame": [93.48, 124, 128, 125], "before": [[1.92, 13.93]], "after": [[93, 96.94]], "readBefore": 1750234, "stats": {"state": "spielt", "path": "progressiv", "requests": 13, "read": 5405681, "appended": 4642266, "seeks": 3, "firstMs": 1600, "why": ""}}
+OK   slow frame
+JUMP slow {"target": 15.814, "frame": [15.8, 128, 126, 126], "before": [[93, 96.94]], "after": [[14, 17.92]], "readBefore": 5405681, "stats": {"state": "spielt", "path": "progressiv", "requests": 16, "read": 7107593, "appended": 6152498, "seeks": 4, "firstMs": 1600, "why": ""}}
+OK   slow frame
+NET slow {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 13, ('ctl', 0, False, True, True): 6} {'Fetch': 20} ctl writes 8718912 CDP payload 8653376 CDP complete 7773581
+OK   slow no native
+OK   slow foreign anonymous
+PRE av1 ['Media']
+OK   av1 tap
+START av1 True 320 True {'state': 'spielt', 'path': 'progressiv', 'requests': 16, 'read': 735903, 'appended': 704252, 'seeks': 1, 'firstMs': 138, 'why': ''}
+OK   av1 player
+FRAME av1 [4.24, 127, 119, 126]
+JUMP av1 {"target": 35.837, "frame": [35.92, 118, 124, 126], "before": [[2, 30]], "after": [[24, 30], [34, 46]], "readBefore": 735903, "stats": {"state": "spielt", "path": "progressiv", "requests": 22, "read": 1021600, "appended": 1003981, "seeks": 2, "firstMs": 138, "why": ""}}
+OK   av1 frame
+NET av1 {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 16, ('ctl', 0, False, True, True): 6} {'Fetch': 23} ctl writes 1068029 CDP payload 1021600 CDP complete 1028969
+OK   av1 no native
+OK   av1 foreign anonymous
+PRE switch ['Media']
+OK   switch tap
+START switch True 1280 True {'state': 'spielt', 'path': 'progressiv', 'requests': 5, 'read': 156774, 'appended': 1183, 'seeks': 1, 'firstMs': 0, 'why': ''}
+OK   switch player
+OK   old fetch pending
+OK   old player closed
+OK   new tap
+SWITCH 1280 320 320 0
+OK   switch stable
+NET switch {('probe', 0, False, True, False): 1, ('ctl', 0, False, True, False): 8} {'Fetch': 9} ctl writes 2670009 CDP payload 1750234 CDP complete 1752331
+OK   switch foreign anonymous
+ERGEBNIS: 41 von 41

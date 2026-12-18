@@ -1,0 +1,102 @@
+PASS P vp_fs: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P vp_fs: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P vp_fs: höchstens ein Abruf gleichzeitig
+PASS P vp_tail: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P vp_tail: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P vp_tail: höchstens ein Abruf gleichzeitig
+PASS P vp_frag: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P vp_frag: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P vp_frag: höchstens ein Abruf gleichzeitig
+PASS P avc_fs: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P avc_fs: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P avc_fs: höchstens ein Abruf gleichzeitig
+PASS P avc_tail: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P avc_tail: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P avc_tail: höchstens ein Abruf gleichzeitig
+PASS P avc_frag: geöffnet, Init + Fragmente angehängt, Puffer ≥ 10 s ab 0, Element nur blob:
+PASS P avc_frag: Pufferziel begrenzt (≤ 28 s voraus, nicht die ganze Datei gelesen)
+PASS P avc_frag: höchstens ein Abruf gleichzeitig
+PASS P Codec-Zeichenketten aus vpcC/avcC/esds (unabhängig aus den Bytes gelesen: vp09.01.11.08, opus | avc1.64000c, mp4a.40.2)
+PASS P gültig: H.264/AAC-moov wird angenommen
+PASS P Ablehnung: Box über das Elternende hinaus (stsz größer als stbl)
+PASS P Ablehnung: Probenanzahl größer als die Tabelle
+PASS P Ablehnung: Probenanzahl über der Grenze (feste Größe) (limit)
+PASS P Ablehnung: Abschnittsadresse außerhalb der Datei (stco)
+PASS P Ablehnung: Abschnittsadresse zeigt in den Filmkopf
+PASS P Ablehnung: Abschnittstabelle: Beschreibungsindex ≠ 1
+PASS P Ablehnung: Zeittabelle kürzer als Probentabelle
+PASS P Ablehnung: Kompositionstabelle passt nicht
+PASS P Ablehnung: Schlüsselbildtabelle nicht aufsteigend
+PASS P Ablehnung: externer Datenverweis (dref url ohne Flag 1) (external)
+PASS P Ablehnung: verschlüsselte Probenbeschreibung (encv) (encrypted)
+PASS P Ablehnung: nicht erlaubter Codec (hvc1) (codec)
+PASS P Ablehnung: Schnittliste mit zwei Inhaltsabschnitten
+PASS P Ablehnung: Schnittliste mit Rate ≠ 1
+PASS P Ablehnung: Zeitbasis 0 (mdhd)
+PASS P Ablehnung: Box ohne Größenangabe (Größe 0) in der Tiefe
+PASS P Ablehnung: 64-Bit-Größe jenseits des Bereichs
+PASS P Ablehnung: Spurkennung doppelt
+PASS P Ablehnung über open(): HLS-Liste unter .mp4 → hls, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): DASH-MPD unter .mp4 → dash, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): WebM → codec, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): HLS per Content-Type (Körper MP4) → hls, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): kein ftyp am Anfang → format, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): unbekannte Box auf oberster Ebene → format, kein Anhängen, kein Element-src
+PASS P Ablehnung über open(): Filmkopf über das Dateiende → format, kein Anhängen, kein Element-src
+PASS P Ablehnung Fragment: Datenlage außerhalb von mdat
+PASS P Ablehnung Fragment: absolute Datenlage (base-data-offset)
+PASS P Ablehnung Fragment: Verschlüsselungsdaten (senc)
+PASS P Ablehnung Fragment: unbekannte Spur im Fragment
+PASS P Ablehnung Fragment: Fragmentindex (tfra) zeigt außerhalb
+PASS R avc_fs: jede Probe (2876) mit derselben Präsentationszeit wie im Original (Schnittliste angewandt, Ausgleich 0.08 s), Abweichung < 1 ms
+PASS R avc_fs: ffmpeg dekodiert das Umgepackte fehlerfrei, Abschnitte ≤ Grenze, Sprungmarken an Schlüsselbildern
+PASS R avc_tail: jede Probe (2876) mit derselben Präsentationszeit wie im Original (Schnittliste angewandt, Ausgleich 0.08 s), Abweichung < 1 ms
+PASS R avc_tail: ffmpeg dekodiert das Umgepackte fehlerfrei, Abschnitte ≤ Grenze, Sprungmarken an Schlüsselbildern
+PASS R vp_fs: jede Probe (3001) mit derselben Präsentationszeit wie im Original (Schnittliste angewandt, Ausgleich 0.007 s), Abweichung < 1 ms
+PASS R vp_fs: ffmpeg dekodiert das Umgepackte fehlerfrei, Abschnitte ≤ Grenze, Sprungmarken an Schlüsselbildern
+PASS N1 Range ignoriert (200 auf den ersten Abruf): sofort abgebrochen, gelesen 0 Bytes, kein weiterer Abruf, kein Anhängen
+PASS N2 fremdes Origin ohne lesbare Content-Range (CORS): abgelehnt (access), anonym (credentials omit), kein Wiederholungsversuch
+PASS N3 erster Abruf scheitert (CORS/Netz, nicht unterscheidbar): abgelehnt ohne Wiederholung
+PASS N4 Gesamtgröße wechselt → Abbruch (changed), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 ETag wechselt → Abbruch (changed), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Last-Modified wechselt → Abbruch (changed), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Content-Range-Anfang passt nicht → Abbruch (range), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Körper länger als angegeben → Abbruch (range), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Content-Length passt nicht → Abbruch (range), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Antwort von anderer Adresse → Abbruch (changed), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 vollständige Antwort (200) mitten in der Wiedergabe → Abbruch (changed), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 HLS-Typ mitten in der Wiedergabe → Abbruch (hls), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N4 Zugriff abgelehnt (403) mitten in der Wiedergabe → Abbruch (access), nichts aus der abweichenden Antwort angehängt, Element zurückgesetzt
+PASS N5 If-Range nur bei gleichem Origin und starkem ETag; Folgeabrufe ohne Weiterleitung, ohne Cache; fremd anonym
+PASS N6 Weiterleitung nur beim ersten Abruf; danach genau die Endadresse (geprüft über allowed)
+PASS N6b Weiterleitung zu einer nicht zulässigen Adresse → abgelehnt (access), kein zweiter Abruf
+PASS N7 vorübergehender Serverfehler (503): eine Wiederholung, danach weiter
+PASS N7b dauerhafter Serverfehler: höchstens 3 Versuche je Bereich, dann Abbruch (transient)
+PASS N8 Zeitgrenze je Abruf gesetzt (15 s), Wiederholungen je Abruf 2, gesamt 8
+PASS N8b Zeitüberschreitung eines Abrufs: abgebrochen und genau einmal wiederholt (vorübergehend), danach weiter
+PASS N9 Schließen während eines hängenden Abrufs: Abruf abgebrochen, kein Fehlerbericht, keine weiteren Abrufe, kein Element-src
+PASS N10 Spulen auf 33,3 s (ungepuffert): Ziel gepuffert, erster neuer Abruf beim Zielabschnitt (nicht dazwischen), Zwischenbereich nicht gelesen, ≤ 1 Abbruch
+PASS N11 zurückspulen auf 1 s: wieder gepuffert, Puffer gesamt begrenzt (≤ hinten 12 + vorn 2×24 + Abschnitt)
+PASS N12 schnelles Spulen (7 Sprünge): veraltete Abrufe abgebrochen, nie mehr als ein Abruf gleichzeitig, letztes Ziel gepuffert, kein Fehler
+PASS N13 Ladeschritt nicht mehr gültig (allowed → false): keine weiteren Abrufe
+PASS N14 Dateiende erreicht: endOfStream genau einmal je Durchlauf
+PASS N15 Codec im Browser nicht abspielbar: abgelehnt (codec) vor jeder Zuweisung ans Element
+PASS N16 Puffer voll (QuotaExceeded): kein Abbruch, Pufferfenster hinten auf 2 s verkleinert
+PASS N17a einmaliger Abbruch im Körper: genau eine Wiederholung desselben Bereichs, Wiedergabe läuft weiter
+PASS N17b dauerhafter Abbruch im Körper: abgelehnt (transient, „Verbindung abgebrochen“) nach genau 3 Versuchen desselben Bereichs
+PASS S1 anonym gewählt, Rückleitung zu W: jeder Teilabruf (erster, Folge, Wiederholung, Sprung) ohne Anmeldedaten, Modus anonym
+PASS S1b If-Range getrennt: Endadresse gleicher Origin mit starkem ETag → If-Range trotz anonymem Modus
+PASS S2 W → B → W: nur der erste (weitergeleitete) Abruf mit same-origin, alle folgenden einschließlich Sprung anonym
+PASS S3 W → W (direkt gewählt, Kette in W): alle Abrufe mit same-origin, Modus Sitzung
+PASS S4 direkt gewählte Quelle in W: Sitzung auch bei Wiederholung und Sprung
+PASS S5 anderer Port (Origin ≠ Site): anonym; Rückleitung von dort nach W bleibt anonym
+PASS S6 W → B: erster Abruf same-origin (fetch sendet am fremden Ziel nichts), alle Folgeabrufe zu B anonym
+PASS S7 Weiterleitung mit unbekanntem Antworttyp: danach anonym
+PASS S8 anonyme Folge an W abgelehnt (403): Abbruch (access), kein Abruf mit Sitzung, kein weiterer Versuch
+PASS S9 onMode meldet die anonym erreichte Endadresse; dieselbe Adresse danach mit anonOnly: jeder Abruf ohne Anmeldedaten
+PASS S10 erste Antwort 503 nach Kette über fremde Origin: Wiederholung an W/a und alles danach ohne Anmeldedaten
+PASS S11 anonymer Versand senkt den Öffnungsvorgang: neue Instanz an W danach nur anonym
+PASS S12 erster Abruf ohne Antwort (CORS-Sperre): Öffnungsvorgang anonym, kein zweiter Versuch mit Sitzung, neue Instanz anonym
+PASS S13 offener angemeldeter Verlauf + gleichzeitiger Start + Abbruch: neue Instanz nur anonym, Entscheidung bleibt anonym
+PASS S14 direkte Auswahl W (Kette in W): alle Abrufe mit Sitzung, Entscheidung bleibt same-origin, nichts offen
+RESULT h2c_mp4_ctl PASS 101/101

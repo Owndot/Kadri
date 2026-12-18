@@ -1,0 +1,11 @@
+MEAS L-anew/0: {"anonAt": 1, "chain": "B:film.mp4 probe - 302 | W:end.mp4 probe - 401 ×2", "closed": true, "cookieAfterAnon": 0, "ctl": {}, "expect": "reject", "kadriCookie": 0, "kadriN": 3, "mainSrc": "", "native": 3, "order": [["B", "film.mp4", "probe", "-", 302, 0.31, null], ["W", "end.mp4", "probe", "-", 401, 0.32, null], ["W", "end.mp4", "probe", "-", 401, 0.33, null]], "own": false, "start_s": null, "step": 0, "t401": 0.32, "texts": []}
+MEAS L-anew/1: {"anonAt": null, "chain": "", "closed": true, "cookieAfterAnon": null, "ctl": {}, "expect": "blau", "kadriCookie": 0, "kadriN": 0, "mainSrc": "", "native": 1, "order": [], "own": false, "start_s": null, "step": 1, "t401": null, "texts": [[0.59, "Gespiegelt – Kadri steuert dieses Seitenvideo nicht"]]}
+OK   L-anew: ab der ersten anonymen Ankunft an W (Schritt 2: end.mp4 probe) null Kadri-Abrufe mit Cookie (2 danach)  – {'chain': 'B:film.mp4 probe - 302 | W:end.mp4 probe - 401 ×2', 'order': [('B', 'film.mp4', 'probe', '-', 302, 0.31, None), ('W', 'end.mp4', 'probe', '-', 401, 0.32, None), ('W', 'end.mp4', 'probe', '-', 401, 0.33, None)]}
+OK   L-anew: keine Wiedergabe über Kadris Abruf – Ablehnung bzw. Spiegelung des Seitenoriginals, kein eigener Player (Hinweis: keiner)  – {'texts': [], 'mainSrc': ''}
+FAIL L-anew/1: eigener Player, gezeigtes Bild BLAU beim Start und nach Sprung vor/zurück (None)  – {'colors': [None], 'chain': ''}
+FAIL L-anew/1: Sprünge treffen das vorab berechnete Soll (gezeigtes Bild)  – []
+FAIL L-anew/1: direkte Auswahl in W – alle Kadri-Abrufe mit Sitzung (0/0)
+TABELLE Fall | Schritt | Erwartet | Start | vor | zurück | Kadri-Abrufe | davon mit Cookie | Seitenoriginal | Kette
+TABELLE L-anew | 0 | reject | – | None None→None | None None→None | 3 | 0 | 3 | B:film.mp4 probe - 302 | W:end.mp4 probe - 401 ×2
+TABELLE L-anew | 1 | blau | – | None None→None | None None→None | 0 | 0 | 1 | 
+ERGEBNIS: 2 von 5

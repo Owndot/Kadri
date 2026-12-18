@@ -1,0 +1,7 @@
+CDP retry [["Fetch", "start", 2], ["failure", "other", 1], ["Fetch", "film", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "start", 1], ["Fetch", "film", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE retry own True color rot page 2 requests 22
+SERVER retry [["W", "start", "page", true, 206, 1, 417, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 475, "", null], ["W", "start", "probe", true, 206, 1, 3445, "bytes=0-4095", null], ["W", "start", "ctl", true, 302, 1, 3512, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 3571, "bytes=0-65535", null], ["W", "end", "ctl", false, 503, 1, 3601, "bytes=0-65535", null], ["W", "start", "ctl", false, 302, 1, 4018, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 4027, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 16, 4035, "bytes=0-65535", null]]
+OK   retry kein nativer Ersatz
+OK   retry ab anonymer Ankunft null Sitzungsabrufe
+OK   retry gleicher Bereich nach 503
+ERGEBNIS: 3 von 3

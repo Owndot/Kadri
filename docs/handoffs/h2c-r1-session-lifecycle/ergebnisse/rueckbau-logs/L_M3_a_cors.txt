@@ -1,0 +1,6 @@
+CDP cors [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "MissingAllowOriginHeader", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE cors own True color blau page 3 requests 21
+SERVER cors [["W", "end", "page", true, 206, 1, 202, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 240, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 259, "", null], ["B", "film", "probe", false, 206, 1, 3148, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 3180, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 3187, "bytes=0-65535", null], ["W", "end", "probe", true, 206, 1, 3195, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 17, 3210, "bytes=0-65535", null]]
+OK   cors kein nativer Ersatz
+FAIL cors ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 1 von 2

@@ -1,0 +1,30 @@
+CDP single [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1]]
+TRACE single own False color - page 2 requests 3
+SERVER single [["B", "film", "page", false, 206, 1, 303, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 511, "", null], ["B", "film", "probe", false, 206, 1, 3838, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 3891, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 3906, "bytes=0-65535", null]]
+OK   single kein nativer Ersatz
+OK   single ab anonymer Ankunft null Sitzungsabrufe
+OK   single getrennte Kandidaten
+CDP plain [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 2]]
+TRACE plain own False color - page 3 requests 4
+SERVER plain [["W", "end", "page", true, 206, 1, 79, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 119, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 127, "", null], ["B", "film", "probe", false, 206, 1, 2869, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 2881, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 2, 2887, "bytes=0-65535", null]]
+OK   plain kein nativer Ersatz
+OK   plain ab anonymer Ankunft null Sitzungsabrufe
+OK   plain getrennte Kandidaten
+CDP hidden [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE hidden own True color rot page 3 requests 20
+SERVER hidden [["W", "end", "page", true, 206, 1, 36, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 44, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 54, "", null], ["B", "film", "probe", false, 206, 1, 2789, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 2803, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 18, 2805, "bytes=0-65535", null]]
+OK   hidden kein nativer Ersatz
+OK   hidden ab anonymer Ankunft null Sitzungsabrufe
+OK   hidden rotes Bild ohne Probe am Endpunkt
+CDP retryLater [["Fetch", "start", 2], ["failure", "other", 1], ["Fetch", "film", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 14]]
+TRACE retryLater own True color rot page 2 requests 21
+SERVER retryLater [["W", "start", "page", true, 206, 1, 23, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 38, "", null], ["W", "start", "probe", true, 206, 1, 2763, "bytes=0-4095", null], ["W", "start", "ctl", true, 302, 1, 2779, "bytes=0-65535", null], ["B", "film", "ctl", false, 302, 1, 2783, "bytes=0-65535", null], ["W", "end", "ctl", false, 206, 3, 2784, "bytes=0-65535", null], ["W", "end", "ctl", false, 503, 1, 2804, "bytes=90364-108586", null], ["W", "end", "ctl", false, 206, 14, 3209, "bytes=90364-108586", null]]
+OK   retryLater kein nativer Ersatz
+OK   retryLater ab anonymer Ankunft null Sitzungsabrufe
+OK   retryLater gleicher Bereich nach 503
+CDP direct [["Fetch", "end", 2], ["failure", "other", 1], ["Fetch", "end", 1], ["failure", "other", 1], ["Fetch", "end", 15]]
+TRACE direct own True color blau page 2 requests 17
+SERVER direct [["W", "end", "page", true, 206, 1, 28, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 37, "", null], ["W", "end", "probe", true, 206, 1, 2775, "bytes=0-4095", null], ["W", "end", "ctl", true, 206, 16, 2785, "bytes=0-65535", null]]
+OK   direct kein nativer Ersatz
+OK   direct direkter Start
+ERGEBNIS: 14 von 14

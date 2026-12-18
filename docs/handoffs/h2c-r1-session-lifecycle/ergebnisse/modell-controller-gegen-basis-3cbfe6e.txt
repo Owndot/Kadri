@@ -1,0 +1,15 @@
+FAIL Ausnahme evalmachine.<anonymous>:1101
+this.__x = {MP4C,Mp4Ctl,m4session,mp4cSupported,m4moov,m4box,m4top,m4timeline,m4plan,m4runs,m4frag,m4init,m4chunk,m4moof,m4sniff,Mp4Reject};
+                        ^
+
+ReferenceError: m4session is not defined
+    at evalmachine.<anonymous>:1101:25
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at load (<scratch>/h2c/modelbase-l/tests/h2c_mp4_ctl_check.js:45:6)
+    at openWith (<scratch>/h2c/modelbase-l/tests/h2c_mp4_ctl_check.js:185:13)
+    at main (<scratch>/h2c/modelbase-l/tests/h2c_mp4_ctl_check.js:201:21)
+    at Object.<anonymous> (<scratch>/h2c/modelbase-l/tests/h2c_mp4_ctl_check.js:655:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)

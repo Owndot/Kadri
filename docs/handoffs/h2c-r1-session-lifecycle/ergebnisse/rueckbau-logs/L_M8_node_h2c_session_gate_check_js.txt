@@ -1,0 +1,10 @@
+FAIL E1 alle 597870 Ereignisfolgen (Länge 1–6; 584748 mit zwei oder mehr Fehlern; 1549744 Abrufentscheidungen): R1 Sicherheit, R2 Erhalt, R3 nur sinkend/verspätete Antwort wirkungslos/offene Verläufe — {"at":"R3 lt@5","seq":["S","S","S","S","ok","lt"]}
+FAIL E2 Doppelfehler offen + gleichzeitig + Abbruch + verspätete Antwort: zweiter und dritter Abruf anonym, nichts offen — [{"cred":"same-origin","open":false},{"cred":"omit","open":false},{"cred":"same-origin","open":true},"same-origin",1]
+FAIL P1 Probe an B (anonymer Versand) → Öffnungsvorgang anonym; nächste Probe an W ohne Sitzung — [{"url":"https://cdn.other.test/film.mp4","cred":"omit"},{"url":"https://site.test/end.mp4","cred":"omit"}]
+PASS P2 Probe an W, Kette W → B → W: Probe mit Sitzung gesendet, danach Öffnungsvorgang anonym, nichts offen
+PASS P3 Probe ohne Antwort (CORS-Sperre/Netzfehler): Öffnungsvorgang anonym, nichts offen
+PASS P4 Zeitüberschreitung (Abbruch) und verspätete Antwort: Ergebnis leer, Öffnungsvorgang anonym, nichts offen
+PASS P5 direkte Probe in W (basic): mit Sitzung, Typ file, Öffnungsvorgang bleibt same-origin
+PASS P6 Befund nach Modus getrennt: anonymer Leerbefund sperrt die neue angemeldete Auswahl nicht; Treffer sendet nichts
+PASS P7 ohne Öffnungsvorgang: same-origin wie bisher
+RESULT h2c_session_gate FAIL 6/9

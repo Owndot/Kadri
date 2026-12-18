@@ -1,0 +1,16 @@
+2 test_h1n_redirect_ui_ext.py ERGEBNIS: 15 von 15 FAIL=0 INVALID=5 67s
+0 test_p0a_nocors_extension.py ERGEBNIS: 2 von 2 FAIL=0 INVALID=0 14s
+0 test_h1_cookie_context_ext.py ERGEBNIS: 130 von 130 FAIL=0 INVALID=0 84s
+0 test_p0a_redirect_provenance.py ERGEBNIS: 20 von 20 FAIL=0 INVALID=0 7s
+0 test_p0a_player_classification.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 5s
+0 test_h1n_redirect_boundary_ext.py ERGEBNIS: 300 von 300 FAIL=0 INVALID=0 99s
+0 test_p0a_capture_fallback.py ERGEBNIS: 14 von 14 FAIL=0 INVALID=0 16s
+0 test_diag_privacy.py ERGEBNIS: 49 von 49 FAIL=0 INVALID=0 11s
+0 test_diag_prod_ext.py ERGEBNIS: 13 von 13 FAIL=0 INVALID=0 5s
+1 test_p0a_auth_prod_ext.py ERGEBNIS: 4 von 6 FAIL=2 INVALID=1 37s
+0 test_p0a_source_type.py ERGEBNIS: 26 von 26 FAIL=0 INVALID=0 70s
+0 test_h2c_mp4_privacy_ext.py ERGEBNIS: 6 von 6 FAIL=0 INVALID=0 61s
+0 test_h2b_mp4_function_ext.py ERGEBNIS: 8 von 8 FAIL=0 INVALID=0 191s
+1 test_p0a_auth_nogo_ext.py ERGEBNIS: 13 von 19 FAIL=6 INVALID=0 185s
+1 test_p0a_auth_type_probe_ext.py ERGEBNIS: 16 von 33 FAIL=17 INVALID=1 350s
+FERTIG

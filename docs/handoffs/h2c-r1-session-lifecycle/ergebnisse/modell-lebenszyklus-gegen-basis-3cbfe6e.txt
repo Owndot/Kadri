@@ -1,0 +1,15 @@
+FAIL Ausnahme evalmachine.<anonymous>:12
+this.m4session = m4session;
+                 ^
+
+ReferenceError: m4session is not defined
+    at evalmachine.<anonymous>:12:18
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at loadGate (<scratch>/h2c/modelbase-l/tests/h2c_session_gate_check.js:28:6)
+    at partE (<scratch>/h2c/modelbase-l/tests/h2c_session_gate_check.js:34:21)
+    at <scratch>/h2c/modelbase-l/tests/h2c_session_gate_check.js:171:3
+    at Object.<anonymous> (<scratch>/h2c/modelbase-l/tests/h2c_session_gate_check.js:175:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)

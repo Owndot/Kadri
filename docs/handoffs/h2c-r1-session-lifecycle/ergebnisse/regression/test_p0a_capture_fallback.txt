@@ -1,0 +1,15 @@
+OK   Gesperrte Varianten: kein Originalstart beim Rückfall (resumeAfterClose=True)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Gesperrte Varianten: null Requests an beide Varianten (resumeAfterClose=True)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Gesperrte Varianten: kontrollierter Abbruch statt Capture (resumeAfterClose=True)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Gesperrte Varianten: kein Originalstart beim Rückfall (resumeAfterClose=False)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Gesperrte Varianten: null Requests an beide Varianten (resumeAfterClose=False)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Gesperrte Varianten: kontrollierter Abbruch statt Capture (resumeAfterClose=False)  – {'known': True, 'nativeHls': 'maybe', 'origPlays': 0, 'low': 0, 'high': 0, 'masterRequests': 1, 'capture': 0, 'open': False, 'paused': True}
+OK   Erlaubte Variante dekodiert im Player, gesperrte bleibt ohne Request  – {'high': 0, 'low': 1}
+OK   Rückgabe startet kein Original mit bekannter gesperrter Variante  – {'origPlays': 0, 'high': 0, 'low': 0}
+OK   Nach Medienwechsel: zulässige MP4 wird wieder an das Original zurückgegeben  – {'origPlays': 1}
+OK   MP4-Positivkontrolle dekodiert
+OK   Sichere Rückgabe an zulässiges MP4-Original  – {'origPlays': 1}
+OK   HLS mit erlaubten Varianten dekodiert und wechselt sicher die Qualität
+OK   Sichere Rückgabe an HLS-Original ohne gesperrte Variante  – {'origPlays': 1}
+OK   Laufendes zulässiges Original wird passiv gespiegelt  – {'origPlays': 0}
+ERGEBNIS: 14 von 14

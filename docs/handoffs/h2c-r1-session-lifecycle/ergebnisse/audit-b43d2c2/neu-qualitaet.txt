@@ -1,0 +1,2 @@
+PASS Modell: Qualitätswahl im Vorgang omit, neue direkte Wahl same-origin
+PASS R-M6 108 Kombinationen, Fremdziel mit inkonsistentem Modus unterscheidbar
