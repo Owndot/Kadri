@@ -243,18 +243,19 @@
           return;
         }
         if (!IS_KADRI && typeof loadBundledHls === 'function') loadBundledHls();
-        if (typeof Hls !== 'undefined' && Hls.isSupported() && typeof Hls.DefaultConfig.loader.prototype.loadInternal === 'function') {
+        if (typeof Hls !== 'undefined' && Hls.isSupported() && typeof Hls.DefaultConfig.loader.prototype.loadInternal === 'function' &&
+            hlsFetchLoader()) {
           // Untertitel zeichnet der Player selbst (⋯ → Untertitel) – hls.js lädt sie nur
           const activeHls = () => vp === st && st.hls === hls && st.cur === u;
-          // R1: hls.js lädt Adressen derselben Origin immer mit Sitzung – in einem anonym gewordenen Öffnungsvorgang daher
-          // dort nichts laden (Ende vor dem Versand); fremde Origins lädt hls.js ohnehin ohne Sitzung
-          const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url) &&
-            !(openingSession().cred !== 'same-origin' && m4sameOrigin(url));
+          // R1/HLS: JEDER Abruf dieser Instanz (Playlists, Segmente, Init, Schlüssel, Nebenspuren) läuft über denselben
+          // geprüften Loader (src/125 hlsSafeConfig) und fragt unmittelbar vor dem Versand die Sitzungsentscheidung des
+          // Öffnungsvorgangs: angemeldet nur dieselbe Origin ohne Weiterleitung, sonst ausdrücklich ohne Cookies. Nach
+          // anonymem Verlauf (auch aus MP4) erreicht W daher höchstens eine anonyme Anfrage.
+          const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url);
           const startPosition = st.startTime > 1 ? st.startTime : -1;
           // Masteranalyse für einen späteren nativen Originalstart: beginnt vor dem ersten Abruf (src/125)
           const masterRun = hlsMasterBegin(st, u);
-          const hls = new Hls({ enableWorker: false, subtitleDisplay: false, autoStartLoad: false, startPosition,
-            pLoader: guardedHlsLoader(allowed, (context) => {
+          const hls = new Hls(hlsSafeConfig({ enableWorker: false, subtitleDisplay: false, autoStartLoad: false, startPosition }, guardedHlsLoader(allowed, (context) => {
               if (!activeHls()) return true;
               noteHlsDenial(st, u);
               if (!recoverHlsLevel(hls, context, allowed, vid)) return false;
@@ -263,7 +264,7 @@
               return true;
             }, (response, context) => {
               if (activeHls()) hlsMasterText(st, u, masterRun, (response && response.url) || context.url, response && response.data);
-            }) });
+            }, openingSession())));
           st.hls = hls;
           hls.on(Hls.Events.ERROR, (ev, data) => {
             if (!activeHls() || !data || !data.fatal) return;

@@ -9,9 +9,53 @@
     remove.reverse().forEach(({ index }) => hls.removeLevel(index));
     return true;
   }
-  function guardedHlsLoader(allowed, rejected, onManifest) {
-    // pLoader erfasst Master, Level, Audio und Untertitel. BaseLoader ruft loadInternal auch bei Retries auf.
-    return class extends Hls.DefaultConfig.loader {
+  // ---------- R1/HLS: Sitzungsgrenze für JEDEN Abruf von hls.js ----------
+  // hls.js 1.7.3 lädt alles über drei Konfigurationsklassen: pLoader||loader (Master, Level, Audio- und Untertitel-
+  // Playlists samt Aktualisierungen), fLoader||loader (Segmente, Teilsegmente, Initialisierungsdaten, auch für Audio
+  // und Untertitel) und loader (AES-Schlüssel, Content-Steering-Liste, Interstitial-Assetliste). EME-Lizenzen
+  // (emeEnabled) und CMCD-Berichte (cmcd) haben eigene Netzwege und bleiben aus (hlsSafeConfig). Kadri setzt alle drei
+  // Klassen auf denselben geprüften Loader. Er baut auf dem fetch-Loader der Bibliothek auf (nicht auf XHR: XHR schickt
+  // an dieselbe Origin immer Cookies und verfolgt Weiterleitungen unsichtbar) und fragt im fetchSetup – synchron
+  // unmittelbar vor fetch() – die Sitzungsentscheidung des Öffnungsvorgangs (src/127 m4session, gemeinsam mit Typprobe
+  // und MP4-Controller):
+  //  - Sitzung nur, solange der Vorgang angemeldet ist, an dieselbe Origin, und OHNE Weiterleitung (redirect 'error'):
+  //    eine angemeldete Anfrage kann so nie über eine fremde Origin laufen, kein offener, unklarer Verlauf.
+  //  - Alles andere ausdrücklich anonym (credentials 'omit', jede Weiterleitung ohne Cookies). Ein anonymer Versand
+  //    (fremde Origin oder Vorgang bereits anonym) senkt die Entscheidung sofort – auch für spätere MP4-Abrufe.
+  //  - Ohne Entscheidungsobjekt: anonym. Ohne fetch-Loader in dieser Umgebung: kein HLS (Ende vor jedem Versand).
+  // Die Bibliothek exportiert ihren fetch-Loader nicht; sie setzt ihn selbst im Streaming-Modus (progressive) als
+  // config.loader. Eine einmalige Instanz liefert die Klasse: nie angehängt (attachMedia), nie gestartet (loadSource),
+  // kein Netz, keine Medien, keine Zeitgeber – sie hält nichts und wird nur verworfen (kein destroy: es gäbe nichts
+  // abzubauen, und die Lebensdauer-Zählung angehängter Instanzen bleibt unberührt).
+  let hlsFetchCls = null;
+  function hlsFetchLoader() {
+    if (hlsFetchCls !== null) return hlsFetchCls;
+    hlsFetchCls = false;
+    try {
+      const L = new Hls({ progressive: true, enableWorker: false, autoStartLoad: false }).config.loader;
+      if (typeof L === 'function' && L !== Hls.DefaultConfig.loader && L.prototype &&
+          typeof L.prototype.loadInternal === 'function' && 'fetchSetup' in new L({})) hlsFetchCls = L;
+    } catch (e) { hlsFetchCls = false; }
+    return hlsFetchCls;
+  }
+  // Konfiguration jeder Kadri-Instanz: keine Netzwege außerhalb des geprüften Loaders
+  function hlsSafeConfig(cfg, loader) {
+    return Object.assign(cfg, { loader, pLoader: loader, fLoader: loader, emeEnabled: false, cmcd: undefined,
+      enableInterstitialPlayback: false, xhrSetup: undefined, fetchSetup: undefined, progressive: false });
+  }
+  function hlsRequest(session, url, init) {
+    const tk = session ? session.take(url, m4sameOrigin(url), false) : { cred: 'omit' };
+    const opt = tk.cred === 'same-origin' ? { credentials: 'same-origin', redirect: 'error' } : { credentials: 'omit', redirect: 'follow' };
+    return new Request(url, Object.assign({}, init, opt));
+  }
+  function guardedHlsLoader(allowed, rejected, onManifest, session) {
+    // Wie bisher: Zulässigkeit je Adresse und Playlist (allowed); BaseLoader ruft loadInternal auch bei Retries auf.
+    // Neu: dieselbe Klasse für alle Abrufarten (hlsSafeConfig), Versand nur über hlsRequest.
+    return class extends hlsFetchLoader() {
+      constructor(config) {
+        super(config);
+        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init);
+      }
       // Dokumentierte Loader-Schnittstelle: der empfangene Mastertext geht zusätzlich an die Masteranalyse (src/170).
       load(context, config, callbacks) {
         if (onManifest && context && context.type === 'manifest' && callbacks && typeof callbacks.onSuccess === 'function') {

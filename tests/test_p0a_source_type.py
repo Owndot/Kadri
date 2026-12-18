@@ -47,7 +47,9 @@ class Net:
         url = req.url.split('#')[0]
         if req.headers.get('x-kadri-fixture') == 'parse-mpd' or url in self.mpd:
             return route.fulfill(body=MPD, content_type='application/dash+xml')
-        if self.hold == url and req.resource_type in ('xhr', 'media') and not self.held:
+        # hls.js lädt seit H2-C R1/HLS über fetch (src/125) – zurückgehalten wird jeder xhr-/fetch-/media-Abruf (wie in
+        # test_p0a_native_hls_completeness)
+        if self.hold == url and req.resource_type in ('xhr', 'fetch', 'media') and not self.held:
             self.held.append(route)
             return None
         rel = url[len(B) - 1:]

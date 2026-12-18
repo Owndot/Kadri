@@ -90,13 +90,14 @@
       if (!playbackAllowed(u)) { prev.classList.add('noimg'); return false; }
       pvs.key = key;
       pvs.src = u;
-      if (st.hls && typeof Hls !== 'undefined') {
+      if (st.hls && typeof Hls !== 'undefined' && hlsFetchLoader()) {
         const activePreview = () => vp === st && pvs.hls === hp && pvs.src === u && st.cur === key;
         const allowed = (url) => activePreview() && playbackAllowed(u) && playbackAllowed(url);
         const unavailable = () => { prev.classList.add('noimg'); st.prevWhy = 'nur Zeit (Stream-Fehler der Vorschau)'; };
-        const hp = new Hls({ enableWorker: false, autoStartLoad: false, startLevel: 0,
-          maxBufferLength: 2, maxMaxBufferLength: 4, backBufferLength: 0,
-          pLoader: guardedHlsLoader(allowed, (context) => !activePreview() || recoverHlsLevel(hp, context, allowed, pv, true)) });
+        // R1/HLS: dieselbe Sitzungsentscheidung wie der Hauptplayer (src/125) – die Vorschau gehört zum Öffnungsvorgang
+        const hp = new Hls(hlsSafeConfig({ enableWorker: false, autoStartLoad: false, startLevel: 0,
+          maxBufferLength: 2, maxMaxBufferLength: 4, backBufferLength: 0 },
+          guardedHlsLoader(allowed, (context) => !activePreview() || recoverHlsLevel(hp, context, allowed, pv, true), null, openingSession())));
         pvs.hls = hp;
         hp.on(Hls.Events.MANIFEST_PARSED, () => {
           if (!activePreview()) return;
