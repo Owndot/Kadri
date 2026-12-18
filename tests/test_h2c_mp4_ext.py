@@ -14,7 +14,12 @@ Sicherheitsinvariante (immer geprüft): Kadris Hauptelement trägt nie eine Netz
 Fälle (Loopback-Server Port 8798, www./cdn.kadri-a.test):
   A1 VP9/Opus, Index vorn, gleiches Origin     A2 VP9/Opus, Index hinten, fremd + CORS     A3 VP9/Opus fragmentiert (mfra), gleiches Origin
   B1 H.264/AAC, Index vorn, gleiches Origin    B2 H.264/AAC, Index hinten, fremd + CORS    B3 H.264/AAC fragmentiert, fremd + CORS
-  G1 große H.264/AAC (720p, 120 s, ~45 MB), gleiches Origin – ohne die Datei vorher ganz zu laden
+  G1 große H.264/AAC (720p, 120 s, ~45 MB, mit Zeitmarke im Bild), gleiches Origin – ohne die Datei vorher ganz zu laden
+Sprungprüfung (je Fall vorwärts und rückwärts an ungepufferte Stellen): Soll vor der Aktion aus der Referenzdauer der Datei
+(ffprobe) und der auf ganze Pixel gerundeten Klicklage in der nutzbaren Reglerbreite (Breite − 2 × 7 px); Ist aus dem ersten
+nach dem Sprung gezeigten Bild (requestVideoFrameCallback) – bei G1 aus der Bildnummer im Bild (Zeitmarke), sonst aus der
+Präsentationszeit. Toleranz 0,5 s plus die zwischen Landung und Bild verstrichene Wiedergabezeit. Kein Bild/keine
+Zeitmarke lesbar oder Ziel vorher gepuffert = INVALID (Messung trägt nicht), Bild klar daneben = FAIL (Playerfehler).
   X1 fremd, CORS ohne lesbare Content-Range  X2 fremd ohne CORS    (ungeeignet: sichere Behandlung wie Variante B, ehrlicher Hinweis)
 Vergleich: derselbe Prüfer gegen die Stände 638ba06 (natives Laden) und ad25493 (Variante B) – Klassen und Messwerte."""
 import collections, hashlib, http.server, json, os, threading, time
@@ -32,6 +37,7 @@ W = Path(WEB)
 FILES = {'vp_fs': W / 'h2b/prog_fs.mp4', 'vp_tail': W / 'h2b/prog_tail.mp4', 'vp_frag': W / 'h2b/frag.mp4',
          'avc_fs': W / 'h2c/avc_fs.mp4', 'avc_tail': W / 'h2c/avc_tail.mp4', 'avc_frag': W / 'h2c/avc_frag.mp4'}
 DATA = {}
+REF = {}   # Referenz je Medium für die Sprungprüfung: Dauer aus der Datei (ffprobe), Zeitmarke im Bild (nur G1)
 CASES = {
     'A1': dict(file='vp_fs', page=CDN), 'A2': dict(file='vp_tail', page=WWW, cors='expose'), 'A3': dict(file='vp_frag', page=CDN),
     'B1': dict(file='avc_fs', page=CDN), 'B2': dict(file='avc_tail', page=WWW, cors='expose'), 'B3': dict(file='avc_frag', page=WWW, cors='expose'),
@@ -142,7 +148,7 @@ def run(ctx):
         k = kadri(pg)
         r = dict(cls=cls, start_s=start_s, hint=seen.get('ind') or seen.get('toast'), ctl0=ctlstats(k))
         if cls.startswith('eigener Player'):
-            r['fn'] = functions(pg, k)
+            r['fn'] = functions(pg, k, REF.get(c['file']))
             peak = kadri(pg)
             mm = peak.get('main') or {}
             r['bufTotal'] = round(sum(b - a for a, b in mm.get('buf', [])), 1)
@@ -175,6 +181,20 @@ def run(ctx):
             return {role: dict(n=sum(1 for e in live if e['role'] == role), sent=sum(e['sent'] for e in live if e['role'] == role))
                     for role in sorted(set(e['role'] for e in live))}
         r['net'] = net(t_tap, r.get('_t_re', 1e12))   # erstes Öffnen samt Bedienung und Schließen
+        # abgedeckte Bytebereiche (Vereinigung der angefragten Bereiche von Typprobe und Kadris Teilabrufen, erstes Öffnen):
+        # misst „ohne die Datei ganz zu laden“ unabhängig davon, wie oft ein Sprung verworfene Stellen erneut liest
+        spans = []
+        for e in LOG:
+            if e['cid'] == cid and t_tap <= e['t'] < r.get('_t_re', 1e12) and e['role'] in ('probe', 'ctl') and e['range'].startswith('bytes='):
+                a_, _, b_ = e['range'][6:].partition('-')
+                spans.append((int(a_), min(int(b_) if b_ else len(DATA[c['file']]) - 1, len(DATA[c['file']]) - 1) + 1))
+        cov, hi = 0, 0
+        for a_, b_ in sorted(spans):
+            a_ = max(a_, hi)
+            if b_ > a_:
+                cov += b_ - a_
+            hi = max(hi, b_)
+        r['coverage'] = cov
         if '_t_re' in r:
             r['netReopen'] = net(r.pop('_t_re'), 1e12)
         r['fileBytes'] = len(DATA[c['file']])
@@ -202,11 +222,23 @@ def verdict(res):
               r.get('closed') and r.get('kadriReqAfterClose') == 0 and (r.get('reopen') or {}).get('progress') and (r.get('reopen') or {}).get('sound'))
         check('%s: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton' % case,
               ok, dict(cls=r['cls'], fn=f, closed=r.get('closed'), after=r.get('kadriReqAfterClose'), reopen=r.get('reopen')))
+    # Sprünge: Soll vorab aus Referenzdauer und Klicklage, Ist aus dem gezeigten Bild – je Sprung ein benannter Befund
+    for case, r in res.items():
+        for sc in ((r.get('fn') or {}).get('seeks') or []):
+            name = '%s Sprung %s an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll %.2f s (Ist %s, %s)' % (
+                case, sc['label'], sc.get('soll') or -1, sc.get('ist'), 'Zeitmarke' if REF.get(CASES[case]['file'], {}).get('tc') else 'Präsentationszeit')
+            if sc.get('verdict') == 'INVALID':
+                invalid(name, sc.get('why'))
+            else:
+                check(name, sc.get('verdict') == 'ok', {k: sc.get(k) for k in ('soll', 'ist', 'abweichung', 'why', 'x', 'breite', 'bild', 'zeitmarkeVsPraesentation')})
     g = res.get('G1')
     if g and 'error' not in g:
         ctlsent = (g['net'].get('ctl') or {}).get('sent', 0) + (g['net'].get('probe') or {}).get('sent', 0)
-        check('G1 große Datei: ohne vorheriges vollständiges Laden – Kadris Abrufe nach dem Tipp (samt Sprung ans Ende) < 50 %% der Datei (%d von %d Bytes)' % (ctlsent, g['fileBytes']),
-              g['cls'] == 'eigener Player (blob/MediaSource)' and 0 < ctlsent < g['fileBytes'] * 0.5, g['net'])
+        # Kriterium: abgedeckte Bereiche (Vereinigung) < 50 %; gesendete Bytes insgesamt (mit erneutem Lesen nach dem
+        # Rücksprung) als Messwert
+        check('G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) %d von %d Bytes < 50 %%; gesendet insgesamt %d'
+              % (g.get('coverage', 0), g['fileBytes'], ctlsent),
+              g['cls'] == 'eigener Player (blob/MediaSource)' and 0 < g.get('coverage', 0) < g['fileBytes'] * 0.5 and ctlsent > 0, g['net'])
     for case in ('X1', 'X2'):
         r = res.get(case)
         if not r or 'error' in r:
@@ -229,9 +261,13 @@ def verdict(res):
 
 for k, p in FILES.items():
     DATA[k] = p.read_bytes()
-big = h2c_media.large() if (not ONLY or 'G1' in ONLY) else None
+for k, p in FILES.items():
+    REF[k] = dict(dur=h2c_media.duration(str(p)), tc=False)
+# G1: große Datei mit sichtbarer Zeitmarke (Bildnummer) – Ist-Zeit nach dem Sprung aus dem gezeigten Bild
+big = h2c_media.large_tc() if (not ONLY or 'G1' in ONLY) else None
 if big:
     DATA['large'] = Path(big).read_bytes()
+    REF['large'] = dict(dur=h2c_media.duration(big), tc=True)
 for k in list(DATA):
     DATA['etag:' + k] = '"%s"' % hashlib.sha1(DATA[k]).hexdigest()[:20]
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv)

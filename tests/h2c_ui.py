@@ -99,7 +99,8 @@ def buffered_at(m, x):
     return any(a <= x <= b for a, b in m.get('buf', []))
 
 
-def functions(pg, k0):
+def functions(pg, k0, ref=None):
+    """ref: {'dur': Referenzdauer aus der Datei, 'tc': Medium mit Zeitmarke} – ohne ref keine Sprungprüfung (seekBar None)."""
     m0 = k0.get('main') or {}
     if m0.get('obj'):
         return dict(cls='Spiegel')
@@ -107,6 +108,32 @@ def functions(pg, k0):
     a = kadri(pg).get('main') or {}; time.sleep(1.2); b = kadri(pg).get('main') or {}
     f['progress'] = b.get('t', 0) > a.get('t', 0) + 0.5
     f['sound'] = b.get('ab', 0) > a.get('ab', 0) and not b.get('muted') and b.get('vol', 0) > 0
+    # Sprünge über die Positionsleiste an zwei vorher nicht gepufferte Stellen (vorwärts, dann rückwärts) – gleich nach dem
+    # Start, solange auch kleine Dateien vorn noch ungepuffert sind. Soll VOR der
+    # Aktion aus Referenzdauer (Datei, nicht Player) und gerundeter Klicklage; Ist aus dem gezeigten Bild (seek_check).
+    f['seeks'] = []
+    dur = (ref or {}).get('dur')
+    if dur and dur > 5:
+        ab0 = (kadri(pg).get('main') or {}).get('ab', 0)
+        for label, fracs in (('vor', (0.9, 0.85, 0.8, 0.7, 0.6)), ('zurück', (0.05, 0.1, 0.15, 0.2, 0.3))):
+            m = kadri(pg).get('main') or {}
+            frac = next((x for x in fracs if (lambda p: p and not buffered_at(m, p['target']) and not buffered_at(m, p['target'] + 1.0))(seek_plan(pg, x, dur))), fracs[0])
+            sc = seek_check(pg, frac, dur, tc=(ref or {}).get('tc', False), label=label)
+            dt, b = wait_play(pg, time.time() + 12, near=sc.get('soll'))
+            sc['laeuft'] = dt is not None
+            sc['bufBefore'] = m.get('buf')
+            f['seeks'].append(sc)
+            time.sleep(0.8)
+        time.sleep(0.6)
+        b2 = kadri(pg).get('main') or {}
+        f['seekBar'] = all(x.get('verdict') == 'ok' and x.get('laeuft') for x in f['seeks'])
+        f['seekInvalid'] = [x['label'] + ': ' + x.get('why', '') for x in f['seeks'] if x.get('verdict') == 'INVALID']
+        f['targetBufferedBefore'] = any(x.get('vorherGepuffert') for x in f['seeks'])
+        f['seekMs'] = [x.get('ms') for x in f['seeks']]
+        f['seekLanded'] = round(b2.get('t', 0), 2)
+        f['soundAfterSeek'] = b2.get('ab', 0) > ab0
+    else:
+        f['seekBar'] = None
     f['pauseClick'] = click(pg, 'Wiedergabe'); time.sleep(0.8)
     p1 = kadri(pg).get('main') or {}; time.sleep(1.0); p2 = kadri(pg).get('main') or {}
     f['pause'] = bool(p1.get('paused')) and abs(p2.get('t', 0) - p1.get('t', 0)) < 0.05
@@ -123,42 +150,6 @@ def functions(pg, k0):
     dt, b = wait_play(pg, time.time() + 8, near=max(0, a.get('t', 0) - 10))
     f['back'] = dt is not None
     f['backDelta'] = round(b.get('t', 0) - a.get('t', 0), 2)
-    # Sprung über die Positionsleiste an eine vorher nicht gepufferte Stelle
-    show_ctl(pg)
-    m = kadri(pg).get('main') or {}
-    d = m.get('d') or 0
-    box = bar_box(pg)
-    target = None
-    if box and d and d > 5:
-        # erste nicht gepufferte Stelle, bevorzugt weit vorn im Film; bei kleiner, schon ganz vorausgepufferter Datei
-        # dahinter (der Puffer hält nur 12 s zurück)
-        for frac in (0.9, 0.85, 0.8, 0.7, 0.6, 0.05, 0.1, 0.15, 0.2, 0.3):
-            if not buffered_at(m, frac * d) and not buffered_at(m, frac * d + 1.5):
-                target = frac; break
-        if target is None:
-            target = 0.9
-        x = box[0] + target * (box[1] - box[0])
-        tt = target * d
-        ab0 = m.get('ab', 0)
-        t_click = time.time()
-        pg.mouse.click(x, box[2])
-        # tatsächliches Ziel = die Zeit, auf die der Regler das Video gesetzt hat (die Abbildung Klicklage→Wert hängt an
-        # der Daumenbreite); geprüft wird, ob GENAU dieses Ziel vor dem Klick ungepuffert war
-        for _ in range(20):
-            k = kadri(pg).get('main') or {}
-            if abs(k.get('t', 0) - m.get('t', 0)) > 3:
-                tt = k['t']; break
-            time.sleep(0.05)
-        f['seekAimed'] = round(target * d, 1); f['seekTarget'] = round(tt, 2); f['targetBufferedBefore'] = buffered_at(m, tt); f['bufBefore'] = m.get('buf')
-        dt, b = wait_play(pg, time.time() + 12, near=tt)
-        f['seekBar'] = dt is not None
-        f['seekMs'] = int((time.time() - t_click) * 1000) if dt is not None else None
-        time.sleep(1.0)
-        b2 = kadri(pg).get('main') or {}
-        f['seekLanded'] = round(b2.get('t', 0), 2)
-        f['soundAfterSeek'] = b2.get('ab', 0) > ab0
-    else:
-        f['seekBar'] = None
     return f
 
 
@@ -179,3 +170,110 @@ def open_once(pg):
     m = seen['main']
     cls = 'Spiegel' if m.get('obj') else 'eigener Player (blob/MediaSource)' if m.get('src') == 'blob' else 'eigener Player (nativ, Netzadresse)' if m.get('src') in ('http', 'https') else 'eigener Player (?)'
     return cls, seen, round(time.time() - t_tap, 2)
+
+
+# ---------- Unabhängige Sprungprüfung (H2-C R1/Sprung) ----------
+# Soll VOR der Aktion aus einer unabhängigen Referenz: Dauer aus der Datei (ffprobe, h2c_media.duration), Klicklage auf
+# ganze Pixel gerundet, nutzbare Reglerbreite (Breite − 2 × 7 px Rand, wie die Abbildung Fingerlage → Zeit des Reglers).
+# Ist-Wert aus dem tatsächlich gezeigten Bild: erstes nach 'seeked' vorgelegtes Bild (requestVideoFrameCallback), dessen
+# Zeitmarke (Bildnummer im Bild, h2c_media.large_tc) oder – ohne Zeitmarke – dessen Präsentationszeit und Farbe.
+BAR_PAD = 7
+
+_ARM = ('function(tc){const v=this;v.__h2cF=null;v.__h2cS=0;'
+        'const grab=(m)=>{const w=v.videoWidth,h=v.videoHeight,c=document.createElement("canvas");c.width=w;c.height=h;'
+        'const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);'
+        'const px=(a,b)=>Array.from(x.getImageData(a,b,1,1).data.slice(0,3));let n=null;'
+        'if(tc){n=0;for(let k=0;k<tc[0];k++){const p=px(k*tc[1]+(tc[1]>>1),tc[2]>>1);if(p[0]+p[1]+p[2]>384)n+=2**k;}}'
+        'return {mt:+m.mediaTime.toFixed(3),ct:+v.currentTime.toFixed(3),rgb:px(w>>1,(h>>1)+(h>>2)),n:n,lag:+((performance.now()-v.__h2cS)/1000).toFixed(3)};};'
+        'const once=()=>{v.removeEventListener("seeked",once);v.__h2cS=performance.now();'
+        'v.requestVideoFrameCallback((now,m)=>{try{v.__h2cF=grab(m);}catch(e){v.__h2cF={err:String(e)};}});};'
+        'v.addEventListener("seeked",once);return true;}')
+_NOW = ('function(tc){const v=this;return new Promise(ok=>{const t=setTimeout(()=>ok(null),4000);v.requestVideoFrameCallback((now,m)=>{'
+        'clearTimeout(t);const w=v.videoWidth,h=v.videoHeight,c=document.createElement("canvas");c.width=w;c.height=h;'
+        'const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,w,h);'
+        'const px=(a,b)=>Array.from(x.getImageData(a,b,1,1).data.slice(0,3));let n=null;'
+        'if(tc){n=0;for(let k=0;k<tc[0];k++){const p=px(k*tc[1]+(tc[1]>>1),tc[2]>>1);if(p[0]+p[1]+p[2]>384)n+=2**k;}}'
+        'ok({mt:+m.mediaTime.toFixed(3),ct:+v.currentTime.toFixed(3),rgb:px(w>>1,(h>>1)+(h>>2)),n:n});});});}')
+
+
+def _main_call(pg, fn, arg=None, await_promise=False):
+    s = _cdp(pg)
+    root = s.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+    for n in _find(root, lambda x: x.get('nodeName') == 'VIDEO' and 'vv' in dict(zip((x.get('attributes') or [])[::2], (x.get('attributes') or [])[1::2])).get('class', '').split(), []):
+        obj = s.send('DOM.resolveNode', {'nodeId': n['nodeId']})['object']
+        r = s.send('Runtime.callFunctionOn', {'objectId': obj['objectId'], 'returnByValue': True, 'awaitPromise': await_promise,
+                                              'functionDeclaration': fn, 'arguments': [{'value': arg}]})
+        return r['result'].get('value')
+    return None
+
+
+def tc_arg(tc):
+    if not tc:
+        return None
+    import h2c_media
+    return [h2c_media.TC_BITS, h2c_media.TC_W, h2c_media.TC_H]
+
+
+def frame_now(pg, tc=False):
+    """Nächstes vorgelegtes Bild von Kadris Hauptvideo: Präsentationszeit, Farbe (unteres Mittelfeld), ggf. Zeitmarke."""
+    return _main_call(pg, _NOW, tc_arg(tc), True)
+
+
+def color(rgb):
+    if not rgb:
+        return '?'
+    r, g, b = rgb
+    return 'rot' if r > 180 and b < 90 else 'blau' if b > 180 and r < 90 else '?'
+
+
+def seek_plan(pg, frac, dur):
+    """Klicklage und Sollzeit vor der Aktion: x auf ganze Pixel gerundet, Soll = (x − Rand) / nutzbare Breite × Referenzdauer."""
+    show_ctl(pg)
+    box = bar_box(pg)
+    if not box or not dur:
+        return None
+    a, b, y = box
+    w = max(60, (b - a) - 2 * BAR_PAD)
+    x = round(a + BAR_PAD + frac * w)
+    target = min(max(0.0, (x - a - BAR_PAD) / w * dur), max(0.0, dur - 0.2))
+    return dict(x=x, y=y, target=round(target, 3), width=round(w, 1))
+
+
+def seek_check(pg, frac, dur, tc=False, fps=25.0, tol=0.5, label='Sprung'):
+    """Sprung über die Positionsleiste an frac der Länge. Soll vorab berechnet; Ist = erstes gezeigtes Bild nach dem Sprung.
+    Ergebnis: dict mit soll, bild (Zeitmarke bzw. Präsentationszeit), abweichung, vorher gepuffert, Urteil:
+      'ok' | 'FAIL' (Bild klar gelesen, liegt daneben – Playerfehler) | 'INVALID' (kein Bild/keine Zeitmarke lesbar oder
+      Ziel war schon gepuffert – Messung trägt nicht; schwacher Prüfer ≠ Playerfehler)."""
+    plan = seek_plan(pg, frac, dur)
+    if not plan:
+        return dict(label=label, verdict='INVALID', why='Regler/Referenzdauer fehlt')
+    m = kadri(pg).get('main') or {}
+    pre = buffered_at(m, plan['target']) or buffered_at(m, plan['target'] + 1.0)
+    _main_call(pg, _ARM, tc_arg(tc))
+    t0 = time.time()
+    pg.mouse.click(plan['x'], plan['y'])
+    f = None
+    while time.time() < t0 + 12:
+        f = _main_call(pg, 'function(){return this.__h2cF}')
+        if f:
+            break
+        time.sleep(0.05)
+    out = dict(label=label, soll=plan['target'], x=plan['x'], breite=plan['width'], vorherGepuffert=pre, bild=f, ms=int((time.time() - t0) * 1000))
+    if not f or f.get('err') is not None:
+        out.update(verdict='INVALID', why='kein Bild nach dem Sprung gelesen')
+        return out
+    ist = (f['n'] / fps) if tc and f.get('n') is not None else f['mt']
+    out['ist'] = round(ist, 3)
+    out['abweichung'] = round(ist - plan['target'], 3)
+    if tc and f.get('n') is not None:
+        out['zeitmarkeVsPraesentation'] = round(ist - f['mt'], 3)
+    slack = tol + max(0.0, f.get('lag') or 0)   # verstrichene Wiedergabezeit zwischen 'seeked' und gezeigtem Bild
+    if pre:
+        out.update(verdict='INVALID', why='Ziel war vorher gepuffert')
+    elif tc and (f.get('n') is None or f['n'] <= 0 or f['n'] > 1e5):
+        out.update(verdict='INVALID', why='Zeitmarke nicht lesbar')
+    elif -tol <= ist - plan['target'] <= slack and (not tc or abs(out['zeitmarkeVsPraesentation']) < 0.1):
+        out['verdict'] = 'ok'
+    else:
+        out.update(verdict='FAIL', why='gezeigtes Bild bei %.2f s statt Soll %.2f s' % (ist, plan['target']))
+    return out

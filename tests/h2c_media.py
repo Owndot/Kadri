@@ -34,3 +34,67 @@ def large():
                     '-map_metadata', '-1', '-fflags', '+bitexact', '-movflags', '+faststart', tmp], check=True)
     os.replace(tmp, out)
     return out
+
+
+# ---------- H2-C R1 / Sprungprüfung ----------
+TC_BITS, TC_W, TC_H = 16, 40, 24   # Zeitmarke: 16 Felder à 40×24 px oben links, Feld k = Bit k der Bildnummer (weiß = 1)
+
+
+def large_tc():
+    """Wie large(), zusätzlich mit sichtbarer Zeitmarke (Bildnummer binär oben links, 25 fps) – für die unabhängige
+    Bildprüfung nach Sprüngen (h2c_ui.read_frame: Zeit aus dem gezeigten Bild, nicht aus dem Player). → Pfad oder None."""
+    out = os.path.join(tempfile.gettempdir(), 'kadri-h2c-large-tc-v1.mp4')
+    if os.path.exists(out) and os.path.getsize(out) > 10 << 20:
+        return out
+    if not shutil.which('ffmpeg'):
+        return None
+    v = ("testsrc2=s=1280x720:r=25:d=%d,drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='lt(mod(t\\,1)\\,0.04)'" % LARGE_SECONDS)
+    tc = ("color=black:s=%dx%d:r=25:d=%d,format=yuv420p,geq=lum='255*mod(floor(N/pow(2\\,floor(X/%d)))\\,2)':cb=128:cr=128"
+          % (TC_BITS * TC_W, TC_H, LARGE_SECONDS, TC_W))
+    a = "aevalsrc='if(lt(mod(t\\,1)\\,0.05)\\,0.8*sin(2*PI*1000*t)\\,0)':s=48000:d=%d" % LARGE_SECONDS
+    tmp = out + '.part.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', v, '-f', 'lavfi', '-i', tc, '-f', 'lavfi', '-i', a,
+                    '-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1[v]', '-map', '[v]', '-map', '2:a',
+                    '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'veryfast', '-g', '50', '-bf', '3', '-b:v', '3M', '-maxrate', '3M',
+                    '-bufsize', '6M', '-c:a', 'aac', '-b:a', '128k', '-map_metadata', '-1', '-fflags', '+bitexact', '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, out)
+    return out
+
+
+def colors():
+    """Rote und blaue H.264/AAC-Datei gleichen Aufbaus (320×180, 80 s, 25 fps, Schlüsselbild je Sekunde) – Gast- bzw.
+    Sitzungsfassung für die R1-Prüfung. Gleiche Länge erzwungen (sonst eine free-Box am Ende der kürzeren – gültiges MP4).
+    → {'red': Pfad, 'blue': Pfad} oder None."""
+    d = tempfile.gettempdir()
+    out = {c: os.path.join(d, 'kadri-h2c-%s-v1.mp4' % c) for c in ('red', 'blue')}
+    if all(os.path.exists(p) for p in out.values()) and os.path.getsize(out['red']) == os.path.getsize(out['blue']):
+        return out
+    if not shutil.which('ffmpeg'):
+        return None
+    for c, p in out.items():
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=%s:s=320x180:r=25:d=80' % c, '-f', 'lavfi',
+                        '-i', 'sine=frequency=440:duration=80', '-c:v', 'libx264', '-threads', '1', '-qp', '22', '-g', '25', '-bf', '0',
+                        '-sc_threshold', '0', '-c:a', 'aac', '-map_metadata', '-1', '-fflags', '+bitexact', '-movflags', '+faststart', p + '.part.mp4'],
+                       check=True)
+        os.replace(p + '.part.mp4', p)
+    a, b = (os.path.getsize(out[c]) for c in ('red', 'blue'))
+    if a != b:
+        short, long_ = (out['red'], out['blue']) if a < b else (out['blue'], out['red'])
+        n = abs(a - b)
+        pad = {short: n + 8, long_: 8} if n < 8 else {short: n}   # free-Box braucht mindestens 8 Bytes
+        for p, k in pad.items():
+            with open(p, 'ab') as f:
+                f.write(k.to_bytes(4, 'big') + b'free' + bytes(k - 8))
+    assert os.path.getsize(out['red']) == os.path.getsize(out['blue'])
+    return out
+
+
+def duration(path):
+    """Referenzdauer aus der Datei (ffprobe), unabhängig vom Player. → Sekunden oder None."""
+    if not shutil.which('ffprobe'):
+        return None
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return None
