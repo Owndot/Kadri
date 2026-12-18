@@ -1,0 +1,19 @@
+MEAS A Kopf verzögert + konkurrierend: {"arrivalA": null, "arrivalB": null, "bothAtOnce": 0, "cookiesA": null, "cookiesB": null, "exclA": [], "exclB": [], "headA": null, "headB": null, "reqsA": [], "reqsB": [], "samples": 529, "tapB": null}
+FAIL A Voraussetzung: beide angemeldeten Proben erreicht, Ausnahmen für kadri-a.test und kadri-b.test gesehen  – {'arrivalA': None, 'headA': None, 'exclA': [], 'tapB': None, 'arrivalB': None, 'headB': None, 'exclB': [], 'bothAtOnce': 0, 'samples': 529, 'cookiesA': None, 'cookiesB': None, 'reqsA': [], 'reqsB': []}
+FAIL A jede gesehene Ausnahme liegt in der Kopfphase eines angemeldeten Kadri-Abrufs an diese Site  – {'arrivalA': None, 'headA': None, 'exclA': [], 'tapB': None, 'arrivalB': None, 'headB': None, 'exclB': [], 'bothAtOnce': 0, 'samples': 529, 'cookiesA': None, 'cookiesB': None, 'reqsA': [], 'reqsB': []}
+MEAS B Körper verzögert: {"bodyAfter": 4000, "excl": [], "head": null, "reqs": [], "sent": null}
+FAIL B Voraussetzung: angemeldete Probe erreicht, Kopf gesendet  – {'head': None, 'bodyAfter': 4000, 'excl': [], 'sent': None, 'reqs': []}
+MEAS C Abbruch (Tab geschlossen): {"close": null, "excl": [], "reqs": []}
+FAIL C Voraussetzung: Ausnahme stand vor dem Schließen  – {'close': None, 'excl': [], 'reqs': []}
+MEAS D Zeitlimit + konkurrierend: {"arrivalB": null, "excl": [], "exclB": [], "headA": null, "reqsA": [], "reqsB": [], "tapB": null}
+FAIL D Voraussetzung: Ausnahme der hängenden Probe stand und endete  – {'excl': [], 'headA': None, 'tapB': None, 'arrivalB': None, 'exclB': [], 'reqsA': [], 'reqsB': []}
+FAIL D jede gesehene Ausnahme liegt in der Kopfphase eines angemeldeten Kadri-Abrufs an diese Site  – {'excl': [], 'headA': None, 'tapB': None, 'arrivalB': None, 'exclB': [], 'reqsA': [], 'reqsB': []}
+MEAS E Worker-Stopp: {"excl": [], "quiet": true, "reqs": [], "stop": null, "stopped": true, "wake": null}
+FAIL E Voraussetzung: Ausnahme stand, Stopp bestätigt  – {'stopped': True, 'stop': None, 'wake': None, 'excl': [], 'quiet': True, 'reqs': []}
+MEAS F Körper verzögert + konkurrierend: {"arrivalB": null, "bodyEndA": null, "clickB": null, "exclA": [], "exclB": [], "headA": null, "reqsA": [], "reqsB": []}
+FAIL F Voraussetzung: angemeldete Probe A im Body-Read (Kopf gesendet), konkurrierende Probe B während des Body-Reads getippt  – {'headA': None, 'bodyEndA': None, 'clickB': None, 'arrivalB': None, 'exclA': [], 'exclB': [], 'reqsA': [], 'reqsB': []}
+MEAS G Abbruch im Body-Read: {"arrivalB": null, "clickB": null, "close": null, "exclA": [], "headA": null, "reqsA": [], "reqsB": []}
+FAIL G Voraussetzung: Tab während des Body-Reads geschlossen, danach konkurrierende Probe gestellt  – {'headA': None, 'close': None, 'clickB': None, 'arrivalB': None, 'exclA': [], 'reqsA': [], 'reqsB': []}
+MEAS H Worker-Stopp im Body-Read: {"excl": [], "head": null, "last": [null, "", 0], "quiet": true, "reqs": [], "stop": null, "stopped": true, "wake": null}
+FAIL H Voraussetzung: Worker während des Body-Reads gestoppt (nach dem Kopf), Stopp bestätigt  – {'head': None, 'stopped': True, 'stop': None, 'wake': None, 'excl': [], 'quiet': True, 'last': [None, '', 0], 'reqs': []}
+ERGEBNIS: 0 von 10

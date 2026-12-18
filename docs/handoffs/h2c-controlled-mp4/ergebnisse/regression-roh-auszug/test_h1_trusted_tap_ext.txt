@@ -1,0 +1,43 @@
+MEAS synthetisch HTMLElement.click() auf Kadris Knopf: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): HTMLElement.click() auf Kadris Knopf → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch dispatchEvent(new MouseEvent("click")) auf Kadris Knopf: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): dispatchEvent(new MouseEvent("click")) auf Kadris Knopf → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Zeiger-/Mausfolge (pointerdown … click) als synthetische Ereignisse: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Zeiger-/Mausfolge (pointerdown … click) als synthetische Ereignisse → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Tastatur (keydown/keypress/keyup Enter und Leertaste) als synthetische Ereignisse: {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Tastatur (keydown/keypress/keyup Enter und Leertaste) als synthetische Ereignisse → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS synthetisch Klick auf den Host (document.elementFromPoint): {"playerOpen": false, "probes": []}
+OK   P3-1 synthetisch (offene Testoberfläche): Klick auf den Host (document.elementFromPoint) → keine angemeldete Typprobe  – {'playerOpen': False, 'probes': []}
+MEAS echte Maus: {"decoded": false, "probes": [], "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-652VKXN", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}, "tapped": true}
+FAIL P3-1 positiv: echter Tipp (Playwright-Maus, isTrusted) → genau eine angemeldete Probe mit Cookie, Wiedergabe  – {'decoded': False, 'probes': []}
+OK   P3-1: Quellwechsel der Seite nach dem echten Tipp → keine weitere angemeldete Probe  – []
+MEAS echte Tastatur: {"decoded": false, "focused": true, "probes": []}
+FAIL P3-1 positiv: echte Tastatur (Enter auf dem Knopf) → genau eine angemeldete Probe, Wiedergabe  – {'decoded': False, 'probes': []}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 57858)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS Relais iframe Positivkontrolle: {"afterTap": [{"cookies": [], "dest": "", "origin": "page", "range": "bytes=0-4095"}, {"cookies": [], "dest": "", "origin": "page", "range": "bytes=0-65535"}, {"cookies": [], "dest": "", "origin": "page", "range": "bytes=2002-139389"}, {"cookies": [], "dest": "", "origin": "page", "range": "bytes=2002-139389"}, {"cookies": [], "dest": "", "origin": "page", "range": "bytes=139390-286374"}, {"cookies": [], "dest": "", "origin": "page", "range": "bytes=286375-341916"}], "bridge": [], "playerOpen": true, "probes": [], "ready": {"button": {"button": true, "disp": "flex", "h": 42, "host": true, "op": "1", "vis": "visible", "w": 42}, "ms": 830, "video": {"err": 0, "ns": 1, "paused": false, "rs": 4, "t": 0.85}}, "result": "OK", "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-8BAAZCI", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}, "tapped": true, "why": "Player offen"}
+OK   P3-1 Relais Positivkontrolle: echter Tipp oben wirkt (Kadris Player für das Video im iframe offen)  – {'tapped': True, 'tap': {'hit': True, 'focus': True, 'visible': True, 'hostTag': 'X-8BAAZCI', 'trustedDown': True, 'trustedUp': True, 'events': ['pointerdown', 'pointerup', 'click'], 'status': 'zugestellt'}, 'playerOpen': True, 'probes': [], 'ready': {'video': {'t': 0.85, 'rs': 4, 'ns': 1, 'paused': False, 'err': 0}, 'button': {'host': True, 'button': True, 'w': 42, 'h': 42, 'vis': 'visible', 'disp': 'flex', 'op': '1'}, 'ms': 830}, 'bridge': [], 'afterTap': [{'origin': 'page', 'range': 'bytes=0-4095', 'dest': '', 'cookies': []}, {'origin': 'page', 'range': 'bytes=0-65535', 'dest': '', 'cookies': []}, {'origin': 'page', 'range': 'bytes=2002-139389', 'dest': '', 'cookies': []}, {'origin': 'page', 'range': 'bytes=2002-139389', 'dest': '', 'cookies': []}, {'origin': 'page', 'range': 'bytes=139390-286374', 'dest': '', 'cookies': []}, {'origin': 'page', 'range': 'bytes=286375-341916', 'dest': '', 'cookies': []}]}
+MEAS Relais iframe Prüffall: {"afterTap": [{"cookies": [], "dest": "", "origin": "page", "range": "bytes=0-4095"}], "bridge": [], "playerOpen": false, "probes": [], "ready": {"button": {"button": true, "disp": "flex", "h": 42, "host": true, "op": "1", "vis": "visible", "w": 42}, "ms": 825, "video": {"err": 0, "ns": 1, "paused": false, "rs": 4, "t": 0.83}}, "result": "OK", "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-JBMPAG2", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}, "tapped": true, "why": "Ladeweg erreicht (eigene Seitenprobe), keine angemeldete Probe"}
+OK   P3-1: echter Tipp oben, Video ohne CORS im eingebetteten Fenster (Relais) → keine angemeldete Probe  – {'tapped': True, 'tap': {'hit': True, 'focus': True, 'visible': True, 'hostTag': 'X-JBMPAG2', 'trustedDown': True, 'trustedUp': True, 'events': ['pointerdown', 'pointerup', 'click'], 'status': 'zugestellt'}, 'playerOpen': False, 'probes': [], 'ready': {'video': {'t': 0.83, 'rs': 4, 'ns': 1, 'paused': False, 'err': 0}, 'button': {'host': True, 'button': True, 'w': 42, 'h': 42, 'vis': 'visible', 'disp': 'flex', 'op': '1'}, 'ms': 825}, 'bridge': [], 'afterTap': [{'origin': 'page', 'range': 'bytes=0-4095', 'dest': '', 'cookies': []}]}
+ERGEBNIS: 8 von 10

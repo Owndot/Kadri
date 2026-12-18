@@ -1,0 +1,39 @@
+MEAS A1: {"cls": "Spiegel", "ctl0": {}, "fileBytes": 548213, "hint": "Gespiegelt – Kadri steuert dieses Seitenvideo nicht", "kadriNetSrc": [false], "mainAfter": "", "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": 0.8}
+MEAS A2: {"cls": "Hinweis", "ctl0": {}, "fileBytes": 548213, "hint": "Dieses Video lässt sich hier nicht im eigenen Player zeigen", "kadriNetSrc": [false], "mainAfter": null, "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": null}
+MEAS A3: {"cls": "Spiegel", "ctl0": {}, "fileBytes": 545167, "hint": "Gespiegelt – Kadri steuert dieses Seitenvideo nicht", "kadriNetSrc": [false], "mainAfter": "", "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": 0.72}
+MEAS B1: {"cls": "Spiegel", "ctl0": {}, "fileBytes": 1006757, "hint": "Gespiegelt – Kadri steuert dieses Seitenvideo nicht", "kadriNetSrc": [false], "mainAfter": "", "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": 0.73}
+MEAS B2: {"cls": "Hinweis", "ctl0": {}, "fileBytes": 1006757, "hint": "Dieses Video lässt sich hier nicht im eigenen Player zeigen", "kadriNetSrc": [false], "mainAfter": null, "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": null}
+MEAS B3: {"cls": "Hinweis", "ctl0": {}, "fileBytes": 999915, "hint": "Dieses Video lässt sich hier nicht im eigenen Player zeigen", "kadriNetSrc": [false], "mainAfter": null, "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": null}
+MEAS G1: {"cls": "Spiegel", "ctl0": {}, "fileBytes": 45558528, "hint": "Gespiegelt – Kadri steuert dieses Seitenvideo nicht", "kadriNetSrc": [false], "mainAfter": "", "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": 0.75}
+MEAS X1: {"cls": "Hinweis", "ctl0": {}, "fileBytes": 1006757, "hint": "Dieses Video lässt sich hier nicht im eigenen Player zeigen", "kadriNetSrc": [false], "mainAfter": null, "net": {"probe": {"n": 1, "sent": 4096}}, "start_s": null}
+MEAS X2: {"cls": "Hinweis", "ctl0": {}, "fileBytes": 1006757, "hint": "Dieses Video lässt sich hier nicht im eigenen Player zeigen", "kadriNetSrc": [false], "mainAfter": null, "net": {"probe": {"n": 2, "sent": 8192}}, "start_s": null}
+OK   A1: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Spiegel', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   A2: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Hinweis', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   A3: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Spiegel', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   B1: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Spiegel', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   B2: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Hinweis', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   B3: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Hinweis', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   G1: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Spiegel', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   X1: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Hinweis', 'net': {'probe': {'n': 1, 'sent': 4096}}}
+OK   X2: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)  – {'cls': 'Hinweis', 'net': {'probe': {'n': 2, 'sent': 8192}}}
+FAIL A1: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Spiegel', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL A2: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Hinweis', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL A3: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Spiegel', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL B1: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Spiegel', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL B2: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Hinweis', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL B3: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Hinweis', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL G1: steuerbare MP4 im Hauptplayer – Bild, Ton, Pause, Weiter, ±10 s, Sprung an ungepufferte Stelle (läuft dort mit Ton), sauber geschlossen (danach 0 Abrufe), wiedergeöffnet mit Bild und Ton  – {'cls': 'Spiegel', 'fn': {}, 'closed': None, 'after': None, 'reopen': None}
+FAIL G1 große Datei: ohne vorheriges vollständiges Laden – Kadris Abrufe nach dem Tipp (samt Sprung ans Ende) < 50 % der Datei (4096 von 45558528 Bytes)  – {'probe': {'n': 1, 'sent': 4096}}
+OK   X1 ungeeignete Quelle (plain): kein eigener Netzweg, sichere Behandlung (Spiegel bzw. Hinweis), Grund sichtbar, 0 kontrollierte Bereichsabrufe nach der Ablehnung  – {'cls': 'Hinweis', 'start_s': None, 'hint': 'Dieses Video lässt sich hier nicht im eigenen Player zeigen', 'ctl0': {}, 'mainAfter': None, 'net': {'probe': {'n': 1, 'sent': 4096}}, 'fileBytes': 1006757, 'kadriNetSrc': [False]}
+OK   X2 ungeeignete Quelle (none): kein eigener Netzweg, sichere Behandlung (Spiegel bzw. Hinweis), Grund sichtbar, 0 kontrollierte Bereichsabrufe nach der Ablehnung  – {'cls': 'Hinweis', 'start_s': None, 'hint': 'Dieses Video lässt sich hier nicht im eigenen Player zeigen', 'ctl0': {}, 'mainAfter': None, 'net': {'probe': {'n': 2, 'sent': 8192}}, 'fileBytes': 1006757, 'kadriNetSrc': [False]}
+TABELLE Fall | Klasse | Start s | Fortschritt | Ton | Pause | Weiter | +10 | −10 | Sprung ungepuffert (ms) | Schließen | Wiederöffnen | Puffer s | Abrufe Kadri | Bytes Kadri gesendet | Bytes gelesen | Datei
+TABELLE A1 | Spiegel | 0.8 | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 548213
+TABELLE A2 | Hinweis | None | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 548213
+TABELLE A3 | Spiegel | 0.72 | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 545167
+TABELLE B1 | Spiegel | 0.73 | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 1006757
+TABELLE B2 | Hinweis | None | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 1006757
+TABELLE B3 | Hinweis | None | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 999915
+TABELLE G1 | Spiegel | 0.75 | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 45558528
+TABELLE X1 | Hinweis | None | – | – | – | – | – | – | – | – | – | – | 1 | 4096 | – | 1006757
+TABELLE X2 | Hinweis | None | – | – | – | – | – | – | – | – | – | – | 2 | 8192 | – | 1006757
+ERGEBNIS: 11 von 19

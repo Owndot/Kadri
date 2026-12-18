@@ -1,0 +1,133 @@
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS T1: {"nativeMaster": 0, "nativeVariant": 0, "ownSrcSet": false, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tt/t1.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}]}
+INVALID T1: Fall nicht erreicht (angemeldete Probe 206 und nativer Startversuch nötig)  – {'probes': [{'path': '/tt/t1.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 403, 'sent': 0}], 'nativeMaster': 0}
+MEAS T2: {"nativeMaster": 0, "nativeVariant": 0, "ownSrcSet": true, "probes": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=0-65535", "ref": true, "sent": 65536, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=2002-139389", "ref": true, "sent": 137388, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=2002-139389", "ref": true, "sent": 137388, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=139390-286374", "ref": true, "sent": 146985, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/tta/t2.mp4", "port": 8791, "range": "bytes=286375-341916", "ref": true, "sent": 55542, "status": 206}]}
+INVALID T2: Fall nicht erreicht (eigene Probe 206 und nativer Startversuch nötig)  – {'probes': [{'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-4095', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 4096}, {'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-65535', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 65536}, {'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=2002-139389', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 137388}, {'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=2002-139389', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 137388}, {'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=139390-286374', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 146985}, {'path': '/tta/t2.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=286375-341916', 'dest': '', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 206, 'sent': 55542}], 'nativeMaster': 0}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 47008)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS P1: {"allow": 0, "block": 0, "decoded": true, "exact": false, "mediaOnly": true, "pageFetch": 206, "previewSrcSame": false, "rules": 0, "tabIds": []}
+FAIL P1: Positivkontrolle MP4 – dekodiert; Regeln: 1 Sperre + 1 Freigabe genau dieser Adresse, nur Medienabrufe, nur dieser Tab  – {'decoded': True, 'rules': []}
+FAIL P1: fetch der Seite bleibt unberührt (206); Vorschau lädt dieselbe Adresse unter der Eingrenzung  – {'pageFetch': 206, 'previewSrc': ''}
+MEAS P1 Vorababruf (player-resolve, 2 Bytes): {"n": 0}
+MEAS S1 während: {"otherError": null, "otherRequests": 1}
+FAIL S1: andere Medien der Seite im selben Tab während der Eingrenzung – 0 Abrufe (bewusster Funktionsverlust)  – [{'path': '/videos/other.mp4', 'host': 'cdn.kadri-a.test', 'port': 8791, 'range': 'bytes=0-', 'dest': '', 'origin': 'none', 'cookies': ['lax'], 'auth': False, 'ref': True, 'status': 206, 'sent': 341917}]
+MEAS S2: {"error": 0, "ownSrc": false, "playing": true, "rulesAfter40s": 0}
+FAIL S2: nach 40 s stehen die Regeln noch, das Element behält seine Quelle und spielt fehlerfrei  – {'rules': 0, 'playing': True, 'error': 0}
+MEAS P1 nach Schließen: {"otherRequests": 1, "rules": 0}
+OK   P1/S1: nach dem Schließen keine Eingrenzungsregeln mehr; andere Medien der Seite laden wieder  – {'rules': [], 'other': 1}
+MEAS P2: {"decoded": false, "ext": 0, "native": 0, "previewSrc": false, "rules": 0}
+INVALID P2: keine angemeldete Probe – Fall nicht erreicht  – []
+INVALID R0/R1: Voraussetzung (P2 dekodiert mit angemeldeter Probe) fehlt  – {'ext': 0, 'decoded': False}
+MEAS D1: {"allows": 0, "blocks": 0, "decoded": true, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 0, "probeFinal": 6}
+MEAS D2: {"allows": 0, "blocks": 0, "decoded": true, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 0, "probeFinal": 5}
+MEAS D2a: {"allows": 0, "blocks": 0, "decoded": true, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 0, "probeFinal": 6}
+MEAS D3: {"allows": 0, "blocks": 0, "decoded": true, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 0, "probeFinal": 6}
+MEAS D3b: {"allows": 0, "blocks": 0, "decoded": true, "finalAllowed": false, "nativeFinal": 0, "nativeOther": 0, "nativeStart": 0, "probeFinal": 6}
+FAIL D1: Weiterleitung A → B (eigene Probe liest B) – dekodiert; genau EINE Freigabe (B), 1 Sperre; A nativ nie abgerufen  – {'decoded': True, 'allows': 0, 'blocks': 0, 'probeFinal': 6, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 0, 'finalAllowed': False}
+FAIL D2: freigegebene Endadresse B leitet den nativen Abruf auf C weiter (am Server belegt) – C gesperrt (0 native Abrufe), kein Start  – {'decoded': True, 'allows': 0, 'blocks': 0, 'probeFinal': 5, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 0, 'finalAllowed': False}
+OK   D2a: früheres D2 (Startadresse A leitet den nativen Abruf um) – A wird nativ nicht abgerufen, das andere Ziel nie; dekodiert über B  – {'decoded': True, 'allows': 0, 'blocks': 0, 'probeFinal': 6, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 0, 'finalAllowed': False}
+FAIL D3: zweistufige Weiterleitung A → B → C – dekodiert; Element lädt C direkt (eine Freigabe), A und B nativ nie  – {'decoded': True, 'allows': 0, 'blocks': 0, 'probeFinal': 6, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 0, 'finalAllowed': False}
+FAIL D3b: zweistufig, die Endadresse leitet den nativen Abruf weiter (am Server belegt) – neues Ziel gesperrt (0 native Abrufe), kein Start  – {'decoded': True, 'allows': 0, 'blocks': 0, 'probeFinal': 6, 'nativeFinal': 0, 'nativeOther': 0, 'nativeStart': 0, 'finalAllowed': False}
+MEAS M1 angemeldet: {"aborted": [], "sent": [], "status": [], "total": 33554432}
+FAIL M1 angemeldet: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vor dem Ende abgebrochen (übertragen: MEAS)  – {'sent': []}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46978)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS M1 eigene Probe: {"aborted": [true], "sent": [7536640], "status": [200], "total": 33554432}
+OK   M1 eigene Probe: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vor dem Ende abgebrochen (übertragen: MEAS)  – {'sent': [7536640]}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46992)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59944)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS S3: {"decoded": true, "error": 0, "newIds": true, "otherRequests": 1, "ownSrcAfter": false, "playing": true, "rulesAfter": 0, "rulesBefore": 0, "rulesClosed": 0, "stopped": true, "t0": 1.7207, "t1": 7.7307}
+INVALID S3: Voraussetzung fehlt (Wiedergabe unter Eingrenzung, echter Stopp des Service Workers)  – {'decoded': True, 'stopped': True, 'rules': 0}
+MEAS S4: {"decoded": true, "nativeAfter": 0, "ownSrcAfter": "blob:http://www.kadri-a.test:8791/6fac3e2f-d7f8-4253-8b07-f189eadde321", "rulesAfter": "nicht lesbar: Error", "rulesBefore": 0}
+INVALID S4: Voraussetzung fehlt (Wiedergabe unter Eingrenzung)  – {'decoded': True, 'rules': 0}
+MEAS W1 mit SW: {"ownSrc": "blob:http://www.kadri-a.test:8791/fd2f68b8-6feb-423d-ab22-481efbb92d20"}
+MEAS W1 Gegenkontrolle: {"decoded": true}
+FAIL W1: Dokument von einem Service Worker der Seite kontrolliert – kein nativer Start (Gegenkontrolle ohne SW dekodiert)  – {'ownSrc': 'blob:http://www.kadri-a.test:8791/fd2f68b8-6feb-423d-ab22-481efbb92d20'}
+ERGEBNIS: 3 von 13
+STATUS: PASS 3, FAIL 10, INVALID 6, NICHT AUSGEFÜHRT 0

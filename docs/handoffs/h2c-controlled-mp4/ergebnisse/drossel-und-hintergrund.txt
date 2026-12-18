@@ -1,0 +1,10 @@
+# Drossel (Audit-Skript, unverändert) am Bau von a6a60b3
+Parallel 1/24, Neustart, 29999 ms gesperrt, 30000 ms 1/12 ohne Dateibeleg
+Leeres Site-Kürzel in 1/32, weiterer Versuch zugelassen: false
+Fehlender Stringtyp, weiterer Versuch zugelassen: false
+rc=0
+
+# chrome/background.js gegen ad25493
+git diff ad25493..HEAD -- chrome/ firefox/: 0 Zeilen
+dist/chrome/background.js byte-gleich mit ad25493-Bau
+51ab11ffc1118b71afaa21f60da8229f5adf7484e8b3fb2b0dc478d2e64714bc

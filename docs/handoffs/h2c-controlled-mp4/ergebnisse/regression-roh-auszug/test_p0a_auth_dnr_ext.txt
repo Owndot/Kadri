@@ -1,0 +1,9 @@
+MEAS Tab geschlossen: {"after": {"excluded": [], "temp": []}, "during": {"excluded": [], "temp": []}}
+FAIL Tab in der Kopfphase geschlossen: Ausnahme stand nur während der Kopfphase (kadri-a.test) und ist danach entfernt  – {'during': {'excluded': [], 'temp': []}, 'after': {'excluded': [], 'temp': []}}
+MEAS SW-Neustart ohne Abruf: {"afterWake": {"excluded": [], "temp": []}, "noKadriRequest": true}
+FAIL MA5: nach dem Neustart des Service Workers (ohne weiteren Kadri-Abruf) ist die Ausnahme der Kopfphase entfernt  – {'stopped': True, 'during': {'excluded': [], 'temp': []}, 'afterWake': {'excluded': [], 'temp': []}, 'quiet': True}
+MEAS SW-Stopp: {"afterRestart": {"excluded": [], "temp": []}, "during": {"excluded": [], "temp": []}, "kadriToA": [], "stopped": true, "whileStopped": {"excluded": [], "temp": []}}
+FAIL SW in der Kopfphase hart gestoppt: Voraussetzung erfüllt (Ausnahme stand, Stopp bestätigt)  – {'stopped': True, 'during': {'excluded': [], 'temp': []}}
+OK   Nach dem Neustart: Ausnahme entfernt, keine temporären Regeln  – {'afterRestart': {'excluded': [], 'temp': []}}
+MEAS SW-Stopp Folgeabruf: {"reached": false}
+ERGEBNIS: 1 von 4

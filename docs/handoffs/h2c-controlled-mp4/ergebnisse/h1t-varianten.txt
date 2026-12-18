@@ -1,0 +1,5 @@
+# h1t_tenant_boundary_check je Bauvariante am Stand a6a60b3 (Basis ad25493: --test 27/27, --test --test-firefox 28/28)
+Gebaut: Kadri 1.12.18 (Skript 19.30, 38 Teile) → dist/chrome, dist/firefox, dist/test
+--test → ERGEBNIS: 27 von 27
+Gebaut: Kadri 1.12.18 (Skript 19.30, 38 Teile) → dist/chrome, dist/firefox, dist/test
+--test --test-firefox → ERGEBNIS: 28 von 28

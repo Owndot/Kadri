@@ -1,0 +1,28 @@
+MEAS Browser: {"nativeHls": "maybe"}
+MEAS N1: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N2: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2, "probe-own/b": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N3: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2, "probe-own/b": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N3b: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 1}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N4: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N5: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2, "probe-own/b": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N6: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N7: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+MEAS N8: {"blockedAttempts": {}, "decoded": false, "mainSrc": "", "prevSrc": "", "roles": {"orig/o-seg002": 1, "orig/o-seg003": 1, "probe-own/a": 2, "probe-own/b": 2}, "rules": {"allow": [], "block": 0}, "seek": null}
+FAIL N1 Positivkontrolle MP4: dekodiert, Suchen per Range spielt weiter, 0 HLS-Abrufe, Regeln 1 Sperre + 1 Freigabe (genau diese Adresse)  – {'decoded': False, 'mainSrc': '', 'prevSrc': '', 'rules': {'block': 0, 'allow': []}, 'roles': {'probe-own/a': 2, 'orig/o-seg002': 1, 'orig/o-seg003': 1}, 'blockedAttempts': {}, 'seek': None}
+FAIL N2 Positivkontrolle Weiterleitung A → B (eigene Probe liest B): dekodiert  – {'decoded': False, 'mainSrc': '', 'prevSrc': '', 'rules': {'block': 0, 'allow': []}, 'roles': {'probe-own/a': 2, 'probe-own/b': 2, 'orig/o-seg002': 1, 'orig/o-seg003': 1}, 'blockedAttempts': {}, 'seek': None}
+INVALID N2 Weiterleitung: Freigabe genau EINER Adresse (1 Sperre + 1 Freigabe), keine nativen HLS-Abrufe  – N2 dekodiert nicht
+MEAS N3 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N3 Audit pair (Variante = Weiterleitungsziel B): 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N3b Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N3b angemeldeter Beleg, Variante B: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N4 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N4 Audit twin (andere Variante): 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N5 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N5 Startadresse A als Variante von B: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N6 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N6 Selbstbezug Master → Variante an derselben Adresse: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+MEAS N7 Restmenge an der geladenen Adresse (nicht unterscheidbar, offene Produktentscheidung): {"entry": [], "same": {}}
+INVALID N7 Selbstbezug Medienliste → Stücke an derselben Adresse: 0 native HLS-Folgeabrufe an einer anderen Adresse als dem HLS-Ursprung  – Fall nicht erreicht (kein HLS-Ursprung beim Element) oder Positivkontrolle N1 fehlt
+INVALID N8 Vorschau parallel zur Weiterleitungsquelle: Freigaben bleiben genau eine Adresse; Vorschau lädt dieselbe Adresse wie das Hauptelement; kein abgewiesener Medienversuch  – Hauptelement dekodiert nicht
+ERGEBNIS: 0 von 2
+STATUS: PASS 0, FAIL 2, INVALID 8, NICHT AUSGEFÜHRT 0
