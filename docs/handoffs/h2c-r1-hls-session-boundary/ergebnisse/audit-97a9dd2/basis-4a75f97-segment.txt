@@ -1,0 +1,6 @@
+Auswahl 3379
+CDP Fetch/film Fetch/film XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+FAIL kein Sitzungsversand nach MP4
+FAIL Sperre W vor Versand
+segment [[821, "B", "master", "page", 0, 200], [844, "W", "blobdata", "page", 1, 200], [1980, "W", "get_media", "adapter", 1, 200], [3659, "B", "film", "probe", 0, 206], [3675, "B", "film", "ctl", 0, 401], [3727, "B", "master", "hls", 0, 200], [3752, "B", "level", "hls", 0, 200], [3772, "W", "part", "hls", 1, 200], [5303, "B", "master", "hls", 0, 200], [5308, "B", "level", "hls", 0, 200], [5312, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 0 von 2

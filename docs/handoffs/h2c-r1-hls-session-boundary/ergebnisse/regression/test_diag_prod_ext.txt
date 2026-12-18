@@ -1,0 +1,14 @@
+OK   Genau ein Volltextknopf im geschlossenen Shadow-DOM
+OK   Keine Testmarkierung oder Diagnose im Seitendokument
+OK   Öffnen verändert die Zwischenablage nicht
+OK   Echte Auswahl kopiert Seitenpfad ohne Abfrage und Fragment
+OK   Aktuelle Seite und Video, jede Zeile ohne synthetische Parameter
+OK   Browserfamilie und Hauptversion statt roher Browserkennung
+OK   Vollfassung im geschlossenen Dialog entspricht der Kopie
+OK   SPA-Wechsel entfernt den alten Text und Kopierstatus im Produkt
+OK   Produktprüfung ohne Clipboard-API
+OK   Langdruck öffnet ein Feld nur in Kadris geschlossenem Shadow-DOM
+OK   Nur anonymisierte Kurzdiagnose markiert, keine Vollauswahl
+OK   Escape trennt und leert die Auswahl
+OK   Manuell kopierter Text stimmt vollständig mit der Auswahl überein
+ERGEBNIS: 13 von 13

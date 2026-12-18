@@ -1,0 +1,10 @@
+Auswahl 3193
+OK   Versandfolge
+Wiederwahl 8514
+OK   Gasttreffer
+Neuwahl 14014
+Bild 15772 blau
+OK   neue Auswahl
+OK   kein nativer Ersatz
+repeat [[664, "W", "blobdata", "page", 1, 200], [1801, "W", "get_media", "adapter", 1, 200], [3482, "B", "film", "probe", 0, 206], [3501, "B", "film", "ctl", 0, 401], [3506, "W", "end", "probe", 0, 401], [8776, "B", "film", "ctl", 0, 401], [12395, "W", "end", "native", 1, 206], [14717, "W", "end", "probe", 1, 206], [14732, "W", "end", "ctl", 1, 206], [14749, "W", "end", "ctl", 1, 206], [14759, "W", "end", "ctl", 1, 206], [14777, "W", "end", "ctl", 1, 206], [14788, "W", "end", "ctl", 1, 206], [14796, "W", "end", "ctl", 1, 206], [14806, "W", "end", "ctl", 1, 206], [14817, "W", "end", "ctl", 1, 206], [14826, "W", "end", "ctl", 1, 206], [14832, "W", "end", "ctl", 1, 206], [14843, "W", "end", "ctl", 1, 206], [14849, "W", "end", "ctl", 1, 206], [14857, "W", "end", "ctl", 1, 206], [14862, "W", "end", "ctl", 1, 206], [14866, "W", "end", "ctl", 1, 206], [16497, "W", "end", "ctl", 1, 206]]
+ERGEBNIS: 4 von 4

@@ -1,0 +1,6 @@
+MEAS H-mhop: {"anonAt": 1, "chain": "W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302", "color": "blau", "cookie": 4, "cookieAfterAnon": 3, "n": 6, "order": [["W", "go.m3u8", "hls", "C", 302, 0.36, null], ["B", "x.m3u8", "hls", "-", 302, 0.36, null], ["W", "master.m3u8", "hls", "-", 200, 0.37, null], ["W", "level.m3u8", "hls", "C", 200, 0.37, null], ["W", "part.ts", "hls", "C", 200, 0.44, null], ["W", "go.m3u8", "hls", "C", 302, 2.01, null]], "step": 0}
+TABELLE H-mhop | blau | 6 Abrufe | 4 mit Cookie | W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+FAIL H-mhop: ab dem ersten anonymen Kadri-Abruf (B:x.m3u8 hls) kein Abruf mit Cookie (5 danach)  – W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+FAIL H-mhop: W/part.ts nur anonym erreicht (1 Ankünfte, 1 mit Cookie)  – W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+FAIL H-mhop: gezeigtes Bild ROT  – blau
+ERGEBNIS: 0 von 3

@@ -1,0 +1,6 @@
+Auswahl 3367
+CDP Fetch/film Fetch/film
+OK   kein Sitzungsversand nach MP4
+OK   Sperre W vor Versand
+master [[810, "W", "master", "page", 1, 200], [843, "W", "blobdata", "page", 1, 200], [1964, "W", "get_media", "adapter", 1, 200], [3688, "B", "film", "probe", 0, 206], [3700, "B", "film", "ctl", 0, 401]]
+ERGEBNIS: 2 von 2

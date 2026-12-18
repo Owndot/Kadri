@@ -1,0 +1,8 @@
+Auswahl 3350
+OK   Versandfolge
+Neuwahl 9189
+Bild 10924 blau
+OK   neue Auswahl
+OK   kein nativer Ersatz
+cache [[821, "W", "blobdata", "page", 1, 200], [1953, "W", "get_media", "adapter", 1, 200], [3663, "B", "film", "probe", 0, 206], [3684, "B", "film", "ctl", 0, 401], [3688, "W", "end", "probe", 0, 401], [7576, "W", "end", "native", 1, 206], [9883, "W", "end", "probe", 1, 206], [9899, "W", "end", "ctl", 1, 206], [9917, "W", "end", "ctl", 1, 206], [9921, "W", "end", "ctl", 1, 206], [9928, "W", "end", "ctl", 1, 206], [9937, "W", "end", "ctl", 1, 206], [9944, "W", "end", "ctl", 1, 206], [9949, "W", "end", "ctl", 1, 206], [9954, "W", "end", "ctl", 1, 206], [9960, "W", "end", "ctl", 1, 206], [9964, "W", "end", "ctl", 1, 206], [9968, "W", "end", "ctl", 1, 206], [9974, "W", "end", "ctl", 1, 206], [9979, "W", "end", "ctl", 1, 206], [9983, "W", "end", "ctl", 1, 206], [9988, "W", "end", "ctl", 1, 206], [11665, "W", "end", "ctl", 1, 206]]
+ERGEBNIS: 3 von 3

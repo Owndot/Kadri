@@ -1,0 +1,6 @@
+CDP late [["Fetch", "film", 2], ["failure", "other", 1], ["Fetch", "end", 2], ["failure", "other", 1]]
+TRACE late own False color - page 3 requests 4
+SERVER late [["W", "end", "page", true, 206, 1, 106, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 161, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 169, "", null], ["B", "film", "probe", false, 206, 1, 2978, "bytes=0-4095", null], ["B", "film", "ctl", false, 302, 1, 2992, "bytes=0-65535", null], ["W", "end", "ctl", false, 401, 1, 2994, "bytes=0-65535", 13694], ["W", "end", "probe", false, 0, 1, 11993, "bytes=0-4095", null]]
+OK   late kein nativer Ersatz
+OK   late ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 2 von 2

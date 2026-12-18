@@ -1,0 +1,50 @@
+OK   Start anonym
+OK   Synthetischer Klick zeigt keine Vollfassung
+OK   Tastatur öffnet aktuellen Bericht
+OK   Weder Abfrage noch Fragment im Bericht
+OK   Zwischenablage entspricht dem Feld
+OK   Wechsel zu anonym entfernt Adressen
+OK   Erneutes Öffnen ersetzt und leert alten Dialog
+OK   Schließen leert Text vor Entfernen
+OK   Benannter Dialog, beschriftetes Feld und Anfangsfokus
+OK   Tastatur startet genau eine Vollkopie
+OK   Folgekopie wartet sichtbar, kein vorzeitiger Erfolg
+OK   Erst nach Abschluss läuft die anonyme Kopie
+OK   Ablehnung nach Vollkopie warnt, markiert und erlaubt neuen Versuch
+OK   Auch nach abgelehnter Vollkopie stimmt der bestätigte Folgestatus
+OK   Laufende anonyme Kopie sperrt die Vollauswahl
+OK   Keine nachträgliche Vollkopie ohne erneute Auswahl
+OK   Erneuter echter Klick startet die Vollkopie
+OK   Escape schließt und gibt Fokus zurück
+OK   Wiederöffnen zeigt laufende Kopie ohne alte Adressen
+OK   Keine Folgekopie oder fremde Erfolgsanzeige nach Schließen
+OK   Navigation verwirft die Vormerkung und den alten Bericht
+OK   Frische Vollfassung vor History-Wechsel /anderes.html
+OK   History-Wechsel leert das Feld
+OK   Frische Vollfassung vor History-Wechsel /jetzt.html
+OK   History-Wechsel leert das Feld
+OK   Reiner Quellenwechsel beendet die Auswahl ohne spätes Schreiben
+OK   pagehide verwirft auch bei ausstehender Antwort jede Vormerkung
+OK   Manuelle Linkauswahl bleibt im Vollbild und enthält nur den Seitenlink
+OK   Diagnose im Vollbild-Player
+OK   Player lässt sich mit offenem Dialog per echtem Tipp schließen
+OK   Player-Abbau entfernt Dialog während der Kopie
+OK   Keine ausstehende Folgekopie aus dem abgebauten Player
+OK   Linkkopie wartet ohne sichtbaren Text
+OK   Laufende Linkkopie blockiert Langdruck ohne Verweis auf einen offenen Dialog
+OK   Ablehnung bietet nur den Link manuell an
+OK   Medienwechsel entfernt die manuelle Auswahl
+OK   Späte Ablehnung nach Wechsel öffnet keinen Dialog
+OK   Vorherige Linkkopie wird als solche bestätigt
+OK   Kontrolle ohne Clipboard-API
+OK   Langdruck ohne API bietet ausschließlich markierte anonyme Diagnose im Dialog
+OK   Manueller Weg ohne Erfolgsmeldung
+OK   Manueller Text wird beim Schließen geleert
+OK   Auf HTTP ist der echte Link markiert, ohne Vollbericht oder Seitenfeld
+OK   SPA-Wechsel entfernt den manuellen Link
+OK   Manuelle Auswahl bleibt im Dialog
+OK   Kein Ersatzfeld im Seitendokument
+OK   Ehrlicher Kopierstatus
+OK   pagehide entfernt den Dialog
+OK   Strg+C überträgt den markierten Link ins System
+ERGEBNIS: 49 von 49

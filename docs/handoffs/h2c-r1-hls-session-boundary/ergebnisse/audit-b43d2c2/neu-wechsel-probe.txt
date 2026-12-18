@@ -1,0 +1,6 @@
+CDP probe [["Fetch", "film", 1], ["Fetch", "end", 2]]
+TRACE probe own False color - page 3 requests 3
+SERVER probe [["W", "end", "page", true, 206, 1, 101, "bytes=0-1023", null], ["B", "film", "page", false, 206, 1, 116, "bytes=0-1023", null], ["W", "blobdata", "page", true, 200, 1, 161, "", null], ["B", "film", "probe", false, 302, 1, 2973, "bytes=0-4095", null], ["W", "end", "probe", false, 401, 2, 2981, "bytes=0-4095", null]]
+OK   probe kein nativer Ersatz
+OK   probe ab anonymer Ankunft null Sitzungsabrufe
+ERGEBNIS: 2 von 2

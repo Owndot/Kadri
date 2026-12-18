@@ -1,0 +1,6 @@
+Auswahl 3537
+CDP XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+Bild 7192 blau
+OK   HLS direkt
+fresh [[970, "W", "master", "page", 1, 200], [1017, "W", "blobdata", "page", 1, 200], [2135, "W", "get_media", "adapter", 1, 200], [3904, "W", "master", "hls", 1, 200], [3917, "W", "level", "hls", 1, 200], [3929, "W", "part", "hls", 1, 200], [5472, "W", "master", "hls", 1, 200], [5479, "W", "level", "hls", 1, 200], [5483, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 1 von 1

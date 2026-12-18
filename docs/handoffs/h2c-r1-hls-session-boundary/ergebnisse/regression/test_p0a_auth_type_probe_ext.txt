@@ -1,0 +1,82 @@
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OK   echter Kanal-Helfer mit Download-Engine
+OK   Kopplung mit dem echten Kanal-Helfer
+MEAS E1 Tipp: {"media": {"paused": false, "ready": 4, "t": true}, "status": "zugestellt", "tap": {"events": ["pointerdown", "pointerup", "click"], "focus": true, "hit": true, "hostTag": "X-D4VSYLT", "status": "zugestellt", "trustedDown": true, "trustedUp": true, "visible": true}}
+MEAS E1 Anmeldung: {"ownDecoded": false, "requests": [{"auth": false, "cookies": [], "dest": "empty", "host": "127.0.0.1", "origin": "page", "path": "/videos/login.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}]}
+FAIL E1: unangemeldete Probe ohne Cookie (403), danach genau ein angemeldeter Probeabruf (Cookie ja, Range 0-4095, 206), eigener Player dekodiert  – {'decoded': False, 'page': [{'path': '/videos/login.mp4', 'host': '127.0.0.1', 'port': 8791, 'range': 'bytes=0-4095', 'dest': 'empty', 'origin': 'page', 'cookies': [], 'auth': False, 'ref': True, 'status': 403, 'sent': 0}], 'auth': []}
+FAIL E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter  – Player nicht gestartet
+FAIL E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg  – Player nicht gestartet
+FAIL E2: öffentliche MP4 ohne CORS derselben Site – ein Probeabruf der Erweiterung, eigener Player dekodiert  – {'decoded': False, 'ext': []}
+MEAS E3 getarntes HLS: {"ext": [], "native": [], "orig": {"paused": false, "plays": 1, "seeks": 0}, "ownSrc": ""}
+FAIL E3: getarntes HLS mit Sitzung – angemeldete Probe erkennt HLS, kein natives eigenes Laden, kein Kadri-Seek, kein Kadri-Play  – {'ext': 0, 'own': '', 'native': 0, 'orig': {'plays': 1, 'seeks': 0, 'paused': False}}
+OK   E3: Wiederöffnen – kein weiterer angemeldeter Abruf, kein nativer Masterabruf durch Kadri  – {'ext': []}
+MEAS E4 DASH: {"ext": [], "native": [], "ownSrc": ""}
+FAIL E4: Probe erkennt MPD – kein eigenes natives Laden, keine nativen MPD-Abrufe durch Kadri  – {'ext': 0, 'own': '', 'native': 0}
+OK   E4: Wiederöffnen 1 – gesperrt, kein weiterer angemeldeter Abruf  – {'own': '', 'ext': []}
+OK   E4: Wiederöffnen 2 – gesperrt, kein weiterer angemeldeter Abruf  – {'own': '', 'ext': []}
+OK   E4: Wiederöffnen 3 – gesperrt, kein weiterer angemeldeter Abruf  – {'own': '', 'ext': []}
+MEAS E5 andere Site: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "page", "path": "/videos/x.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E5: andere Site – kein angemeldeter Abruf, keine Cookies von Kadri an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'cookies': []}
+FAIL E6: Subdomain derselben Site – ein angemeldeter Probeabruf mit Cookie, eigener Player dekodiert  – {'decoded': False, 'ext': []}
+MEAS E7 302 auf andere Site: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/1", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "none", "path": "/videos/y.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E7 302 auf andere Site: höchstens der erste Schritt angemeldet, keine Folgeschritte der Probe, 0 Cookies an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'bExt': 0, 'bCookie': 0}
+MEAS E7 307 auf andere Site: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/2", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 307}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "none", "path": "/videos/y2.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E7 307 auf andere Site: höchstens der erste Schritt angemeldet, keine Folgeschritte der Probe, 0 Cookies an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'bExt': 0, 'bCookie': 0}
+MEAS E7 gleiche Site -> gleiche Site -> andere Site: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/3", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "none", "path": "/videos/y3.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E7 gleiche Site -> gleiche Site -> andere Site: höchstens der erste Schritt angemeldet, keine Folgeschritte der Probe, 0 Cookies an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'bExt': 0, 'bCookie': 0}
+MEAS E7 andere Site -> zurück zur Site: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/5", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "none", "path": "/r/6", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/y4.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+OK   E7 andere Site -> zurück zur Site: höchstens der erste Schritt angemeldet, keine Folgeschritte der Probe, 0 Cookies an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'bExt': 0, 'bCookie': 0}
+MEAS E7 gleiche Site -> gleiche Site (Datei): {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/r/7", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 302}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/y5.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+OK   E7 gleiche Site -> gleiche Site (Datei): höchstens der erste Schritt angemeldet, keine Folgeschritte der Probe, 0 Cookies an die fremde Site, kein eigener Start  – {'decoded': False, 'ext': [], 'bExt': 0, 'bCookie': 0}
+MEAS E8 privates Ziel: {"all": [{"auth": false, "cookies": [], "dest": "empty", "host": "127.0.0.1", "origin": "page", "path": "/videos/p.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E8: privates Ziel von einer öffentlichen Seite – kein Probeabruf, kein eigener Start  – {'decoded': False, 'ext': []}
+MEAS E9 http-Seite, https-Quelle: {"all": [{"auth": false, "cookies": [], "dest": "empty", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/t.mp4", "port": 8443, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E9: anderes Schema (http-Seite, https-Quelle) – kein angemeldeter Abruf  – {'decoded': False, 'ext': []}
+FAIL E9: https-Seite, https-Quelle derselben Site – angemeldete Probe, dekodiert  – {'decoded': False, 'ext': []}
+MEAS E10 Range ignoriert: {"ext": []}
+FAIL E10: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vom Empfänger abgebrochen (gesendet: siehe Zähler, < 32 MiB)  – {'ext': []}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 48764)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 453, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+----------------------------------------
+MEAS E11 401: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/e401.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+FAIL E11 401: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)  – {'decoded': False, 'ext': 0, 'again': 0}
+MEAS E11 500: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/e500.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+FAIL E11 500: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)  – {'decoded': False, 'ext': 0, 'again': 0}
+MEAS E11 drop: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/edrop.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+FAIL E11 drop: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)  – {'decoded': False, 'ext': 0, 'again': 0}
+MEAS E11 delay: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/edelay.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+FAIL E11 delay: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)  – {'decoded': False, 'ext': 0, 'again': 0}
+MEAS E12 Einmaladresse: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/once.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}], "extRequests": [], "ownDecoded": false}
+MEAS E12 Einmaladresse alle Abrufe: {"requests": [{"auth": false, "cookies": ["lax"], "dest": "", "host": "cdn.kadri-a.test", "origin": "none", "path": "/videos/once.mp4", "port": 8791, "range": "bytes=0-", "ref": true, "sent": 341917, "status": 206}, {"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-a.test", "origin": "page", "path": "/videos/once.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 0, "status": 403}]}
+FAIL E12: Einmaladresse – genau ein angemeldeter Versuch (danach verbraucht: 403), kein eigener Start, kein dritter angemeldeter Abruf  – {'ext': []}
+FAIL E13: Schließen während der Probe – kein späterer eigener Start, kein Kadri-Seek/-Play am Original  – {'own': '', 'o0': {'plays': 1, 'seeks': 0, 'paused': False}, 'o1': {'plays': 1, 'seeks': 0, 'paused': False}, 'ext': 0}
+MEAS Gegenkontrolle /videos/slow2pos.mp4: {"auth": [], "ownDecoded": false}
+INVALID E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, kein Start mit der Antwort des ersten Vorgangs  – positive Gegenkontrolle (neue Adresse, gleiche Verzögerung) nicht erfüllt: decoded=False, auth=0
+FAIL E13 Gegenkontrolle: neue Medienadresse mit verzögerter Probe – genau eine angemeldete Probe, eigener Player dekodiert  – {'decoded': False, 'auth': []}
+FAIL E13: Navigation während der Probe – genau ein angemeldeter Abruf, keiner danach  – {'ext': 0}
+MEAS E14 gefälschte Hooks der Seite: {"all": [{"auth": false, "cookies": [], "dest": "", "host": "cdn.kadri-b.test", "origin": "page", "path": "/videos/forge.mp4", "port": 8791, "range": "bytes=0-4095", "ref": true, "sent": 4096, "status": 206}], "extRequests": [], "ownDecoded": false}
+OK   E14: gefälschte KADRI_HOOKS/__KADRI__ der Seite – keine Freigabe, kein Probeabruf  – {'decoded': False, 'ext': []}
+MEAS E15 Sitzungsregeln: {"ids": [40, 51, 52, 53, 54, 55, 56, 57, 58, 70, 80], "strip": [{"action": {"requestHeaders": [{"header": "cookie", "operation": "remove"}, {"header": "authorization", "operation": "remove"}, {"header": "proxy-authorization", "operation": "remove"}], "type": "modifyHeaders"}, "condition": {"initiatorDomains": ["cjgiinfmoggmpkcdhienefnjiokbdegn"], "tabIds": [-1]}, "id": 80, "priority": 30}]}
+OK   E15: keine hängenden Ausnahmen (keine temporären Regeln, Regel 80 ohne Ausnahme-Domains)  – {'temp': [], 'strip': [{'action': {'requestHeaders': [{'header': 'cookie', 'operation': 'remove'}, {'header': 'authorization', 'operation': 'remove'}, {'header': 'proxy-authorization', 'operation': 'remove'}], 'type': 'modifyHeaders'}, 'condition': {'initiatorDomains': ['cjgiinfmoggmpkcdhienefnjiokbdegn'], 'tabIds': [-1]}, 'id': 80, 'priority': 30}]}
+ERGEBNIS: 16 von 33
+STATUS: PASS 16, FAIL 17, INVALID 1, NICHT AUSGEFÜHRT 0

@@ -1,0 +1,5 @@
+Auswahl 3214
+FAIL kein zweiter Vollabruf
+OK   bleibt anonym
+full [[685, "W", "blobdata", "page", 1, 200], [1817, "W", "get_media", "adapter", 1, 200], [3526, "B", "film", "probe", 0, 200], [3542, "B", "film", "ctl", 0, 200]]
+ERGEBNIS: 1 von 2

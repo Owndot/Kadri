@@ -1,0 +1,14 @@
+MEAS H-fresh: {"anonAt": null, "chain": "W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200", "color": "blau", "cookie": 6, "cookieAfterAnon": 0, "n": 6, "order": [["W", "master.m3u8", "hls", "C", 200, 0.32, null], ["W", "level.m3u8", "hls", "C", 200, 0.33, null], ["W", "part.ts", "hls", "C", 200, 0.38, null], ["W", "master.m3u8", "hls", "C", 200, 1.93, null], ["W", "level.m3u8", "hls", "C", 200, 1.93, null], ["W", "part.ts", "hls", "C", 200, 1.98, null]], "step": 0}
+TABELLE H-fresh | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+OK   H-fresh: frische Auswahl – alle Kadri-Abrufe mit Sitzung (6/6)  – W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+OK   H-fresh: gezeigtes Bild BLAU  – blau
+MEAS H-mredir: {"anonAt": null, "chain": "W:go.m3u8 hls C 302 ×2", "color": "-", "cookie": 2, "cookieAfterAnon": 0, "n": 2, "order": [["W", "go.m3u8", "hls", "C", 302, 0.28, null], ["W", "go.m3u8", "hls", "C", 302, 1.29, null]], "step": 0}
+TABELLE H-mredir | - | 2 Abrufe | 2 mit Cookie | W:go.m3u8 hls C 302 ×2
+OK   H-mredir: frische Auswahl – alle Kadri-Abrufe mit Sitzung (2/2)  – W:go.m3u8 hls C 302 ×2
+FAIL H-mredir: gezeigtes Bild BLAU  – -
+MEAS H-mhop: {"anonAt": null, "chain": "W:go.m3u8 hls C 302 ×2", "color": "-", "cookie": 2, "cookieAfterAnon": 0, "n": 2, "order": [["W", "go.m3u8", "hls", "C", 302, 0.27, null], ["W", "go.m3u8", "hls", "C", 302, 1.28, null]], "step": 0}
+TABELLE H-mhop | - | 2 Abrufe | 2 mit Cookie | W:go.m3u8 hls C 302 ×2
+FAIL H-mhop: ab dem ersten anonymen Kadri-Abruf (–) kein Abruf mit Cookie (0 danach)  – W:go.m3u8 hls C 302 ×2
+FAIL H-mhop: W/part.ts nur anonym erreicht (0 Ankünfte, 0 mit Cookie)  – W:go.m3u8 hls C 302 ×2
+FAIL H-mhop: gezeigtes Bild ROT  – -
+ERGEBNIS: 3 von 7

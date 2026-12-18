@@ -1,0 +1,12 @@
+Auswahl 3345
+Bild 4190 rot
+Klick 5646 720p
+Bild 6556 rot
+OK   Gastwiedergabe nach Qualitätswechsel
+OK   Versandfolge
+Neuwahl 9056
+Bild 10771 blau
+OK   neue Auswahl
+OK   kein nativer Ersatz
+guest [[816, "W", "blobdata", "page", 1, 200], [1948, "W", "get_media", "adapter", 1, 200], [3654, "B", "film", "probe", 0, 206], [3672, "B", "film", "ctl", 0, 206], [3688, "B", "film", "ctl", 0, 206], [3695, "B", "film", "ctl", 0, 206], [3700, "B", "film", "ctl", 0, 206], [3710, "B", "film", "ctl", 0, 206], [3714, "B", "film", "ctl", 0, 206], [3717, "B", "film", "ctl", 0, 206], [3728, "B", "film", "ctl", 0, 206], [3748, "B", "film", "ctl", 0, 206], [3756, "B", "film", "ctl", 0, 206], [3766, "B", "film", "ctl", 0, 206], [3770, "B", "film", "ctl", 0, 206], [3775, "B", "film", "ctl", 0, 206], [3780, "B", "film", "ctl", 0, 206], [3784, "B", "film", "ctl", 0, 206], [4937, "B", "film", "ctl", 0, 206], [5651, "W", "end", "probe", 0, 206], [5671, "W", "end", "ctl", 0, 206], [5699, "W", "end", "ctl", 0, 206], [5704, "W", "end", "ctl", 0, 206], [5716, "W", "end", "ctl", 0, 206], [5728, "W", "end", "ctl", 0, 206], [5734, "W", "end", "ctl", 0, 206], [5742, "W", "end", "ctl", 0, 206], [5748, "W", "end", "ctl", 0, 206], [5751, "W", "end", "ctl", 0, 206], [5757, "W", "end", "ctl", 0, 206], [5762, "W", "end", "ctl", 0, 206], [5765, "W", "end", "ctl", 0, 206], [5769, "W", "end", "ctl", 0, 206], [5775, "W", "end", "ctl", 0, 206], [5780, "W", "end", "ctl", 0, 206], [7441, "W", "end", "native", 1, 206], [9743, "W", "end", "ctl", 1, 206], [9758, "W", "end", "ctl", 1, 206], [9761, "W", "end", "ctl", 1, 206], [9766, "W", "end", "ctl", 1, 206], [9769, "W", "end", "ctl", 1, 206], [9777, "W", "end", "ctl", 1, 206], [9781, "W", "end", "ctl", 1, 206], [9784, "W", "end", "ctl", 1, 206], [9789, "W", "end", "ctl", 1, 206], [9794, "W", "end", "ctl", 1, 206], [9797, "W", "end", "ctl", 1, 206], [9800, "W", "end", "ctl", 1, 206], [9804, "W", "end", "ctl", 1, 206], [9809, "W", "end", "ctl", 1, 206], [11504, "W", "end", "ctl", 1, 206]]
+ERGEBNIS: 4 von 4

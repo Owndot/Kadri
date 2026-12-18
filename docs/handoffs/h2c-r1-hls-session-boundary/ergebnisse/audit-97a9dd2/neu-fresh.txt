@@ -1,0 +1,6 @@
+Auswahl 3240
+CDP Fetch/master Fetch/level Fetch/part Fetch/master Fetch/level Fetch/part
+Bild 6844 blau
+OK   HLS direkt
+fresh [[690, "W", "master", "page", 1, 200], [707, "W", "blobdata", "page", 1, 200], [1838, "W", "get_media", "adapter", 1, 200], [3561, "W", "master", "hls", 1, 200], [3572, "W", "level", "hls", 1, 200], [3584, "W", "part", "hls", 1, 200], [5129, "W", "master", "hls", 1, 200], [5138, "W", "level", "hls", 1, 200], [5143, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 1 von 1

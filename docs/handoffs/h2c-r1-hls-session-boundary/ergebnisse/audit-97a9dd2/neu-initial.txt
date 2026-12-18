@@ -1,0 +1,6 @@
+Auswahl 3288
+Einträge 6 Qualität False
+Bild 5217 blau
+OK   Direkt nach Freigabe
+initial [[761, "W", "blobdata", "page", 1, 200], [1902, "W", "get_media", "adapter", 1, 200], [3580, "W", "hold", "probe", 1, 206], [3591, "W", "hold", "ctl", 1, 206, 4993], [5014, "W", "hold", "ctl", 1, 206], [5023, "W", "hold", "ctl", 1, 206], [5031, "W", "hold", "ctl", 1, 206], [5039, "W", "hold", "ctl", 1, 206], [5048, "W", "hold", "ctl", 1, 206], [5054, "W", "hold", "ctl", 1, 206], [5058, "W", "hold", "ctl", 1, 206], [5062, "W", "hold", "ctl", 1, 206], [5069, "W", "hold", "ctl", 1, 206], [5075, "W", "hold", "ctl", 1, 206], [5080, "W", "hold", "ctl", 1, 206], [5086, "W", "hold", "ctl", 1, 206], [5090, "W", "hold", "ctl", 1, 206], [5093, "W", "hold", "ctl", 1, 206]]
+ERGEBNIS: 1 von 1

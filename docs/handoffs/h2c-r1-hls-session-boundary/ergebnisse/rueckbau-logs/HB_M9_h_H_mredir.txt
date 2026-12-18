@@ -1,0 +1,5 @@
+MEAS H-mredir: {"anonAt": null, "chain": "W:go.m3u8 hls C 302 ×2", "color": "-", "cookie": 2, "cookieAfterAnon": 0, "n": 2, "order": [["W", "go.m3u8", "hls", "C", 302, 0.34, null], ["W", "go.m3u8", "hls", "C", 302, 1.35, null]], "step": 0}
+TABELLE H-mredir | - | 2 Abrufe | 2 mit Cookie | W:go.m3u8 hls C 302 ×2
+OK   H-mredir: frische Auswahl – alle Kadri-Abrufe mit Sitzung (2/2)  – W:go.m3u8 hls C 302 ×2
+FAIL H-mredir: gezeigtes Bild BLAU  – -
+ERGEBNIS: 1 von 2

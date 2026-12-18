@@ -1,0 +1,10 @@
+OK   Kindadresse mit 4095 Zeichen: erfasst, native Rückgabe erlaubt  – {'plays': 1, 'decoded': True, 'url': 4095, 'key': 4095, 'n': 2}
+OK   Kindadresse mit 4096 Zeichen: erfasst, native Rückgabe erlaubt  – {'plays': 1, 'decoded': True, 'url': 4096, 'key': 4096, 'n': 2}
+OK   Kindadresse mit 4097 Zeichen: nicht gespeichert, unvollständig, keine native Rückgabe  – {'plays': 0, 'decoded': True, 'url': 47, 'key': 47, 'n': 1}
+OK   Lange Query (16.033 Zeichen): nicht gespeichert, keine native Rückgabe  – {'plays': 0, 'decoded': True, 'url': 47, 'key': 47, 'n': 1}
+OK   Langes Fragment (Eingabe 19.034 Zeichen): Längenprüfung vor dem Schlüssel, keine native Rückgabe  – {'plays': 0, 'decoded': True, 'url': 47, 'key': 47, 'n': 1}
+OK   Duplikate einer 4096-Zeichen-Adresse: ein Eintrag, native Rückgabe erlaubt  – {'plays': 1, 'decoded': True, 'url': 4096, 'key': 4096, 'n': 2}
+OK   Umleitung auf den Master, Kind mit 4097 Zeichen relativ zum Ziel: dekodiert, keine native Rückgabe  – {'plays': 0, 'decoded': True, 'url': 47, 'key': 52, 'n': 2}
+OK   Überlange Masteradresse (4097 Zeichen): kein Datensatz, keine native Rückgabe  – {'plays': 0, 'decoded': False, 'url': 0, 'key': 0, 'n': 0}
+OK   Positiv: gewöhnliche Adressen, native Rückgabe erlaubt  – {'plays': 1, 'decoded': True, 'url': 47, 'key': 47, 'n': 2}
+ERGEBNIS: 9 von 9

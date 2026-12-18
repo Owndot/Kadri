@@ -1,0 +1,6 @@
+OK   Vorschau-Alternative .mp4-HLS (fremde Site ohne CORS): nicht nativ geladen, 0 MPD-Kind-Abrufe, Vorschau aus der laufenden Quelle  – {'kids': 0, 'prevSrc': ['/f/main.mp4?cors=1'], 'previewDecoded': True}
+OK   Vorschau-Alternative .mp4-HLS (mit CORS): nicht nativ geladen, 0 MPD-Kind-Abrufe, Vorschau aus der laufenden Quelle  – {'kids': 0, 'prevSrc': ['/f/main.mp4?cors=1'], 'previewDecoded': True}
+OK   Positiv: belegte kleinere Alternative wird als Vorschau geladen und dekodiert  – {'prevSrc': 1, 'decoded': True}
+OK   Späte HLS-Klassifikation der Vorschauquelle: kein erneutes natives Laden  – {'prevSrc': 0}
+OK   Positiv: Vorschau eines erlaubten HLS-Masters dekodiert über hls.js  – {'hls': True, 'preview': True}
+ERGEBNIS: 5 von 5

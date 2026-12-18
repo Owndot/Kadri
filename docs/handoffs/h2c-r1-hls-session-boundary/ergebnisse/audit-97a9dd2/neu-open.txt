@@ -1,0 +1,13 @@
+Auswahl 3332
+Bild 4156 blau
+Klick 5605 720p
+Klick 6400 360p
+Bild 7290 rot
+OK   Gastwiedergabe nach Qualitätswechsel
+OK   Versandfolge
+Neuwahl 9800
+Bild 11523 blau
+OK   neue Auswahl
+OK   kein nativer Ersatz
+open [[793, "W", "blobdata", "page", 1, 200], [1932, "W", "get_media", "adapter", 1, 200], [3633, "W", "first", "probe", 1, 206], [3653, "W", "first", "ctl", 1, 206], [3672, "W", "first", "ctl", 1, 206], [3680, "W", "first", "ctl", 1, 206], [3688, "W", "first", "ctl", 1, 206], [3700, "W", "first", "ctl", 1, 206], [3705, "W", "first", "ctl", 1, 206], [3711, "W", "first", "ctl", 1, 206], [3716, "W", "first", "ctl", 1, 206], [3725, "W", "first", "ctl", 1, 206], [3734, "W", "first", "ctl", 1, 206], [3755, "W", "first", "ctl", 1, 206], [3760, "W", "first", "ctl", 1, 206], [3769, "W", "first", "ctl", 1, 206], [3776, "W", "first", "ctl", 1, 206], [3781, "W", "first", "ctl", 1, 206], [4920, "W", "first", "ctl", 1, 206], [5603, "W", "hold", "probe", 1, 206], [5610, "W", "hold", "ctl", 1, 206, 7052], [6399, "W", "end", "probe", 0, 206], [6408, "W", "end", "ctl", 0, 206], [6416, "W", "end", "ctl", 0, 206], [6419, "W", "end", "ctl", 0, 206], [6424, "W", "end", "ctl", 0, 206], [6435, "W", "end", "ctl", 0, 206], [6440, "W", "end", "ctl", 0, 206], [6447, "W", "end", "ctl", 0, 206], [6449, "W", "end", "ctl", 0, 206], [6451, "W", "end", "ctl", 0, 206], [6454, "W", "end", "ctl", 0, 206], [6456, "W", "end", "ctl", 0, 206], [6460, "W", "end", "ctl", 0, 206], [6462, "W", "end", "ctl", 0, 206], [6464, "W", "end", "ctl", 0, 206], [6466, "W", "end", "ctl", 0, 206], [8178, "W", "end", "native", 1, 206], [10494, "W", "end", "ctl", 1, 206], [10514, "W", "end", "ctl", 1, 206], [10518, "W", "end", "ctl", 1, 206], [10527, "W", "end", "ctl", 1, 206], [10534, "W", "end", "ctl", 1, 206], [10538, "W", "end", "ctl", 1, 206], [10547, "W", "end", "ctl", 1, 206], [10551, "W", "end", "ctl", 1, 206], [10555, "W", "end", "ctl", 1, 206], [10560, "W", "end", "ctl", 1, 206], [10564, "W", "end", "ctl", 1, 206], [10568, "W", "end", "ctl", 1, 206], [10572, "W", "end", "ctl", 1, 206], [10590, "W", "end", "ctl", 1, 206], [10602, "W", "end", "ctl", 1, 206], [12264, "W", "end", "ctl", 1, 206]]
+ERGEBNIS: 4 von 4

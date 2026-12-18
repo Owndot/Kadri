@@ -1,0 +1,6 @@
+Auswahl 3230
+CDP Fetch/film Fetch/film XHR/master
+OK   kein Sitzungsversand nach MP4
+OK   Sperre W vor Versand
+variant [[692, "B", "master", "page", 0, 200], [706, "W", "blobdata", "page", 1, 200], [1831, "W", "get_media", "adapter", 1, 200], [3515, "B", "film", "probe", 0, 206], [3533, "B", "film", "ctl", 0, 401], [3575, "B", "master", "hls", 0, 200]]
+ERGEBNIS: 2 von 2
