@@ -145,6 +145,15 @@
       st.ctlWhy = '';
       ctl = new Mp4Ctl(vid, u, {
         allowed: (x) => current() && playbackAllowed(u) && playbackAllowed(x),
+        // R1: Eine in diesem Öffnungsvorgang anonym erreichte Endadresse der Seiten-Origin bleibt anonym, auch wenn sie später
+        // als eigene Quelle drankommt (automatischer Quellenwechsel nach Ablehnung, Qualitätswechsel): kein zweiter Versuch
+        // mit Sitzung an derselben Adresse. Eine neue Auswahl (Schließen, neuer Tipp) beginnt wieder bei der Seite.
+        anonOnly: !!(st.anonFinals && st.anonFinals.has(u)),
+        onMode: (fin, cred) => {
+          if (vp !== st || cred !== 'omit' || !m4sameOrigin(fin)) return;
+          const s = st.anonFinals || (st.anonFinals = new Set());
+          if (s.size < 64) s.add(fin);
+        },
         onReady: () => { if (current()) commitOwnLoad(); },   // erst jetzt das Original anhalten (vorher läuft es weiter)
         noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
         onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why].join('|'); },
@@ -185,6 +194,9 @@
       // Dateiendung ('claimed-file') ist kein Beleg – ohne lesbare Probe wird die Quelle nicht nativ geladen.
       const type = mediaTypeFor(st, u);
       if (type === 'dash') { tryNext(); return; }
+      // R1: in diesem Öffnungsvorgang schon anonym erreichte Endadresse – ohne Typprobe (die sendete die Sitzung) direkt
+      // in den kontrollierten Weg, dort nur anonym; der Kopf wird dort selbst geprüft (Liste/Manifest/WebM → Ablehnung)
+      if (!NATIVE_NET_START && type !== 'hls' && st.anonFinals && st.anonFinals.has(u)) { startCtl(u); return; }
       if (type !== 'hls' && type !== 'file' && !PLAYLIST_RE.test(u) && !(st.probed && st.probed.has(u))) {
         // Während der Probe gibt es noch keine Typentscheidung: der Ladetimer ruht (sonst begänne er vor dem Ergebnis
         // die nächste Quelle). Die Probe selbst ist zeitbegrenzt (src/040). Ihr Ergebnis gilt nur für genau diesen

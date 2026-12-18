@@ -651,6 +651,7 @@
     return r.type === 'basic' || (!r.redirected && r.type === undefined) ? 'same-origin' : 'omit';
   }
   // hooks: allowed(url) – gilt dieser Ladeschritt und ist die Adresse zulässig; onReady(); onFail(why, kind);
+  // anonOnly – nur anonym (R1); onMode(endadresse, credentials) – festgelegter Modus nach der ersten Antwort;
   // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
   // registriert den Controller zuerst als gültigen Ladeschritt – allowed() ist schon beim ersten Abruf maßgeblich.
   class Mp4Ctl {
@@ -659,8 +660,9 @@
       this.stats = { state: 'prüft', path: '', why: '', kind: '', requests: 0, read: 0, appended: 0, retries: 0, seeks: 0,
         maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '' };
       this.dead = false; this.epoch = 0; this.ac = null; this.inflight = 0; this.final = ''; this.total = 0; this.val = null;
-      // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller
-      this.sess = m4sameOrigin(url); this.cred = this.sess ? 'same-origin' : 'omit';
+      // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller. anonOnly: der Aufrufer
+      // kennt diese Adresse in diesem Öffnungsvorgang schon als anonym erreichte Endadresse (kein Rechtegewinn durch Wiederverwendung)
+      this.sess = m4sameOrigin(url) && !this.h.anonOnly; this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
       this.onSeeking = () => this.seeking();
@@ -702,6 +704,9 @@
           if (ac.signal.aborted || !this.live(ep)) throw m4abort();
           throw first ? m4no('kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)', 'access') : m4no('Netzfehler', 'transient');
         }
+        // R1: erreichte Endadresse und ihr Modus – schon vor jeder Statusprüfung dem Öffnungsvorgang melden (auch eine
+        // abgelehnte anonyme Antwort, z. B. 401, macht die Adresse für diesen Vorgang zur anonymen Adresse)
+        if (first && this.h.onMode) this.h.onMode(r.url || target, m4credAfter(cred, r.url || target, r));
         if (r.status !== 206) {
           drop();
           if (r.status === 200) throw first ? m4no('Server liefert keine Teilbereiche (Range ignoriert)', 'range') : m4no('Quelle geändert (vollständige Antwort statt Teilbereich)', 'changed');

@@ -180,10 +180,11 @@ async function until(fn, ms) { const t = Date.now() + (ms || 4000); while (Date.
 async function openWith(file, opt) {
   const S = server(Object.assign({ data: file }, opt || {}));
   const M = load({ rawFetch: S.fetch, MediaSource: FakeMS });
-  const v = new FakeVideo(), ev = { ready: 0, fail: null, types: [] };
+  const v = new FakeVideo(), ev = { ready: 0, fail: null, types: [], modes: [] };
   const url = (opt && opt.url) || 'https://site.test/v.mp4';
   let ok = true;
-  const c = new M.Mp4Ctl(v, url, { allowed: (x) => ok && /^https:\/\//.test(x), onReady: () => ev.ready++, onFail: (why, kind) => { ev.fail = { why, kind }; }, noteType: (k) => ev.types.push(k) });
+  const c = new M.Mp4Ctl(v, url, { allowed: (x) => ok && /^https:\/\//.test(x), onReady: () => ev.ready++, onFail: (why, kind) => { ev.fail = { why, kind }; }, noteType: (k) => ev.types.push(k),
+    anonOnly: !!(opt && opt.anonOnly), onMode: (fin, cred) => ev.modes.push([fin, cred]) });
   c.open();
   return { S, M, v, ev, c, deny: () => { ok = false; } };
 }
@@ -580,6 +581,18 @@ async function main() {
     await sleep(50);
     check('S8 anonyme Folge an W abgelehnt (403): Abbruch (access), kein Abruf mit Sitzung, kein weiterer Versuch',
       den.ev.fail && den.ev.fail.kind === 'access' && creds(den).every((c) => c === 'omit') && den.S.log.length === 2, { fail: den.ev.fail, creds: creds(den) });
+  }
+  {
+    // S9 Wiederverwendung: Der Aufrufer kennt die Adresse aus diesem Öffnungsvorgang als anonym erreichte Endadresse
+    // (anonOnly) – auch als direkt gewählte Quelle der Seiten-Origin kein Abruf mit Sitzung; onMode meldet den Modus
+    const a = await openWith(V, { url: 'https://cdn.other.test/v.mp4', final: 'https://site.test/end.mp4' });
+    await until(() => a.S.log.length >= 2);
+    const r = await openWith(V, { url: 'https://site.test/end.mp4', anonOnly: true });
+    await until(() => r.S.log.length >= 3);
+    check('S9 onMode meldet die anonym erreichte Endadresse; dieselbe Adresse danach mit anonOnly: jeder Abruf ohne Anmeldedaten',
+      JSON.stringify(a.ev.modes) === JSON.stringify([['https://site.test/end.mp4', 'omit']]) && r.S.log.every((x) => x.cred === 'omit') && r.ev.modes[0][1] === 'omit',
+      { modes: a.ev.modes, creds: r.S.log.map((x) => x.cred) });
+    a.c.close(); r.c.close();
   }
   console.log('RESULT h2c_mp4_ctl ' + (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + (pass + fail) + (inv ? ' INVALID ' + inv : ''));
   process.exit(fail ? 1 : 0);
