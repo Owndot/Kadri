@@ -111,14 +111,14 @@ async function partP() {
       if (r && r.throw) throw new TypeError('Failed to fetch');
       const body = new Uint8Array(4096); body.set([0, 0, 0, 24, 102, 116, 121, 112], 0);   // ftyp
       let done = false;
-      return { status: 206, ok: true, url: (r && r.url) || url, redirected: !!(r && r.url), type: (r && r.type) || 'basic',
+      return { status: (r && r.status) || 206, ok: true, url: (r && r.url) || url, redirected: !!(r && r.url), type: (r && r.type) || 'basic',
         body: { getReader: () => ({ read: async () => (done ? { done: true } : (done = true, { done: false, value: body })), cancel() {} }) } };
     },
   };
   vm.createContext(ctx);
   vm.runInContext(GATE + PROBE.replace('const PROBE_TIMEOUT_MS = 10000;', 'const PROBE_TIMEOUT_MS = 200;') +
     '\nthis.x = { m4session, mediaProbe, mediaProbeNoRange };', ctx);
-  const { m4session, mediaProbe } = ctx.x;
+  const { m4session, mediaProbe, mediaProbeNoRange } = ctx.x;
   // P1 Weiterleitung schon in der Typprobe über fremde Origin (B → W): der Öffnungsvorgang ist danach anonym, der
   // nachfolgende Controller übernimmt das; die nächste Probe an W geht anonym
   let g = m4session();
@@ -165,6 +165,24 @@ async function partP() {
   log.length = 0;
   await mediaProbe(W + '/resume.mp4');
   check('P7 ohne Öffnungsvorgang: same-origin wie bisher', log[0] && log[0].cred === 'same-origin', log);
+  // P8 (Audit 97a9dd2, Fall full) fremde Origin ignoriert Range (200): der Befund liegt unter dem tatsächlich gesendeten
+  // (anonymen) Modus – mediaProbeNoRange findet ihn im selben Vorgang, der Controller fragt kein zweites Mal ab
+  log.length = 0; reply = (u) => (u.startsWith(B) ? { status: 200 } : null);
+  const g8 = m4session();
+  await mediaProbe(B + '/full.mp4', g8);
+  check('P8 fremde Origin ohne Range (200): Probe anonym, Befund „Range ignoriert“ im selben Vorgang gefunden',
+    log.length === 1 && log[0].cred === 'omit' && g8.cred === 'omit' && mediaProbeNoRange(B + '/full.mp4', g8) === true, [log, g8.cred]);
+  // P9 W-Probe, während ein anderer angemeldeter Verlauf offen ist: take senkt, die Probe geht anonym; ihr Befund liegt
+  // unter dem anonymen Schlüssel (nie als angemeldeter Befund) und wird im nun anonymen Vorgang gefunden
+  log.length = 0; reply = (u) => (u.endsWith('/w200.mp4') ? { status: 200 } : null);
+  const g9 = m4session();
+  const other = g9.take(W + '/other.mp4', true, true);
+  await mediaProbe(W + '/w200.mp4', g9);
+  g9.settle(other, W + '/other.mp4', { type: 'basic' });
+  const g9b = m4session();
+  check('P9 gleichzeitiger offener Verlauf: Probe anonym, Befund unter anonym abgelegt (gefunden), nicht unter angemeldet',
+    log[0].cred === 'omit' && g9.cred === 'omit' && mediaProbeNoRange(W + '/w200.mp4', g9) === true && mediaProbeNoRange(W + '/w200.mp4', g9b) === false,
+    [log, g9.cred]);
 }
 
 (async () => {

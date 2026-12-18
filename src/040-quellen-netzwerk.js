@@ -479,12 +479,17 @@
   // Fehler, CORS-Sperre, Abbruch, Zeitüberschreitung). Zwischenspeicher und laufende Versprechen sind nach Modus getrennt:
   // Ein Befund aus einem anderen Modus (anonym/angemeldet) oder einer älteren Öffnung wird nicht als eigener übernommen;
   // ein Treffer sendet nichts. Ohne session (Fortsetzen nach dem Schließen, src/260): bisheriges Verhalten (same-origin).
-  function probeMode(session) { return session && session.cred !== 'same-origin' ? 'omit' : 'same-origin'; }
+  // Modus = der Modus, mit dem diese Probe tatsächlich gesendet wird (nicht der Stand vor take): eine fremde Origin
+  // liest Kadri in einem Vorgang immer anonym; senkt take() unerwartet (gleichzeitiger offener Verlauf), wird der Befund
+  // nach dem Versand unter dem anonymen Schlüssel abgelegt. So findet mediaProbeNoRange denselben Befund wieder, mit dem
+  // der Controller anschließend lädt (kein zweiter Vollabruf), und ein anonymer Befund gilt nie als angemeldeter.
+  function probeMode(session, ukey) { return session && (session.cred !== 'same-origin' || !m4sameOrigin(ukey)) ? 'omit' : 'same-origin'; }
   function probeKey(ukey, mode) { return mode === 'omit' ? ukey + '\nomit' : ukey; }
   function mediaProbe(u, session) {
     const ukey = mediaEvidenceKey(u);
     if (!ukey) return Promise.resolve('');
-    const mode = probeMode(session), key = probeKey(ukey, mode);
+    const mode = probeMode(session, ukey);
+    let key = probeKey(ukey, mode);
     const hit = mediaProbes.get(key);
     if (hit && (hit.type === undefined || hit.type || Date.now() - hit.at < PROBE_MISS_MS)) {
       if (hit.type) noteMediaType(u, hit.type);   // bekannter Befund wirkt bei jedem Treffer erneut
@@ -527,6 +532,8 @@
     const entry = { p: null, type: undefined, at: 0 };
     entry.p = Promise.race([run().catch(() => ''), expire])
       .then((type) => { clearTimeout(limit); entry.type = timedOut ? '' : type; entry.at = Date.now(); return entry.type; });
+    // take() lief eben synchron in run(): Befund unter dem tatsächlich gesendeten Modus ablegen
+    if (session && tk && tk.cred !== 'same-origin') key = probeKey(ukey, 'omit');
     mediaProbes.delete(key); mediaProbes.set(key, entry);
     if (mediaProbes.size > 256) mediaProbes.delete(mediaProbes.keys().next().value);
     return entry.p;
@@ -534,7 +541,7 @@
   // H2-C: Hat die eigene Probe dieser Adresse Range ignoriert (200)? Gilt wie ein unbelegter Befund nur PROBE_MISS_MS –
   // danach darf der Controller mit genau einem eigenen, früh abgebrochenen Abruf erneut prüfen.
   function mediaProbeNoRange(u, session) {
-    const ukey = mediaEvidenceKey(u), hit = ukey ? mediaProbes.get(probeKey(ukey, probeMode(session))) : null;
+    const ukey = mediaEvidenceKey(u), hit = ukey ? mediaProbes.get(probeKey(ukey, probeMode(session, ukey))) : null;
     return !!(hit && hit.noRange && Date.now() - hit.at < PROBE_MISS_MS);
   }
   // ---------- Angemeldete Typprobe (nur Kadri-Erweiterung, Chrome) ----------
