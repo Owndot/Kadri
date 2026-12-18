@@ -251,7 +251,7 @@
       if (p.ctl || p.ctlWhy) {
         const cs = p.ctl && p.ctl.stats;
         L.push('MP4 kontrolliert: ' + (cs ? cs.state + ' · ' + (cs.path || '-') + (cs.index ? ' (' + cs.index + ')' : '') + ' · ' + anonScrub(cs.codecs || '-') +
-          ' · ' + cs.requests + ' Abrufe · ' + Math.round(cs.read / 1024) + ' KiB gelesen · Puffer max ' + cs.maxBuffered + ' s' +
+          (cs.cred ? ' · ' + cs.cred : '') + ' · ' + cs.requests + ' Abrufe · ' + Math.round(cs.read / 1024) + ' KiB gelesen · Puffer max ' + cs.maxBuffered + ' s' +
           (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
       }
       if (p.authProbeSkipped) L.push('Angemeldete Typprobe: ausgelassen (kein verwertbarer Zweck)');
@@ -520,7 +520,7 @@
         (vp && vp.curViaSession ? ' · Quelle mit angemeldetem Einmalbeleg' : '') +
         // H2-C: kontrollierte MP4 (Zustand, Weg, Zählwerte – keine Adressen)
         ' | MP4 kontrolliert: ' + (vp && vp.ctl ? (function (s) {
-          return s.state + ' · ' + (s.path || '-') + (s.index ? ' (' + s.index + ')' : '') + ' · ' + (s.codecs || '-') + ' · ' + s.requests + ' Abrufe · ' +
+          return s.state + ' · ' + (s.path || '-') + (s.index ? ' (' + s.index + ')' : '') + ' · ' + (s.codecs || '-') + (s.cred ? ' · ' + s.cred : '') + ' · ' + s.requests + ' Abrufe · ' +
             Math.round(s.read / 1024) + ' KiB gelesen · Puffer max ' + s.maxBuffered + ' s' + (s.retries ? ' · ' + s.retries + ' Wiederholungen' : '');
         })(vp.ctl.stats) : vp && vp.ctlWhy ? 'abgelehnt · ' + vp.ctlWhy : '-') +
         (vp && vp.authProbeSkipped ? ' · angemeldete Typprobe ausgelassen (kein verwertbarer Zweck)' : '') +

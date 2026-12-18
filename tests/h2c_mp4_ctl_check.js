@@ -8,6 +8,9 @@
 //      If-Range nur gleiches Origin, anonym bei fremdem Origin, fehlende CORS-Freigabe, Liste statt MP4, Zeitüberschreitung,
 //      begrenzte Wiederholungen, höchstens ein Abruf gleichzeitig, Abbruch beim Schließen, Spulen an ungepufferte Stellen
 //      (nur der Zielabschnitt, nicht die ganze Datei), Element erhält nur blob:.
+//   S  Sitzungsmodus (R1): Obergrenze aus der Auswahl, nach der ersten Antwort festgelegt, nur sinkend – anonym begonnene
+//      Auswahl bleibt nach Rückleitung zur Seiten-Origin, Wiederholung und Sprung anonym; W → B → W anonym; W → W und
+//      direkte Auswahl mit Sitzung; anderer Port = fremde Origin; If-Range davon getrennt.
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -161,7 +164,11 @@ function server(opt) {
         cancel() { S.cancelled = (S.cancelled || 0) + 1; },
       }, { highWaterMark: 0 });
       const hd = new Map(Object.entries(r.hd).map(([k, v]) => [k.toLowerCase(), v]));
-      return { status: r.status, url: r.url, headers: { get: (k) => (hd.has(k.toLowerCase()) ? hd.get(k.toLowerCase()) : null) }, body: stream, bodyUsed: false };
+      // Antworttyp wie fetch: 'basic' nur, wenn die ganze Kette in der Seiten-Origin blieb (opt.rtype überschreibt, z. B.
+      // W → B → W = 'cors'; null = unbekannt); redirected nur beim ersten Abruf mit Weiterleitung
+      const redirected = req.n === 0 && !!opt.final;
+      const rtype = 'rtype' in opt && req.n === 0 ? opt.rtype : new URL(r.url).origin === 'https://site.test' && new URL(url).origin === 'https://site.test' ? 'basic' : 'cors';
+      return { status: r.status, url: r.url, redirected, type: rtype === null ? undefined : rtype, headers: { get: (k) => (hd.has(k.toLowerCase()) ? hd.get(k.toLowerCase()) : null) }, body: stream, bodyUsed: false };
     } finally { S.inflight--; }
   };
   return S;
@@ -506,6 +513,73 @@ async function main() {
     const rg = per.S.log.slice(2).map((x) => x.range);
     check('N17b dauerhafter Abbruch im Körper: abgelehnt (transient, „Verbindung abgebrochen“) nach genau 3 Versuchen desselben Bereichs',
       per.ev.fail && per.ev.fail.kind === 'transient' && /Verbindung abgebrochen/.test(per.ev.fail.why) && rg.length === 3 && rg.every((x) => x === rg[0]), { fail: per.ev.fail, rg });
+  }
+  // ---------- S: Sitzungsmodus (R1) ----------
+  {
+    const creds = (t, from) => t.S.log.slice(from || 0).map((r) => r.cred);
+    const seekRetry = async (t) => {   // Sprung an eine ungepufferte Stelle + eine erzwungene Wiederholung danach
+      await until(() => t.v.buffered.length && t.v.buffered.end(0) > 10, 4000);
+      const n0 = t.S.log.length;
+      t.v.seek(33.3);
+      await until(() => { const b = t.v.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= 33.3 && b.end(i) > 35) return true; return false; }, 4000);
+      return n0;
+    };
+    let hit = 0;
+    const once503 = (req, r) => { if (req.n === 3 && hit++ < 1) { r.status = 503; delete r.hd['Content-Range']; } };
+    // S1 Auditfall: fremd gewählte Quelle B leitet beim ersten Abruf zur Seiten-Origin W um (Antwort 'cors')
+    const a = await openWith(V, { url: 'https://cdn.other.test/v.mp4', final: 'https://site.test/end.mp4', etag: '"abc"', mutate: once503 });
+    const n0 = await seekRetry(a);
+    check('S1 anonym gewählt, Rückleitung zu W: jeder Teilabruf (erster, Folge, Wiederholung, Sprung) ohne Anmeldedaten, Modus anonym',
+      a.S.log.length > n0 + 1 && creds(a).every((c) => c === 'omit') && a.c.stats.retries === 1 && a.c.stats.seeks === 1 && a.c.stats.cred === 'anonym' && !a.ev.fail,
+      { creds: creds(a), retries: a.c.stats.retries, seeks: a.c.stats.seeks, cred: a.c.stats.cred, fail: a.ev.fail });
+    check('S1b If-Range getrennt: Endadresse gleicher Origin mit starkem ETag → If-Range trotz anonymem Modus',
+      a.S.log.slice(1).every((r) => r.ifRange === '"abc"' && r.url === 'https://site.test/end.mp4' && r.redirect === 'error'), a.S.log.slice(0, 3));
+    a.c.close();
+    // S2 Kette W → B → W: erster Abruf mit Sitzungsobergrenze, Antwort 'cors' → danach anonym
+    const w = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://site.test/end.mp4', rtype: 'cors' });
+    const w0 = await seekRetry(w);
+    check('S2 W → B → W: nur der erste (weitergeleitete) Abruf mit same-origin, alle folgenden einschließlich Sprung anonym',
+      w.S.log[0].cred === 'same-origin' && w.S.log.length > w0 + 1 && creds(w, 1).every((c) => c === 'omit') && w.c.stats.cred === 'anonym', { creds: creds(w), cred: w.c.stats.cred });
+    w.c.close();
+    // S3 Weiterleitung innerhalb von W (Antwort 'basic'): Sitzung bleibt – bisher erlaubter Pfad
+    const ww = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://site.test/end.mp4', rtype: 'basic' });
+    const ww0 = await seekRetry(ww);
+    check('S3 W → W (direkt gewählt, Kette in W): alle Abrufe mit same-origin, Modus Sitzung',
+      ww.S.log.length > ww0 + 1 && creds(ww).every((c) => c === 'same-origin') && ww.c.stats.cred === 'sitzung', { creds: creds(ww), cred: ww.c.stats.cred });
+    ww.c.close();
+    // S4 direkte Auswahl in W ohne Weiterleitung, mit Wiederholung: Sitzung bleibt
+    hit = 0;
+    const d = await openWith(V, { url: 'https://site.test/v.mp4', mutate: once503 });
+    const d0 = await seekRetry(d);
+    check('S4 direkt gewählte Quelle in W: Sitzung auch bei Wiederholung und Sprung', d.S.log.length > d0 + 1 && creds(d).every((c) => c === 'same-origin') && d.c.stats.retries === 1,
+      { creds: creds(d), retries: d.c.stats.retries });
+    d.c.close();
+    // S5 anderer Port derselben Site = fremde Origin: anonym, auch nach Rückleitung in die Seiten-Origin
+    const pt = await openWith(V, { url: 'https://site.test:8443/v.mp4' });
+    await until(() => pt.S.log.length >= 3);
+    const pr = await openWith(V, { url: 'https://site.test:8443/v.mp4', final: 'https://site.test/end.mp4' });
+    await until(() => pr.S.log.length >= 3);
+    check('S5 anderer Port (Origin ≠ Site): anonym; Rückleitung von dort nach W bleibt anonym', creds(pt).every((c) => c === 'omit') && creds(pr).every((c) => c === 'omit'),
+      { port: creds(pt), back: creds(pr) });
+    pt.c.close(); pr.c.close();
+    // S6 W → B: am fremden Ziel anonym (wie bisher)
+    const wb = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://cdn.other.test/end.mp4' });
+    await until(() => wb.S.log.length >= 3);
+    check('S6 W → B: erster Abruf same-origin (fetch sendet am fremden Ziel nichts), alle Folgeabrufe zu B anonym', wb.S.log[0].cred === 'same-origin' && creds(wb, 1).every((c) => c === 'omit'), creds(wb));
+    wb.c.close();
+    // S7 Antworttyp unbekannt nach Weiterleitung: sichere Seite (anonym)
+    const un = await openWith(V, { url: 'https://site.test/a.mp4', final: 'https://site.test/end.mp4', rtype: null });
+    await until(() => un.S.log.length >= 3);
+    check('S7 Weiterleitung mit unbekanntem Antworttyp: danach anonym', creds(un, 1).every((c) => c === 'omit'), creds(un));
+    un.c.close();
+    // S8 Ablehnung vor dem ersten angemeldeten Abruf: W verweigert den anonymen Zugriff (403) → abgelehnt, kein zweiter
+    // Versuch, schon gar nicht mit Sitzung
+    const den = await openWith(V, { url: 'https://cdn.other.test/v.mp4', final: 'https://site.test/end.mp4',
+      mutate: (req, r) => { if (req.cred !== 'same-origin' && req.n >= 1) { r.status = 403; delete r.hd['Content-Range']; } } });
+    await until(() => den.ev.fail);
+    await sleep(50);
+    check('S8 anonyme Folge an W abgelehnt (403): Abbruch (access), kein Abruf mit Sitzung, kein weiterer Versuch',
+      den.ev.fail && den.ev.fail.kind === 'access' && creds(den).every((c) => c === 'omit') && den.S.log.length === 2, { fail: den.ev.fail, creds: creds(den) });
   }
   console.log('RESULT h2c_mp4_ctl ' + (fail ? 'FAIL' : 'PASS') + ' ' + pass + '/' + (pass + fail) + (inv ? ' INVALID ' + inv : ''));
   process.exit(fail ? 1 : 0);

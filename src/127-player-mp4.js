@@ -4,18 +4,26 @@
   // H2-SICHERE-WIEDERGABE). Darum erhält Kadris Element nie eine Netzadresse, sondern nur blob: einer eigenen MediaSource,
   // in die ausschließlich geprüfte Daten gelangen:
   //  - Abruf: fetch im Seitenkontext (rawFetch – dieselbe Netzlage wie die eigene Typprobe), Range, höchstens ein Abruf
-  //    gleichzeitig, kein Hintergrund, keine Erweiterungsrechte. Gleiches Origin: credentials 'same-origin' (derselbe,
-  //    schon zulässige Sitzungspfad wie die eigene Probe); fremde Origins: 'omit' (anonym) und nur mit CORS-Freigabe
+  //    gleichzeitig, kein Hintergrund, keine Erweiterungsrechte. Fremde Origins: 'omit' (anonym) und nur mit CORS-Freigabe
   //    einschließlich lesbarer Content-Range. Ein Fehlschlag ändert weder Rechte noch Sitzungsmodus (kein zweiter Weg).
+  //  - Sitzungsmodus (R1): Die höchstens zulässige Betriebsart steht mit der Auswahl fest – nur eine von der Seite direkt
+  //    gewählte Adresse derselben Origin darf 'same-origin' (derselbe, schon zulässige Sitzungspfad wie die eigene Probe).
+  //    Nach der ersten Antwort wird sie endgültig festgelegt (m4credAfter) und gilt für jeden weiteren Teilabruf, jede
+  //    Wiederholung und jeden Sprung dieses Controllers; sie kann nur sinken, nie steigen. Eine Weiterleitung, die
+  //    festgehaltene Endadresse oder eine Rückkehr zur Seiten-Origin (W → B → W) verleiht keine Sitzung: Eine anonym
+  //    begonnene Auswahl bleibt anonym, eine Kette über eine fremde Origin ebenfalls (Antworttyp 'cors' statt 'basic').
+  //    Je Abruf wird zusätzlich die konkrete Zieladresse geprüft (m4credFor). If-Range ist davon getrennt: nur gleiche
+  //    Origin (kein Preflight, keine neuen CORS-Anforderungen) und starker ETag – unabhängig vom Sitzungsmodus.
   //  - Jede Antwort: 206, Content-Range genau wie angefragt, gleiche Gesamtgröße, passende Länge, dieselbe Endadresse (nach
   //    dem ersten Abruf festgehalten, danach redirect 'error'), gleicher Typ und gleiche Validatoren (ETag, Last-Modified).
   //    Gleiches Origin mit starkem ETag zusätzlich If-Range (geänderte Datei → 200 → sofort abgebrochen). 200 auf die erste
   //    Anfrage (Range ignoriert) → Körper sofort verworfen, kein weiteres Lesen.
-  //    Ohne Validatoren bleibt die Bindung an die Version: Endadresse, Gesamtgröße, Typ und die Struktur jeder gelesenen
+  //    Ohne Validatoren bleibt nur eine Strukturbindung: Endadresse, Gesamtgröße, Typ und die Struktur jeder gelesenen
   //    Stelle (Fragmente: vollständiger moof/mdat-Abgleich; progressiv: Kadri erzeugt Init, moof und mdat-Kopf selbst aus
-  //    dem einmal gelesenen Index, aus der Datei stammen nur Probendaten an geprüften Stellen). Eine gleich große, an
-  //    derselben Adresse ausgetauschte Datei kann dann nur falsche Probendaten liefern (Dekoderfehler → Abbruch), nie einen
-  //    anderen Container oder eine Liste an den Player.
+  //    dem einmal gelesenen Index, aus der Datei stammen nur Probendaten an geprüften Stellen). Das verhindert einen
+  //    anderen Container oder eine Liste am Player, ist aber KEINE Versionsidentität: Eine gleich große, gleich aufgebaute
+  //    andere Datei an derselben Adresse kann unbemerkt weiterspielen (Audit-Fall „mix“). Strikte Identität gibt es nur
+  //    mit starkem Validator; das ist eine eigene Produktentscheidung (Bericht H2C-R1-SESSION-CONTINUITY).
   //  - MP4-Struktur ist nicht vertrauenswürdig: Größen, Offsets, Tabellen, Zeitachsen, Schachtelung, Anzahlen, externe
   //    Datenverweise (dref, esds-URL), Verschlüsselung und Codecs werden geprüft, bevor etwas genutzt wird. HLS-Listen,
   //    MPDs und WebM werden erkannt und nie übergeben.
@@ -633,6 +641,15 @@
       typeof AbortController === 'function' && typeof URL.createObjectURL === 'function';
   }
   function m4sameOrigin(u) { try { return new URL(u).origin === location.origin; } catch (e) { return false; } }
+  // R1: Sitzungsmodus. Obergrenze aus der Auswahl (sess), danach nur sinkend. Origin, nicht Site: anderer Port = fremd.
+  function m4credFor(cred, target) { return cred === 'same-origin' && m4sameOrigin(target) ? 'same-origin' : 'omit'; }
+  // Nach der ersten (ggf. weitergeleiteten) Antwort: Sitzung nur, wenn sie erlaubt war, die Endadresse dieselbe Origin hat
+  // und die ganze Kette in ihr blieb – über eine fremde Origin hinweg liefert fetch den Typ 'cors' und hat die Sitzung auf
+  // dem letzten Schritt schon nicht mehr gesendet. Unbekannter Typ nach Weiterleitung: anonym (die sichere Seite).
+  function m4credAfter(cred, fin, r) {
+    if (cred !== 'same-origin' || !m4sameOrigin(fin)) return 'omit';
+    return r.type === 'basic' || (!r.redirected && r.type === undefined) ? 'same-origin' : 'omit';
+  }
   // hooks: allowed(url) – gilt dieser Ladeschritt und ist die Adresse zulässig; onReady(); onFail(why, kind);
   // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
   // registriert den Controller zuerst als gültigen Ladeschritt – allowed() ist schon beim ersten Abruf maßgeblich.
@@ -640,8 +657,10 @@
     constructor(v, url, hooks) {
       this.v = v; this.url = url; this.h = hooks || {};
       this.stats = { state: 'prüft', path: '', why: '', kind: '', requests: 0, read: 0, appended: 0, retries: 0, seeks: 0,
-        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '' };
+        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '' };
       this.dead = false; this.epoch = 0; this.ac = null; this.inflight = 0; this.final = ''; this.total = 0; this.val = null;
+      // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller
+      this.sess = m4sameOrigin(url); this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
       this.onSeeking = () => this.seeking();
@@ -664,8 +683,10 @@
       if (!f) throw m4no('kein Abruf möglich', 'access');
       if (!this.live(ep)) throw m4abort();
       if (!this.h.allowed(target)) throw m4no('Quelle nicht mehr zulässig', 'stale');
-      const same = m4sameOrigin(target), headers = { Range: 'bytes=' + lo + '-' + (hi - 1) };
-      if (!first && same && this.val && this.val.strong) headers['If-Range'] = this.val.etag;
+      const headers = { Range: 'bytes=' + lo + '-' + (hi - 1) };
+      const cred = m4credFor(this.cred, target);   // R1: festgelegter Modus, zusätzlich gegen das konkrete Ziel geprüft
+      // If-Range getrennt von den Anmeldedaten: nur gleiche Origin (kein Preflight) und starker ETag
+      if (!first && m4sameOrigin(target) && this.val && this.val.strong) headers['If-Range'] = this.val.etag;
       const ac = new AbortController();
       let timedOut = false, r = null;
       const tm = setTimeout(() => { timedOut = true; try { ac.abort(); } catch (e) {} }, MP4C.timeout);
@@ -674,7 +695,7 @@
       const drop = () => { try { if (r && r.body && !r.bodyUsed) r.body.cancel(); } catch (e) {} };
       try {
         try {
-          r = await f(target, { method: 'GET', headers: headers, credentials: same ? 'same-origin' : 'omit', cache: 'no-store',
+          r = await f(target, { method: 'GET', headers: headers, credentials: cred, cache: 'no-store',
             redirect: first ? 'follow' : 'error', mode: 'cors', signal: ac.signal });
         } catch (e) {
           if (timedOut) throw m4no('Zeitüberschreitung', 'transient');
@@ -691,6 +712,8 @@
           const fin = r.url || target;
           if (!mediaUrlOk(fin) || !this.h.allowed(fin)) { drop(); throw m4no('Weiterleitung zu einer nicht zulässigen Adresse', 'access'); }
           this.final = fin;   // ab jetzt nur diese Adresse, ohne Weiterleitung
+          this.cred = m4credAfter(cred, fin, r);   // R1: endgültig; kann nur sinken (nie mehr als beim ersten Abruf)
+          this.stats.cred = this.cred === 'same-origin' ? 'sitzung' : 'anonym';
         } else if (r.url && r.url !== target) { drop(); throw m4no('Antwort von einer anderen Adresse', 'changed'); }
         const typ = (r.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim();
         if (/mpegurl/.test(typ)) { drop(); throw m4no('HLS-Liste statt MP4', 'hls'); }
