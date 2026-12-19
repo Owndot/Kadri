@@ -42,7 +42,7 @@ class M(http.server.BaseHTTPRequestHandler):
         # Öffentliche Gerätetestseite unverändert aus dem Repository (Seite, hls.js, HLS-Material, 60-s-MP4): hier, weil der
         # Desktop-Harness des Helfers nur diesen Testport erlaubt
         static = None
-        if u.path.startswith(('/public/', '/hls/')) or u.path == '/hls.min.js':
+        if u.path.startswith(('/public/', '/hls/')) or u.path in ('/hls.min.js', '/mp4.html'):
             fp = os.path.normpath(os.path.join(WEB, u.path.lstrip('/')))
             if not fp.startswith(WEB + os.sep) or not os.path.isfile(fp):
                 self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
@@ -306,7 +306,9 @@ with sync_playwright() as p:
     close_player(pg)
 
     # ---------- Seite verlangt Anmeldung (Cookie der Seite): kontrollierter Fehler, kein anderer Weg ----------
-    player(pg, page('/videos/login.mp4?auth=1&token=SECRET-C', login=True))
+    # Nur in diesem Fall ist eine Sitzung zum Abspielen nötig. Die Testseite
+    # liegt dafür auf der Medien-Origin. Keine Ausnahme für fremde Origins.
+    player(pg, page('/videos/login.mp4?auth=1&token=SECRET-C', login=True).replace(B, 'http://127.0.0.1:8791/', 1))
     start_item(pg, '/videos/login.mp4', 'Anmeldung')
     check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server verlangt Anmeldung', 15), toasts(pg))
     lb = [x for x in MHITS if x['path'] == '/videos/login.mp4']

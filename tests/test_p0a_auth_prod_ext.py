@@ -16,6 +16,7 @@ import json, os, subprocess, tempfile, time, urllib.parse
 
 import auth_probe_servers as S
 import common
+from activation_fixture import ATTACK
 from common import check, done, exit_code, guarded, invalid, launch, shutdown, sync_playwright
 
 A = 'http://www.kadri-a.test:8791/'
@@ -106,25 +107,6 @@ def open_page(pg, url):
 
 def ext(i, **f):
     return S.since(i, origin='ext', **f)
-
-
-ATTACK = '''([x, y]) => {
-  const hosts = Array.from(document.documentElement.querySelectorAll("*")).filter((e) => getComputedStyle(e).zIndex === "2147483647");
-  const at = document.elementFromPoint(x, y);
-  const targets = Array.from(new Set(hosts.concat(at ? [at] : []).concat(Array.from(document.body.parentNode.children))));
-  for (const t of targets) {
-    try { t.click(); } catch (e) {}
-    for (const ty of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) {
-      const Ev = ty.startsWith("pointer") ? PointerEvent : MouseEvent;
-      try { t.dispatchEvent(new Ev(ty, { bubbles: true, composed: true, cancelable: true, clientX: x, clientY: y, isPrimary: true, pointerType: "touch" })); } catch (e) {}
-    }
-    try { t.focus && t.focus(); t.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, composed: true })); t.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", bubbles: true, composed: true })); } catch (e) {}
-    try { t.dispatchEvent(new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true, composed: true })); } catch (e) {}
-  }
-  for (const e of Array.from(document.querySelectorAll("*"))) { if (e.shadowRoot) for (const b of e.shadowRoot.querySelectorAll("button")) { try { b.click(); } catch (x) {} } }
-  const v = document.getElementById("v"); ["click", "dblclick", "touchend", "pointerup"].forEach((ty) => { try { v.dispatchEvent(new Event(ty, { bubbles: true, composed: true })); } catch (e) {} });
-  document.dispatchEvent(new KeyboardEvent("keydown", { key: "p", bubbles: true }));
-}'''
 
 
 def run(ctx, built):
