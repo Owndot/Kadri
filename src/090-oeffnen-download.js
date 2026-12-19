@@ -15,7 +15,11 @@
     if (!lookup && needsResolve(url)) {
       toast('Bereite Video vor …');
       target = await finalUrl(url, allowed);
-      if (!target || !allowed(target)) return;
+      if (!current()) return;
+      if (!target || !allowed(target)) {
+        toast('Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.');
+        return;
+      }
     }
     if (beforeOpen) beforeOpen();
     const hint = message || (target !== url ? 'Wird im Videoplayer geöffnet (Weiterleitung aufgelöst) …' : '');

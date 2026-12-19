@@ -255,6 +255,7 @@
     'Gespiegelt': 'Mirrored', 'Kadri steuert dieses Seitenvideo nicht': 'Kadri doesn’t control this page video',
     'MP4 nicht kontrolliert abspielbar': 'MP4 can’t be played in controlled mode', 'fremde Quelle ohne Freigabe: weder lesbar noch spiegelbar': 'other site’s video without permission: neither readable nor mirrorable',
     'Dieses Video gibt es hier nur mit getrennter Bild- und Tonspur': 'This video only exists with separate video and audio here',
+    'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.': 'Could not verify the video address. App was not opened.',
     'Bereite Video vor …': 'Preparing video …', 'Erkenne Video …': 'Detecting video …', 'Bereite Download vor …': 'Preparing download …',
     'Download wird vorbereitet …': 'Preparing download …', 'Suche die Videodatei …': 'Looking for the video file …',
     'Suche MP4 mit Ton …': 'Looking for MP4 with sound …', 'Suche HD-Version …': 'Looking for HD version …',

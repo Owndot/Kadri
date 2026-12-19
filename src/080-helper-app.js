@@ -580,16 +580,22 @@
   function finalUrlGM(u, xhr) {
     return new Promise((resolve) => {
       let done = false, req = null;
-      const desc = (st, f) => 'HTTP ' + st + (f && f !== u ? ' → ' + hostOf(f) : ' (keine Weiterleitung)');
+      // Kopfmeldung und readyState 4 sind keine Erfolgsbestätigung. Erst
+      // onload folgt im Prelude auf „done“. Fehler tragen oft die Start-URL.
       const finish = (f, info) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
         lastResolve = info;
-        try { req && req.abort && req.abort(); } catch (e) {}
-        resolve(f || u);
+        resolve(f);
       };
-      const timer = setTimeout(() => finish(u, 'Zeitüberschreitung'), 4000);
+      const expired = () => {
+        if (done) return;
+        finish('', 'Zeitüberschreitung');
+        try { req && req.abort && req.abort(); } catch (e) {}
+      };
+      const deadline = performance.now() + 4000;
+      const timer = setTimeout(expired, 4000);
       try {
         req = xhr({
           method: 'GET',
@@ -599,42 +605,28 @@
           url: u,
           headers: { Range: 'bytes=0-1', Referer: mediaReferrer(u) },   // wie der Web-Player der Seite
           timeout: 4000,
-          onreadystatechange: (r) => { if (r && r.readyState >= 2 && r.finalUrl) finish(r.finalUrl, desc(r.status, r.finalUrl)); },
-          onload: (r) => finish((r && r.finalUrl) || u, desc(r && r.status, r && r.finalUrl)),
-          onerror: (r) => finish(u, (typeof hdlDiagErr === 'function' && hdlDiagErr(r)) || 'Anfrage abgelehnt'),
-          ontimeout: () => finish(u, 'Zeitüberschreitung'),
+          onload: (r) => {
+            if (done) return;
+            if (performance.now() >= deadline) return expired();
+            if (!r || r.error || r.kadriError || (r.readyState != null && r.readyState !== 4) ||
+                (r.status !== 200 && r.status !== 206) || !mediaUrlOk(r.finalUrl)) {
+              return finish('', 'Keine gültige Antwort');
+            }
+            finish(r.finalUrl, 'HTTP ' + r.status + (r.finalUrl !== u ? ' → ' + hostOf(r.finalUrl) : ' (keine Weiterleitung)'));
+          },
+          onerror: (r) => finish('', (typeof hdlDiagErr === 'function' && hdlDiagErr(r)) || 'Anfrage abgelehnt'),
+          onabort: () => finish('', 'Abgebrochen'),
+          ontimeout: expired,
         });
-      } catch (e) { finish(u, 'nicht möglich'); }
+      } catch (e) { finish('', 'nicht möglich'); }
     });
   }
 
-  // Datei mit den Angaben der Seite anfragen (nur 2 Bytes) und die Endadresse nach Weiterleitungen nehmen
+  // Datei mit den Angaben der Seite anfragen. Ohne Brücke kein Ersatzabruf.
   async function finalUrl(u, allowed) {
     if (allowed && !allowed(u)) return '';
     const xhr = gmXhr();
-    if (xhr) {
-      const f = await finalUrlGM(u, xhr);
-      return !allowed || allowed(f) ? f : '';
-    }
-    // Ein fehlender Erweiterungskanal darf keinen ungeschützten Seitenabruf auslösen.
-    if (IS_KADRI) { lastResolve = 'Brücke nicht verfügbar'; return ''; }
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 2500);
-    try {
-      const res = await fetch(u, {
-        headers: { Range: 'bytes=0-1' }, referrerPolicy: 'strict-origin-when-cross-origin',
-        credentials: 'include',
-        cache: 'no-store',
-        signal: ctl ? ctl.signal : undefined,
-      });
-      clearTimeout(timer);
-      const f = res.url || u;
-      lastResolve = 'HTTP ' + res.status + (f !== u ? ' → ' + hostOf(f) : ' (keine Weiterleitung)');
-      try { ctl && ctl.abort(); } catch (e) {}
-      return !allowed || allowed(f) ? f : '';
-    } catch (e) {
-      clearTimeout(timer);
-      lastResolve = 'nicht möglich';
-      return !allowed || allowed(u) ? u : '';
-    }
+    if (!xhr) { lastResolve = 'Brücke nicht verfügbar'; return ''; }
+    const f = await finalUrlGM(u, xhr);
+    return f && (!allowed || allowed(f)) ? f : '';
   }

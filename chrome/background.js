@@ -630,6 +630,28 @@ api.runtime.onConnect.addListener((port) => {
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz', code: 'boundary' }); return; } } catch (e) {}
       if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
+      // Der App-Auftrag wartet auf den Abschluss. Bei ignorierter Range
+      // weder den Film puffern noch eine unvollständige Antwort bestätigen.
+      if (m.purpose === 'player-resolve' && headers.Range === 'bytes=0-1') {
+        const limit = 65536;
+        const reject = () => {
+          ac.abort();
+          post({ t: 'error', timeout: false, msg: 'Keine gültige Medienantwort', code: 'network' });
+        };
+        if (!res.url || (res.status !== 200 && res.status !== 206) ||
+            +res.headers.get('content-length') > limit || !res.body) return reject();
+        const rd = res.body.getReader();
+        let bytes = 0;
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          bytes += value.byteLength;
+          if (bytes > limit) return reject();
+        }
+        if (!bytes || ac.signal.aborted) return reject();
+        post({ t: 'done', status: res.status, statusText: res.statusText, finalUrl: res.url, text: '' });
+        return;
+      }
       const hdr = [];
       res.headers.forEach((v, k) => hdr.push(k + ': ' + v));
       const head = { status: res.status, statusText: res.statusText, finalUrl: res.url || m.url, headers: hdr.join('\r\n'), type: res.headers.get('content-type') || '' };
