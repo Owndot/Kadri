@@ -1,0 +1,77 @@
+4a75f97 segment
+Auswahl 4261
+CDP Fetch/film Fetch/film XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+FAIL kein Sitzungsversand nach MP4
+FAIL Sperre W vor Versand
+segment [[1695, "B", "master", "page", 0, 200], [1718, "W", "blobdata", "page", 1, 200], [2859, "W", "get_media", "adapter", 1, 200], [4586, "B", "film", "probe", 0, 206], [4608, "B", "film", "ctl", 0, 401], [4698, "B", "master", "hls", 0, 200], [4713, "B", "level", "hls", 0, 200], [4727, "W", "part", "hls", 1, 200], [6292, "B", "master", "hls", 0, 200], [6313, "B", "level", "hls", 0, 200], [6319, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 0 von 2
+
+5b15ea6 segment
+Auswahl 4227
+CDP Fetch/film Fetch/film Fetch/master Fetch/level Fetch/part Fetch/master Fetch/level Fetch/part
+OK   kein Sitzungsversand nach MP4
+FAIL Sperre W vor Versand
+segment [[1604, "B", "master", "page", 0, 200], [1630, "W", "blobdata", "page", 1, 200], [2832, "W", "get_media", "adapter", 1, 200], [4521, "B", "film", "probe", 0, 206], [4545, "B", "film", "ctl", 0, 401], [4631, "B", "master", "hls", 0, 200], [4648, "B", "level", "hls", 0, 200], [4700, "W", "part", "hls", 0, 200], [6299, "B", "master", "hls", 0, 200], [6312, "B", "level", "hls", 0, 200], [6321, "W", "part", "hls", 0, 200]]
+ERGEBNIS: 1 von 2
+
+4a75f97 master
+Auswahl 3895
+CDP Fetch/film Fetch/film
+OK   kein Sitzungsversand nach MP4
+OK   Sperre W vor Versand
+master [[1306, "W", "master", "page", 1, 200], [1341, "W", "blobdata", "page", 1, 200], [2499, "W", "get_media", "adapter", 1, 200], [4241, "B", "film", "probe", 0, 206], [4288, "B", "film", "ctl", 0, 401]]
+ERGEBNIS: 2 von 2
+
+5b15ea6 master
+Auswahl 3868
+CDP Fetch/film Fetch/film Fetch/master Fetch/level Fetch/part Fetch/master Fetch/level Fetch/part
+OK   kein Sitzungsversand nach MP4
+FAIL Sperre W vor Versand
+master [[1244, "W", "master", "page", 1, 200], [1321, "W", "blobdata", "page", 1, 200], [2473, "W", "get_media", "adapter", 1, 200], [4177, "B", "film", "probe", 0, 206], [4209, "B", "film", "ctl", 0, 401], [4318, "W", "master", "hls", 0, 200], [4331, "W", "level", "hls", 0, 200], [4344, "W", "part", "hls", 0, 200], [5912, "W", "master", "hls", 0, 200], [5927, "W", "level", "hls", 0, 200], [5932, "W", "part", "hls", 0, 200]]
+ERGEBNIS: 1 von 2
+
+4a75f97 variant
+Auswahl 3746
+CDP Fetch/film Fetch/film XHR/master
+OK   kein Sitzungsversand nach MP4
+OK   Sperre W vor Versand
+variant [[1200, "B", "master", "page", 0, 200], [1212, "W", "blobdata", "page", 1, 200], [2340, "W", "get_media", "adapter", 1, 200], [4035, "B", "film", "probe", 0, 206], [4056, "B", "film", "ctl", 0, 401], [4118, "B", "master", "hls", 0, 200]]
+ERGEBNIS: 2 von 2
+
+5b15ea6 variant
+Auswahl 3602
+CDP Fetch/film Fetch/film Fetch/master Fetch/level Fetch/part Fetch/master Fetch/level Fetch/part
+OK   kein Sitzungsversand nach MP4
+FAIL Sperre W vor Versand
+variant [[991, "B", "master", "page", 0, 200], [1009, "W", "blobdata", "page", 1, 200], [2202, "W", "get_media", "adapter", 1, 200], [3893, "B", "film", "probe", 0, 206], [3919, "B", "film", "ctl", 0, 401], [3993, "B", "master", "hls", 0, 200], [4002, "W", "level", "hls", 0, 200], [4016, "W", "part", "hls", 0, 200], [5564, "B", "master", "hls", 0, 200], [5571, "W", "level", "hls", 0, 200], [5577, "W", "part", "hls", 0, 200]]
+ERGEBNIS: 1 von 2
+
+4a75f97 fresh
+Auswahl 4089
+CDP XHR/master XHR/level XHR/part XHR/master XHR/level XHR/part
+Bild 7771 blau
+OK   HLS direkt
+fresh [[1501, "W", "master", "page", 1, 200], [1534, "W", "blobdata", "page", 1, 200], [2684, "W", "get_media", "adapter", 1, 200], [4481, "W", "master", "hls", 1, 200], [4507, "W", "level", "hls", 1, 200], [4517, "W", "part", "hls", 1, 200], [6063, "W", "master", "hls", 1, 200], [6074, "W", "level", "hls", 1, 200], [6080, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 1 von 1
+
+5b15ea6 fresh
+Auswahl 3647
+CDP Fetch/master Fetch/level Fetch/part Fetch/master Fetch/level Fetch/part
+Bild 7313 blau
+OK   HLS direkt
+fresh [[1054, "W", "master", "page", 1, 200], [1069, "W", "blobdata", "page", 1, 200], [2254, "W", "get_media", "adapter", 1, 200], [4020, "W", "master", "hls", 1, 200], [4039, "W", "level", "hls", 1, 200], [4049, "W", "part", "hls", 1, 200], [5587, "W", "master", "hls", 1, 200], [5596, "W", "level", "hls", 1, 200], [5620, "W", "part", "hls", 1, 200]]
+ERGEBNIS: 1 von 1
+
+4a75f97 full
+Auswahl 3625
+FAIL kein zweiter Vollabruf
+OK   bleibt anonym
+full [[1002, "W", "blobdata", "page", 1, 200], [2236, "W", "get_media", "adapter", 1, 200], [3912, "B", "film", "probe", 0, 200], [3933, "B", "film", "ctl", 0, 200]]
+ERGEBNIS: 1 von 2
+
+5b15ea6 full
+Auswahl 3679
+OK   kein zweiter Vollabruf
+OK   bleibt anonym
+full [[1059, "W", "blobdata", "page", 1, 200], [2297, "W", "get_media", "adapter", 1, 200], [3982, "B", "film", "probe", 0, 200]]
+ERGEBNIS: 2 von 2

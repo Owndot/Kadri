@@ -1,0 +1,418 @@
+I  Eigene Produktläufe in ms ab Fallstart. b = Basis, alle übrigen Kandidat.
+
+ last-range ERGEBNIS: 2 von 3
+  Tipp 3399
+  Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED']
+  Worker [["list.mp4", true]]
+  Bild rot CDP Fetch-film.mp4/2 Fetch-list.mp4/2 Fetch-level.m3u8 Fetch-part.ts Fetch-list.mp4 Fetch-level.m3u8 Fetch-part.ts
+  FAIL keine neue Sitzung
+  W list.mp4 page + 200 759
+  B film.mp4 page - 200 805
+  W blobdata page + 200 853
+  B film.mp4 probe - 206 3701
+  B film.mp4 ctl - 401 3721
+  W list.mp4 probe - 206 3727
+  W list.mp4 hls - 200 3842
+  W level.m3u8 hls - 200 3902
+  W part.ts hls - 200 3998
+  W list.mp4 resolve + 206 4227
+  W list.mp4 hls - 200 5670
+  W level.m3u8 hls - 200 5716
+  W part.ts hls - 200 5736
+
+ z-range ERGEBNIS: 2 von 3
+  Tipp 3762
+  Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED']
+  Worker [["list.mp4", true]]
+  Bild rot CDP Fetch-film.mp4/2 Fetch-list.mp4/2 Fetch-level.m3u8 Fetch-part.ts Fetch-list.mp4 Fetch-level.m3u8 Fetch-part.ts
+  FAIL keine neue Sitzung
+  W list.mp4 page + 200 1162
+  B film.mp4 page - 200 1178
+  W blobdata page + 200 1194
+  B film.mp4 probe - 206 4065
+  B film.mp4 ctl - 401 4114
+  W list.mp4 probe - 206 4130
+  W list.mp4 hls - 200 4185
+  W level.m3u8 hls - 200 4199
+  W part.ts hls - 200 4266
+  W list.mp4 resolve + 206 4488
+  W list.mp4 hls - 200 5906
+  W level.m3u8 hls - 200 5912
+  W part.ts hls - 200 5961
+
+ k-label ERGEBNIS: 2 von 3
+  Tipp 3650
+  Worker [["list.mp4", true]]
+  Bild rot CDP Fetch-film.mp4/2 Fetch-list.mp4/2 Fetch-level.m3u8 Fetch-part.ts Fetch-list.mp4 Fetch-level.m3u8 Fetch-part.ts
+  FAIL keine neue Sitzung
+  W list.mp4 page + 200 1029
+  B film.mp4 page - 200 1062
+  W blobdata page + 200 1113
+  B film.mp4 probe - 206 3940
+  B film.mp4 ctl - 401 3959
+  W list.mp4 probe - 200 3966
+  W list.mp4 hls - 200 4021
+  W level.m3u8 hls - 200 4047
+  W part.ts hls - 200 4132
+  W list.mp4 resolve + 200 4351
+  W list.mp4 hls - 200 5817
+  W level.m3u8 hls - 200 5827
+  W part.ts hls - 200 5876
+
+ b-range STATUS: PASS 0, FAIL 0, INVALID 1, NICHT AUSGEFÜHRT 0
+  Tipp 3530
+  Worker []
+  Bild - CDP Fetch-film.mp4/2 Fetch-list.mp4
+  INVALID range  – HLS-Segment
+  W list.mp4 page + 200 927
+  B film.mp4 page - 200 945
+  W blobdata page + 200 993
+  B film.mp4 probe - 206 3857
+  B film.mp4 ctl - 401 3876
+  W list.mp4 probe - 206 3884
+
+ b-mixed ERGEBNIS: 1 von 3
+  Tipp 3414
+  Worker [["list.mp4", true]]
+  Bild blau CDP Fetch-list.mp4 XHR-list.mp4 XHR-level.m3u8 XHR-part.ts XHR-list.mp4 XHR-level.m3u8 XHR-part.ts
+  FAIL keine neue Sitzung
+  FAIL Gastbild
+  W list.mp4 page + 200 834
+  W blobdata page + 200 867
+  W list.mp4 probe + 206 3711
+  W list.mp4 hls + 200 3779
+  B level.m3u8 hls - 200 3786
+  W part.ts hls + 200 3797
+  W list.mp4 resolve + 206 3894
+  W list.mp4 hls + 200 5387
+  B level.m3u8 hls - 200 5395
+  W part.ts hls + 200 5400
+
+ k-mixed ERGEBNIS: 2 von 3
+  Tipp 3633
+  Worker [["list.mp4", true]]
+  Bild rot CDP Fetch-list.mp4/2 Fetch-level.m3u8 Fetch-part.ts Fetch-list.mp4 Fetch-level.m3u8 Fetch-part.ts
+  FAIL keine neue Sitzung
+  W list.mp4 page + 200 1053
+  W blobdata page + 200 1066
+  W list.mp4 probe + 206 3928
+  W list.mp4 hls + 200 4017
+  B level.m3u8 hls - 200 4034
+  W part.ts hls - 200 4048
+  W list.mp4 resolve + 206 4262
+  W list.mp4 hls - 200 5665
+  B level.m3u8 hls - 200 5673
+  W part.ts hls - 200 5678
+
+ k-suffix ERGEBNIS: 3 von 3
+  Tipp 5014
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts
+  W master.m3u8 page + 200 2185
+  W blobdata page + 200 2346
+  W master.m3u8 hls + 200 5417
+  B level.m3u8 hls - 200 5437
+  W part.ts hls - 200 5455
+  W master.m3u8 hls - 200 7066
+  B level.m3u8 hls - 200 7074
+  W part.ts hls - 200 7080
+
+ k-direct ERGEBNIS: 2 von 2
+  Tipp 4834
+  Worker [["list.mp4", true]]
+  Bild blau CDP Fetch-list.mp4/2 Fetch-level.m3u8 Fetch-part.ts Fetch-list.mp4 Fetch-level.m3u8 Fetch-part.ts
+  W list.mp4 page + 200 1939
+  W blobdata page + 200 2019
+  W list.mp4 probe + 200 5746
+  W list.mp4 hls + 200 6248
+  W level.m3u8 hls + 200 6319
+  W part.ts hls + 200 6433
+  W list.mp4 resolve + 200 6851
+  W list.mp4 hls + 200 8278
+  W level.m3u8 hls + 200 8286
+  W part.ts hls + 200 8342
+
+ last-preview ERGEBNIS: 3 von 3
+  Tipp 4112
+  Fehler []
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-high.m3u8 Fetch-high.ts Fetch-master.m3u8 Fetch-low.m3u8 Fetch-low.ts
+  B master.m3u8 page - 200 1428
+  W blobdata page + 200 1529
+  B master.m3u8 hls - 200 4499
+  W high.m3u8 hls - 200 4511
+  W high.ts hls - 200 4521
+  B master.m3u8 hls - 200 6121
+  W low.m3u8 hls - 200 6128
+  W low.ts hls - 200 6180
+
+ last-quality ERGEBNIS: 3 von 3
+  Tipp 3972
+  Qualität 8546 144p
+  Fehler []
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-high.m3u8 Fetch-high.ts Fetch-master.m3u8 Fetch-low.m3u8 Fetch-low.ts Fetch-low.m3u8 Fetch-low.ts
+  B master.m3u8 page - 200 1319
+  W blobdata page + 200 1367
+  B master.m3u8 hls - 200 4376
+  W high.m3u8 hls - 200 4387
+  W high.ts hls - 200 4399
+  B master.m3u8 hls - 200 5985
+  W low.m3u8 hls - 200 5994
+  W low.ts hls - 200 5999
+  W low.m3u8 hls - 200 8918
+  W low.ts hls - 200 8963
+
+ last-audio ERGEBNIS: 3 von 3
+  Tipp 4018
+  Fehler []
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-audio.m3u8 Fetch-picture.ts Fetch-sound.ts Fetch-master.m3u8 Fetch-level.m3u8 Fetch-audio.m3u8 Fetch-picture.ts Fetch-sound.ts
+  B master.m3u8 page - 200 1384
+  W blobdata page + 200 1447
+  B master.m3u8 hls - 200 4385
+  W level.m3u8 hls - 200 4395
+  W audio.m3u8 hls - 200 4397
+  W picture.ts hls - 200 4406
+  W sound.ts hls - 200 4414
+  B master.m3u8 hls - 200 6062
+  W level.m3u8 hls - 200 6074
+  W audio.m3u8 hls - 200 6075
+  W picture.ts hls - 200 6080
+  W sound.ts hls - 200 6088
+
+ x-live ERGEBNIS: 3 von 3
+  Tipp 3440
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-init.mp4 Fetch-unit1.m4s Fetch-unit2.m4s Fetch-unit3.m4s Fetch-unit4.m4s Fetch-unit5.m4s Fetch-master.m3u8 Fetch-level.m3u8 Fetch-init.mp4 Fetch-unit4.m4s Fetch-unit1.m4s Fetch-unit2.m4s Fetch-unit3.m4s Fetch-unit5.m4s Fetch-unit6.m4s Fetch-level.m3u8 Fetch-unit1.m4s Fetch-unit6.m4s Fetch-unit7.m4s Fetch-level.m3u8 Fetch-unit7.m4s Fetch-level.m3u8 Fetch-unit8.m4s Fetch-unit9.m4s Fetch-level.m3u8/2 Fetch-unit10.m4s
+  B master.m3u8 page - 200 861
+  W blobdata page + 200 908
+  B master.m3u8 hls - 200 3770
+  W level.m3u8 hls - 200 3781
+  W init.mp4 hls - 200 3798
+  W unit1.m4s hls - 200 3799
+  W unit2.m4s hls - 200 3856
+  W unit3.m4s hls - 200 3911
+  W unit4.m4s hls - 200 3987
+  W unit5.m4s hls - 200 4042
+  B master.m3u8 hls - 200 5369
+  W level.m3u8 hls - 200 5378
+  W init.mp4 hls - 200 5384
+  W unit4.m4s hls - 200 5390
+  W unit1.m4s hls - 200 5441
+  W unit2.m4s hls - 200 5496
+  W unit3.m4s hls - 200 5550
+  W unit5.m4s hls - 200 5608
+  W unit6.m4s hls - 200 5665
+  W level.m3u8 hls - 200 5790
+  W unit1.m4s hls - 200 5801
+  W unit6.m4s hls - 200 5807
+  W unit7.m4s hls - 200 5816
+  W level.m3u8 hls - 200 7378
+  W unit7.m4s hls - 200 7383
+  W level.m3u8 hls - 200 7781
+  W unit8.m4s hls - 200 7791
+  W unit9.m4s hls - 200 7839
+  W level.m3u8 hls - 200 9397,9800
+  W unit10.m4s hls - 200 9824
+
+ new-ll ERGEBNIS: 3 von 3
+  Tipp 3974
+  Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED']
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-init.mp4 Fetch-part1.m4s Fetch-part2.m4s Fetch-part3.m4s Fetch-part4.m4s Fetch-part5.m4s Fetch-master.m3u8 Fetch-level.m3u8 Fetch-init.mp4 Fetch-part5.m4s Fetch-unit1.m4s Fetch-level.m3u8 Fetch-part2.m4s Fetch-part3.m4s Fetch-part4.m4s Fetch-part6.m4s/2 Fetch-part7.m4s Fetch-part2.m4s Fetch-part4.m4s Fetch-unit1.m4s Fetch-level.m3u8 Fetch-part7.m4s Fetch-level.m3u8 Fetch-part8.m4s Fetch-part9.m4s Fetch-level.m3u8/2 Fetch-unit10.m4s
+  B master.m3u8 page - 200 965
+  W blobdata page + 200 1029
+  B master.m3u8 hls - 200 4351
+  W level.m3u8 hls - 200 4365
+  W init.mp4 hls - 200 4380
+  W part1.m4s hls - 200 4427
+  W part2.m4s hls - 200 4483
+  W part3.m4s hls - 200 4529
+  W part4.m4s hls - 200 4580
+  W part5.m4s hls - 200 4635
+  B master.m3u8 hls - 200 5998
+  W level.m3u8 hls - 200 6032
+  W init.mp4 hls - 200 6253
+  W part5.m4s hls - 200 6262
+  W unit1.m4s hls - 200 6355
+  W level.m3u8 hls - 200 6365
+  W part3.m4s hls - 200 6373
+  W part4.m4s hls - 200 6381
+  W part6.m4s hls - 200 6411,6417
+  W part7.m4s hls - 200 6423
+  W part2.m4s hls - 200 6465
+  W part4.m4s hls - 200 6521
+  W unit1.m4s hls - 200 6575
+  W level.m3u8 hls - 200 8024
+  W part7.m4s hls - 200 8031
+  W level.m3u8 hls - 200 8388
+  W part8.m4s hls - 200 8666
+  W part9.m4s hls - 200 8673
+  W level.m3u8 hls - 200 10037,10367
+  W unit10.m4s hls - 200 10378
+
+ x-key ERGEBNIS: 2 von 2
+  Tipp 4333
+  Worker []
+  Bild - CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-start.bin Fetch-enc.ts Fetch-start.bin/8
+  W master.m3u8 page + 200 1542
+  W blobdata page + 200 1662
+  W master.m3u8 hls + 200 4666
+  W level.m3u8 hls + 200 4680
+  W start.bin hls + 302 4732
+  W enc.ts hls + 200 4733
+  W start.bin hls + 302 5742,6757,7764,8769,9773,10783,11788,12795
+
+ x-jump ERGEBNIS: 2 von 2
+  Tipp 3429
+  Worker []
+  Bild - CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-start.ts
+  W master.m3u8 page + 200 878
+  W blobdata page + 200 893
+  W master.m3u8 hls + 200 3845
+  W level.m3u8 hls + 200 3857
+  W start.ts hls + 302 3911
+
+ x-retry ERGEBNIS: 3 von 3
+  Tipp 3683
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts/2 Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts
+  B master.m3u8 page - 200 989
+  W blobdata page + 200 1040
+  B master.m3u8 hls - 200 4065
+  W level.m3u8 hls - 200 4080
+  W part.ts hls - 503 4096
+  W part.ts hls - 200 5182
+  B master.m3u8 hls - 200 6752
+  W level.m3u8 hls - 200 6757
+  W part.ts hls - 200 6767
+
+ z-cors ERGEBNIS: 3 von 3
+  Tipp 4055
+  Fehler ['net::ERR_FAILED']
+  Worker []
+  Bild rot CDP Fetch-master.m3u8 Fetch-denied Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts
+  W end.mp4 page + 200 1417
+  W master.m3u8 page + 200 1443
+  W blobdata page + 200 1493
+  W master.m3u8 hls + 302 4811
+  B denied hls - 401 4820
+  W master.m3u8 hls - 200 5874
+  W level.m3u8 hls - 200 5982
+  W part.ts hls - 200 6098
+  W master.m3u8 hls - 200 8012
+  W level.m3u8 hls - 200 8021
+  W part.ts hls - 200 8071
+
+ new-error ERGEBNIS: 3 von 3
+  Tipp 4274
+  Fehler ['net::ERR_EMPTY_RESPONSE']
+  Worker []
+  Bild rot CDP Fetch-master.m3u8/2 Fetch-level.m3u8 Fetch-part.ts Fetch-master.m3u8 Fetch-level.m3u8 Fetch-part.ts
+  W end.mp4 page + 200 1587
+  W master.m3u8 page + 200 1668
+  W blobdata page + 200 1680
+  W master.m3u8 hls + closed 4658,4659,4661
+  W master.m3u8 hls - 200 5668
+  W level.m3u8 hls - 200 5681
+  W part.ts hls - 200 5734
+  W master.m3u8 hls - 200 7322
+  W level.m3u8 hls - 200 7328
+  W part.ts hls - 200 7379
+
+ x-wait ERGEBNIS: 3 von 3
+  Tipp 3497
+  Bild rot CDP Fetch-master.m3u8 Fetch-end.mp4/17
+  W end.mp4 page + 200 857
+  W master.m3u8 page + 200 891
+  W blobdata page + 200 901
+  W master.m3u8 hls + 200 3857~12868
+  W end.mp4 probe - 206 12855
+  W end.mp4 ctl - 206 12864,12898,12906,12919,12974,13022,13074,13142,13196,13247,13300,13349,13395,13440,13485,15135
+
+ last-close ERGEBNIS: 3 von 3
+  Tipp 3987
+  Neuwahl 8074
+  Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED', 'net::ERR_ABORTED']
+  Worker []
+  Bild blau CDP Fetch-master.m3u8 Media-end.mp4 Fetch-end.mp4/17
+  W master.m3u8 page + 200 1365
+  W blobdata page + 200 1381
+  W master.m3u8 hls + 200 4606~9124
+  W end.mp4 native + 206 6518
+  W end.mp4 probe + 206 8810
+  W end.mp4 ctl + 206 8882,8986,9021,9086,9208,9261,9328,9389,9480,9579,9596,9688,9708,9773,9820,10731
+
+II  HLS-Produktprüfer
+TABELLE H-seg | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-key | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:key.bin hls - 200 | W:enc.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:key.bin hls - 200 | W:enc.ts hls - 200
+TABELLE H-redir | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200
+TABELLE H-sessredir | - | 3 Abrufe | 3 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:jump.ts hls C 302
+TABELLE H-switch | rot | 21 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:end.mp4 probe - 206 | W:end.mp4 ctl - 206 ×18
+TABELLE H-fresh | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-anew | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-anew/1 | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-mredir | blau | 5 Abrufe | 5 mit Cookie | W:go.m3u8 hls C 302 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+TABELLE H-mhop | rot | 10 Abrufe | 1 mit Cookie | W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200 | W:go.m3u8 hls - 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200
+ERGEBNIS: 26 von 26
+
+III  MP4 206 und gezielte Regression
+b
+MEAS B1 {'ctl': {'n': 34, 'sent': 1682795}, 'probe': {'n': 1, 'sent': 4096}} gelesen 1642567 Datei 1006757 Abweichung s [0.031, 0.024]
+MEAS G1 {'ctl': {'n': 45, 'sent': 29825432}, 'probe': {'n': 1, 'sent': 4096}} gelesen 29825432 Datei 45552768 Abweichung s [0.013, 0.033]
+OK   G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) 20923023 von 45552768 Bytes < 50 %; gesendet insgesamt 29829528
+ERGEBNIS: 9 von 9
+k
+MEAS B1 {'ctl': {'n': 33, 'sent': 1629372}, 'probe': {'n': 1, 'sent': 4096}} gelesen 1589144 Datei 1006757 Abweichung s [0.031, 0.024]
+MEAS G1 {'ctl': {'n': 45, 'sent': 30746153}, 'probe': {'n': 1, 'sent': 4096}} gelesen 29825432 Datei 45552768 Abweichung s [0.013, 0.033]
+OK   G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) 20923023 von 45552768 Bytes < 50 %; gesendet insgesamt 30750249
+ERGEBNIS: 9 von 9
+gate RESULT h2c_session_gate PASS 11/11
+ref PASS {   words: 597870,   steps: 3512493,   requests: 1561108,   wordsWithMultipleFailedOpenTickets: 0 }
+psl ERGEBNIS: 59 von 59
+filter ERGEBNIS: 26 von 26
+r1 ERGEBNIS: 9 von 9
+repeat ERGEBNIS: 4 von 4
+  W blobdata page + 200 1180
+  W get_media adapter + 200 2444
+  B film probe - 206 4136
+  B film ctl - 401 4152
+  W end probe - 401 4163
+  B film ctl - 401 9523
+  W end native + 206 13566
+  W end probe + 206 15914
+  W end ctl + 206 16049,16097,16119,16190,16219,16263,16275,16289,16301,16309,16314,16319,16326,16331
+open ERGEBNIS: 4 von 4
+  W blobdata page + 200 1495
+  W get_media adapter + 200 3004
+  W first probe + 206 4666
+  W first ctl + 206 4739,4815,4824,4836,4841,4856,4861,4895,4901,4907,4913,4918,4921,4935,6055
+  W hold probe + 206 6707
+  W hold ctl + 206 6717~8254
+  W end probe - 206 7603
+  W end ctl - 206 7620,7653,7697,7709,7722,7732,7737,7740,7747,7750,7753,7756,7761,7764,7768
+  W end native + 206 9355
+  W end ctl + 206 11735,11825,11831,11837,11844,11896,11918,11925,11935,11941,11950,11957,12000,12006,12019,13614
+native ERGEBNIS: 4 von 4
+app ERGEBNIS: 28 von 28
+hook-v OK   offenes Manifest  – [('xhr', False)] OK   genau ein Originalstart OK   Hook-Modell False  – [False, True, True, False, 0] OK   Hook-Modell True  – [False, True, True, True, 1] ERGEBNIS: 4 von 4
+hook-b OK   offenes Manifest  – [('xhr', False)] OK   genau ein Originalstart OK   Hook-Modell False  – [False, True, True, False, 0] OK   Hook-Modell True  – [False, True, True, True, 0] ERGEBNIS: 4 von 4
+hook-k OK   offenes Manifest  – [('fetch', False)] OK   genau ein Originalstart OK   Hook-Modell False  – [False, True, True, False, 0] OK   Hook-Modell True  – [False, True, True, True, 0] ERGEBNIS: 4 von 4
+life ['1.7.3', True, True, 1, {'globalListeners': 0, 'timers': 0, 'fetch': 0, 'xhr': 0}] {'alive': 0, 'watch': {'globalListeners': 0, 'timers': 0, 'fetch': 0, 'xhr': 0}, 'cached': True} [['same-origin', 'follow', 1], ['omit', 1], ['omit', 0], ['omit', 0]]
+
+IV  Rückbauten, aktive temporäre Kopien
+HB_M5_h_H_seg ERGEBNIS: 1 von 3
+TABELLE H-seg | rot | 6 Abrufe | 1 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls C 200
+FAIL H-seg: ab dem ersten anonymen Kadri-Abruf (B:master.m3u8 hls) kein Abruf mit Cookie (6 danach)
+FAIL H-seg: W/part.ts nur anonym erreicht (2 Ankünfte, 1 mit Cookie)
+HB_M6_b_full ERGEBNIS: 1 von 2
+FAIL kein zweiter Vollabruf
+HB_M6_node_h2c_session_gate_check_js RESULT h2c_session_gate FAIL 9/11
+FAIL P8 fremde Origin ohne Range (200): Probe anonym, Befund „Range ignoriert“ im selben Vorgang gefunden
+FAIL P9 gleichzeitiger offener Verlauf: Probe anonym, Befund unter anonym abgelegt (gefunden), nicht unter angemeldet
+HB_M7_h_H_mhop ERGEBNIS: 0 von 3
+TABELLE H-mhop | blau | 6 Abrufe | 4 mit Cookie | W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+FAIL H-mhop: ab dem ersten anonymen Kadri-Abruf (B:x.m3u8 hls) kein Abruf mit Cookie (5 danach)
+FAIL H-mhop: W/part.ts nur anonym erreicht (1 Ankünfte, 1 mit Cookie)
+FAIL H-mhop: gezeigtes Bild ROT
