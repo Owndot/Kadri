@@ -25,7 +25,7 @@ import collections, hashlib, http.server, json, os, select, socket, threading, t
 from pathlib import Path
 
 import h2c_media
-from common import WEB, check, done, exit_code, guarded, invalid, launch, real_tap, shutdown, sync_playwright
+from common import WEB, button_center, check, done, exit_code, guarded, invalid, launch, real_tap, shutdown, sync_playwright
 from h2c_ui import bar_box, click, ctlstats, kadri, meas, show_ctl, wait_play
 
 PORT = 8799
@@ -322,9 +322,12 @@ def run(ctx):
             dt, _ = wait_play(pg, time.time() + 12)
             r['startedBeforeArm'] = dt is not None and state(pg)['src'] == 'blob'
             r['ctlAtArm'] = state(pg)['ctl']
+            # Bedienleiste vor dem Scharfschalten einblenden: sonst
+            # kann schon ein Fülleabruf den Player vor dem Sprung schließen.
+            show_ctl(pg)
             ST[cid]['armed'] = True
             t_arm = time.time()
-            r['jump'] = jump_unbuffered(pg)
+            r['jump'] = jump_unbuffered(pg, show=False)
             watch(pg, 10, seen)
             r['afterArm'] = roles(cid, t_arm)
         elif c.get('nav'):
@@ -362,10 +365,23 @@ def run(ctx):
         if not c.get('nav') and not c.get('stallClose'):
             st = state(pg)
             r['final'] = st
+            # show_ctl kann selbst 600 ms warten. Transport vor dem
+            # Schließklick getrennt ausweisen, Nachfrist unverändert 500 ms.
+            t_prepare = time.time()
+            present = bool(kadri(pg).get('vp'))
+            if present:
+                show_ctl(pg)
+            pos = button_center(pg, 'Schließen') if present else None
             t_close = time.time()
-            r['closeClick'] = click(pg, 'Schließen')
+            r['closeClick'] = bool(pos)
+            if pos:
+                pg.mouse.click(*pos)
             time.sleep(3)
-            r['afterClose'] = sum(1 for e in LOG if e['cid'] == cid and e['t'] > t_close + 0.5 and e['role'] in ('probe', 'ctl', 'bg', 'resolve', 'native'))
+            if kadri(pg).get('vp'):
+                invalid(case + ': Schließen nicht bestätigt')
+            arrivals = [e['t'] for e in LOG if e['cid'] == cid and e['role'] in ('probe', 'ctl', 'bg', 'resolve', 'native')]
+            r['beforeClick'] = sum(t_prepare + 0.5 < t < t_close for t in arrivals)
+            r['afterClose'] = sum(t > t_close + 0.5 for t in arrivals)
         r['net'] = roles(cid, t_tap)
         r['maxOpen'] = ST[cid]['maxOpen']
         r['ignored'] = [dict(status=e.get('status'), sent=e['sent'], aborted=e.get('aborted', False)) for e in LOG if e['cid'] == cid and e['role'] in ('ctl', 'probe')][:3] if c.get('mode') in ('ignore', 'ignoreall') else None

@@ -182,6 +182,12 @@ def run(ctx, sw):
         except Exception as e:
             r['anon'], r['fullHasAddr'], r['ctlLine'] = '', None, 'Diagnose nicht erreichbar: ' + type(e).__name__
         if not (before and during and r['menu'] and r['anon'] and r['fullHasAddr'] is not None):
+            # Ablehnung vor bleibendem Player: Menü bleibt INVALID. Die
+            # erreichbaren Flächen nur mit eigener Positivkontrolle werten.
+            if case == 'P4' and before and not k.get('vp') and r['texts'] and r['anon']:
+                check('P4 ohne offenen Player: Speicher, beobachtete Hinweise und anonyme Diagnose',
+                      r['fullHasAddr'] is True and not STORE_LEAK.search(storage(sw, pg))
+                      and not any(LEAK.search(t) for t in r['texts']) and not LEAK.search(r['anon']))
             invalid(case + ': Beobachter, Menü oder Diagnose nicht vollständig messbar',
                     dict(before=before, during=during, menu=bool(r['menu']), diag=bool(r['anon'])))
             continue
