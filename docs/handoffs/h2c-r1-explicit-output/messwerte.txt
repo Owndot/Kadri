@@ -1,0 +1,242 @@
+I  test_h2c_app_output_ext.py · Produktbau · C Cookie vorhanden, - ohne Cookie
+
+5b15ea6
+VOR W:list.mp4 probe C 206 | W:list.mp4 hls C 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | W:list.mp4 resolve C 206 | W:list.mp4 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 Worker [(True, True)]
+OK   Hauptbild rot und W-Segment auch nach erneutem Manifest anonym
+FAIL Ab B keine Sitzung
+FAIL Kein Vorabauftrag, auch kein anonymer
+NACH  Worker []
+FAIL Genau ein ausdrücklicher Worker-Auftrag an W mit Sitzung
+OK   Übergabe schließt den Player
+ERGEBNIS: 2 von 5
+
+0d24059
+VOR W:list.mp4 probe C 206 | W:list.mp4 hls C 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | W:list.mp4 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 Worker []
+OK   Hauptbild rot und W-Segment auch nach erneutem Manifest anonym
+OK   Ab B keine Sitzung
+OK   Kein Vorabauftrag, auch kein anonymer
+NACH W:list.mp4 resolve C 206 Worker [(True, True)]
+OK   Genau ein ausdrücklicher Worker-Auftrag an W mit Sitzung
+OK   Übergabe schließt den Player
+ERGEBNIS: 5 von 5
+
+II  Unverändertes folge.py · Zeit in ms, Origin, Pfadende, Rolle, Cookie 0/1, Status, ggf. später Antwortversuch
+
+range
+Tipp 4991
+Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED']
+Worker []
+Bild rot CDP [[5599, "Fetch", "film.mp4"], [5600, "Fetch", "film.mp4"], [5602, "Fetch", "list.mp4"], [5603, "Fetch", "list.mp4"], [5606, "Fetch", "level.m3u8"], [5607, "Fetch", "part.ts"], [7079, "Fetch", "list.mp4"], [7086, "Fetch", "level.m3u8"], [7137, "Fetch", "part.ts"]]
+Server [[2244, "W", "list.mp4", "page", 1, 200], [2304, "B", "film.mp4", "page", 0, 200], [2366, "W", "blobdata", "page", 1, 200], [5295, "B", "film.mp4", "probe", 0, 206], [5321, "B", "film.mp4", "ctl", 0, 401], [5332, "W", "list.mp4", "probe", 0, 206], [5388, "W", "list.mp4", "hls", 0, 200], [5406, "W", "level.m3u8", "hls", 0, 200], [5469, "W", "part.ts", "hls", 0, 200], [7079, "W", "list.mp4", "hls", 0, 200], [7085, "W", "level.m3u8", "hls", 0, 200], [7137, "W", "part.ts", "hls", 0, 200]]
+ERGEBNIS: 3 von 3
+
+label
+Tipp 3716
+Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED']
+Worker []
+Bild rot CDP [[4323, "Fetch", "film.mp4"], [4324, "Fetch", "film.mp4"], [4326, "Fetch", "list.mp4"], [4327, "Fetch", "list.mp4"], [4328, "Fetch", "level.m3u8"], [4329, "Fetch", "part.ts"], [5721, "Fetch", "list.mp4"], [5730, "Fetch", "level.m3u8"], [5776, "Fetch", "part.ts"]]
+Server [[1111, "W", "list.mp4", "page", 1, 200], [1133, "B", "film.mp4", "page", 0, 200], [1182, "W", "blobdata", "page", 1, 200], [4025, "B", "film.mp4", "probe", 0, 206], [4049, "B", "film.mp4", "ctl", 0, 401], [4057, "W", "list.mp4", "probe", 0, 200], [4101, "W", "list.mp4", "hls", 0, 200], [4109, "W", "level.m3u8", "hls", 0, 200], [4162, "W", "part.ts", "hls", 0, 200], [5721, "W", "list.mp4", "hls", 0, 200], [5728, "W", "level.m3u8", "hls", 0, 200], [5776, "W", "part.ts", "hls", 0, 200]]
+ERGEBNIS: 3 von 3
+
+mixed
+Tipp 3705
+Fehler []
+Worker []
+Bild rot CDP [[4309, "Fetch", "list.mp4"], [4311, "Fetch", "list.mp4"], [4312, "Fetch", "level.m3u8"], [4313, "Fetch", "part.ts"], [5647, "Fetch", "list.mp4"], [5656, "Fetch", "level.m3u8"], [5663, "Fetch", "part.ts"]]
+Server [[1079, "W", "list.mp4", "page", 1, 200], [1123, "W", "blobdata", "page", 1, 200], [4008, "W", "list.mp4", "probe", 1, 206], [4061, "W", "list.mp4", "hls", 1, 200], [4073, "B", "level.m3u8", "hls", 0, 200], [4083, "W", "part.ts", "hls", 0, 200], [5640, "W", "list.mp4", "hls", 0, 200], [5655, "B", "level.m3u8", "hls", 0, 200], [5663, "W", "part.ts", "hls", 0, 200]]
+ERGEBNIS: 3 von 3
+
+suffix
+Tipp 3459
+Fehler []
+Worker []
+Bild rot CDP [[4268, "Fetch", "master.m3u8"], [4269, "Fetch", "level.m3u8"], [4272, "Fetch", "part.ts"], [5632, "Fetch", "master.m3u8"], [5640, "Fetch", "level.m3u8"], [5646, "Fetch", "part.ts"]]
+Server [[887, "W", "master.m3u8", "page", 1, 200], [936, "W", "blobdata", "page", 1, 200], [4026, "W", "master.m3u8", "hls", 1, 200], [4036, "B", "level.m3u8", "hls", 0, 200], [4049, "W", "part.ts", "hls", 0, 200], [5631, "W", "master.m3u8", "hls", 0, 200], [5638, "B", "level.m3u8", "hls", 0, 200], [5645, "W", "part.ts", "hls", 0, 200]]
+ERGEBNIS: 3 von 3
+
+direct
+Tipp 4046
+Fehler []
+Worker []
+Bild blau CDP [[4631, "Fetch", "list.mp4"], [4632, "Fetch", "list.mp4"], [4633, "Fetch", "level.m3u8"], [4634, "Fetch", "part.ts"], [6049, "Fetch", "list.mp4"], [6103, "Fetch", "level.m3u8"], [6162, "Fetch", "part.ts"]]
+Server [[1394, "W", "list.mp4", "page", 1, 200], [1468, "W", "blobdata", "page", 1, 200], [4329, "W", "list.mp4", "probe", 1, 200], [4423, "W", "list.mp4", "hls", 1, 200], [4435, "W", "level.m3u8", "hls", 1, 200], [4485, "W", "part.ts", "hls", 1, 200], [6044, "W", "list.mp4", "hls", 1, 200], [6100, "W", "level.m3u8", "hls", 1, 200], [6160, "W", "part.ts", "hls", 1, 200]]
+ERGEBNIS: 2 von 2
+
+quality
+Tipp 4468
+Qualität 9450 144p
+Fehler []
+Worker []
+Bild rot CDP [[5182, "Fetch", "master.m3u8"], [5182, "Fetch", "high.m3u8"], [5191, "Fetch", "high.ts"], [6783, "Fetch", "master.m3u8"], [6790, "Fetch", "low.m3u8"], [6796, "Fetch", "low.ts"], [9839, "Fetch", "low.m3u8"], [9888, "Fetch", "low.ts"]]
+Server [[1792, "B", "master.m3u8", "page", 0, 200], [1857, "W", "blobdata", "page", 1, 200], [5026, "B", "master.m3u8", "hls", 0, 200], [5085, "W", "high.m3u8", "hls", 0, 200], [5109, "W", "high.ts", "hls", 0, 200], [6770, "B", "master.m3u8", "hls", 0, 200], [6786, "W", "low.m3u8", "hls", 0, 200], [6795, "W", "low.ts", "hls", 0, 200], [9836, "W", "low.m3u8", "hls", 0, 200], [9890, "W", "low.ts", "hls", 0, 200]]
+ERGEBNIS: 3 von 3
+
+close
+Tipp 4243
+Neuwahl 8020
+Fehler ['net::ERR_ABORTED', 'net::ERR_ABORTED', 'net::ERR_ABORTED']
+Worker []
+Bild blau CDP [[4911, "Fetch", "master.m3u8"], [6493, "Media", "end.mp4"], [8721, "Fetch", "end.mp4"], [9025, "Fetch", "end.mp4"], [9026, "Fetch", "end.mp4"], [9026, "Fetch", "end.mp4"], [9026, "Fetch", "end.mp4"], [9027, "Fetch", "end.mp4"], [9027, "Fetch", "end.mp4"], [9028, "Fetch", "end.mp4"], [9029, "Fetch", "end.mp4"], [9030, "Fetch", "end.mp4"], [9094, "Fetch", "end.mp4"], [9139, "Fetch", "end.mp4"], [9190, "Fetch", "end.mp4"], [9244, "Fetch", "end.mp4"], [9293, "Fetch", "end.mp4"], [9341, "Fetch", "end.mp4"], [10761, "Fetch", "end.mp4"]]
+Server [[1565, "W", "master.m3u8", "page", 1, 200], [1614, "W", "blobdata", "page", 1, 200], [4727, "W", "master.m3u8", "hls", 1, 200, 9031], [6496, "W", "end.mp4", "native", 1, 206], [8719, "W", "end.mp4", "probe", 1, 206], [8743, "W", "end.mp4", "ctl", 1, 206], [8759, "W", "end.mp4", "ctl", 1, 206], [8763, "W", "end.mp4", "ctl", 1, 206], [8773, "W", "end.mp4", "ctl", 1, 206], [8826, "W", "end.mp4", "ctl", 1, 206], [8876, "W", "end.mp4", "ctl", 1, 206], [8922, "W", "end.mp4", "ctl", 1, 206], [8976, "W", "end.mp4", "ctl", 1, 206], [9030, "W", "end.mp4", "ctl", 1, 206], [9092, "W", "end.mp4", "ctl", 1, 206], [9140, "W", "end.mp4", "ctl", 1, 206], [9192, "W", "end.mp4", "ctl", 1, 206], [9245, "W", "end.mp4", "ctl", 1, 206], [9293, "W", "end.mp4", "ctl", 1, 206], [9341, "W", "end.mp4", "ctl", 1, 206], [10763, "W", "end.mp4", "ctl", 1, 206]]
+ERGEBNIS: 3 von 3
+
+III  Weitere Browserprüfer · Auszüge
+
+hls
+TABELLE H-seg | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-key | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:key.bin hls - 200 | W:enc.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:enc.ts hls - 200 | W:key.bin hls - 200
+TABELLE H-redir | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200
+TABELLE H-sessredir | - | 3 Abrufe | 3 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:jump.ts hls C 302
+TABELLE H-switch | rot | 22 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:end.mp4 probe - 206 | W:end.mp4 ctl - 206 ×19
+TABELLE H-fresh | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-anew | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-anew/1 | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-mredir | blau | 5 Abrufe | 5 mit Cookie | W:go.m3u8 hls C 302 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+TABELLE H-mhop | rot | 10 Abrufe | 1 mit Cookie | W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200 | W:go.m3u8 hls - 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200
+ERGEBNIS: 26 von 26
+
+native
+OK   Kontrolle ohne Kadri-Aktion (K1): das Original allein ruft keine Fall-Adresse nativ ab, keine Eingrenzungsregeln
+OK   Kontrolle ohne Kadri-Aktion (K7): das Original allein ruft keine Fall-Adresse nativ ab, keine Eingrenzungsregeln
+OK   N6 Selbstbezug Master → Variante an derselben Adresse: echter Tipp, Kadri entscheidet (Probe am Server) – 0 von Kadri ausgelöste native Abrufe (kein Element-, Varianten-, Stückabruf, auch nicht an derselben Adresse), 0 Eingrenzungsregeln, kein abgewiesener Versuch
+OK   N7 Selbstbezug Medienliste → Stücke an derselben Adresse: echter Tipp, Kadri entscheidet (Probe am Server) – 0 von Kadri ausgelöste native Abrufe (kein Element-, Varianten-, Stückabruf, auch nicht an derselben Adresse), 0 Eingrenzungsregeln, kein abgewiesener Versuch
+ERGEBNIS: 4 von 4
+
+app
+OK   canary
+OK   appW tap
+OK   appW player
+OK   no prefetch
+OK   more
+APP appW [(0, True), (0, True)]
+OK   appW resolve
+OK   appW no native
+OK   appW foreign anonymous
+OK   appF tap
+OK   appF player
+OK   no prefetch
+OK   more
+APP appF [(0, True), (1, True)]
+OK   appF resolve
+OK   appF no native
+OK   appF foreign anonymous
+OK   appB tap
+OK   appB player
+OK   no prefetch
+OK   more
+APP appB [(0, True)]
+OK   appB resolve
+OK   appB no native
+OK   appB foreign anonymous
+OK   save tap
+OK   save player
+OK   download menu
+OK   save original
+OK   save no native
+OK   save foreign anonymous
+ERGEBNIS: 28 von 28
+
+h1-ui
+INVALID U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)
+INVALID U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)
+OK   U U1 A → fremde Site B: kein automatischer player-resolve
+OK   U U1 A → fremde Site B: Untertitel – erster Schritt mit Sitzung
+OK   U U1 A → fremde Site B: Untertitel – gesperrtes Ziel NULL Anfragen
+OK   U U1 A → fremde Site B: Untertitel – Marke der gesperrten Antwort nicht in Kadris Oberfläche/Spuren
+OK   U U1 A → fremde Site B: Hier speichern – erster Schritt mit Sitzung
+OK   U U1 A → fremde Site B: Hier speichern – gesperrtes Ziel NULL Anfragen, kein Download
+OK   U U1 A → fremde Site B: kein player-resolve durch andere Bedienung oder Menüaufbau
+OK   U U1 A → fremde Site B: player-resolve – erster Schritt mit Sitzung
+OK   U U1 A → fremde Site B: player-resolve – gesperrtes Ziel NULL Anfragen
+OK   U U2 Untertitel https A → http A: kein automatischer player-resolve
+OK   U U2 Untertitel https A → http A: Untertitel – erster Schritt mit Sitzung
+OK   U U2 Untertitel https A → http A: Untertitel – gesperrtes Ziel NULL Anfragen
+OK   U U2 Untertitel https A → http A: Untertitel – Marke der gesperrten Antwort nicht in Kadris Oberfläche/Spuren
+OK   U U2 Untertitel https A → http A: Hier speichern – erster Schritt mit Sitzung
+OK   U U2 Untertitel https A → http A: Hier speichern – Ziel derselben Site mit Sitzung (Positivkontrolle)
+OK   U U2 Untertitel https A → http A: kein player-resolve durch andere Bedienung oder Menüaufbau
+OK   U U2 Untertitel https A → http A: player-resolve – erster Schritt mit Sitzung
+OK   U U2 Untertitel https A → http A: player-resolve – Ziel derselben Site mit Sitzung (Positivkontrolle)
+OK   U U3 Positivkontrolle A → www.A: kein automatischer player-resolve
+OK   U U3 Positivkontrolle A → www.A: Untertitel – erster Schritt mit Sitzung
+OK   U U3 Positivkontrolle A → www.A: Untertitel – Ziel derselben Site mit Sitzung und Anmeldung (Positivkontrolle)
+OK   U U3 Positivkontrolle A → www.A: Hier speichern – erster Schritt mit Sitzung
+OK   U U3 Positivkontrolle A → www.A: Hier speichern – Ziel derselben Site mit Sitzung (Positivkontrolle)
+OK   U U3 Positivkontrolle A → www.A: kein player-resolve durch andere Bedienung oder Menüaufbau
+OK   U U3 Positivkontrolle A → www.A: player-resolve – erster Schritt mit Sitzung
+OK   U U3 Positivkontrolle A → www.A: player-resolve – Ziel derselben Site mit Sitzung (Positivkontrolle)
+OK   U: danach nur Grundstellung (keine temporären Regeln, Regel 80 ohne Ausnahme)
+ERGEBNIS: 27 von 27
+STATUS: PASS 27, FAIL 0, INVALID 2, NICHT AUSGEFÜHRT 0
+
+p0a_manifest_identity
+ERGEBNIS: 13 von 13
+
+p1_external_seek
+OK   Unvollständiger Master, normales Schließen: 0 Original-Seeks, 0 Plays
+OK   Unvollständiger Master, „In App öffnen“: 0 Original-Seeks, 0 Plays, genau eine externe Ausgabe
+OK   Bekannte MPD-Variante, „In App öffnen“: 0 Original-Seeks, 0 Plays
+OK   Als MPD umklassifizierte MP4, „In App öffnen“: kein Seek, kein Play, keine Ausgabe
+OK   Ersetztes Originalelement, „In App öffnen“: kein Seek, kein Play am alten oder neuen Element
+OK   Positiv MP4, „In App öffnen“: genau ein Seek auf die eigene Position, genau eine externe Ausgabe
+OK   Positiv HLS, „In App öffnen“: genau ein Seek auf die eigene Position, genau eine externe Ausgabe
+ERGEBNIS: 7 von 7
+
+p0a_redirect_provenance
+OK   Bekanntes MPD vor doppeltem Redirect zu unknown gesperrt
+OK   Bekanntes MPD vor doppeltem Redirect zu mp4 gesperrt
+OK   Bekanntes MPD vor doppeltem Redirect zu hls gesperrt
+OK   Eigenständiges MP4 mit Redirect, HLS und Beitragslink erreichen ihre Ausgaben
+OK   Offene Auflösung erneut geprüft: classify
+OK   Offene Auflösung erneut geprüft: replace
+OK   Offene Auflösung erneut geprüft: target
+OK   Explizite Playerausgabe: /player-file.mp4
+OK   Explizite Playerausgabe: /clip.mp4
+OK   Explizite Playerausgabe: echte MP4
+OK   Synthetische Menüauswahl löst keinen Auftrag aus (close)
+OK   Ausstehender App-Auftrag: close
+OK   Synthetische Menüauswahl löst keinen Auftrag aus (revision)
+OK   Ausstehender App-Auftrag: revision
+OK   Synthetische Menüauswahl löst keinen Auftrag aus (reopen)
+OK   Ausstehender App-Auftrag: reopen
+OK   Synthetische Menüauswahl löst keinen Auftrag aus (double)
+OK   Ausstehender App-Auftrag: double
+OK   Externer Standardplayer prüft die Vertrauensangabe des Knopfs
+OK   Geöffnetes Menü blockiert nachträglich erkanntes MPD nach Cacheverdrängung
+OK   Asynchrone Anhangsprobe: MPD
+OK   Asynchrone Anhangsprobe: Downloadkontrolle
+OK   Verspäteter Blob löst keinen Speicherklick aus
+OK   Neue MPD-Klassifikation sperrt asynchronen Kopier-Fallback
+OK   Verzögerte Intent-Navigation: MPD
+OK   Verzögerte Intent-Navigation: HLS-Kontrolle
+OK   Ursprungsframe sperrt bekannte MPD-Quelle am externen Knopf
+OK   Ursprungsframe liefert für veralteten Menüeintrag keine Ausgabe zurück
+OK   Eigenständige MP4 im iframe erreicht den Aufruf zum Öffnen
+ERGEBNIS: 29 von 29
+
+filter
+ERGEBNIS: 26 von 26
+
+IV  Modellprüfer
+PASS ig explicit only, single request and output
+PASS ig no retry or output after close
+PASS tt explicit only, single request and output
+PASS tt no retry or output after close
+PASS missing bridge stops before fetch and handoff
+PASS no late HD retry after another opening
+h2c_session_gate RESULT h2c_session_gate PASS 11/11
+h1_bridge_context ERGEBNIS: 213 von 213
+h1n_bridge_boundary ERGEBNIS: 374 von 374
+type_probe_bridge ERGEBNIS: 59 von 59
+player_priority PASS: actual player caller supplies purpose through Chrome adapter/background and overtakes queued slow normals without bypassing active header ownership
+download_diag RESULT download_diag PASS 102/102
+h2_probe_throttle RESULT h2_probe_throttle PASS 27/27
+h2b_native_decision RESULT h2b_native_decision PASS 34/34
+
+V  Separate Beobachtung zum Browser-Verlauf · kein App-Auftrag
+history-baseline
+OK   Verlaufsbeobachtung, Neuwahl nach popstate False  – {'openAtEvent': [True], 'stillOpen': False}
+OK   Verlaufsbeobachtung, Neuwahl nach popstate True  – {'openAtEvent': [False], 'stillOpen': True}
+history-current
+OK   Verlaufsbeobachtung, Neuwahl nach popstate False  – {'openAtEvent': [True], 'stillOpen': False}
+OK   Verlaufsbeobachtung, Neuwahl nach popstate True  – {'openAtEvent': [False], 'stillOpen': True}
