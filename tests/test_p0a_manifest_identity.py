@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+from app_bridge_fixture import with_player_bridge
 from common import B, check, done, results, shutdown, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +81,7 @@ def setup(frame):
     frame.set_content('<video id="v" muted playsinline></video>')
     frame.add_script_tag(path=ROOT / 'vendor/hls.min.js')
     frame.add_script_tag(content=INSTRUMENT)
-    frame.add_script_tag(content=SOURCE)
+    frame.add_script_tag(content=with_player_bridge(SOURCE))
     frame.evaluate('(t) => { window.mpd = t; }', MPD)
 
 

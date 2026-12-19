@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 
+from app_bridge_fixture import with_player_bridge
 from common import B, check, done, results, shutdown, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,7 +75,7 @@ INSTRUMENT = '''
 def setup(frame):
     frame.set_content('<video id="v" muted playsinline></video>')
     frame.add_script_tag(content=INSTRUMENT)
-    frame.add_script_tag(content=SOURCE)
+    frame.add_script_tag(content=with_player_bridge(SOURCE))
     frame.evaluate('(t) => { window.mpd = t; }', MPD)
 
 
@@ -205,6 +206,17 @@ def scenarios(page):
       return [...before, calls.resolve.length, calls.intents.length];
     }''')
     check('Externer Standardplayer prüft die Vertrauensangabe des Knopfs', outcome == [0, 0, 1, 1], outcome)
+
+    fresh(page)
+    outcome = page.evaluate("""async () => {
+      setVideo('/clip.mp4');
+      window.resolveReply = Promise.resolve({url: url('/clip.mp4'), status: 403});
+      k.defaultApp(v, true);
+      await flush();
+      await new Promise(r => setTimeout(r, 1100));
+      return [calls.resolve.length, calls.intents.length, calls.navigations.length];
+    }""")
+    check('Externer Standardplayer übergibt bei HTTP-Fehler nichts', outcome == [1, 0, 0], outcome)
 
     fresh(page)
     page.evaluate("setVideo('/clip.mp4')")

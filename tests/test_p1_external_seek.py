@@ -7,6 +7,7 @@ App-Annahme wird damit nicht geprüft."""
 import os
 from pathlib import Path
 
+from app_bridge_fixture import with_player_bridge
 from common import B, check, done, results, shutdown, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,7 +45,7 @@ def setup(page, src, extra=' preload="auto"'):
     page.set_content('<video id="v" muted playsinline%s></video>' % extra)
     page.add_script_tag(path=ROOT / 'vendor/hls.min.js')
     page.add_script_tag(content='window.log = {plays: 0, seeks: [], intents: [], nav: [], order: []};')
-    page.add_script_tag(content=SOURCE)
+    page.add_script_tag(content=with_player_bridge(SOURCE))
     page.evaluate('''([t, src]) => {
       window.mpd = t;
       window.mark = u => {

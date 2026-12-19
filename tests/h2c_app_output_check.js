@@ -14,7 +14,8 @@ function section(name, start, end) {
 }
 
 const output = [
-  section('080-helper-app', '  async function finalUrl('),
+  section('045-media-source', '  const MEDIA_LIMITS', '  function mediaKindOf'),
+  section('080-helper-app', '  function finalUrlGM('),
   section('090-oeffnen-download', '  async function sendVideoToApp(', '  function openExternal('),
   section('180-player-bedienung', '    let appPending', "    vid.addEventListener('loadeddata'"),
   section('270-links-teilen', '  let ttLog', '  function fbVideoId('),
@@ -47,6 +48,45 @@ function model(site) {
 }
 
 async function run() {
+  const ok = { readyState: 4, status: 206, finalUrl: target };
+  for (const [name, result] of Object.entries({
+    'identical': ok, 'redirect': { ...ok, status: 200, finalUrl: target + '?final' },
+    'zero': { ...ok, status: 0 }, 'redirect only': { ...ok, status: 302 }, 'http': { ...ok, status: 403 },
+    'empty': { ...ok, status: 204 }, 'no URL': { status: 200 }, 'no status': { finalUrl: target },
+    'invalid': { ...ok, finalUrl: 'data:,no' }, 'partial': { ...ok, readyState: 2 },
+    'error': { ...ok, error: 'network' }, 'protection': { ...ok, kadriError: 'protection' },
+    'abort': 'onabort', 'timeout': 'ontimeout', 'boundary': 'onerror', 'throw': 'throw',
+    'watchdog': 'watchdog', 'delayed': 'delayed', 'changed': 'changed',
+  })) {
+    const { ctx, net, sent } = model('');
+    let order, alarm, now = 0, calls = 0, active = true;
+    const notes = [];
+    Object.assign(ctx, { URL, lastResolve: '', ownSite: () => true, mediaReferrer: () => '',
+      hostOf: u => new URL(u).hostname, performance: { now: () => now },
+      setTimeout: fn => { alarm = fn; }, clearTimeout() {}, toast: t => notes.push(t),
+      gmXhr: () => o => {
+        calls++;
+        order = o;
+        if (result === 'throw') throw Error('closed');
+        return { abort() { o.onabort(); } };
+      },
+    });
+    const promise = ctx.sendVideoToApp(ctx.orig, () => active, { url: target });
+    assert.equal(calls, 1);
+    for (const readyState of [2, 4]) order.onreadystatechange?.({ ...ok, readyState });
+    if (result === 'watchdog') alarm();
+    else if (result === 'delayed') { now = 4001; order.onload(ok); }
+    else if (result === 'changed') { active = false; order.onload(ok); }
+    else if (typeof result !== 'string') order.onload(result);
+    else if (result !== 'throw') order[result]({ ...ok, kadriError: 'boundary' });
+    order.onload(ok); // spät, auch nach Fehler oder Zeitgrenze
+    await promise;
+    const success = name === 'identical' || name === 'redirect';
+    assert.deepEqual(sent, success ? [result.finalUrl] : [], name);
+    assert.equal(net.length, 0);
+    assert.equal(notes.length, success || !active ? 1 : 2);
+    console.log('PASS completion', name);
+  }
   for (const site of ['ig', 'tt']) {
     const { ctx, net, sent } = model(site);
     const item = ctx.appMenuItem();
