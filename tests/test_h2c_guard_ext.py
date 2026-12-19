@@ -342,11 +342,18 @@ def run(ctx):
         elif c.get('storm'):
             dt, _ = wait_play(pg, time.time() + 12)
             r['startedBeforeStorm'] = dt is not None
-            t_s = time.time()
             show_ctl(pg)
             t0 = state(pg)['t'] or 0
+            box = bar_box(pg)
+            if not box:
+                invalid(case + ': Spulleiste fehlt')
+                continue
+            # Vor dem ersten Klick war die vorherige Position noch gültig.
+            # Geometrie vorher messen, sonst zählt sogar ein regulär beendeter
+            # Abruf während des Einblendens als überholtes Sprungziel.
+            t_s = time.time()
             for k in range(c['storm']):
-                jump_unbuffered(pg, 0.3 + 0.12 * k, show=False)
+                pg.mouse.click(box[0] + (0.3 + 0.12 * k) * (box[1] - box[0]), box[2])
                 time.sleep(0.12)
             dt, m = wait_play(pg, time.time() + 12)
             r['playsAfterStorm'] = dt is not None

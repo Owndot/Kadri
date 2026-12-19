@@ -11,16 +11,22 @@ with sync_playwright() as p:
     ctx, sw, udir = launch(p)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    # Einfügen erst nach der Negativkontrolle. Unter Last ist eine
+    # 500-ms-Lücke zwischen zwei unabhängigen Timern kein Nachweis.
+    pg.route('**/frame_late.html', lambda route: route.fulfill(
+        status=302, headers={'Location': B + 'frame_late.html?controlled'}))
     pg.goto(B + 'frames.html'); time.sleep(2.0)
     def on(name): 
         f = [x for x in pg.frames if x.url.endswith(name)][0]
         return f, f.evaluate('() => document.documentElement.hasAttribute("data-evp-on")')
-    fa, a = on('frame_novid.html'); fb, b = on('frame_vid.html'); fc, c0 = on('frame_late.html')
+    fa, a = on('frame_novid.html'); fb, b = on('frame_vid.html'); fc, c0 = on('frame_late.html?controlled')
     top = pg.evaluate('() => document.documentElement.hasAttribute("data-evp-on")')
     check('Hauptfenster: Kadri läuft sofort', top)
     check('Fenster ohne Video: Kadri wird gar nicht geladen', not a, a)
     check('Fenster mit Video: Kadri geladen', b, b)
     check('… Video erscheint erst später: noch nicht geladen', not c0, c0)
+    assert fc.locator('video').count() == 0
+    fc.evaluate('insertLateVideo()')
     time.sleep(2.5); c1 = fc.evaluate('() => document.documentElement.hasAttribute("data-evp-on")')
     check('… sobald es da ist: Kadri geladen', c1, c1)
     # im Fenster mit Video: Knopf da, Player öffnet und spielt
