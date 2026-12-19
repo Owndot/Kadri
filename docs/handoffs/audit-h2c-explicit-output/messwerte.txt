@@ -1,0 +1,213 @@
+# Messwerte unabhängige Abnahme H2-C App-Übergabe (bereinigt)
+# Stände: B = 5b15ea6 (Produktbasis), K = d84cc60 (Kandidat; Produkt = 0d24059), Produktbau dist/chrome, Chrome for Testing 158.0.8127.88
+# MESS: server = [ms, Origin, Pfadende, Rolle, Cookie 1/0, Status(, Antwortzeit bei zurückgehaltener Auflösung)] – Zeiten am Server
+#       worker = Abrufe des Erweiterungshintergrunds (Zählung; die Ereigniszeit kommt verzögert an und dient nicht als Zeitbeleg)
+#       intents = Navigationen intent:// der Seite (App-Übergabepunkt) mit wallTime, rid = Anfragekennung (Weg 1 und Weg 2 nach 900 ms)
+
+== K abnahme.py alle Fälle
+MESS {"case": "reclose", "tap": 2394, "color": "rot", "server": [[2684, "W", "list.mp4", "probe", 1, 206], [2725, "W", "list.mp4", "hls", 1, 200], [2731, "B", "level.m3u8", "hls", 0, 200], [2739, "W", "part.ts", "hls", 0, 200], [4283, "W", "list.mp4", "hls", 0, 200], [4288, "B", "level.m3u8", "hls", 0, 200], [4292, "W", "part.ts", "hls", 0, 200], [6389, "B", "level.m3u8", "hls", 0, 200], [6400, "W", "part.ts", "hls", 0, 200], [7930, "B", "level.m3u8", "hls", 0, 200], [7934, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [], "close": 5039, "reopen": 6693, "gap": 1654, "open_after": true}
+OK   reclose: Schließen und sofortiges Wiederöffnen per echtem Tipp (1654 ms) – neuer Player bleibt offen
+OK   reclose: kein Auflösungsauftrag, keine Übergabe
+MESS {"case": "observe", "tap": 2379, "color": "rot", "server": [[2649, "W", "list.mp4", "probe", 1, 206], [2695, "W", "list.mp4", "hls", 1, 200], [2702, "B", "level.m3u8", "hls", 0, 200], [2709, "W", "part.ts", "hls", 0, 200], [4256, "W", "list.mp4", "hls", 0, 200], [4259, "B", "level.m3u8", "hls", 0, 200], [4263, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [], "menu": true, "close": 20501, "open_after": false}
+OK   observe: Gastbild rot  – rot
+OK   observe: ab erstem anonymen Kadri-Abruf kein Cookie (Start bis 4 s nach Schließen)  – [(2649, 'W', 'list.mp4', 'probe', 1, 206), (2695, 'W', 'list.mp4', 'hls', 1, 200), (2702, 'B', 'level.m3u8', 'hls', 0, 200), (2709, 'W', 'part.ts', 'hls', 0, 200), (4256, 'W', 'list.mp4', 'hls', 0, 200), (4259, 'B', 'level.m3u8', 'hls', 0, 200), (4263, 'W', 'part.ts', 'hls', 0, 200)]
+OK   observe: kein Auflösungsabruf am Server (0 von 7)  – [(2649, 'W', 'list.mp4', 'probe', 1, 206), (2695, 'W', 'list.mp4', 'hls', 1, 200), (2702, 'B', 'level.m3u8', 'hls', 0, 200), (2709, 'W', 'part.ts', 'hls', 0, 200), (4256, 'W', 'list.mp4', 'hls', 0, 200), (4259, 'B', 'level.m3u8', 'hls', 0, 200), (4263, 'W', 'part.ts', 'hls', 0, 200)]
+OK   observe: kein Worker-Abruf (0)  – []
+OK   observe: keine App-Übergabe (0)  – []
+OK   observe: App-Eintrag im Menü vorhanden (Messbarkeit)
+MESS {"case": "app-redir", "tap": 2431, "color": "rot", "server": [[2700, "W", "list.mp4", "probe", 1, 206], [2750, "W", "list.mp4", "hls", 1, 200], [2772, "B", "level.m3u8", "hls", 0, 200], [2784, "W", "part.ts", "hls", 0, 200], [4333, "W", "list.mp4", "hls", 0, 200], [4337, "B", "level.m3u8", "hls", 0, 200], [4340, "W", "part.ts", "hls", 0, 200], [7315, "W", "list.mp4", "resolve", 1, 302], [7317, "W", "end.mp4", "resolve", 1, 206]], "worker": [{"ms": 7314, "file": "list.mp4", "range": "bytes=0-1"}, {"ms": 7318, "file": "end.mp4", "range": ""}], "intents": [{"ms": 7337, "target": "W/ab/end.mp4", "type": "Document", "rid": "3BCED9ADF737DF01407DBFC1A4C8D5C7", "ini": "script"}, {"ms": 8238, "target": "W/ab/end.mp4", "type": "Document", "rid": "223F10EDCB6D0AB989349F67D339F0D4", "ini": "script"}], "click": 7288, "open_after": false}
+OK   app-redir: vor der Aktion 0 Auflösungen, 0 Worker
+OK   app-redir: genau ein logischer Auftrag (Einzelanfragen Server 2 = Worker 2, Weiterleitungen 1)  – [(4337, 'B', 'level.m3u8', 'hls', 0, 200), (4340, 'W', 'part.ts', 'hls', 0, 200), (7315, 'W', 'list.mp4', 'resolve', 1, 302), (7317, 'W', 'end.mp4', 'resolve', 1, 206)]
+OK   app-redir: eine logische Übergabe (Navigationen 2: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+OK   app-redir: Auftrag nach der Aktion (27 ms nach Klick)
+OK   app-redir: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-redir: Übergabe genau an die aktuelle Zielauswahl W/ab/end.mp4 (['W/ab/end.mp4'])  – [{'ms': 7337, 'target': 'W/ab/end.mp4', 'type': 'Document', 'rid': '3BCED9ADF737DF01407DBFC1A4C8D5C7', 'ini': 'script'}, {'ms': 8238, 'target': 'W/ab/end.mp4', 'type': 'Document', 'rid': '223F10EDCB6D0AB989349F67D339F0D4', 'ini': 'script'}]
+OK   app-redir: Player nach Übergabe geschlossen
+MESS {"case": "app-plain", "tap": 2391, "color": "rot", "server": [[2674, "W", "list.mp4", "probe", 1, 206], [2721, "W", "list.mp4", "hls", 1, 200], [2730, "B", "level.m3u8", "hls", 0, 200], [2743, "W", "part.ts", "hls", 0, 200], [4299, "W", "list.mp4", "hls", 0, 200], [4304, "B", "level.m3u8", "hls", 0, 200], [4309, "W", "part.ts", "hls", 0, 200], [7296, "W", "list.mp4", "resolve", 1, 206]], "worker": [{"ms": 7295, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7313, "target": "W/ab/list.mp4", "type": "Document", "rid": "2E483256759E0268FA3965B1B579983B", "ini": "script"}, {"ms": 8216, "target": "W/ab/list.mp4", "type": "Document", "rid": "2538CE12341248B1BB21FA15A3E6C89C", "ini": "script"}], "click": 7273, "open_after": false}
+OK   app-plain: vor der Aktion 0 Auflösungen, 0 Worker
+OK   app-plain: genau ein logischer Auftrag (Einzelanfragen Server 1 = Worker 1, Weiterleitungen 0)  – [(4299, 'W', 'list.mp4', 'hls', 0, 200), (4304, 'B', 'level.m3u8', 'hls', 0, 200), (4309, 'W', 'part.ts', 'hls', 0, 200), (7296, 'W', 'list.mp4', 'resolve', 1, 206)]
+OK   app-plain: eine logische Übergabe (Navigationen 2: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+OK   app-plain: Auftrag nach der Aktion (23 ms nach Klick)
+OK   app-plain: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-plain: Übergabe genau an die aktuelle Zielauswahl W/ab/list.mp4 (['W/ab/list.mp4'])  – [{'ms': 7313, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': '2E483256759E0268FA3965B1B579983B', 'ini': 'script'}, {'ms': 8216, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': '2538CE12341248B1BB21FA15A3E6C89C', 'ini': 'script'}]
+OK   app-plain: Player nach Übergabe geschlossen
+MESS {"case": "direct", "tap": 2437, "color": "rot", "server": [[2772, "W", "master.m3u8", "hls", 1, 200], [2789, "B", "level.m3u8", "hls", 0, 200], [2803, "W", "part.ts", "hls", 0, 200], [4367, "W", "master.m3u8", "hls", 0, 200], [4374, "B", "level.m3u8", "hls", 0, 200], [4380, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [{"ms": 7373, "target": "W/ab/master.m3u8", "type": "Document", "rid": "3E49C19F4A933A7921E9275680CC2019", "ini": "script"}], "click": 7354, "open_after": false}
+OK   direct: Playlist-Adresse ohne Auflösung (0 Worker, 0 Auflösungen)
+OK   direct: Übergabe an W/ab/master.m3u8 (['W/ab/master.m3u8'])  – [{'ms': 7373, 'target': 'W/ab/master.m3u8', 'type': 'Document', 'rid': '3E49C19F4A933A7921E9275680CC2019', 'ini': 'script'}]
+OK   synthetic: synthetischer Klick (isTrusted false) löst nichts aus (Worker 0, Auflösungen 0, Übergaben 0), Player offen
+MESS {"case": "synthetic", "tap": 2376, "color": "rot", "server": [[2650, "W", "list.mp4", "probe", 1, 206], [2702, "W", "list.mp4", "hls", 1, 200], [2711, "B", "level.m3u8", "hls", 0, 200], [2721, "W", "part.ts", "hls", 0, 200], [4268, "W", "list.mp4", "hls", 0, 200], [4273, "B", "level.m3u8", "hls", 0, 200], [4276, "W", "part.ts", "hls", 0, 200], [12569, "W", "list.mp4", "resolve", 1, 206]], "worker": [{"ms": 12569, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 12593, "target": "W/ab/list.mp4", "type": "Document", "rid": "293E18B61AE89F6C533FA8DFF2335651", "ini": "script"}, {"ms": 13493, "target": "W/ab/list.mp4", "type": "Document", "rid": "8721581E9F57C86C1E8600661EADC2A8", "ini": "script"}], "synthetic": 7249, "real": 12541, "open_after": false}
+OK   synthetic: Gegenprobe echter Klick im selben Player → ein Auftrag, eine Zielauswahl  – [(4273, 'B', 'level.m3u8', 'hls', 0, 200), (4276, 'W', 'part.ts', 'hls', 0, 200), (12569, 'W', 'list.mp4', 'resolve', 1, 206)]
+MESS {"case": "foreign", "tap": 2529, "color": "rot", "server": [[2803, "W", "list.mp4", "probe", 1, 206], [2850, "W", "list.mp4", "hls", 1, 200], [2858, "B", "level.m3u8", "hls", 0, 200], [2866, "W", "part.ts", "hls", 0, 200], [4412, "W", "list.mp4", "hls", 0, 200], [4416, "B", "level.m3u8", "hls", 0, 200], [4420, "W", "part.ts", "hls", 0, 200], [7450, "W", "list.mp4", "resolve", 1, 302]], "worker": [{"ms": 7450, "file": "list.mp4", "range": "bytes=0-1"}, {"ms": 7453, "file": "end.mp4", "range": ""}], "intents": [{"ms": 7473, "target": "W/ab/list.mp4", "type": "Document", "rid": "0A1040159E05AA0CEAB05A067CC6E56F", "ini": "script"}, {"ms": 8373, "target": "W/ab/list.mp4", "type": "Document", "rid": "D19C88D1B55901A5A2A23DA1A12BD906", "ini": "script"}], "click": 7423, "open_after": false}
+OK   foreign: kein Abruf mit Sitzung an B  – [(4412, 'W', 'list.mp4', 'hls', 0, 200), (4416, 'B', 'level.m3u8', 'hls', 0, 200), (4420, 'W', 'part.ts', 'hls', 0, 200), (7450, 'W', 'list.mp4', 'resolve', 1, 302)]
+OK   foreign: kein zusätzlicher Seiten- oder anonymer Ersatzabruf der Auflösung (1 Auflösungen)  – [(4412, 'W', 'list.mp4', 'hls', 0, 200), (4416, 'B', 'level.m3u8', 'hls', 0, 200), (4420, 'W', 'part.ts', 'hls', 0, 200), (7450, 'W', 'list.mp4', 'resolve', 1, 302)]
+OK   foreign: keine zweite Worker-Anfrage (2)  – [{'ms': 7450, 'file': 'list.mp4', 'range': 'bytes=0-1'}, {'ms': 7453, 'file': 'end.mp4', 'range': ''}]
+MESS {"case": "timeout", "tap": 2425, "color": "rot", "server": [[2699, "W", "list.mp4", "probe", 1, 206], [2747, "W", "list.mp4", "hls", 1, 200], [2756, "B", "level.m3u8", "hls", 0, 200], [2765, "W", "part.ts", "hls", 0, 200], [4311, "W", "list.mp4", "hls", 0, 200], [4315, "B", "level.m3u8", "hls", 0, 200], [4319, "W", "part.ts", "hls", 0, 200], [7381, "W", "list.mp4", "resolve", 1, 206, 13368]], "worker": [{"ms": 7381, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 11378, "target": "W/ab/list.mp4", "type": "Document", "rid": "F14FA5C13CC397BA98D1F1D1D7C8BF17", "ini": "script"}, {"ms": 12277, "target": "W/ab/list.mp4", "type": "Document", "rid": "65C63817EA8F02A5BBFD5C4E170CFF33", "ini": "script"}], "click": 7351, "open_after": false}
+MESS {"case": "reopen-same", "tap": 2397, "color": "rot", "server": [[2678, "W", "list.mp4", "probe", 1, 206], [2733, "W", "list.mp4", "hls", 1, 200], [2743, "B", "level.m3u8", "hls", 0, 200], [2753, "W", "part.ts", "hls", 0, 200], [4306, "W", "list.mp4", "hls", 0, 200], [4310, "B", "level.m3u8", "hls", 0, 200], [4314, "W", "part.ts", "hls", 0, 200], [7276, "W", "list.mp4", "resolve", 1, 206, 8833], [8434, "B", "level.m3u8", "hls", 0, 200], [8447, "W", "part.ts", "hls", 0, 200], [9986, "B", "level.m3u8", "hls", 0, 200], [9991, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 7276, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 15103, "target": "B/ab/level.m3u8", "type": "Document", "rid": "9C455C194D4C2F3AC8B78D05D1991D4C", "ini": "script"}], "click": 7253, "close": 7668, "reopen": 7726, "release": 8833, "color2": "rot", "open_before_release": true, "open_after_release": true, "new_src": "B/ab/level.m3u8", "click2": 15090, "open_end": false}
+OK   reopen-same: alte Antwort nach Schließen und Wiederöffnen öffnet keine App (0 Übergaben)  – [{'ms': 15103, 'target': 'B/ab/level.m3u8', 'type': 'Document', 'rid': '9C455C194D4C2F3AC8B78D05D1991D4C', 'ini': 'script'}]
+OK   reopen-same: alte Antwort ersetzt/schließt den neuen Player nicht (offen vor True / nach True)
+OK   reopen-same: kein weiterer Auftrag aus der alten Aktion (1 Auflösungen bis zur neuen Aktion)
+OK   reopen-same: neue bewusste Aktion → kein (direkt verwendbar) Auftrag für die neue Auswahl B/ab/level.m3u8 und genau diese Übergabe (['B/ab/level.m3u8'], 1 Navigationen)  – [(8447, 'W', 'part.ts', 'hls', 0, 200), (9986, 'B', 'level.m3u8', 'hls', 0, 200), (9991, 'W', 'part.ts', 'hls', 0, 200)]
+MESS {"case": "reopen-other", "tap": 2396, "color": "rot", "server": [[2663, "W", "list.mp4", "probe", 1, 206], [2707, "W", "list.mp4", "hls", 1, 200], [2715, "B", "level.m3u8", "hls", 0, 200], [2723, "W", "part.ts", "hls", 0, 200], [4266, "W", "list.mp4", "hls", 0, 200], [4270, "B", "level.m3u8", "hls", 0, 200], [4274, "W", "part.ts", "hls", 0, 200], [7311, "W", "list.mp4", "resolve", 1, 206, 10016], [9585, "B", "level.m3u8", "hls", 0, 200], [9598, "W", "part.ts", "hls", 0, 200], [11140, "B", "level.m3u8", "hls", 0, 200], [11146, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 7308, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 16247, "target": "B/ab/level.m3u8", "type": "Document", "rid": "436C748064095DE929EAD490EB23F55A", "ini": "script"}], "click": 7279, "close": 7698, "reopen": 9329, "release": 10016, "color2": "rot", "open_before_release": true, "open_after_release": true, "new_src": "B/ab/level.m3u8", "click2": 16234, "open_end": false}
+OK   reopen-other: alte Antwort nach Schließen und Wiederöffnen öffnet keine App (0 Übergaben)  – [{'ms': 16247, 'target': 'B/ab/level.m3u8', 'type': 'Document', 'rid': '436C748064095DE929EAD490EB23F55A', 'ini': 'script'}]
+OK   reopen-other: alte Antwort ersetzt/schließt den neuen Player nicht (offen vor True / nach True)
+OK   reopen-other: kein weiterer Auftrag aus der alten Aktion (1 Auflösungen bis zur neuen Aktion)
+OK   reopen-other: neue bewusste Aktion → kein (direkt verwendbar) Auftrag für die neue Auswahl B/ab/level.m3u8 und genau diese Übergabe (['B/ab/level.m3u8'], 1 Navigationen)  – [(9598, 'W', 'part.ts', 'hls', 0, 200), (11140, 'B', 'level.m3u8', 'hls', 0, 200), (11146, 'W', 'part.ts', 'hls', 0, 200)]
+MESS {"case": "double", "tap": 2394, "color": "rot", "server": [[2677, "W", "list.mp4", "probe", 1, 206], [2723, "W", "list.mp4", "hls", 1, 200], [2737, "B", "level.m3u8", "hls", 0, 200], [2748, "W", "part.ts", "hls", 0, 200], [4309, "W", "list.mp4", "hls", 0, 200], [4314, "B", "level.m3u8", "hls", 0, 200], [4317, "W", "part.ts", "hls", 0, 200], [7306, "W", "list.mp4", "resolve", 1, 206, 9077]], "worker": [{"ms": 7305, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 9093, "target": "W/ab/list.mp4", "type": "Document", "rid": "CBC06BDE8C91ECA781F2D342CA5C33DF", "ini": "script"}, {"ms": 9994, "target": "W/ab/list.mp4", "type": "Document", "rid": "7F1E5FA1C2C7799AE60DEB2DD2BECC35", "ini": "script"}], "click": 7286, "click2": 8372, "release": 9076, "open_after": false}
+OK   double: zweite Bedienung startet keinen zweiten Auftrag (Auflösungen 1, Worker 1, Menü verfügbar True)
+OK   double: genau eine Zielauswahl übergeben (['W/ab/list.mp4'])
+MESS {"case": "epoch", "tap": 2435, "color": "rot", "server": [[2703, "W", "list.mp4", "probe", 1, 206], [2746, "W", "list.mp4", "hls", 1, 200], [2752, "B", "level.m3u8", "hls", 0, 200], [2759, "W", "part.ts", "hls", 0, 200], [4302, "W", "list.mp4", "hls", 0, 200], [4306, "B", "level.m3u8", "hls", 0, 200], [4310, "W", "part.ts", "hls", 0, 200], [7312, "W", "list.mp4", "resolve", 1, 206, 8918]], "worker": [{"ms": 7311, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [], "click": 7290, "release": 8918, "open_after": true}
+OK   epoch: keine Übergabe einer anderen als der gewählten Adresse ([])
+ERGEBNIS: 40 von 40
+exit 0
+
+== B abnahme.py observe
+MESS {"case": "observe", "tap": 2420, "color": "rot", "server": [[2731, "W", "list.mp4", "probe", 1, 206], [2782, "W", "list.mp4", "hls", 1, 200], [2793, "B", "level.m3u8", "hls", 0, 200], [2807, "W", "part.ts", "hls", 0, 200], [2886, "W", "list.mp4", "resolve", 1, 206], [4374, "W", "list.mp4", "hls", 0, 200], [4379, "B", "level.m3u8", "hls", 0, 200], [4384, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3037, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [], "menu": true, "close": 20597, "open_after": false}
+OK   observe: Gastbild rot  – rot
+FAIL observe: ab erstem anonymen Kadri-Abruf kein Cookie (Start bis 4 s nach Schließen)  – [(2731, 'W', 'list.mp4', 'probe', 1, 206), (2782, 'W', 'list.mp4', 'hls', 1, 200), (2793, 'B', 'level.m3u8', 'hls', 0, 200), (2807, 'W', 'part.ts', 'hls', 0, 200), (2886, 'W', 'list.mp4', 'resolve', 1, 206), (4374, 'W', 'list.mp4', 'hls', 0, 200), (4379, 'B', 'level.m3u8', 'hls', 0, 200), (4384, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL observe: kein Auflösungsabruf am Server (0 von 8)  – [(2731, 'W', 'list.mp4', 'probe', 1, 206), (2782, 'W', 'list.mp4', 'hls', 1, 200), (2793, 'B', 'level.m3u8', 'hls', 0, 200), (2807, 'W', 'part.ts', 'hls', 0, 200), (2886, 'W', 'list.mp4', 'resolve', 1, 206), (4374, 'W', 'list.mp4', 'hls', 0, 200), (4379, 'B', 'level.m3u8', 'hls', 0, 200), (4384, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL observe: kein Worker-Abruf (1)  – [{'ms': 3037, 'file': 'list.mp4', 'range': 'bytes=0-1'}]
+OK   observe: keine App-Übergabe (0)  – []
+OK   observe: App-Eintrag im Menü vorhanden (Messbarkeit)
+ERGEBNIS: 3 von 6
+exit 1
+
+== B abnahme.py app/direct/synthetic/foreign/timeout
+MESS {"case": "app-redir", "tap": 2455, "color": "rot", "server": [[2761, "W", "list.mp4", "probe", 1, 206], [2812, "W", "list.mp4", "hls", 1, 200], [2825, "B", "level.m3u8", "hls", 0, 200], [2834, "W", "part.ts", "hls", 0, 200], [2917, "W", "list.mp4", "resolve", 1, 206], [4408, "W", "list.mp4", "hls", 0, 200], [4413, "B", "level.m3u8", "hls", 0, 200], [4419, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3068, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7390, "target": "W/ab/list.mp4", "type": "Document", "rid": "6AA7D3CDB66A3BC1B060628C3F9426AC", "ini": "script"}], "click": 7371, "open_after": false}
+FAIL app-redir: vor der Aktion 0 Auflösungen, 0 Worker
+FAIL app-redir: genau ein logischer Auftrag (Einzelanfragen Server 0 = Worker 1, Weiterleitungen 0)  – [(2917, 'W', 'list.mp4', 'resolve', 1, 206), (4408, 'W', 'list.mp4', 'hls', 0, 200), (4413, 'B', 'level.m3u8', 'hls', 0, 200), (4419, 'W', 'part.ts', 'hls', 0, 200)]
+OK   app-redir: eine logische Übergabe (Navigationen 1: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+FAIL app-redir: Auftrag nach der Aktion (- ms nach Klick)
+FAIL app-redir: Auftrag an W mit Sitzung (H1 eigene Site)
+FAIL app-redir: Übergabe genau an die aktuelle Zielauswahl W/ab/end.mp4 (['W/ab/list.mp4'])  – [{'ms': 7390, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': '6AA7D3CDB66A3BC1B060628C3F9426AC', 'ini': 'script'}]
+OK   app-redir: Player nach Übergabe geschlossen
+MESS {"case": "app-plain", "tap": 2449, "color": "rot", "server": [[2741, "W", "list.mp4", "probe", 1, 206], [2802, "W", "list.mp4", "hls", 1, 200], [2813, "B", "level.m3u8", "hls", 0, 200], [2824, "W", "part.ts", "hls", 0, 200], [2899, "W", "list.mp4", "resolve", 1, 206], [4392, "W", "list.mp4", "hls", 0, 200], [4397, "B", "level.m3u8", "hls", 0, 200], [4402, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3046, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7359, "target": "W/ab/list.mp4", "type": "Document", "rid": "DCF7CFEBCF09A2017F248C7C04698B96", "ini": "script"}], "click": 7341, "open_after": false}
+FAIL app-plain: vor der Aktion 0 Auflösungen, 0 Worker
+FAIL app-plain: genau ein logischer Auftrag (Einzelanfragen Server 0 = Worker 1, Weiterleitungen 0)  – [(2899, 'W', 'list.mp4', 'resolve', 1, 206), (4392, 'W', 'list.mp4', 'hls', 0, 200), (4397, 'B', 'level.m3u8', 'hls', 0, 200), (4402, 'W', 'part.ts', 'hls', 0, 200)]
+OK   app-plain: eine logische Übergabe (Navigationen 1: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+FAIL app-plain: Auftrag nach der Aktion (- ms nach Klick)
+FAIL app-plain: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-plain: Übergabe genau an die aktuelle Zielauswahl W/ab/list.mp4 (['W/ab/list.mp4'])  – [{'ms': 7359, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': 'DCF7CFEBCF09A2017F248C7C04698B96', 'ini': 'script'}]
+OK   app-plain: Player nach Übergabe geschlossen
+MESS {"case": "direct", "tap": 2392, "color": "rot", "server": [[2718, "W", "master.m3u8", "hls", 1, 200], [2728, "B", "level.m3u8", "hls", 0, 200], [2736, "W", "part.ts", "hls", 0, 200], [4290, "W", "master.m3u8", "hls", 0, 200], [4295, "B", "level.m3u8", "hls", 0, 200], [4299, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [{"ms": 7299, "target": "W/ab/master.m3u8", "type": "Document", "rid": "3C536C88A38D6598A93DB9AEB19CE5A3", "ini": "script"}], "click": 7279, "open_after": false}
+OK   direct: Playlist-Adresse ohne Auflösung (0 Worker, 0 Auflösungen)
+OK   direct: Übergabe an W/ab/master.m3u8 (['W/ab/master.m3u8'])  – [{'ms': 7299, 'target': 'W/ab/master.m3u8', 'type': 'Document', 'rid': '3C536C88A38D6598A93DB9AEB19CE5A3', 'ini': 'script'}]
+FAIL synthetic: synthetischer Klick (isTrusted false) löst nichts aus (Worker 1, Auflösungen 1, Übergaben 1), Player offen
+MESS {"case": "synthetic", "tap": 2453, "color": "rot", "server": [[2742, "W", "list.mp4", "probe", 1, 206], [2805, "W", "list.mp4", "hls", 1, 200], [2821, "B", "level.m3u8", "hls", 0, 200], [2835, "W", "part.ts", "hls", 0, 200], [2923, "W", "list.mp4", "resolve", 1, 206], [4416, "W", "list.mp4", "hls", 0, 200], [4420, "B", "level.m3u8", "hls", 0, 200], [4423, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3046, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7392, "target": "W/ab/list.mp4", "type": "Document", "rid": "41E16FD090BAC1BC066281BC8E56FB42", "ini": "script"}], "synthetic": 7370, "real": null, "open_after": false}
+FAIL synthetic: Gegenprobe echter Klick im selben Player → ein Auftrag, eine Zielauswahl  – [(4416, 'W', 'list.mp4', 'hls', 0, 200), (4420, 'B', 'level.m3u8', 'hls', 0, 200), (4423, 'W', 'part.ts', 'hls', 0, 200)]
+MESS {"case": "foreign", "tap": 2396, "color": "rot", "server": [[2689, "W", "list.mp4", "probe", 1, 206], [2752, "W", "list.mp4", "hls", 1, 200], [2760, "B", "level.m3u8", "hls", 0, 200], [2774, "W", "part.ts", "hls", 0, 200], [2858, "W", "list.mp4", "resolve", 1, 206], [4344, "W", "list.mp4", "hls", 0, 200], [4349, "B", "level.m3u8", "hls", 0, 200], [4355, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 2995, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7302, "target": "W/ab/list.mp4", "type": "Document", "rid": "80EFAAAECE34B2170A808BF0960A04FC", "ini": "script"}], "click": 7287, "open_after": false}
+OK   foreign: kein Abruf mit Sitzung an B  – [(2858, 'W', 'list.mp4', 'resolve', 1, 206), (4344, 'W', 'list.mp4', 'hls', 0, 200), (4349, 'B', 'level.m3u8', 'hls', 0, 200), (4355, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL foreign: kein zusätzlicher Seiten- oder anonymer Ersatzabruf der Auflösung (0 Auflösungen)  – [(2858, 'W', 'list.mp4', 'resolve', 1, 206), (4344, 'W', 'list.mp4', 'hls', 0, 200), (4349, 'B', 'level.m3u8', 'hls', 0, 200), (4355, 'W', 'part.ts', 'hls', 0, 200)]
+OK   foreign: keine zweite Worker-Anfrage (1)  – [{'ms': 2995, 'file': 'list.mp4', 'range': 'bytes=0-1'}]
+MESS {"case": "timeout", "tap": 2475, "color": "rot", "server": [[2784, "W", "list.mp4", "probe", 1, 206], [2849, "W", "list.mp4", "hls", 1, 200], [2862, "B", "level.m3u8", "hls", 0, 200], [2873, "W", "part.ts", "hls", 0, 200], [2957, "W", "list.mp4", "resolve", 1, 206], [4441, "W", "list.mp4", "hls", 0, 200], [4444, "B", "level.m3u8", "hls", 0, 200], [4448, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3091, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7433, "target": "W/ab/list.mp4", "type": "Document", "rid": "C29EDED417232C914293B3F8BFE04D65", "ini": "script"}], "click": 7414, "open_after": false}
+ERGEBNIS: 9 von 21
+exit 1
+
+== B abnahme.py reopen/double/epoch (Auflösung ab Start gehalten)
+INVALID reopen-same: Wiederöffnen  – Tipp nicht zugestellt
+INVALID reopen-other: Wiederöffnen  – Tipp nicht zugestellt
+MESS {"case": "double", "tap": 2408, "color": "rot", "server": [[2682, "W", "list.mp4", "probe", 1, 206], [2728, "W", "list.mp4", "hls", 1, 200], [2735, "B", "level.m3u8", "hls", 0, 200], [2743, "W", "part.ts", "hls", 0, 200], [2816, "W", "list.mp4", "resolve", 1, 206, 10390], [4307, "W", "list.mp4", "hls", 0, 200], [4311, "B", "level.m3u8", "hls", 0, 200], [4315, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 2987, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7306, "target": "W/ab/list.mp4", "type": "Document", "rid": "07619F152925A8329BFE4A706742A568", "ini": "script"}], "click": 7287, "click2": null, "release": 10390, "open_after": false}
+FAIL double: zweite Bedienung startet keinen zweiten Auftrag (Auflösungen 0, Worker 1, Menü verfügbar False)
+OK   double: genau eine Zielauswahl übergeben (['W/ab/list.mp4'])
+MESS {"case": "epoch", "tap": 2456, "color": "rot", "server": [[2727, "W", "list.mp4", "probe", 1, 206], [2775, "W", "list.mp4", "hls", 1, 200], [2786, "B", "level.m3u8", "hls", 0, 200], [2794, "W", "part.ts", "hls", 0, 200], [2862, "W", "list.mp4", "resolve", 1, 206, 8985], [4355, "W", "list.mp4", "hls", 0, 200], [4362, "B", "level.m3u8", "hls", 0, 200], [4368, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3032, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7372, "target": "W/ab/list.mp4", "type": "Document", "rid": "127462B93C4BF2E44831CA82714C6827", "ini": "script"}], "click": 7352, "release": 8984, "open_after": false}
+OK   epoch: keine Übergabe einer anderen als der gewählten Adresse (['W/ab/list.mp4'])
+ERGEBNIS: 2 von 3
+STATUS: PASS 2, FAIL 1, INVALID 2, NICHT AUSGEFÜHRT 0
+exit 1
+
+== B abnahme.py reclose
+MESS {"case": "reclose", "tap": 2478, "color": "rot", "server": [[2765, "W", "list.mp4", "probe", 1, 206], [2833, "W", "list.mp4", "hls", 1, 200], [2851, "B", "level.m3u8", "hls", 0, 200], [2864, "W", "part.ts", "hls", 0, 200], [2972, "W", "list.mp4", "resolve", 1, 206], [4451, "W", "list.mp4", "hls", 0, 200], [4458, "B", "level.m3u8", "hls", 0, 200], [4462, "W", "part.ts", "hls", 0, 200], [6555, "B", "level.m3u8", "hls", 0, 200], [6579, "W", "part.ts", "hls", 0, 200], [8130, "B", "level.m3u8", "hls", 0, 200], [8134, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3071, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [], "close": 5142, "reopen": 6862, "gap": 1720, "open_after": true}
+OK   reclose: Schließen und sofortiges Wiederöffnen per echtem Tipp (1720 ms) – neuer Player bleibt offen
+FAIL reclose: kein Auflösungsauftrag, keine Übergabe
+ERGEBNIS: 1 von 2
+exit 1
+
+== Rückbau M1 auf K (automatische Vorab-Auflösung nach Metadaten wieder aktiv)
+MESS {"case": "observe", "tap": 2463, "color": "rot", "server": [[2770, "W", "list.mp4", "probe", 1, 206], [2821, "W", "list.mp4", "hls", 1, 200], [2833, "B", "level.m3u8", "hls", 0, 200], [2842, "W", "part.ts", "hls", 0, 200], [2915, "W", "list.mp4", "resolve", 1, 206], [4406, "W", "list.mp4", "hls", 0, 200], [4411, "B", "level.m3u8", "hls", 0, 200], [4415, "W", "part.ts", "hls", 0, 200]], "worker": [{"ms": 3076, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [], "menu": true, "close": 20739, "open_after": false}
+OK   observe: Gastbild rot  – rot
+FAIL observe: ab erstem anonymen Kadri-Abruf kein Cookie (Start bis 4 s nach Schließen)  – [(2770, 'W', 'list.mp4', 'probe', 1, 206), (2821, 'W', 'list.mp4', 'hls', 1, 200), (2833, 'B', 'level.m3u8', 'hls', 0, 200), (2842, 'W', 'part.ts', 'hls', 0, 200), (2915, 'W', 'list.mp4', 'resolve', 1, 206), (4406, 'W', 'list.mp4', 'hls', 0, 200), (4411, 'B', 'level.m3u8', 'hls', 0, 200), (4415, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL observe: kein Auflösungsabruf am Server (0 von 8)  – [(2770, 'W', 'list.mp4', 'probe', 1, 206), (2821, 'W', 'list.mp4', 'hls', 1, 200), (2833, 'B', 'level.m3u8', 'hls', 0, 200), (2842, 'W', 'part.ts', 'hls', 0, 200), (2915, 'W', 'list.mp4', 'resolve', 1, 206), (4406, 'W', 'list.mp4', 'hls', 0, 200), (4411, 'B', 'level.m3u8', 'hls', 0, 200), (4415, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL observe: kein Worker-Abruf (1)  – [{'ms': 3076, 'file': 'list.mp4', 'range': 'bytes=0-1'}]
+OK   observe: keine App-Übergabe (0)  – []
+OK   observe: App-Eintrag im Menü vorhanden (Messbarkeit)
+MESS {"case": "app-plain", "tap": 2472, "color": "rot", "server": [[2758, "W", "list.mp4", "probe", 1, 206], [2814, "W", "list.mp4", "hls", 1, 200], [2824, "B", "level.m3u8", "hls", 0, 200], [2834, "W", "part.ts", "hls", 0, 200], [2906, "W", "list.mp4", "resolve", 1, 206], [4398, "W", "list.mp4", "hls", 0, 200], [4404, "B", "level.m3u8", "hls", 0, 200], [4408, "W", "part.ts", "hls", 0, 200], [7385, "W", "list.mp4", "resolve", 1, 206]], "worker": [{"ms": 3062, "file": "list.mp4", "range": "bytes=0-1"}, {"ms": 7386, "file": "list.mp4", "range": "bytes=0-1"}], "intents": [{"ms": 7411, "target": "W/ab/list.mp4", "type": "Document", "rid": "A8CC73B29F878689C1785C70250A262D", "ini": "script"}, {"ms": 8308, "target": "W/ab/list.mp4", "type": "Document", "rid": "CF2F68FCA8ADB9C30E0AAB182EC9B1A7", "ini": "script"}], "click": 7368, "open_after": false}
+FAIL app-plain: vor der Aktion 0 Auflösungen, 0 Worker
+OK   app-plain: genau ein logischer Auftrag (Einzelanfragen Server 1 = Worker 2, Weiterleitungen 0)  – [(4398, 'W', 'list.mp4', 'hls', 0, 200), (4404, 'B', 'level.m3u8', 'hls', 0, 200), (4408, 'W', 'part.ts', 'hls', 0, 200), (7385, 'W', 'list.mp4', 'resolve', 1, 206)]
+OK   app-plain: eine logische Übergabe (Navigationen 2: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+OK   app-plain: Auftrag nach der Aktion (17 ms nach Klick)
+OK   app-plain: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-plain: Übergabe genau an die aktuelle Zielauswahl W/ab/list.mp4 (['W/ab/list.mp4'])  – [{'ms': 7411, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': 'A8CC73B29F878689C1785C70250A262D', 'ini': 'script'}, {'ms': 8308, 'target': 'W/ab/list.mp4', 'type': 'Document', 'rid': 'CF2F68FCA8ADB9C30E0AAB182EC9B1A7', 'ini': 'script'}]
+OK   app-plain: Player nach Übergabe geschlossen
+ERGEBNIS: 9 von 13
+exit 1
+
+== Rückbau M2 auf K (App-Eintrag ohne Wirkung)
+MESS {"case": "app-plain", "tap": 2431, "color": "rot", "server": [[2752, "W", "list.mp4", "probe", 1, 206], [2821, "W", "list.mp4", "hls", 1, 200], [2837, "B", "level.m3u8", "hls", 0, 200], [2849, "W", "part.ts", "hls", 0, 200], [4420, "W", "list.mp4", "hls", 0, 200], [4427, "B", "level.m3u8", "hls", 0, 200], [4432, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [], "click": 7403, "open_after": true}
+OK   app-plain: vor der Aktion 0 Auflösungen, 0 Worker
+FAIL app-plain: genau ein logischer Auftrag (Einzelanfragen Server 0 = Worker 0, Weiterleitungen 0)  – [(2849, 'W', 'part.ts', 'hls', 0, 200), (4420, 'W', 'list.mp4', 'hls', 0, 200), (4427, 'B', 'level.m3u8', 'hls', 0, 200), (4432, 'W', 'part.ts', 'hls', 0, 200)]
+FAIL app-plain: eine logische Übergabe (Navigationen 0: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+FAIL app-plain: Auftrag nach der Aktion (- ms nach Klick)
+FAIL app-plain: Auftrag an W mit Sitzung (H1 eigene Site)
+FAIL app-plain: Übergabe genau an die aktuelle Zielauswahl W/ab/list.mp4 ([])  – []
+FAIL app-plain: Player nach Übergabe geschlossen
+MESS {"case": "direct", "tap": 2400, "color": "rot", "server": [[2728, "W", "master.m3u8", "hls", 1, 200], [2738, "B", "level.m3u8", "hls", 0, 200], [2752, "W", "part.ts", "hls", 0, 200], [4307, "W", "master.m3u8", "hls", 0, 200], [4316, "B", "level.m3u8", "hls", 0, 200], [4324, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [], "click": 7366, "open_after": true}
+OK   direct: Playlist-Adresse ohne Auflösung (0 Worker, 0 Auflösungen)
+FAIL direct: Übergabe an W/ab/master.m3u8 ([])  – []
+OK   synthetic: synthetischer Klick (isTrusted false) löst nichts aus (Worker 0, Auflösungen 0, Übergaben 0), Player offen
+MESS {"case": "synthetic", "tap": 2421, "color": "rot", "server": [[2702, "W", "list.mp4", "probe", 1, 206], [2752, "W", "list.mp4", "hls", 1, 200], [2763, "B", "level.m3u8", "hls", 0, 200], [2772, "W", "part.ts", "hls", 0, 200], [4331, "W", "list.mp4", "hls", 0, 200], [4336, "B", "level.m3u8", "hls", 0, 200], [4341, "W", "part.ts", "hls", 0, 200]], "worker": [], "intents": [], "synthetic": 7300, "real": 12582, "open_after": true}
+FAIL synthetic: Gegenprobe echter Klick im selben Player → ein Auftrag, eine Zielauswahl  – [(4331, 'W', 'list.mp4', 'hls', 0, 200), (4336, 'B', 'level.m3u8', 'hls', 0, 200), (4341, 'W', 'part.ts', 'hls', 0, 200)]
+ERGEBNIS: 3 von 11
+exit 1
+
+== Voraudit folge.py (unverändert, Produktbau)
+B range exit=1 ERGEBNIS: 2 von 3
+B label exit=1 ERGEBNIS: 2 von 3
+B mixed exit=1 ERGEBNIS: 2 von 3
+K range-1: ERGEBNIS: 3 von 3
+K range: ERGEBNIS: 3 von 3
+K label: ERGEBNIS: 3 von 3
+K mixed: ERGEBNIS: 3 von 3
+K suffix: ERGEBNIS: 3 von 3
+K direct: ERGEBNIS: 2 von 2
+K quality: ERGEBNIS: 3 von 3
+K close: ERGEBNIS: 3 von 3
+-- K range erster Versuch: Aufbaufehler beim gleichzeitigen Erzeugen der TS-Datei durch zwei Läufe (Prüfstand, kein Produktergebnis), danach 2x 3/3
+-- B range Detail:
+Worker [["list.mp4", true]]
+Server [[1212, "W", "list.mp4", "page", 1, 200], [1231, "B", "film.mp4", "page", 0, 200], [1257, "W", "blobdata", "page", 1, 200], [4092, "B", "film.mp4", "probe", 0, 206], [4131, "B", "film.mp4", "ctl", 0, 401], [4138, "W", "list.mp4", "probe", 0, 206], [4243, "W", "list.mp4", "hls", 0, 200], [4261, "W", "level.m3u8", "hls", 0, 200], [4325, "W", "part.ts", "hls", 0, 200], [4497, "W", "list.mp4", "resolve", 1, 206], [5963, "W", "list.mp4", "hls", 0, 200], [5978, "W", "level.m3u8", "hls", 0, 200], [6027, "W", "part.ts", "hls", 0, 200]]
+FAIL keine neue Sitzung
+FAIL keine neue Sitzung
+FAIL keine neue Sitzung
+
+== test_h2c_hls_session_ext.py K (dist/chrome)
+TABELLE H-seg | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-key | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:enc.ts hls - 200 | W:key.bin hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:key.bin hls - 200 | W:enc.ts hls - 200
+TABELLE H-redir | rot | 8 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | B:hop.ts hls - 302 | W:part.ts hls - 200
+TABELLE H-sessredir | - | 3 Abrufe | 3 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:jump.ts hls C 302
+TABELLE H-switch | rot | 21 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:end.mp4 probe - 206 | W:end.mp4 ctl - 206 ×18
+TABELLE H-fresh | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-anew | rot | 6 Abrufe | 0 mit Cookie | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200 | B:master.m3u8 hls - 200 | B:level.m3u8 hls - 200 | W:part.ts hls - 200
+TABELLE H-anew/1 | blau | 6 Abrufe | 6 mit Cookie | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200
+TABELLE H-mredir | blau | 5 Abrufe | 5 mit Cookie | W:go.m3u8 hls C 302 | W:master.m3u8 hls C 200 | W:level.m3u8 hls C 200 | W:part.ts hls C 200 | W:go.m3u8 hls C 302
+TABELLE H-mhop | rot | 10 Abrufe | 1 mit Cookie | W:go.m3u8 hls C 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200 | W:go.m3u8 hls - 302 | B:x.m3u8 hls - 302 | W:master.m3u8 hls - 200 | W:level.m3u8 hls - 200 | W:part.ts hls - 200
+ERGEBNIS: 26 von 26
+
+== Regression dist/test
+K test_h1n_redirect_ui_ext:
+INVALID U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)  – []
+INVALID U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)  – []
+ERGEBNIS: 27 von 27
+STATUS: PASS 27, FAIL 0, INVALID 2, NICHT AUSGEFÜHRT 0
+K test_h2c_app_output_ext:
+ERGEBNIS: 5 von 5
+K test_p0a_redirect_provenance:
+ERGEBNIS: 29 von 29
+B test_h1n_redirect_ui_ext:
+INVALID U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)  – []
+INVALID U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)  – []
+INVALID U U1 A → fremde Site B: player-resolve nicht ausgelöst (Voraussetzung)  – []
+INVALID U U2 Untertitel https A → http A: player-resolve nicht ausgelöst (Voraussetzung)  – []
+INVALID U U3 Positivkontrolle A → www.A: player-resolve nicht ausgelöst (Voraussetzung)  – []
+ERGEBNIS: 15 von 15
+STATUS: PASS 15, FAIL 0, INVALID 5, NICHT AUSGEFÜHRT 0
+
+== Node-Modelle K: 46 von 46 mit Exit 0 (einschließlich h2c_app_output_check.js)
