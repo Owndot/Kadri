@@ -47,6 +47,7 @@ def commands(out):
                  'dash_plan_helper_check h3_dash_budget_check s3d_dash_page_check s3d_dash_page_e2e '
                  's3d_dash_page_redirect_e2e h1p_build_lock_check dnr_scope_mutation').split():
         yield name, PY + ['tests/' + name + '.py']
+    yield 'm9_diagnostic_bridge', PY + ['tests/test_p0b_m9_header_lifetime_ext.py', '--diagnostic-bridge']
     yield 'privacy_browser', PY + ['tests/privacy_browser.py', '--kadri']
     yield 'browser_download_feasibility', PY + ['tests/browser_download_feasibility.py', '--extension',
                                               'dist/test', '--output', str(out / 'feasibility.json')]

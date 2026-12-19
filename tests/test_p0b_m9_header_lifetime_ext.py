@@ -20,7 +20,7 @@ Fälle:
   H  Worker-Stopp während des Body-Reads, danach Wecken ohne Kadri-Abruf
 Ausgabe je Fall: MEAS-Zeile mit allen Zeitpunkten (ms relativ zur Ankunft der Anfrage) und Prüfungen der Obergrenzen.
 """
-import json, time, urllib.parse
+import json, sys, time, urllib.parse
 
 import auth_probe_servers as S
 from common import R, check, done, exit_code, launch, shutdown, sync_playwright, real_tap
@@ -46,6 +46,16 @@ def open_and_tap(pg, url):
     pg.wait_for_function('document.getElementById("v").currentTime > 0.8', timeout=20000)
     pg.evaluate('() => { document.getElementById("v").muted = false; }')
     pg.wait_for_function('() => !!%s' % q(OPEN), timeout=15000)
+    if sys.argv[1:] == ['--diagnostic-bridge']:
+        # Separater Infrastrukturtest, KEIN UI-Nachweis für die alte Typprobe.
+        # Der synthetische Aufrufer nutzt den regulären Diagnosezweck.
+        # Gleiche Range nur zur Auswahl der Antwort im lokalen Testserver.
+        src = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)['src'][0]
+        pg.evaluate('''url => window.postMessage({kadriTestXhr: {
+          id: 'm9', url, method: 'GET', headers: { Range: 'bytes=0-4095' },
+          kadriPurpose: 'diagnose', anonymous: false, timeout: 10000
+        }}, '*')''', src)
+        return
     # H1 P3-1: echter Tipp (Maus über CDP, isTrusted) statt HTMLElement.click() – nur echte Eingabe gibt die angemeldete
     # Typprobe frei. Erreicht er den Knopf nicht, bricht der Prüfer ab (unvollständig, kein PASS).
     if not real_tap(pg):
