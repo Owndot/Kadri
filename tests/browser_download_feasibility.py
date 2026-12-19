@@ -102,14 +102,14 @@ def fetch_info(page, url, credentials='same-origin', redirect='error'):
     }''', {'url': url, 'credentials': credentials, 'redirect': redirect})
 
 
-def broker(worker, page, url, anonymous=False):
+def broker(worker, page, url, anonymous=False, purpose='browser-download'):
     # Test-only isolated content script -> real kadri-xhr port, with a real tab/frame sender.
     # No production hooks/permissions change and no reliance on the player's lazy UI being present.
-    return worker.evaluate('''async ({pageUrl,url,anonymous})=>{
+    return worker.evaluate('''async ({pageUrl,url,anonymous,purpose})=>{
       const tab=(await chrome.tabs.query({})).find(t=>t.url===pageUrl);
       if(!tab) throw Error('fixture tab missing');
-      const results=await chrome.scripting.executeScript({target:{tabId:tab.id},args:[url,anonymous],
-        func:(url,anonymous)=>new Promise(resolve=>{
+      const results=await chrome.scripting.executeScript({target:{tabId:tab.id},args:[url,anonymous,purpose],
+        func:(url,anonymous,purpose)=>new Promise(resolve=>{
           const port=chrome.runtime.connect({name:'kadri-xhr'});
           let done=false, size=0; const chunks=[];
           const finish=r=>{if(done)return;done=true;clearTimeout(timer);port.disconnect();resolve(r);};
@@ -124,10 +124,10 @@ def broker(worker, page, url, anonymous=False):
               finish({status:m.status,size,sha});
             }
           });
-          port.postMessage({t:'req',url,method:'GET',headers:{},anonymous,timeout:5000,responseType:'arraybuffer'});
+          port.postMessage({t:'req',url,purpose,method:'GET',headers:{},anonymous,timeout:5000,responseType:'arraybuffer'});
         })});
       return results[0].result;
-    }''', {'pageUrl': page.url, 'url': url, 'anonymous': anonymous})
+    }''', {'pageUrl': page.url, 'url': url, 'anonymous': anonymous, 'purpose': purpose})
 
 
 def capture_playback(page, origin):
@@ -272,6 +272,10 @@ def main():
                             worker = context.wait_for_event('serviceworker', predicate=lambda w: w.url.endswith('/background.js'))
                         check('Actual Kadri network rules installed', worker.evaluate('netGuard()') is True)
                         page.goto(origin+'/login')
+                        at = len(HITS)
+                        r = broker(worker, page, origin+'/file.mp4', purpose='')
+                        check('Unknown purpose with explicit session fails before dispatch',
+                              r.get('error') == 'request rejected' and not HITS[at:])
                         r = broker(worker, page, origin+'/file.mp4')
                         check('Existing Kadri broker uses same-site browser session with byte-identical media', r.get('status') == 200 and
                               r['sha'] == hashlib.sha256(MP4.read_bytes()).hexdigest() and HITS[-1]['session'])

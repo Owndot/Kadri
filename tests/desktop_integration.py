@@ -119,7 +119,7 @@ def main():
         start = time.monotonic()
         print('START', name, flush=True)
         with tempfile.TemporaryDirectory(prefix='kadri-') as tmp, (out / (name + '.log')).open('w') as log:
-            env.update(TMPDIR=tmp, PYTHONPATH=str(TEST), PYTHONDONTWRITEBYTECODE='1',
+            env.update(TMPDIR=tmp, PRIVACY_OUT=str(out), PYTHONPATH=str(TEST), PYTHONDONTWRITEBYTECODE='1',
                        KADRI_EXT=str(ROOT / ('dist/chrome' if prod else 'dist/test')),
                        KADRI_PROD_EXT=str(ROOT / 'dist/chrome'), EXT_DIR=str(ROOT / 'dist/test'),
                        KADRI_CAPTURE_CHROMIUM=env['KADRI_CHROMIUM'], S4A_OUT=str(out / 'matrix'))
@@ -130,8 +130,12 @@ def main():
         print('END', row, flush=True)
         return result.returncode
 
+    # Zeitreferenzen und Abrufvergleich bei 8-facher Wiedergabe nicht mit
+    # konkurrierenden Browsern messen.
+    serial = [n for n in chosen if n in ('test_h2c_av_sync_ext', 'passive_player_capture')]
     with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.getenv('JOBS', '2'))) as pool:
-        codes = list(pool.map(run, chosen))
+        codes = list(pool.map(run, [n for n in chosen if n not in serial]))
+    codes.extend(run(n) for n in serial)
     if before != hashes():
         raise RuntimeError('Bau verändert')
     print('Bau unverändert.', len(codes), 'Programme.', sum(bool(c) for c in codes), 'mit Fehlerstatus.')

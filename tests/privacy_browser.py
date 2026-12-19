@@ -151,6 +151,6 @@ def main():
                 print('PASS: installed userscript MP4, HLS 1.7.3, subtitles, source change, byte-identical download',flush=True)
             context.close()
         plain.shutdown();secure.shutdown()
-        out=ROOT/'validation-results';out.mkdir(exist_ok=True)
+        out=pathlib.Path(os.environ.get('PRIVACY_OUT') or ROOT/'validation-results');out.mkdir(exist_ok=True)
         (out/('privacy-userscript.json' if args.userscript else 'privacy-kadri.json')).write_text(json.dumps(HITS,indent=2))
 if __name__=='__main__':main()

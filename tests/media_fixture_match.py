@@ -20,12 +20,17 @@ def probe(f):
 
 
 def ssim(a, ta, b, tb):
+    # -ss sucht unabhängig auf beiden Zeitachsen. Der erste dekodierte
+    # Frame kann im fragmentierten MP4 einen Restversatz haben. Beide
+    # Startbilder bei PTS 0 paaren, sonst liefert SSIM u.U. keinen Wert.
     r = subprocess.run(['ffmpeg', '-v', 'info', '-nostdin', '-ss', '%.3f' % ta, '-i', a, '-ss', '%.3f' % tb, '-i', b,
                         '-frames:v', '1', '-lavfi',
-                        '[0:v]scale=160:90,format=gray[x];[1:v]scale=160:90,format=gray[y];[x][y]ssim', '-f', 'null', '-'],
+                        '[0:v]setpts=PTS-STARTPTS,scale=160:90,format=gray[x];[1:v]setpts=PTS-STARTPTS,scale=160:90,format=gray[y];[x][y]ssim', '-an', '-f', 'null', '-'],
                        capture_output=True, text=True)
     m = re.search(r'All:([0-9.]+)', r.stderr)
-    return float(m.group(1)) if m else -1.0
+    if r.returncode or not m:
+        raise RuntimeError('FFmpeg lieferte keinen SSIM-Vergleich')
+    return float(m.group(1))
 
 
 def hls_reference(tmp):
