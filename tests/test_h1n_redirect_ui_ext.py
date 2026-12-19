@@ -144,15 +144,8 @@ def player_stage(ctx, pg, label, mdest, sdest, mblocked, sblocked, cookies=N.ALL
     v1, v2 = kadri(S.by_tag(tv)), kadri(S.by_tag(tv2))
     resolve1 = [e for e in v1 if e['range'] == 'bytes=0-1']
     N.report('U %s: Öffnen (alle Anfragen je Schritt)' % label, playing=playing, step1=steps(S.by_tag(tv)), step2=steps(S.by_tag(tv2)))
-    if not resolve1:
-        invalid('U %s: player-resolve nicht ausgelöst (Voraussetzung)' % label, steps(v1))
-    else:
-        check('U %s: player-resolve – erster Schritt mit Sitzung' % label, all(e['cookies'] == cookies for e in resolve1), steps(resolve1))
-        r2 = [e for e in v2 if e['range'] == 'bytes=0-1']
-        if mblocked:
-            check('U %s: player-resolve – gesperrtes Ziel NULL Anfragen' % label, not r2, steps(r2))
-        else:
-            check('U %s: player-resolve – Ziel derselben Site mit Sitzung (Positivkontrolle)' % label, r2 and all(e['cookies'] == cookies for e in r2), steps(r2))
+    check('U %s: kein automatischer player-resolve' % label,
+          not resolve1 and not any(e['range'] == 'bytes=0-1' for e in v2), steps(v1))
     if not playing:
         invalid('U %s: Kadris Player spielt nicht – Untertitel/Speichern nicht prüfbar' % label, ''); return
     # Untertitel über die echte Oberfläche
@@ -199,7 +192,29 @@ def player_stage(ctx, pg, label, mdest, sdest, mblocked, sblocked, cookies=N.ALL
             check('U %s: Hier speichern – gesperrtes Ziel NULL Anfragen, kein Download' % label, not d2 and not downloads, (steps(d2), len(downloads)))
         else:
             check('U %s: Hier speichern – Ziel derselben Site mit Sitzung (Positivkontrolle)' % label, d2 and all(e['cookies'] == cookies for e in d2), steps(d2))
-    pg.keyboard.press('Escape')
+    # Die App-Aktion schließt den Player. Daher erst nach den übrigen Kontrollen auslösen.
+    if pg.evaluate('() => !!%s.querySelector(".vmenu.on")' % R):
+        pg.keyboard.press('Escape')
+    if not tap(pg, label_prefix('Mehr'), 1):
+        show_controls(pg)
+        if not tap(pg, label_prefix('Mehr')):
+            invalid('U %s: Mehr nicht erreicht' % label, ''); return
+    before = [e for tag in (tv, tv2) for e in kadri(S.by_tag(tag)) if e['range'] == 'bytes=0-1']
+    check('U %s: kein player-resolve durch andere Bedienung oder Menüaufbau' % label, not before, steps(before))
+    if not tap(pg, menu_item('In App öffnen')):
+        invalid('U %s: App-Aktion nicht erreicht' % label, ''); return
+    time.sleep(4)
+    v1, v2 = kadri(S.by_tag(tv)), kadri(S.by_tag(tv2))
+    resolve1 = [e for e in v1 if e['range'] == 'bytes=0-1']
+    if not resolve1:
+        invalid('U %s: player-resolve nicht ausgelöst (Voraussetzung)' % label, steps(v1))
+    else:
+        check('U %s: player-resolve – erster Schritt mit Sitzung' % label, len(resolve1) == 1 and all(e['cookies'] == cookies for e in resolve1), steps(resolve1))
+        r2 = [e for e in v2 if e['range'] == 'bytes=0-1']
+        if mblocked:
+            check('U %s: player-resolve – gesperrtes Ziel NULL Anfragen' % label, not r2, steps(r2))
+        else:
+            check('U %s: player-resolve – Ziel derselben Site mit Sitzung (Positivkontrolle)' % label, r2 and all(e['cookies'] == cookies for e in r2), steps(r2))
 
 
 def main():

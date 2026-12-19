@@ -1,5 +1,7 @@
   const DOWNLOAD_ONLY = onSite(CONFIG.downloadOnlySites);
   const SHOW_DOWNLOAD = DOWNLOAD_ONLY || CONFIG.downloadEverywhere || onSite(CONFIG.ytdlpSites);
+  // Auch Öffnen und erneutes Schließen desselben Videos entwertet alte Ausgabe- und Suchaufträge.
+  let playerGeneration = 0;
   let vp = null;   // Zustand des eingebauten Players (muss vor dem ersten Prüfdurchlauf existieren)
   // ----- Kadri: Spiegeln + Bild-in-Bild -----
   // Facebook hält sein Video an, sobald die Seite verdeckt ist – beim Spiegeln stünde dann auch das kleine Fenster.

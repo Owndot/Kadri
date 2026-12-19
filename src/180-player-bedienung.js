@@ -136,7 +136,6 @@
       try { link = SHOW_DOWNLOAD ? postUrlFor(orig) : ''; } catch (e) {}
       bDl.hidden = !(directUrl() || link || hdlShown() || dashInfo.size);
       hdlProbe();
-      if (bExt) bExt.hidden = !((st.mode === 'own' && st.cur) || st.igUrl || st.ttUrl);
     };
     // ---------- Helfer-App: direkte MP4-Downloads (Phase C3) ----------
     // Nur MP4-Dateien, die der Player selbst direkt abspielt (directUrl, kein Stream, kein blob:). Erst ein Tipp auf
@@ -620,74 +619,34 @@
       }
       sharePageLink(local, localAllowed, title);
     });
-    on(bExt, () => {
+    // Ein Menü merkt sich nur die Auswahl. Weder Metadaten noch ein Menüaufbau
+    // starten Netzarbeit. Ein Wechsel entwertet auch den noch sichtbaren Eintrag.
+    let appPending = null;
+    function appMenuItem() {
+      if (DOWNLOAD_ONLY) return null;
+      const url = st.mode === 'own' && st.cur;
+      const postId = () => IG ? igCodeFor(orig) : TT ? ttInfo(orig).id : '';
+      const id = !url && postId();
+      if (!url && !id) return null;
       let released = false;
-      const current = playerOutputContext(() => vp === st || (released && !vp));
-      const go = (target, source = mediaOutputFor(target, null, orig)) => {
-        const allowed = (u) => current() && source(u);
-        if (!target || !allowed(target)) return;
+      const selection = playerOutputContext(() => generation === playerGeneration && (vp === st || (released && !vp)));
+      const current = () => selection() && (url ? st.mode === 'own' && playbackAllowed(url) : postId() === id);
+      const lookup = url ? null : IG ? igVideoUrl : ttVideoUrl;
+      const leave = () => {
         released = true;
-        // Die Position des Originals gleicht allein die bewachte Rückgabe ab (handBack, src/260). Die Erlaubnis für
-        // die externe Zieladresse ist keine Erlaubnis, das Original zu verstellen.
+        // Nur die bewachte Rückgabe (src/260) darf das Original verstellen.
         closePlayer();
-        openExternal(target, orig, CONFIG.player, null, null, allowed);
       };
-      const u = st.cur || (resolve(orig) || {}).best;
-      if (u) {
-        const cached = st.extSelection;
-        const ext = cached && cached.origin === u && cached.current() ? cached : null;
-        const source = ext ? ext.allowed : mediaOutputFor(u, null, orig);
-        if (!source(u) || (u === st.cur && !playbackAllowed(u))) { toast('Keine Quelle für dieses Video gefunden'); return; }
-        // Geschützte Dateien der Seite selbst (z. B. /get_file/…): Die Adresse leitet nur MIT Browsersitzung zur echten
-        // Datei weiter – VLC hat die nicht. Darum die Weiterleitung hier auflösen und die Endadresse übergeben.
-        if (needsResolve(u)) {
-          toast('Bereite Video vor …');
-          const pending = ext ? ext.pending : finalUrl(u, (f) => current() && source(f));
-          pending.then((f) => go(f, source));
-          return;
+      return { label: 'In App öffnen', sub: 'z. B. VLC', trusted: true, fn: async () => {
+        if (!current() || released || (appPending && appPending())) return;
+        appPending = current;
+        try {
+          await sendVideoToApp(orig, current, { url, lookup, beforeOpen: leave });
+        } finally {
+          if (appPending === current) appPending = null;
         }
-        go(u, source);
-        return;
-      }
-      // Instagram (Bild + Ton getrennt): fertige MP4 mit Ton nehmen – meist schon beim Öffnen im Hintergrund geholt
-      if (IG) {
-        if (st.igUrl) { go(st.igUrl); return; }
-        toast('Suche die Videodatei …');
-        igVideoUrl(orig).then((x) => { if (!current()) return; if (x) go(x); else shareLink('Keine Videodatei mit Ton gefunden (' + igLog + ')'); });
-        return;
-      }
-      if (TT) {
-        if (st.ttUrl) { go(st.ttUrl); return; }
-        toast('Suche die Videodatei …');
-        ttVideoUrl(orig).then((x) => { if (!current()) return; if (x) go(x); else shareLink('Keine Videodatei gefunden (' + ttLog + ')'); });
-        return;
-      }
-      shareLink('Für dieses Video gibt es keine Datei-Adresse');
-    });
-    // Weiterleitung schon beim Laden im Hintergrund auflösen (2 Bytes), damit "In App öffnen" sofort klappt
-    st.prefetchExt = () => {
-      const u = st.mode === 'own' ? st.cur : '';
-      // H2 P3-6: Beruht die laufende Quelle auf dem angemeldeten Einmalbeleg, kein zusätzlicher Vorababruf dieser Adresse
-      // (Einmal-/signierte Adressen); „In App öffnen“ löst sie bei Bedarf weiterhin auf.
-      // H2-C: kontrollierte Quelle (st.ctl): kein zusätzlicher Abruf – „In App öffnen“ löst bei Bedarf selbst auf.
-      if (vp !== st || !u || st.curViaSession || st.ctl || !playbackAllowed(u) || !needsResolve(u)) return;
-      if (st.extSelection && st.extSelection.origin === u && st.extSelection.current()) return;
-      const current = playerOutputContext();
-      const allowed = mediaOutputFor(u, null, orig);
-      if (!allowed()) return;
-      st.extSelection = { origin: u, current, allowed, pending: finalUrl(u, (f) => current() && allowed(f)) };
-    };
-    // Keine Datei zum Übergeben: wenigstens den Link GENAU dieses Videos teilen (z. B. an NewPipe, YTDLnis …)
-    function shareLink(why) {
-      const link = postUrlFor(orig);
-      const allowed = pageLinkOutputFor(link, playerOutputContext(), orig);
-      if (!allowed()) { toast(why); return; }
-      toast(navigator.share ? why + ' – Link wird geteilt' : why);
-      return sharePageLink(link, allowed, '');
+      } };
     }
-    if (TT) ttVideoUrl(orig).then((x) => { if (x) { st.ttUrl = x; st.refreshDl(); } }, () => {});
-    // Instagram: MP4 mit Ton schon vorab holen, damit "In App öffnen" sofort klappt (nur eine kleine Datenabfrage)
-    if (IG) igVideoUrl(orig).then((x) => { if (x) { st.igUrl = x; st.refreshDl(); } }, () => {});
     vid.addEventListener('loadeddata', () => { if (vp === st) st.refreshDl(); });
     // Wieder geeignet nach einem Sprung/Puffern (z. B. springt die Brücke beim Öffnen): danach kommt kein loadeddata
     // mehr. hdlProbe tut nichts, wenn die Quelle schon geprüft ist oder gerade geprüft wird.

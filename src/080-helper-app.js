@@ -616,6 +616,8 @@
       const f = await finalUrlGM(u, xhr);
       return !allowed || allowed(f) ? f : '';
     }
+    // Ein fehlender Erweiterungskanal darf keinen ungeschützten Seitenabruf auslösen.
+    if (IS_KADRI) { lastResolve = 'Brücke nicht verfügbar'; return ''; }
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, 2500);
     try {

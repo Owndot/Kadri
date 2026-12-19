@@ -302,13 +302,17 @@
     tapAt = performance.now();
     const v = active;
     if (!v) return;
-    if (CONFIG.defaultPlayer === 'external' && !DOWNLOAD_ONLY) { onPillMain(); return; }
+    if (CONFIG.defaultPlayer === 'external' && !DOWNLOAD_ONLY) {
+      if (trusted === true) onPillMain();
+      return;
+    }
     const go = () => {
       if (toastEl) toastEl.classList.remove('on');
       // Sofort öffnen – nicht auf die HD-Suche warten. Kommt Facebook-HD danach noch, wechselt der Player nahtlos.
       const p = META && (!FB_MIRROR || FB_TRY_OWN) ? fetchHD(v) : PH ? phMp4() : null;
       openBrowserPlayer(v, { userTap: trusted === true });
-      if (p && META) p.then(() => { if (vp && vp.orig === v && vp.upgrade) vp.upgrade(); }, () => {});
+      const player = vp;
+      if (p && META) p.then(() => { if (player && vp === player && player.orig === v && player.upgrade) player.upgrade(); }, () => {});
     };
     // Facebook direkt nach dem Scrollen: noch unklar, welches Video läuft (Nachbarvideos werden vorgeladen)?
     // Dann kurz warten, bis die Wiedergabe es eindeutig macht – höchstens 2,5 Sekunden.

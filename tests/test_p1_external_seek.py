@@ -23,7 +23,12 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
   window.k = {
     openBrowserPlayer, closePlayer, dashSummaryOf, mediaIsDashManifest, notePlaylist, CONFIG,
     state: () => vp,
-    appButton: () => root.querySelector('[aria-label="In externer App öffnen"], [aria-label="Open in external app"]'),
+    focusApp: () => {
+      root.querySelector('[aria-label="Mehr"], [aria-label="More"]').click();
+      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes(b.firstChild.textContent));
+      item.focus();
+      return root.activeElement === item;
+    },
   };
 })();
 '''
@@ -62,9 +67,13 @@ def setup(page, src, extra=' preload="auto"'):
 
 
 def act(page, how):
-    page.evaluate('''how => { log.plays = 0; log.seeks = []; log.intents = []; log.nav = []; log.order = [];
+    assert page.evaluate('''how => { log.plays = 0; log.seeks = []; log.intents = []; log.nav = []; log.order = [];
       window.ownAt = k.state().vid.currentTime;
-      if (how === 'app') k.appButton().click(); else k.closePlayer(); }''', how)
+      if (how === 'app') return k.focusApp();
+      k.closePlayer();
+      return true; }''', how)
+    if how == 'app':
+        page.keyboard.press('Enter')
     page.wait_for_timeout(1600)
     return page.evaluate('''() => ({seeks: log.seeks.length, to: log.seeks.slice(), own: ownAt, plays: log.plays,
       intents: log.intents.length, nav: log.nav.length, open: !!k.state(), order: log.order.join(',')})''')

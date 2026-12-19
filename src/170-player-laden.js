@@ -299,7 +299,7 @@
       // H2-C: stattdessen kontrolliert über MediaSource.
       if (!NATIVE_NET_START) { startCtl(u); return; }
       const viaSession = authFileTake(st, u);   // H2 P3-4: ab hier verbraucht, auch wenn der Start scheitert
-      st.curViaSession = viaSession;   // (H2 P3-6: kein zusätzlicher Vorababruf dieser Adresse, src/180 prefetchExt)
+      st.curViaSession = viaSession;
       st.nativeOn = true;
       commitOwnLoad();
       vid.src = u;
@@ -344,7 +344,6 @@
       refreshQual();
       layoutVideo();
       if (st.refreshDl) st.refreshDl();
-      if (st.prefetchExt) st.prefetchExt();
       if (st.prevWarm) setTimeout(() => { if (vp === st) st.prevWarm(); }, 1500);
       vid.play().catch(() => {});
     });

@@ -1,3 +1,26 @@
+  // Nur für die ausdrückliche App-Auswahl (Videoknopf oder Menü). Die Freigabe
+  // bleibt an Ursprung und Ziel gebunden, auch beim verzögerten Intent-Versuch.
+  async function sendVideoToApp(v, current, { url, lookup, beforeOpen, message }) {
+    if (!current()) return;
+    // Bei gespiegelten Beiträgen liefert der Adapter direkt die fertige Adresse.
+    if (lookup) {
+      toast('Suche die Videodatei …');
+      url = await lookup(v, current);
+      if (!current()) return;
+      if (!url) { toast('Keine Videodatei gefunden'); return; }
+    }
+    const allowed = mediaOutputFor(url, current, v);
+    if (!allowed()) { toast('Keine Quelle für dieses Video gefunden'); return; }
+    let target = url;
+    if (!lookup && needsResolve(url)) {
+      toast('Bereite Video vor …');
+      target = await finalUrl(url, allowed);
+      if (!target || !allowed(target)) return;
+    }
+    if (beforeOpen) beforeOpen();
+    const hint = message || (target !== url ? 'Wird im Videoplayer geöffnet (Weiterleitung aufgelöst) …' : '');
+    openExternal(target, v, CONFIG.player, hint, null, allowed);
+  }
   function openExternal(u, v, pkg, msg, fallback, allowed = mediaOutputFor(u)) {
     if (!u || !allowed(u)) { toast('Keine Quelle für dieses Video gefunden'); return false; }
     try { if (v) v.pause(); } catch (e) {}

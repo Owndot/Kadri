@@ -60,42 +60,36 @@
     return t.id ? 'https://www.tiktok.com/@' + t.user + '/video/' + t.id : '';   // ohne Kanal klappt der Link auch (yt-dlp)
   }
   // Videodatei dieses TikToks: aus der Seite des einzelnen Videos (dort steht "playAddr")
-  const ttCache = new Map();
   let ttLog = '-';
-  function ttVideoUrl(v) {
+  async function ttVideoUrl(v, current) {
     const t = TT ? ttInfo(v) : { id: '' };
-    if (!t.id) { ttLog = 'keine Video-ID am Player'; return Promise.resolve(''); }
-    if (ttCache.has(t.id)) return ttCache.get(t.id);
+    if (!t.id) { ttLog = 'keine Video-ID am Player'; return ''; }
     const dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-    const p = (async () => {
-      try {
-        const r = await (rawFetch || fetch)(location.origin + '/@' + (t.user || 'i') + '/video/' + t.id, { credentials: 'include' });
-        if (!r.ok) { ttLog = 'Videoseite: HTTP ' + r.status; return ''; }
-        const html = await r.text();
-        const m = html.match(/<script[^>]+id="(?:__UNIVERSAL_DATA_FOR_REHYDRATION__|SIGI_STATE)"[^>]*>([\s\S]*?)<\/script>/);
-        if (!m) { ttLog = 'keine Videodaten in der Seite'; return ''; }
-        const data = JSON.parse(m[1]);
-        let item = null;
-        const walk = (o, d) => {
-          if (item || !o || typeof o !== 'object' || d > 12) return;
-          if (String(o.id) === t.id && o.video && typeof o.video === 'object') { item = o; return; }
-          for (const k in o) walk(o[k], d + 1);
-        };
-        walk(data, 0);
-        if (!item) { ttLog = 'Video ' + t.id + ' nicht in den Daten'; return ''; }
-        const vd = item.video;
-        const d = Number(vd.duration) || 0;
-        if (dur && d && Math.abs(d - dur) > 2) { ttLog = 'Länge passt nicht (' + d + ' s statt ' + Math.round(dur) + ' s)'; return ''; }
-        const br = (vd.bitrateInfo || []).map((b) => ({ u: ((b.PlayAddr || {}).UrlList || [])[0], q: (b.PlayAddr || {}).Width * (b.PlayAddr || {}).Height || b.Bitrate || 0 }))
-          .filter((x) => x.u).sort((a, b) => b.q - a.q);
-        const u = (br[0] && br[0].u) || vd.playAddr || vd.downloadAddr || '';
-        ttLog = u ? 'Videodatei gefunden' : 'keine Videodatei in den Daten';
-        return u;
-      } catch (e) { ttLog = 'Fehler beim Laden der Videodaten'; return ''; }
-    })();
-    ttCache.set(t.id, p);
-    p.then((u) => { if (!u) setTimeout(() => ttCache.delete(t.id), 5000); });
-    return p;
+    try {
+      if (!current()) return '';
+      const r = await (rawFetch || fetch)(location.origin + '/@' + (t.user || 'i') + '/video/' + t.id, { credentials: 'same-origin', redirect: 'error' });
+      if (!r.ok) { ttLog = 'Videoseite: HTTP ' + r.status; return ''; }
+      const html = await r.text();
+      const m = html.match(/<script[^>]+id="(?:__UNIVERSAL_DATA_FOR_REHYDRATION__|SIGI_STATE)"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) { ttLog = 'keine Videodaten in der Seite'; return ''; }
+      const data = JSON.parse(m[1]);
+      let item = null;
+      const walk = (o, d) => {
+        if (item || !o || typeof o !== 'object' || d > 12) return;
+        if (String(o.id) === t.id && o.video && typeof o.video === 'object') { item = o; return; }
+        for (const k in o) walk(o[k], d + 1);
+      };
+      walk(data, 0);
+      if (!item) { ttLog = 'Video ' + t.id + ' nicht in den Daten'; return ''; }
+      const vd = item.video;
+      const d = Number(vd.duration) || 0;
+      if (dur && d && Math.abs(d - dur) > 2) { ttLog = 'Länge passt nicht (' + d + ' s statt ' + Math.round(dur) + ' s)'; return ''; }
+      const br = (vd.bitrateInfo || []).map((b) => ({ u: ((b.PlayAddr || {}).UrlList || [])[0], q: (b.PlayAddr || {}).Width * (b.PlayAddr || {}).Height || b.Bitrate || 0 }))
+        .filter((x) => x.u).sort((a, b) => b.q - a.q);
+      const u = (br[0] && br[0].u) || vd.playAddr || vd.downloadAddr || '';
+      ttLog = u ? 'Videodatei gefunden' : 'keine Videodatei in den Daten';
+      return u;
+    } catch (e) { ttLog = 'Fehler beim Laden der Videodaten'; return ''; }
   }
 
   // Facebook-Reels: Beim Weiterwischen bleibt die Adresse oft beim ERSTEN Reel stehen. Trägt das laufende Video in
@@ -180,47 +174,41 @@
     const m = String(postUrlFor(v) || location.href).match(IG_POST_RE);
     return m ? m[1] : '';
   }
-  const igCache = new Map();   // Beitrags-Code -> Promise(Adresse)
   let igLog = '-';
-  function igVideoUrl(v) {
-    if (!IG) return Promise.resolve('');
+  async function igVideoUrl(v, current) {
+    if (!IG) return '';
     const code = igCodeFor(v);
-    if (!code) { igLog = 'kein Beitragslink'; return Promise.resolve(''); }
-    if (igCache.has(code)) return igCache.get(code);
+    if (!code) { igLog = 'kein Beitragslink'; return ''; }
     const dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
-    const p = (async () => {
-      const log = [];
-      const id = igMediaId(code);
-      const paths = (id ? ['/api/v1/media/' + id + '/info/'] : []).concat(['/p/' + code + '/?__a=1&__d=dis']);
-      for (const path of paths) {
-        try {
-          const r = await (rawFetch || fetch)(location.origin + path, { credentials: 'include', headers: { 'X-IG-App-ID': '936619743392459', 'X-Requested-With': 'XMLHttpRequest' } });
-          if (!r.ok) { log.push(path.split('?')[0].replace(/\/info\/$/, '') + ': HTTP ' + r.status); igLog = log.join(' · '); continue; }
-          const j = await r.json();
-          const it = (j && j.items && j.items[0]) || (j && j.graphql && j.graphql.shortcode_media) || null;
-          if (!it) { log.push('keine Daten'); igLog = log.join(' · '); continue; }
-          const cands = [];
-          const take = (n) => {
-            if (!n) return;
-            if (n.video_versions && n.video_versions.length) cands.push({ vv: n.video_versions, d: n.video_duration || 0 });
-            else if (n.video_url) cands.push({ vv: [{ url: n.video_url, width: (n.dimensions || {}).width || 0, height: (n.dimensions || {}).height || 0 }], d: n.video_duration || 0 });
-          };
-          take(it);
-          (it.carousel_media || []).forEach(take);
-          ((it.edge_sidecar_to_children || {}).edges || []).forEach((e) => take(e && e.node));
-          // Passt die Länge zum laufenden Video? Sonst ist es ein anderes (z. B. im Feed daneben)
-          let pick = dur ? cands.find((c) => c.d && Math.abs(c.d - dur) < 2) : null;
-          if (!pick && cands.length === 1 && (!dur || !cands[0].d)) pick = cands[0];
-          if (!pick) { log.push('Länge passt nicht (' + cands.map((c) => Math.round(c.d)).join('/') + ' s statt ' + Math.round(dur) + ' s)'); igLog = log.join(' · '); continue; }
-          const best = pick.vv.slice().sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
-          if (best && best.url) { igLog = 'MP4 mit Ton gefunden (' + (best.width || '?') + '×' + (best.height || '?') + ')'; return best.url; }
-        } catch (e) { log.push('Fehler beim Laden der Videodaten'); igLog = log.join(' · '); }
-      }
-      return '';
-    })();
-    igCache.set(code, p);
-    p.then((u) => { if (!u) setTimeout(() => igCache.delete(code), 5000); });
-    return p;
+    const log = [];
+    const id = igMediaId(code);
+    const paths = (id ? ['/api/v1/media/' + id + '/info/'] : []).concat(['/p/' + code + '/?__a=1&__d=dis']);
+    for (const path of paths) {
+      try {
+        if (!current()) return '';
+        const r = await (rawFetch || fetch)(location.origin + path, { credentials: 'same-origin', redirect: 'error', headers: { 'X-IG-App-ID': '936619743392459', 'X-Requested-With': 'XMLHttpRequest' } });
+        if (!r.ok) { log.push(path.split('?')[0].replace(/\/info\/$/, '') + ': HTTP ' + r.status); igLog = log.join(' · '); continue; }
+        const j = await r.json();
+        const it = (j && j.items && j.items[0]) || (j && j.graphql && j.graphql.shortcode_media) || null;
+        if (!it) { log.push('keine Daten'); igLog = log.join(' · '); continue; }
+        const cands = [];
+        const take = (n) => {
+          if (!n) return;
+          if (n.video_versions && n.video_versions.length) cands.push({ vv: n.video_versions, d: n.video_duration || 0 });
+          else if (n.video_url) cands.push({ vv: [{ url: n.video_url, width: (n.dimensions || {}).width || 0, height: (n.dimensions || {}).height || 0 }], d: n.video_duration || 0 });
+        };
+        take(it);
+        (it.carousel_media || []).forEach(take);
+        ((it.edge_sidecar_to_children || {}).edges || []).forEach((e) => take(e && e.node));
+        // Passt die Länge zum laufenden Video? Sonst ist es ein anderes (z. B. im Feed daneben)
+        let pick = dur ? cands.find((c) => c.d && Math.abs(c.d - dur) < 2) : null;
+        if (!pick && cands.length === 1 && (!dur || !cands[0].d)) pick = cands[0];
+        if (!pick) { log.push('Länge passt nicht (' + cands.map((c) => Math.round(c.d)).join('/') + ' s statt ' + Math.round(dur) + ' s)'); igLog = log.join(' · '); continue; }
+        const best = pick.vv.slice().sort((a, b) => (b.width || 0) * (b.height || 0) - (a.width || 0) * (a.height || 0))[0];
+        if (best && best.url) { igLog = 'MP4 mit Ton gefunden (' + (best.width || '?') + '×' + (best.height || '?') + ')'; return best.url; }
+      } catch (e) { log.push('Fehler beim Laden der Videodaten'); igLog = log.join(' · '); }
+    }
+    return '';
   }
 
   function onDownload(v, opts) {

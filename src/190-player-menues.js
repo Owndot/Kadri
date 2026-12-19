@@ -20,7 +20,13 @@
       items.forEach((it) => {
         const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
           String(it.label), it.sub ? h('small', null, String(it.sub)) : null);
-        b.addEventListener('click', (e) => { stop(e); regainFs(); if (!it.stay) closeMenu(); it.fn(); });
+        b.addEventListener('click', (e) => {
+          stop(e);
+          if (it.trusted && !e.isTrusted) return;
+          regainFs();
+          if (!it.stay) closeMenu();
+          it.fn();
+        });
         list.append(b);
       });
       wrap.classList.add('menu');
@@ -171,7 +177,8 @@
     on(bSubs, () => openSubs());
     function openMore() {
       const items = [{ label: 'Link teilen', fn: () => bShare.click() }];
-      if (bExt && !bExt.hidden) items.push({ label: 'In App öffnen', sub: 'z. B. VLC', fn: () => bExt.click() });
+      const app = appMenuItem();
+      if (app) items.push(app);
       if (!bQual.hidden) { const q = bQual.querySelector('span'); items.push({ label: 'Qualität', sub: q ? q.textContent : '', fn: () => bQual.click() }); }
       items.push({ label: 'Geschwindigkeit', sub: spLabel(st.speed), fn: openSpeed });
       items.push({ label: 'Sleep-Timer', sub: sleepLabel(), fn: openSleep });

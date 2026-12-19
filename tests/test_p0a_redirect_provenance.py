@@ -16,13 +16,20 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
   CONFIG.ambient = false;
   function menuFor(v) { active = v; return pageDlExternal(v, []); }
   window.k = {
-    notePlaylist, dashSummaryOf, openBrowserPlayer, directDownload, browserDownload, shareUrl, shareLinkTo,
+    notePlaylist, dashSummaryOf, openBrowserPlayer, closePlayer, directDownload, browserDownload, shareUrl, shareLinkTo,
     pill: (v) => { active = v; onPillMain(); },
     state: () => vp,
+    syntheticApp: () => root.activeElement.click(),
+    defaultApp: (v, trusted) => { active = v; CONFIG.defaultPlayer = 'external'; onPlayerTap(trusted); },
     actions: menuFor,
     framePick: (item) => { fui.menu = {seq: 1, items: [item]}; return fuiFramePick(1, 0); },
     confirmFrame: () => root.querySelector('[role="menuitem"]')?.click(),
-    appButton: () => root.querySelector('[aria-label="In externer App öffnen"], [aria-label="Open in external app"]'),
+    focusApp: () => {
+      root.querySelector('[aria-label="Mehr"], [aria-label="More"]').click();
+      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes(b.firstChild.textContent));
+      item.focus();
+      return root.activeElement === item;
+    },
   };
 })();
 '''
@@ -140,17 +147,64 @@ def scenarios(page):
         fresh(page)
         page.route('**/player-file.mp4', lambda r: r.fulfill(status=302, headers={'Location': '/clip.mp4'}))
         page.evaluate("""() => { setVideo('/player-file.mp4'); k.openBrowserPlayer(v); }""")
-        page.wait_for_function('calls.resolve.length > 0 && k.state()?.vid.videoWidth > 0')
-        outcome = page.evaluate('''async p => {
-          await flush();
-          if (p) { mark(p); evict(); }
-          k.appButton().click();
+        page.wait_for_function('k.state()?.vid.videoWidth > 0')
+        assert page.evaluate('k.focusApp()')
+        page.evaluate('p => { if (p) { mark(p); evict(); } }', classified)
+        before = page.evaluate('calls.resolve.length')
+        page.keyboard.press('Enter')
+        outcome = page.evaluate('''async () => {
           await flush();
           return {requests: calls.resolve.length, intents: calls.intents};
-        }''', classified)
+        }''')
         expected = [] if classified else [B.replace('http:', 'intent:') + 'clip.mp4']
-        check('Vorab aufgelöstes Playerziel: ' + (classified or 'echte MP4'),
-              outcome == dict(requests=1, intents=expected), outcome)
+        check('Explizite Playerausgabe: ' + (classified or 'echte MP4'),
+              before == 0 and outcome == dict(requests=int(classified != '/player-file.mp4'), intents=expected), outcome)
+
+    for mode in ('close', 'revision', 'reopen', 'double'):
+        fresh(page)
+        page.evaluate('''() => {
+          setVideo('/clip.mp4');
+          window.resolveReply = new Promise(r => { window.finish = r; });
+          k.openBrowserPlayer(v);
+        }''')
+        page.wait_for_function('k.state()?.vid.videoWidth > 0')
+        assert page.evaluate('k.focusApp()')
+        page.evaluate('k.syntheticApp()')
+        check('Synthetische Menüauswahl löst keinen Auftrag aus (' + mode + ')',
+              page.evaluate('!calls.resolve.length && !calls.intents.length'))
+        page.keyboard.press('Enter')
+        page.wait_for_function('calls.resolve.length === 1')
+        if mode == 'double':
+            assert page.evaluate('k.focusApp()')
+            page.keyboard.press('Enter')
+        result = page.evaluate('''async mode => {
+          if (mode === 'close') k.closePlayer();
+          if (mode === 'reopen') {
+            // Beim Schließen ohne Vollbild entfernt Kadri den eigenen Verlaufseintrag.
+            // Die neue Auswahl erfolgt nach dessen popstate, die Auflösung bleibt offen.
+            const popped = new Promise(done => addEventListener('popstate', done, {once: true}));
+            k.closePlayer();
+            await popped;
+            k.openBrowserPlayer(v);
+          }
+          if (mode === 'revision') k.state().sourceRevision++;
+          finish({url: url('/clip.mp4'), status: 206});
+          await flush();
+          return [calls.resolve.length, calls.intents.length, !!k.state()];
+        }''', mode)
+        check('Ausstehender App-Auftrag: ' + mode,
+              result == [1, int(mode == 'double'), mode in ('revision', 'reopen')], result)
+
+    fresh(page)
+    outcome = page.evaluate('''async () => {
+      setVideo('/clip.mp4');
+      k.defaultApp(v, false);
+      const before = [calls.resolve.length, calls.intents.length];
+      k.defaultApp(v, true);
+      await flush();
+      return [...before, calls.resolve.length, calls.intents.length];
+    }''')
+    check('Externer Standardplayer prüft die Vertrauensangabe des Knopfs', outcome == [0, 0, 1, 1], outcome)
 
     fresh(page)
     page.evaluate("setVideo('/clip.mp4')")

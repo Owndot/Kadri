@@ -97,7 +97,8 @@
     return ids.filter((x) => /^\d{12,}$/.test(x));
   }
   function fetchHD(v) {
-    if (!v || !/(^|\.)facebook\.com$/i.test(location.hostname)) return null;
+    if (vp || !v || !/(^|\.)facebook\.com$/i.test(location.hostname)) return null;
+    const generation = playerGeneration;
     const since = startAt.get(v) || 0;
     const af = assetFor(v), asset = af.asset;
     if (!asset) { hdLog = 'kein laufendes Video erkannt'; return null; }
@@ -114,9 +115,12 @@
     const p = (async () => {
       const found = prev ? prev.found.slice() : [];
       for (const path of paths) {
+        // Die Suche darf ihren begonnenen Versuch auswerten. Keine weiteren
+        // Sitzungsabrufe aus der Vorbereitung nach Start eines Players.
+        if (generation !== playerGeneration || vp) break;
         const logPath = path.split('?')[0];
         try {
-          const res = await fetch(location.origin + path, { credentials: 'include' });
+          const res = await fetch(location.origin + path, { credentials: 'same-origin', redirect: 'error' });
           if (!res.ok) { hdLog = logPath + ': HTTP ' + res.status; continue; }
           const text = await res.text();
           const out = [], seen = new Set();
