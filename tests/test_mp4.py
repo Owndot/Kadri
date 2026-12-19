@@ -72,6 +72,8 @@ class M(http.server.BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(end - start + 1)); self.send_header('ETag', '"kadri-clip-v1"' if static is None else '"kadri-static-%d"' % len(data))
         self.send_header('Accept-Ranges', 'bytes'); self.send_header('Cache-Control', 'no-store'); self.send_header('Access-Control-Allow-Origin', '*')
+        # Der kontrollierte MP4-Pfad muss bei fremder Origin den Bereich validieren können.
+        self.send_header('Access-Control-Expose-Headers', 'Content-Range, ETag')
         if code == 206: self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, len(data)))
         self.end_headers()
         body = data[start:end + 1]; rate = 0 if browser else int(q.get('rate', '0'))

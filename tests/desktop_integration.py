@@ -16,7 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'tests'
 PY = [sys.executable, '-u']
-PROD = set('app_completion_ext diag_prod_ext p0a_auth_prod_ext h2b_mp4_function_ext h2c_app_output_ext h2c_guard_ext h2c_hls_session_ext h2c_mp4_ext h2c_session_ext h2n_native_roles_ext'.split())
+PROD = set('app_completion_ext mp4_origin_ext diag_prod_ext p0a_auth_prod_ext h2b_mp4_function_ext h2c_app_output_ext h2c_guard_ext h2c_hls_session_ext h2c_mp4_ext h2c_session_ext h2n_native_roles_ext'.split())
 PLAYERS = {
     'dashjs-4.7.4/package/dist/dash.all.min.js': '3a1db51ed00412c16f9edb304db69ac84f1ffce8aa2d61caf4895aa9c9bdf0df',
     'dashjs-5.2.1/package/dist/modern/umd/dash.all.min.js': '3a22b1f4576ab294f41e56f156cec7972a5f83edda379416778293ff22d2eb49',
@@ -61,7 +61,9 @@ def sha(p):
 
 
 def hashes():
-    return {str(p.relative_to(ROOT)): sha(p) for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()}
+    return {str(p.relative_to(ROOT)): sha(p) for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()
+            and p.relative_to(ROOT).as_posix() not in {
+                'dist/' + d + '/_metadata/generated_indexed_rulesets/_ruleset1' for d in ('test', 'chrome')}}
 
 
 def preflight():

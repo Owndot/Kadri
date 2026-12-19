@@ -95,17 +95,15 @@ class Srv(http.server.BaseHTTPRequestHandler):
 
 def storage(sw, pg):
     ext = sw.evaluate('async () => JSON.stringify([await chrome.storage.local.get(null), chrome.storage.session ? await chrome.storage.session.get(null) : {}])')
-    try:
-        page = pg.evaluate('() => JSON.stringify([Object.assign({}, localStorage), Object.assign({}, sessionStorage)])')
-    except Exception:
-        page = ''
+    page = pg.evaluate('() => JSON.stringify([Object.assign({}, localStorage), Object.assign({}, sessionStorage)])')
     return ext + page
 
 
 def watch_texts(pg):
-    pg.evaluate('''() => { const r = %s; window.__txt = window.__txt || [];
+    return pg.evaluate('''() => { const r = %s; window.__txt = window.__txt || [];
       for (const sel of [".toast", ".vind"]) { const t = r.querySelector(sel); if (!t || t.__obs) continue; t.__obs = true;
-        new MutationObserver(() => window.__txt.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); } }''' % R)
+        new MutationObserver(() => window.__txt.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); }
+      return !!r.querySelector(".toast")?.__obs; }''' % R)
 
 
 def texts(pg):
@@ -158,16 +156,16 @@ def run(ctx, sw):
         time.sleep(2.5)
         try:
             pg.evaluate('() => { window.__txt = []; }')
-            watch_texts(pg)   # Hinweisfeld besteht schon vor dem Tipp – schnelle Ablehnungen nicht verpassen
+            before = watch_texts(pg)   # Hinweisfeld besteht schon vor dem Tipp – schnelle Ablehnungen nicht verpassen
         except Exception:
-            pass
+            before = False
         if not real_tap(pg):
             invalid('%s: Tipp nicht zugestellt' % case); continue
         try:
             pg.wait_for_function('() => !!%s.querySelector(".vp")' % R, timeout=8000)
-            watch_texts(pg)
+            during = watch_texts(pg)
         except Exception:
-            pass
+            during = False
         dt, m = wait_play(pg, time.time() + 10)
         if c.get('mode') == 'late' and dt is not None:   # Fehler erst nach dem Start: Sprung an eine ungepufferte Stelle
             pg.evaluate('() => { const v = %s.querySelector(".vv"); v.currentTime = 36; }' % R)
@@ -183,6 +181,10 @@ def run(ctx, sw):
                 print('DUMP', case, re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', full), re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', r['anon']), flush=True)
         except Exception as e:
             r['anon'], r['fullHasAddr'], r['ctlLine'] = '', None, 'Diagnose nicht erreichbar: ' + type(e).__name__
+        if not (before and during and r['menu'] and r['anon'] and r['fullHasAddr'] is not None):
+            invalid(case + ': Beobachter, Menü oder Diagnose nicht vollständig messbar',
+                    dict(before=before, during=during, menu=bool(r['menu']), diag=bool(r['anon'])))
+            continue
         r['store'] = storage(sw, pg)
         leaks = dict(store=STORE_LEAK.findall(r['store']), texts=[t for t in r['texts'] if LEAK.search(t)], menu=[t for t in (r['menu'] or []) if LEAK.search(t)],
                      anon=LEAK.findall(r['anon']))
@@ -201,7 +203,7 @@ def run(ctx, sw):
         lk = r['leaks']
         ok_pre = pre(r)
         check('%s (%s): Speicher, Hinweise, Menü und anonymisierte Diagnose ohne Host, Port, Pfad, Abfrage, Token oder Dateinamen' % (case, label),
-              ok_pre and not any(lk.values()) and r['fullHasAddr'] is not False, dict(pre=ok_pre, leaks=lk, ctl=r['ctlLine'], texts=r['texts'][:4], fullHasAddr=r['fullHasAddr']))
+              ok_pre and not any(lk.values()) and r['fullHasAddr'] is True, dict(pre=ok_pre, leaks=lk, ctl=r['ctlLine'], texts=r['texts'][:4], fullHasAddr=r['fullHasAddr']))
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv)

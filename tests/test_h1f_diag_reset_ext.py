@@ -40,6 +40,8 @@ class M(http.server.BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header('Content-Type', 'video/mp4'); self.send_header('Content-Length', str(end - start + 1)); self.send_header('Accept-Ranges', 'bytes')
         self.send_header('ETag', '"kadri-clip-v1"'); self.send_header('Cache-Control', 'no-store'); self.send_header('Access-Control-Allow-Origin', '*')
+        # Bereich und Validator müssen auch für den Player auf Port 8790 sichtbar sein.
+        self.send_header('Access-Control-Expose-Headers', 'Content-Range, ETag')
         if code == 206:
             self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, len(data)))
         self.end_headers()
