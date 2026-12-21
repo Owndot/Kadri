@@ -1,0 +1,46 @@
+Programm	Alt	Prüfung	Heute
+test_p0a_auth_prod_ext	FAIL	MA4 echte Eingabe (Produktfassung): genau eine angemeldete Typprobe (Cookie sess), eigener Player setzt die Quelle	FAIL
+test_p0a_auth_prod_ext	INVALID	MA4 Seitenskript (Host-click, elementFromPoint, synthetische Zeiger/Tastatur, Video-Ereignisse): keine Öffnung, keine angemeldete Probe	INVALID
+test_p0a_auth_prod_ext	FAIL	MA4 zweiter echter Vorgang (neue Adresse): genau eine weitere angemeldete Probe	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-1 T2D Dokument A angemeldet: genau eine angemeldete Probe (Cookie sess2, 206), eigener Player dekodiert (positive Kontrolle)	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-1 gleiches Dokument, zweiter Öffnungsvorgang nach Abmelden: kein früheres file, kein eigenes natives Laden, 0 native Master-/Variantenabrufe	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-1 Kontrolle (leeres Gedächtnis, abgemeldet): Probe erkennt HLS, kein eigenes natives Laden, 0/0	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-1 verzögerte positive Antwort während Dokumentwechsel: neuer Vorgang nicht freigegeben	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-2 positiv: Hauptfenster derselben Site – eine angemeldete Probe, dekodiert	FAIL
+test_p0a_auth_nogo_ext	FAIL	B-4 T5: angemeldete Versuche 1 → 0 → 0 über einen echten Neustart des Service Workers	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E1: unangemeldete Probe ohne Cookie (403), danach genau ein angemeldeter Probeabruf (Cookie ja, Range 0-4095, 206), eigener Player dekodiert	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E1: Helper-Download – 1 Abruf ohne Cookie/Authorization/Referer, kontrollierter Fehler, Wiedergabe läuft weiter	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E1: Wiederöffnen – kein weiterer angemeldeter Abruf und kein Start mit dem früheren Beleg	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E2: öffentliche MP4 ohne CORS derselben Site – ein Probeabruf der Erweiterung, eigener Player dekodiert	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E3: getarntes HLS mit Sitzung – angemeldete Probe erkennt HLS, kein natives eigenes Laden, kein Kadri-Seek, kein Kadri-Play	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E4: Probe erkennt MPD – kein eigenes natives Laden, keine nativen MPD-Abrufe durch Kadri	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E6: Subdomain derselben Site – ein angemeldeter Probeabruf mit Cookie, eigener Player dekodiert	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E9: https-Seite, https-Quelle derselben Site – angemeldete Probe, dekodiert	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E10: Range ignoriert (200, 32 MiB) – genau ein Probeabruf, vom Empfänger abgebrochen (gesendet: siehe Zähler, < 32 MiB)	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E11 401: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E11 500: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E11 drop: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E11 delay: kein eigener Start, genau ein angemeldeter Versuch, kein Wiederholungsversuch beim Wiederöffnen (Neuladen)	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E12: Einmaladresse – genau ein angemeldeter Versuch (danach verbraucht: 403), kein eigener Start, kein dritter angemeldeter Abruf	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E13: Schließen während der Probe – kein späterer eigener Start, kein Kadri-Seek/-Play am Original	FAIL
+test_p0a_auth_type_probe_ext	INVALID	E13: Zweiter Tipp während der Probe – ein einziger angemeldeter Abruf, kein Start mit der Antwort des ersten Vorgangs	INVALID
+test_p0a_auth_type_probe_ext	FAIL	E13 Gegenkontrolle: neue Medienadresse mit verzögerter Probe – genau eine angemeldete Probe, eigener Player dekodiert	FAIL
+test_p0a_auth_type_probe_ext	FAIL	E13: Navigation während der Probe – genau ein angemeldeter Abruf, keiner danach	FAIL
+test_p0a_auth_type_probe	FAIL	K1: Beleg nach 9,5 s – vorher kein eigenes natives Laden, genau ein Hook-Aufruf, danach dekodiert; Original nicht mit dem verbrauchten Beleg gestartet (H2 P3-4)	FAIL
+test_p0a_auth_type_probe	FAIL	K1 Positivkontrolle: dokumentweiter Dateibeleg – Original nach dem Schließen gestartet	FAIL
+test_p0a_auth_type_probe	INVALID	K1: späterer HLS-Beleg nach angemeldetem Dateibeleg – kein Originalstart	INVALID
+test_p0a_auth_type_probe	FAIL	K2 offen 4 s: HLS-Beleg – 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart/-Seek	FAIL
+test_p0a_auth_type_probe	FAIL	K2 Schließen vor der Masterantwort (3 s): HLS-Beleg – 0 MPD-Kind-Abrufe, kein nativer Masterabruf, kein Originalstart/-Seek	FAIL
+test_p0a_auth_type_probe	FAIL	K3: DASH-Beleg – MPD-Identität, kein nativer Abruf, kein Originalstart	FAIL
+test_p0a_auth_type_probe	FAIL	K3: nach 1024 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start	FAIL
+test_p0a_auth_type_probe	FAIL	K3: nach 2048 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start	FAIL
+test_p0a_auth_type_probe	FAIL	K3: nach 6000 Belegen und Probecache-Verdrängung – weiterhin DASH, kein Hook-Aufruf, kein nativer Abruf, kein Start	FAIL
+test_p0a_auth_type_probe	FAIL	K4: Alternativquelle der Liste – Hook nur für die Adresse des Originals, Alternative nicht nativ geladen	FAIL
+test_p0a_auth_type_probe	FAIL	K4: Vorschau – unbelegte Alternative nie nativ, kein Hook-Aufruf für sie	FAIL
+test_p0a_auth_type_probe	FAIL	K5: zweiter Tipp während der Probe – eigener Hook-Aufruf; die danach eingetroffene positive Antwort des ersten Vorgangs (file) gibt den zweiten nicht frei	FAIL
+test_p0a_auth_type_probe	INVALID	K5: früherer, während seines Vorgangs gültiger Dateibeleg gibt den neuen Vorgang derselben Adresse nicht frei (weder vor noch nach dessen eigener, gedrosselter Antwort)	INVALID
+test_h1n_redirect_ui_ext	INVALID	U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)	INVALID
+test_h1n_redirect_ui_ext	INVALID	U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)	INVALID
+test_h1n_redirect_ui_ext	INVALID	U U1 A → fremde Site B: player-resolve nicht ausgelöst (Voraussetzung)	neue UI-Kontrollen belegt
+test_h1n_redirect_ui_ext	INVALID	U U2 Untertitel https A → http A: player-resolve nicht ausgelöst (Voraussetzung)	neue UI-Kontrollen belegt
+test_h1n_redirect_ui_ext	INVALID	U U3 Positivkontrolle A → www.A: player-resolve nicht ausgelöst (Voraussetzung)	neue UI-Kontrollen belegt

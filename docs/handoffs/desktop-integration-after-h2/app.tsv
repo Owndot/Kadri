@@ -1,0 +1,21 @@
+Bau	Fall	Aufträge	Worker-Ereignisse	Server (W+ mit Sitzung)	Intent-Versuche	Intent-Ziel	Fehlerhinweis
+d84cc60	success	1	1	W+/list.mp4	2	list.mp4	0
+d84cc60	foreign	1	2	W+/list.mp4	2	list.mp4	0
+d84cc60	redirect	1	2	W+/list.mp4 → W+/end.mp4	2	end.mp4	0
+d84cc60	timeout	1	1	W+/list.mp4	2	list.mp4	0
+d84cc60	direct	0	0	-	1	master.m3u8	0
+d84cc60	close	1	1	W+/list.mp4	0	-	0
+d84cc60	truncated	1	1	W+/list.mp4	2	list.mp4	0
+d84cc60	denied	1	1	W+/list.mp4	2	list.mp4	0
+d84cc60	whole	1	1	W+/list.mp4	2	list.mp4	0
+d84cc60	large	1	1	W+/list.mp4	2	list.mp4	0
+fe17bab	success	1	1	W+/list.mp4	2	list.mp4	0
+fe17bab	foreign	1	2	W+/list.mp4	0	-	1
+fe17bab	redirect	1	2	W+/list.mp4 → W+/end.mp4	2	end.mp4	0
+fe17bab	timeout	1	1	W+/list.mp4	0	-	1
+fe17bab	direct	0	0	-	1	master.m3u8	0
+fe17bab	close	1	1	W+/list.mp4	0	-	0
+fe17bab	truncated	1	1	W+/list.mp4	0	-	1
+fe17bab	denied	1	1	W+/list.mp4	0	-	1
+fe17bab	whole	1	1	W+/list.mp4	2	list.mp4	0
+fe17bab	large	1	1	W+/list.mp4	0	-	1
