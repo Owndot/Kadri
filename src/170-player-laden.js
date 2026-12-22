@@ -46,10 +46,11 @@
     function bridgeTick() {
       const b = st.bridge;
       if (!b || vp !== st) return;
+      if (!st.playbackCurrent()) { bridgeDrop(); return; }
       if (st.mode !== 'own' || st.handed) { if (st.handed) st.bridgeMuted = true; bridgeDrop(); return; }   // (wird gerade geschlossen: die Seite hat schon übernommen)
       if (orig.paused || orig.ended) { bridgeEnd('Seite hält an'); return; }
       if ((st.userSeekAt || 0) > b.at || (st.userPauseAt || 0) > b.at) { bridgeEnd('du bedienst'); return; }
-      if (vid.readyState < 3 || vid.seeking) return;   // eigene Kopie lädt noch
+      if (vid.readyState < 3 || vid.seeking || !ownsMedia()) return;   // eigene Kopie lädt noch
       if (vid.paused) { bridgeEnd('eigene Kopie angehalten'); return; }
       const base = orig.playbackRate || 1;
       const d = orig.currentTime - vid.currentTime;   // > 0: die eigene Kopie ist noch hinten
@@ -89,6 +90,7 @@
       const b = st.bridge;
       if (!b) return;
       if (st.handed) { st.bridgeMuted = true; bridgeDrop(); return; }
+      if (!st.playbackCurrent()) { bridgeDrop(); return; }
       const t = orig.currentTime;
       if (st.mode === 'own') {
         const moved = why === 'gespult' || (st.userSeekAt || 0) > b.at;   // du hast schon eine Stelle gewählt – die bleibt
@@ -96,7 +98,7 @@
         try { orig.muted = true; orig.pause(); } catch (e) {}
         vid.muted = false; vid.playbackRate = st.speed;
         st.startTime = moved ? vid.currentTime : t;
-        if (!moved && vid.readyState >= 1 && Math.abs(vid.currentTime - t) > 0.3) { try { vid.currentTime = t; } catch (e) {} }
+        if (!moved && ownsMedia() && vid.readyState >= 1 && Math.abs(vid.currentTime - t) > 0.3) { try { vid.currentTime = t; } catch (e) {} }
         if (vid.readyState >= 3 && !vid.paused) dropPoster(); else spin.classList.add('on');   // (jetzt wartet man wirklich auf die Kopie)
       }
       st.openStat.how = 'umgeschaltet (' + why + ')'; st.openStat.swap = performance.now();
@@ -145,7 +147,8 @@
       }
       const rev = st.sourceRevision;
       let ctl = null;
-      const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own' && !!ctl && st.ctl === ctl;
+      const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own' && !!ctl && st.ctl === ctl &&
+        st.playbackCurrent() && (!ctl.blob || !vid.hasAttribute('src') || vid.src === ctl.blob);
       st.ctlWhy = '';
       ctl = new Mp4Ctl(vid, u, {
         allowed: (x) => current() && playbackAllowed(u) && playbackAllowed(x),
@@ -174,10 +177,40 @@
       vid.play().catch(() => {});
     }
     // ----- Laden: Quellen der Reihe nach, zuletzt Bild vom Original übernehmen -----
-    let metadataSeekPending = false;
+    // Ein Metadatenereignis selbst kennt weder die Laderevision noch den
+    // Absender. Erst die aktuell zugewiesene Ressource darf sie bestätigen.
+    let metadataRevision = 0;
+    function ownsMedia() {
+      if (vp !== st || st.mode !== 'own' || !st.playbackCurrent() || vid.srcObject) return false;
+      if (st.hls) return st.hls.media === vid;
+      const expected = st.ctl ? st.ctl.blob : st.nativeOn && st.cur;
+      return !!expected && vid.src === expected && vid.currentSrc === expected;
+    }
+    function originalChanged() {
+      if (vp === st && st.mode === 'own' && !st.playbackCurrent()) closePlayer();
+    }
+    for (const event of ['emptied', 'loadstart']) {
+      orig.addEventListener(event, originalChanged);
+      st.cleanup.push(() => orig.removeEventListener(event, originalChanged));
+    }
+    // Bei Verlust des eigenen MediaSource-Objekts keinen weiteren Versuch
+    // auf einem fremden Elementinhalt auslösen und keine Abrufe offen lassen.
+    vid.addEventListener('emptied', () => {
+      if (st.ctl && st.ctl.blob && (vid.srcObject || vid.src !== st.ctl.blob)) {
+        clearTimeout(st.loadTimer);
+        ctlStop();
+      }
+    });
+    function rememberPosition() {
+      if (!ownsMedia() || st.bridge || metadataRevision !== st.sourceRevision ||
+          vid.readyState < 1 || !isFinite(vid.currentTime) || vid.ended) return;
+      st.startTime = vid.currentTime;
+    }
+    vid.addEventListener('seeked', rememberPosition);
+    vid.addEventListener('timeupdate', rememberPosition);
     function tryNext() {
       if (vp !== st) return;
-      metadataSeekPending = true;
+      if (!st.playbackCurrent()) { closePlayer(); return; }
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
       ctlStop();
@@ -246,7 +279,7 @@
         if (typeof Hls !== 'undefined' && Hls.isSupported() && typeof Hls.DefaultConfig.loader.prototype.loadInternal === 'function' &&
             hlsFetchLoader()) {
           // Untertitel zeichnet der Player selbst (⋯ → Untertitel) – hls.js lädt sie nur
-          const activeHls = () => vp === st && st.hls === hls && st.cur === u;
+          const activeHls = () => vp === st && st.hls === hls && st.cur === u && st.playbackCurrent();
           // R1/HLS: JEDER Abruf dieser Instanz (Playlists, Segmente, Init, Schlüssel, Nebenspuren) läuft über denselben
           // geprüften Loader (src/125 hlsSafeConfig) und fragt unmittelbar vor dem Versand die Sitzungsentscheidung des
           // Öffnungsvorgangs: angemeldet nur dieselbe Origin ohne Weiterleitung (Ausnahme: das Manifest mit offenem Ticket,
@@ -306,7 +339,8 @@
       vid.play().catch(() => {});
     }
     vid.addEventListener('loadedmetadata', () => {
-      if (st.mode !== 'own') return;
+      if (!ownsMedia() || vid.readyState < 1 || metadataRevision === st.sourceRevision) return;
+      metadataRevision = st.sourceRevision;
       clearTimeout(st.loadTimer);
       // Nach einem Quellwechsel: andere Länge = anderes Video (z. B. ein vorgeladenes Reel) – sofort zurück
       if (st.expectDur && isFinite(vid.duration) && Math.abs(vid.duration - st.expectDur) > 3 && st.prevCur && st.prevCur !== st.cur) {
@@ -335,9 +369,7 @@
         st.lenOk = true;
       }
       // (nahtloser Start: gleich an die Stelle, an der die Seite JETZT ist – etwas voraus, Springen dauert)
-      // A later metadata event from an unrelated source must not reuse the opening position.
-      const t0 = metadataSeekPending ? (st.bridge ? orig.currentTime + 0.3 : st.startTime) : 0;
-      metadataSeekPending = false;
+      const t0 = st.bridge ? orig.currentTime + 0.3 : st.startTime;
       if (!st.hls && t0 > 1 && isFinite(vid.duration) && vid.duration > t0) { if (st.bridge) st.bridge.to = t0; try { vid.currentTime = t0; } catch (e) {} }
       vid.playbackRate = st.speed;
       autoOrient(vid.videoWidth, vid.videoHeight);
@@ -347,7 +379,7 @@
       if (st.prevWarm) setTimeout(() => { if (vp === st) st.prevWarm(); }, 1500);
       vid.play().catch(() => {});
     });
-    vid.addEventListener('error', () => { if (st.mode === 'own' && vp === st) tryNext(); });
+    vid.addEventListener('error', () => { if (vid.error && ownsMedia()) tryNext(); });
 
     function useCapture() {
       clearTimeout(st.loadTimer);

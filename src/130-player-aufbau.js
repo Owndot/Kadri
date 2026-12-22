@@ -24,6 +24,9 @@
     st.authProbe = opts && opts.userTap === true && !IN_FRAME ? { key: mediaEvidenceKey(srcOf(orig)), left: 1 } : null;
     st.sess = m4session();   // R1-Lebenszyklus: eine Sitzungsentscheidung je Öffnungsvorgang, nur sinkend (src/127, src/170)
     vp = st;
+    // Identität des Originals beim Öffnen, über alle Ladeversuche hinweg.
+    // Eine spätere Auswahl darf keinen neuen Kontext für den alten Player schaffen.
+    st.playbackCurrent = mediaOutputContext(orig);
     const playbackCtx = () => mediaRegistry.contextFor(orig);
     // Gemeinsamer Quellenbestand: Kontext des Originals und Kennungen der zulässigen Wiedergabekandidaten.
     st.media = { orig: null, own: null };

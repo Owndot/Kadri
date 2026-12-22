@@ -147,7 +147,7 @@
       st.prevCur = st.cur;
       st.sources = [u].concat(st.sources.filter((x) => x !== u));
       st.idx = 0;
-      if (t > 0) st.startTime = t;
+      if (isFinite(t) && t >= 0) st.startTime = t;
       tryNext();
     }
     on(bQual, () => { const items = qualityItems(); if (items.length > 1) openMenu('Qualität', items, false, openMore); });   // nur über ⋮ erreichbar

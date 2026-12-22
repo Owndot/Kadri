@@ -354,7 +354,7 @@
     const onOrigPlay = () => {
       if (vp !== st || st.handed) return;   // schon an die Seite übergeben (Zurück-Geste): die Seite darf spielen
       // eigener Player: Original bleibt still · gespiegelt und am Ende angehalten: die Seite darf nicht von selbst neu starten
-      if (st.holdOrig) return;   // (Ladeweg noch nicht entschieden: das laufende Original bleibt unberührt)
+      if (st.holdOrig || (st.mode === 'own' && !st.playbackCurrent())) return;   // (Ladeweg noch nicht entschieden: das laufende Original bleibt unberührt)
       if ((st.mode === 'own' && !st.bridge) || (st.mode === 'capture' && st.endHold)) { try { orig.pause(); } catch (e) {} }
     };
     orig.addEventListener('play', onOrigPlay);

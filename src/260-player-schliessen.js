@@ -136,6 +136,7 @@
     st.handed = true;
     handedLast = st;
     const o = st.orig;
+    if (st.mode === 'own' && st.playbackCurrent && !st.playbackCurrent()) return;
     const may = origStartGuard(st);
     let target = -1, atEnd = !!st.endHold;
     // Deine Stelle ZUERST merken – wird hls.js beendet, springt das eigene Video auf 0 zurück.
