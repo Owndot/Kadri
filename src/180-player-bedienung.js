@@ -197,11 +197,9 @@
         // Alternative <source>-Einträge gelten nur, solange sie am Original stehen.
         const ctx = st.media.orig, id = (u) => u && mediaRegistry.idOf(ctx, u);
         const duplicate = id(directUrl()), final = st.ctl && id(st.ctl.final);
-        const declared = new Set([id(srcOf(orig))]);
-        Array.from(orig.querySelectorAll('source[src]')).slice(0, 16).forEach((child) => declared.add(id(child.src)));
-        const live = mediaRegistry.snapshot(ctx).filter((s) => s.sourceId !== duplicate && s.sourceId !== final &&
-          (declared.has(s.sourceId) || !s.association.evidence.some((e) => e === 'element-source' || e === 'element-src')));
-        selectDownloads(live, caps).forEach((o) => out.push(Object.assign({ ctx }, o)));
+        hdlElementOptions(orig, ctx, mediaRegistry.snapshot(ctx)).forEach((o) => {
+          if (o.sourceId !== duplicate && o.sourceId !== final) out.push(Object.assign({ ctx }, o));
+        });
       }
       out.forEach((o) => { o.step = st.sourceRevision; });
       return out;
@@ -370,7 +368,7 @@
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
       // Nur für die eigene Wiedergabe: nach einem Fehler einmal nachsehen, ob der Browser dieselbe Adresse weiter lädt
-      const local = info.play ? () => st.sourceRevision === o.step ? hdlPlaySample(u) : null : null;
+      const local = info.play ? () => (st.sourceRevision === o.step ? hdlPlaySample(u) : null) : null;
       helperDl('start', { url: u, name: (pageTitle() || 'Video').slice(0, 100) }).then((r) => {
         st.hdl.busy = false;
         // Diagnose unabhängig vom Player: auch wenn er inzwischen zu oder ersetzt ist (Gerätetest R3)

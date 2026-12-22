@@ -13,7 +13,7 @@ function setup(kind = 'mp4', env = {}) {
     association: { state: 'bound', evidence: ['element-src'] }, browser: 'loaded',
     quality: { status: 'observed', value: { height: 360 } },
     provenance: [{ kind: 'element', origin: 'element-playing', observedAt: Date.now() - 120000 }] };
-  const opt = { ctx: {}, sourceId: source.sourceId, revision: 7, identity: 'played' };
+  const opt = { ctx: {}, current: () => true, sourceId: source.sourceId, revision: 7, identity: 'played' };
   const v = { isConnected: true, currentSrc: url, readyState: 4, videoWidth: 640, videoHeight: 360,
     buffered: { length: 1, start: () => 0, end: () => 8 }, played: { length: 1, start: () => 0, end: () => 2 }, paused: false };
   const ctx = { IN_FRAME: false, fui: { n: '', rid: '' }, fuiLog() {}, URL, Date, WeakMap, TextDecoder, Uint8Array, CONFIG: {}, document: { hidden: false }, active: v, addEventListener() {}, removeEventListener() {},
@@ -49,6 +49,9 @@ function setup(kind = 'mp4', env = {}) {
 }
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r)); };
 (async () => {
+  const stale = setup();
+  await stale.api.pageDlStartMp4({ ...stale.opt, current: () => false });
+  check('page MP4: replaced video cannot start a still-resolvable offer', !stale.requests.length);
   const a = setup('mp4', { confirm: () => true });
   await a.api.pageDlStartMp4(a.opt);
   check('direct MP4 creates a diagnostic without opening the player', a.api.diags.length === 1);
@@ -285,7 +288,7 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     return Object.assign(t, { menus });
   };
   const mp4d = { ctx: {}, sourceId: 's1', revision: 1, state: 'attemptable', height: 1080, identity: 'declared', loaded: false };
-  const mp4p = { ctx: {}, sourceId: 's2', revision: 1, state: 'attemptable', height: 360, identity: 'played', loaded: true };
+  const mp4p = { ctx: {}, current: () => true, sourceId: 's2', revision: 1, state: 'attemptable', height: 360, identity: 'played', loaded: true };
   const hlsL = { ctx: {}, sourceId: 's3', revision: 1, state: 'attemptable', role: 'media-playlist', identity: 'declared', loaded: true };
   const hlsD = { ctx: {}, sourceId: 's4', revision: 1, state: 'attemptable', role: 'master', identity: 'declared', loaded: false };
   let t = btn([mp4d], []);

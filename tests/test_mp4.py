@@ -8,6 +8,16 @@
 #   HELPER_HOST_DIR=<Helper-Repository: tests/java/channel/build.sh OUT>
 import http.server, threading, time, json, urllib.parse, html, base64
 from common import *
+from common import check as report
+
+
+def check(name, ok, info=''):
+    # Auch ein fehlgeschlagener Test darf keine synthetische Signatur oder
+    # Sitzungsdaten aus einer Diagnose, einer URL oder Serverbeobachtung drucken.
+    if re.search(r'(?i)secret|alt-[ab]|sig(?:=|%3d)|token(?:=|%3d)|sess=|abc123|authorization:|cookie:', str(info)):
+        info = '[vertrauliche Prüfdaten ausgeblendet]'
+    report(name, ok, info)
+
 
 # ---------- Medienserver (Range für den Browser; langsam nur für den Helfer = Anfragen ohne Sec-Fetch-Mode) ----------
 CLIP = open(os.path.join(WEB, 'clip.mp4'), 'rb').read()
@@ -180,7 +190,7 @@ with sync_playwright() as p:
     check('Fertig: Hinweis „Gespeichert in Download/Video-Assistent“', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     check('… Datei beim Helfer, volle Größe, Name = Seitentitel', 'Testclip_MP4.mp4:%d' % len(CLIP) in files(helper), files(helper))
     hh = helper_hits('/videos/pub.mp4')
-    check('… genau eine Anfrage des Helfers, ohne Cookie, Authorization, Referer', len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], hh)
+    check('… genau eine Anfrage des Helfers, ohne Cookie, Authorization, Referer', len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], len(hh))
     check('… Video läuft weiter', playing(pg))
     # ---------- Seek-Vorschau (P0 Gerätetest D1): gekoppelt, fremde MP4, Modus „kleines Bild“ ----------
     # Getrennt geprüft: Vorschaubild beim Ziehen (zweites Video, kein Sprung des Videos) und der Sprung nach dem Loslassen.
@@ -218,10 +228,10 @@ with sync_playwright() as p:
         pg.wait_for_function('() => %s.querySelector(".vv").readyState >= 2' % R, timeout=15000)
         # Nur lesen. wait_item würde das Menü immer wieder öffnen und eine fehlende Aktualisierung verdecken.
         for _ in range(60):
-            items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [b.firstChild.textContent])' % R)
-            if any(l == ITEM for l, in items): break
+            items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => b.firstChild.textContent)' % R)
+            if ITEM in items: break
             time.sleep(0.2)
-        check('Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen', any(l == ITEM for l, in items), items)
+        check('Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen', ITEM in items, items)
         check('… auch dann nur Angebot, kein Download ohne Tipp', not helper_hits('/videos/pending.mp4'))
         retained = pg.evaluate("""(label) => {
           const selected = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b => b.firstChild.textContent === label);
@@ -330,7 +340,7 @@ with sync_playwright() as p:
     start_item(pg, '/videos/login.mp4', 'Anmeldung')
     check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server verlangt Anmeldung', 15), toasts(pg))
     lb = [x for x in MHITS if x['path'] == '/videos/login.mp4']
-    check('… Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN', any(x['browser'] and 'sess=' in x['cookie'] for x in lb) and helper_hits('/videos/login.mp4') and all(not x['cookie'] for x in helper_hits('/videos/login.mp4')), lb)
+    check('… Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN', any(x['browser'] and 'sess=' in x['cookie'] for x in lb) and helper_hits('/videos/login.mp4') and all(not x['cookie'] for x in helper_hits('/videos/login.mp4')), len(lb))
     check('… kein Wechsel auf einen anderen Weg (keine weitere Anfrage, kein Browser-Download)', len(helper_hits('/videos/login.mp4')) == 1 and not pg.evaluate('() => !!document.querySelector("a[download]")'))
     check('… Wiedergabe unverändert', playing(pg))
     close_player(pg)
@@ -358,7 +368,7 @@ with sync_playwright() as p:
         # S3D-REF-PRIV (private Ziele wie 127.0.0.1: Kadris Freigaberegel verdrängt die Referer-Regel) – keine Norm, später beheben.
         check('HTTP %d: Vergleichsabrufe genau zweimal (A, B), nie Cookie, Authorization oder Range; A ohne Referer; ein Referer höchstens die Seite; C ohne Bestätigung nicht ausgeführt (Seite hatte ein Sitzungs-Cookie)' % code,
               len(probe) == 2 and not any(x['cookie'] or x['auth'] or x['range'] for x in probe) and any(not x['ref'] for x in probe)
-              and all(not x['ref'] or x['ref'].startswith(B) for x in probe), probe)
+              and all(not x['ref'] or x['ref'].startswith(B) for x in probe), len(probe))
         check('HTTP %d: Diagnose ohne Adresse' % code, not re.search(r'http:|127\.0\.0\.1|missing|\.mp4', d), d)
         check('HTTP %d: Diagnose belegt die Browser-Wiedergabe genau dieser Datei (dekodiertes Bild, Höhe beobachtet)' % code,
               'Identität diese Wiedergabe' in d and 'Höhe observed' in d and re.search(r'Wiedergabe beim Start: Bild 640x360 dekodiert, Bereitschaft [234]', d), d)
@@ -475,7 +485,7 @@ with sync_playwright() as p:
     pm.reload(); pm.wait_for_timeout(1000)
     check('Popup öffnet ohne Erfolgshistorie', pm.locator('#downloads .dl[data-state=done]').count() == 0)
     hh = helper_hits('/videos/frame.mp4')
-    check('Iframe-Download: einmal und ohne Cookie, Authorization oder Referer', len(hh) == 1 and all(not x['cookie'] and not x['auth'] and not x['ref'] for x in hh), hh)
+    check('Iframe-Download: einmal und ohne Cookie, Authorization oder Referer', len(hh) == 1 and all(not x['cookie'] and not x['auth'] and not x['ref'] for x in hh), len(hh))
     pm.close(); close_player(frame)
 
     # HLS spielt ebenfalls im eigenen Player, darf aber nicht an den MP4-Downloader gehen.
@@ -503,8 +513,8 @@ with sync_playwright() as p:
     check('HLS-Seite: Startvoraussetzung – Tipp auf „%s · 720p“ ausgeführt' % ITEM, ok, '' if ok else player_diag(pg))
     check('… gespeichert (Hinweis)', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     hh = helper_hits('/videos/alt720.mp4')
-    check('… genau ein Abruf der gewählten MP4, ohne Cookie, Authorization, Referer', len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], hh)
-    check('… Adresse unverändert (Reihenfolge, doppelte Parameter, %-Escapes)', hh and hh[0]['query'] == 'sig=ALT-A&x=2&x=1&h=a%2Fb', hh and hh[0]['query'])
+    check('… genau ein Abruf der gewählten MP4, ohne Cookie, Authorization, Referer', len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], len(hh))
+    check('… Adresse unverändert (Reihenfolge, doppelte Parameter, %-Escapes)', hh and hh[0]['query'] == 'sig=ALT-A&x=2&x=1&h=a%2Fb')
     check('… keine andere Qualität, kein anderes Video, keine Seitendaten-MP4 abgerufen', not [x for x in MHITS if x['path'] in alt[1:]], [x['path'] for x in MHITS if x['path'] in alt[1:]])
     check('… Datei vollständig beim Helfer (Name = Seitentitel)', any(f.startswith('HLS_mit_MP4') and f.endswith(':%d' % len(CLIP)) for f in files(helper)), files(helper))
     src1 = pg.evaluate('() => %s.querySelector(".vv").currentSrc.slice(0, 5)' % R)
@@ -513,9 +523,13 @@ with sync_playwright() as p:
     # M06: Menü offen, dann wechselt die Seite das Medium desselben Elements – die alte Auswahl gilt nicht mehr
     items = wait_item(pg, lambda it: any(l == ITEM and '360p' in sub for l, sub in it))
     check('Medienwechsel: Auswahl vorher angeboten', any(l == ITEM and '360p' in sub for l, sub in items), items)
-    pg.evaluate('() => { const v = document.getElementById("v"); v.removeAttribute("src"); v.load(); }')
+    pg.evaluate('''(label) => {
+        window.previousItem = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b =>
+            b.firstChild.textContent === label && b.querySelector('small')?.textContent.includes('360p'));
+        const v = document.getElementById('v'); v.removeAttribute('src'); v.load();
+    }''' % R, ITEM)
     pg.wait_for_timeout(300)
-    ok = pick_sub(pg, ITEM, '360p')
+    ok = pg.evaluate('() => { const old = window.previousItem; if (!old || old.isConnected) return false; old.click(); return true; }')
     check('… Tipp auf den alten Eintrag: verweigert mit Hinweis, kein Start', ok and wait_toast(pg, 'Quelle hat sich geändert', 5) and not helper_hits('/videos/alt360.mp4'), toasts(pg))
     items = dl_menu(pg); close_menu(pg)
     check('… danach keine Geister-Einträge aus dem alten Medium', not any(l == ITEM and '360p' in sub for l, sub in items), items)
@@ -538,7 +552,7 @@ with sync_playwright() as p:
         check('… %dp vollständig beim Helfer (%d Bytes = 60-s-Testdatei)' % (h, pub_sizes[h]), any(f.endswith(':%d' % pub_sizes[h]) for f in files(helper)), [files(helper), toasts(pg)[-3:], pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)])
         check('… %dp: Auftrag abgeschlossen (Zustand done)' % h, 'Zustand done' in hdl_diag(pg, 'Zustand done', 20))
         hh = helper_hits('/public/clip-%d-h264.mp4' % h)
-        check('… %dp: genau ein Helfer-Abruf, ohne Cookie, Authorization, Referer' % h, len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], hh)
+        check('… %dp: genau ein Helfer-Abruf, ohne Cookie, Authorization, Referer' % h, len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], len(hh))
     check('Testseite: HLS läuft währenddessen weiter', playing(pg))
     close_player(pg)
 

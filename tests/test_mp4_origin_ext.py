@@ -51,10 +51,14 @@ class Server(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         try:
             if not browser and attempt == 2:
-                self.wfile.write(VIDEO[lo:lo + 16384])
-                self.wfile.flush()
-                RELEASE.wait(20)
-                lo += 16384
+                # Der Abbruchtipp ist asynchron. Bis zum bestätigten Abbruch
+                # kontinuierlich wenige Bytes liefern, nie die ganze Datei freigeben.
+                step = max(512, len(VIDEO) // 400)
+                while lo <= hi and not RELEASE.wait(0.1):
+                    self.wfile.write(VIDEO[lo:lo + step])
+                    self.wfile.flush()
+                    lo += step
+                return
             self.wfile.write(VIDEO[lo:hi + 1])
         except OSError:
             pass
@@ -135,10 +139,10 @@ def run(ctx, sw, helper):
     try:
         if not choose('Download abbrechen'):
             return C.invalid('Abbruch')
+        C.check('Abbruch ohne Teil-Datei und Ergebnis',
+                wait_text('Abgebrochen') and helper.cmd('dl-parts') == 'PARTS 0' and helper.cmd('dl-files') == 'FILES')
     finally:
         RELEASE.set()
-    C.check('Abbruch ohne Teil-Datei und Ergebnis',
-            wait_text('Abgebrochen') and helper.cmd('dl-parts') == 'PARTS 0' and helper.cmd('dl-files') == 'FILES')
     if not choose('Mit Helper herunterladen'):
         return C.invalid('Auswahl nach Abbruch')
     for _ in range(50):

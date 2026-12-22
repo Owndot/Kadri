@@ -35,6 +35,23 @@
   const hdlDiagUrl = new WeakMap();
   const hdlDiagLocal = new WeakMap();   // Blick auf die eigene Wiedergabe derselben Adresse (nur Zahlen, einmal nach dem Fehler)
   const HDL_TERMINAL = ['done', 'failed', 'cancelled'];
+  // Beide Menüs verwenden nur aktuell am Original belegte MP4-Dateien.
+  // Eine frühere Beobachtung allein bleibt auch nach einer DOM-Änderung im Register.
+  // Live-Alternativen bleiben ausdrücklich „laut Seite“ und werden nicht vorab abgerufen.
+  function hdlElementOptions(v, ctx, snapshot) {
+    const ids = new Set();
+    function include(u) {
+      if (mediaUrlOk(u) && mediaRoleHint(u) === 'unknown' && !['dash', 'hls'].includes(mediaTypeOf(u)))
+        ids.add(mediaRegistry.idOf(ctx, u));
+    }
+    if (!v.srcObject && !v.error && v.readyState >= 2 && v.videoWidth && v.videoHeight) {
+      include(v.currentSrc);
+      Array.from(v.querySelectorAll('source[src]')).slice(0, 16).forEach((child) => {
+        if (child.parentElement === v && /^video\/mp4(?:\s*;|$)/i.test(child.type.trim())) include(child.src);
+      });
+    }
+    return selectDownloads(snapshot, { supported: true }).filter((o) => o.state !== 'attemptable' || ids.has(o.sourceId));
+  }
   // Gemeinsame Quellenangaben für Webseitenknopf und Player. Alter = erste Beobachtung, NICHT Token-Gültigkeit.
   function hdlSourceInfo(o, play) {
     let e = null;

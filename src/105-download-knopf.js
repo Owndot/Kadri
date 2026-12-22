@@ -163,7 +163,10 @@
     try { pageDlObservePlaying(v, ctx); } catch (e) {}
     try { dashObserveFor(v, ctx); } catch (e) {}
     const snap = mediaRegistry.snapshot(ctx);
-    const all = selectDownloads(snap, { supported: true }).map((o) => Object.assign({ ctx: ctx }, o));
+    const current = mediaOutputContext(v, () => active === v);
+    const all = hdlElementOptions(v, ctx, snap).map((o) => Object.assign({ ctx,
+      current: () => current() && hdlElementOptions(v, ctx, mediaRegistry.snapshot(ctx)).some((now) =>
+        now.sourceId === o.sourceId && now.revision === o.revision && now.state === 'attemptable') }, o));
     const allS = selectStreams(snap, { hls: !!(caps && caps.hls) }).map((o) => Object.assign({ ctx: ctx }, o));
     const allD = selectDashStreams(snap).map((o) => Object.assign({ ctx: ctx }, o));
     let dashOffer = null;
@@ -347,7 +350,7 @@
   async function pageDlStartMp4(x) {
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision);
-    if (!sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
+    if (!sel.ok || !x.current()) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
     toast('Helfer-App startet den Download …');
