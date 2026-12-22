@@ -39,20 +39,26 @@ def write(path, data):
 
 def inputs(audit=None):
     # Hash actual files including new helpers. No dependency inference from import names.
-    files = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes())
+    paths = {p.relative_to(ROOT).as_posix(): p
              for folder in ('tests', 'tools', '.github/workflows')
              for p in (ROOT / folder).rglob('*')
              if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
     if audit:
-        files[AUDIT_FILE] = digest(audit.read_bytes())
-    return files
+        paths[AUDIT_FILE] = audit
+    # ctime is local only. It changes even when a helper is edited then
+    # restored byte-for-byte during execution. Keep it out of the suite hash.
+    stamps = {}
+    for name, path in paths.items():
+        stat = path.stat()
+        stamps[name] = (stat.st_ino, stat.st_ctime_ns)
+    return {name: digest(p.read_bytes()) for name, p in paths.items()}, fingerprint(stamps)
 
 
 def snapshot(audit):
-    files = inputs(audit)
+    files, stamp = inputs(audit)
     return dict(commit=git('rev-parse', 'HEAD').decode().strip(),
                 dirty=bool(git('status', '--porcelain', '--untracked-files=all')),
-                suite=fingerprint(files)), files
+                suite=fingerprint(files), stamp=stamp), files
 
 
 def prepare(out, chosen, hashes):
@@ -116,10 +122,13 @@ def export(out, dirs):
         seen.add(run)
         for name in plan['chosen']:
             row = json.loads((d / (name + '.json')).read_text())
+            start_row = json.loads((d / (name + '.start.json')).read_text())
+            script = AUDIT_FILE if name in CASES else next(a for a in plan['jobs'][name] if a.startswith('tests/'))
             log = (d / (name + '.log')).read_bytes()
             files = json.loads((d / (row['suite'] + '.inputs.json')).read_text())
             if (not row['stable'] or row['name'] != name or row['log'] != name + '.log'
                     or any(row[k] != plan[k] for k in ('run', 'product', 'build', 'previous'))
+                    or any(row[k] != v for k, v in start_row.items()) or files[script] != row['checker']
                     or fingerprint(files) != row['suite'] or digest(log) != row['log_sha256']
                     or list(totals(log.decode(errors='replace'))) != row['counts']):
                 raise ValueError('Inkonsistenter Nachweis: ' + name)
