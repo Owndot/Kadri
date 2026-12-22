@@ -1,0 +1,23 @@
+Programm	Astra P/F/I	Kandidat P/F/I	Basis P/F/I	Ursachengruppe	Kernursache und Reichweite
+test_h1_trusted_tap_ext	8/2/0	8/2/0	8/2/0	entfernter Produktweg	angemeldete Typprobe entfällt (authProbeUseful falsch)
+test_h1n_redirect_ui_ext	27/0/2	27/0/2	27/0/2	entfernter Produktweg	U1/U3 setzen die Typprobe voraus; player-resolve über das Menü belegt
+test_h2_media_scope_ext	3/10/6	3/10/6	3/10/6	entfernter Produktweg	kein nativer Netzstart, daher keine DNR-Eingrenzung zu messen
+test_h2b_no_native_ext	13/1/1	13/1/1	13/1/1	entfernter Produktweg	Fall P erwartet keine Wiedergabe, heute kontrollierte Wiedergabe
+test_h2n_native_roles_ext	0/2/8	0/2/8	0/2/8	entfernter Produktweg	native Positivkontrollen N1/N2 entfallen
+test_p0a_auth_dnr_ext	1/3/0	1/3/0	1/3/0	entfernter Produktweg	keine Ausnahme der Typprobe mehr; Ersatz m9_diagnostic_bridge (Testbau)
+test_p0a_auth_nogo_ext	13/6/0	12/7/1	13/6/0	entfernter Produktweg + instabiler Prüfer	6 FAIL Typprobe; zusätzlicher Fall B-2 eingebettet ist ein Prüferwettlauf auf beiden Ständen
+test_p0a_auth_prod_ext	4/2/1	4/2/1	4/2/1	entfernter Produktweg	MA4 verlangt Typprobe; Ersatz test_activation_current_ext
+test_p0a_auth_type_probe_ext	16/17/1	16/17/1	16/17/1	entfernter Produktweg	E1–E13 setzen die Typprobe voraus
+test_p0a_auth_type_probe	10/11/2	10/11/2	10/11/2	entfernter Produktweg	Quelltest (Userscript-Modus), Hook wird beim ersten Öffnen nicht erreicht
+test_p0a_auth_probe_binding	5/4/0	5/4/0	5/4/0	entfernter Produktweg + fehlerhafter Prüfer	Quelltest (Userscript-Modus); B-1 lädt nativ mit frischem Beleg des zweiten Vorgangs, Antwortliste verschoben
+test_p0b_m9_header_lifetime_ext	0/10/0	0/10/0	0/10/0	entfernter Produktweg	Kopfphase der Typprobe entfällt; Ersatz m9_diagnostic_bridge (Testbau)
+test_attack	7/1/0	7/1/0	7/1/0	belegter Altbefund	WebM ohne eigenen Start, Kadri spiegelt; Funktionsverlust seit H2
+test_basic	6/1/0	6/1/0	6/1/0	belegter Altbefund	wie test_attack
+test_facebook	5/1/0	5/1/0	5/1/0	belegter Altbefund	Zeit- und Endanzeige beim Spiegeln
+test_fbown	10/3/0	10/3/0	10/3/0	belegter Altbefund	Spiegelung statt eigener MP4, kein Vorschaubild; WebM-Fixture unter MP4-Namen
+test_helper	17/1/0	17/1/0	17/1/0	belegter Altbefund	Menütext ohne Helferfähigkeit
+test_mp4	129/14/0	129/14/0	129/14/0	belegter Altbefund	Helferangebot, Bindung und Identität bei Blob-Wiedergabe; 0 Adressteile in der anonymen Diagnose
+test_redirect	22/3/0	22/3/0	22/3/0	fehlerhafter Prüfer	Aufruf ohne Zweck wird anonym gestellt, Authorization entfernt Kadri absichtlich
+test_h1f_bfcache_ext	45/0/9	45/0/9	45/0/9	Browsergrenze (erklärt)	jede DNR-Änderung leert in Chrome 158 den BFCache (CacheFlushed), siehe H1-FINALIZATION §3.3
+test_metadata_seek	2/0/2	3/0/0	2/0/2	fehlerhafter Prüfer (instabil)	künstlicher Quellenwechsel läuft gegen Kadris eigenen Neuversuch; je 10 Läufe: Kandidat 5 bestanden, 1 FAIL, 4 INVALID · Basis 0 bestanden, 4 FAIL, 6 INVALID
+test_h2c_mp4_privacy_ext	6/0/1	6/0/1	6/0/1	Messlücke (erklärt)	P4 schließt den Player, Menü nicht erreichbar; übrige Flächen geprüft

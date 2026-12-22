@@ -1,0 +1,121 @@
+# Messwerte (bereinigt). MESS: Auftrag am Port, Serverabruf, gesendete Bytes, externe Navigationen (CDP intent:)
+# navNachEnde: Sekunden zwischen Antwortende am Server und Navigation
+
+## Kandidat 6e45330, grenze.py
+MESS cl-65535 {'auftraege': 1, 'server': 1, 'gesendet': 65535, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS cl-65536 {'auftraege': 1, 'server': 1, 'gesendet': 65536, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS cl-65537 {'auftraege': 1, 'server': 1, 'gesendet': 65537, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS chunk-65535 {'auftraege': 1, 'server': 1, 'gesendet': 65535, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS chunk-65536 {'auftraege': 1, 'server': 1, 'gesendet': 65536, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS chunk-65537 {'auftraege': 1, 'server': 1, 'gesendet': 65537, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS endlos {'auftraege': 1, 'server': 1, 'gesendet': 8445952, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS riesig-206 {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.05, 0.94], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS bereich-zu-gross {'auftraege': 1, 'server': 1, 'gesendet': 65537, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS leer {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS gzip-gross {'auftraege': 1, 'server': 1, 'gesendet': 289, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS gzip-klein {'auftraege': 1, 'server': 1, 'gesendet': 24, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS teil-dann-abriss {'auftraege': 1, 'server': 1, 'gesendet': 1, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS html-200 {'auftraege': 1, 'server': 1, 'gesendet': 39, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.95], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS langsam-ok {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS langsam-spaet {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS html-200 {'auftraege': 1, 'server': 1, 'gesendet': 39, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.06, 0.95], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS login-umleitung {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': ['login?next=film', 'login?next=film'], 'navNachEnde': [0.03, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet (Weiterleitung aufgelöst) …', 'player': False}
+MESS umleitung-mpd {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS quellwechsel {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': [], 'navNachEnde': [], 'hinweis': None, 'player': True}
+MESS schliessen-spaet {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': [], 'navNachEnde': [], 'hinweis': None, 'player': False}
+
+## Basis d84cc60, grenze.py
+MESS teil-dann-abriss {'auftraege': 1, 'server': 1, 'gesendet': 1, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [-1.47, -0.56], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS gzip-klein {'auftraege': 1, 'server': 1, 'gesendet': 24, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS langsam-ok {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [-2.98, -2.08], 'hinweis': 'Player hat sich nicht geöffnet – lange auf „Player" drücken und Diagnose schicken', 'player': False}
+MESS html-200 {'auftraege': 1, 'server': 1, 'gesendet': 39, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.03, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS login-umleitung {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': ['login?next=film', 'login?next=film'], 'navNachEnde': [0.08, 0.95], 'hinweis': 'Wird im Videoplayer geöffnet (Weiterleitung aufgelöst) …', 'player': False}
+MESS umleitung-mpd {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Bereite Video vor …', 'player': True}
+
+## Baukopie Kandidat, defaultPlayer=external
+MESS std-ok {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS std-403 {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': False}
+MESS std-fremd {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': False}
+MESS std-timeout {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': False}
+MESS std-quellwechsel {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': [], 'navNachEnde': [], 'hinweis': None, 'player': False}
+MESS std-direkt {'auftraege': 0, 'server': 0, 'gesendet': None, 'nav': ['master.m3u8', 'master.m3u8'], 'navNachEnde': None, 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+
+## Baukopie Basis, defaultPlayer=external
+MESS std-403 {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS std-fremd {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS std-timeout {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [-1.0, -0.11], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+
+## Korrekturprobe (Baukopie: text/html und application/xhtml+xml ablehnen)
+MESS html-200 {'auftraege': 1, 'server': 1, 'gesendet': 39, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS login-umleitung {'auftraege': 1, 'server': 1, 'gesendet': 0, 'nav': [], 'navNachEnde': [], 'hinweis': 'Videoadresse konnte nicht bestätigt werden. App wurde nicht geöffnet.', 'player': True}
+MESS riesig-206 {'auftraege': 1, 'server': 1, 'gesendet': 2, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.92], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+MESS cl-65536 {'auftraege': 1, 'server': 1, 'gesendet': 65536, 'nav': ['list.mp4', 'list.mp4'], 'navNachEnde': [0.02, 0.93], 'hinweis': 'Wird im Videoplayer geöffnet …', 'player': False}
+test_app_completion_ext: ERGEBNIS: 55 von 55
+
+## test_app_completion_ext.py unverändert
+Basis: ERGEBNIS: 40 von 55
+FAIL foreign Intent
+FAIL foreign Hinweis
+FAIL foreign weiter bedienbar
+FAIL timeout Intent
+FAIL timeout Hinweis
+FAIL timeout weiter bedienbar
+FAIL truncated Intent
+FAIL truncated Hinweis
+FAIL truncated weiter bedienbar
+FAIL denied Intent
+FAIL denied Hinweis
+FAIL denied weiter bedienbar
+FAIL large Intent
+FAIL large Hinweis
+FAIL large weiter bedienbar
+Kandidat: ERGEBNIS: 55 von 55
+
+## abnahme.py aus 5c52f55 am Kandidaten
+OK   app-redir: vor der Aktion 0 Auflösungen, 0 Worker
+OK   app-redir: genau ein logischer Auftrag (Einzelanfragen Server 2 = Worker 2, Weiterleitungen 1)
+OK   app-redir: eine logische Übergabe (Navigationen 2: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+OK   app-redir: Auftrag nach der Aktion (43 ms nach Klick)
+OK   app-redir: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-redir: Übergabe genau an die aktuelle Zielauswahl W/ab/end.mp4 (['W/ab/end.mp4'])
+OK   app-redir: Player nach Übergabe geschlossen
+OK   foreign: kein Abruf mit Sitzung an B
+OK   foreign: kein zusätzlicher Seiten- oder anonymer Ersatzabruf der Auflösung (1 Auflösungen)
+OK   foreign: keine zweite Worker-Anfrage (2)
+OK   observe: Gastbild rot
+OK   observe: ab erstem anonymen Kadri-Abruf kein Cookie (Start bis 4 s nach Schließen)
+OK   observe: kein Auflösungsabruf am Server (0 von 7)
+OK   observe: kein Worker-Abruf (0)
+OK   observe: keine App-Übergabe (0)
+OK   observe: App-Eintrag im Menü vorhanden (Messbarkeit)
+OK   app-plain: vor der Aktion 0 Auflösungen, 0 Worker
+OK   app-plain: genau ein logischer Auftrag (Einzelanfragen Server 1 = Worker 1, Weiterleitungen 0)
+OK   app-plain: eine logische Übergabe (Navigationen 2: Weg 1 + höchstens Weg 2 nach 900 ms, gleiches Ziel)
+OK   app-plain: Auftrag nach der Aktion (52 ms nach Klick)
+OK   app-plain: Auftrag an W mit Sitzung (H1 eigene Site)
+OK   app-plain: Übergabe genau an die aktuelle Zielauswahl W/ab/list.mp4 (['W/ab/list.mp4'])
+OK   app-plain: Player nach Übergabe geschlossen
+OK   direct: Playlist-Adresse ohne Auflösung (0 Worker, 0 Auflösungen)
+OK   direct: Übergabe an W/ab/master.m3u8 (['W/ab/master.m3u8'])
+OK   synthetic: synthetischer Klick (isTrusted false) löst nichts aus (Worker 0, Auflösungen 0, Übergaben 0), Player offen
+OK   synthetic: Gegenprobe echter Klick im selben Player → ein Auftrag, eine Zielauswahl
+OK   reopen-same: alte Antwort nach Schließen und Wiederöffnen öffnet keine App (0 Übergaben)
+OK   reopen-same: alte Antwort ersetzt/schließt den neuen Player nicht (offen vor True / nach True)
+OK   reopen-same: kein weiterer Auftrag aus der alten Aktion (1 Auflösungen bis zur neuen Aktion)
+OK   reopen-same: neue bewusste Aktion → kein (direkt verwendbar) Auftrag für die neue Auswahl B/ab/level.m3u8 und genau diese Übergabe (['B/ab/level.m3u8'], 1 Navigationen)
+OK   reopen-other: alte Antwort nach Schließen und Wiederöffnen öffnet keine App (0 Übergaben)
+OK   reopen-other: alte Antwort ersetzt/schließt den neuen Player nicht (offen vor True / nach True)
+OK   reopen-other: kein weiterer Auftrag aus der alten Aktion (1 Auflösungen bis zur neuen Aktion)
+OK   reopen-other: neue bewusste Aktion → kein (direkt verwendbar) Auftrag für die neue Auswahl B/ab/level.m3u8 und genau diese Übergabe (['B/ab/level.m3u8'], 1 Navigationen)
+OK   double: zweite Bedienung startet keinen zweiten Auftrag (Auflösungen 1, Worker 1, Menü verfügbar True)
+OK   double: genau eine Zielauswahl übergeben (['W/ab/list.mp4'])
+OK   epoch: keine Übergabe einer anderen als der gewählten Adresse ([])
+OK   reclose: Schließen und sofortiges Wiederöffnen per echtem Tipp (1785 ms) – neuer Player bleibt offen
+OK   reclose: kein Auflösungsauftrag, keine Übergabe
+foreign und timeout: 0 Navigationen, Player offen (Messzeilen)
+
+## gzip_probe.py
+PROBE gz Range {'fetch': 'TypeError: Failed to fetch'}
+PROBE gz ohne {'status': 200, 'len': 100}
+PROBE plain Range {'status': 200, 'len': 1}
+[('/gz', 'bytes=0-1', 'identity'), ('/gz', None, 'gzip, deflate'), ('/plain', 'bytes=0-1', 'identity')]
