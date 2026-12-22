@@ -508,8 +508,20 @@
     const list = [];
     // Gesperrte DASH-Manifeste (src/045) nie in die Auswahlliste – nur als Beobachtung für Registry und Diagnose (r.dashSeen).
     const dashSeen = [];
+    // Alte HLS-Familien bei Dokument-, Element- und Medienwechsel verwerfen. Ein explizites
+    // Elementziel (oben) und die manuelle Stufenwahl der laufenden Instanz bleiben vorrangig.
+    const family = new Map();
+    let ctx;
+    for (const s of sources) {
+      const binding = hlsBindings.get(s);
+      if (!binding) continue;
+      if (!ctx) ctx = mediaRegistry.contextFor(v);
+      const c = binding.ctx;
+      family.set(s.u, ctx.documentKey === c.documentKey && ctx.playerId === c.playerId &&
+        ctx.mediaEpoch === c.mediaEpoch ? binding.root : '');
+    }
     const add = (url, how) => {
-      if (!url || list.some((x) => x.u === url)) return;
+      if (!url || family.get(url) === '' || list.some((x) => x.u === url)) return;
       if (mediaSourceAllowed(url)) list.push({ u: url, how: how });
       // (nur ein tatsächlich gelesenes, gültiges MPD – eine bloße Typangabe oder ein verworfener Text ist kein Manifest)
       else if (mediaIsDashManifest(url) && dashSummaryOf(url) && dashSeen.length < 8 && !dashSeen.some((x) => x.u === url)) dashSeen.push({ u: url, how: how });
@@ -549,6 +561,12 @@
       list.sort((a, b) => a.c - b.c || a.i - b.i);
       if (!r.proof && list.length && list[0].c === 0) r.proof = 'Länge';
       list.forEach((x) => { delete x.c; delete x.i; });
+    }
+    // Nur innerhalb derselben Familie: bereits zugelassene Einstiegsliste vor ihren Kindern.
+    const root = list.length && family.get(list[0].u);
+    if (root) {
+      const i = list.findIndex((x) => mediaEvidenceKey(x.u) === root);
+      if (i > 0) list.unshift(list.splice(i, 1)[0]);
     }
     r.list = list.slice(0, 8);
     r.dashSeen = dashSeen;

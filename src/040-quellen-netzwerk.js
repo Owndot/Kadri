@@ -111,6 +111,10 @@
   const fullUrl = (x) => typeof x === 'string' && x.startsWith('http') && !isSplitTrack(x);
 
   // ---------- 1) Netzwerk-Quellen (HLS/DASH/MP4) ----------
+  // Herkunft am Request, nicht am URL-Text: die Seite darf dieselbe Liste selbst laden.
+  // Nur die Kandidatensuche auslassen. Typ-, DASH- und Rollenbelege gelten weiterhin.
+  const ownHlsRequests = new WeakSet();
+  const hlsBindings = new WeakMap();   // Netzwerkbeobachtung → bereits zugeordnete Medienepoche
   let sources = [];               // [{u, t}]
   let navAt = 0;
   let bodiesRead = 0;
@@ -292,7 +296,7 @@
       // die Seite lädt sie erneut (z. B. zurück zu einem früheren Video): gilt ab jetzt wieder als neu.
       // Lädt sie nur der eigene Player, bleibt der Zeitpunkt der Seite.
       if (vp && vp.mode === 'own') return;
-      const s = sources.splice(i, 1)[0]; s.t = Date.now(); sources.push(s);
+      sources.splice(i, 1); sources.push({ u, t: Date.now() });
       return;
     }
     sources.push({ u: u, t: typeof at === 'number' ? at : Date.now() });
@@ -639,7 +643,7 @@
     if (!m) return NaN;
     return (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0);
   }
-  function notePlaylist(reqUrl, finalUrl, text) {
+  function notePlaylist(reqUrl, finalUrl, text, ownHls) {
     try {
       if (typeof text !== 'string' || text.length > 4e6) return;
       const base = finalUrl || reqUrl;
@@ -651,6 +655,7 @@
       const part = (a, role) => { if (!a) return; const k = urlKey(a); if (plParts.get(k) === 'init') return; plParts.delete(k); plParts.set(k, role); if (plParts.size > 4000) plParts.delete(plParts.keys().next().value); };
       const head = text.slice(0, 600).trimStart();
       if (head.startsWith('#EXTM3U')) {
+        info.ownHls = !!ownHls;
         noteMediaType(reqUrl, 'hls'); if (finalUrl) noteMediaType(finalUrl, 'hls');
         const lines = text.split(/\r?\n/);
         let sum = 0, segs = 0, kidNext = false;
@@ -722,6 +727,9 @@
         while ((b = re.exec(text)) && n++ < 8) { const x = b[1].trim(); addDir(abs(/\/$/.test(x) ? x + 'x' : x)); }
       } else return;
       info.segDirs = Array.from(dirs).slice(0, 12);
+      // Eigenes Nachladen darf einen vorhandenen Seitenbeleg auch nicht umdatieren.
+      const prev = plInfo.get(urlKey(reqUrl));
+      if (info.ownHls && prev && !prev.ownHls) return;
       plInfo.set(urlKey(reqUrl), info);
       if (finalUrl && urlKey(finalUrl) !== urlKey(reqUrl)) plInfo.set(urlKey(finalUrl), info);
       while (plInfo.size > 80) plInfo.delete(plInfo.keys().next().value);
@@ -806,13 +814,13 @@
       if (t < from || t <= mediaT) return;
       let m = null;
       // (DASH nicht über den Ordner: dort zählen nur zugeordnete Stückfolgen je Darstellung, siehe dashBindingFor)
-      plInfo.forEach((p) => { if (p.kind !== 'dash' && p.segDirs.some((sd) => d.startsWith(sd)) && (!m || p.t > m.t)) m = p; });
+      plInfo.forEach((p) => { if (!p.ownHls && p.kind !== 'dash' && p.segDirs.some((sd) => d.startsWith(sd)) && (!m || p.t > m.t)) m = p; });
       if (m) { media = m; mediaT = t; }
     });
     if (!media) return null;
     const mk = urlKey(media.u);
     let master = null;
-    plInfo.forEach((p) => { if (p.kids.has(mk) && (!master || p.t > master.t)) master = p; });
+    plInfo.forEach((p) => { if (!p.ownHls && p.kids.has(mk) && (!master || p.t > master.t)) master = p; });
     let u = master ? master.u : '';
     if (!u) {   // Haupt-Liste nicht lesbar: die kurz davor (nach dem letzten Videowechsel) geladene, die nichts anderes enthält
       const near = sources.filter((s) => PLAYLIST_RE.test(s.u) && s.t >= navAt && s.t <= media.t + 500 && s.t >= media.t - 8000 && urlKey(s.u) !== mk)
@@ -919,9 +927,13 @@
       window.fetch = function (input) {
         let u = '';
         // (beim Absenden: der Anfragebeginn ist JETZT – ausdrücklich übergeben, nicht aus der Ankunft geschätzt)
-        try { u = typeof input === 'string' ? input : (input && input.url) || ''; seeUrl(u, 0, '', dashNow()); } catch (e) {}
+        const ownHls = ownHlsRequests.has(input);
+        try {
+          u = typeof input === 'string' ? input : (input && input.url) || '';
+          if (ownHls) dashSee(u, 0, '', dashNow()); else seeUrl(u, 0, '', dashNow());
+        } catch (e) {}
         const p = of.apply(this, arguments);
-        if (PLAYLIST_RE.test(u)) p.then((res) => { if (res && res.ok) readCapped(res, 4e6).then((t) => { if (t) notePlaylist(u, res.url, t); }, () => {}); }, () => {});
+        if (PLAYLIST_RE.test(u)) p.then((res) => { if (res && res.ok) readCapped(res, 4e6).then((t) => { if (t) notePlaylist(u, res.url, t, ownHls); }, () => {}); }, () => {});
         if (META && API_RE.test(u)) {
           p.then((res) => { if (res) readCapped(res, 8e6).then((t) => { if (t) { bodiesRead++; scanText(t); } }, () => {}); }, () => {});
         }
