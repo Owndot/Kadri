@@ -1,0 +1,15 @@
+Gebaut: Kadri 1.12.18 (Skript 19.30, 38 Teile) → dist/chrome, dist/firefox, dist/test
+START h2c_app_output_check
+END h2c_app_output_check 0 0.1
+Bau unverändert. 1 Programme. 0 mit Fehlerstatus.
+START h2c_app_output_check
+END h2c_app_output_check 0 0.4
+Bau unverändert. 1 Programme. 0 mit Fehlerstatus.
+START h2c_app_output_check
+END h2c_app_output_check 1 0.1
+Bau unverändert. 1 Programme. 1 mit Fehlerstatus.
+Teilauswertung 1 Programme
+PASS dirty helper, checker, first and latest failure
+PASS temporary change detected
+PASS rejected missing
+PASS rejected duplicate
