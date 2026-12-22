@@ -25,7 +25,7 @@ class Server(http.server.BaseHTTPRequestHandler):
         if self.path.startswith('/view/'):
             case = self.path.split('/')[-1]
             page = ('<!doctype html><body style="margin:0"><video id=v muted autoplay loop playsinline '
-                    'style="width:100%" src="/%s.webm"></video>' % case).encode()
+                    'style="width:100%%" src="/%s.webm"></video>' % case).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'text/html')
             self.end_headers()
