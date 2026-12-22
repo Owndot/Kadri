@@ -6,11 +6,19 @@ import common as C
 import h2c_ui as U
 
 
+def wait_until(pg, predicate):
+    until = time.monotonic() + 12
+    while not pg.evaluate(predicate):
+        if time.monotonic() >= until:
+            raise TimeoutError(predicate)
+        pg.wait_for_timeout(80)
+
+
 def start(pg, key, target):
     pg.locator('#' + key).tap()
-    pg.wait_for_function('v.readyState >= 3 && v.currentTime > .6')
+    wait_until(pg, 'v.readyState >= 3 && v.currentTime > .6')
     pg.evaluate('t => { v.pause(); v.currentTime=t }', target)
-    pg.wait_for_function('!v.seeking && v.readyState >= 2')
+    wait_until(pg, '!v.seeking && v.readyState >= 2')
     pg.wait_for_timeout(800)
 
 
@@ -38,7 +46,7 @@ def run(pg, url):
     observe(pg, 'Manueller Sprung', 'rot', plan['target'])
     # Real reload of the page element while Kadri still owns the old player.
     pg.evaluate("""() => { v.src='/b/source.mp4'; v.load(); }""")
-    pg.wait_for_function("v.currentSrc.endsWith('/b/source.mp4') && v.readyState >= 2")
+    wait_until(pg, "v.currentSrc.endsWith('/b/source.mp4') && v.readyState >= 2")
     pg.wait_for_timeout(800)
     closed = not U.kadri(pg).get('vp')
     C.check('Alte Wiedergabe endet nach Wechsel im selben Seitenelement', closed)
@@ -47,7 +55,7 @@ def run(pg, url):
         pg.wait_for_timeout(800)
     C.check('B übernimmt weder 10 s noch den letzten manuellen Sprung', pg.evaluate('v.currentTime < 1'))
     pg.evaluate('v.play()')
-    pg.wait_for_function('v.currentTime > .7')
+    wait_until(pg, 'v.currentTime > .7')
     pg.evaluate('v.pause()')
     pg.wait_for_timeout(800)
     cur = pg.evaluate('v.currentTime')
@@ -59,9 +67,9 @@ def run(pg, url):
     pg.wait_for_timeout(700)
     pg.evaluate("""() => { v.src='/a/source.mp4'; v.load(); v.src='/b/source.mp4'; v.load();
         v.src='/a/source.mp4'; return v.play(); }""")
-    pg.wait_for_function("v.currentSrc.endsWith('/a/source.mp4') && v.readyState>=3 && v.currentTime>.7")
+    wait_until(pg, "v.currentSrc.endsWith('/a/source.mp4') && v.readyState>=3 && v.currentTime>.7")
     pg.evaluate('v.pause(); v.currentTime=5')
-    pg.wait_for_function('!v.seeking')
+    wait_until(pg, '!v.seeking')
     pg.wait_for_timeout(800)
     if not C.real_tap(pg):
         return C.invalid('Schneller Wechsel, Tipp fehlt')
