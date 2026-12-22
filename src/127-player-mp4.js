@@ -763,15 +763,21 @@
     }
     return list;
   }
-  function wmCheck(d, seg, info) {
+  // Chromium verlangt innerhalb eines Clusters zeitlich sortierte Blöcke.
+  // ffmpeg verschachtelt Opus und VP9 teils mit kleinen Rücksprüngen (CodecDelay).
+  // Nur die Reihenfolge zwischen Spuren ändern, nie Zeitstempel oder Nutzdaten.
+  function wmClusters(d, seg, info) {
+    const out = new Uint8Array(d.length), last = new Map();
     let key = false, previous = -1;
     for (const cluster of wmKids(d, { body: 0, end: d.length }, 64)) {
       if (cluster.id !== 0x1f43b675) throw m4no('WebM: Cluster erwartet');
       const blocks = wmKids(d, cluster), stamp = wmUInt(d, wmOne(blocks, 0xe7));
       if (stamp < previous) throw m4no('WebM: Zeitfolge');
       previous = stamp;
-      for (let b of blocks) {
-        if ([0xe7, 0xa7, 0xab, 0xec, 0xbf].includes(b.id)) continue;
+      if (blocks[0].id !== 0xe7) throw m4no('WebM: Zeitstempel nicht am Anfang');
+      const ordered = [];
+      for (const raw of blocks.slice(1)) {
+        let b = raw;
         if (b.id === 0xa0) { // BlockGroup, z.B. Opus-Ende mit DiscardPadding
           const group = wmKids(d, b, 4);
           if (group.some(x => ![0xa1, 0x75a2, 0x9b].includes(x.id))) throw m4no('WebM: Blockgruppe');
@@ -782,14 +788,24 @@
             (d[p + 3] & 6)) throw m4no('WebM: ungültiger Block');
         const dt = m4u16(d, p + 1), time = (stamp + (dt >= 32768 ? dt - 65536 : dt)) / 1000;
         if (time < seg.t - 1 || time > seg.t1 + 1) throw m4no('WebM: Blockzeit außerhalb der Gruppe');
+        if (last.has(track) && time < last.get(track)) throw m4no('WebM: rückläufige Spur');
+        last.set(track, time);
+        ordered.push({ time, raw });
         if (track === info.video && b.id === 0xa3 && (d[p + 3] & 128)) {
           if (b.end - p < 8 || (d[p + 4] & 0xcc) !== 0x80 || d[p + 5] !== 0x49 || d[p + 6] !== 0x83 || d[p + 7] !== 0x42)
             throw m4no('WebM: VP9-Schlüsselbild fehlt');
           if (!cluster.start && Math.abs(time - seg.t) < 0.01) key = true;
         }
       }
+      let at = blocks[0].end;
+      out.set(d.subarray(cluster.start, at), cluster.start);
+      for (const { raw } of ordered.sort((a, b) => a.time - b.time)) {
+        out.set(d.subarray(raw.start, raw.end), at);
+        at += raw.end - raw.start;
+      }
     }
     if (!key) throw m4no('WebM: Sprungmarke ohne Schlüsselbild');
+    return out;
   }
 
   // ---------- Steuerung ----------
@@ -1213,9 +1229,9 @@
         if (this.info.webm) {
           const d = await this.big(seg.lo, seg.hi, ep, MP4C.seg);
           if (!this.live(ep)) throw m4abort();
-          wmCheck(d, seg, this.info);
+          const clusters = wmClusters(d, seg, this.info);
           this.cursor = k + 1;
-          return d;
+          return clusters;
         }
         const runs = m4runs(seg);
         for (const r of runs) r.d = await this.big(r.lo, r.hi, ep, MP4C.seg + MP4C.gap);
