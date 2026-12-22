@@ -537,6 +537,22 @@ async function typeProbeRead(res, ac) {
   }
 }
 
+// Nur ein Ausschlussbeleg für die App-Auflösung. Zwei Bytes ohne
+// eindeutigen Typ reichen weder zum Erkennen noch zum Bestätigen eines Films.
+function appHtmlPrefix(bytes) {
+  if (bytes.length < 3) return false;
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
+    : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8';
+  let start = new TextDecoder(encoding).decode(bytes).trimStart()
+    .replace(/^<\?xml\b[\s\S]*?\?>\s*/i, '');
+  while (start.startsWith('<!--')) {
+    const end = start.indexOf('-->', 4);
+    if (end < 0) return false;
+    start = start.slice(end + 3).trimStart();
+  }
+  return /^<(?:!doctype\s+html|html|head|body|title|meta|script|form|input|link|style|div|iframe|h[1-6])(?:[\s/>]|$)/i.test(start);
+}
+
 // ---------- 1. Anfragen ----------
 api.runtime.onConnect.addListener((port) => {
   if (port.name === 'kadri-scope') { scopePort(port); return; }   // Abschnitt 2b (ein Verteiler für alle Ports)
@@ -640,15 +656,21 @@ api.runtime.onConnect.addListener((port) => {
         };
         if (!res.url || (res.status !== 200 && res.status !== 206) ||
             +res.headers.get('content-length') > limit || !res.body) return reject();
+        const type = res.headers.get('content-type') || '';
+        if (/(?:^|,)\s*(?:text\/html|application\/xhtml\+xml)\s*(?:[;,]|$)/i.test(type)) return reject();
+        // Auch bei fehlendem oder falschem Typ offensichtliche Anmeldeseiten
+        // erkennen. Nur den Anfang der ohnehin gelesenen Antwort aufbewahren.
+        const prefix = new Uint8Array(1024);
         const rd = res.body.getReader();
         let bytes = 0;
         for (;;) {
           const { done, value } = await rd.read();
           if (done) break;
+          if (bytes + value.byteLength > limit) return reject();
+          if (bytes < prefix.length) prefix.set(value.subarray(0, prefix.length - bytes), bytes);
           bytes += value.byteLength;
-          if (bytes > limit) return reject();
         }
-        if (!bytes || ac.signal.aborted) return reject();
+        if (!bytes || ac.signal.aborted || appHtmlPrefix(prefix.subarray(0, bytes))) return reject();
         post({ t: 'done', status: res.status, statusText: res.statusText, finalUrl: res.url, text: '' });
         return;
       }
