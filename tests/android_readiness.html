@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadri · Gerätetest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;max-width:740px;font:16px/1.45 system-ui;color:#ecf6fa;background:#10212c}
+h1{font-size:1.55rem;margin:0}h2{font-size:1rem;margin:1.1rem 0 .4rem;color:#97e1d3}
+video{display:block;width:100%;aspect-ratio:16/9;background:#080e12;margin:12px 0}
+div{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+button{color:inherit;background:#203d4d;border:1px solid #47758c;border-radius:10px;font:inherit;padding:12px;min-height:48px}
+button[aria-pressed=true]{border-color:#9ef3de;background:#15564f}
+button:focus-visible{outline:3px solid #f4c864}
+p{margin:.5rem 0;color:#ccdae0}output{font-variant-numeric:tabular-nums}
+</style>
+<h1>Kadri · Gerätetest</h1>
+<p>Eine Quelle antippen. Lautstärke zuerst reduzieren.</p>
+<video id="v" controls playsinline preload="none"></video>
+<output id="status">Bereit</output>
+<h2>1 · Position und Beitragswechsel</h2>
+<div>
+<button id="a" data-src="/a/source.mp4">A · Rot · 440 Hz</button>
+<button id="b" data-src="/b/source.mp4">B · Blau · 880 Hz</button>
+<button id="seek">Auf 10 s</button>
+<button id="later">B in 8 s</button>
+</div>
+<h2>2 · HLS mit eigener Tonspur</h2>
+<div>
+<button id="ha" data-src="/a/index.m3u8">Hauptliste A</button>
+<button id="hb" data-src="/b/index.m3u8">Hauptliste B</button>
+<button id="single" data-src="/a/direkt.m3u8">Einzelliste A</button>
+</div>
+<h2>3 · Datei und App</h2>
+<div>
+<button id="file" data-src="/file?check=demo&amp;part=1&amp;part=2">Ohne Endung</button>
+<button id="login" data-src="/expired.mp4">HTML bei App-Wahl</button>
+</div>
+<h2>4 · WebM</h2>
+<div><button id="webm" data-src="/film.webm">VP9 mit Opus</button></div>
+<p>Nur synthetische Daten. Keine persönlichen Konten verwenden.</p>
+<script src="/hls.js"></script>
+<script>
+const video = document.querySelector('#v'), info = document.querySelector('#status');
+const buttons = [...document.querySelectorAll('[data-src]')];
+let hls, title = '', timer, scheduled = false;
+function show() {
+  info.textContent = title + ' · ' + (video.error ? 'Medienfehler' : video.currentTime.toFixed(1) + ' s')
+    + (scheduled ? ' · Wechsel zu B geplant' : '');
+}
+function select(button) {
+  clearTimeout(timer);
+  scheduled = false;
+  if (hls) { hls.destroy(); hls = null; }
+  buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
+  title = button.textContent;
+  const src = button.dataset.src;
+  if (src.endsWith('.m3u8')) {
+    if (!window.Hls || !Hls.isSupported()) {
+      info.textContent = 'HLS über MediaSource fehlt';
+      return;
+    }
+    hls = new Hls({enableWorker:false});
+    hls.loadSource(src);
+    hls.attachMedia(video);
+  } else video.src = src;
+  video.play().catch(() => { info.textContent = 'Wiedergabe über die Videoleiste starten'; });
+  show();
+}
+buttons.forEach(b => b.onclick = () => select(b));
+document.querySelector('#seek').onclick = () => { if (video.readyState) video.currentTime = 10; };
+document.querySelector('#later').onclick = () => {
+  clearTimeout(timer);
+  scheduled = true;
+  show();
+  timer = setTimeout(() => select(document.querySelector('#b')), 8000);
+};
+video.ontimeupdate = video.onerror = show;
+</script>
+</html>
