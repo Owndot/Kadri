@@ -1,4 +1,4 @@
-  // ---------- H2-C: kontrollierte MP4-Wiedergabe über MediaSource (Kadri-Erweiterung, Desktop-Chromium) ----------
+  // ---------- H2-C: kontrollierte MP4- und WebM-Wiedergabe über MediaSource (Kadri-Erweiterung, Desktop-Chromium) ----------
   // Warum: Ein eigenes Element mit Netzadresse lädt selbst – und Chromium mit eingebautem HLS spielt eine HLS-Liste auch
   // unter .mp4 und video/mp4 und lädt danach Varianten und Stücke am bewachten Weg vorbei (Berichte H2-NATIVE-MEDIA-THROTTLE,
   // H2-SICHERE-WIEDERGABE). Darum erhält Kadris Element nie eine Netzadresse, sondern nur blob: einer eigenen MediaSource,
@@ -30,7 +30,7 @@
   //    mit starkem Validator; das ist eine eigene Produktentscheidung (Bericht H2C-R1-SESSION-CONTINUITY).
   //  - MP4-Struktur ist nicht vertrauenswürdig: Größen, Offsets, Tabellen, Zeitachsen, Schachtelung, Anzahlen, externe
   //    Datenverweise (dref, esds-URL), Verschlüsselung und Codecs werden geprüft, bevor etwas genutzt wird. HLS-Listen,
-  //    MPDs und WebM werden erkannt und nie übergeben.
+  //    MPDs werden erkannt und nie übergeben. WebM erhält einen eigenen begrenzten Struktur- und Sprungmarkenprüfer.
   //  - Grenzen (MP4C): Bereichsgröße, Kopf-, moov-, Fragment- und Abschnittsgröße, Probenzahl, Boxanzahl, Byte-Läufe,
   //    Puffer (Sekunden voraus/zurück), Zeit je Abruf, Wiederholungen (je Abruf und gesamt), Suchschritte je Durchlauf.
   //  - Abbruch: Schließen, Quellenwechsel, Navigation (der Player schließt), Spulen – veraltete Abrufe und Anhänge verfallen
@@ -639,6 +639,159 @@
     return frags.length ? frags : null;
   }
 
+  // ---------- Endliche WebM-Dateien (VP9, optional Opus) ----------
+  // Kein Vollscan: nur Kopf, abschließende Cues aus dem SeekHead und begrenzte Clustergruppen.
+  // EBML-IDs behalten das Längenbit, Größen verlieren es. Nur bekannte, sichere Längen;
+  // Segment und erster Cluster dürfen über die Kopfprobe hinausreichen, ihre Kinder nie.
+  function wmElement(d, start, end) {
+    const limit = Math.min(end, d.length);
+    let p = start;
+    function vint(id) {
+      const n = Math.clz32(d[p]) - 23;
+      if (n > (id ? 4 : 8) || p + n > limit) throw m4no('WebM: ungültiger Elementkopf');
+      let v = d[p++] - (id ? 0 : 1 << (8 - n));
+      for (let i = 1; i < n; i++) v = v * 256 + d[p++];
+      if (!Number.isSafeInteger(v) || (!id && v === 2 ** (7 * n) - 1)) throw m4no('WebM: unbestimmte Größe');
+      return v;
+    }
+    const id = vint(true), len = vint(false);
+    if (len > end - p) throw m4no('WebM: Element abgeschnitten');
+    return { id, start, body: p, end: p + len };
+  }
+  function wmKids(d, box, max = MP4C.kids) {
+    if (box.end > d.length) throw m4no('WebM: Kopf zu groß', 'limit');
+    const out = [];
+    for (let p = box.body; p < box.end;) {
+      if (out.length >= max) throw m4no('WebM: zu viele Elemente', 'limit');
+      const el = wmElement(d, p, box.end);
+      out.push(el); p = el.end;
+    }
+    return out;
+  }
+  function wmOne(list, id, required = true) {
+    const matches = list.filter(b => b.id === id);
+    if (matches.length > 1 || (required && !matches.length)) throw m4no('WebM: Element fehlt oder doppelt');
+    return matches[0];
+  }
+  function wmUInt(d, b) {
+    if (b.end === b.body || b.end - b.body > 8) throw m4no('WebM: Zahlenlänge');
+    let n = 0;
+    for (let i = b.body; i < b.end; i++) n = n * 256 + d[i];
+    if (!Number.isSafeInteger(n)) throw m4no('WebM: Zahlenbereich');
+    return n;
+  }
+  function wmText(d, b) {
+    if (b.end - b.body > 16) throw m4no('WebM: Feld zu lang');
+    return String.fromCharCode(...d.subarray(b.body, b.end));
+  }
+  function wmHeader(d, total) {
+    if (d.length < 20) throw m4no('WebM: Kopf unvollständig', 'codec');
+    const ebml = wmElement(d, 0, d.length), seg = wmElement(d, ebml.end, total);
+    if (ebml.id !== 0x1a45dfa3 || wmText(d, wmOne(wmKids(d, ebml), 0x4282)) !== 'webm' ||
+        seg.id !== 0x18538067 || seg.end !== total) throw m4no('WebM: kein einzelnes Segment');
+    const prefix = [];
+    let first = seg.body;
+    for (;;) {
+      const b = wmElement(d, first, total);
+      if (b.id === 0x1f43b675) break;
+      if (![0x114d9b74, 0x1549a966, 0x1654ae6b, 0x1254c367, 0xec].includes(b.id) ||
+          prefix.length >= MP4C.tops || b.end > d.length) throw m4no('WebM: ungeeigneter Kopf');
+      prefix.push(b); first = b.end;
+    }
+    const meta = wmOne(prefix, 0x1549a966), tracks = wmOne(prefix, 0x1654ae6b);
+    const fields = wmKids(d, meta), scale = wmOne(fields, 0x2ad7b1, false), dur = wmOne(fields, 0x4489);
+    if ((scale && wmUInt(d, scale) !== 1000000) || fields.some(b => [0x3cb923, 0x3eb923, 0x6924].includes(b.id)))
+      throw m4no('WebM: Zeitbasis oder Segmentverknüpfung');
+    const view = new DataView(d.buffer, d.byteOffset + dur.body, dur.end - dur.body);
+    const duration = (view.byteLength === 8 ? view.getFloat64(0) : view.byteLength === 4 ? view.getFloat32(0) : 0) / 1000;
+    if (!(duration > 0 && duration <= MP4C.duration)) throw m4no('WebM: ungültige Dauer');
+
+    let video = 0, audio = 0;
+    for (const track of wmKids(d, tracks, 2)) {
+      if (track.id !== 0xae) throw m4no('WebM: unerwartete Spur');
+      const t = wmKids(d, track), num = wmUInt(d, wmOne(t, 0xd7)), type = wmUInt(d, wmOne(t, 0x83));
+      const codec = wmText(d, wmOne(t, 0x86));
+      if (!num || num >= 127 || t.some(b => [0x6d80, 0x6fab, 0xe2, 0x7446].includes(b.id)))
+        throw m4no('WebM: codierte oder verknüpfte Spur');
+      if (type === 1 && codec === 'V_VP9' && !video) {
+        const pic = wmKids(d, wmOne(t, 0xe0));
+        for (const id of [0xb0, 0xba]) {
+          const n = wmUInt(d, wmOne(pic, id));
+          if (!n || n > 8192) throw m4no('WebM: Bildgröße');
+        }
+        video = num;
+      } else if (type === 2 && codec === 'A_OPUS' && !audio) {
+        const priv = wmOne(t, 0x63a2);
+        if (priv.end - priv.body < 19 || wmText(d, { body: priv.body, end: priv.body + 8 }) !== 'OpusHead')
+          throw m4no('WebM: ungültiger Opus-Kopf');
+        audio = num;
+      } else throw m4no('WebM: nicht unterstützte Spuren', 'codec');
+    }
+    if (!video || video === audio) throw m4no('WebM: keine eindeutige Videospur');
+    let cues = 0;
+    for (const seek of wmKids(d, wmOne(prefix, 0x114d9b74), 32)) {
+      if (seek.id !== 0x4dbb) continue;
+      const s = wmKids(d, seek);
+      if (wmUInt(d, wmOne(s, 0x53ab)) !== 0x1c53bb6b) continue;
+      if (cues) throw m4no('WebM: doppelter Index');
+      cues = seg.body + wmUInt(d, wmOne(s, 0x53ac));
+    }
+    if (cues <= first || cues >= total || total - cues > MP4C.range) throw m4no('WebM: kein geeigneter Endindex');
+    // Eigener MSE-Kopf ohne SeekHead, Tags und Dateilänge. Sprünge lassen Cluster aus.
+    const init = m4concat([d.subarray(0, ebml.end), new Uint8Array([0x18, 0x53, 0x80, 0x67, 0xff]),
+      d.subarray(meta.start, meta.end), d.subarray(tracks.start, tracks.end)]);
+    return { webm: true, sel: [], base: seg.body, video, audio, duration, first, cues, init };
+  }
+  function wmPlan(d, info) {
+    const root = wmElement(d, 0, d.length), list = [];
+    if (root.id !== 0x1c53bb6b || root.end !== d.length) throw m4no('WebM: ungültiger Endindex');
+    for (const point of wmKids(d, root)) {
+      if (point.id !== 0xbb) throw m4no('WebM: unerwarteter Indexeintrag');
+      const p = wmKids(d, point), pos = wmKids(d, wmOne(p, 0xb7));
+      const t = wmUInt(d, wmOne(p, 0xb3)) / 1000, lo = info.base + wmUInt(d, wmOne(pos, 0xf1));
+      if (wmUInt(d, wmOne(pos, 0xf7)) !== info.video || lo < info.first || lo >= info.cues)
+        throw m4no('WebM: ungültige Sprungmarke');
+      list.push({ t, lo, key: true });
+    }
+    if (!list.length || list[0].lo !== info.first || list[0].t > 0.1) throw m4no('WebM: erste Sprungmarke fehlt');
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i], next = list[i + 1];
+      s.hi = next ? next.lo : info.cues;
+      s.t1 = next ? next.t : info.duration;
+      if (s.hi <= s.lo || s.hi - s.lo > MP4C.seg || s.t1 <= s.t || s.t1 - s.t > 16)
+        throw m4no('WebM: ungültige oder zu große Clustergruppe');
+    }
+    return list;
+  }
+  function wmCheck(d, seg, info) {
+    let key = false, previous = -1;
+    for (const cluster of wmKids(d, { body: 0, end: d.length }, 64)) {
+      if (cluster.id !== 0x1f43b675) throw m4no('WebM: Cluster erwartet');
+      const blocks = wmKids(d, cluster), stamp = wmUInt(d, wmOne(blocks, 0xe7));
+      if (stamp < previous) throw m4no('WebM: Zeitfolge');
+      previous = stamp;
+      for (let b of blocks) {
+        if ([0xe7, 0xa7, 0xab, 0xec, 0xbf].includes(b.id)) continue;
+        if (b.id === 0xa0) { // BlockGroup, z.B. Opus-Ende mit DiscardPadding
+          const group = wmKids(d, b, 4);
+          if (group.some(x => ![0xa1, 0x75a2, 0x9b].includes(x.id))) throw m4no('WebM: Blockgruppe');
+          b = wmOne(group, 0xa1);
+        } else if (b.id !== 0xa3) throw m4no('WebM: unbekannter Block');
+        const p = b.body, track = d[p] - 128;
+        if (b.end - p < 5 || b.end - p > MP4C.sample || !track || (track !== info.video && track !== info.audio) ||
+            (d[p + 3] & 6)) throw m4no('WebM: ungültiger Block');
+        const dt = m4u16(d, p + 1), time = (stamp + (dt >= 32768 ? dt - 65536 : dt)) / 1000;
+        if (time < seg.t - 1 || time > seg.t1 + 1) throw m4no('WebM: Blockzeit außerhalb der Gruppe');
+        if (track === info.video && b.id === 0xa3 && (d[p + 3] & 128)) {
+          if (b.end - p < 8 || (d[p + 4] & 0xcc) !== 0x80 || d[p + 5] !== 0x49 || d[p + 6] !== 0x83 || d[p + 7] !== 0x42)
+            throw m4no('WebM: VP9-Schlüsselbild fehlt');
+          if (!cluster.start && Math.abs(time - seg.t) < 0.01) key = true;
+        }
+      }
+    }
+    if (!key) throw m4no('WebM: Sprungmarke ohne Schlüsselbild');
+  }
+
   // ---------- Steuerung ----------
   function mp4cSupported() {
     return IS_KADRI && !GECKO && typeof MediaSource === 'function' && typeof MediaSource.isTypeSupported === 'function' &&
@@ -836,55 +989,9 @@
         const head = await this.range(0, MP4C.head, ep);
         const sn = m4sniff(head);
         if (sn === 'hls' || sn === 'dash') throw m4no(sn === 'hls' ? 'HLS-Liste statt MP4' : 'DASH-Manifest statt MP4', sn);
-        if (sn === 'webm') throw m4no('WebM wird im kontrollierten Weg nicht unterstützt', 'codec');
-        // oberste Ebene: nur Köpfe (außerhalb des Anfangs je höchstens 16 Bytes nachgelesen)
-        const tops = [];
-        let o = 0, moov = null, moof = null, sidx = null;
-        while (o < this.total) {
-          if (tops.length >= MP4C.tops) throw m4no('zu viele Boxen auf oberster Ebene', 'limit');
-          let hb = head, base = 0;
-          if (o + 16 > head.length) { hb = await this.range(o, Math.min(o + 16, this.total), ep); base = o; }
-          const h = m4top(hb, o - base, base, this.total);
-          if (!tops.length && (h.type !== 'ftyp' || h.end > 1024)) throw m4no('keine MP4 (Anfang ist kein ftyp)');
-          if (M4_TOP.indexOf(h.type) < 0) throw m4no('unerwartete Box ' + m4safe(h.type));
-          tops.push(h);
-          if (h.type === 'moov') { if (moov) throw m4no('Filmkopf doppelt'); moov = h; }
-          if (h.type === 'sidx' && !sidx) sidx = h;
-          if (h.type === 'moof') { moof = h; break; }
-          if (moov && h.type === 'mdat') break;
-          o = h.end;
-        }
-        if (!moov) throw m4no('Filmkopf (moov) fehlt');
-        const md = moov.end <= head.length ? head.slice(moov.start, moov.end) : await this.big(moov.start, moov.end, ep, MP4C.moov);
-        const mv = m4box(md, 0, md.length);
-        if (mv.type !== 'moov' || mv.end !== md.length) throw m4no('Filmkopf geändert', 'changed');
-        const info = this.info = m4moov(md, mv, this.P, this.total, moov);
-        this.stats.codecs = info.sel.map((t) => t.codec).join(', ');
-        this.type = (info.video ? 'video/mp4' : 'audio/mp4') + '; codecs="' + this.stats.codecs + '"';
-        if (!MediaSource.isTypeSupported(this.type)) throw m4no('Codec hier nicht abspielbar (' + this.stats.codecs + ')', 'codec');
-        if (info.fragmented) {
-          this.stats.path = 'fragmentiert';
-          this.tracks = new Map(info.sel.map((t) => [t.id, t]));
-          this.init = m4concat([head.subarray(0, tops[0].end), md]);
-          this.frags = []; this.scanAt = moof ? moof.start : moov.end; this.fragEnd = this.total;
-          if (sidx && sidx.end - sidx.start <= MP4C.range) {
-            const sb = sidx.end <= head.length ? head.subarray(sidx.start, sidx.end) : await this.big(sidx.start, sidx.end, ep, MP4C.range);
-            const fr = m4sidx(sb, m4box(sb, 0, sb.length), sidx.start, this.total, this.tracks);
-            if (fr) { this.frags = fr; this.scanAt = this.fragEnd = fr[fr.length - 1].end; this.stats.index = 'sidx'; }
-          }
-          if (!this.frags.length) await this.mfra(ep, moof ? moof.start : moov.end);
-          if (!info.duration && this.frags.length > 1) {
-            const n = this.frags.length;
-            info.duration = this.frags[n - 1].t + (this.frags[n - 1].t - this.frags[n - 2].t);
-          }
-          this.duration = info.duration;
-        } else {
-          this.stats.path = 'progressiv';
-          m4timeline(info);
-          this.init = m4init(md, info);
-          this.segs = m4plan(info);
-          this.offset = info.offset; this.duration = info.duration;
-        }
+        if (sn === 'webm') await this.prepareWebm(head, ep);
+        else await this.prepareMp4(head, ep);
+        if (!this.live(ep)) return;
         this.v.addEventListener('seeking', this.onSeeking);   // vor dem Anhängen: auch der erste Sprung des Players zählt
         await this.attach(ep);
         if (!this.live(ep)) return;
@@ -893,6 +1000,68 @@
         if (this.h.onReady) this.h.onReady();
         this.pump();
       } catch (e) { if (!(e && e.kind === 'abort')) this.fail(e); }
+    }
+    async prepareWebm(head, ep) {
+      const info = this.info = wmHeader(head, this.total);
+      this.stats.codecs = info.audio ? 'vp9,opus' : 'vp9';
+      this.type = 'video/webm; codecs="' + this.stats.codecs + '"';
+      if (!MediaSource.isTypeSupported(this.type)) throw m4no('WebM: Codec hier nicht abspielbar', 'codec');
+      const index = info.cues < head.length && this.total === head.length ? head.subarray(info.cues) :
+        await this.range(info.cues, this.total, ep);
+      if (!this.live(ep)) throw m4abort();
+      this.segs = wmPlan(index, info);
+      this.stats.path = 'WebM'; this.stats.index = 'Cues';
+      this.init = info.init; this.duration = info.duration;
+    }
+    async prepareMp4(head, ep) {
+      // oberste Ebene: nur Köpfe (außerhalb des Anfangs je höchstens 16 Bytes nachgelesen)
+      const tops = [];
+      let o = 0, moov = null, moof = null, sidx = null;
+      while (o < this.total) {
+        if (tops.length >= MP4C.tops) throw m4no('zu viele Boxen auf oberster Ebene', 'limit');
+        let hb = head, base = 0;
+        if (o + 16 > head.length) { hb = await this.range(o, Math.min(o + 16, this.total), ep); base = o; }
+        const h = m4top(hb, o - base, base, this.total);
+        if (!tops.length && (h.type !== 'ftyp' || h.end > 1024)) throw m4no('keine MP4 (Anfang ist kein ftyp)');
+        if (M4_TOP.indexOf(h.type) < 0) throw m4no('unerwartete Box ' + m4safe(h.type));
+        tops.push(h);
+        if (h.type === 'moov') { if (moov) throw m4no('Filmkopf doppelt'); moov = h; }
+        if (h.type === 'sidx' && !sidx) sidx = h;
+        if (h.type === 'moof') { moof = h; break; }
+        if (moov && h.type === 'mdat') break;
+        o = h.end;
+      }
+      if (!moov) throw m4no('Filmkopf (moov) fehlt');
+      const md = moov.end <= head.length ? head.slice(moov.start, moov.end) : await this.big(moov.start, moov.end, ep, MP4C.moov);
+      const mv = m4box(md, 0, md.length);
+      if (mv.type !== 'moov' || mv.end !== md.length) throw m4no('Filmkopf geändert', 'changed');
+      const info = this.info = m4moov(md, mv, this.P, this.total, moov);
+      this.stats.codecs = info.sel.map((t) => t.codec).join(', ');
+      this.type = (info.video ? 'video/mp4' : 'audio/mp4') + '; codecs="' + this.stats.codecs + '"';
+      if (!MediaSource.isTypeSupported(this.type)) throw m4no('Codec hier nicht abspielbar (' + this.stats.codecs + ')', 'codec');
+      if (info.fragmented) {
+        this.stats.path = 'fragmentiert';
+        this.tracks = new Map(info.sel.map((t) => [t.id, t]));
+        this.init = m4concat([head.subarray(0, tops[0].end), md]);
+        this.frags = []; this.scanAt = moof ? moof.start : moov.end; this.fragEnd = this.total;
+        if (sidx && sidx.end - sidx.start <= MP4C.range) {
+          const sb = sidx.end <= head.length ? head.subarray(sidx.start, sidx.end) : await this.big(sidx.start, sidx.end, ep, MP4C.range);
+          const fr = m4sidx(sb, m4box(sb, 0, sb.length), sidx.start, this.total, this.tracks);
+          if (fr) { this.frags = fr; this.scanAt = this.fragEnd = fr[fr.length - 1].end; this.stats.index = 'sidx'; }
+        }
+        if (!this.frags.length) await this.mfra(ep, moof ? moof.start : moov.end);
+        if (!info.duration && this.frags.length > 1) {
+          const n = this.frags.length;
+          info.duration = this.frags[n - 1].t + (this.frags[n - 1].t - this.frags[n - 2].t);
+        }
+        this.duration = info.duration;
+      } else {
+        this.stats.path = 'progressiv';
+        m4timeline(info);
+        this.init = m4init(md, info);
+        this.segs = m4plan(info);
+        this.offset = info.offset; this.duration = info.duration;
+      }
     }
     // Fragmentindex am Dateiende (mfro → mfra/tfra), sonst schrittweises Lesen
     async mfra(ep, minOff) {
@@ -1040,7 +1209,15 @@
         let k = k0;
         while (k < this.segs.length && this.covered(this.segs[k].t, this.segs[k].t1)) k++;
         if (k >= this.segs.length) { this.cursor = k; return null; }
-        const seg = this.segs[k], runs = m4runs(seg);
+        const seg = this.segs[k];
+        if (this.info.webm) {
+          const d = await this.big(seg.lo, seg.hi, ep, MP4C.seg);
+          if (!this.live(ep)) throw m4abort();
+          wmCheck(d, seg, this.info);
+          this.cursor = k + 1;
+          return d;
+        }
+        const runs = m4runs(seg);
         for (const r of runs) r.d = await this.big(r.lo, r.hi, ep, MP4C.seg + MP4C.gap);
         if (!this.live(ep)) throw m4abort();
         const out = m4frag(this.seq++, seg, runs);
