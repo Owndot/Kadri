@@ -9,8 +9,7 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     # 1) Datei-Video
     open_player(pg, B + 'direct.html')
-    st = pg.evaluate('() => { const v = %s.querySelector(".vv"), o = document.getElementById("v"); return [v.currentSrc.split("/").pop(), v.paused, o.paused]; }' % R)
-    check('Datei: eigener Player spielt die Datei, Seitenvideo angehalten', st[0] == 'clip.webm' and not st[1] and st[2], st)
+    check_direct_webm(pg, 'Datei: kontrollierte WebM, Seitenvideo angehalten')
     # 2) Stream (HLS) – hls.js kommt aus der Erweiterung
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     open_player(pg, B + 'hls.html')

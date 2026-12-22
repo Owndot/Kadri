@@ -336,6 +336,17 @@ def real_tap(pg, label='Im Videoplayer öffnen', secs=15):
     return trusted_tap(pg, label, secs) == 'zugestellt'
 
 LAST_OPEN = {}   # Zustand des letzten open_player (nur Booleans, keine Adressen)
+def check_direct_webm(pg, label):
+    state = pg.evaluate("""() => {
+        const r = %s, v = r.querySelector(".vv"), o = document.getElementById("v");
+        return [o.currentSrc === new URL("clip.webm", location.href).href, o.paused,
+                v.currentSrc.startsWith("blob:"), !v.srcObject, !v.paused, v.readyState >= 2,
+                v.webkitVideoDecodedByteCount > 0, v.videoWidth === 640, Math.round(v.duration) === 60,
+                (r.querySelector(".vp").dataset.ctl || "").split("|")[1] === "WebM"];
+    }""" % R)
+    check(label, all(state), state)
+
+
 def open_player(pg, url):
     LAST_OPEN.clear()
     pg.goto(url)

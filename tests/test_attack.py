@@ -43,8 +43,7 @@ with sync_playwright() as p:
     check('gefälschte Meldungen (30 MB, 150 000 Zeilen, javascript:, kaputt): kein Hänger (%.1f s), keine Fehler' % dt, dt < 3 and not errs, [round(dt, 2), errs])
     # danach funktioniert Kadri normal weiter
     open_player(pg, B + 'direct.html')
-    ok = pg.evaluate('() => { const v = %s.querySelector(".vv"); return v.currentSrc.split("/").pop(); }' % R)
-    check('… danach spielt Kadri normal (eigene Datei)', ok == 'clip.webm', ok)
+    check_direct_webm(pg, 'Datei: kontrollierte WebM, Seitenvideo angehalten')
     # 4) falsche Koppel-Seite
     pg.goto(B + 'pair.html#evil-key-123'); time.sleep(1.5)
     key = sw.evaluate('async () => (await chrome.storage.local.get("gm:helperKey"))["gm:helperKey"] || ""')
