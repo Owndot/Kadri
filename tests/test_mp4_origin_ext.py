@@ -1,4 +1,4 @@
-"""MP4: echte Auswahl einer Originalquelle im Produktbau, ohne nativen Kadri-Start."""
+"""MP4: echte Auswahl einer endungslosen MP4 im Produktbau, ohne nativen Kadri-Start."""
 import http.server
 import re
 import threading
@@ -9,7 +9,8 @@ import h2c_ui as U
 
 VIDEO = (Path(C.WEB) / 'h2c/avc_fs.mp4').read_bytes()
 URL = 'http://127.0.0.1:8791'
-FILE = '/media/unique-origin.mp4?sig=TEST-CANARY&x=1&x=2'
+FILE = '/media/unique-origin?sig=TEST-CANARY%2Fa+b&x=1&x=2'
+RELEASE = threading.Event()
 HITS = []
 
 
@@ -30,6 +31,12 @@ class Server(http.server.BaseHTTPRequestHandler):
         browser = bool(self.headers.get('Sec-Fetch-Mode'))
         HITS.append((browser, self.path == FILE, bool(self.headers.get('Cookie')),
                      bool(self.headers.get('Authorization')), bool(self.headers.get('Referer'))))
+        attempt = sum(not hit[0] for hit in HITS)
+        if not browser and attempt == 1:
+            self.send_response(403)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers.get('Range', ''))
         lo, hi = 0, len(VIDEO) - 1
         if match:
@@ -43,12 +50,17 @@ class Server(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(hi - lo + 1))
         self.end_headers()
         try:
+            if not browser and attempt == 2:
+                self.wfile.write(VIDEO[lo:lo + 16384])
+                self.wfile.flush()
+                RELEASE.wait(20)
+                lo += 16384
             self.wfile.write(VIDEO[lo:hi + 1])
         except OSError:
             pass
 
 
-def menu(pg):
+def menu(pg, label="Mit Helper herunterladen"):
     cdp = C._cdp(pg)
     doc = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
     texts, point = [], None
@@ -58,7 +70,7 @@ def menu(pg):
             continue
         text = ''.join(d.get('nodeValue', '') for d in C._find(n, lambda x: x.get('nodeType') == 3, []))
         texts.append(text)
-        if text.startswith('Mit Helper herunterladen'):
+        if text.startswith(label):
             q = cdp.send('DOM.getBoxModel', {'nodeId': n['nodeId']})['model']['border']
             point = (sum(q[::2]) / 4, sum(q[1::2]) / 4)
     return texts, point
@@ -86,18 +98,57 @@ def run(ctx, sw, helper):
         return C.invalid('Downloadknopf')
     pg.wait_for_timeout(1300)
     items, point = menu(pg)
-    C.check('Quellennachweis im Menü: keine behauptete eigene Dateiwiedergabe',
-            any('laut Seite' in t and 'diese Wiedergabe' not in t for t in items if t.startswith('Mit Helper herunterladen')))
-    C.check('Angebot einer Originalquelle, kein automatischer Helper-Abruf', bool(point) and all(h[0] for h in HITS))
+    entries = [t for t in items if t.startswith('Mit Helper herunterladen')]
+    C.check('Genau ein Angebot, eigene MSE-Wiedergabe, Typprüfung bleibt beim Helper',
+            len(entries) == 1 and 'diese Wiedergabe' in entries[0] and 'Typ prüft' in entries[0])
+    C.check('Angebot einer endungslosen MP4, kein automatischer Helper-Abruf', bool(point) and all(h[0] for h in HITS))
     if not point:
         return C.invalid('kein Eintrag')
+    def wait_text(text):
+        for _ in range(60):
+            if text in U.kadri(pg).get('toast', {}).get('text', ''):
+                return True
+            pg.wait_for_timeout(200)
+        return False
+
+    def choose(label):
+        if not U.click(pg, 'Herunterladen (z. B. mit YTDLnis)'):
+            return False
+        for _ in range(25):
+            pg.wait_for_timeout(250)
+            _, pos = menu(pg, label)
+            if pos:
+                pg.mouse.click(*pos)
+                return True
+        return False
+
+    def exact(n):
+        return [h for h in HITS if not h[0]] == [(False, True, False, False, False)] * n
+
     pg.mouse.click(*point)
-    pg.wait_for_timeout(4000)
-    hits = [h for h in HITS if not h[0]]
-    files = helper.cmd('dl-files').split()[1:]
-    C.check('Ein Abruf der unveränderten Auswahl ohne Cookie, Authorization oder Referer',
-            hits == [(False, True, False, False, False)])
-    C.check('Genau eine gespeicherte Datei', len(files) == 1 and files[0].endswith(':' + str(len(VIDEO))))
+    C.check('403 bleibt sichtbar, keine Ausweichanfrage oder Datei',
+            wait_text('Server verlangt Anmeldung') and exact(1) and helper.cmd('dl-files') == 'FILES')
+    if not choose('Mit Helper herunterladen'):
+        return C.invalid('Auswahl nach 403')
+    pg.wait_for_timeout(1700)
+    C.check('Zweite bewusste Auswahl erzeugt eine Teil-Datei', exact(2) and helper.cmd('dl-parts') == 'PARTS 1')
+    try:
+        if not choose('Download abbrechen'):
+            return C.invalid('Abbruch')
+    finally:
+        RELEASE.set()
+    C.check('Abbruch ohne Teil-Datei und Ergebnis',
+            wait_text('Abgebrochen') and helper.cmd('dl-parts') == 'PARTS 0' and helper.cmd('dl-files') == 'FILES')
+    if not choose('Mit Helper herunterladen'):
+        return C.invalid('Auswahl nach Abbruch')
+    for _ in range(50):
+        pg.wait_for_timeout(200)
+        if helper.cmd('dl-files') != 'FILES':
+            break
+    files = list((Path(helper.state) / 'downloads').iterdir())
+    C.check('Je Tipp genau die unveränderte Auswahl ohne Cookie, Authorization oder Referer', exact(3))
+    C.check('Nach erneuter Auswahl exakt eine bytegleiche Datei',
+            len(files) == 1 and helper.cmd('dl-parts') == 'PARTS 0' and files[0].read_bytes() == VIDEO)
     store = sw.evaluate('async () => JSON.stringify([await chrome.storage.local.get(null), await chrome.storage.session.get(null)])')
     store += pg.evaluate('JSON.stringify([localStorage,sessionStorage])')
     toast = U.kadri(pg).get('toast', {}).get('text', '')
@@ -120,6 +171,7 @@ def main():
             finally:
                 ctx.close()
     finally:
+        RELEASE.set()
         helper.stop()
         server.shutdown()
         server.server_close()

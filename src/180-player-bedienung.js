@@ -136,6 +136,7 @@
       try { link = SHOW_DOWNLOAD ? postUrlFor(orig) : ''; } catch (e) {}
       bDl.hidden = !(directUrl() || link || hdlShown() || dashInfo.size);
       hdlProbe();
+      hdlRefreshMenu();
     };
     // ---------- Helfer-App: direkte MP4-Downloads (Phase C3) ----------
     // Nur MP4-Dateien, die der Player selbst direkt abspielt (directUrl, kein Stream, kein blob:). Erst ein Tipp auf
@@ -143,12 +144,26 @@
     // über den verschlüsselten Kanal. Verlangt der Server eine Anmeldung, scheitert es mit Hinweis – kein anderer Weg.
     // Der Auftrag liegt im Hintergrund (überdauert Browser- und Helfer-Neustart); der Player fragt nur nach dem Stand,
     // solange er offen und sichtbar ist.
+    const hdlCurrent = st.playbackCurrent || mediaOutputContext(orig);
+    const hdlStandalone = (u) => playbackAllowed(u) && mediaRoleHint(u) === 'unknown' &&
+      !['hls', 'dash'].includes(mediaTypeOf(u));
     const hdlUrl = () => {
       const d = directUrl();
       // st.cur ist beim Öffnen zunächst nur ein Kandidat. Das sichtbare Bild kann noch vom Seitenplayer kommen.
       // Erst die tatsächlich geladene eigene Quelle freigeben; auch bei Qualitätswechseln keine alte Datei nehmen.
       if (!d || vid.readyState < 2 || vid.error || vid.srcObject) return '';
-      try { if (vid.currentSrc !== new URL(d).href) return ''; } catch (e) { return ''; }
+      if (!hdlCurrent() || !hdlStandalone(d) || !vid.videoWidth || !vid.videoHeight) return '';
+      const c = st.ctl;
+      if (c) {
+        // MediaSource hat keine Netzadresse. Nur der lebende Controller kennt den Weg
+        // von der unveränderten Auswahl über die Endadresse bis zu diesem dekodierten Bild.
+        if (c.dead || c.v !== vid || c.url !== d || !c.blob || !c.blob.startsWith('blob:') ||
+            c.blob !== vid.src || c.blob !== vid.currentSrc || !mediaUrlOk(c.final) || !hdlStandalone(c.final) ||
+            !c.info || !c.info.video || c.info.webm || c.stats.state !== 'spielt' ||
+            !['progressiv', 'fragmentiert'].includes(c.stats.path)) return '';
+      } else {
+        try { if (vid.currentSrc !== new URL(d).href) return ''; } catch (e) { return ''; }
+      }
       return !/\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(d) ? d : '';
     };
     st.hdl = { ok: false, hls: false, dash: false, checked: '', pending: null, gen: 0, job: null, url: '', busy: false, timer: 0 };
@@ -173,13 +188,22 @@
     }
     function hdlOptions(refresh) {
       const caps = { supported: true }, out = [];
+      if (!hdlCurrent()) return out;
       const own = hdlOwnObserve();
-      if (own && st.media.own) selectDownloads(mediaRegistry.snapshot(st.media.own), caps).forEach((o) => { if (o.sourceId === own) out.push(Object.assign({ ctx: st.media.own }, o)); });
+      if (own && st.media.own) selectDownloads(mediaRegistry.snapshot(st.media.own), caps).forEach((o) => { if (o.sourceId === own) out.push(Object.assign({ ctx: st.media.own, own: true }, o)); });
       if (st.media.orig) {
         if (refresh) mediaObserveLight(orig, st.media.orig);
-        const dup = hdlUrl() ? mediaRegistry.idOf(st.media.orig, hdlUrl()) : '';
-        selectDownloads(mediaRegistry.snapshot(st.media.orig), caps).forEach((o) => { if (o.sourceId !== dup) out.push(Object.assign({ ctx: st.media.orig }, o)); });
+        // Die aktive Datei darf die Bildprüfung nicht als Seitenangabe umgehen.
+        // Alternative <source>-Einträge gelten nur, solange sie am Original stehen.
+        const ctx = st.media.orig, id = (u) => u && mediaRegistry.idOf(ctx, u);
+        const duplicate = id(directUrl()), final = st.ctl && id(st.ctl.final);
+        const declared = new Set([id(srcOf(orig))]);
+        Array.from(orig.querySelectorAll('source[src]')).slice(0, 16).forEach((child) => declared.add(id(child.src)));
+        const live = mediaRegistry.snapshot(ctx).filter((s) => s.sourceId !== duplicate && s.sourceId !== final &&
+          (declared.has(s.sourceId) || !s.association.evidence.some((e) => e === 'element-source' || e === 'element-src')));
+        selectDownloads(live, caps).forEach((o) => out.push(Object.assign({ ctx }, o)));
       }
+      out.forEach((o) => { o.step = st.sourceRevision; });
       return out;
     }
     const hdlAttemptable = (refresh) => hdlOptions(refresh).filter((o) => o.state === 'attemptable');
@@ -239,18 +263,17 @@
     const hdlText = (j) => tr(j.label) + (j.progress ? ' · ' + j.progress : '');
     // Diagnose der Helfer-Downloads: Zustand liegt seitenweit in 080 (hdlDiags), hier nur die Angaben zur Quelle (ohne Adresse)
     // Angaben zur Quelle beim Tipp festhalten (danach kann der Player schon zu sein)
-    // Zustand der eigenen Wiedergabe genau dieser Adresse (nur Zahlen; null = Player zu, anderes Medium oder MSE)
+    // Zustand der eigenen Wiedergabe genau dieser Adresse (nur Zahlen; null = Player zu, anderes Medium oder fehlender Bildbeleg)
     const ranges = (r) => { let t = 0; try { for (let i = 0; i < r.length; i++) t += r.end(i) - r.start(i); } catch (e) {} return Math.round(t); };
     function hdlPlaySample(u) {
       const el = vid;   // (eigener Name: die Freigabeprüfung oben bleibt in den Mutationsproben eindeutig)
-      if (vp !== st || !el || el.srcObject) return null;
-      try { if (!u || el.currentSrc !== new URL(u).href) return null; } catch (e) { return null; }
+      if (vp !== st || !u || hdlUrl() !== u) return null;
       const me = el.error;
       return { rs: el.readyState, w: el.videoWidth || 0, h: el.videoHeight || 0, buf: ranges(el.buffered), played: ranges(el.played),
         err: me ? me.code : 0, paused: !!el.paused };
     }
     function hdlDiagInfo(o, u) {
-      return hdlSourceInfo(o, o.ctx === st.media.own ? hdlPlaySample(u) : null);
+      return hdlSourceInfo(o, o.own ? hdlPlaySample(u) : null);
     }
     st.hdlDiagText = () => hdlDiagText(hdlDiags[0]);
     hdlDiagChanged = () => { if (vp === st) { try { bDl.dataset.hdlDiag = st.hdlDiagText(); } catch (e) {} } };
@@ -337,14 +360,17 @@
       if (!o || st.hdl.busy) return;
       // Nur die aktuell gebundene, unveränderte Quelle dieses Players (Revision/Epoche/Dokument geprüft)
       const sel = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision);
-      if (!sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return; }
+      if (!sel.ok || vp !== st || !hdlStandalone(sel.url) || !hdlAttemptable(true).some((now) =>
+        now.sourceId === o.sourceId && now.revision === o.revision && now.step === o.step && now.own === o.own)) {
+        toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return;
+      }
       const u = sel.url;
       if (hdlActive(st.hdl.job) && st.hdl.url === u) { toast(hdlText(st.hdl.job)); return; }
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
       // Nur für die eigene Wiedergabe: nach einem Fehler einmal nachsehen, ob der Browser dieselbe Adresse weiter lädt
-      const local = info.play ? () => hdlPlaySample(u) : null;
+      const local = info.play ? () => st.sourceRevision === o.step ? hdlPlaySample(u) : null : null;
       helperDl('start', { url: u, name: (pageTitle() || 'Video').slice(0, 100) }).then((r) => {
         st.hdl.busy = false;
         // Diagnose unabhängig vom Player: auch wenn er inzwischen zu oder ersetzt ist (Gerätetest R3)
@@ -491,6 +517,11 @@
       // Teilen-Menü abgebrochen? Dann bleibt der Player offen
       if (r && r.then) r.then((ok) => { if (!ok) { st.dlCancel = true; st.dlAt = 0; } });
     };
+    const hdlMenuKey = (options) => JSON.stringify(options.map((o) => [o.sourceId, o.revision, o.step, o.state]));
+    function hdlRefreshMenu() {
+      if (!st.hdl.menuList || !menuOpen() || menu.querySelector('.vmlist') !== st.hdl.menuList) return;
+      if (st.hdl.view !== hdlMenuKey(hdlOptions(false))) dlMenu(false, true);
+    }
     function dlMenu(browserFailed, keep) {
       const d = directUrl();
       let link = '';
@@ -500,7 +531,9 @@
       // Prüfung noch nicht fertig oder vorübergehend gescheitert: beim Öffnen erneut fragen (nur den Helfer, kein Medienabruf)
       const channel = typeof KADRI_DOWNLOAD === 'function' && CONFIG.systemHelper !== false;
       if (channel && !keep) hdlProbe();
-      const opts = st.hdl.ok ? hdlOptions(!keep) : [];
+      const sources = hdlOptions(!keep);
+      st.hdl.view = hdlMenuKey(sources);
+      const opts = st.hdl.ok ? sources : [];
       const can = opts.filter((o) => o.state === 'attemptable');
       const sOpts = st.hdl.ok ? hlsOptions({ hls: st.hdl.hls }) : [];
       const streams = sOpts.filter((o) => o.state === 'attemptable');
@@ -648,6 +681,22 @@
       } };
     }
     vid.addEventListener('loadeddata', () => { if (vp === st) st.refreshDl(); });
+    // Auch nach einer abgeschlossenen Helferprüfung können Belege hinzukommen oder entfallen.
+    const hdlChanged = () => {
+      if (vp !== st) return;
+      if (st.media.orig && hdlCurrent()) mediaObserveLight(orig, st.media.orig);
+      st.refreshDl();
+    };
+    const hdlObserver = new MutationObserver(hdlChanged);
+    hdlObserver.observe(orig, { attributes: true, attributeFilter: ['src', 'type'], childList: true, subtree: true });
+    const hdlEvents = ['emptied', 'error', 'loadeddata'];
+    hdlEvents.forEach((ev) => orig.addEventListener(ev, hdlChanged));
+    st.cleanup.push(() => {
+      hdlObserver.disconnect();
+      hdlEvents.forEach((ev) => orig.removeEventListener(ev, hdlChanged));
+    });
+    ['emptied', 'error'].forEach((ev) => vid.addEventListener(ev, hdlChanged));
+    ['seeked', 'canplay'].forEach((ev) => vid.addEventListener(ev, hdlRefreshMenu));
     // Wieder geeignet nach einem Sprung/Puffern (z. B. springt die Brücke beim Öffnen): danach kommt kein loadeddata
     // mehr. hdlProbe tut nichts, wenn die Quelle schon geprüft ist oder gerade geprüft wird.
     ['canplay', 'seeked'].forEach((ev) => vid.addEventListener(ev, () => { if (vp === st) hdlProbe(); }));

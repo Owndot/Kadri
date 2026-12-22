@@ -48,7 +48,7 @@ class M(http.server.BaseHTTPRequestHandler):
                 self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
             static = open(fp, 'rb').read()
         browser = bool(self.headers.get('Sec-Fetch-Mode'))
-        MHITS.append({'path': u.path, 'query': u.query, 'browser': browser, 'cookie': self.headers.get('Cookie', ''), 'auth': self.headers.get('Authorization', ''), 'ref': self.headers.get('Referer', ''), 'range': self.headers.get('Range', '')})
+        MHITS.append({'path': u.path, 'dest': self.headers.get('Sec-Fetch-Dest'), 'query': u.query, 'browser': browser, 'cookie': self.headers.get('Cookie', ''), 'auth': self.headers.get('Authorization', ''), 'ref': self.headers.get('Referer', ''), 'range': self.headers.get('Range', '')})
         gate = BROWSER_GATES.get(u.path) if browser else None
         if gate:
             gate[0].set()
@@ -210,15 +210,33 @@ with sync_playwright() as p:
     try:
         pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
         check('Testaufbau: eigene MP4-Anfrage angehalten, Seite war bereits geladen', held.wait(5))
-        items = dl_menu(pg); close_menu(pg)
+        items = dl_menu(pg)
         loading = pg.evaluate('() => %s.querySelector(".vv").readyState' % R)
         check('Ungeladener MP4-Kandidat: kein Helfer-Eintrag trotz sichtbarer Seiten-Brücke', loading == 0 and not any(l == ITEM for l, _ in items), [loading, items])
         check('… kein automatischer Helfer-Abruf', not helper_hits('/videos/pending.mp4'))
         release.set()
         pg.wait_for_function('() => %s.querySelector(".vv").readyState >= 2' % R, timeout=15000)
-        items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
-        check('Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen', any(l == ITEM for l, _ in items), items)
+        # Nur lesen. wait_item würde das Menü immer wieder öffnen und eine fehlende Aktualisierung verdecken.
+        for _ in range(60):
+            items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [b.firstChild.textContent])' % R)
+            if any(l == ITEM for l, in items): break
+            time.sleep(0.2)
+        check('Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen', any(l == ITEM for l, in items), items)
         check('… auch dann nur Angebot, kein Download ohne Tipp', not helper_hits('/videos/pending.mp4'))
+        retained = pg.evaluate("""(label) => {
+          const selected = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b => b.firstChild.textContent === label);
+          if (!selected) return false;
+          window.previousItem = selected;
+          document.getElementById('v').src = '/videos/replacement.mp4';
+          return true;
+        }""" % R, ITEM)
+        pg.wait_for_timeout(650)
+        check('Medienwechsel entfernt das Angebot aus dem offenen Menü', retained and pg.evaluate(
+            """(label) => !Array.from(%s.querySelectorAll('.vmenu.on .vmi')).some(b => b.firstChild.textContent === label)""" % R, ITEM))
+        pg.evaluate('() => { if (window.previousItem) window.previousItem.click(); }')
+        pg.wait_for_timeout(900)
+        check('Zurückbehaltener alter Eintrag startet weder altes noch fremdes Video',
+              retained and not helper_hits('/videos/pending.mp4') and not helper_hits('/videos/replacement.mp4'))
     finally:
         release.set(); BROWSER_GATES.pop('/videos/pending.mp4', None)
     close_player(pg)
@@ -438,8 +456,11 @@ with sync_playwright() as p:
     frame = framed_player(page('/videos/frame.mp4?rate=30000'))
     check('Hauptframe ohne Video, Wiedergabe im Cross-Origin-iframe', pg.locator('video').count() == 0 and frame.evaluate('location.origin') != pg.evaluate('location.origin') and playing(frame))
     actual = frame.evaluate('() => %s.querySelector(".vv").currentSrc' % R)
-    check('Eigener Player spielt die direkte MP4', '/videos/frame.mp4' in actual)
     items = wait_item(frame, lambda it: any(l == ITEM for l, _ in it)); close_menu(frame)
+    check('Eigener Player spielt die direkte MP4',
+          actual.startswith('blob:') and frame.evaluate('() => %s.querySelector(".vv").videoWidth > 0' % R)
+          and any(x['path'] == '/videos/frame.mp4' and x['range'] and x['dest'] == 'empty' for x in MHITS)
+          and any(l == ITEM and 'diese Wiedergabe' in sub for l, sub in items))
     check('C3-Angebot auch im iframe; noch kein Download gestartet', any(l == ITEM for l, _ in items) and not helper_hits('/videos/frame.mp4'), items)
     dl_menu(frame); ok = pick(frame, ITEM)
     check('iframe: Startvoraussetzung – Tipp auf den Eintrag ausgeführt', ok, '' if ok else player_diag(frame, '/videos/frame.mp4'))

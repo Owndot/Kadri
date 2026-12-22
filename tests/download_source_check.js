@@ -10,8 +10,14 @@ function run(text, change = {}) {
   const start = text.indexOf('    const hdlUrl = '), end = text.indexOf('    st.hdl = ', start);
   assert.ok(start >= 0 && end > start, 'source selector boundaries');
   const st = Object.assign({ mode: 'own', hls: null, cur: url }, change.st);
-  const vid = Object.assign({ currentSrc: url, readyState: 2, error: null, srcObject: null }, change.vid);
-  return vm.runInNewContext(model + '\n' + direct + '\n' + text.slice(start, end) + '\nhdlUrl()', { st, vid, URL, dashSummaryOf: (u) => u === 'https://media.example/extensionless', PLAYLIST_RE: /\.(m3u8|mpd)(\?|#|$)/i });
+  const vid = Object.assign({ currentSrc: url, videoWidth: 320, videoHeight: 180, readyState: 2, error: null, srcObject: null }, change.vid);
+  if (change.ctl) st.ctl = Object.assign({ v: vid, url: st.cur, blob: 'blob:local', final: 'https://cdn.example/asset',
+    stats: { state: 'spielt', path: 'progressiv' }, info: { video: true } }, change.ctl);
+  const gates = text.slice(text.indexOf('    const hdlStandalone = '), start);
+  return vm.runInNewContext(model + gates + '\n' + direct + '\n' + text.slice(start, end) + '\nhdlUrl()', { st, vid, URL,
+    hdlCurrent: () => !change.stale, mediaRoleHint: (u) => u === change.part ? 'segment' : 'unknown',
+    mediaTypeOf: (u) => u === change.stream ? 'hls' : '', playbackAllowed: (u) => u !== change.blocked,
+    dashSummaryOf: (u) => u === 'https://media.example/extensionless', PLAYLIST_RE: /\.(m3u8|mpd)(\?|#|$)/i });
 }
 function verify(text) {
   assert.equal(run(text, { vid: { readyState: 0 } }), '', 'unloaded MP4 candidate must not be offered');
@@ -29,6 +35,20 @@ function verify(text) {
   for (const readyState of [2, 3, 4]) assert.equal(run(text, { vid: { readyState } }), url, 'loaded MP4 available');
   const raw = 'https://MEDIA.example/a b.mp4?hash=abc%2Fdef';
   assert.equal(run(text, { st: { cur: raw }, vid: { currentSrc: new URL(raw).href } }), raw, 'browser URL canonicalization used only for comparison');
+  const loaded = { src: 'blob:local', currentSrc: 'blob:local' };
+  const signed = url.replace('file.mp4', 'asset');
+  const mse = (ctl, change) => run(text, { st: { cur: signed }, vid: loaded, ctl, ...change });
+  assert.equal(mse({}), signed, 'MSE keeps original transport URL, never blob or redirected target');
+  assert.equal(mse({ stats: { state: 'spielt', path: 'fragmentiert' } }), signed);
+  for (const ctl of [{ dead: true }, { v: {} }, { blob: 'blob:old' }, { url }, { final: 'blob:local' },
+    { info: { video: false } }, { info: { video: true, webm: true } }, { stats: { path: 'WebM', state: 'spielt' } },
+    { stats: { state: 'prüft', path: 'progressiv' } }]) assert.equal(mse(ctl), '', 'no live MP4 provenance');
+  for (const vid of [{ src: 'blob:other' }, { currentSrc: 'blob:other' }, { videoWidth: 0 }, { videoHeight: 0 },
+    { readyState: 1 }, { srcObject: {} }, { error: {} }]) assert.equal(mse({}, { vid: { ...loaded, ...vid } }), '');
+  assert.equal(mse({}, { stale: true }), '');
+  for (const u of [signed, 'https://cdn.example/asset']) {
+    for (const key of ['stream', 'part', 'blocked']) assert.equal(mse({}, { [key]: u }), '', key);
+  }
   const event = text.match(/    vid\.addEventListener\('loadeddata', [^\n]+;/);
   assert.ok(event, 'loadeddata must refresh eligibility after loadedmetadata');
   let refreshes = 0, callback;
@@ -175,6 +195,9 @@ console.log('PASS source readiness: candidate, metadata, failure, switch, HLS/DA
 console.log('PASS capability probe: temporary unsuitability (caps/find), A->B->A, late/replaced/rejected/unreachable, no storm, ready events');
 if (process.argv.includes('--mutations')) {
   const mutations = [
+    ['!hdlCurrent() || !hdlStandalone(d)', '!hdlStandalone(d)'],
+    ...[ 'c.dead', 'c.v !== vid', 'c.url !== d', 'c.blob !== vid.src', 'c.blob !== vid.currentSrc',
+      'c.info.webm', '!hdlStandalone(c.final)', '!hdlStandalone(d)'].map((a) => [a, 'false']),
     ['vid.readyState < 2', 'false'], ['vid.error', 'false'], ['vid.srcObject', 'false'],
     ["if (vid.currentSrc !== new URL(d).href) return '';", ''],
     ["vid.addEventListener('loadeddata'", "vid.addEventListener('loadedmetadata'"],
