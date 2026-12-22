@@ -5,8 +5,6 @@ from pathlib import Path
 import re
 import sys
 
-from desktop_integration import ROOT, commands, hashes
-
 
 def rows(log):
     return [(s, name.split('  – ')[0].strip()) for s, name in
@@ -39,21 +37,20 @@ def totals(log):
 
 def main(target, *dirs):
     out = Path(target)
-    out.mkdir(exist_ok=True)
+    out.mkdir(mode=0o700)
+    from desktop_integration import ROOT, commands
+    from desktop_evidence import export
+    export(out, dirs)
     files = {}
-    current = hashes()
     for d in map(Path, dirs):
         plan = json.loads((d / 'plan.json').read_text())
-        if current != plan['hashes']:
-            raise ValueError('Bauabweichung ' + str(d))
         for name in plan['chosen']:
-            stat = d / (name + '.json')
-            if stat.exists():
-                files[name] = (json.loads(stat.read_text()), (d / (name + '.log')).read_text(errors='replace'))
+            files[name] = (json.loads((d / (name + '.json')).read_text()),
+                           (d / (name + '.log')).read_text(errors='replace'))
     programs = dict(commands(out))
-    missing = programs.keys() - files.keys()
-    if missing:
-        raise ValueError(sorted(missing))
+    if programs.keys() != files.keys():
+        print('Teilauswertung', len(files), 'Programme')
+        return
     old = ROOT / 'docs/handoffs/h2c-r1-hls-session-boundary/ergebnisse/regression'
     with (out / 'historie.tsv').open('w') as f:
         tab = csv.writer(f, delimiter='\t', lineterminator='\n')

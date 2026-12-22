@@ -13,10 +13,12 @@ import sys
 import tempfile
 import time
 
+import desktop_evidence as evidence
+
 ROOT = Path(__file__).resolve().parents[1]
 TEST = ROOT / 'tests'
 PY = [sys.executable, '-u']
-PROD = set('app_completion_ext activation_current_ext mp4_origin_ext diag_prod_ext p0a_auth_prod_ext h2b_mp4_function_ext h2c_app_output_ext h2c_guard_ext h2c_hls_session_ext h2c_mp4_ext h2c_session_ext h2n_native_roles_ext'.split())
+PROD = set('app_html_ext app_completion_ext activation_current_ext mp4_origin_ext diag_prod_ext p0a_auth_prod_ext h2b_mp4_function_ext h2c_app_output_ext h2c_guard_ext h2c_hls_session_ext h2c_mp4_ext h2c_session_ext h2n_native_roles_ext'.split())
 PLAYERS = {
     'dashjs-4.7.4/package/dist/dash.all.min.js': '3a1db51ed00412c16f9edb304db69ac84f1ffce8aa2d61caf4895aa9c9bdf0df',
     'dashjs-5.2.1/package/dist/modern/umd/dash.all.min.js': '3a22b1f4576ab294f41e56f156cec7972a5f83edda379416778293ff22d2eb49',
@@ -103,6 +105,8 @@ def main():
     if len(items) != len(jobs):
         raise ValueError('Doppelter Programmname')
     chosen = sys.argv[2:] or list(jobs)
+    for name in set(chosen) & evidence.CASES.keys():
+        jobs[name] = PY + [str(out / 'grenze.py')]
     if not set(chosen) <= jobs.keys() or len(chosen) != len(set(chosen)):
         raise ValueError(chosen)
     preflight()
@@ -110,24 +114,31 @@ def main():
     out.mkdir(mode=0o700)
     (out / 'matrix').mkdir()
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-    (out / 'plan.json').write_text(json.dumps(dict(commit=commit, hashes=before, jobs=jobs, chosen=chosen), indent=2))
+    common, audit = evidence.prepare(out, chosen, before)
+    evidence.write(out / 'plan.json', dict(common, commit=commit, hashes=before, jobs=jobs, chosen=chosen))
 
     def run(name):
         env = {k: v for k, v in os.environ.items() if not k.lower().endswith('_proxy')
                and not k.endswith('_ONLY') and k not in ('S4A_MEASURE', 'TESTS')}
-        prod = name.removeprefix('test_') in PROD
+        prod = name.removeprefix('test_') in PROD or name in evidence.CASES
+        reference = audit if name in evidence.CASES else None
+        if reference:
+            env['GR_ONLY'] = evidence.CASES[name]
+        if before != hashes():
+            raise RuntimeError('Bau vor Start verändert')
+        row = evidence.start(out, name, jobs[name], common, reference)
         start = time.monotonic()
         print('START', name, flush=True)
-        with tempfile.TemporaryDirectory(prefix='kadri-') as tmp, (out / (name + '.log')).open('w') as log:
+        with tempfile.TemporaryDirectory(prefix='kadri-') as tmp, (out / (name + '.log')).open('x') as log:
             env.update(TMPDIR=tmp, PRIVACY_OUT=str(out), PYTHONPATH=str(TEST), PYTHONDONTWRITEBYTECODE='1',
                        KADRI_EXT=str(ROOT / ('dist/chrome' if prod else 'dist/test')),
                        KADRI_PROD_EXT=str(ROOT / 'dist/chrome'), EXT_DIR=str(ROOT / 'dist/test'),
                        KADRI_CAPTURE_CHROMIUM=env['KADRI_CHROMIUM'], S4A_OUT=str(out / 'matrix'))
             cmd = ['timeout', '-k', '15', '3600', 'unshare', '-Urn', sys.executable, __file__, '--isolated', *jobs[name]]
             result = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT)
-        row = dict(name=name, code=result.returncode, seconds=round(time.monotonic() - start, 1))
-        (out / (name + '.json')).write_text(json.dumps(row))
-        print('END', row, flush=True)
+        seconds = round(time.monotonic() - start, 1)
+        evidence.finish(out, row, result.returncode, seconds, reference, before == hashes())
+        print('END', name, result.returncode, seconds, flush=True)
         return result.returncode
 
     # Zeitreferenzen und Abrufvergleich bei 8-facher Wiedergabe nicht mit
