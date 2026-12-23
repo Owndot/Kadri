@@ -249,7 +249,7 @@ with sync_playwright() as p:
               retained and not helper_hits('/videos/pending.mp4') and not helper_hits('/videos/replacement.mp4'))
     finally:
         release.set(); BROWSER_GATES.pop('/videos/pending.mp4', None)
-    close_player(pg)
+    check('Spieler nach Austausch geschlossen', pg.evaluate('() => !%s.querySelector(".vp")' % R))
 
     # ---------- Fortschritt, Doppeltipp, Kadri-Menü, Neustart des Service Workers, Abbruch ----------
     player(pg, page('/videos/slow.mp4?rate=30000&sig=SECRET-B'))
@@ -531,9 +531,9 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     ok = pg.evaluate('() => { const old = window.previousItem; if (!old || old.isConnected) return false; old.click(); return true; }')
     check('… Tipp auf den alten Eintrag: verweigert mit Hinweis, kein Start', ok and wait_toast(pg, 'Quelle hat sich geändert', 5) and not helper_hits('/videos/alt360.mp4'), toasts(pg))
-    items = dl_menu(pg); close_menu(pg)
+    items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [b.firstChild.textContent, b.textContent])' % R)
     check('… danach keine Geister-Einträge aus dem alten Medium', not any(l == ITEM and '360p' in sub for l, sub in items), items)
-    close_player(pg)
+    check('Spieler nach Quellenverlust geschlossen', pg.evaluate('() => !%s.querySelector(".vp")' % R))
 
     # ---------- R2-Nachtest: öffentliche Gerätetestseite mit vollständigen 60-s-MP4 und dem echten Helfer ----------
     pub_sizes = {h: os.path.getsize(os.path.join(WEB, 'public', 'clip-%d-h264.mp4' % h)) for h in (360, 180)}
