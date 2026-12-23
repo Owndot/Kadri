@@ -456,15 +456,42 @@
   }
 
 
+  // Von der Seite selbst per fetch/XHR geladen, laut Netzprotokoll des Browsers
+  const pageRequest = key => recentRes.some(x => x.k === key && x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest'));
+  // Player, die Kadri nicht beobachten kann (gebündeltes hls.js, Shaka, Start vor der Beobachtung): Zuordnung nur,
+  // wenn es nichts zu verwechseln gibt. Die einzige offene MediaSource der Seite gehört zu diesem Video, die Seite
+  // hat genau eine HLS-Familie gelesen und kein MPD, ein Bildsegment daraus wurde geladen, die Länge widerspricht
+  // nicht. Jede weitere Hauptliste beendet die Eindeutigkeit. Nicht gemerkt, sondern jedes Mal neu geprüft.
+  function soleStream(v) {
+    if (v.srcObject || v.ownerDocument !== document || pageListsLost || pageDash || !pageLists.size ||
+        !/^blob:/i.test(v.currentSrc) || sources.some(x => mediaIsDashManifest(x.u))) return '';
+    const children = new Set();
+    pageLists.forEach(l => { l.links.forEach(k => children.add(k)); l.side.forEach(k => children.add(k)); });
+    const roots = Array.from(pageLists.keys()).filter(k => !children.has(k));
+    if (roots.length !== 1) return '';
+    const root = pageLists.get(roots[0]);
+    const lists = [root].concat(Array.from(root.links, k => pageLists.get(k))).filter(l => l && l.segments.size);
+    if (isFinite(v.duration) && lists.some(l => isFinite(l.dur) && Math.abs(l.dur - v.duration) > Math.max(3, l.dur * 0.02))) return '';
+    if (!recentRes.some(x => x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest') && lists.some(l => l.segments.has(x.k)))) return '';
+    const entry = sources.find(x => mediaEvidenceKey(x.u) === roots[0]);
+    if (!entry || !mediaSourceAllowed(entry.u)) return '';
+    let answer = '';
+    const hear = e => { answer = e.detail; };
+    v.addEventListener('kadri-ms', hear);
+    try { v.dispatchEvent(new CustomEvent('kadri-ms-ask', { composed: true })); } catch (e) {}
+    v.removeEventListener('kadri-ms', hear);
+    return answer === v.currentSrc ? entry.u : '';
+  }
+
   // Der Seitenspieler darf keine Adresse einspeisen. Ein gepuffertes
   // Bildsegment muss im Browser-Netzprotokoll UND in der konkreten Variante
   // der mitgelesenen Hauptliste stehen. Nur die Hauptliste wird gewählt.
   function elementStream(v) {
     const hit = bufferedHls.get(v);
-    if (!hit || hit.conflict || v.srcObject || hit.blob !== v.currentSrc || hit.blob !== v.src) return '';
+    if (!hit) return soleStream(v);
+    if (hit.conflict || v.srcObject || hit.blob !== v.currentSrc || hit.blob !== v.src) return '';
     if (hit.confirmed) return hit.confirmed;
     const root = pageLists.get(hit.root);
-    const pageRequest = key => recentRes.some(x => x.k === key && x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest'));
     if (!root || !pageRequest(hit.part)) return '';
     const inList = list => list && list.segments.has(hit.part);
     if (!inList(root) && !Array.from(root.links).some(k => inList(pageLists.get(k)))) return '';

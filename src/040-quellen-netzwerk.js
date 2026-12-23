@@ -116,9 +116,11 @@
   const ownHlsRequests = new WeakSet();
   // Seitenlisten getrennt vom rollenbasierten Index (dort absichtlich ohne Query).
   // Diese Kanten sind nur für die Zuordnung, niemals ein Sitzungs- oder Typbeleg.
+  const PAGE_LISTS = 40, PAGE_LIST_ENTRIES = 20000, PAGE_LIST_CHARS = 4e6, PAGE_LISTS_CHARS = 8e6;
   const pageLists = new Map(), bufferedHls = new WeakMap();
+  let pageListsLost = false, pageDash = false;   // verdrängte Liste bzw. MPD: keine eindeutige Familie mehr
   document.addEventListener('kadri-buffer', (e) => {
-    const v = e.target;
+    const v = e.composedPath()[0];   // auch im Schattenbaum das Video selbst
     if (!v || v.tagName !== 'VIDEO' || typeof e.detail !== 'string' || e.detail.length > 16384) return;
     try {
       const row = JSON.parse(e.detail);
@@ -673,10 +675,10 @@
       const head = text.slice(0, 600).trimStart();
       if (head.startsWith('#EXTM3U')) {
         info.ownHls = !!ownHls;
-        const links = new Set(), segments = new Set();
-        let remaining = 65536; // Zeichen je Liste, zusätzlich zum Eintragslimit
+        const links = new Set(), segments = new Set(), side = new Set();   // side: Ton, Untertitel, Einzelbilder
+        let remaining = PAGE_LIST_CHARS; // Zeichen je Liste, zusätzlich zum Eintragslimit
         const record = (set, u) => {
-          if (ownHls || set.size >= 512 || !remaining) return;
+          if (ownHls || set.size >= PAGE_LIST_ENTRIES || !remaining) return;
           const key = mediaEvidenceKey(u);
           if (!key || set.has(key)) return;
           if (key.length > remaining) { remaining = 0; return; }
@@ -692,7 +694,7 @@
           if (l[0] === '#') {
             if (l.startsWith('#EXTINF:')) { sum += parseFloat(l.slice(8)) || 0; segs++; }
             else if (l.startsWith('#EXT-X-STREAM-INF')) kidNext = true;
-            else if (l.startsWith('#EXT-X-MEDIA:') || l.startsWith('#EXT-X-I-FRAME-STREAM-INF')) { const m = /URI="([^"]+)"/.exec(l); if (m) { info.kids.add(urlKey(abs(m[1]))); part(abs(m[1]), 'media-playlist'); noteMediaType(abs(m[1]), 'hls'); } }
+            else if (l.startsWith('#EXT-X-MEDIA:') || l.startsWith('#EXT-X-I-FRAME-STREAM-INF')) { const m = /URI="([^"]+)"/.exec(l); if (m) { record(side, abs(m[1])); info.kids.add(urlKey(abs(m[1]))); part(abs(m[1]), 'media-playlist'); noteMediaType(abs(m[1]), 'hls'); } }
             else if (l.startsWith('#EXT-X-MAP:')) { const m = /URI="([^"]+)"/.exec(l); if (m) { addDir(abs(m[1])); part(abs(m[1]), 'init'); } }
             continue;
           }
@@ -703,8 +705,16 @@
           const key = mediaEvidenceKey(reqUrl);
           if (key) {
             pageLists.delete(key);
-            pageLists.set(key, { links, segments });
-            while (pageLists.size > 40) pageLists.delete(pageLists.keys().next().value);
+            pageLists.set(key, { links, segments, side, size: PAGE_LIST_CHARS - remaining,
+              dur: segs && text.indexOf('#EXT-X-ENDLIST') >= 0 ? sum : NaN });
+            let total = 0;
+            pageLists.forEach((l) => { total += l.size; });
+            while (pageLists.size > PAGE_LISTS || (total > PAGE_LISTS_CHARS && pageLists.size > 1)) {
+              const old = pageLists.keys().next().value;
+              total -= pageLists.get(old).size;
+              pageLists.delete(old);
+              pageListsLost = true;
+            }
           }
         }
         if (segs) { info.live = text.indexOf('#EXT-X-ENDLIST') < 0; if (!info.live) info.dur = sum; }
@@ -722,6 +732,7 @@
           return;
         }
         info.kind = 'dash';
+        pageDash = true;
         const keys = new Set([mediaIdentityKey(reqUrl), mediaIdentityKey(finalUrl)]);
         keys.delete('');
         for (const key of keys) {

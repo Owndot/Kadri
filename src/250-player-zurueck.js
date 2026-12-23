@@ -280,7 +280,7 @@
     const onPop = () => {
       if (vp !== st) return;
       // Ein Sprung der Seite zu einem Fragment löst ebenfalls popstate aus.
-      if (location.href !== st.histHref) { st.histPushed = false; return; }
+      if (st.histPushed && location.href !== st.histHref) { st.histPushed = false; return; }
       st.histPushed = false;
       if (menuOpen()) { menuStepBack(); pushHist(); return; }   // Menü offen: nur zurück im Menü
       closePlayer();

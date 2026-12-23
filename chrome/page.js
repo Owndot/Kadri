@@ -157,7 +157,7 @@
                   const link = attached.get(v);
                   if (!link || link.player !== this || link.blob !== v.src || !frag || frag.type !== 'main' ||
                       frag.sn === 'initSegment' || !this.url || !frag.url || !v.src.startsWith('blob:')) return;
-                  v.dispatchEvent(new CustomEvent('kadri-buffer', {
+                  v.dispatchEvent(new CustomEvent('kadri-buffer', { composed: true,   // auch aus dem Schattenbaum
                     detail: JSON.stringify([v.src, this.url, frag.url])
                   }));
                 } catch (e) {}
@@ -176,6 +176,45 @@
     if (e.target && e.target.tagName === 'SCRIPT') observeHls();
   }, true);
   observeHls();
+
+  // Andere oder abgeschottete Player (gebündeltes hls.js, Shaka …): nur auf Nachfrage von Kadri, ob der Blob dieses
+  // Videos eine MediaSource ist und keine zweite offen ist. Keine Adresse, kein Eingriff in fremde Player.
+  const mediaSources = new Map();   // Blob-Adresse → WeakRef(MediaSource)
+  let sourcesLost = false;
+  const sourceOf = (u) => { const w = mediaSources.get(u); return w && w.deref(); };
+  const isSource = (o) => (typeof MediaSource === 'function' && o instanceof MediaSource) ||
+    (typeof ManagedMediaSource === 'function' && o instanceof ManagedMediaSource);
+  const ocu = window.URL && URL.createObjectURL;
+  if (typeof ocu === 'function' && typeof WeakRef === 'function') {
+    const wc = function (o) {
+      const u = ocu.apply(this, arguments);
+      try {
+        if (isSource(o)) {
+          mediaSources.set(u, new WeakRef(o));
+          if (mediaSources.size > 64) mediaSources.forEach((w, k) => { if (!w.deref()) mediaSources.delete(k); });
+          if (mediaSources.size > 64) {
+            const old = mediaSources.keys().next().value, ms = sourceOf(old);
+            if (ms && ms.readyState !== 'closed') sourcesLost = true;   // Eindeutigkeit nicht mehr belegbar
+            mediaSources.delete(old);
+          }
+        }
+      } catch (e) {}
+      return u;
+    };
+    keepName(wc, ocu);
+    URL.createObjectURL = wc;
+  }
+  window.addEventListener('kadri-ms-ask', (e) => {
+    try {
+      const v = e.composedPath()[0], own = v && v.tagName === 'VIDEO' && sourceOf(v.currentSrc);
+      if (!own || own.readyState === 'closed' || sourcesLost) return;
+      for (const u of mediaSources.keys()) {
+        const ms = sourceOf(u);
+        if (ms && ms !== own && ms.readyState !== 'closed') return;
+      }
+      v.dispatchEvent(new CustomEvent('kadri-ms', { detail: v.currentSrc }));
+    } catch (x) {}
+  }, true);
 
   // ---------- 2. Schild ----------
   let shield = false;
