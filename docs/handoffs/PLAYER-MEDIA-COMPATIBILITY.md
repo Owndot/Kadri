@@ -1,7 +1,7 @@
 # Player: Medien fremder Server und Bedienung am Original
 
 Stand 1.12.19 (Skript 19.31), Branch `claude/admiring-lovelace-bxuntd`, aufbauend auf `a32b3e6`. Teststand, keine Freigabe.
-Alle Sperren bleiben: `release/production-policy.json` UNAPPROVED, `release/p4test-signer.json` ohne Schlüssel.
+Alle Sperren im Helper-Repository bleiben: `release/production-policy.json` UNAPPROVED, `release/p4test-signer.json` ohne Schlüssel.
 
 ## Befund
 
