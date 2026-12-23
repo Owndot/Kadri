@@ -12,6 +12,7 @@
 //   S4b-6: switchAt k  ab dem k-ten Stück dieselbe Folge von der NÄCHSTEN BaseURL laden (CDN-Wechsel mitten in der Folge)
 //          zombie     nach einem neueren start() am selben Video weiter Stücke laden (ohne anzuhängen) – schlecht
 //                     aufgeräumter alter Lader; ohne zombie hört ein älterer Lauf dann auf
+//          hold       höchstens so viele Stücke, solange kein neueres start() kam (fester Rest für den alten Lader)
 //   S4b-7a: restartAt k  (mode 'worker') nach dem k-ten Videostück einen NEUEN Worker anlegen (der alte endet 1,5 s später)
 // Nur die hier benutzte Fixture-Form: eine Periode, SegmentTemplate + SegmentTimeline, $Number[%0wd]$ oder $Time$.
 (() => {
@@ -107,8 +108,11 @@
           if (cfg.restartAt && i === 0 && k === cfg.restartAt && worker && !st.restarted) { const old = worker; worker = null; st.restarted = true; setTimeout(() => old.terminate(), 1500); }
           if (gone()) {
             if (!cfg.zombie) break;
+            while (!S4A.players[S4A.players.length - 1].ready) await new Promise((res) => setTimeout(res, 50));   // erst im neuen Medium weiterladen
             await getBuf(t.segs[k].url, cfg); k++; await new Promise((res) => setTimeout(res, 300)); continue;   // lädt weiter, hängt nichts mehr an
           }
+          // r2: vor dem Wechsel höchstens cfg.hold Stücke – sonst entscheidet ein Wettlauf, ob danach noch eine ganze Folge kommt
+          if (cfg.hold && k >= cfg.hold) { await new Promise((res) => setTimeout(res, 50)); continue; }
           if (t.segs[k].t0 < v.currentTime + AHEAD || cfg.burst) { await app(sbs[i], await getBuf(segUrl(t, k), cfg)); k++; if (i === 0) st.segs = k; }
           else await new Promise((res) => setTimeout(res, 250));
           if (i === 0 && k === 1) v.play().catch(() => {});

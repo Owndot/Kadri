@@ -114,7 +114,7 @@ PAGES = {
     'f1c': own(dict(mpd=mp('f1cad'), mode='main', vid='0', maxSegs=3, burst=True, parallel=True), dict(mpd=mp('f1c'), mode='main'), seq='overlap'),
     'p1': own(dict(mpd=mp('p1'), mode='main', preload=2)),
     'r1': own(dict(mpd=mp('r1x'), mode='main', vid='0', burst=True), dict(mpd=mp('r1'), mode='main'), seq='fast'),
-    'r2': own(dict(mpd=mp('r2x'), mode='main', vid='0', zombie=True), dict(mpd=mp('r2'), mode='main'), seq='fast'),
+    'r2': own(dict(mpd=mp('r2x'), mode='main', vid='0', zombie=True, hold=2), dict(mpd=mp('r2'), mode='main'), seq='fast'),
     's1': page('<div id=host></div><script src="/lib/dash.all.min.js"></script><script>const sr = document.getElementById("host").attachShadow({ mode: "open" }); const v = document.createElement("video"); '
                'v.muted = true; v.playsInline = true; v.controls = true; v.style.cssText = "width:100%%;display:block;aspect-ratio:16/9;background:#000"; sr.appendChild(v); '
                'const p = dashjs.MediaPlayer().create(); p.updateSettings({ debug: { logLevel: 0 } }); p.initialize(v, %s, true);</script>' % json.dumps(mp('s1'))),
@@ -321,6 +321,8 @@ with sync_playwright() as p:
         pg.goto('http://%s/p/%s.html' % (FRONT, sid)); pg.bring_to_front()
         vids = lambda: [x for f in pg.frames for x in (f.evaluate('() => Array.from(document.querySelectorAll("video")).concat(Array.from(document.querySelectorAll("#host")).flatMap((h) => h.shadowRoot ? Array.from(h.shadowRoot.querySelectorAll("video")) : [])).map((v) => [v.currentTime, v.paused, v.readyState])') or [])]
         def playing():
+            # r2: die Konkurrenz besteht erst, wenn auch der alte Lader NACH dem Wechsel eine Folge von drei Stücken geladen hat
+            if sid == 'r2' and not {'chunk-0-0000%d.m4s' % n for n in (3, 4, 5)} <= {x['path'].rsplit('/', 1)[-1] for x in HITS[n0:]}: return False
             if sid in ('f1c', 'r1', 'r2'): return pg.evaluate('() => window.S4A && S4A.players.length === 2 && S4A.players[1].segs >= 3 && document.getElementById("v0").currentTime > 2')
             if sid in ('f1', 'f1b'): return pg.evaluate('() => window.S4A && S4A.players.length === 2 && S4A.players[1].segs >= 3 && document.getElementById("v0").currentTime > 2')
             # P0-B B3: p1 lädt Init und Stück 1–2 VOR dem loadstart (Vorladen) – die zählen nicht mehr (keine Rückdatierung);
