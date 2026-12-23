@@ -537,20 +537,19 @@ async function typeProbeRead(res, ac) {
   }
 }
 
-// Nur ein Ausschlussbeleg für die App-Auflösung. Zwei Bytes ohne
-// eindeutigen Typ reichen weder zum Erkennen noch zum Bestätigen eines Films.
-function appHtmlPrefix(bytes) {
-  if (bytes.length < 3) return false;
+// Ausschlussbelege aus der ohnehin begrenzten App-Antwort. Range 0-1
+// erlaubt keine generelle Dateierkennung (z.B. 00 00 oder #E).
+function appErrorBody(bytes, type) {
   const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
     : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8';
-  let start = new TextDecoder(encoding).decode(bytes).trimStart()
-    .replace(/^<\?xml\b[\s\S]*?\?>\s*/i, '');
-  while (start.startsWith('<!--')) {
-    const end = start.indexOf('-->', 4);
-    if (end < 0) return false;
-    start = start.slice(end + 3).trimStart();
-  }
-  return /^<(?:!doctype\s+html|html|head|body|title|meta|script|form|input|link|style|div|iframe|h[1-6])(?:[\s/>]|$)/i.test(start);
+  const text = new TextDecoder(encoding).decode(bytes).trimStart();
+  if (!text || /^[<{\[]/.test(text)) return true;
+  if (/^#EXTM3U(?:\s|$)/.test(text) || (text.length < 7 && '#EXTM3U'.startsWith(text))) return false;
+  // Binäranfänge auch unter text/plain und ohne Endung akzeptieren.
+  if (/[\x00-\x08\x0e-\x1f\ufffd]/.test(text)) return false;
+  if (/(?:^|,)\s*text\//i.test(type) || !/(?:^|,)\s*(?:video|audio)\//i.test(type)) return true;
+  // Bei behauptetem Medientyp auch falsch deklarierte Textfehler erkennen.
+  return /\s|^(?:error|denied|unauthorized|forbidden|login|expired|fehler|gesperrt|abgelaufen|[45]\d\d)/i.test(text);
 }
 
 // ---------- 1. Anfragen ----------
@@ -657,20 +656,18 @@ api.runtime.onConnect.addListener((port) => {
         if (!res.url || (res.status !== 200 && res.status !== 206) ||
             +res.headers.get('content-length') > limit || !res.body) return reject();
         const type = res.headers.get('content-type') || '';
-        if (/(?:^|,)\s*(?:text\/html|application\/xhtml\+xml)\s*(?:[;,]|$)/i.test(type)) return reject();
-        // Auch bei fehlendem oder falschem Typ offensichtliche Anmeldeseiten
-        // erkennen. Nur den Anfang der ohnehin gelesenen Antwort aufbewahren.
-        const prefix = new Uint8Array(1024);
+        if (/(?:^|,)\s*(?:text\/html|application\/xhtml\+xml|[\w.+-]+\/(?:[\w.+-]+\+)?json)\s*(?:[;,]|$)/i.test(type)) return reject();
+        const prefix = new Uint8Array(limit);
         const rd = res.body.getReader();
         let bytes = 0;
         for (;;) {
           const { done, value } = await rd.read();
           if (done) break;
           if (bytes + value.byteLength > limit) return reject();
-          if (bytes < prefix.length) prefix.set(value.subarray(0, prefix.length - bytes), bytes);
+          prefix.set(value, bytes);
           bytes += value.byteLength;
         }
-        if (!bytes || ac.signal.aborted || appHtmlPrefix(prefix.subarray(0, bytes))) return reject();
+        if (!bytes || ac.signal.aborted || appErrorBody(prefix.subarray(0, bytes), type)) return reject();
         post({ t: 'done', status: res.status, statusText: res.statusText, finalUrl: res.url, text: '' });
         return;
       }
