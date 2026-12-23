@@ -173,13 +173,17 @@ class Srv(http.server.BaseHTTPRequestHandler):
         if (r['role'] == 'ctl' and mode == 'ignore') or (r['role'] in ('ctl', 'probe') and mode == 'ignoreall'):
             r['status'] = 200
             return self.out(200, data, dict(cors, **{'Content-Type': 'video/mp4', 'ETag': etag, 'Cache-Control': 'no-store'}), r, slow=False)
-        if armed and c.get('after') == 'stall' and not s.get('stalled'):
-            s['stalled'] = time.time()
-            return self.stall(data, rg, r, cors, etag)
+        if armed and c.get('after') == 'stall':
+            # Auf Loopback können mehrere Bereiche innerhalb von 50 ms
+            # eintreffen. Genau den tatsächlich angehaltenen Abruf markieren.
+            with LOCK:
+                selected = s.setdefault('stallRequest', r) is r
+            if selected:
+                return self.stall(data, rg, r, cors, etag, s)
         return self.part(data, rg, r, cors, etag=None if c.get('noval') else etag, slow=c.get('slow'),
                          shift=512 if armed and c.get('after') == 'badrange' else 0, cut=armed and c.get('after') == 'abort')
 
-    def stall(self, data, rg, r, cors, etag):
+    def stall(self, data, rg, r, cors, etag, s):
         """Kopf und 64 KiB senden, dann stehen bleiben (höchstens 20 s); bemerkt, wenn der Client die Verbindung schließt."""
         x, _, y = rg[6:].partition('-')
         lo = int(x or 0); hi = min(int(y), len(data) - 1)
@@ -191,6 +195,7 @@ class Srv(http.server.BaseHTTPRequestHandler):
         r['status'] = 206
         try:
             self.wfile.write(data[lo:lo + 65536]); self.wfile.flush(); r['sent'] += 65536
+            s['stalled'] = True
             t_end = time.time() + 20
             while time.time() < t_end:
                 rd, _, _ = select.select([self.connection], [], [], 0.1)
@@ -305,7 +310,7 @@ def run(ctx):
                 time.sleep(0.1)
             r['stallBegan'] = bool(ST[cid].get('stalled'))
             time.sleep(1.0)
-            stalled = [e for e in LOG if e['cid'] == cid and e['role'] == 'ctl' and e['t'] >= ST[cid].get('stalled', 1e12) - 0.05][:1]
+            stalled = ST[cid].get('stallRequest')
             if c.get('stallSeek'):
                 t_j = time.time()
                 r['jump'] = jump_unbuffered(pg)
@@ -321,7 +326,8 @@ def run(ctx):
                 t_j = time.time()
                 r['closeClick'] = click(pg, 'Schließen')
                 time.sleep(2.0)
-            r['stalledReq'] = dict(aborted=stalled[0].get('aborted', False), endAfter=round(stalled[0].get('end', 1e12) - t_j, 2) if stalled[0].get('end') else None) if stalled else None
+            r['stalledReq'] = dict(aborted=stalled.get('aborted', False),
+                                   endAfter=round(stalled['end'] - t_j, 3) if stalled.get('end') else None) if stalled else None
             watch(pg, 1, seen)
         elif c.get('after'):
             dt, _ = wait_play(pg, time.time() + 12)
@@ -496,14 +502,14 @@ def verdict(res):
     e10 = res.get('E10')
     if e10:
         guarded('E10 stockende Quelle + Sprung: Wiedergabe am Ziel nach %s s (< 5 s, nicht erst nach der 15-s-Frist), hängender Abruf beendet' % e10.get('seekS'),
-                e10.get('seekS') is not None and e10['seekS'] < 5 and e10.get('landed', 0) > 80 and (e10.get('stalledReq') or {}).get('aborted'),
+                e10.get('seekS') is not None and e10['seekS'] < 5 and e10.get('landed', 0) > 80 and (e10.get('stalledReq') or {}).get('aborted') and e10['stalledReq']['endAfter'] is not None and e10['stalledReq']['endAfter'] >= 0,
                 e10.get('startedBeforeArm') and e10.get('stallBegan') and e10.get('jump'), dict(seekS=e10.get('seekS'), landed=e10.get('landed'), stalled=e10.get('stalledReq')),
                 why='Stockung nicht erreicht')
     e11 = res.get('E11')
     if e11:
         sr = e11.get('stalledReq') or {}
         guarded('E11 stockende Quelle + Schließen: hängende Verbindung binnen 1,5 s beendet (%s s)' % sr.get('endAfter'),
-                bool(sr.get('aborted')) and sr.get('endAfter') is not None and sr['endAfter'] < 1.5,
+                bool(sr.get('aborted')) and sr.get('endAfter') is not None and 0 <= sr['endAfter'] < 1.5,
                 e11.get('startedBeforeArm') and e11.get('stallBegan') and e11.get('closeClick'), dict(stalled=sr), why='Stockung nicht erreicht')
     l1 = res.get('L1')
     if l1:
