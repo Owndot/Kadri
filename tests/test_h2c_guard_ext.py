@@ -21,6 +21,7 @@ Fälle (jeweils nach echtem Tipp; „nach Start“ = erst wenn Kadri kontrollier
   L2 angemeldete MP4 gleicher Origin: kontrollierte Wiedergabe im belegten Sitzungspfad (Cookie der Seite)
 Erwartung überall: kein Elementabruf durch Kadri, Kadris Hauptelement nie mit Netzadresse, kein ungeschützter Rückfall
 (abgelehnt → Spiegelung der weiterlaufenden Seite mit Grund oder Hinweis), keine Abrufe nach Schließen/Navigation."""
+import subprocess, tempfile
 import collections, hashlib, http.server, json, os, select, socket, threading, time
 from pathlib import Path
 
@@ -44,6 +45,7 @@ CASES = {
     'E3': dict(after='badrange'), 'E4': dict(mode='ignore', file='large'), 'E4b': dict(mode='ignoreall', file='large'), 'E5': dict(after='abort'), 'E6': dict(file='limit'),
     'E7': dict(reopen=3), 'E8': dict(file='large', slow=True, nav=True), 'E9': dict(file='large', storm=5, slow=True),
     'E10': dict(file='large', after='stall', stallSeek=True), 'E11': dict(file='large', after='stall', stallClose=True),
+    'E12': dict(mismatch=True),  # bisherige Seitenliste (60 s) gegen eine abweichende 40-s-Datei
     'L1': dict(page=WWW, login=True, cors=True), 'L2': dict(login=True),
 }
 LOG, ST, LOCK = [], {}, threading.Lock()
@@ -130,13 +132,18 @@ class Srv(http.server.BaseHTTPRequestHandler):
         if self.headers.get('Origin') and c.get('cors', True):
             cors = {'Access-Control-Allow-Origin': self.headers['Origin'], 'Vary': 'Origin',
                     'Access-Control-Expose-Headers': 'Content-Range, Content-Length, ETag, Last-Modified'}
+        original = ORIGINALS.get(c.get('file', 'fs')) if not c.get('mismatch') else None
+        if original and name in original:
+            mime = 'application/vnd.apple.mpegurl' if name.endswith('.m3u8') else 'video/mp4'
+            return self.out(200, original[name], dict(cors, **{'Content-Type': mime, 'Cache-Control': 'no-store'}))
         if key == 'orig' or key.startswith('o-'):
             if key == 'orig':
                 return self.out(200, media_pl(base, 'o-init.mp4', lambda i: 'o-' + SEG[i]).encode(), dict(cors, **{'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store'}))
             return self.out(200, (W / 'hls2/a' / name[2:]).read_bytes(), dict(cors, **{'Content-Type': 'video/mp4', 'Cache-Control': 'no-store'}))
         if s['phase'] == 'pre':
             if key == 'a' and dest in ('video', 'audio'):
-                return self.out(200, (MASTER % (base + 'orig.m3u8')).encode(), {'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store'})
+                master = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=3000000\n%s\n' if original else MASTER
+                return self.out(200, (master % (base + 'orig.m3u8')).encode(), {'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store'})
             return self.out(404, b'', {})
         role = ('native' if dest in ('video', 'audio') else 'bg' if site == 'none' else 'unklar' if dest != 'empty' else
                 'probe' if rg == 'bytes=0-4095' else 'resolve' if rg == 'bytes=0-1' else 'ctl')
@@ -432,6 +439,11 @@ def verdict(res):
         else:
             check('%s: abgelehnt (%s), kein ungeschützter Rückfall – Spiegelung bzw. Hinweis mit Grund' % (case, txt),
                   body, dict(last=last, final=r.get('final'), hints=hints, net=r['net']))
+    if 'E12' in res:
+        m = res['E12']
+        check('E12: abweichende Dauer trotz identischer Adresse, nur Spiegelung',
+              nonative(m) and m['net'].get('ctl', {}).get('n', 0) > 0 and
+              m['final'].get('obj') and m['final'].get('src') != 'blob')
     e2 = res.get('E2')
     if e2:
         v2 = [e for e in LOG if e['cid'].startswith('E2-') and e.get('v2')]
@@ -507,11 +519,30 @@ def verdict(res):
         print('MESSUNG E2c (ohne Validatoren, gleiche Größe – protokollseitig nicht erkennbar): %s' % json.dumps(dict(last=e2c['seen'].get('ctlLast'), final=e2c.get('final'), hints=safe_end(e2c)[1]), ensure_ascii=False), flush=True)
 
 
+ORIGINALS = {}
+
+
+def original_hls(media):
+    # Die Seite muss vor dem Tipp über natives HLS laufen. Für die positiven
+    # Controllerfälle muss es dasselbe Medium wie in der späteren MP4 sein.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / 'input.mp4').write_bytes(media)
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', 'input.mp4', '-c', 'copy',
+                        '-f', 'hls', '-hls_segment_type', 'fmp4', '-hls_time', '4',
+                        '-hls_playlist_type', 'vod', '-hls_fmp4_init_filename', 'o-init.mp4',
+                        '-hls_segment_filename', 'o-%03d.m4s', 'orig.m3u8'], cwd=tmp, check=True)
+        return {p.name: p.read_bytes() for p in folder.iterdir() if p.name != 'input.mp4'}
+
+
 def build_media():
     DATA['_hls'] = media_pl('', 'init.mp4', lambda i: SEG[i]).encode()
     DATA['_mpd'] = b'<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"><Period><AdaptationSet/></Period></MPD>\n'
     if any(c.get('file') == 'large' for k, c in CASES.items() if not ONLY or k in ONLY):
         DATA['large'] = Path(h2c_media.large()).read_bytes()
+    for kind in ('fs', 'large'):
+        if kind in DATA:
+            ORIGINALS[kind] = original_hls(DATA[kind])
     fs = DATA['fs']
     ftyp = fs[:int.from_bytes(fs[:4], 'big')]
     size = 20 * 2 ** 20
