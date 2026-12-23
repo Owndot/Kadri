@@ -55,7 +55,8 @@ def run(pg, url):
         U.click(pg, 'Schließen')
         pg.wait_for_timeout(450)
     C.check('B übernimmt weder 10 s noch den letzten manuellen Sprung', pg.evaluate('v.currentTime < 1'))
-    pg.evaluate('v.muted=false; v.play()')
+    C.check('Ton bei B vor Seiteneingriff zurück', pg.evaluate('!v.muted'))
+    pg.evaluate('v.play()')
     wait_until(pg, 'v.currentTime > .7')
     pg.wait_for_timeout(450)
     position = pg.evaluate('v.currentTime')
@@ -65,6 +66,7 @@ def run(pg, url):
     if not U.click(pg, 'Schließen'):
         return C.invalid('Schließen fehlt')
     pg.wait_for_timeout(700)
+    C.check('Ton nach manuellem Schließen', pg.evaluate('!v.muted'))
     pg.evaluate("""() => { v.src='/a/source.mp4'; v.load(); v.src='/b/source.mp4'; v.load();
         v.src='/a/source.mp4'; return v.play(); }""")
     wait_until(pg, "v.currentSrc.endsWith('/a/source.mp4') && v.readyState>=3 && v.currentTime>.7")

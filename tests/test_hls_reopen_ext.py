@@ -19,7 +19,8 @@ window.selectPost = async path => {
   const pageFetch = u => fetch(u,{headers:{'X-Page':'1'}});
   await (await pageFetch(path)).arrayBuffer();
   const b = await (await pageFetch(path.slice(0,3)+'original')).blob();
-  v.src=URL.createObjectURL(b); await v.play();
+  v.replaceChildren(...[URL.createObjectURL(b),path].map(src=>Object.assign(document.createElement('source'),{src})));
+  v.load(); await v.play();
 };
 </script>'''
 

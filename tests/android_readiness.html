@@ -23,6 +23,7 @@ p{margin:.5rem 0;color:#ccdae0}output{font-variant-numeric:tabular-nums}
 <button id="a" data-src="/a/source.mp4">A · Rot · 440 Hz</button>
 <button id="b" data-src="/b/source.mp4">B · Blau · 880 Hz</button>
 <button id="seek">Auf 10 s</button>
+<button id="address">Nur Adresse in 8 s</button>
 <button id="later">B in 8 s</button>
 </div>
 <h2>2 · HLS mit eigener Tonspur</h2>
@@ -46,7 +47,7 @@ const buttons = [...document.querySelectorAll('[data-src]')];
 let hls, title = '', timer, scheduled = false;
 function show() {
   info.textContent = title + ' · ' + (video.error ? 'Medienfehler' : video.currentTime.toFixed(1) + ' s')
-    + (scheduled ? ' · Wechsel zu B geplant' : '');
+    + (scheduled ? ' · ' + scheduled : '') + (video.muted ? ' · stumm' : '');
 }
 function select(button) {
   clearTimeout(timer);
@@ -55,7 +56,6 @@ function select(button) {
   buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
   title = button.textContent;
   const src = button.dataset.src;
-  video.muted = false;
   if (src.endsWith('.m3u8')) {
     if (!window.Hls || !Hls.isSupported()) {
       info.textContent = 'HLS über MediaSource fehlt';
@@ -72,10 +72,20 @@ buttons.forEach(b => b.onclick = () => select(b));
 document.querySelector('#seek').onclick = () => { if (video.readyState) video.currentTime = 10; };
 document.querySelector('#later').onclick = () => {
   clearTimeout(timer);
-  scheduled = true;
+  scheduled = 'Wechsel zu B geplant';
   show();
   timer = setTimeout(() => select(document.querySelector('#b')), 8000);
 };
-video.ontimeupdate = video.onerror = show;
+document.querySelector('#address').onclick = () => {
+  clearTimeout(timer);
+  scheduled = 'Adresswechsel geplant';
+  show();
+  timer = setTimeout(() => {
+    history.replaceState({}, '', '?ansicht=' + (location.search === '?ansicht=2' ? '1' : '2'));
+    scheduled = false;
+    show();
+  }, 8000);
+};
+video.onvolumechange = video.ontimeupdate = video.onerror = show;
 </script>
 </html>

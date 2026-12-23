@@ -36,7 +36,7 @@ Gegenkontrollen (dieselben Daten):
   C-switch     dieselbe Endadresse im selben Dokument: umgeleitet (B → W/end) → direkt (W/end) → wieder umgeleitet
                                                                                    → ROT / BLAU / ROT, Cookie 0 / alle / 0
 R1-Lebenszyklus (eine Sitzungsentscheidung je Öffnungsvorgang, nur sinkend; Audit b43d2c2). Die Seite spielt ein lokales
-blob-Video und ruft ihre Kandidaten selbst ab (Kadri sammelt sie, jüngste zuerst: B/film vor W/end). Geprüft wird ab der
+Blob-Video und deklariert die abgerufenen Alternativen am Element (B/film vor W/end). Geprüft wird ab der
 ERSTEN anonymen Ankunft eines Kadri-Abrufs (Probe oder Controller) an W: danach kein Abruf mit Cookie, kein Blau.
   L-probe      schon Bs Typprobe wird nach W/end umgeleitet, W/end anonym 401 (lesbar)   → Ablehnung, keine Probe mit Sitzung
   L-cors       Bs Controllerabruf → W/end: anonyme 401 OHNE CORS-Freigabe (unlesbar)       → Ablehnung, 0 Cookie danach
@@ -136,14 +136,14 @@ class Srv(http.server.BaseHTTPRequestHandler):
         c = CASES[case]
         if path == 'view':
             if c.get('pagefetch'):
-                # Seite ohne Netzadresse am Video (blob:) – Kadri sammelt dann die von der Seite selbst abgerufenen Mediendateien
+                # Seite spielt Blob und deklariert ihre alternativen Dateien am selben Element
                 # (jüngste zuerst). Die Seite markiert ihre eigenen Abrufe (Kopfzeile), damit sie getrennt gezählt werden.
                 urls = json.dumps(['%s/%s/%s' % (BASE[h], case, p) for h, p in c['pagefetch']])
                 html = ('<!doctype html><meta charset=utf-8><body style="margin:0"><video id=v autoplay loop playsinline muted '
                         'style="width:100%%;height:225px"></video><script>(async()=>{const H={"X-Kadri-Testseite":"1","Range":"bytes=0-1023"};'
-                        'for(const u of %s){try{await (await fetch(u,{headers:H})).arrayBuffer();}catch(e){}}'
+                        'const candidates=%s;for(const u of candidates){try{await (await fetch(u,{headers:H})).arrayBuffer();}catch(e){}}'
                         'const b=await (await fetch("/%s/blobdata",{headers:{"X-Kadri-Testseite":"1"}})).blob();'
-                        'v.src=URL.createObjectURL(b);v.play();})()</script>' % (urls, case))
+                        'for(const src of [URL.createObjectURL(b),...candidates.reverse()]){const el=document.createElement("source");el.src=src;v.append(el)}v.play();})()</script>' % (urls, case))
             else:
                 h, p = c['src']
                 html = ('<!doctype html><meta charset=utf-8><body style="margin:0"><video id=v autoplay loop playsinline muted '

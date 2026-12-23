@@ -69,11 +69,14 @@ def exercise(browser, url, mobile):
             if key == 'a':
                 click('seek')
                 C.check(label + ' Sprung', reaches('!v.seeking && v.currentTime >= 10 && v.currentTime < 12'))
+                click('address')
+                C.check(label + ' Nur Adresse', reaches(
+                    "location.search === '?ansicht=2' && v.currentSrc.endsWith('/a/source.mp4') && v.currentTime>16 && !v.muted", 12))
                 if mobile:
                     click('later')
                     pg.set_viewport_size(dict(width=844, height=390))
                     C.check(label + ' Wechsel beim Drehen', reaches(
-                        "v.currentSrc.endsWith('/b/source.mp4') && v.currentTime > .2 && v.currentTime < 3", 14))
+                        "v.currentSrc.endsWith('/b/source.mp4') && v.currentTime > .2 && v.currentTime < 3 && !v.muted", 14))
                     pg.set_viewport_size(dict(width=390, height=844))
         C.check(label + ' HTML statt Datei bei Zielprüfung', pg.evaluate("""async () => {
           const r = await fetch('/expired.mp4', {headers:{Range:'bytes=0-1'}});

@@ -6,7 +6,7 @@
 # fehlende Speicherberechtigung (Android 8–9); Seite mit Anmeldung (kontrollierter Fehler, nie Cookies); keine URL in
 # Speicher, Hinweisen oder Menü; der alte Port bleibt unberührt.
 #   HELPER_HOST_DIR=<Helper-Repository: tests/java/channel/build.sh OUT>
-import http.server, threading, time, json, urllib.parse, html, base64
+import http.server, threading, time, json, urllib.parse, html
 from common import *
 from common import check as report
 
@@ -28,14 +28,10 @@ class M(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
         if u.path == '/c3-loading.html':
-            # A different original resource prevents Chromium from reusing the original video's
-            # decoded media cache for the own player, even with HTTP Cache-Control: no-store.
-            # The real resolver discovers the separate candidate from page metadata.
-            body = ('<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">'
-                    '<title>Loading candidate</title><body><video id=v muted autoplay playsinline loop '
-                    'style="width:100%;display:block" src="data:video/mp4;base64,' + base64.b64encode(CLIP).decode() + '"></video>'
-                    '<script type="application/ld+json">{"@type":"VideoObject","contentUrl":'
-                    '"http://127.0.0.1:8791/videos/pending.mp4"}</script></body>').encode()
+            # Real element identity. Hold only Kadri's later fetch, never the page video.
+            body = (b'<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">'
+                    b'<title>Loading candidate</title><body><video id=v muted autoplay playsinline loop '
+                    b'style="width:100%;display:block" src="/videos/pending.mp4"></video></body>')
             self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.send_header('Content-Length', str(len(body))); self.end_headers()
             self.wfile.write(body); return
         if u.path == '/c3-iframe.html':
@@ -59,7 +55,7 @@ class M(http.server.BaseHTTPRequestHandler):
             static = open(fp, 'rb').read()
         browser = bool(self.headers.get('Sec-Fetch-Mode'))
         MHITS.append({'path': u.path, 'dest': self.headers.get('Sec-Fetch-Dest'), 'query': u.query, 'browser': browser, 'cookie': self.headers.get('Cookie', ''), 'auth': self.headers.get('Authorization', ''), 'ref': self.headers.get('Referer', ''), 'range': self.headers.get('Range', '')})
-        gate = BROWSER_GATES.get(u.path) if browser else None
+        gate = BROWSER_GATES.get(u.path) if browser and self.headers.get('Sec-Fetch-Dest') == 'empty' else None
         if gate:
             gate[0].set()
             if not gate[1].wait(15): return
@@ -124,9 +120,43 @@ def start_item(pg, path, what):
 def pick_sub(pg, label, part):
     """Eintrag mit genau diesem Namen, dessen Unterzeile part enthält (mehrere gleichnamige Einträge: Qualitäten)."""
     return pg.evaluate('([l, p]) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((b) => b.firstChild.textContent === l && (b.querySelector("small") || {}).textContent.includes(p)); if (b) b.click(); return !!b; }' % R, [label, part])
+# Survive page changes, iframes and browser restart. Keep counts only, before output masking.
+NOTICE = re.compile(r'(?i)https?:|127[.]0[.]0[.]1|SECRET|[.]mp4\b|sig=|token=|/videos/|abc123')
+notice_counts = [0, 0]
+
+
+def count_notice(text):
+    if text.strip():
+        notice_counts[0] += 1
+        notice_counts[1] += int(bool(NOTICE.search(text)))
+
+
+def observe_notices(ctx):
+    ctx.expose_function('measureNotice', count_notice)
+
+
 def watch_toasts(pg):
-    pg.evaluate('''() => { const t = %s.querySelector(".toast"); window.__toasts = window.__toasts || [];
-      new MutationObserver(() => window.__toasts.push(t.textContent)).observe(t, { childList: true, characterData: true, subtree: true }); }''' % R)
+    pg.evaluate('''() => {
+      const t = %s.querySelector(".toast");
+      if (t.__measured) return;
+      t.__measured = true;
+      window.__toasts = [];
+      const collect = text => {
+        if (!text) return;
+        window.__toasts.push(text);
+        window.measureNotice(text);
+      };
+      collect(t.textContent);
+      new MutationObserver(rows => {
+        for (const row of rows) {
+          if (row.oldValue) collect(row.oldValue);
+          for (const n of row.addedNodes) collect(n.textContent);
+        }
+        collect(t.textContent);
+      }).observe(t, {childList:true, characterData:true, characterDataOldValue:true, subtree:true});
+    }''' % R)
+
+
 def toasts(pg): return pg.evaluate('() => window.__toasts || []')
 def wait_toast(pg, text, secs=30):
     end = time.time() + secs
@@ -158,6 +188,7 @@ check('echter Kanal-Helfer mit Download-Engine', helper.ready.startswith('READY'
 with sync_playwright() as p:
     ctx, sw, udir = launch(p)
     ext_id = sw.url.split('/')[2]
+    observe_notices(ctx)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     # ---------- ohne Kopplung: kein Helfer-Weg, nichts an den Helfer ----------
@@ -316,6 +347,7 @@ with sync_playwright() as p:
     start_item(pg, '/videos/browser.mp4', 'Browser-Neustart'); time.sleep(2.0)
     ctx.close()
     ctx, sw, _ = launch(p, user_dir=udir)
+    observe_notices(ctx)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
     player(pg, page('/videos/browser.mp4?rate=25000'))
@@ -603,7 +635,8 @@ with sync_playwright() as p:
     # ---------- nichts Sensibles gespeichert oder angezeigt ----------
     stored = json.dumps(sw.evaluate('async () => await chrome.storage.local.get(null)'))
     check('Speicher der Erweiterung ohne URL, Pfad oder Token', not re.search(r'SECRET|8791|/videos/|\.mp4', stored), re.findall(r'SECRET[^"]*|/videos/[^"]*', stored))
-    check('Hinweise ohne URL oder Token', not any(re.search(r'http|127\.0\.0\.1|SECRET|\.mp4', t) for t in toasts(pg)), toasts(pg))
+    check('Hinweise ohne URL oder Token', notice_counts[0] > 0 and notice_counts[1] == 0,
+          dict(samples=notice_counts[0], leaks=notice_counts[1]))
     check('alter Klartext-Port 47811 nie angesprochen', not LEGACY_HITS, LEGACY_HITS)
     check('keine Fehler der Seite', not errs, errs)
     ctx.close()

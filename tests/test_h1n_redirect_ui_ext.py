@@ -3,7 +3,7 @@ echte Eingaben (CDP-Knopfmitte + Playwright-Maus, isTrusted). Die Quellen der Se
 Dokument (Erstkontext https www.kadri-a.test) und leiten weiter – zu einer fremden Site B bzw. auf http derselben Site, für
 die eine HTTP-Anmeldung im Browser hinterlegt ist (Kontrolle wie im Brückenprüfer). Gemessen beim Server je Schritt, nur
 Kadris eigene Abrufe des Service Workers (Herkunft chrome-extension:// bzw. ohne Origin, kein Medienelement):
-  - gesperrter Schritt: NULL Anfragen (Typprobe: redirect 'error'; übrige Sitzungszwecke: Sperrgrenze vor dem Senden)
+  - gesperrter Schritt: NULL Anfragen (Typprobe: kein Sitzungsersatz nach CORS-Fehler; übrige Sitzungszwecke: Sperrgrenze vor dem Senden)
   - Positivkontrolle derselben Site: Schritte mit Sitzung und Anmeldung
   - die synthetische Marke der gesperrten Antwort erscheint nirgends in Kadris Oberfläche; kein Download aus ihr
 Die Wiedergabe der Seite selbst (ihr <video>, Tab-Anfragen) ist Browserverhalten und wird nur gezählt, nicht bewertet.
@@ -105,22 +105,21 @@ def steps(entries):
     return [(e['org'], e['dest'], e['range'], e['cookies'], e['auth'], e['status']) for e in entries]
 
 
-def probe_stage(ctx, pg, label, dest, cookies=N.ALL_HTTPS):
-    """Typprobe (media-type-probe): Quelle der Seite ohne CORS-Freigabe → Kadris eigene Probe leer → nach echtem Tipp die
-    angemeldete Typprobe; sie folgt keiner Weiterleitung (redirect 'error'), auch nicht zu derselben Site."""
+def probe_stage(ctx, pg, label, dest):
+    """Fremde Origin ohne CORS. Die anonyme Playerprobe endet beim ersten Schritt."""
     tv, tv2 = N.tag('up'), N.tag('up')
     v = AH + '/r.mp4?' + urllib.parse.urlencode({'code': '302', 'tag': tv, 'nocors': '1', 'to': dest + '/b/x.mp4?nocors=1&tag=' + tv2})
     if not open_page(pg, label + ' Typprobe', N.page(AW, v=v)):
         return
     time.sleep(4)
     v1, v2 = kadri(S.by_tag(tv)), kadri(S.by_tag(tv2))
-    probe1 = [e for e in v1 if e['range'] == 'bytes=0-4095']
+    probe1 = [e for e in S.by_tag(tv) if e['dest'] == 'empty' and e['range'] == 'bytes=0-4095']
     N.report('U %s: Typprobe (alle Anfragen je Schritt)' % label, step1=steps(S.by_tag(tv)), step2=steps(S.by_tag(tv2)))
-    if not probe1:
-        invalid('U %s: angemeldete Typprobe nicht ausgelöst (Voraussetzung)' % label, steps(v1)); return
-    check('U %s: Typprobe – erster Schritt genau einmal mit Sitzung' % label, len(probe1) == 1 and probe1[0]['cookies'] == cookies, steps(probe1))
-    check('U %s: Typprobe – Weiterleitungsziel NULL Anfragen (redirect error, auch dieselbe Site)' % label,
-          not [e for e in v2 if e['range'] == 'bytes=0-4095'], steps(v2))
+    check('U %s: genau eine anonyme Playerprobe an A' % label, len(probe1) == 1 and
+          probe1[0]['org'] == 'page' and not probe1[0]['cookies'] and not probe1[0]['auth'] and
+          probe1[0]['status'] == 302, steps(probe1))
+    check('U %s: keine Ersatzprobe im Hintergrund oder am Ziel' % label,
+          not v1 and not v2 and not any(e['dest'] == 'empty' for e in S.by_tag(tv2)), steps(v1 + v2))
     pg.keyboard.press('Escape')
 
 
@@ -227,7 +226,7 @@ def main():
                 N.seed(ctx)
                 pg = ctx.pages[0] if ctx.pages else ctx.new_page()
                 fresh = lambda pg: (lambda old, new: (old.close(), new)[1])(pg, ctx.new_page())   # erst öffnen, dann schließen: ohne offenes Fenster verwirft Chromium Sitzungs-Cookies
-                # Typprobe: zu B (gesperrt) und zu derselben Site (redirect error: ebenfalls kein Folgeschritt)
+                # Typprobe: zu B (gesperrt) und zu derselben Site (ebenfalls kein Folgeschritt)
                 for label, dest in [('U1 Typprobe A → B', BH), ('U3 Typprobe A → www.A', AW)]:
                     if N.need(label, dest):
                         pg = fresh(pg); probe_stage(ctx, pg, label, dest)

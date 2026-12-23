@@ -57,6 +57,7 @@ def fb(route):
 def cdn(route):
     u = route.request.url
     if '/m69/' in u: route.fulfill(status=200, content_type='video/mp4', body=b'x' * 4000); return
+    state.setdefault('files', []).append(u.split('/')[-1].split('?')[0])
     data = state['clip']; rg = route.request.headers.get('range', ''); n = len(data)
     if rg.startswith('bytes='):
         a, _, z = rg[6:].partition('-'); a = int(a or 0); z = min(int(z) if z else n - 1, n - 1)
@@ -94,9 +95,10 @@ with sync_playwright() as p:
     ctx.route('https://scontent-ber1-1.xx.fbcdn.net/**', cdn)
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    # 1) A läuft sicher erkennbar, die MP4 von A passt → eigener Player mit Bild-in-Bild
+    # VP8 ohne lesbares Content-Range erlaubt nur Spiegelung. Der Probeversuch muss A gelten.
     s1 = run(pg)
-    check('Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos', not s1['mirror'] and A in s1['src'] and s1['dur'] == 30, s1)
+    check('Facebook: ausschließlich A geprüft, VP8 ohne Bereichsfreigabe gespiegelt',
+          s1['mirror'] and set(state.get('files', [])) == {A + '.mp4'}, s1)
     check('… Bild-in-Bild möglich (Knopf da, nicht gesperrt)', s1['pip'] and s1['vnopip'] is False, s1)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 2) MP4 hat die falsche Länge (anderes Video) → spiegeln
@@ -112,7 +114,7 @@ with sync_playwright() as p:
     s2b = run(pg)
     check('… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)', s2b['mirror'], s2b)
     i2b = scrub_img(pg)
-    check('… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)', i2b[0] and not i2b[1], i2b)
+    check('… beim Spiegeln ohne dekodiertes Vorschaubild nur Zeit', not i2b[0] and i2b[1], i2b)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     Q['res'] = 720
     # 3) nur Vorgeladenes, unklar was läuft → spiegeln
@@ -123,12 +125,12 @@ with sync_playwright() as p:
     check('… und kein Vorschaubild geraten (vier Reels rundherum)', not i3[0], i3)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4) Startseite: Beitrag mit genau einem Video, nichts mehr im Netz (schon vorher geladen) → gespiegelt, aber
-    #    Vorschaubild aus der MP4 des Beitrags (Länge passt)
+    #    keine spekulative Vorschau aus der MP4 des Beitrags
     state['feed'] = True; state['order'] = [['wait', 300]]
     s4 = run(pg)
     check('Startseite: unsicher → spiegeln', s4['mirror'], s4)
     i4 = scrub_img(pg)
-    check('… Vorschaubild aus der MP4 des Beitrags', i4[0] and not i4[1], i4)
+    check('… keine spekulative Vorschau aus der Beitragsdatei', not i4[0] and i4[1], i4)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4b) dieselbe Lage, aber die MP4 ist ein anderes Video (andere Länge) → nur die Zeit
     state['clip'] = CLIP60

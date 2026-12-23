@@ -181,13 +181,19 @@ def run(ctx, sw):
                 print('DUMP', case, re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', full), re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', r['anon']), flush=True)
         except Exception as e:
             r['anon'], r['fullHasAddr'], r['ctlLine'] = '', None, 'Diagnose nicht erreichbar: ' + type(e).__name__
+        if case == 'P4' and k.get('vp'):
+            check('P4 ohne CORS darf keinen Player zurücklassen', False)
         if not (before and during and r['menu'] and r['anon'] and r['fullHasAddr'] is not None):
-            # Ablehnung vor bleibendem Player: Menü bleibt INVALID. Die
-            # erreichbaren Flächen nur mit eigener Positivkontrolle werten.
+            # Kein Menü bei sofortiger Ablehnung. Beobachter vor dem Tipp und
+            # positive Ablehnungs- und Diagnosekontrolle sind hier zwingend.
             if case == 'P4' and before and not k.get('vp') and r['texts'] and r['anon']:
                 check('P4 ohne offenen Player: Speicher, beobachtete Hinweise und anonyme Diagnose',
                       r['fullHasAddr'] is True and not STORE_LEAK.search(storage(sw, pg))
                       and not any(LEAK.search(t) for t in r['texts']) and not LEAK.search(r['anon']))
+                check('P4: begründete Ablehnung, kein Player und kein Menü',
+                      dt is None and any('nicht' in t or 'ohne Freigabe' in t for t in r['texts'])
+                      and pg.evaluate('() => !%s.querySelector(".vp, .vmenu.on")' % R))
+                continue
             invalid(case + ': Beobachter, Menü oder Diagnose nicht vollständig messbar',
                     dict(before=before, during=during, menu=bool(r['menu']), diag=bool(r['anon'])))
             continue

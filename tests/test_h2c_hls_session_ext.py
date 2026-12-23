@@ -115,12 +115,14 @@ class Srv(http.server.BaseHTTPRequestHandler):
         c = CASES[case]
         if path == 'view':
             pf = [c['anew']] if c.get('anew') and 'neu' in self.path.split('?', 1)[-1:][0] and '?' in self.path else c['pagefetch']
-            urls = json.dumps([url(case, '%s/%s' % hp) for hp in pf])
+            urls = [url(case, '%s/%s' % hp) for hp in pf]
+            # The fixture declares the fallback chain on the element. A preload alone cannot do this.
+            alternatives = sorted(reversed(urls), key=lambda u: not u.endswith('.m3u8'))
             html = ('<!doctype html><meta charset=utf-8><body style="margin:0"><video id=v autoplay loop playsinline muted '
                     'style="width:100%%;height:225px"></video><script>window.pageFetch=async(u)=>{try{await (await fetch(u,{headers:{"X-Page":"1"}})).arrayBuffer();}catch(e){}};'
-                    '(async()=>{for(const u of %s) await pageFetch(u);'
+                    '(async()=>{const candidates=%s;for(const u of candidates) await pageFetch(u);'
                     'const b=await (await fetch("/%s/blobdata",{headers:{"X-Page":"1"}})).blob();'
-                    'v.src=URL.createObjectURL(b);v.play();})()</script>' % (urls, case))
+                    'for(const src of [URL.createObjectURL(b),...%s]){const el=document.createElement("source");el.src=src;v.append(el)}v.play();})()</script>' % (json.dumps(urls), case, json.dumps(alternatives)))
             return self.send(200, html.encode(), {'Content-Type': 'text/html; charset=utf-8'})
         rg = self.headers.get('Range', '')
         page = bool(self.headers.get('X-Page'))
