@@ -301,7 +301,7 @@ def _button_nodes(pg, label):
 def _hit_on_button(pg, x, y, label):
     try:
         ids = _button_nodes(pg, label)
-        hit = _cdp(pg).send('DOM.getNodeForLocation', {'x': int(round(x)), 'y': int(round(y)), 'includeUserAgentShadowDOM': False, 'ignorePointerEventsNone': True})
+        hit = _cdp(pg).send('DOM.getNodeForLocation', {'x': int(round(x)), 'y': int(round(y)), 'includeUserAgentShadowDOM': False, 'ignorePointerEventsNone': False})
         return hit.get('backendNodeId') in ids
     except Exception:
         return False

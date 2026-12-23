@@ -143,7 +143,7 @@ def main():
 
     # Zeitreferenzen und Abrufvergleich bei 8-facher Wiedergabe nicht mit
     # konkurrierenden Browsern messen.
-    serial = [n for n in chosen if n in ('test_h2c_av_sync_ext', 'passive_player_capture')]
+    serial = [n for n in chosen if n in ('test_h2c_av_sync_ext', 'test_h2c_webm_ext', 'passive_player_capture')]
     with concurrent.futures.ThreadPoolExecutor(max_workers=int(os.getenv('JOBS', '2'))) as pool:
         codes = list(pool.map(run, [n for n in chosen if n not in serial]))
     codes.extend(run(n) for n in serial)

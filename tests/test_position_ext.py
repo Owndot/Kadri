@@ -17,9 +17,9 @@ def wait_until(pg, predicate):
 def start(pg, key, target):
     pg.locator('#' + key).tap()
     wait_until(pg, 'v.readyState >= 3 && v.currentTime > .6')
-    pg.evaluate('t => { v.pause(); v.currentTime=t }', target)
+    pg.evaluate('t => { v.currentTime=t }', target)
     wait_until(pg, '!v.seeking && v.readyState >= 2')
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(450)
 
 
 def observe(pg, label, colour, target):
@@ -47,17 +47,16 @@ def run(pg, url):
     # Real reload of the page element while Kadri still owns the old player.
     pg.evaluate("""() => { v.src='/b/source.mp4'; v.load(); }""")
     wait_until(pg, "v.currentSrc.endsWith('/b/source.mp4') && v.readyState >= 2")
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(450)
     closed = not U.kadri(pg).get('vp')
     C.check('Alte Wiedergabe endet nach Wechsel im selben Seitenelement', closed)
     if not closed:
         U.click(pg, 'Schließen')
-        pg.wait_for_timeout(800)
+        pg.wait_for_timeout(450)
     C.check('B übernimmt weder 10 s noch den letzten manuellen Sprung', pg.evaluate('v.currentTime < 1'))
     pg.evaluate('v.play()')
     wait_until(pg, 'v.currentTime > .7')
-    pg.evaluate('v.pause()')
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(450)
     cur = pg.evaluate('v.currentTime')
     if not C.real_tap(pg):
         return C.invalid('Start B fehlt')
@@ -68,9 +67,9 @@ def run(pg, url):
     pg.evaluate("""() => { v.src='/a/source.mp4'; v.load(); v.src='/b/source.mp4'; v.load();
         v.src='/a/source.mp4'; return v.play(); }""")
     wait_until(pg, "v.currentSrc.endsWith('/a/source.mp4') && v.readyState>=3 && v.currentTime>.7")
-    pg.evaluate('v.pause(); v.currentTime=5')
+    pg.evaluate('v.currentTime=5')
     wait_until(pg, '!v.seeking')
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(450)
     if not C.real_tap(pg):
         return C.invalid('Schneller Wechsel, Tipp fehlt')
     observe(pg, 'A nach A/B/A', 'rot', 5)
