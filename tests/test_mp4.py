@@ -22,6 +22,11 @@ def check(name, ok, info=''):
 # ---------- Medienserver (Range für den Browser; langsam nur für den Helfer = Anfragen ohne Sec-Fetch-Mode) ----------
 CLIP = open(os.path.join(WEB, 'clip.mp4'), 'rb').read()
 MHITS = []
+# Der Prüfer verlangt einen noch laufenden Download beim Wiederöffnen.
+# Bei langsamen Browserstarts die Übertragung bis zur Messung drosseln.
+restart_streaming = threading.Event()
+restart_observed = threading.Event()
+restart_finished = threading.Event()
 BROWSER_GATES = {}  # path -> (request observed, release response); only for the loading-candidate regression
 class M(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -86,7 +91,17 @@ class M(http.server.BaseHTTPRequestHandler):
         try:
             if not rate: self.wfile.write(body); return
             step = max(1024, rate // 10)
-            for i in range(0, len(body), step): self.wfile.write(body[i:i + step]); self.wfile.flush(); time.sleep(0.1)
+            restart = u.path == '/videos/browser.mp4'
+            for i in range(0, len(body), step):
+                self.wfile.write(body[i:i + step])
+                self.wfile.flush()
+                if restart:
+                    restart_streaming.set()
+                    if i + step >= len(body):
+                        restart_finished.set()
+                    if i >= 50000 and not restart_observed.is_set():
+                        restart_observed.wait(0.45)
+                time.sleep(0.1)
         except Exception: pass
 msrv = http.server.ThreadingHTTPServer(('127.0.0.1', 8791), M); msrv.daemon_threads = True
 threading.Thread(target=msrv.serve_forever, daemon=True).start()
@@ -345,6 +360,8 @@ with sync_playwright() as p:
     # ---------- Neustart des Browsers während eines Downloads ----------
     player(pg, page('/videos/browser.mp4?rate=25000'))
     start_item(pg, '/videos/browser.mp4', 'Browser-Neustart'); time.sleep(2.0)
+    check('Browser-Neustart: Übertragung läuft vor dem Schließen',
+          restart_streaming.wait(5) and not restart_finished.is_set())
     ctx.close()
     ctx, sw, _ = launch(p, user_dir=udir)
     observe_notices(ctx)
@@ -352,6 +369,9 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     player(pg, page('/videos/browser.mp4?rate=25000'))
     it4 = wait_item(pg, lambda it: any(l.startswith('Helfer-App: ') for l, _ in it)); close_menu(pg)
+    check('Browser-Neustart: Server überträgt noch beim Ablesen',
+          restart_streaming.is_set() and not restart_finished.is_set())
+    restart_observed.set()
     check('Browser neu gestartet: Player zeigt den laufenden Auftrag (aus dem Speicher, Stand vom Helfer)', any(l.startswith('Helfer-App: Lädt') for l, _ in it4), it4)
     check('… fertig gemeldet', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     check('… kein zweiter Start (ein Abruf)', len(helper_hits('/videos/browser.mp4')) == 1)
