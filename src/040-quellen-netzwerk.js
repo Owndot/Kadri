@@ -324,8 +324,7 @@
   // ---------- Nachweis: welcher Stream läuft WIRKLICH? ----------
   // Statt nach dem Zeitpunkt zu raten: Die Stream-Listen (m3u8/mpd), die die Seite ohnehin lädt, werden mitgelesen
   // (kein zusätzlicher Abruf). Daraus ist bekannt, in welchem Ordner die Stücke jedes Streams liegen, welche
-  // Unter-Listen zu welcher Haupt-Liste gehören und wie lang das Video ist. Lädt die Seite dann Stücke aus einem
-  // dieser Ordner, ist bewiesen, welcher Stream läuft.
+  // Unter-Listen zu welcher Haupt-Liste gehören und wie lang das Video ist. Ordner sind nur Diagnosehinweise.
   const urlKey = (u) => { try { const x = new URL(u, location.href); return x.origin + x.pathname; } catch (e) { return String(u).split(/[?#]/)[0]; } };
   const dirOf = (u) => urlKey(u).replace(/[^\/]*$/, '');
   const plInfo = new Map();    // urlKey → { u, kids:Set(urlKey), segDirs:[Ordner], dur, live, t }
@@ -893,15 +892,6 @@
     return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, alt: alt, gate: gate, played: played, urlq: urlq };
   }
   function dashSummaryOf(u) { const p = dashInfo.get(mediaIdentityKey(u)); return p && p.dash ? p.dash : null; }
-  // Länge eines Streams, soweit bekannt (aus der eigenen Liste oder einer ihrer Unter-Listen)
-  function streamLen(u) {
-    const p = plInfo.get(urlKey(u));
-    if (!p) return null;
-    if (p.live) return { live: true };
-    if (isFinite(p.dur)) return { dur: p.dur };
-    for (const k of p.kids) { const q = plInfo.get(k); if (q && q.live) return { live: true }; if (q && isFinite(q.dur)) return { dur: q.dur }; }
-    return null;
-  }
   const lenTol = (d) => Math.max(4, d * 0.015);
   // Rolle einer Adresse nach den Belegen des Netzwerks (für das Quellenmodell): aus gelesenen Listen, sonst nach
   // eindeutigen Mustern für Stücke und Einzelspuren. Nur ein Hinweis für die Einordnung – nie eine Transferidentität.

@@ -272,15 +272,6 @@
     return check(ids);
   }
 
-  function posterMatch(v) {
-    const p = (v && (v.poster || v.getAttribute('poster'))) || '';
-    const toks = p.match(/\d{8,}/g) || [];
-    if (!toks.length) return '';
-    const m = recent().filter((u) => toks.some((t) => u.indexOf(t) >= 0));
-    const pl = m.filter((u) => PLAYLIST_RE.test(u));
-    return rankPlaylists(pl)[0] || m[0] || '';
-  }
-
   const startAt = new WeakMap();
   document.addEventListener('loadstart', (e) => { const v = e.target; if (v && v.tagName === 'VIDEO') startAt.set(v, Date.now()); }, true);
   document.addEventListener('play', (e) => { const v = e.target; if (v && v.tagName === 'VIDEO' && !startAt.has(v)) startAt.set(v, Date.now()); }, true);
@@ -382,17 +373,6 @@
       from: dashFromOf(v), video: { duration: v.duration, othersPlaying: others } });
     return { list: list, res: res };
   }
-  function timingMatch(v) {
-    checkNav();   // gerade erst zu einem anderen Video gewechselt? (Prüfung läuft nur jede Sekunde)
-    const s = startAt.get(v);
-    if (!s) return '';
-    // Haupt-Playlists werden oft schon vor dem Videostart geladen – darum weiter zurückschauen,
-    // aber nie vor einen Videowechsel auf der Seite (sonst käme schnell hintereinander das VORIGE Video)
-    const lo = Math.max(s - 15000, navAt);
-    const c = sources.filter((x) => x.t >= lo && x.t <= Math.max(s, navAt) + 6000).map((x) => x.u).filter((u) => PLAYLIST_RE.test(u));
-    return rankPlaylists(c)[0] || '';
-  }
-
   // Videos auch in gekapselten Bereichen (Shadow DOM) finden – viele moderne Player verstecken sie dort.
   // Die Suche dort ist teurer, deshalb nur alle 3 Sekunden.
   // Wie oft: in der ersten Minute (nach Laden oder Videowechsel) alle 3 s, danach alle 15 s – und gleich nach einem
@@ -510,7 +490,8 @@
       }
       if (m) { r.best = m.hd || m.sd; r.alt = m.hd && m.sd ? m.sd : ''; r.how = m.hd ? 'HD' : 'SD'; return r; }
     }
-    let u = srcOf(v);
+    if (v.currentSrc && v.readyState === 0) return r;
+    let u = v.srcObject ? '' : srcOf(v);
     if (u) { r.best = u; r.how = 'Video-Element'; r.list = [{ u: u, how: r.how }]; return r; }
 
     if (META) {
@@ -520,6 +501,11 @@
       return r;
     }
 
+    // Auch ohne zuordenbare Wiedergabe bleiben gelesene MPDs für die
+    // Diagnose verfügbar. Niemals Ordner, Zeit, Länge oder Nähe als Ersatz.
+    checkNav();
+    r.dashSeen = recent().filter(x => mediaIsDashManifest(x) && dashSummaryOf(x))
+      .slice(-8).map(u => ({ u, how: 'Stream (Netzwerk)' }));
     // Ein Blob oder MediaStream ist keine Einladung, irgendeine zuletzt
     // geladene Adresse zu übernehmen. Nur ein Einstieg, auch nach Fehlern.
     if (v.srcObject || /^blob:/i.test(v.currentSrc || v.src)) {
@@ -527,69 +513,17 @@
       if (master) {
         r.best = master; r.how = 'Stream (läuft gerade, geprüft)'; r.proof = 'Stücke';
         r.list = [{ u: master, how: r.how }];
-      } else if (!v.srcObject && !v.hasAttribute('src')) {
+      } else if (!v.srcObject && !v.hasAttribute('src') && !bufferedHls.has(v)) {
         // Native Auswahl aus <source>: nur ausdrücklich am selben Element
         // deklarierte Alternativen hinter der ausgewählten Blob-Quelle.
         const children = Array.from(v.querySelectorAll(':scope > source[src]')).slice(0, 16);
         if (children.length && children[0].src === v.currentSrc) {
           r.list = children.slice(1).map(x => x.src).filter(x => mediaUrlOk(x) && mediaSourceAllowed(x) &&
-            !['track', 'segment', 'init'].includes(mediaRoleHint(x))).map(u => ({ u, how: 'Video-Element' }));
+            !['track', 'segment', 'init'].includes(mediaRoleHint(x))).map(u => ({ u, how: 'Alternative am Video' }));
           if (r.list.length) { r.best = r.list[0].u; r.how = r.list[0].how; }
         }
       }
-      return r;
     }
-
-    // Alle anderen Seiten: Liste möglicher Quellen, die beste zuerst.
-    // Was der Web-Player GERADE lädt (Netzwerk) ist zuverlässiger als Angaben in der Seitenbeschreibung.
-    const list = [];
-    // Gesperrte DASH-Manifeste (src/045) nie in die Auswahlliste – nur als Beobachtung für Registry und Diagnose (r.dashSeen).
-    const dashSeen = [];
-    const add = (url, how) => {
-      if (!url || list.some((x) => x.u === url)) return;
-      if (mediaSourceAllowed(url)) list.push({ u: url, how: how });
-      // (nur ein tatsächlich gelesenes, gültiges MPD – eine bloße Typangabe oder ein verworfener Text ist kein Manifest)
-      else if (mediaIsDashManifest(url) && dashSummaryOf(url) && dashSeen.length < 8 && !dashSeen.some((x) => x.u === url)) dashSeen.push({ u: url, how: how });
-    };
-    const single = countEligible() <= 1;
-    // Seite A: komplette MP4 mit Ton zuerst (beste Qualität vorn), der Stream nur als Ausweich
-    if (PH && phCache && phCache.length) phCache.forEach((c) => add(c.u, 'MP4 mit Ton' + (c.res ? ' · ' + c.res + 'p' : '')));
-    // 1. bewiesen: die Seite lädt gerade Stücke genau dieses Streams (seit Start dieses Videos / letztem Wechsel)
-    checkNav();
-    const ps = playingStream(Math.max(navAt, (startAt.get(v) || 0) - 300));
-    if (ps) add(ps.u, 'Stream (läuft gerade, geprüft)');
-    add(timingMatch(v), 'Stream (läuft gerade)');
-    add(posterMatch(v), 'Stream (Vorschaubild)');
-    if (single) {
-      const net = recent();
-      const pl = net.filter((x) => PLAYLIST_RE.test(x));
-      rankPlaylists(pl).forEach((x) => add(x, 'Stream (Netzwerk)'));
-    }
-    const near = mediaNear(v);
-    if (near) {
-      (near.qualities || [{ u: near.best }]).forEach((c) => add(c.u, near.how || 'Seitendaten'));
-    }
-    if (single) recent().filter((x) => !PLAYLIST_RE.test(x)).reverse().forEach((x) => add(x, 'Datei (Netzwerk)'));
-    // 2. Gegenprobe Länge: Streams, deren Länge NICHT zum Video auf der Seite passt, sind ein anderes Video → ans Ende.
-    //    Passende vor unbekannten. Der bewiesene bleibt vorn. (Live: keine Länge, keine Prüfung.)
-    const d = v.duration;
-    r.proof = ps ? 'Stücke' : '';
-    if (isFinite(d) && d > 1) {
-      const cls = (x) => {
-        if (ps && x.u === ps.u) return -1;
-        const l = PLAYLIST_RE.test(x.u) ? streamLen(x.u) : null;
-        if (!l || l.live) return 1;
-        if (Math.abs(l.dur - d) <= lenTol(d)) { x.how += ' · Länge passt'; return 0; }
-        x.how += ' · andere Länge'; return 2;
-      };
-      list.forEach((x, i) => { x.c = cls(x); x.i = i; });
-      list.sort((a, b) => a.c - b.c || a.i - b.i);
-      if (!r.proof && list.length && list[0].c === 0) r.proof = 'Länge';
-      list.forEach((x) => { delete x.c; delete x.i; });
-    }
-    r.list = list.slice(0, 8);
-    r.dashSeen = dashSeen;
-    if (r.list.length) { r.best = r.list[0].u; r.how = r.list[0].how; }
     return r;
   }
 

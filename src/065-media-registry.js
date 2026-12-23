@@ -200,6 +200,7 @@
   // Streams geladen, Video-ID (Facebook/Instagram) oder ein Varianten-Satz eines Site-Adapters bei nur einem Video.
   // Nähe, Zeitpunkt, Vorschaubild oder „zuletzt geladen“ allein bleiben ambiguous/unbound.
   const MEDIA_HOW = [
+    [/^Alternative am Video/, 'element', 'element-source', 'bound', ['element-source']],
     [/^Video-Element/, 'element', 'element-src', 'bound', ['element-src']],
     [/^Stream \(läuft gerade, geprüft\)/, 'network', 'segments-loaded', 'bound', ['segments-loaded']],
     [/^Stream \(läuft gerade\)/, 'network', 'start-timing', 'ambiguous', ['start-timing']],

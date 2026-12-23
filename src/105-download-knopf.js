@@ -370,7 +370,7 @@
     const p = r.value;
     if (p.job && pageDlActive(p.job)) { hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = sel.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
     const resume = p.job && p.job.state === 'interrupted' ? p.job : null;
-    const go = (opt) => pageDlFlowOk(rid) && pageDlGo(sel.url, p.planId, opt, resume, x);
+    const go = (opt) => pageDlGo(sel.url, p.planId, opt, resume, x);
     // auch bei nur einer Qualität/Tonspur erst die Auswahl (wie im Player); gestartet wird nur per Tipp
     const dur = p.duration > 0 ? fmtTime(p.duration) : '';
     // Hauptzeile: die Qualität (1080p, 720p …); Ton, Laufzeit, Datenrate und Formathinweis gedämpft darunter
