@@ -57,7 +57,7 @@ def exercise(browser, url, mobile):
     try:
         pg.goto(url)
         C.check(label + ' ohne Überbreite', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-        for key in ('a', 'ha', 'hb', 'single', 'webm', 'file', 'login'):
+        for key in ('a', 'ha', 'hb', 'single', 'bundled', 'webm', 'file', 'login'):
             click(key)
             playing = reaches("""v.currentTime > .4 && !v.paused && v.readyState >= 2 &&
                               v.videoWidth > 0 && v.webkitAudioDecodedByteCount > 0""")

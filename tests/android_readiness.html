@@ -31,6 +31,7 @@ p{margin:.5rem 0;color:#ccdae0}output{font-variant-numeric:tabular-nums}
 <button id="ha" data-src="/a/index.m3u8">Hauptliste A</button>
 <button id="hb" data-src="/b/index.m3u8">Hauptliste B</button>
 <button id="single" data-src="/a/direkt.m3u8">Einzelliste A</button>
+<button id="bundled" data-src="/a/index.m3u8" data-bundled>A · gebündelt</button>
 </div>
 <h2>3 · Datei und App</h2>
 <div>
@@ -41,6 +42,7 @@ p{margin:.5rem 0;color:#ccdae0}output{font-variant-numeric:tabular-nums}
 <div><button id="webm" data-src="/film.webm">VP9 mit Opus</button></div>
 <p>Nur synthetische Daten. Keine persönlichen Konten verwenden.</p>
 <script src="/hls.js"></script>
+<script src="/bundled.js"></script>
 <script>
 const video = document.querySelector('#v'), info = document.querySelector('#status');
 const buttons = [...document.querySelectorAll('[data-src]')];
@@ -57,11 +59,13 @@ function select(button) {
   title = button.textContent;
   const src = button.dataset.src;
   if (src.endsWith('.m3u8')) {
-    if (!window.Hls || !Hls.isSupported()) {
+    // Gebündelt wie auf vielen Seiten: nicht als window.Hls erreichbar
+    const Player = 'bundled' in button.dataset ? bundledPlayer() : window.Hls;
+    if (!Player || !Player.isSupported()) {
       info.textContent = 'HLS über MediaSource fehlt';
       return;
     }
-    hls = new Hls({enableWorker:false});
+    hls = new Player({enableWorker:false});
     hls.loadSource(src);
     hls.attachMedia(video);
   } else video.src = src;

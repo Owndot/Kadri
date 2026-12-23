@@ -33,6 +33,7 @@ def addresses(bind, device):
 
 def files(directory):
     resources = {'/': ROOT / 'tests/android_readiness.html', '/hls.js': ROOT / 'vendor/hls.min.js',
+                 '/bundled.js': ROOT / 'vendor/hls.min.js',
                  '/film.webm': ROOT / 'tests/web/clip.webm'}
     for post in 'ab':
         folder = directory / post
@@ -134,6 +135,9 @@ class Server(http.server.ThreadingHTTPServer):
         self.assets = {}
         for name, file in resources.items():
             data = file.read_bytes()
+            if name == '/bundled.js':   # dieselbe Bibliothek, von der Seite aus nicht global erreichbar
+                data = b'(()=>{const module={exports:{}},exports=module.exports;let define;' + data + \
+                    b';window.bundledPlayer=()=>module.exports;})();'
             self.assets[name] = data, MIME[file.suffix], '"' + hashlib.sha256(data).hexdigest() + '"'
         super().__init__((bind, port), Handler)
         self.authority = '%s:%d' % self.server_address

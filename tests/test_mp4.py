@@ -240,6 +240,8 @@ with sync_playwright() as p:
     check('… Video läuft weiter', playing(pg))
     # ---------- Seek-Vorschau (P0 Gerätetest D1): gekoppelt, fremde MP4, Modus „kleines Bild“ ----------
     # Getrennt geprüft: Vorschaubild beim Ziehen (zweites Video, kein Sprung des Videos) und der Sprung nach dem Loslassen.
+    # Die Vorschau zeigt nur schon gespielte Stellen (Abstand bis 5 s, src/230). Deshalb zuerst genug abspielen lassen.
+    pg.wait_for_function('() => %s.querySelector(".vv").currentTime > 6' % R, timeout=20000)
     pg.evaluate('() => %s.querySelector(".vp").classList.add("ctl")' % R)
     bx = pg.evaluate('() => { const b = %s.querySelector(".vbar").getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }' % R)
     t_before = pg.evaluate('() => %s.querySelector(".vv").currentTime' % R)

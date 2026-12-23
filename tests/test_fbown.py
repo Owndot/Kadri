@@ -1,7 +1,7 @@
 # Facebook mit EIGENEM Player: Die fertige MP4 wird nur genommen, wenn sie sicher zum laufenden Video
 # gehört (gleiche Video-ID wie die gerade geladenen Stücke). Sonst – und wenn ihre Länge nicht passt – wird gespiegelt.
 # Nachgebaut wie der Reels-Feed: vier Reels werden vorgeladen, eines (A) läuft und lädt Stück für Stück nach.
-import time, json, base64
+import time, json, base64, subprocess, tempfile
 from common import *
 
 CLIP30 = open(WEB + '/clip_mse.webm', 'rb').read()   # gleich lang wie das laufende Video (30 s)
@@ -61,8 +61,15 @@ def cdn(route):
     data = state['clip']; rg = route.request.headers.get('range', ''); n = len(data)
     if rg.startswith('bytes='):
         a, _, z = rg[6:].partition('-'); a = int(a or 0); z = min(int(z) if z else n - 1, n - 1)
-        route.fulfill(status=206, content_type='video/webm', body=data[a:z + 1], headers={'Content-Range': 'bytes %d-%d/%d' % (a, z, n), 'Accept-Ranges': 'bytes'})
+        route.fulfill(status=206, content_type='video/webm', body=data[a:z + 1], headers=dict({'Content-Range': 'bytes %d-%d/%d' % (a, z, n), 'Accept-Ranges': 'bytes'}, **state.get('cors', {})))
     else: route.fulfill(status=200, content_type='video/webm', body=data, headers={'Accept-Ranges': 'bytes'})
+
+def vp9(data):
+    with tempfile.TemporaryDirectory() as d:
+        with open(d + '/a.webm', 'wb') as f: f.write(data)
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', d + '/a.webm', '-c:v', 'libvpx-vp9', '-deadline', 'realtime',
+                        '-cpu-used', '8', '-g', '30', '-c:a', 'copy', d + '/b.webm'], check=True)
+        return open(d + '/b.webm', 'rb').read()
 
 def run(pg):
     pg.goto('https://m.facebook.com/reel/1874944457203372/')
@@ -101,6 +108,13 @@ with sync_playwright() as p:
           s1['mirror'] and set(state.get('files', [])) == {A + '.mp4'}, s1)
     check('… Bild-in-Bild möglich (Knopf da, nicht gesperrt)', s1['pip'] and s1['vnopip'] is False, s1)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
+    # 1b) Positiver Fall: dieselben Bilder als VP9 mit lesbarem Content-Range → eigener Player, nur A
+    state.update(clip=vp9(CLIP30), files=[], cors={'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges'})
+    s1b = run(pg)
+    check('… VP9 mit Bereichsfreigabe → eigener Player, ausschließlich A',
+          not s1b['mirror'] and s1b['src'].startswith('blob:') and set(state['files']) == {A + '.mp4'}, s1b)
+    pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
+    del state['cors']
     # 2) MP4 hat die falsche Länge (anderes Video) → spiegeln
     state['clip'] = CLIP60
     s2 = run(pg)
