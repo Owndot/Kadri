@@ -29,6 +29,8 @@ class Server(H.Srv):
             # Same HTTP response, no redirect. Record the request role and
             # address independently of the manifest body served by the fixture.
             role = 'probe' if self.headers.get('Range') else 'master'
+            if self.headers.get('Sec-Fetch-Dest') in ('video', 'audio'):
+                role = 'native'
             entry = dict(case=CASE, step=0, host=H.HOSTS.get(self.headers.get('Host'), '?'),
                          path='fallback.mp4', role=role, cookie='demo=' in self.headers.get('Cookie', ''),
                          t=time.time(), status=200)
@@ -74,6 +76,8 @@ def measure(pg):
     prefix = [(r['host'], r['path'], r['role'], r['status']) for r in rows[:2]]
     C.check('Tatsächliche fremde MP4-Probe und abgelehnter Controller', prefix == [
         ('B', 'film.mp4', 'probe', 206), ('B', 'film.mp4', 'ctl', 401)])
+    C.check('Nächste Probe bereits an der Seiten-Origin', len(rows) > 2 and
+            (rows[2]['host'], rows[2]['path'], rows[2]['role']) == ('W', 'fallback.mp4', 'probe'))
     C.check('Hauptplayer und Vorschau dekodieren nach dem Fehler', colour == 'rot' and decoded)
     C.check('Zwei vollständige HLS-Ladefolgen an der Seiten-Origin',
             all(sum(r['host'] == 'W' and r['role'] == role and r['path'] == path and r['status'] == 200

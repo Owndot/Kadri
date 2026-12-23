@@ -5,7 +5,8 @@ Regel: Innerhalb eines Öffnungsvorgangs kann die Sitzungsberechtigung nur sinke
 Seiten-Origin W, über Protokollwechsel, Weiterleitungen, neue Playerinstanzen und späte Antworten hinweg.
 Gezählt werden nur Kadris Abrufe (Seite markiert ihre eigenen mit X-Page). Erfasst wird nur, OB ein Cookie anlag.
 
-  H-seg       Auswahl B/film.mp4 (Controller 401, anonym) → B/master → B/level → Segment W/part.ts
+  H-seg       Explizite Liste hat Vorrang vor B/film.mp4. B/master → B/level → Segment W/part.ts
+                Den tatsächlichen Wechsel nach MP4-401 prüft test_mp4_to_hls_ext.py.
                 → W erreicht höchstens anonym, Gastwiedergabe ROT
   H-key       wie H-seg, Segment verschlüsselt (AES-128), Schlüssel W/key.bin         → Schlüssel und Segment an W anonym, ROT
   H-redir     wie H-seg, Segment B/hop.ts → 302 → W/part.ts (Weiterleitung im Browser) → W nur anonym, ROT
