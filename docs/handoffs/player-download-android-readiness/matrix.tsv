@@ -1,0 +1,44 @@
+Fall	Gruppe	Seite spielt	DASH gebunden	DASH angeboten	PASS	FAIL	INVALID
+a1	A Player	True	False	False	9	0	0
+a2	A Player	True	False	False	8	0	0
+a3	A Player	True	False	False	8	0	0
+a4	A Adressierung	True	False	False	8	0	0
+a5	A Adressierung	True	False	False	8	0	0
+b1	B Worker	True	False	False	8	0	0
+b2	B Worker	True	False	False	8	0	0
+c1	C Fenster	True	False	False	9	0	0
+c1n	C Fenster	True	False	False	9	0	0
+c1w	C Fenster	True	False	False	9	0	0
+a2w	A Player	True	False	False	8	0	0
+c1t	C Fenster	True	False	False	9	0	0
+c1x	C Fenster	True	False	False	9	0	0
+c2	C Fenster	True	False	False	9	0	0
+c3	C Fenster	True	False	False	9	0	0
+d1	D Adressen	True	False	False	8	0	0
+d2	D Adressen	True	False	False	7	0	0
+d3	D Adressen	True	False	False	8	0	0
+d4	D Adressen	True	False	False	7	0	0
+d5	D Adressen	True	False	False	8	0	0
+d8	D Adressen	True	False	False	7	0	0
+d6	D Adressen	True	False	False	8	0	0
+u1	U Annex I	True	False	False	8	0	0
+u2	U Annex I	True	False	False	8	0	0
+u3	U Annex I	True	False	False	9	0	0
+u4	U Annex I	True	False	False	8	0	0
+u5	U Annex I	True	False	False	7	0	0
+u6	U Annex I	True	False	False	7	0	0
+e1	E Form	True	False	False	7	0	0
+e2	E Form	True	False	False	8	0	0
+e3	E Form	True	False	False	8	0	0
+f1	F Mehrere	True	False	False	8	0	0
+f1b	F Mehrere	True	False	False	8	0	0
+f1c	F Mehrere	True	False	False	8	0	0
+p1	F Epoche	True	False	False	8	0	0
+r1	F Epoche	True	False	False	8	0	0
+r2	F Epoche	True	False	False	7	0	0
+s1	F Epoche	True	False	False	7	0	0
+f2	F Mehrere	True	False	False	7	0	0
+g1	G Quelle	True	False	False	7	0	0
+h1	H Codec	True	False	False	8	0	0
+h2	H Codec	True	False	False	8	0	0
+h3	H Codec	True	False	False	8	0	0

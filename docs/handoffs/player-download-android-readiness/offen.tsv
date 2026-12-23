@@ -1,0 +1,8 @@
+Programm	Urteil	Fall	Vergleich	Gleiches Urteil
+test_h1n_redirect_ui_ext	INVALID	U U1 Typprobe A → B: angemeldete Typprobe nicht ausgelöst (Voraussetzung)	6aeee65 (historisch)	ja
+test_h1n_redirect_ui_ext	INVALID	U U3 Typprobe A → www.A: angemeldete Typprobe nicht ausgelöst (Voraussetzung)	6aeee65 (historisch)	ja
+test_h2c_mp4_privacy_ext	INVALID	P4: Beobachter, Menü oder Diagnose nicht vollständig messbar	6aeee65 (historisch)	ja
+test_fbown	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	09d346a	ja
+test_fbown	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	09d346a	ja
+test_fbown	FAIL	… Vorschaubild aus der MP4 des Beitrags	09d346a	ja
+test_facebook	FAIL	… Anzeige wie fertig (Zeit = Länge, „noch einmal“)	09d346a	ja

@@ -1,0 +1,15 @@
+Fallname	Basis	Kandidat	Einordnung
+… Unterzeile „diese Wiedergabe“ (genau diese Datei hat der Browser im Player geladen)	FAIL	PASS	Gleiche fachliche Erwartung
+Seek-Vorschau: beim Ziehen sichtbares Vorschaubild (kleines Bild, gekoppelter Helfer, fremde MP4)	FAIL	PASS	Bereits dekodiertes Bild, bei Zeitabstand abgedunkelt
+Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen	FAIL	PASS	Menü bleibt durchgehend offen
+HTTP 404: Diagnose trennt Helfer- und Browserantwort (Helfer 404, Browser ohne Sitzung 200)	FAIL	PASS	Gleiche fachliche Erwartung
+HTTP 404: Diagnose belegt die Browser-Wiedergabe genau dieser Datei (dekodiertes Bild, Höhe beobachtet)	FAIL	PASS	Gleiche fachliche Erwartung
+HTTP 410: Diagnose trennt Helfer- und Browserantwort (Helfer 410, Browser ohne Sitzung 200)	FAIL	PASS	Gleiche fachliche Erwartung
+HTTP 410: Diagnose belegt die Browser-Wiedergabe genau dieser Datei (dekodiertes Bild, Höhe beobachtet)	FAIL	PASS	Gleiche fachliche Erwartung
+R3: Wiedergabe-Beleg vom Start bleibt; Nachbeobachtung bei geschlossenem Player: nicht prüfbar	FAIL	PASS	Gleiche fachliche Erwartung
+Anonymisierte Diagnose mit offenem Player: Quellen als Art/Rolle/Bindung, ohne Adressteile	FAIL	PASS	Gleiche fachliche Erwartung
+R3: Ergebnis der passiven Nachbeobachtung (Browser lud weiter / keine neuen Daten / Medienfehler)	FAIL	PASS	Gleiche fachliche Erwartung
+Eigener Player spielt die direkte MP4	FAIL	PASS	Controller, Bild, Netzpfad und Angebot statt Vergleich mit der internen Blob-Adresse
+Ohne Dateiendung: „Mit Helper herunterladen“ aus der eigenen Wiedergabe (Typ prüft die Helfer-App, diese Wiedergabe)	FAIL	PASS	Gleiche fachliche Erwartung
+… Tipp startet einen Helfer-Auftrag, Datei fertig	FAIL	PASS	Gleiche fachliche Erwartung
+… genau ein Helfer-Abruf, kein neuer Tab, keine Navigation	FAIL	PASS	Gleiche fachliche Erwartung
