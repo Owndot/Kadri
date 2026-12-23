@@ -10,7 +10,7 @@ Quellen tragen Geheimnisse in Pfad und Abfrage (sig=SECRET-…, token=…). Gepr
   Diagnose   anonymisierte Fassung ohne Hosts, Ports, Pfade, Abfragen, Token, Dateinamen; der Zustand des kontrollierten
              Wegs steht darin („MP4 kontrolliert: …“), die Vollfassung enthält Adressteile (Kontrolle des Tests)
 Abläufe: P1 gleiche Origin, kontrolliert gespielt (blob:) · P2 Ablehnung: HLS-Liste statt MP4 (Hinweis mit Grund) ·
-P3 Fehler nach dem Start (Content-Range verschoben → Spiegelung/Hinweis) · P4 fremde Quelle ohne CORS (Hinweis)
+P3 Fehler nach dem Start (Content-Range verschoben → Spiegelung/Hinweis) · P4 fremde Quelle ohne CORS (kontrolliert über den Hintergrund)
 Kontrollen: K0 negativ – frisches Profil vor jeder Kadri-Aktion: Speicher ohne Treffer; K1 positiv (synthetisch) – ein
 Kanarienwert mit Adresse und Token im Erweiterungsspeicher wird vom selben Suchmuster gefunden, danach entfernt."""
 import http.server, json, os, re, threading, time
@@ -182,19 +182,7 @@ def run(ctx, sw):
                 print('DUMP', case, re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', full), re.findall(r'(?:MP4 kontrolliert|Natives Laden)[^|]*', r['anon']), flush=True)
         except Exception as e:
             r['anon'], r['fullHasAddr'], r['ctlLine'] = '', None, 'Diagnose nicht erreichbar: ' + type(e).__name__
-        if case == 'P4' and k.get('vp'):
-            check('P4 ohne CORS darf keinen Player zurücklassen', False)
         if not (before and during and r['menu'] and r['anon'] and r['fullHasAddr'] is not None):
-            # Kein Menü bei sofortiger Ablehnung. Beobachter vor dem Tipp und
-            # positive Ablehnungs- und Diagnosekontrolle sind hier zwingend.
-            if case == 'P4' and before and not k.get('vp') and r['texts'] and r['anon']:
-                check('P4 ohne offenen Player: Speicher, beobachtete Hinweise und anonyme Diagnose',
-                      r['fullHasAddr'] is True and not STORE_LEAK.search(storage(sw, pg))
-                      and not any(LEAK.search(t) for t in r['texts']) and not LEAK.search(r['anon']))
-                check('P4: begründete Ablehnung, kein Player und kein Menü',
-                      dt is None and any('nicht' in t or 'ohne Freigabe' in t for t in r['texts'])
-                      and pg.evaluate('() => !%s.querySelector(".vp, .vmenu.on")' % R))
-                continue
             invalid(case + ': Beobachter, Menü oder Diagnose nicht vollständig messbar',
                     dict(before=before, during=during, menu=bool(r['menu']), diag=bool(r['anon'])))
             continue
@@ -209,7 +197,7 @@ def run(ctx, sw):
            'P2': ('Ablehnung HLS statt MP4, Grund sichtbar', lambda r: r['src'] != 'blob' and any('HLS-Liste statt MP4' in t for t in r['texts'] + [r['ctlLine']])),
            'P3': ('Fehler nach Start, Grund sichtbar', lambda r: r['started'] and any('Content-Range' in t for t in r['texts'] + [r['ctlLine']])),
            'P4C': ('fremd mit CORS, Menü-Kontrolle', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine']),
-           'P4': ('fremd ohne CORS, Hinweis', lambda r: r['src'] != 'blob' and bool(r['texts']))}
+           'P4': ('fremd ohne CORS, über den Hintergrund gespielt', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine'] and 'hintergrund' in r['ctlLine'])}
     for case, (label, pre) in exp.items():
         r = res.get(case)
         if not r:

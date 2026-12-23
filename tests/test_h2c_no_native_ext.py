@@ -32,7 +32,8 @@ Zusätzlich:
   P   die Seite hält ihr Video beim Tipp selbst an (gleiches Origin, Netzadresse): Kadri startet es nicht wieder (kein nativer
       Abruf, bleibt angehalten). Ein von vornherein angehaltenes Video ist per Tipp nicht erreichbar (Knopf nur an laufenden
       Videos, src/110 pickPlaying)
-  V   gleiches Origin (Spiegelung möglich): gespiegelt, aber Kadri steuert das Original nicht (Wiedergabe-Knopf, 10 s vor)
+  V   gleiches Origin, eigener Weg abgelehnt: Kadri bedient das Original der Seite (Wiedergabe-Knopf hält es an, 10 s vor bleibt
+      im geladenen Teil) – ohne einen einzigen Abruf auszulösen
 Netzregeln: Medienabruf-Eingrenzung (Kennungen 900001–999999) in jedem Fall laufend abgefragt – erwartet immer 0
 (kein Wiedergabeweg braucht sie, keine Sperre anderer Medien, nichts bleibt zurück).
 Gegenprobe: Stand 638ba06 lädt nativ (N1 media, N6/N7 Folgeabrufe an derselben Adresse) → FAIL."""
@@ -441,10 +442,10 @@ def verdict(res):
     v = res.get('V')
     if v:
         d = v['drive']
-        pre = bool(d) and v['seen'].get('mainObj') and d['play'] == 'zugestellt' and d['skip'] == 'zugestellt' and 'Range ignoriert' in (v.get('ctlWhy') or '')
-        guarded('V gespiegelt (gleiches Origin): Wiedergabe-Knopf und „10 s vor“ in Kadri ändern das Original nicht (spielt weiter, kein Sprung), 0 native Abrufe',
-                bool(d) and not d['afterPlay']['paused'] and not d['afterSkip']['paused'] and abs((d['afterSkip']['t'] - d['afterPlay']['t']) - (d['afterSkip']['wall'] - d['afterPlay']['wall'])) < 2 and not v['native'],
-                pre, v, why='nicht gespiegelt oder Bedienung nicht zugestellt')
+        pre = bool(d) and not (v.get('mainAfter') or {}).get('src') and d['play'] == 'zugestellt' and d['skip'] == 'zugestellt' and 'Range ignoriert' in (v.get('ctlWhy') or '')
+        guarded('V Original der Seite bedient: Wiedergabe-Knopf hält es an, „10 s vor“ bleibt im geladenen Teil, 0 native Abrufe',
+                bool(d) and not d['before']['paused'] and d['afterPlay']['paused'] and 0 <= d['afterSkip']['t'] - d['afterPlay']['t'] <= 10.5 and not v['native'],
+                pre, v, why='nicht im Direktmodus oder Bedienung nicht zugestellt')
 
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv)

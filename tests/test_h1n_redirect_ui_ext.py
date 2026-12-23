@@ -106,7 +106,8 @@ def steps(entries):
 
 
 def probe_stage(ctx, pg, label, dest):
-    """Fremde Origin ohne CORS. Die anonyme Playerprobe endet beim ersten Schritt."""
+    """Fremde Origin ohne CORS: eine anonyme Probe der Seite, dann höchstens eine anonyme Probe im Hintergrund (media-range).
+    Verlangt das Ziel den Referer (401/403), fragt der Hintergrund es genau einmal direkt. Nie Cookies oder Anmeldung."""
     tv, tv2 = N.tag('up'), N.tag('up')
     v = AH + '/r.mp4?' + urllib.parse.urlencode({'code': '302', 'tag': tv, 'nocors': '1', 'to': dest + '/b/x.mp4?nocors=1&tag=' + tv2})
     if not open_page(pg, label + ' Typprobe', N.page(AW, v=v)):
@@ -115,11 +116,12 @@ def probe_stage(ctx, pg, label, dest):
     v1, v2 = kadri(S.by_tag(tv)), kadri(S.by_tag(tv2))
     probe1 = [e for e in S.by_tag(tv) if e['dest'] == 'empty' and e['range'] == 'bytes=0-4095']
     N.report('U %s: Typprobe (alle Anfragen je Schritt)' % label, step1=steps(S.by_tag(tv)), step2=steps(S.by_tag(tv2)))
-    check('U %s: genau eine anonyme Playerprobe an A' % label, len(probe1) == 1 and
+    check('U %s: genau eine anonyme Probe der Seite an A' % label, len([e for e in probe1 if e['org'] == 'page']) == 1 and
           probe1[0]['org'] == 'page' and not probe1[0]['cookies'] and not probe1[0]['auth'] and
           probe1[0]['status'] == 302, steps(probe1))
-    check('U %s: keine Ersatzprobe im Hintergrund oder am Ziel' % label,
-          not v1 and not v2 and not any(e['dest'] == 'empty' for e in S.by_tag(tv2)), steps(v1 + v2))
+    check('U %s: Hintergrund höchstens eine Probe an A und zwei am Ziel, je 4096 Bytes, ohne Cookies und Anmeldung' % label,
+          len(v1) <= 1 and len(v2) <= 2 and all(e['range'] == 'bytes=0-4095' and not e['cookies'] and not e['auth'] for e in v1 + v2)
+          and not any(e['org'] == 'page' and e['dest'] == 'empty' for e in S.by_tag(tv2)), steps(v1 + v2))
     pg.keyboard.press('Escape')
 
 

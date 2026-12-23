@@ -24,7 +24,7 @@ ungepufferten Sprung zurück (Soll vorab aus Referenzdauer und Klicklage, Ist au
   R-portdirect W wählt W2/end direkt (andere Origin, Cookie gälte hostweit)         → ROT, 0 Abrufe mit Cookie
   R-wbw        W wählt W/a → B → W/end (Kette W → B → W)                            → nur W/a mit Cookie, danach keiner, ROT
   R-retry      wie R-identity, ein Teilabruf an W scheitert einmal (503)           → Wiederholung anonym, ROT
-  R-deny       wie R-identity, W verweigert anonym (401)                           → Ablehnung vor jedem Cookie-Abruf, Grund sichtbar
+  R-deny       wie R-identity, W verweigert anonym (401)                           → Ablehnung vor jedem Cookie-Abruf; Kadri bedient das Original
   R-fallback   wie R-deny, die Seite bietet als zweite Quelle W/end direkt an        → automatischer Quellenwechsel: dieselbe Endadresse
                                                                                      bleibt anonym (keine Typprobe, kein Abruf mit Cookie)
 Gegenkontrollen (dieselben Daten):
@@ -390,7 +390,8 @@ def verdict(res):
             if exp == 'reject':
                 after = [r for r in kadri_rows(case, s['step'])]
                 i401 = next((i for i, r in enumerate(after) if r['status'] == 401), None)
-                why = ' / '.join(t for _, t in s['texts'])
+                # Grund sichtbar im Hinweis oder – im Direktmodus am Original der Seite – im Controllerzustand (Diagnose)
+                why = ' / '.join([t for _, t in s['texts']] + [(s.get('ctl') or {}).get('why') or ''])
                 if case == 'R-fallback':
                     w = [r for r in after if r['host'] == 'W']
                     check('%s: automatischer Quellenwechsel auf die anonym erreichte Endadresse W/end bleibt anonym – keine Typprobe, 0 Kadri-Abrufe mit Cookie, Ablehnung sichtbar (%s)'
@@ -400,7 +401,7 @@ def verdict(res):
                     continue
                 check('%s: Ablehnung vor dem ersten angemeldeten Abruf – kein eigener Player, 0 Kadri-Abrufe mit Cookie, nach der 401 kein weiterer Kadri-Abruf, Grund sichtbar (%s; 401 nach %s s, Hinweis nach %s s)'
                       % (name, why[:120], s.get('t401'), s['texts'][0][0] if s['texts'] else None),
-                      not s['own'] and s['kadriCookie'] == 0 and i401 is not None and i401 == len(after) - 1 and 'HTTP 401' in why,
+                      not s['own'] and s.get('mainSrc') != 'blob' and s['kadriCookie'] == 0 and i401 is not None and i401 == len(after) - 1 and 'HTTP 401' in why,
                       dict(chain=s['chain'], texts=s['texts']))
                 continue
             seeks = s.get('seeks') or []

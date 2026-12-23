@@ -20,9 +20,9 @@ Sprungprüfung (je Fall vorwärts und rückwärts an ungepufferte Stellen): Soll
 nach dem Sprung gezeigten Bild (requestVideoFrameCallback) – bei G1 aus der Bildnummer im Bild (Zeitmarke), sonst aus der
 Präsentationszeit. Toleranz 0,5 s plus die zwischen Landung und Bild verstrichene Wiedergabezeit. Kein Bild/keine
 Zeitmarke lesbar oder Ziel vorher gepuffert = INVALID (Messung trägt nicht), Bild klar daneben = FAIL (Playerfehler).
-  X1 fremd, CORS ohne lesbare Content-Range  X2 fremd ohne CORS    (ungeeignet: sichere Behandlung wie Variante B, ehrlicher Hinweis)
+  X1 fremd, CORS ohne lesbare Content-Range  X2 fremd ohne CORS    (die Seite darf nicht lesen: eigener Player, Kadris Hintergrund liest anonym)
 Vergleich: derselbe Prüfer gegen die Stände 638ba06 (natives Laden) und ad25493 (Variante B) – Klassen und Messwerte."""
-import collections, hashlib, http.server, json, os, threading, time
+import collections, hashlib, http.server, json, os, re, threading, time
 from pathlib import Path
 
 import h2c_media
@@ -42,7 +42,7 @@ CASES = {
     'A1': dict(file='vp_fs', page=CDN), 'A2': dict(file='vp_tail', page=WWW, cors='expose'), 'A3': dict(file='vp_frag', page=CDN),
     'B1': dict(file='avc_fs', page=CDN), 'B2': dict(file='avc_tail', page=WWW, cors='expose'), 'B3': dict(file='avc_frag', page=WWW, cors='expose'),
     'G1': dict(file='large', page=CDN),
-    'X1': dict(file='avc_fs', page=WWW, cors='plain', unsuitable=True), 'X2': dict(file='avc_fs', page=WWW, cors='none', unsuitable=True),
+    'X1': dict(file='avc_fs', page=WWW, cors='plain', bg=True), 'X2': dict(file='avc_fs', page=WWW, cors='none', bg=True),
 }
 LOG = []
 LOCK = threading.Lock()
@@ -69,7 +69,7 @@ class Srv(http.server.BaseHTTPRequestHandler):
         # Ohne Kennung: „unklar“ – nie geraten.
         ae = self.headers.get('Accept-Encoding', '')
         r = dict(cid=cid, t=time.time(), dest=self.headers.get('Sec-Fetch-Dest', ''), origin=bool(self.headers.get('Origin')),
-                 range=self.headers.get('Range', ''), ae=ae, sent=0, **kv)
+                 range=self.headers.get('Range', ''), ae=ae, sent=0, cookie=bool(self.headers.get('Cookie')), **kv)
         r['role'] = ('preflight' if kv.get('method') == 'OPTIONS' else 'element' if r['dest'] in ('video', 'audio') else
                      'unklar' if r['dest'] != 'empty' else 'probe' if r['range'] == 'bytes=0-4095' else 'resolve' if r['range'] == 'bytes=0-1' else 'ctl')
         with LOCK:
@@ -214,7 +214,7 @@ def verdict(res):
         check('%s: Kadris Hauptelement ohne Netzadresse als Quelle (Öffnen, Bedienung, Wiederöffnen)' % case, not any(r['kadriNetSrc']), dict(cls=r['cls'], net=r['net']))
     for case, r in res.items():
         c = CASES[case]
-        if 'error' in r or c.get('unsuitable'):
+        if 'error' in r:
             continue
         f = r.get('fn') or {}
         ok = (r['cls'] == 'eigener Player (blob/MediaSource)' and f.get('progress') and f.get('sound') and f.get('pause') and f.get('resume') and
@@ -243,8 +243,11 @@ def verdict(res):
         r = res.get(case)
         if not r or 'error' in r:
             continue
-        check('%s ungeeignete Quelle (%s): kein eigener Netzweg, sichere Behandlung (Spiegel bzw. Hinweis), Grund sichtbar, 0 kontrollierte Bereichsabrufe nach der Ablehnung' % (case, CASES[case]['cors']),
-              not r['cls'].startswith('eigener Player') and (r['net'].get('ctl') or {}).get('n', 0) <= 1 and bool(r.get('hint')), r)
+        mine = [e for e in LOG if e['cid'].startswith(case + '-') and e['role'] in ('probe', 'ctl')]
+        page, bg = [e for e in mine if e['origin']], [e for e in mine if not e['origin']]
+        check('%s für die Seite nicht lesbar (%s): der Hintergrund liest anonym (0 Cookies), nur begrenzte Bereiche; die Seite fragt je Öffnen höchstens zweimal vergeblich' % (case, CASES[case]['cors']),
+              len(bg) > 2 and len(page) <= 4 and not any(e['cookie'] for e in mine) and all(re.fullmatch(r'bytes=\d+-\d+', e['range']) for e in bg),
+              dict(seite=len(page), hintergrund=len(bg), cookies=sum(e['cookie'] for e in mine)))
     print('TABELLE Fall | Klasse | Start s | Fortschritt | Ton | Pause | Weiter | +10 | −10 | Sprung ungepuffert (ms) | Schließen | Wiederöffnen | Puffer s | Abrufe Kadri | Bytes Kadri gesendet | Bytes gelesen | Datei', flush=True)
     yn = lambda v: '–' if v is None else ('ja' if v else 'nein')
     for case, r in res.items():

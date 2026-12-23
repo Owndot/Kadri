@@ -234,7 +234,7 @@ def state(pg):
     k = kadri(pg)
     m = k.get('main') or {}
     return dict(src=m.get('src'), obj=m.get('obj'), t=m.get('t'), paused=m.get('paused'), w=m.get('w'),
-                ctl=ctlstats(k), ind=(k.get('ind') or {}).get('text'), toast=(k.get('toast') or {}).get('text'))
+                ctl=ctlstats(k), ind=(k.get('ind') or {}).get('text'), toast=(k.get('toast') or {}).get('text'), direct=(k.get('vp') or {}).get('d') if (k.get('vp') or {}).get('up') else '')
 
 
 def watch(pg, secs, seen):
@@ -419,9 +419,12 @@ def nonative(r):
 
 
 def safe_end(r):
-    """sicher behandelt: kein eigener Netzweg; Spiegelung (Grund sichtbar) oder Hinweis"""
+    """sicher behandelt: kein eigener Netzweg mehr. Entweder bedient Kadri das weiterlaufende Original der Seite
+    (Direktmodus, src/165 – dort lädt weiterhin nur das Element der Seite) oder Spiegelung oder Hinweis"""
     f = r.get('final') or {}
     hints = ' '.join((r['seen'].get('ind') or []) + (r['seen'].get('toast') or []))
+    if f.get('direct'):   # Kadris eigenes Element liegt still daneben: kein Bild, angehalten
+        return bool(f.get('paused')) and not f.get('w'), hints
     return f.get('src') != 'blob' and (bool(f.get('obj')) or bool(hints)), hints
 
 
@@ -440,19 +443,19 @@ def verdict(res):
         ok_end, hints = safe_end(r)
         # Grund aus dem letzten Controllerzustand oder – schließt der Player danach (Original schon angehalten, src/170
         # useCapture) – aus dem sichtbaren Hinweis
-        body = (((last.get('state') == 'abgelehnt' and txt in last.get('why', '')) or (txt and txt in hints)) and ok_end)
+        body = (((last.get('state') == 'abgelehnt' and txt in last.get('why', '')) or (txt and txt in hints) or (r.get('final') or {}).get('direct')) and ok_end)
         if CASES[case].get('after'):
-            guarded('%s (nach erfolgreichem Start): abgelehnt (%s), danach kein ungeschützter Rückfall – Spiegelung bzw. Hinweis mit Grund' % (case, txt or 'Netzfehler'),
+            guarded('%s (nach erfolgreichem Start): abgelehnt (%s), danach kein ungeschützter Rückfall – Original der Seite bedient, Spiegelung bzw. Hinweis mit Grund' % (case, txt or 'Netzfehler'),
                     body, r.get('startedBeforeArm') and r.get('jump'),
                     dict(last=last, final=r.get('final'), hints=hints, afterArm=r.get('afterArm')), why='Start vor dem Fehler nicht erreicht')
         else:
-            check('%s: abgelehnt (%s), kein ungeschützter Rückfall – Spiegelung bzw. Hinweis mit Grund' % (case, txt),
+            check('%s: abgelehnt (%s), kein ungeschützter Rückfall – Original der Seite bedient, Spiegelung bzw. Hinweis mit Grund' % (case, txt),
                   body, dict(last=last, final=r.get('final'), hints=hints, net=r['net']))
     if 'E12' in res:
         m = res['E12']
-        check('E12: abweichende Dauer trotz identischer Adresse, nur Spiegelung',
+        check('E12: abweichende Dauer trotz identischer Adresse, nie als eigener Player – Kadri bedient das Original der Seite',
               nonative(m) and m['net'].get('ctl', {}).get('n', 0) > 0 and
-              m['final'].get('obj') and m['final'].get('src') != 'blob')
+              bool(m['final'].get('direct')) and safe_end(m)[0], m.get('final'))
     e2 = res.get('E2')
     if e2:
         v2 = [e for e in LOG if e['cid'].startswith('E2-') and e.get('v2')]
@@ -514,8 +517,8 @@ def verdict(res):
     l1 = res.get('L1')
     if l1:
         cook = sum(v['cookie'] for k, v in l1['net'].items() if k != 'native')
-        check('L1 angemeldete MP4 fremder Origin: 0 angemeldete Kadri-Abrufe (keine Cookie-Abrufe, kein Hintergrundabruf), kein eigener Netzweg, Hinweis',
-              cook == 0 and (l1['net'].get('bg') or {}).get('n', 0) == 0 and safe_end(l1)[0], l1['net'])
+        check('L1 angemeldete MP4 fremder Origin: 0 angemeldete Kadri-Abrufe (höchstens eine Probe im Hintergrund, ohne Cookie), kein eigener Netzweg, Original der Seite bedient',
+              cook == 0 and (l1['net'].get('bg') or {}).get('n', 0) <= 1 and safe_end(l1)[0] and bool((l1.get('final') or {}).get('direct')), dict(net=l1['net'], final=l1.get('final')))
     l2 = res.get('L2')
     if l2:
         f = l2.get('final') or {}

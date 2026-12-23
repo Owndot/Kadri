@@ -101,7 +101,7 @@ def start(ctx, name, q=''):
     return pg, f
 
 
-def functions(ctx):
+def functions(ctx, sw):
     pg, f = start(ctx, 'fn')
     if not real_tap(pg):
         return invalid('F Tipp zugestellt')
@@ -128,6 +128,14 @@ def functions(ctx):
     time.sleep(0.6); fit1 = st(f)['o']['fit']
     check('F Bildanordnung am Original umschaltbar', fit1 != fit0 or bool(st(f)['ind'] or st(f)['toast']), [fit0, fit1, st(f)['ind'], st(f)['toast']])
     # Hinweis sichtbar über dem Bild
+    # Diagnose über das Kadri-Symbol: mit echtem Klick bedienbar, obwohl das Original in der obersten Ebene liegt
+    sw.evaluate("async () => { const [t] = await chrome.tabs.query({ active: true, currentWindow: true }); await chrome.tabs.sendMessage(t.id, { t: 'kadri-menu' }, { frameId: 0 }); }")
+    ok = until(lambda: f.evaluate('() => !!%s.querySelector(".diag textarea")' % R), 6)
+    txt = f.evaluate('() => %s.querySelector(".diag textarea").value' % R) if ok else ''
+    hit = f.evaluate('() => { const r = %s, b = r.querySelector(".diag .dfull").getBoundingClientRect(), e = r.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!e && !!e.closest(".diag"); }' % R) if ok else False
+    line = [x for x in txt.split('\n') if x.startswith('Direktmodus') or x.startswith('Player:')]
+    check('F Diagnose liegt über dem Bild und nennt den Direktmodus', ok and hit and any('Spulen frei' in x for x in line), dict(oben=hit, zeilen=line))
+    f.evaluate('() => %s.querySelector(".diag").remove()' % R)
     # Wiederholen am Ende
     tap(f, 'Wiederholen'); time.sleep(0.3)
     f.evaluate('() => { document.getElementById("v").currentTime = 118.5; }')
@@ -229,7 +237,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1,MAP *.kadri-c.test 127.0.0.1', '--no-proxy-server',
                                        '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN, FRAME))])
-    for n, fn in (('F', functions), ('G', intrude), ('W', switch), ('I', framed), ('H', lambda c: helper_volume(c, sw))):
+    for n, fn in (('F', lambda c: functions(c, sw)), ('G', intrude), ('W', switch), ('I', framed), ('H', lambda c: helper_volume(c, sw))):
         if not ONLY or n in ONLY:
             try:
                 fn(ctx)
