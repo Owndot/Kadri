@@ -112,6 +112,8 @@ def observe(pg, server, intents, path, label, action):
     else:
         C.check(label + ' beide Stufen', quality and {'180p', '360p', 'Automatisch'} <= menu(pg).keys())
     if quality:
+        before = (U.kadri(pg).get('main') or {}).get('t')
+        changed = time.monotonic()
         low = pick(pg, '180p')
         until = time.monotonic() + 6
         while low and time.monotonic() < until:
@@ -119,6 +121,9 @@ def observe(pg, server, intents, path, label, action):
                 break
             pg.wait_for_timeout(150)
         C.check(label + ' manuell 180p', low and (U.kadri(pg).get('main') or {}).get('w') == 320)
+        after = (U.kadri(pg).get('main') or {}).get('t')
+        C.check(label + ' Position beim Stufenwechsel', before is not None and after is not None and
+                before - .6 <= after <= before + time.monotonic() - changed + .6, [before, after])
         U.click(pg, 'Mehr')
         pg.wait_for_timeout(400)
     C.check(label + ' kein automatischer Intent', not intents)
@@ -149,8 +154,8 @@ def run(pg, server, path, label):
 
     cdp.on('Network.requestWillBeSent', request)
     if label == 'B':
-        pg.evaluate('p=>selectPost(p)', '/a/show.mp4')
-        observe(pg, server, intents, '/a/show.mp4', 'Vor B', 'close')
+        pg.evaluate('p=>selectPost(p)', '/a/index.m3u8')
+        observe(pg, server, intents, '/a/index.m3u8', 'Vor B', 'close')
     pg.evaluate('p=>selectPost(p)', path)
     if label == 'A':
         observe(pg, server, intents, path, label, 'close')

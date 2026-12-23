@@ -29,7 +29,7 @@ const s040 = src('040-quellen-netzwerk.js'), s045 = src('045-media-source.js');
 const helpers = slice(s045, '  const MEDIA_LIMITS = ', '  const MEDIA_KINDS') + slice(s045, '  function mediaUrlOk(', '  // Typ aus Pfad') +
   'const DASH_ROOT_RE = ' + /const DASH_ROOT_RE = (\/.*\/);/.exec(s040)[1] + ';\n' + slice(s040, '  function mediaProbeType(', '  // H2 P2-1');
 const MOD = src('127-player-mp4.js');
-const EXPORTS = ['MP4C', 'Mp4Ctl', 'm4session', 'mp4cSupported', 'm4moov', 'm4box', 'm4top', 'm4timeline', 'm4plan', 'm4runs', 'm4frag', 'm4init', 'm4chunk', 'm4moof', 'm4sniff', 'Mp4Reject'];
+const EXPORTS = ['MP4C', 'Mp4Ctl', 'm4session', 'mp4cSupported', 'm4moov', 'm4box', 'm4top', 'm4timeline', 'm4plan', 'm4runs', 'm4frag', 'm4init', 'm4chunk', 'm4moof', 'm4sniff', 'Mp4Reject', 'wmHeader', 'wmPlan', 'wmClusters'];
 
 class FakeURL extends URL {
   static createObjectURL(ms) { const u = 'blob:https://site.test/' + (++FakeURL.n); FakeURL.map.set(u, ms); return u; }
@@ -225,6 +225,37 @@ async function main() {
 
   // ---------- P: beschädigte Strukturen (Parser direkt, auf dem echten moov) ----------
   const M = load({});
+  // Unabhängig vom Browserprofil: jede Indexgruppe der echten Testdatei
+  // einschließlich des letzten Opus-Blocks sowie gezielte Strukturfehler.
+  const wm = media('clip.webm');
+  const readWM = (d) => M.wmHeader(d.subarray(0, M.MP4C.head), d.length);
+  const infoWM = readWM(wm), cues = wm.subarray(infoWM.cues), planWM = M.wmPlan(cues, infoWM);
+  check('W VP9 und Opus, lückenlose Clustergruppen und vollständiges Ende', infoWM.video && infoWM.audio &&
+    planWM.length > 1 && planWM.at(-1).hi === infoWM.cues &&
+    planWM.every(g => M.wmClusters(wm.subarray(g.lo, g.hi), g, infoWM).length === g.hi - g.lo));
+  function rejectWM(name, fn) {
+    let rejected = false;
+    try { fn(); } catch (e) { rejected = e instanceof M.Mp4Reject; }
+    check('W Ablehnung: ' + name, rejected);
+  }
+  const header = wm.slice(0, M.MP4C.head);
+  function altered(tag, replacement) {
+    const pos = Buffer.from(header).indexOf(Buffer.from(tag));
+    if (pos < 0) throw Error('WebM-Testfeld fehlt');
+    const changed = header.slice();
+    changed.set(replacement, pos);
+    return M.wmHeader(changed, wm.length);
+  }
+  rejectWM('fremder Dokumenttyp', () => altered('webm', [0]));
+  rejectWM('unbekannter Videocodec', () => altered('V_VP9', [0]));
+  rejectWM('defekter Opus-Kopf', () => altered('OpusHead', [0]));
+  rejectWM('ContentEncodings statt CodecPrivate', () => altered([0x63, 0xa2], [0x6d, 0x80]));
+  rejectWM('abweichende Segmentlänge', () => M.wmHeader(header, wm.length + 1));
+  rejectWM('unvollständige Cues', () => M.wmPlan(cues.subarray(0, cues.length - 1), infoWM));
+  rejectWM('fremde Spur im Index', () => M.wmPlan(cues, { ...infoWM, video: infoWM.audio }));
+  const g = planWM[0], cluster = wm.slice(g.lo, g.hi);
+  rejectWM('anderes Sprungziel', () => M.wmClusters(cluster, { ...g, t: g.t + 0.1 }, infoWM));
+  rejectWM('abgeschnittenes Cluster', () => M.wmClusters(cluster.subarray(0, cluster.length - 1), g, infoWM));
   const topOf = (d, t) => boxes(d, 0, d.length).find((b) => b.t === t);
   const parse = (d) => {   // wie open(): moov als eigener Puffer
     const mv = topOf(d, 'moov'), md = d.slice(mv.s, mv.e);
