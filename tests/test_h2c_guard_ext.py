@@ -423,8 +423,8 @@ def safe_end(r):
     (Direktmodus, src/165 – dort lädt weiterhin nur das Element der Seite) oder Spiegelung oder Hinweis"""
     f = r.get('final') or {}
     hints = ' '.join((r['seen'].get('ind') or []) + (r['seen'].get('toast') or []))
-    if f.get('direct'):   # Kadris eigenes Element liegt still daneben: kein Bild, angehalten
-        return bool(f.get('paused')) and not f.get('w'), hints
+    if f.get('direct'):   # Kadris eigenes Element liegt still daneben: keine Netzadresse, kein Bild, keine laufende Zeit
+        return f.get('src') in ('', 'blob') and not f.get('w') and not f.get('t') and (f.get('src') == '' or bool(f.get('paused'))), hints
     return f.get('src') != 'blob' and (bool(f.get('obj')) or bool(hints)), hints
 
 

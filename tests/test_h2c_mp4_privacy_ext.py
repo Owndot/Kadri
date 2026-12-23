@@ -10,7 +10,7 @@ Quellen tragen Geheimnisse in Pfad und Abfrage (sig=SECRET-…, token=…). Gepr
   Diagnose   anonymisierte Fassung ohne Hosts, Ports, Pfade, Abfragen, Token, Dateinamen; der Zustand des kontrollierten
              Wegs steht darin („MP4 kontrolliert: …“), die Vollfassung enthält Adressteile (Kontrolle des Tests)
 Abläufe: P1 gleiche Origin, kontrolliert gespielt (blob:) · P2 Ablehnung: HLS-Liste statt MP4 (Hinweis mit Grund) ·
-P3 Fehler nach dem Start (Content-Range verschoben → Spiegelung/Hinweis) · P4 fremde Quelle ohne CORS (kontrolliert über den Hintergrund)
+P3 Fehler nach dem Start (Content-Range verschoben → Bedienung am Original der Seite) · P4 fremde Quelle ohne CORS (kontrolliert über den Hintergrund)
 Kontrollen: K0 negativ – frisches Profil vor jeder Kadri-Aktion: Speicher ohne Treffer; K1 positiv (synthetisch) – ein
 Kanarienwert mit Adresse und Token im Erweiterungsspeicher wird vom selben Suchmuster gefunden, danach entfernt."""
 import http.server, json, os, re, threading, time
@@ -173,7 +173,7 @@ def run(ctx, sw):
         time.sleep(5)
         k = kadri(pg)
         now = [x for x in ((k.get('ind') or {}).get('text'), (k.get('toast') or {}).get('text')) if x]
-        r = dict(src=(k.get('main') or {}).get('src'), started=dt is not None, texts=list(dict.fromkeys(texts(pg) + now)), menu=dl_menu(pg) if k.get('vp') else None)
+        r = dict(src=(k.get('main') or {}).get('src'), started=dt is not None, direct=(k.get('vp') or {}).get('d') or '', texts=list(dict.fromkeys(texts(pg) + now)), menu=dl_menu(pg) if k.get('vp') else None)
         try:
             r['anon'], full = anon_diag(sw, pg)
             r['fullHasAddr'] = bool(re.search(r'kadri-a\.test|priv-', full))
@@ -195,7 +195,7 @@ def run(ctx, sw):
         pg.goto('about:blank'); time.sleep(0.5)
     exp = {'P1': ('kontrolliert gespielt', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine']),
            'P2': ('Ablehnung HLS statt MP4, Grund sichtbar', lambda r: r['src'] != 'blob' and any('HLS-Liste statt MP4' in t for t in r['texts'] + [r['ctlLine']])),
-           'P3': ('Fehler nach Start, Grund sichtbar', lambda r: r['started'] and any('Content-Range' in t for t in r['texts'] + [r['ctlLine']])),
+           'P3': ('Fehler nach Start, Grund sichtbar', lambda r: (r['started'] or r['direct']) and any('Content-Range' in t for t in r['texts'] + [r['ctlLine']])),
            'P4C': ('fremd mit CORS, Menü-Kontrolle', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine']),
            'P4': ('fremd ohne CORS, über den Hintergrund gespielt', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine'] and 'hintergrund' in r['ctlLine'])}
     for case, (label, pre) in exp.items():
