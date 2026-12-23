@@ -172,6 +172,31 @@
       port.onDisconnect.addListener(() => fin(''));
       try { port.postMessage({ t: 'req', purpose: 'media-type-probe', url: String(url || '') }); } catch (e) { fin(''); }
     });
+    // Medienleser (src/040 bgMedia): ein Bereich (a–b) oder eine kleine ganze Ressource (whole) einer Medienadresse, die das
+    // Dokument selbst nicht lesen darf (keine CORS-Freigabe). Anonym, begrenzt, fester Vertrag im Hintergrund. Ergebnis:
+    // { status, url, redirected, h: Kopfzeilen, bytes } – sonst Fehler mit .code ('timeout', 'network', 'aborted', …).
+    const mediaRange = (o, signal) => new Promise((resolve, reject) => {
+      let port = null, done = false, head = null, size = 0;
+      const chunks = [];
+      const fin = (f, x) => { if (done) return; done = true; if (signal) signal.removeEventListener('abort', cut); try { port && port.disconnect(); } catch (e) {} f(x); };
+      const bad = (code, msg) => fin(reject, Object.assign(new Error(msg || code), { code: code }));
+      const cut = () => bad('aborted', 'abgebrochen');
+      if (signal && signal.aborted) { cut(); return; }
+      if (signal) signal.addEventListener('abort', cut, { once: true });
+      try { port = api.runtime.connect({ name: 'kadri-xhr' }); } catch (e) { bad('protection', 'keine Verbindung'); return; }
+      port.onMessage.addListener((m) => {
+        if (!m || done) return;
+        if (m.t === 'range') head = m;
+        else if (m.t === 'chunk' && head) { const u8 = fromB64(m.b); chunks.push(u8); size += u8.length; }
+        else if (m.t === 'done' && head) {
+          const all = new Uint8Array(size); let at = 0;
+          chunks.forEach((c) => { all.set(c, at); at += c.length; });
+          fin(resolve, { status: head.status, url: head.finalUrl, redirected: !!head.redirected, h: head.h || {}, bytes: all });
+        } else if (m.t === 'error') bad(m.timeout ? 'timeout' : typeof m.code === 'string' ? m.code : 'network', m.msg);
+      });
+      port.onDisconnect.addListener(() => bad('protection', 'getrennt'));
+      try { port.postMessage({ t: 'req', purpose: 'media-range', url: String(o.url || ''), a: o.a, b: o.b, whole: o.whole === true, pin: o.pin === true, noref: o.noref === true }); } catch (e) { bad('protection', 'senden'); }
+    });
     // H2 P2-1: Medienabruf-Eingrenzung eines Players (src/170). Eigener Port „kadri-scope“; der Hintergrund setzt für
     // den Tab des Absenders Medienabrufe nur auf die gemeldeten Adressen frei und entfernt die Regeln, sobald der Port
     // endet. set(urls) → Promise<bool> (true erst nach bestätigten Regeln); close(); onLost(f): Eingrenzung endgültig
@@ -241,7 +266,7 @@
         onLost: (f) => { lost = f; },
       };
     };
-    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaScope: mediaScope };
+    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaRange: mediaRange, mediaScope: mediaScope };
     try {
       api.runtime.onMessage.addListener((m) => {
         if (m && m.t === 'kadri-src' && typeof KADRI_HOOKS.onSrc === 'function') { try { KADRI_HOOKS.onSrc(m.u, m.k); } catch (e) {} }

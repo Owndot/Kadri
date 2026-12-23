@@ -409,6 +409,80 @@ function typeProbeNote(key, type) {
 }
 const typeProbeRequest = (m) => ({ t: 'req', purpose: 'media-type-probe', url: typeof m.url === 'string' ? m.url : '', method: 'GET', anonymous: false,
   headers: { Range: 'bytes=0-' + (TYPE_PROBE_BYTES - 1) }, timeout: TYPE_PROBE_TIMEOUT_MS, responseType: '' });
+// ---------- Medienleser (Zweck media-range, src/040 bgMedia) ----------
+// Viele Medienserver geben ihre Antworten nicht per CORS frei (oder nennen Content-Range nicht in
+// Access-Control-Expose-Headers). Das Videoelement der Seite spielt sie trotzdem, das Inhaltsskript kann sie nicht lesen.
+// Der Hintergrund liest sie mit dem bestehenden Hostrecht – fester Vertrag, nichts vom Absender außer Adresse, Bereich und
+// zwei Schaltern:
+//  - immer anonym (credentials 'omit', Regel 80 entfernt zusätzlich Cookie/Authorization auf jedem Schritt); nie Sitzung
+//  - nur GET, nur http(s), ein https-Dokument liest nichts über http (wie der Browser: keine gemischten Inhalte)
+//  - Absender: Inhaltsskript dieser Erweiterung in einem aktiven Dokument eines Tabs (senderDocument)
+//  - eigenes Netz gesperrt wie bei jeder Anfrage (guard vorab, NET_RULES auf jeder Weiterleitung)
+//  - Bereich höchstens RANGE_MAX; ganze Ressource (HLS-Liste oder -Stück) höchstens WHOLE_MAX; danach Abbruch
+//  - pin: Folgeabrufe einer festgelegten Endadresse folgen keiner Weiterleitung
+//  - Referer höchstens die Origin des Dokuments (wie die Standardrichtlinie des Browsers bei fremden Zielen); die
+//    Erweiterungskennung (Origin-Kopfzeile chrome-extension://…) geht nicht hinaus – das Videoelement sendet auch keine
+//  - Antwort: nur Status, Endadresse und sechs feste Kopfzeilen, dazu höchstens die angeforderten Bytes
+const RANGE_MAX = 2 << 20, WHOLE_MAX = 24 << 20, RANGE_HEAD_MAX = 4096, RANGE_TIMEOUT_MS = 15000;
+const RANGE_HEADERS = ['content-type', 'content-range', 'content-length', 'content-encoding', 'etag', 'last-modified'];
+// → fester Auftrag oder null (ungültiger Bereich)
+function mediaRangeRequest(m) {
+  const whole = m.whole === true, a = m.a, b = m.b;
+  if (!whole && !(Number.isSafeInteger(a) && Number.isSafeInteger(b) && a >= 0 && b >= a && b - a < RANGE_MAX)) return null;
+  return { t: 'req', purpose: 'media-range', url: typeof m.url === 'string' && m.url.length <= 8192 ? m.url : '', method: 'GET', anonymous: true,
+    headers: whole ? {} : { Range: 'bytes=' + a + '-' + b }, timeout: whole ? 2 * RANGE_TIMEOUT_MS : RANGE_TIMEOUT_MS, responseType: '',
+    whole, a: whole ? 0 : a, max: whole ? WHOLE_MAX : b - a + 1, pin: m.pin === true, noref: m.noref === true };
+}
+// → Grund, wenn der Medienleser nicht tätig werden darf; sonst ''. (Nach guard.)
+function mediaRangeRefusal(m, sender) {
+  const d = senderDocument(sender);
+  if (!d) return 'kein Dokument';
+  const u = new URL(m.url);
+  if (u.username || u.password) return 'Zugangsdaten in der Adresse';
+  if (d.protocol === 'https:' && u.protocol !== 'https:') return 'gemischter Inhalt';
+  return '';
+}
+// Referer (nur Origin des Dokuments, nur an diese Origin des Ziels) setzen und die Origin-Kopfzeile entfernen – beides nur
+// während der Kopfphase dieser einen Anfrage (headerGate), nur für Kadris eigene GET-Anfragen.
+async function mediaRangeRules(url, from, noref) {
+  const ids = [nextRule++, nextRule++];
+  if (nextRule > 899990) nextRule = 1000;
+  const own = () => Object.assign({ requestMethods: ['get'] }, OWN());
+  const add = [{ id: ids[0], priority: 1, action: { type: 'modifyHeaders', requestHeaders: [{ header: 'origin', operation: 'remove' }] },
+    condition: Object.assign({ urlFilter: '|http' }, own()) }];
+  if (!noref) {
+    add.push({ id: ids[1], priority: 1, action: { type: 'modifyHeaders', requestHeaders: [{ header: 'referer', operation: 'set', value: new URL(from).origin + '/' }] },
+      condition: Object.assign({ urlFilter: '|' + new URL(url).origin + '/' }, own()) });
+  }
+  await api.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids, addRules: add });
+  return ids;
+}
+// Antwort lesen: Körper nur bei Teilantwort (206) – bei vollständiger Antwort (200) auf einen Bereich ab 0 höchstens der
+// Anfang (Typerkennung), sonst nur bei whole. Nie mehr als m.max Bytes; danach wird die Übertragung abgebrochen.
+async function mediaRangeRead(res, m, ac, post) {
+  const h = {};
+  RANGE_HEADERS.forEach((k) => { const v = res.headers.get(k); if (typeof v === 'string' && v.length <= 512) h[k] = v; });
+  const head = { t: 'range', status: res.status, finalUrl: res.url || m.url, redirected: !!res.redirected, h };
+  const max = res.status === 206 || (m.whole && res.status === 200) ? m.max : res.status === 200 && m.a === 0 && !m.whole ? Math.min(m.max, RANGE_HEAD_MAX) : 0;
+  post(head);
+  let n = 0;
+  if (max && res.body && !(+(res.headers.get('content-length') || 0) > max && (m.whole || res.status === 206))) {
+    const rd = res.body.getReader();
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done || !value) break;
+      if (n + value.length > max) {
+        if (m.whole || res.status === 206) { post({ t: 'error', timeout: false, msg: 'Antwort zu groß', code: 'limit' }); ac.abort(); return; }
+      }
+      const part = value.subarray(0, max - n);
+      for (let i = 0; i < part.length; i += 524288) post({ t: 'chunk', b: b64(part.subarray(i, i + 524288)) });
+      n += part.length;
+      if (n >= max && !m.whole) break;   // (ganze Ressource: weiterlesen, ob noch etwas kommt – nie unbemerkt abschneiden)
+    }
+  } else if (max) { post({ t: 'error', timeout: false, msg: 'Antwort zu groß', code: 'limit' }); ac.abort(); return; }
+  post({ t: 'done', n });
+  try { ac.abort(); } catch (e) {}   // Rest einer nicht angeforderten Übertragung beenden
+}
 // ---------- Sitzungsgrenze aller Brückenzwecke (H1: P2-2, P3-2; H1-Abschluss: Ablehnung statt anonymem Ersatz) ----------
 // Eine einzige Stelle entscheidet, ob eine Anfrage die Browsersitzung (Cookies, HTTP-Anmeldung) mitnimmt.
 // Einstufung jeder Anfrage VOR dem ersten Abruf (Vertrag H1-Abschluss):
@@ -567,6 +641,8 @@ api.runtime.onConnect.addListener((port) => {
     started = true;
     const probe = m.purpose === 'media-type-probe';
     if (probe) m = typeProbeRequest(m);   // fester Vertrag, nichts vom Absender übernehmen
+    const range = m.purpose === 'media-range';
+    if (range) { m = mediaRangeRequest(m); if (!m) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Bereich', code: 'guard' }); return; } }
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
     const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
     // H1-Vertragsabschluss: Wunsch unverändert erfassen, BEVOR guard oder eine andere Prüfung etwas deutet (Audit 619d387 #1).
@@ -575,6 +651,7 @@ api.runtime.onConnect.addListener((port) => {
     // beides vor dem ersten Abruf und vor jeder Regeländerung.
     let no = guard(m, from), code = no ? 'guard' : '';
     if (!no && probe) { no = typeProbeRefusal(m, port.sender, from); if (no) code = 'session'; }
+    if (!no && range) { no = mediaRangeRefusal(m, port.sender); if (no) code = 'guard'; }
     if (!no) { no = sessionContractRefusal(m, wish, port.sender); if (no) code = 'session'; }
     // Zentrale Sitzungsgrenze (H1): Sitzung nur nach sessionAllowed (zweite Auswertung derselben Regeln)
     const session = !no && sessionAllowed(m, wish, port.sender);
@@ -594,15 +671,15 @@ api.runtime.onConnect.addListener((port) => {
     Object.keys(headers).forEach((k) => {
       if (k.toLowerCase() === 'referer') { ref = String(headers[k] || ''); delete headers[k]; } else if (CRED_HEADERS.test(k)) delete headers[k];
     });
-    let release = null, allowId = 0, headersChanged = false, sent = false;
+    let release = null, allowId = 0, headersChanged = false, sent = false, rangeIds = [];
     const resetHeaders = async () => {
       if (!release) return;
       const unlock = release; release = null;
       try {
         if (!headersChanged) { unlock(true); return; }
-        const removeRuleIds = [rule, allowId].filter(Boolean);
+        const removeRuleIds = [rule, allowId].concat(rangeIds).filter(Boolean);
         if (removeRuleIds.length) await api.declarativeNetRequest.updateSessionRules({ removeRuleIds });
-        rule = 0; allowId = 0;
+        rule = 0; allowId = 0; rangeIds = [];
         credSites.clear();
         await stripUpdate();
         unlock(true);
@@ -616,7 +693,7 @@ api.runtime.onConnect.addListener((port) => {
     try {
       if (m.timeout > 0) tm = setTimeout(() => { timedOut = true; ac.abort(); }, m.timeout);
       phaseTimer = setTimeout(() => { timedOut = true; ac.abort(); }, QUEUE_TIMEOUT_MS);
-      try { release = await headerGate.acquire(ac.signal, m.purpose === 'player-resolve' || probe); }
+      try { release = await headerGate.acquire(ac.signal, m.purpose === 'player-resolve' || probe || range); }
       finally { clearTimeout(phaseTimer); }
       phaseTimer = setTimeout(() => { timedOut = true; ac.abort(); }, HEADER_TIMEOUT_MS);
       if (ac.signal.aborted) throw new Error('abgebrochen');
@@ -625,12 +702,13 @@ api.runtime.onConnect.addListener((port) => {
       // (Prüfung oben hat es schon erlaubt: Seite liegt selbst dort) – nur genau diese Adresse, ohne Weiterleitung
       try { if (privateHost(new URL(m.url).hostname)) { allowId = await allowExact(m.url); if (!allowId) throw new Error('Freigabe'); } } catch (e) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Freigabe fehlt', code: 'protection' }); return; }
       if (session && m.site) { credSites.set(m.site, new URL(from).protocol); await stripUpdate(); }
+      if (range) rangeIds = await mediaRangeRules(m.url, from, m.noref);
       if (ref && /^https?:/i.test(ref)) { rule = await refererRule(m.url, ref); if (mediaReferrer(m.url, ref) && !rule) throw Object.assign(new Error('Referrer protection unavailable'), { kadriCode: 'protection' }); }
       if (ac.signal.aborted) throw new Error('abgebrochen');   // Abbruch während der Regelphase: nichts absenden
       sent = true;   // ab hier kann eine Anfrage hinausgehen; davor ist jeder Fehler ein Schutzfehler (Regeln nicht gesetzt)
       const res = await fetch(m.url, {
         method: m.method || 'GET', headers, body: m.dataB64 ? fromB64(m.dataB64) : m.data == null ? undefined : m.data,
-        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
+        credentials: session ? 'include' : 'omit', signal: ac.signal, redirect: probe || (range && m.pin) ? 'error' : 'follow', cache: 'no-store', referrerPolicy: 'no-referrer',
       });
       clearTimeout(phaseTimer); // body lifetime is governed only by the caller's timeout
       await resetHeaders();   // fetch resolved at final headers, before consuming the response body
@@ -645,6 +723,12 @@ api.runtime.onConnect.addListener((port) => {
       // Weiterleitung ins eigene Netz (öffentliche Adresse → Router …)? Antwort nicht herausgeben
       try { const fu = new URL(res.url || m.url); if (privateHost(fu.hostname) && fu.hostname !== new URL(m.url).hostname) { try { ac.abort(); } catch (e) {} post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung ins eigene Netz', code: 'boundary' }); return; } } catch (e) {}
       if (probe) { const type = await typeProbeRead(res, ac); typeProbeNote(probeKey, type); post({ t: 'type', type }); return; }
+      if (range) {
+        // https-Dokument: auch eine Weiterleitung auf unverschlüsseltes http liefert nichts (gemischter Inhalt)
+        if (from.startsWith('https:') && !String(res.url || m.url).startsWith('https:')) { ac.abort(); post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Weiterleitung auf http', code: 'boundary' }); return; }
+        await mediaRangeRead(res, m, ac, post);
+        return;
+      }
       // Der App-Auftrag wartet auf den Abschluss. Bei ignorierter Range
       // weder den Film puffern noch eine unvollständige Antwort bestätigen.
       if (m.purpose === 'player-resolve' && headers.Range === 'bytes=0-1') {

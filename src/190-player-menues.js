@@ -136,14 +136,14 @@
         const hgt = hls.levels[idx] && hls.levels[idx].height;
         lab = st.qualPinned === null ? (hgt ? 'Auto ' + hgt + 'p' : 'Auto') : (hgt ? hgt + 'p' : 'Stufe');
       } else if (st.cur && st.srcRes[st.cur]) lab = st.srcRes[st.cur] + 'p';
-      else if (vid.videoHeight) lab = vid.videoHeight + 'p';
+      else if (PIC().videoHeight) lab = PIC().videoHeight + 'p';
       const sp = bQual.querySelector('span');
       if (sp && sp.textContent !== lab) sp.textContent = lab;
     }
     function switchSource(u) {
       if (vp !== st || !playbackAllowed(u)) return;
-      const t = vid.currentTime;
-      st.expectDur = isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 0;   // muss gleich lang bleiben
+      const from = onOrig() ? orig : vid, t = from.currentTime;
+      st.expectDur = isFinite(from.duration) && from.duration > 0 ? from.duration : 0;   // muss gleich lang bleiben
       st.prevCur = st.cur;
       st.sources = [u].concat(st.sources.filter((x) => x !== u));
       st.idx = 0;

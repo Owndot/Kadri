@@ -859,20 +859,24 @@
   }
   // hooks: allowed(url) – gilt dieser Ladeschritt und ist die Adresse zulässig; onReady(); onFail(why, kind);
   // anonOnly – nur anonym (R1); onMode(endadresse, credentials) – festgelegter Modus nach der ersten Antwort;
+  // bg – gleich über den Hintergrund lesen (Dokument darf nicht, src/040 bgMedia); noteBg() – erst hier festgestellt;
   // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
   // registriert den Controller zuerst als gültigen Ladeschritt – allowed() ist schon beim ersten Abruf maßgeblich.
   class Mp4Ctl {
     constructor(v, url, hooks) {
       this.v = v; this.url = url; this.h = hooks || {};
       this.stats = { state: 'prüft', path: '', why: '', kind: '', requests: 0, read: 0, appended: 0, retries: 0, seeks: 0,
-        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '' };
+        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '', via: '' };
       this.dead = false; this.epoch = 0; this.ac = null; this.inflight = 0; this.final = ''; this.total = 0; this.val = null;
       // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller. anonOnly: der Aufrufer
       // kennt diese Adresse in diesem Öffnungsvorgang schon als anonym erreichte Endadresse (kein Rechtegewinn durch Wiederverwendung)
       // Zusätzlich die gemeinsame Entscheidung des Öffnungsvorgangs (session, m4session): ist sie schon anonym, gilt das von
       // Anfang an; vor jedem Abruf wird sie erneut gefragt (take).
       const g = this.h.session;
-      this.sess = m4sameOrigin(url) && !this.h.anonOnly && !(g && g.cred !== 'same-origin');
+      // Leseweg: fetch im Dokument, oder – ohne CORS-Freigabe – der anonyme Hintergrundleser. Der Wechsel geschieht höchstens
+      // einmal, nur beim ersten Abruf (vor jeder festgelegten Endadresse), und nimmt nie eine Sitzung mit.
+      this.bg = !!this.h.bg && !!bgMediaHook();
+      this.sess = !this.bg && m4sameOrigin(url) && !this.h.anonOnly && !(g && g.cred !== 'same-origin');
       this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
@@ -884,6 +888,14 @@
       if (!(hi > lo) || hi - lo > MP4C.range) throw m4no('Bereich ungültig', 'limit');
       for (let k = 0; ; k++) {
         try { return await this.range1(lo, hi, ep); } catch (e) {
+          // Dokument darf die Antwort nicht lesen (keine CORS-Freigabe, Content-Range nicht freigegeben, Ablehnung der
+          // Anfrage mit Origin-Kopfzeile): denselben Bereich über den Hintergrund lesen
+          if (e instanceof Mp4Reject && e.bgMay && !this.bg && bgMediaHook() && this.live(ep)) {
+            this.bg = true; this.final = ''; this.total = 0; this.val = null; this.sess = false; this.cred = 'omit';
+            if (this.h.session) this.h.session.lower('anonymer Abruf');
+            if (this.h.noteBg) this.h.noteBg(e.bgMay);
+            k--; continue;
+          }
           if (!(e instanceof Mp4Reject) || e.kind !== 'transient' || k >= MP4C.retries || this.retryLeft <= 0 || !this.live(ep)) throw e;
           this.retryLeft--; this.stats.retries++;
           await new Promise((r) => setTimeout(r, 400 * (k + 1) * (k + 1)));
@@ -903,6 +915,7 @@
       const g = this.h.session, tk = g ? g.take(target, cred === 'same-origin', first) : null;
       if (tk) cred = tk.cred;
       const settle = (fin, res) => { if (tk) g.settle(tk, fin, res); };
+      const bgMay = (e, why) => { if (first && !this.bg) e.bgMay = why; return e; };
       // If-Range getrennt von den Anmeldedaten: nur gleiche Origin (kein Preflight) und starker ETag
       if (!first && m4sameOrigin(target) && this.val && this.val.strong) headers['If-Range'] = this.val.etag;
       const ac = new AbortController();
@@ -913,15 +926,17 @@
       const drop = () => { try { if (r && r.body && !r.bodyUsed) r.body.cancel(); } catch (e) {} };
       try {
         try {
-          r = await f(target, { method: 'GET', headers: headers, credentials: cred, cache: 'no-store',
-            redirect: first ? 'follow' : 'error', mode: 'cors', signal: ac.signal });
+          r = this.bg ? await bgMedia(target, { a: lo, b: hi - 1, pin: !first }, ac.signal) :
+            await f(target, { method: 'GET', headers: headers, credentials: cred, cache: 'no-store',
+              redirect: first ? 'follow' : 'error', mode: 'cors', signal: ac.signal });
         } catch (e) {
           // ohne Antwort (CORS-Fehler, Netzfehler, Abbruch, Zeitüberschreitung): Verlauf unklar – nie wieder Sitzung
           settle('', null);
           if (first) this.cred = 'omit';
           if (timedOut) throw m4no('Zeitüberschreitung', 'transient');
           if (ac.signal.aborted || !this.live(ep)) throw m4abort();
-          throw first ? m4no('kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)', 'access') : m4no('Netzfehler', 'transient');
+          if (e && (e.code === 'timeout' || e.code === 'network' && !first)) throw m4no(e.code === 'timeout' ? 'Zeitüberschreitung' : 'Netzfehler', 'transient');
+          throw first ? bgMay(m4no('kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)', 'access'), 'kein CORS') : m4no('Netzfehler', 'transient');
         }
         // R1: erreichte Endadresse und ihr Modus – vor jeder Statusprüfung festhalten: gemeinsame Entscheidung (settle),
         // eigener Modus (gilt sofort auch für eine Wiederholung nach 503 an der Startadresse) und Meldung an den
@@ -936,7 +951,8 @@
           drop();
           if (r.status === 200) throw first ? m4no('Server liefert keine Teilbereiche (Range ignoriert)', 'range') : m4no('Quelle geändert (vollständige Antwort statt Teilbereich)', 'changed');
           if (r.status >= 500 || r.status === 408 || r.status === 429) throw m4no('Serverfehler (HTTP ' + r.status + ')', 'transient');
-          throw m4no('Zugriff abgelehnt (HTTP ' + r.status + ')', 'access');
+          const no = m4no('Zugriff abgelehnt (HTTP ' + r.status + ')', 'access');
+          throw (r.status === 401 || r.status === 403) && !m4sameOrigin(r.url || target) ? bgMay(no, 'HTTP ' + r.status) : no;
         }
         if (first) {
           const fin = r.url || target;
@@ -944,12 +960,14 @@
           this.final = fin;   // ab jetzt nur diese Adresse, ohne Weiterleitung
           this.cred = m4credAfter(cred, fin, r);   // R1: endgültig; kann nur sinken (nie mehr als beim ersten Abruf)
           this.stats.cred = this.cred === 'same-origin' ? 'sitzung' : 'anonym';
+          this.stats.via = this.bg ? 'hintergrund' : 'seite';
         } else if (r.url && r.url !== target) { drop(); throw m4no('Antwort von einer anderen Adresse', 'changed'); }
         const typ = (r.headers.get('Content-Type') || '').toLowerCase().split(';')[0].trim();
         if (/mpegurl/.test(typ)) { drop(); throw m4no('HLS-Liste statt MP4', 'hls'); }
         if (/dash\+xml/.test(typ)) { drop(); throw m4no('DASH-Manifest statt MP4', 'dash'); }
         const cr = r.headers.get('Content-Range');
-        if (!cr) { drop(); throw m4no('Teilbereichsangabe nicht lesbar (Content-Range ohne CORS-Freigabe)', 'access'); }
+        if (!cr) { drop(); throw m4sameOrigin(r.url || target) ? m4no('Teilbereichsangabe fehlt (Content-Range)', 'range') :
+            this.bg ? m4no('Teilbereichsangabe fehlt (Content-Range)', 'range') : bgMay(m4no('Teilbereichsangabe nicht lesbar (Content-Range ohne CORS-Freigabe)', 'access'), 'Content-Range nicht freigegeben'); }
         const m = /^bytes (\d{1,15})-(\d{1,15})\/(\d{1,15})$/.exec(cr.trim());
         if (!m) { drop(); throw m4no('Content-Range ungültig', 'range'); }
         const a = +m[1], b = +m[2], tot = +m[3];

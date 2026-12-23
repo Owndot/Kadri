@@ -101,30 +101,31 @@
     st.pipOk = !!bPip && (!META || IS_KADRI);
     function setPipAllowed(ok) {
       ok = !!ok && !!bPip && (!META || IS_KADRI);
-      st.pipOk = ok;
-      try { vid.disablePictureInPicture = !ok; } catch (e) {}
-      if (bPip) bPip.style.display = ok ? '' : 'none';
-      if (ok) return;
-      if (st.origNoPip === undefined) {
+      if ((!ok || st.mode === 'direct') && st.origNoPip === undefined) {
         st.origNoPip = !!orig.disablePictureInPicture;
         st.cleanup.push(() => { try { orig.disablePictureInPicture = st.origNoPip; } catch (e) {} });
       }
+      st.pipOk = ok;
+      try { PIC().disablePictureInPicture = !ok; } catch (e) {}
+      if (bPip) bPip.style.display = ok ? '' : 'none';
+      if (ok) return;
       try { orig.disablePictureInPicture = true; } catch (e) {}
-      if (pipIsOurs(vid)) { try { document.exitPictureInPicture().catch(() => {}); } catch (e) {} }
+      if (pipIsOurs(PIC())) { try { document.exitPictureInPicture().catch(() => {}); } catch (e) {} }
     }
     st.setPipAllowed = setPipAllowed;
     on(bPip, () => {
       if (!st.pipOk) return;
-      if (pipIsOurs(vid)) { document.exitPictureInPicture().catch(() => {}); return; }
+      const pic = PIC();
+      if (pipIsOurs(pic)) { document.exitPictureInPicture().catch(() => {}); return; }
       st.pipAt = Date.now();
       let pr;
-      try { vid.disablePictureInPicture = false; pr = vid.requestPictureInPicture(); } catch (e) { pr = Promise.reject(e); }
+      try { pic.disablePictureInPicture = false; pr = pic.requestPictureInPicture(); } catch (e) { pr = Promise.reject(e); }
       Promise.resolve(pr).then(() => { st.pipAt = Date.now(); }, () => { st.pipAt = 0; pipFallback(); });
     });
     const onPipEnter = () => { st.pipAt = Date.now(); st.fsStart = false; };
     const onPipLeave = () => { st.pipAt = Date.now(); };
-    vid.addEventListener('enterpictureinpicture', onPipEnter);
-    vid.addEventListener('leavepictureinpicture', onPipLeave);
+    picOn('enterpictureinpicture', onPipEnter);
+    picOn('leavepictureinpicture', onPipLeave);
     // Herunterladen: Teilen-Menü öffnen (z. B. YTDLnis) – der Player bleibt offen
     // Läuft eine echte Videodatei (MP4/WebM, kein Stream)? Dann lässt sie sich direkt speichern.
     const directUrl = () => (st.mode === 'own' && !st.hls && st.cur && /^https?:/i.test(st.cur) && !PLAYLIST_RE.test(st.cur) && !mediaIsDashManifest(st.cur)) ? st.cur : '';

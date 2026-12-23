@@ -142,7 +142,6 @@
       // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
       if (mediaProbeNoRange(u, openingSession())) {
         st.ctlWhy = 'Server liefert keine Teilbereiche (Range ignoriert)'; st.ctlFails = (st.ctlFails || 0) + 1;
-        showInd('Datei nicht kontrolliert abspielbar – ' + st.ctlWhy);
         tryNext(); return;
       }
       const rev = st.sourceRevision;
@@ -157,6 +156,9 @@
         // mit Sitzung an derselben Adresse. Eine neue Auswahl (Schließen, neuer Tipp) beginnt wieder bei der Seite.
         anonOnly: !!(st.anonFinals && st.anonFinals.has(u)),
         session: openingSession(),
+        // Dokument darf diese Quelle nicht lesen (keine CORS-Freigabe): gleich bzw. ab dem ersten Abruf über den Hintergrund
+        bg: mediaProbeViaBg(u, openingSession()) || bgFirst(u),
+        noteBg: (why) => { st.bgWhy = why; if (vp === st) noteBgOrigin(u); },
         onMode: (fin, cred) => {
           if (vp !== st || cred !== 'omit' || !m4sameOrigin(fin)) return;
           const s = st.anonFinals || (st.anonFinals = new Set());
@@ -164,11 +166,10 @@
         },
         onReady: () => { if (current()) commitOwnLoad(); },   // erst jetzt das Original anhalten (vorher läuft es weiter)
         noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
-        onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why].join('|'); },
+        onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why, s.via].join('|'); },
         onFail: (why) => {
           if (!current()) return;
           st.ctl = null; st.ctlWhy = why; st.ctlFails = (st.ctlFails || 0) + 1;
-          showInd('Datei nicht kontrolliert abspielbar – ' + why);
           tryNext();
         },
       });
@@ -216,6 +217,7 @@
           vid.readyState < 1 || !isFinite(vid.currentTime) || vid.ended) return;
       st.startTime = vid.currentTime;
     }
+    vid.addEventListener('seeking', rememberPosition);   // schon das Ziel: fällt die Quelle bei diesem Sprung aus, geht es dort weiter
     vid.addEventListener('seeked', rememberPosition);
     vid.addEventListener('timeupdate', rememberPosition);
     function tryNext() {
@@ -224,6 +226,7 @@
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
       ctlStop();
+      if (st.mode === 'direct') { st.leaveDirect(); st.holdOrig = !orig.paused; }   // andere Quelle gewählt: Original zurück an seinen Platz
       st.curViaSession = false;
       while (st.idx < st.sources.length && !playbackAllowed(st.sources[st.idx])) st.idx++;
       if (st.idx >= st.sources.length) { useCapture(); return; }
@@ -391,6 +394,10 @@
     function useCapture() {
       clearTimeout(st.loadTimer);
       bridgeDrop();
+      // Original mit Netzadresse: Spiegeln hieße nur zusehen (H2 b) oder scheitert ganz (fremde Daten ohne Freigabe). Dann
+      // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
+      const netOrig = !NATIVE_NET_START && !GECKO && !origPageDriven(orig);
+      if (netOrig && useDirect(st.ctlWhy)) return;
       dropPoster();
       const originalUrl = srcOf(orig);
       // Ein angehaltenes Original startet Kadri nur mit positiver Quellenentscheidung (src/260 origSourceAllowed) und –
@@ -399,7 +406,8 @@
       // solange die Seite es abspielt.
       if (orig.paused && ((originalUrl && !origSourceAllowed(st, originalUrl, playbackAllowed)) || !origDriveOk(orig))) {
         st.closePaused = true;
-        toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen' + (st.ctlWhy ? ' – ' + st.ctlWhy : ''));
+        toast(orig.played.length || orig.currentTime > 0 ? 'Dieses Video lässt sich hier nicht im eigenen Player zeigen' + (st.ctlWhy ? ' – ' + plainWhy(st.ctlWhy) : '')
+          : 'Dieses Video bitte zuerst auf der Seite starten');
         closePlayer();
         return;
       }
@@ -410,7 +418,8 @@
         // H2-C: ehrlicher Grund – Chromium verweigert das Spiegeln fremder Daten ohne Freigabe ausdrücklich („cross-origin“)
         if (e && /cross-origin/i.test(String(e.message))) capWhy = 'fremde Quelle ohne Freigabe: weder lesbar noch spiegelbar';
       }
-      if (!ms) { toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen' + ((st.ctlWhy || capWhy) ? ' – ' + (st.ctlWhy || capWhy) : '')); closePlayer(); return; }
+      if (!ms && useDirect(capWhy)) return;
+      if (!ms) { toast('Dieses Video lässt sich hier nicht im eigenen Player zeigen' + ((st.ctlWhy || capWhy) ? ' – ' + plainWhy(st.ctlWhy || capWhy) : '')); closePlayer(); return; }
       st.mode = 'capture';
       st.cur = '';
       // gespiegelt: Bild-in-Bild nur in Kadri mit Schild (sonst hielte die Seite ihr Video im Hintergrund an)
@@ -429,7 +438,7 @@
       updateUI();
       watchMirror(ms);
       st.viewOnly = !origDriveOk(orig);   // H2 (b): nur ansehen – Start, Pause, Spulen bleiben bei der Seite
-      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht' + (st.ctlWhy ? ' – MP4: ' + st.ctlWhy : ''));
+      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht' + (st.ctlWhy ? ' – ' + plainWhy(st.ctlWhy) : ''));
       if (st.prevWarm) setTimeout(() => { if (vp === st && st.mode === 'capture') st.prevWarm(); }, 1500);
     }
     // Spiegeln am Leben halten: Facebook/Instagram laden ein Reel am Ende jeder Schleife NEU ins Videoelement.

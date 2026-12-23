@@ -143,6 +143,8 @@
     const o = st.orig;
     releaseOriginalMute(st);
     if (st.playbackCurrent && !st.playbackCurrent()) return;
+    // Direktmodus: das Original spielt schon an deiner Stelle – nur anhalten, wenn es angehalten bleiben soll
+    if (st.mode === 'direct') { if (st.endHold || st.closePaused) { try { o.pause(); } catch (e) {} } return; }
     const may = origStartGuard(st);
     let target = -1, atEnd = !!st.endHold;
     // Deine Stelle ZUERST merken – wird hls.js beendet, springt das eigene Video auf 0 zurück.
@@ -259,7 +261,7 @@
     vp = null;
     // Kleines Fenster (Bild-in-Bild) gleich mitschließen – sonst bliebe es pausiert und tot stehen
     try {
-      if (pipIsOurs(st.vid)) { const pr = document.exitPictureInPicture(); if (pr && pr.catch) pr.catch(() => {}); }
+      if (pipIsOurs(st.pic ? st.pic() : st.vid)) { const pr = document.exitPictureInPicture(); if (pr && pr.catch) pr.catch(() => {}); }
       st.vid.disablePictureInPicture = true;   // beendet Bild-in-Bild auch dort, wo exitPictureInPicture nicht greift
     } catch (e) {}
     clearTimeout(st.loadTimer); clearTimeout(st.hideTimer); clearTimeout(st.u2);
@@ -272,11 +274,11 @@
       // letztes Bild so lange stehen lassen, bis das Fenster wieder klein ist (spätestens nach 0,4 s)
       try { fpost(window.parent, { t: 'release' }); } catch (e) {}
       let hidden = false;
-      const hide = () => { if (hidden) return; hidden = true; removeEventListener('resize', hide); st.wrap.style.display = 'none'; if (st.afterHide) st.afterHide(); };
+      const hide = () => { if (hidden) return; hidden = true; removeEventListener('resize', hide); if (st.mode === 'direct') st.leaveDirect(); st.wrap.style.display = 'none'; if (st.afterHide) st.afterHide(); };
       addEventListener('resize', hide);
       setTimeout(hide, 400);
       st.hideWait = () => !hidden;
-    } else st.wrap.style.display = 'none';
+    } else { if (st.mode === 'direct') st.leaveDirect(); st.wrap.style.display = 'none'; }
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     handBack(st);   // Seite übernimmt an deiner Stelle (bei der Zurück-Geste schon geschehen)

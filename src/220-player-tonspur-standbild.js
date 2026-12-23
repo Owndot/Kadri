@@ -20,7 +20,7 @@
 
     // ----- Standbild speichern -----
     function snapshot() {
-      const v = vid;
+      const v = PIC();
       if (!v.videoWidth || v.readyState < 2) { toast('Noch kein Bild da'); return; }
       const c = document.createElement('canvas');
       c.width = v.videoWidth; c.height = v.videoHeight;

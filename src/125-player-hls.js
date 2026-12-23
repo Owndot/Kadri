@@ -55,9 +55,38 @@
     ownHlsRequests.add(req);
     return req;
   }
-  function hlsRequest(session, url, init, follow) {
+  // Fremde Listen und Stücke ohne CORS-Freigabe (ein natives HLS-Video der Seite braucht keine): dieselbe Adresse anonym
+  // über den Hintergrund (src/040 bgMedia) – als fertige Antwort an denselben geprüften Loader. Nicht für Schlüssel
+  // (bgOk false): Kadri beschafft keinen Schlüssel, den das Dokument nicht selbst lesen darf.
+  async function hlsBg(url, init) {
+    const m = /^bytes=(\d+)-(\d+)$/.exec((init && init.headers && new Headers(init.headers).get('Range')) || '');
+    const signal = init && init.signal, step = MP4C.range, z = m ? +m[2] : 0;
+    const r = await bgMedia(url, m ? { a: +m[1], b: Math.min(z, +m[1] + step - 1) } : { whole: true }, signal);
+    let bytes = r.bytes;
+    if (m && r.status === 206) {   // Teilstück über 2 MiB: in Bereichen derselben Endadresse
+      const parts = [bytes];
+      for (let a = +m[1] + step; a <= z && a - +m[1] < MP4C.frag; a += step) {
+        const x = await bgMedia(r.url, { a: a, b: Math.min(z, a + step - 1), pin: true }, signal);
+        if (x.status !== 206) throw new Error('Teilbereich fehlt');
+        parts.push(x.bytes);
+      }
+      if (parts.length > 1) { bytes = m4concat(parts); r.headers.delete('content-range'); r.headers.delete('content-length'); }
+    }
+    const res = new Response(bytes, { status: r.status === 206 ? 206 : r.status >= 200 && r.status <= 599 ? r.status : 502, headers: r.headers });
+    Object.defineProperty(res, 'url', { value: r.url });
+    return res;
+  }
+  function hlsRequest(session, url, init, follow, bgOk) {
     const tk = session ? session.take(url, m4sameOrigin(url), !!follow) : { cred: 'omit', open: false };
-    if (tk.cred !== 'same-origin') return ownHlsRequest(url, Object.assign({}, init, { credentials: 'omit', redirect: 'follow' }));
+    if (tk.cred !== 'same-origin') {
+      const anon = () => ownHlsRequest(url, Object.assign({}, init, { credentials: 'omit', redirect: 'follow' }));
+      if (!bgOk || m4sameOrigin(url) || !bgMediaHook()) return anon();
+      if (bgFirst(url)) return { then: () => hlsBg(url, init) };
+      return { then: (send) => Promise.resolve(send(anon())).catch((e) => {
+        if (init && init.signal && init.signal.aborted) throw e;
+        return hlsBg(url, init).then((r) => { noteBgOrigin(url); return r; }, () => { throw e; });
+      }) };
+    }
     if (!tk.open) return ownHlsRequest(url, Object.assign({}, init, { credentials: 'same-origin', redirect: 'error' }));
     const req = ownHlsRequest(url, Object.assign({}, init, { credentials: 'same-origin', redirect: 'follow' }));
     let done = false;
@@ -75,7 +104,7 @@
     return class extends hlsFetchLoader() {
       constructor(config) {
         super(config);
-        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init, !!follow && context.type === 'manifest');
+        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init, !!follow && context.type === 'manifest', !context.keyInfo);
       }
       // Dokumentierte Loader-Schnittstelle: der empfangene Mastertext geht zusätzlich an die Masteranalyse (src/170).
       load(context, config, callbacks) {

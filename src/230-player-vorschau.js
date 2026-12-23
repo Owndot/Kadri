@@ -341,7 +341,8 @@
     // Während du ziehst, springt das Video selbst an die Stelle – du siehst das echte Bild in voller Größe. Geht überall
     // gleich, auch beim Spiegeln (dann springt das Video der Seite), ohne zweite Kopie des Videos. Sicher: immer nur EIN
     // Sprung auf einmal; zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen.
-    const liveMode = () => CONFIG.seekPreview !== 'thumb';
+    // (Direktmodus mit begrenzter Bedienung: beim Ziehen nur die Zeit – springen erst beim Loslassen)
+    const liveMode = () => CONFIG.seekPreview !== 'thumb' && (st.mode !== 'direct' || origFullDrive());
     const live = { on: false, busy: false, want: -1, t0: 0, tm: 0 };
     // Bild-Ebene beim Spulen im Bild: Chrome auf Android zeichnet ein Video als eigene Ebene am Bildschirm vorbei.
     // Ändert sich darüber etwas (die großen Zahlen beim Wischen), erneuert es beim schnellen Springen manchmal nur das
@@ -448,7 +449,7 @@
         prevSeek(t);                                // … und die genaue Stelle nachschärfen
         if (pv.readyState >= 1) startGrid(); else pvs.autoGrid = true;
       }
-      const vw = vid.videoWidth || 16, vh = vid.videoHeight || 9;
+      const vw = PIC().videoWidth || 16, vh = PIC().videoHeight || 9;
       let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
       const maxH = innerWidth > innerHeight ? 110 : 150;
       if (hh > maxH) { hh = maxH; w = hh * vw / vh; }   // Hochkant-Videos nicht zu groß

@@ -237,14 +237,14 @@
   }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.30');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.31');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
     const p = vp;
     if (p) {
       const v = p.vid;
-      L.push('Player: offen · Modus ' + p.mode + ' · Wiedergabe ' + (p.hls ? 'hls' : anonKind(p.cur || '')) +
+      L.push('Player: offen · Modus ' + modeText(p) + ' · Wiedergabe ' + (p.hls ? 'hls' : anonKind(p.cur || '')) +
         (v ? ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p' : '') +
         ' · Helfer-Downloads ' + (p.hdl ? (p.hdl.ok ? 'unterstützt (HLS ' + (p.hdl.hls ? 'ja' : 'nein') + ', DASH ' + (p.hdl.dash ? 'ja' : 'nein') + ')' : p.hdl.pending ? 'wird geprüft' : 'nicht bestätigt') : '-'));
       // H2-C: kontrollierte MP4 – nur Zustand, Weg und Zählwerte; Gründe sind feste Texte, trotzdem geschrubbt
@@ -252,8 +252,9 @@
         const cs = p.ctl && p.ctl.stats;
         L.push('MP4 kontrolliert: ' + (cs ? cs.state + ' · ' + (cs.path || '-') + (cs.index ? ' (' + cs.index + ')' : '') + ' · ' + anonScrub(cs.codecs || '-') +
           (cs.cred ? ' · ' + cs.cred : '') + ' · ' + cs.requests + ' Abrufe · ' + Math.round(cs.read / 1024) + ' KiB gelesen · Puffer max ' + cs.maxBuffered + ' s' +
-          (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
+          (cs.via ? ' · Leseweg ' + cs.via : '') + (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
       }
+      if (p.mode === 'direct') L.push('Direktmodus: Original der Seite, Spulen ' + (p.directFull ? 'frei' : 'nur im geladenen Teil') + (p.directWhy ? ' · Grund: ' + anonScrub(p.directWhy) : ''));
       if (p.authProbeSkipped) L.push('Angemeldete Typprobe: ausgelassen (kein verwertbarer Zweck)');
       [['Originalvideo', p.media && p.media.orig], ['eigener Player', p.media && p.media.own]].forEach((c) => {
         if (!c[1]) return;
@@ -488,9 +489,12 @@
   } catch (e) {}
 
   // ---------- Vollständige Diagnose (nur auf ausdrückliche Auswahl) ----------
+  function modeText(p) {
+    return p.mode === 'own' ? 'eigener Player' : p.mode === 'capture' ? 'Spiegelung' : p.mode === 'direct' ? 'Original der Seite (' + (p.directFull ? 'voll' : 'begrenzt') + ' bedienbar)' : '-';
+  }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.30',
+      'Video-Assistent 19.31',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),
@@ -510,7 +514,7 @@
       'Zuletzt geöffnet: ' + (lastIntent.t ? Math.round((Date.now() - lastIntent.t) / 1000) + ' s her | ' + lastIntent.how + ' | ' + hostOf(lastIntent.url) + ' ' + urlTail(lastIntent.url, 50) : '-'),
       'Nächstes-Reel-Countdown abgebrochen: ' + nextCancels + '×',
       'Bild-in-Bild: Browser ' + (document.pictureInPictureEnabled ? 'kann es' : 'kann es für Webseiten nicht (nur Wischen zum Startbildschirm)') +
-        ' | im Player: ' + (vp ? (vp.pipOk ? 'erlaubt' : 'aus') + ' (' + (vp.mode === 'capture' ? 'gespiegelt' + (kadriPage() ? ', Schild' : '') : 'eigener Player') + ')' : 'zu') +
+        ' | im Player: ' + (vp ? (vp.pipOk ? 'erlaubt' : 'aus') + ' (' + (vp.mode === 'capture' ? 'gespiegelt' + (kadriPage() ? ', Schild' : '') : modeText(vp)) + ')' : 'zu') +
         ' | Helfer-Download: ' + (hdlDiags.length ? hdlDiags.map(hdlDiagText).join(' || ') : '-') +
         ' | Vorschau (' + (CONFIG.seekPreview === 'thumb' ? 'kleines Bild' : 'im Bild') + '): ' + (vp ? (vp.prevWhy || (vp.mode === 'own' ? 'noch nicht gespult' : vp.fbPrev && (vp.fbBad || []).indexOf(vp.fbPrev) < 0 ? 'Bilder aus der MP4 (gespiegelt)' : 'nur Zeit (gespiegelt)')) : '-') +
         (vp && vp.prevFirst ? ' · erstes Bild nach ' + (vp.prevFirst / 1000).toFixed(1) + ' s' : '') + (vp && vp.prevMiss ? ' · ' + vp.prevMiss + '× ohne Bild' : '') +
@@ -521,7 +525,7 @@
         // H2-C: kontrollierte MP4 (Zustand, Weg, Zählwerte – keine Adressen)
         ' | MP4 kontrolliert: ' + (vp && vp.ctl ? (function (s) {
           return s.state + ' · ' + (s.path || '-') + (s.index ? ' (' + s.index + ')' : '') + ' · ' + (s.codecs || '-') + (s.cred ? ' · ' + s.cred : '') + ' · ' + s.requests + ' Abrufe · ' +
-            Math.round(s.read / 1024) + ' KiB gelesen · Puffer max ' + s.maxBuffered + ' s' + (s.retries ? ' · ' + s.retries + ' Wiederholungen' : '');
+            Math.round(s.read / 1024) + ' KiB gelesen · Puffer max ' + s.maxBuffered + ' s' + (s.via ? ' · Leseweg ' + s.via : '') + (s.retries ? ' · ' + s.retries + ' Wiederholungen' : '');
         })(vp.ctl.stats) : vp && vp.ctlWhy ? 'abgelehnt · ' + vp.ctlWhy : '-') +
         (vp && vp.authProbeSkipped ? ' · angemeldete Typprobe ausgelassen (kein verwertbarer Zweck)' : '') +
         ' | Lupe: ' + (vp ? vp.lupeWhy || 'noch nicht gespult' : '-') + (vp && vp.scrubSizes ? ' | Bildgrößen beim Spulen: ' + vp.scrubSizes : '') + (vp && vp.subsWhy ? ' | Untertitel der Seite: ' + vp.subsWhy : ''),

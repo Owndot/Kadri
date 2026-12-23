@@ -40,7 +40,7 @@
       if (!document.hidden && st.dlAway) { st.dlAway = false; st.dlAt = 0; st.dlCancel = false; }   // weiter wie nach einem App-Wechsel
       if (document.hidden) {
         markAway();
-        if (pipIsOurs(vid)) return;   // läuft im kleinen Fenster weiter – genau dafür ist es da
+        if (pipIsOurs(PIC())) return;   // läuft im kleinen Fenster weiter – genau dafür ist es da
         // kleines Fenster (Bild-in-Bild) gerade mit ✕ geschlossen → anhalten; sonst je nach Einstellung
         const pipClosed = st.pipLeaveAt && Date.now() - st.pipLeaveAt < 1500;
         if (pipClosed || CONFIG.leaveAction === 'pause') pauseAway();
@@ -48,7 +48,7 @@
         markAway();
         // zurück im Browser: Vollbild verloren? Gleich selbst versuchen (manche Browser erlauben es beim Zurückkommen,
         // auch ein zweites Mal kurz danach) – sonst holt es die nächste Berührung zurück (Tippen, Wischen, Knopf).
-        if (CONFIG.startFullscreen && !isFs() && !pipIsOurs(vid)) {
+        if (CONFIG.startFullscreen && !isFs() && !pipIsOurs(PIC())) {
           st.fsLost = true;
           if (st.pushHist) st.pushHist();   // Zurück-Taste schließt den Player (statt die Seite zu verlassen)
           tryRegain();
@@ -61,7 +61,7 @@
     // ohne Berührung erlaubt das nicht jeder Browser; dann klappt es mit der nächsten Berührung
     function tryRegain() {
       // nur, wenn der Browser es gerade erlauben würde (frische Berührung) – sonst nur eine Fehlermeldung in der Konsole
-      [0, 250, 700].forEach((ms) => setTimeout(() => { if (vp === st && st.fsLost && !isFs() && !document.hidden && !pipIsOurs(vid) && touchFresh()) regainFs(); }, ms));
+      [0, 250, 700].forEach((ms) => setTimeout(() => { if (vp === st && st.fsLost && !isFs() && !document.hidden && !pipIsOurs(PIC()) && touchFresh()) regainFs(); }, ms));
     }
     const onFocusBack = () => {
       if (vp !== st || document.hidden) return;
@@ -100,7 +100,7 @@
       removeEventListener('pagehide', markAway);
     });
     // Bild-in-Bild verlassen: ✕ (Seite bleibt im Hintergrund) = anhalten; „Vollbild“/zurück zur App = Player im Vollbild
-    vid.addEventListener('leavepictureinpicture', () => {
+    picOn('leavepictureinpicture', () => {
       st.pipLeaveAt = Date.now();
       // „Vollbild“ im kleinen Fenster: sofort versuchen (der Browser erlaubt es oft nur in diesem Moment)
       if (CONFIG.startFullscreen && !isFs() && touchFresh()) { try { const pr = enterFs(); if (pr && pr.then) pr.then(() => { if (vp === st && isFs()) { st.fsStart = true; st.fsLost = false; if (st.orient) lockO(st.orient); } }); } catch (e) {} }
@@ -118,7 +118,7 @@
       }, 300);
     });
     // Browser, die von selbst ins kleine Fenster wechseln können (beim Verlassen der App), fragen über die Media Session
-    try { if (navigator.mediaSession && document.pictureInPictureEnabled) navigator.mediaSession.setActionHandler('enterpictureinpicture', () => { if (!st.pipOk) return; vid.disablePictureInPicture = false; vid.requestPictureInPicture().catch(() => {}); }); } catch (e) {}
+    try { if (navigator.mediaSession && document.pictureInPictureEnabled) navigator.mediaSession.setActionHandler('enterpictureinpicture', () => { if (!st.pipOk) return; PIC().disablePictureInPicture = false; PIC().requestPictureInPicture().catch(() => {}); }); } catch (e) {}
     st.cleanup.push(() => { if (vp && vp !== st) return; try { navigator.mediaSession.setActionHandler('enterpictureinpicture', null); } catch (e) {} });
     // ----- Im kleinen Fenster weiterlaufen lassen -----
     // Beim Wischen zum Startbildschirm wechselt der Browser ins kleine Fenster. Kurz davor oder danach halten aber
@@ -128,7 +128,7 @@
     st.pipEnterAt = 0;
     let pipResumes = 0;
     const byUser = () => Date.now() - (st.userPauseAt || 0) < 800 || !!st.endHold;
-    const inPip = () => pipIsOurs(vid) || (st.pipEnterAt && Date.now() - st.pipEnterAt < 2500 && !(st.pipLeaveAt > st.pipEnterAt));
+    const inPip = () => pipIsOurs(PIC()) || (st.pipEnterAt && Date.now() - st.pipEnterAt < 2500 && !(st.pipLeaveAt > st.pipEnterAt));
     const resumePip = () => {
       if (vp !== st || !inPip() || st.lastPauseByUser || st.endHold || pipResumes >= 8) return;
       const m = M();
@@ -137,15 +137,15 @@
       try { const pr = m.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
     };
     const onAnyPause = (e) => {
-      if (vp !== st || e.target !== M()) return;
+      if (vp !== st || !fromM(e)) return;
       st.lastPauseAt = Date.now(); st.lastPauseByUser = byUser();
       if (!st.lastPauseByUser && inPip()) setTimeout(resumePip, 120);
     };
-    const onAnyPlay = (e) => { if (e.target === M()) st.lastPauseByUser = false; };
+    const onAnyPlay = (e) => { if (fromM(e)) st.lastPauseByUser = false; };
     vid.addEventListener('pause', onAnyPause); orig.addEventListener('pause', onAnyPause);
     vid.addEventListener('play', onAnyPlay); orig.addEventListener('play', onAnyPlay);
     st.cleanup.push(() => { orig.removeEventListener('pause', onAnyPause); orig.removeEventListener('play', onAnyPlay); });
-    vid.addEventListener('enterpictureinpicture', () => {
+    picOn('enterpictureinpicture', () => {
       st.pipEnterAt = Date.now(); pipResumes = 0;
       // kurz vorher angehalten (Seite verdeckt, „Anhalten“-Einstellung …), aber nicht von dir: weiter im kleinen Fenster
       if (M().paused && !st.lastPauseByUser && Date.now() - (st.lastPauseAt || 0) < 3000) setTimeout(resumePip, 120);
@@ -162,7 +162,7 @@
       }
       const exitAt = Date.now(), turnBefore = lastTurn;
       // Vollbild endet wegen Bild-in-Bild (Knopf oder Wischen zum Startbildschirm): Player bleibt offen
-      const pipNow = () => pipIsOurs(vid) || document.hidden || (st.pipAt && Date.now() - st.pipAt < 2500);
+      const pipNow = () => pipIsOurs(PIC()) || document.hidden || (st.pipAt && Date.now() - st.pipAt < 2500);
       if (pipNow()) { st.fsStart = false; st.fsLost = true; return; }
       // Kurz nach DEINEM Tipp auf "Drehen" beendet? Dann war es die Webseite (z. B. Seite A beendet das Vollbild im Hochformat),
       // nicht die Zurück-Taste: Player offen lassen und Vollbild sofort zurückholen (der Tipp ist noch "frisch").
@@ -230,6 +230,7 @@
         else if (typeof st.veilMuted === 'boolean') { m.muted = st.veilMuted; st.veilMuted = null; }
       } catch (e) {}
       wrap.classList.toggle('vgone', on);
+      if (st.mode === 'direct') { if (on) st.dropDirect(); else if (!liftOriginal()) { closePlayer(); return; } }
       // Seite übernimmt sofort (an deiner Stelle, mit Ton) – war es doch kein Zurück, wieder zurücknehmen
       if (on) handBack(st); else unHand(st);
     }
@@ -327,6 +328,7 @@
     st.quietOriginal = () => {
       if (!orig.muted) { orig.muted = true; st.muteOwned = true; }
       orig.pause();
+      st.quieted = true;   // von Kadri angehalten (Direktmodus setzt an deiner Stelle fort, src/165)
     };
     const changedVolume = () => { if (!orig.muted) st.muteOwned = false; };
     orig.addEventListener('volumechange', changedVolume);
@@ -340,7 +342,7 @@
     const origLoop = orig.loop;
     try { orig.loop = false; } catch (e) {}
     const holdEnd = () => {
-      if (vp !== st || st.mode !== 'capture') return;
+      if (vp !== st || !onOrig()) return;
       if (st.repeatNow && st.repeatNow()) { if (!st.sleepHit) return; st.sleepHit = false; }   // Wiederholen: von vorn · Sleep-Timer: anhalten
       st.endHold = true;
       try { orig.pause(); } catch (e) {}
@@ -356,14 +358,14 @@
     let nearIv = 0;
     const stopNear = () => { clearInterval(nearIv); nearIv = 0; };
     const nearEnd = () => {
-      if (vp !== st || st.mode !== 'capture' || st.endHold || orig.paused) { stopNear(); return; }
+      if (vp !== st || !onOrig() || st.endHold || orig.paused) { stopNear(); return; }
       const d = orig.duration, t = orig.currentTime;
       if (!isFinite(d) || d < 2) { stopNear(); return; }
       if (t >= d - END_GAP * Math.max(1, orig.playbackRate || 1)) { stopNear(); holdEnd(); }
       else if (t < d - 2) stopNear();
     };
     const onOrigTime = () => {
-      if (vp !== st || st.mode !== 'capture') return;
+      if (vp !== st || !onOrig()) return;
       const d = orig.duration, t = orig.currentTime;
       const userSeek = Date.now() - (st.userSeekAt || 0) < 1500;
       if (!userSeek && isFinite(d) && d > 3 && lastT > d - 1.5 && t < 1.5) holdEnd();   // von hinten nach vorn gesprungen = Schleife
@@ -383,7 +385,7 @@
       if (vp !== st || st.handed) return;   // schon an die Seite übergeben (Zurück-Geste): die Seite darf spielen
       // eigener Player: Original bleibt still · gespiegelt und am Ende angehalten: die Seite darf nicht von selbst neu starten
       if (st.holdOrig || (st.mode === 'own' && !st.playbackCurrent())) return;   // (Ladeweg noch nicht entschieden: das laufende Original bleibt unberührt)
-      if ((st.mode === 'own' && !st.bridge) || (st.mode === 'capture' && st.endHold)) { try { orig.pause(); } catch (e) {} }
+      if ((st.mode === 'own' && !st.bridge) || (onOrig() && st.endHold)) { try { orig.pause(); } catch (e) {} }
     };
     orig.addEventListener('play', onOrigPlay);
     orig.addEventListener('playing', onOrigPlay);
@@ -393,7 +395,7 @@
     // Zuhörern der Seite; die eigenen Zuhörer des Players werden hier direkt bedient.
     const nearTail = () => { const d = orig.duration; return isFinite(d) && d >= 2 && orig.currentTime > d - 1; };
     const gate = (e) => {
-      if (e.target !== orig || vp !== st || st.mode !== 'capture') return;
+      if (e.target !== orig || vp !== st || !onOrig()) return;
       if (e.type === 'ended') { e.stopImmediatePropagation(); onOrigEnded(); updateUI(); return; }
       if (!nearTail()) return;
       e.stopImmediatePropagation();

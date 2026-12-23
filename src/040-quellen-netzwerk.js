@@ -176,8 +176,41 @@
     if (arr.length > 60) arr.shift();
     if (assetHits.size > 200) assetHits.delete(assetHits.keys().next().value);
   }
+  // ---------- Laufzeitbeleg: lädt ein Videoelement der Seite genau eine Datei? ----------
+  // Der Browser meldet jeden Abruf eines Videoelements mit Auslöser 'video' und eigener Adresse (Resource Timing). Natives
+  // HLS lädt Unterlisten und Stücke unter anderen Adressen als die am Element; eine einzelne Datei nur unter ihrer eigenen
+  // (Teilbereiche derselben Adresse). Jede andere, keinem Videoelement zuzuordnende Adresse ist deshalb ein Veto. Der
+  // Beobachter läuft ab Dokumentstart; begrenzt auf 256 Adressen, Überlauf = kein Beleg mehr in diesem Dokument.
+  const elemUrls = new Set(), elemSrcs = new Set();
+  let elemOverflow = false, elemWatch = false;
+  function noteElemUrl(u, it) {
+    if (it !== 'video' && it !== 'audio') return;
+    const k = dashUrlKey(u);
+    if (!k || elemUrls.has(k)) return;
+    if (elemUrls.size >= 256) { elemOverflow = true; return; }
+    elemUrls.add(k);
+  }
+  // Quelladressen aller Videoelemente (auch früherer Zuweisungen, soweit gesehen) – deren eigene Abrufe sind kein Veto
+  function noteElemSrc(v) {
+    try { const k = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : ''; if (k && elemSrcs.size < 256) elemSrcs.add(k); } catch (e) {}
+  }
+  ['loadstart', 'loadedmetadata'].forEach((t) => document.addEventListener(t, (e) => {
+    const v = e.target; if (v && (v.tagName === 'VIDEO' || v.tagName === 'AUDIO')) noteElemSrc(v);
+  }, true));
+  function elemLoadsOneFile(v) {
+    if (!elemWatch || elemOverflow || !v || v.srcObject || v.readyState < 1 || !isFinite(v.duration)) return false;
+    const cur = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : '';
+    if (!cur) return false;
+    const t = mediaTypeOf(v.currentSrc);
+    if (t === 'hls' || t === 'dash') return false;
+    try { document.querySelectorAll('video,audio').forEach(noteElemSrc); } catch (e) {}
+    noteElemSrc(v);
+    for (const k of elemUrls) if (!elemSrcs.has(k)) return false;
+    return true;
+  }
   function seeUrl(u, arrived, it, started) {
     if (typeof u !== 'string' || u.indexOf('http') !== 0) return;
+    noteElemUrl(u, it);
     try { dashSee(u, arrived, it, started); } catch (e) {}
     if (SPLIT_CDN_RE.test(hostOf(u))) { noteSplit(u, arrived); return; }
     noteSegment(u);
@@ -462,6 +495,41 @@
     if (key && fileTypes.has(key)) return 'file';
     return kind === 'mp4' || kind === 'unsupported' ? 'claimed-file' : '';
   }
+  // ---------- Medien ohne CORS-Freigabe: Lesen über den Hintergrund (nur Kadri-Erweiterung, Chrome) ----------
+  // Ein Videoelement spielt fremde Medien auch ohne CORS; fetch im Dokument darf sie nicht lesen (oder sieht Content-Range
+  // nicht). Dann – und nur dann – liest der Hintergrund dieselbe Adresse mit dem bestehenden Hostrecht: anonym, höchstens
+  // 2 MiB je Bereich, ohne eigenes Netz (chrome/background.js, Zweck media-range). Nur innerhalb eines Öffnungsvorgangs
+  // (Typprobe, src/127 Mp4Ctl, src/125 HLS-Loader). Die Bytes bleiben in Kadris Bereich: geschlossenes Shadow-DOM und
+  // eigene MediaSource – die Seite kann sie so wenig lesen wie vorher.
+  // bgOrigins: Origins, deren Antworten dieses Dokument nachweislich nicht lesen konnte (kein zweiter vergeblicher Abruf).
+  const bgOrigins = new Set();
+  const originOf = (u) => { try { return new URL(u).origin; } catch (e) { return ''; } };
+  function bgMediaHook() {
+    return IS_KADRI && typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && typeof KADRI_HOOKS.mediaRange === 'function' ? KADRI_HOOKS.mediaRange : null;
+  }
+  function bgFirst(u) { return !!bgMediaHook() && bgOrigins.has(originOf(u)); }
+  function noteBgOrigin(u) { const o = originOf(u); if (o && o !== location.origin && bgOrigins.size < 64) bgOrigins.add(o); }
+  // Seite wünscht ausdrücklich keinen Referer: dann sendet auch der Hintergrund keinen
+  function pageNoReferrer() {
+    try { const m = document.querySelector('meta[name="referrer" i]'); return !!m && /^(no-referrer|same-origin|never)$/i.test((m.content || '').trim()); } catch (e) { return false; }
+  }
+  // Wie eine fetch-Antwort (status, url, redirected, type 'cors', headers, body); o: { a, b | whole, pin }
+  async function bgMedia(u, o, signal) {
+    const hook = bgMediaHook();
+    if (!hook) throw Object.assign(new Error('nicht verfügbar'), { code: 'protection' });
+    const ask = (url, pin) => hook({ url: url, a: o.a, b: o.b, whole: !!o.whole, pin: pin, noref: pageNoReferrer() }, signal);
+    let r = await ask(u, !!o.pin);
+    // Endadresse verlangt den Referer (der erste Schritt sendet ihn nur an die Startadresse): einmal direkt nachfragen
+    if (!o.pin && r.redirected && (r.status === 401 || r.status === 403) && mediaUrlOk(r.url) && r.url !== u) r = Object.assign(await ask(r.url, true), { redirected: true });
+    const h = new Headers();
+    for (const k in r.h) { try { h.set(k, r.h[k]); } catch (e) {} }
+    let used = false;
+    const body = { cancel() { used = true; }, getReader: () => { let sent = false; used = true; return {
+      read: () => { const x = sent || !r.bytes.length ? { done: true, value: undefined } : { done: false, value: r.bytes }; sent = true; return Promise.resolve(x); },
+      cancel: () => Promise.resolve() }; } };
+    return { status: r.status, ok: r.status >= 200 && r.status < 300, url: r.url || u, redirected: r.redirected, type: 'cors', headers: h, body: body,
+      get bodyUsed() { return used; }, bytes: r.bytes };
+  }
   // Eigene Typprobe: genau ein Abruf der ersten 4096 Bytes (Range), Cookies nur derselben Herkunft, ungehaktes fetch.
   // Ergebnis je exakter Adresse zwischengespeichert (256) und bei jedem Treffer erneut als Beleg angewandt; ein nicht
   // lesbares oder fehlgeschlagenes Ergebnis ('') gilt nur 30 s. Unbelegt bleibt unbelegt: '' gibt nie etwas frei, auch
@@ -527,9 +595,33 @@
       // Entscheidung unmittelbar vor dem Versand; die Probe folgt Weiterleitungen (offen bis zu den Antwortköpfen)
       tk = session ? session.take(ukey, mode === 'same-origin', true) : { cred: 'same-origin', open: false };
       let res;
+      // Hintergrundleser: Origin schon als unlesbar bekannt (sofort) oder eigene Probe ohne Befund (danach)
+      const viaBg = async () => {
+        if (timedOut || !session || !bgMediaHook()) return '';
+        session.lower('anonymer Abruf');
+        const b = await bgMedia(ukey, { a: 0, b: 4095 }, ac ? ac.signal : undefined);
+        if (timedOut || !(b.status === 200 || b.status === 206)) return '';
+        const type = mediaProbeType(b.bytes.subarray(0, 4096));
+        if (!type) return '';
+        entry.bg = true;
+        entry.noRange = b.status === 200;
+        noteMediaType(u, type); noteMediaType(b.url, type);
+        notePerProbeFinal(ukey, type === 'file' && b.redirected ? b.url : '');
+        return type;
+      };
+      if (session && bgFirst(ukey)) { settleProbe('', null); return viaBg(); }
       try {
         res = await f(ukey, { headers: { Range: 'bytes=0-4095' }, credentials: tk.cred, redirect: 'follow', signal: ac ? ac.signal : undefined });
+      } catch (e) {
+        // ohne lesbare Antwort: CORS-Sperre der Medienserver oder Netzfehler – der Browser unterscheidet das nicht
+        if (timedOut || !session || !bgMediaHook()) throw e;
+        settleProbe('', null);
+        const t = await viaBg();
+        if (t) noteBgOrigin(ukey);
+        return t;
       } finally { settleProbe(res && res.url ? res.url : (res ? ukey : ''), res || null); }
+      // fremder Server lehnt gerade die Anfrage mit Origin-Kopfzeile ab: so nachfragen, wie das Videoelement es täte
+      if ((res.status === 401 || res.status === 403) && !m4sameOrigin(res.url || ukey)) return viaBg();
       if (!res || !(res.ok || res.status === 206) || !res.body || !res.body.getReader) return '';
       // H2-C: vollständige Antwort trotz Range – der kontrollierte Pfad (src/127) braucht Teilbereiche und fragt dann
       // nicht ein zweites Mal ab (src/170 startCtl, mediaProbeNoRange)
@@ -565,8 +657,14 @@
   }
   // H2-C: Hat die eigene Probe dieser Adresse Range ignoriert (200)? Gilt wie ein unbelegter Befund nur PROBE_MISS_MS –
   // danach darf der Controller mit genau einem eigenen, früh abgebrochenen Abruf erneut prüfen.
+  function mediaProbeEntry(u, session) {
+    const ukey = mediaEvidenceKey(u);
+    return (ukey && mediaProbes.get(probeKey(ukey, probeMode(session, ukey)))) || null;
+  }
+  // Hat der Hintergrund den Typ gelesen (Dokument selbst durfte nicht)? Dann beginnt auch der Controller dort.
+  function mediaProbeViaBg(u, session) { const hit = mediaProbeEntry(u, session); return !!(hit && hit.bg); }
   function mediaProbeNoRange(u, session) {
-    const ukey = mediaEvidenceKey(u), hit = ukey ? mediaProbes.get(probeKey(ukey, probeMode(session, ukey))) : null;
+    const hit = mediaProbeEntry(u, session);
     return !!(hit && hit.noRange && Date.now() - hit.at < PROBE_MISS_MS);
   }
   // ---------- Angemeldete Typprobe (nur Kadri-Erweiterung, Chrome) ----------
@@ -931,6 +1029,7 @@
         seeUrl(e.name, t, e.initiatorType, s);
       });
     }).observe({ type: 'resource', buffered: true });
+    elemWatch = true;
   } catch (e) {}
 
   const API_RE = /graphql|\/api\//i;

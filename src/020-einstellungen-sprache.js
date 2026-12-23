@@ -356,7 +356,44 @@
     'Player · HD': 'Player · HD', 'Player · Full HD': 'Player · Full HD', 'Diagnose anzeigen': 'Show diagnostics',
     'links': 'left', 'rechts': 'right',
   };
+  Object.assign(EN, {
+    'das Video ist verschlüsselt': 'the video is encrypted',
+    'dieses Bild- oder Tonformat kann der Browser nicht einzeln abspielen': 'the browser can’t play this video or audio format on its own',
+    'der Server verweigert den Zugriff': 'the server denies access',
+    'der Server gibt das Video nur für die Seite frei': 'the server only allows this website to load the video',
+    'der Server liefert das Video nicht abschnittsweise': 'the server doesn’t deliver the video in parts',
+    'der Server antwortet nicht zuverlässig': 'the server isn’t responding reliably',
+    'die Adresse liefert einen Stream statt einer Datei': 'the address returns a stream instead of a file',
+    'die Quelle hat sich geändert': 'the source has changed',
+    'der Browser erlaubt kein Spiegeln dieses Videos': 'the browser doesn’t allow mirroring this video',
+    'der Aufbau der Videodatei wird nicht unterstützt': 'the structure of the video file isn’t supported',
+    'Video der Seite: Spulen nur im geladenen Teil': 'Playing the page’s own video: seeking only within the loaded part',
+    'Spulen geht bei diesem Video nur im schon geladenen Teil': 'This video can only be seeked within the part already loaded',
+    'Der Server dieses Videos erlaubt kein freies Spulen': 'This video’s server doesn’t support seeking',
+    'Video im eingebetteten Fenster nicht mehr erreichbar': 'The embedded video is no longer reachable',
+    'Auswahl nicht mehr aktuell – nichts gestartet. Bitte erneut auf ⬇ tippen': 'Selection is out of date – nothing was started. Please tap ⬇ again',
+    'Video im eingebetteten Fenster gerade nicht bereit – nichts gestartet. Bitte erneut tippen, sobald der Knopf wieder erscheint': 'The embedded video isn’t ready – nothing was started. Please tap again once the button reappears',
+    'Aktion im eingebetteten Fenster nicht ausgeführt – bitte erneut tippen': 'The action in the embedded video didn’t run – please tap again',
+    'Keine Videodatei gefunden': 'No video file found',
+    'Keine Quelle für dieses Video gefunden': 'No source found for this video',
+    'Wird im Videoplayer geöffnet …': 'Opening in the video player …',
+    'Player hat sich nicht geöffnet – lange auf „Player" drücken und Diagnose schicken': 'The player didn’t open – press and hold “Player” and send the diagnostics',
+    'Download läuft schon …': 'Download already running …',
+    'Auswahl nicht eindeutig zuordenbar – nicht angeboten': 'The selection can’t be matched with certainty – not offered',
+    'Sprache nicht angegeben': 'language not specified',
+    'Stücke dieses Streams gerade geladen': 'segments of this stream just loaded',
+    'läuft gerade': 'playing now',
+    'Die Quelle hat sich geändert – bitte erneut auswählen': 'The source has changed – please select again',
+    'Zum Startbildschirm wischen – das Video läuft im kleinen Fenster weiter (Bild-in-Bild für den Browser in den Android-Einstellungen erlauben)': 'Swipe to the home screen – the video continues in a small window (allow picture-in-picture for the browser in Android settings)',
+    'Gespiegelt – Kadri steuert dieses Seitenvideo nicht': 'Mirrored – Kadri doesn’t control this page video',
+    'DASH-Stream mit Helper herunterladen …': 'Download DASH stream with the helper …',
+    'gehört nicht nachweislich zu diesem Video – nicht angeboten': 'can’t be proven to belong to this video – not offered',
+    'Helfer-App: MP4 nicht sicher zugeordnet': 'Helper app: MP4 not matched with certainty',
+    'Dieses Video bitte zuerst auf der Seite starten': 'Please start this video on the page first',
+    'Das geht nur im eigenen Player, nicht am Video der Seite': 'Only available in Kadri’s own player, not on the page’s video',
+  });
   const EN_RX = [
+    [/^(Oben|Unten): Wischen bis ganz an den Rand$/, (m) => (m[1] === 'Oben' ? 'Top edge' : 'Bottom edge') + ': swiping works right up to the edge'],
     [/^Sleep-Timer: (\d+) min$/, (m) => 'Sleep timer: ' + m[1] + ' min'],
     [/^noch (\d+) min$/, (m) => m[1] + ' min left'],
     [/^(\d+) min$/, (m) => m[1] + ' min'],
@@ -372,6 +409,24 @@
     [/^Länge passt nicht \((.+) s statt (.+) s\)$/, (m) => 'length doesn’t match (' + m[1] + ' s instead of ' + m[2] + ' s)'],
     [/^Keine Videodatei( mit Ton)? gefunden \((.*)\)$/, (m) => 'No video file' + (m[1] ? ' with sound' : '') + ' found (' + tr(m[2]) + ')'],
   ];
+  // Technischer Ablehnungsgrund (src/127, src/170) → verständlicher Satz für die Oberfläche. Der genaue Grund steht in der Diagnose.
+  const WHY_RX = [
+    [/^(?:$|Dieses|Der |Die |Das )/, null],   // schon ein Satz
+    [/^verschlüsselt/, 'das Video ist verschlüsselt'],
+    [/Codec|codiert|nicht unterstützte Spuren|Tonformat|Tonbeschreibung|lehnt das Format/, 'dieses Bild- oder Tonformat kann der Browser nicht einzeln abspielen'],
+    [/Zugriff abgelehnt|HTTP 40[13]/, 'der Server verweigert den Zugriff'],
+    [/fremde Quelle|CORS|nicht zulässig|kein Abruf|nicht mehr zulässig|andere[nr]? Adresse/, 'der Server gibt das Video nur für die Seite frei'],
+    [/Teilbereich|Content-Range|Content-Length|Gesamtgröße|Range ignoriert|Antwort länger/, 'der Server liefert das Video nicht abschnittsweise'],
+    [/Zeitüberschreitung|Netzfehler|Verbindung|Serverfehler|unvollständig|nicht lesbar|HTTP \d/, 'der Server antwortet nicht zuverlässig'],
+    [/HLS-Liste|DASH-Manifest/, 'die Adresse liefert einen Stream statt einer Datei'],
+    [/geändert/, 'die Quelle hat sich geändert'],
+    [/spiegel/i, 'der Browser erlaubt kein Spiegeln dieses Videos'],
+  ];
+  function plainWhy(w) {
+    const x = String(w || '');
+    for (const [re, t] of WHY_RX) if (re.test(x)) return t === null ? x : t;
+    return 'der Aufbau der Videodatei wird nicht unterstützt';
+  }
   function tr(x) {
     if (typeof x !== 'string' || !x || !UI_EN()) return x;
     if (Object.prototype.hasOwnProperty.call(EN, x)) return EN[x];

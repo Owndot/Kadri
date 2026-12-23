@@ -77,7 +77,7 @@
     const audio = gate.audio;
     const name = (a) => {
       let n = '';
-      try { n = a.lang && typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames(['de'], { type: 'language' }).of(a.lang) : ''; } catch (e) { n = ''; }
+      try { n = a.lang && typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([UI_EN() ? 'en' : 'de'], { type: 'language' }).of(a.lang) : ''; } catch (e) { n = ''; }
       return n || a.lang || '';
     };
     const audioLabel = (a) => {

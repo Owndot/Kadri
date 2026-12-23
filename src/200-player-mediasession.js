@@ -37,7 +37,7 @@
     // Ereignisse beider Videos (eigenes bzw. gespiegeltes Original)
     const onMedia = (ev) => {
       if (vp !== st) return;
-      if (ev.target !== M()) return;
+      if (!fromM(ev)) return;
       if (ev.type === 'loadedmetadata' || ev.type === 'durationchange') msMeta();
       msPos();
     };

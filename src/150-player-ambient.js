@@ -62,7 +62,7 @@
     try { const sv = localStorage.getItem('evp-ambient'); if (sv === '0') ambOn = false; else if (sv === '1') ambOn = true; } catch (e) {}
     function ambDraw(first) {
       if (FF_MOBILE) { ambFeed(first); return; }
-      if (!actx || !ambOn || vp !== st) return;
+      if (!actx || !ambOn || vp !== st || st.mode === 'direct') return;   // (Direktmodus: das Original liegt darunter)
       // Bild nehmen, das gerade zu sehen ist: beim nahtlosen Start das laufende Bild der Seite, sonst das Sofortbild –
       // bis die eigene Kopie da ist (so ist das Licht gleich beim Öffnen da, nicht erst eine Weile später)
       const br = st.bridge && st.bridge.el;

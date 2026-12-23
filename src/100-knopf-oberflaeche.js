@@ -430,9 +430,9 @@
     if (IN_FRAME && fuiRelay()) { const rid = o && o.rid !== undefined ? o.rid : fui.rid, prog = !!(o && o.prog); fuiLog(rid, 'frame:toast-send', prog ? 'fortschritt' : ''); fuiSend('toast', { n: fui.n, rid: rid, prog: prog, text: tr(msg) }).then((r) => fuiLog(rid, 'frame:toast-reply', r ? (r.ok === true ? 'ok' : 'abgelehnt') : 'keine-antwort')); return; }
     ui();
     // im Player: eine feste Stelle für alle Hinweise (unter dem Bild) – die Gesten-Anzeige macht so lange Platz
-    const pw = toastEl.parentElement;
+    const pw = toastEl.closest('.vp');   // (im Direktmodus liegt dazwischen die Ebene über dem Original, src/165)
     toastEl.textContent = tr(msg);
-    if (pw && pw.classList && pw.classList.contains('vp')) {
+    if (pw) {
       const ind = pw.querySelector('.vind'); if (ind) ind.classList.remove('on');
       if (vp && vp.notePos) vp.notePos(toastEl); else toastEl.style.top = '';
     } else toastEl.style.top = '';

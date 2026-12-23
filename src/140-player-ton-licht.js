@@ -240,6 +240,7 @@
       }
       vid.style.transform = st.zoom > 1.001 ? 'translate(' + st.panX + 'px,' + st.panY + 'px) scale(' + st.zoom + ')' : '';
       if (st.holdCv && st.holdCv.isConnected) st.holdCv.style.cssText = vid.style.cssText + ';pointer-events:none';
+      if (st.liftPic) st.liftPic();   // Direktmodus (src/165): dieselbe Anordnung am Original
       if (st.subPlace) st.subPlace();
     }
     // Sichtbares Bild bei 1× (ohne die schwarzen Ränder) und wie weit es sich bei Zoom z verschieben lässt
@@ -247,9 +248,10 @@
       const W = wrap.clientWidth || innerWidth, H = wrap.clientHeight || innerHeight;
       const w = W, hh = H;
       let cw = w, ch = hh;
-      if (st.aspect === 'contain' && vid.videoWidth && vid.videoHeight) {
-        const sc = Math.min(w / vid.videoWidth, hh / vid.videoHeight);
-        cw = vid.videoWidth * sc; ch = vid.videoHeight * sc;
+      const pic = PIC();
+      if (st.aspect === 'contain' && pic.videoWidth && pic.videoHeight) {
+        const sc = Math.min(w / pic.videoWidth, hh / pic.videoHeight);
+        cw = pic.videoWidth * sc; ch = pic.videoHeight * sc;
       }
       return [cw, ch, W, H];
     }
@@ -271,7 +273,7 @@
     }
     function tapZoom(x, y) {
       if (st.zoom > 1.01) { st.tapZoomed = false; zoomTo(1, 0, 0); return true; }
-      if (!vid.videoWidth || !vid.videoHeight) return false;
+      if (!PIC().videoWidth || !PIC().videoHeight) return false;
       const b = contentBox(), cw = b[0], ch = b[1], W = b[2], H = b[3];
       const z = clamp(Math.max(TAP_ZOOM, W / cw, H / ch), 1, zoomMax());
       const r = wrap.getBoundingClientRect();

@@ -30,7 +30,7 @@
         if (g !== gg || gg.mode || st.locked || pts.size !== 1 || menuOpen()) return;
         gg.mode = 'hold';
         M().playbackRate = CONFIG.holdSpeed;
-        showInd(String(CONFIG.holdSpeed).replace('.', ',') + '× schneller', null, true);
+        showInd(String(CONFIG.holdSpeed).replace('.', UI_EN() ? '.' : ',') + '× schneller', null, true);
       }, 450);
     });
     gest.addEventListener('pointermove', (e) => {

@@ -41,6 +41,11 @@
 @keyframes vflash{0%{opacity:.55}100%{opacity:0}}
 .vv{position:absolute;inset:0;margin:auto;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:50% 50%;background:transparent;transform-origin:50% 50%}
 /* Sofortbild beim Öffnen (Bild des Seitenvideos), bis die eigene Kopie läuft */
+.vp.direct,.vp.direct::backdrop{background:transparent}
+.vlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;overflow:hidden;overflow:clip}
+.vlay::backdrop{display:none}
+.vp.direct .vv,.vp.direct .vamb,.vp.direct .vposter{display:none}
+.vp.vgone .vlay{opacity:0!important}
 .vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 /* Ambient-Modus: die Farben des Bildes leuchten weich in die schwarzen Ränder (wie bei YouTube) */
 .vamb{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0;transition:opacity .25s ease;pointer-events:none}
