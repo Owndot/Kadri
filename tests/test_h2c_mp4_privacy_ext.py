@@ -32,6 +32,7 @@ CASES = {
     'P1': dict(page=CDN, q='sig=SECRET-P1&token=abc123def456ghi789'),
     'P2': dict(page=CDN, q='sig=SECRET-P2&token=abc123def456ghi789', mode='hls'),
     'P3': dict(page=CDN, q='sig=SECRET-P3&token=abc123def456ghi789', mode='late'),
+    'P4C': dict(page=WWW, q='sig=SECRET-P4&token=abc123def456ghi789', cors=True),
     'P4': dict(page=WWW, q='sig=SECRET-P4&token=abc123def456ghi789', cors=False),
 }
 CNT = {}
@@ -207,6 +208,7 @@ def run(ctx, sw):
     exp = {'P1': ('kontrolliert gespielt', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine']),
            'P2': ('Ablehnung HLS statt MP4, Grund sichtbar', lambda r: r['src'] != 'blob' and any('HLS-Liste statt MP4' in t for t in r['texts'] + [r['ctlLine']])),
            'P3': ('Fehler nach Start, Grund sichtbar', lambda r: r['started'] and any('Content-Range' in t for t in r['texts'] + [r['ctlLine']])),
+           'P4C': ('fremd mit CORS, Menü-Kontrolle', lambda r: r['src'] == 'blob' and 'spielt' in r['ctlLine']),
            'P4': ('fremd ohne CORS, Hinweis', lambda r: r['src'] != 'blob' and bool(r['texts']))}
     for case, (label, pre) in exp.items():
         r = res.get(case)

@@ -22,7 +22,7 @@ const fetch=async(u,o)=>{
  const wait=u.endsWith('/hold')?hold:u.includes('/normal')?slow:null;
  if(wait)await Promise.race([wait,new Promise((_,reject)=>{if(o.signal.aborted)reject(Error('abort'));else o.signal.addEventListener('abort',()=>reject(Error('abort')),{once:true});})]);
  if(o.signal.aborted)throw Error('abort');
- return {status:200,statusText:'OK',url:u.endsWith('/player')?'https://cdn.test/clip.mp4':u,headers:new Map(),body:new Response('ok').body,text:async()=> 'ok'};
+ return {status:200,statusText:'OK',url:u.endsWith('/player')?'https://cdn.test/clip.mp4':u,headers:new Map(),body:new Response(new Uint8Array([0,0])).body,text:async()=> 'ok'};
 };
 new Function('chrome','fetch','URL','AbortController','setTimeout','clearTimeout','importScripts','pslBase','globalThis','btoa','atob',background)(api,fetch,URL,AbortController,setTimeout,clearTimeout,()=>{},x=>x,{chrome:api},btoa,atob);
 const context={performance,chrome:api,KADRI_VERSION:'test',URL,AbortController,setTimeout,clearTimeout,console,ArrayBuffer,Uint8Array,Blob,atob,btoa};
