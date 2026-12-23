@@ -98,3 +98,17 @@ def duration(path):
         return float(r.stdout.strip())
     except ValueError:
         return None
+
+
+def original_hls(media):
+    from pathlib import Path
+    # Die Seite muss vor dem Tipp über natives HLS laufen. Für die positiven
+    # Controllerfälle muss es dasselbe Medium wie in der späteren MP4 sein.
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / 'input.mp4').write_bytes(media)
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', 'input.mp4', '-c', 'copy',
+                        '-f', 'hls', '-hls_segment_type', 'fmp4', '-hls_time', '4',
+                        '-hls_playlist_type', 'vod', '-hls_fmp4_init_filename', 'o-init.mp4',
+                        '-hls_segment_filename', 'o-%03d.m4s', 'orig.m3u8'], cwd=tmp, check=True)
+        return {p.name: p.read_bytes() for p in folder.iterdir() if p.name != 'input.mp4'}

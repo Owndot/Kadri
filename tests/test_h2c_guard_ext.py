@@ -21,7 +21,6 @@ Fälle (jeweils nach echtem Tipp; „nach Start“ = erst wenn Kadri kontrollier
   L2 angemeldete MP4 gleicher Origin: kontrollierte Wiedergabe im belegten Sitzungspfad (Cookie der Seite)
 Erwartung überall: kein Elementabruf durch Kadri, Kadris Hauptelement nie mit Netzadresse, kein ungeschützter Rückfall
 (abgelehnt → Spiegelung der weiterlaufenden Seite mit Grund oder Hinweis), keine Abrufe nach Schließen/Navigation."""
-import subprocess, tempfile
 import collections, hashlib, http.server, json, os, select, socket, threading, time
 from pathlib import Path
 
@@ -522,19 +521,6 @@ def verdict(res):
 ORIGINALS = {}
 
 
-def original_hls(media):
-    # Die Seite muss vor dem Tipp über natives HLS laufen. Für die positiven
-    # Controllerfälle muss es dasselbe Medium wie in der späteren MP4 sein.
-    with tempfile.TemporaryDirectory() as tmp:
-        folder = Path(tmp)
-        (folder / 'input.mp4').write_bytes(media)
-        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', 'input.mp4', '-c', 'copy',
-                        '-f', 'hls', '-hls_segment_type', 'fmp4', '-hls_time', '4',
-                        '-hls_playlist_type', 'vod', '-hls_fmp4_init_filename', 'o-init.mp4',
-                        '-hls_segment_filename', 'o-%03d.m4s', 'orig.m3u8'], cwd=tmp, check=True)
-        return {p.name: p.read_bytes() for p in folder.iterdir() if p.name != 'input.mp4'}
-
-
 def build_media():
     DATA['_hls'] = media_pl('', 'init.mp4', lambda i: SEG[i]).encode()
     DATA['_mpd'] = b'<?xml version="1.0"?><MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static"><Period><AdaptationSet/></Period></MPD>\n'
@@ -542,7 +528,7 @@ def build_media():
         DATA['large'] = Path(h2c_media.large()).read_bytes()
     for kind in ('fs', 'large'):
         if kind in DATA:
-            ORIGINALS[kind] = original_hls(DATA[kind])
+            ORIGINALS[kind] = h2c_media.original_hls(DATA[kind])
     fs = DATA['fs']
     ftyp = fs[:int.from_bytes(fs[:4], 'big')]
     size = 20 * 2 ** 20

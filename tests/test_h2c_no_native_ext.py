@@ -39,6 +39,7 @@ Gegenprobe: Stand 638ba06 lädt nativ (N1 media, N6/N7 Folgeabrufe an derselben 
 import collections, http.server, json, os, threading, time
 from pathlib import Path
 
+from h2c_media import original_hls
 from common import WEB, _cdp, _find, button_center, check, done, exit_code, guarded, invalid, launch, real_tap, shutdown, sync_playwright, trusted_tap
 from h2c_ui import click as ui_click, ctlstats, kadri
 
@@ -49,6 +50,9 @@ SCOPE = (900001, 999999)
 ONLY = set(x for x in os.environ.get('H2B_ONLY', '').split(',') if x)
 web = Path(WEB)
 CLIP = (web / 'clip.mp4').read_bytes()
+# P verlangt kontrollierte Wiedergabe, daher muss bereits die Seite denselben
+# Film als natives HLS spielen. Der alte 60-s-Stream widersprach dem 12-s-Clip.
+PAUSED = original_hls(CLIP)
 SEG = sorted(p.name for p in (web / 'hls2/a').glob('seg*.m4s'))
 MASTER = '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-STREAM-INF:BANDWIDTH=150000,RESOLUTION=320x180,CODECS="vp09.00.10.08,opus"\n%s\n'
 LOG = []
@@ -148,13 +152,16 @@ class Srv(http.server.BaseHTTPRequestHandler):
         case = CASES.get(cid.split('-')[0], {})
         if key in ('orig',) or key.startswith('o-'):
             rec['role'] = 'orig'
+            if case.get('pause') and name in PAUSED:
+                return self.send(PAUSED[name], 'application/vnd.apple.mpegurl' if name.endswith('.m3u8') else 'video/mp4')
             if key == 'orig':
                 return self.send(media_pl(base, 'o-init.mp4', lambda i: 'o-' + SEG[i]).encode(), 'application/vnd.apple.mpegurl')
             return self.send((web / 'hls2/a' / name[2:]).read_bytes())
         if phase == 'pre':
             rec['role'] = 'orig'
             if key == 'a' and kind == 'native':
-                return self.send((MASTER % (base + 'orig.m3u8')).encode())
+                master = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=150000\n%s\n' if case.get('pause') else MASTER
+                return self.send((master % (base + 'orig.m3u8')).encode())
             return self.send(b'', 'text/plain', 404)
         if kind == 'unklar':
             rec['role'] = 'unklar'
