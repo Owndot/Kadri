@@ -251,9 +251,8 @@ def watch(pg, secs, seen):
     return seen
 
 
-def jump_unbuffered(pg, frac=0.9, show=True):
-    if show:
-        show_ctl(pg)
+def jump_unbuffered(pg, frac=0.9):
+    show_ctl(pg)
     box = bar_box(pg)
     if not box:
         return False
@@ -328,12 +327,17 @@ def run(ctx):
             dt, _ = wait_play(pg, time.time() + 12)
             r['startedBeforeArm'] = dt is not None and state(pg)['src'] == 'blob'
             r['ctlAtArm'] = state(pg)['ctl']
-            # Bedienleiste vor dem Scharfschalten einblenden: sonst
-            # kann schon ein Fülleabruf den Player vor dem Sprung schließen.
+            # Bereits der nächste Fülleabruf kann den Player schließen.
+            # Deshalb auch die Geometrie vor dem Scharfschalten messen.
             show_ctl(pg)
-            ST[cid]['armed'] = True
+            box = bar_box(pg)
+            if not box:
+                invalid(case + ': Spulleiste fehlt vor dem Scharfschalten')
             t_arm = time.time()
-            r['jump'] = jump_unbuffered(pg, show=False)
+            ST[cid]['armed'] = True
+            r['jump'] = bool(box)
+            if box:
+                pg.mouse.click(box[0] + 0.9 * (box[1] - box[0]), box[2])
             watch(pg, 10, seen)
             r['afterArm'] = roles(cid, t_arm)
         elif c.get('nav'):
