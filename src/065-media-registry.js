@@ -13,7 +13,7 @@
       try { crypto.getRandomValues(a); } catch (e) { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
       return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('');
     });
-    const docOf = opt.docKey || (() => location.href.split('#')[0]);
+    const docOf = opt.docKey || (() => typeof document === 'undefined' ? null : document);
     let documentKey = rand(), docHref = docOf();
     let players = new WeakMap();       // Element -> Player
     let live = [];                     // Player in Reihenfolge (für Budgets und Aufräumen)
@@ -28,7 +28,7 @@
       p.sources.forEach((s) => urls.delete(s.sourceId));
       total -= p.sources.size; p.sources.clear(); p.byUrl.clear();
     }
-    // Navigation (auch SPA): neues Dokument → alles Alte ungültig
+    // Nur ein anderes Dokument beendet alle Epochen. Die DASH-Navigation bleibt separat.
     function checkDoc() {
       const h = docOf();
       if (h === docHref) return;
@@ -52,7 +52,7 @@
       checkDoc();
       if (!el || typeof el !== 'object') return null;
       let p = players.get(el);
-      if (!p) {
+      if (!p || p.gone) {
         if (live.length >= MEDIA_LIMITS.players) { const old = live.shift(); dropPlayer(old); old.gone = true; emit(old, 'evicted'); }
         p = { playerId: rand(), epoch: 1, sources: new Map(), byUrl: new Map(), gone: false };
         players.set(el, p); live.push(p);

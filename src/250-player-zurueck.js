@@ -268,11 +268,19 @@
     st.histPushed = false;
     const pushHist = () => {
       if (st.histPushed || META || vp !== st) return;
-      try { history.pushState(history.state, '', location.href); st.histPushed = true; } catch (e) {}
+      try {
+        history.pushState(history.state, '', location.href);
+        st.histPushed = true;
+        st.histHref = location.href;
+        st.histKey = window.navigation && window.navigation.currentEntry && window.navigation.currentEntry.key;
+        st.histLength = history.length;
+      } catch (e) {}
     };
     st.pushHist = pushHist;
     const onPop = () => {
       if (vp !== st) return;
+      // Ein Sprung der Seite zu einem Fragment löst ebenfalls popstate aus.
+      if (location.href !== st.histHref) { st.histPushed = false; return; }
       st.histPushed = false;
       if (menuOpen()) { menuStepBack(); pushHist(); return; }   // Menü offen: nur zurück im Menü
       closePlayer();
@@ -302,7 +310,15 @@
 
     // Video auf der Seite stumm schalten und anhalten, solange der eigene Player läuft (sonst kurz doppelter Ton).
     // Startet die Seite es von selbst wieder (Facebook macht das manchmal), sofort wieder anhalten.
-    st.origMuted = orig.muted;
+    // Nur die eigene Stummschaltung zurücknehmen. Nach einem Eingriff an der
+    // Seite gehört der Ton wieder ihr, auch wenn sie das Element neu benutzt.
+    st.quietOriginal = () => {
+      if (!orig.muted) { orig.muted = true; st.muteOwned = true; }
+      orig.pause();
+    };
+    const changedVolume = () => { if (!orig.muted) st.muteOwned = false; };
+    orig.addEventListener('volumechange', changedVolume);
+    st.cleanup.push(() => orig.removeEventListener('volumechange', changedVolume));
     // Am Ende anhalten statt Endlosschleife: Facebook/Instagram springen bei Reels still an den Anfang zurück
     // (oder laden neu). Das erkennen wir und halten an – Play-Knopf startet es noch einmal.
     st.endHold = false;

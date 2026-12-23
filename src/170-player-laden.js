@@ -80,7 +80,7 @@
       if (st.handed) { st.bridgeMuted = true; bridgeDrop(); return; }
       vid.playbackRate = st.speed;
       vid.muted = false;
-      try { orig.muted = true; orig.pause(); } catch (e) {}
+      try { st.quietOriginal(); } catch (e) {}
       st.openStat.swap = performance.now(); st.openStat.gap = d; st.openStat.how = 'nahtlos';
       bridgeDrop();
       dropPoster();
@@ -95,7 +95,7 @@
       if (st.mode === 'own') {
         const moved = why === 'gespult' || (st.userSeekAt || 0) > b.at;   // du hast schon eine Stelle gewählt – die bleibt
         dropPoster(); if (!moved) showPoster();   // (Standbild der Seite nur, wenn es auch die Stelle ist, an der es weitergeht)
-        try { orig.muted = true; orig.pause(); } catch (e) {}
+        try { st.quietOriginal(); } catch (e) {}
         vid.muted = false; vid.playbackRate = st.speed;
         st.startTime = moved ? vid.currentTime : t;
         if (!moved && ownsMedia() && vid.readyState >= 1 && Math.abs(vid.currentTime - t) > 0.3) { try { vid.currentTime = t; } catch (e) {} }
@@ -117,7 +117,7 @@
     function commitOwnLoad() {
       if (!st.holdOrig) return;
       st.holdOrig = false;
-      try { orig.muted = true; orig.pause(); } catch (e) {}
+      try { st.quietOriginal(); } catch (e) {}
     }
     // ----- H2 (Produktentscheidung b): kein nativer Netzabruf eines eigenen Elements in der Erweiterung -----
     // Ein Typbeleg (eigene oder angemeldete Probe) ist eine Momentaufnahme; der spätere Abruf des Elements ist ein neuer
@@ -187,12 +187,22 @@
       return !!expected && vid.src === expected && vid.currentSrc === expected;
     }
     function originalChanged() {
-      if (vp === st && st.mode === 'own' && !st.playbackCurrent()) closePlayer();
+      if (vp !== st || st.playbackCurrent()) return;
+      closePlayer();
+      toast(orig.isConnected ? 'Die Videoquelle hat sich geändert. Bitte öffne das Video erneut.'
+        : 'Das Video wurde von der Seite entfernt.');
     }
     for (const event of ['emptied', 'loadstart']) {
       orig.addEventListener(event, originalChanged);
       st.cleanup.push(() => orig.removeEventListener(event, originalChanged));
     }
+    // Entfernen, Dokumentübernahme und Verdrängung aus der Registry lösen
+    // kein Medienereignis aus. Die synchronen Auftragswachen gelten sofort.
+    const originalWatch = setInterval(originalChanged, 250);
+    st.cleanup.push(() => clearInterval(originalWatch));
+    const leaveDocument = () => { if (vp === st) { st.closePaused = true; closePlayer(); } };
+    addEventListener('pagehide', leaveDocument);
+    st.cleanup.push(() => removeEventListener('pagehide', leaveDocument));
     // Bei Verlust des eigenen MediaSource-Objekts keinen weiteren Versuch
     // auf einem fremden Elementinhalt auslösen und keine Abrufe offen lassen.
     vid.addEventListener('emptied', () => {
@@ -210,7 +220,7 @@
     vid.addEventListener('timeupdate', rememberPosition);
     function tryNext() {
       if (vp !== st) return;
-      if (!st.playbackCurrent()) { closePlayer(); return; }
+      if (!st.playbackCurrent()) { originalChanged(); return; }
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
       ctlStop();
@@ -415,7 +425,7 @@
       vid.muted = !FF_CAP;   // Chrome: der Ton kommt vom Original-Video · Firefox: aus der Spiegelung
       vid.play().catch(() => {});
       orig.playbackRate = st.speed;
-      try { orig.muted = st.origMuted; } catch (e) {}   // hier kommt der Ton vom Original – also Ton wieder an
+      releaseOriginalMute(st);
       if (orig.paused && origDriveOk(orig)) orig.play().catch(() => {});
       spin.classList.remove('on');
       autoOrient(orig.videoWidth, orig.videoHeight);

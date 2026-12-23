@@ -60,7 +60,9 @@
     // Live: wie weit hinter live („−5:30“), nah am Live-Rand „LIVE“
     const behind = (r, t) => { const e = liveEdge(r); return e - t < 8 ? tr('LIVE') : '−' + fmtTime(e - t); };
     function updateUI() {
-      const m = M();
+      // captureStream ist ein Live-Strom, seine Uhr startet bei null.
+      // Nur für die Anzeige das Original lesen. M() bleibt die Steuergrenze.
+      const m = st.mode === 'capture' ? orig : M();
       const held = heldAtEnd(m);
       const d = m.duration, c = held ? d : m.currentTime;   // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit)
       const hasLen = isFinite(d) && d > 0 && !(m === vid && hlsLive());

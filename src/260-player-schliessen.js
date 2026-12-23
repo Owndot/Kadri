@@ -128,6 +128,11 @@
       } catch (e) { valid = false; return false; }
     };
   }
+  function releaseOriginalMute(st) {
+    if (!st.muteOwned) return;
+    st.muteOwned = false;
+    try { if (st.orig.muted) st.orig.muted = false; } catch (e) {}
+  }
   // Das Video der Seite springt an deine Stelle und läuft (mit Ton) weiter. Bis es dort ein Bild hat, liegt dein
   // letztes Bild genau darüber – sonst sähe man kurz den Anfang des Videos und dann einen Sprung.
   // Bei der Zurück-Geste passiert das schon in dem Moment, in dem sie erkannt wird (nicht erst nach der Prüfung).
@@ -136,7 +141,8 @@
     st.handed = true;
     handedLast = st;
     const o = st.orig;
-    if (st.mode === 'own' && st.playbackCurrent && !st.playbackCurrent()) return;
+    releaseOriginalMute(st);
+    if (st.playbackCurrent && !st.playbackCurrent()) return;
     const may = origStartGuard(st);
     let target = -1, atEnd = !!st.endHold;
     // Deine Stelle ZUERST merken – wird hls.js beendet, springt das eigene Video auf 0 zurück.
@@ -156,7 +162,6 @@
       coverOver(o, st.vid);
       try { o.currentTime = target; } catch (e) {}
     }
-    try { if (typeof st.origMuted === 'boolean') o.muted = st.origMuted; } catch (e) {}   // ursprünglichen Ton zurückgeben
     const start = () => {
       try { const pr = o.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
       watchStall(o, may);
@@ -180,7 +185,7 @@
     st.handed = false;
     removeCover();
     if (st.mode !== 'own') return;
-    try { st.orig.muted = true; st.orig.pause(); } catch (e) {}
+    try { st.quietOriginal(); } catch (e) {}
     // (der nahtlose Start war beim Übergeben noch nicht fertig: die eigene Kopie war stumm – jetzt hat sie den Ton)
     if (st.bridgeMuted) { st.bridgeMuted = false; try { st.vid.muted = false; st.vid.play().catch(() => {}); } catch (e) {} }
   }
@@ -276,7 +281,11 @@
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     handBack(st);   // Seite übernimmt an deiner Stelle (bei der Zurück-Geste schon geschehen)
     // Mit ✕ geschlossen: unseren Verlaufseintrag wieder entfernen, damit "Zurück" danach normal funktioniert
-    if (st.histPushed) { try { history.back(); } catch (e) {} }
+    if (st.histPushed && location.href === st.histHref) {
+      try {
+        if (st.histKey ? window.navigation.currentEntry.key === st.histKey : history.length === st.histLength) history.back();
+      } catch (e) {}
+    }
     if (toastEl && root) { root.append(toastEl); toastEl.style.top = ''; toastEl.classList.remove('g'); toastEl.style.removeProperty('--lens'); toastEl.style.removeProperty('--gb'); if (lensRO) lensRO.unobserve(toastEl); }
     const rest = () => {
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} }

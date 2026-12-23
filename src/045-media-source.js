@@ -46,12 +46,15 @@
     : !mediaIsDashManifest(u));
   // Medienwechsel am Element, einschließlich einer neuen src vor dem ersten Browserereignis.
   function mediaOutputContext(v, current) {
-    const src = v.src, playing = v.currentSrc, object = v.srcObject;
+    // v.src löst relative Attribute bei jedem Lesen gegen die aktuelle Seitenadresse
+    // auf. currentSrc bezeichnet dagegen die tatsächlich geladene Ressource.
+    const attribute = () => v.getAttribute ? v.getAttribute('src') : v.src;
+    const src = attribute(), playing = v.currentSrc, object = v.srcObject, owner = v.ownerDocument;
     const ctx = mediaRegistry.contextFor(v);
     return () => {
       // Ein entferntes oder ersetztes Fenster behält isConnected im eigenen, abgelösten Dokument (defaultView null)
       if ((current && !current()) || !v.isConnected || (v.ownerDocument && v.ownerDocument.defaultView === null) ||
-          v.src !== src || v.srcObject !== object ||
+          v.ownerDocument !== owner || attribute() !== src || v.srcObject !== object ||
           (playing && v.currentSrc !== playing)) return false;
       const now = mediaRegistry.contextFor(v);
       return now.documentKey === ctx.documentKey && now.playerId === ctx.playerId && now.mediaEpoch === ctx.mediaEpoch;
