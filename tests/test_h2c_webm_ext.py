@@ -98,7 +98,8 @@ def run(pg, case, duration):
         return C.invalid(case, 'Kontrollierter Abruf fehlt')
     if case == 'bad':
         C.check('Defekte WebM wird vor Anhängen verworfen', not own and ctl.get('state') == 'abgelehnt'
-                and not ctl.get('appended') and media.get('obj') and len(req) <= 2, ctl)
+                and not ctl.get('appended') and not media.get('src')
+                and bool((k.get('vp') or {}).get('up')) and not U.orig(pg).get('paused') and len(req) <= 2, ctl)   # Kadri bedient das Original (src/165)
         return
     C.check('Eigene kontrollierte WebM statt Spiegel', own)
     C.check('Begrenzter Start, ungepuffertes Sprungziel', own and 0 < ctl.get('read', 0) < len(DATA)

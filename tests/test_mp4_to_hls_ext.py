@@ -76,6 +76,9 @@ def measure(pg):
     prefix = [(r['host'], r['path'], r['role'], r['status']) for r in rows[:2]]
     C.check('Tatsächliche fremde MP4-Probe und abgelehnter Controller', prefix == [
         ('B', 'film.mp4', 'probe', 206), ('B', 'film.mp4', 'ctl', 401)])
+    # Ohne Origin-Kopfzeile fragt der Hintergrund dieselbe Adresse genau einmal anonym nach (media-range)
+    if len(rows) > 2 and (rows[2]['host'], rows[2]['path'], rows[2]['role'], rows[2]['status']) == ('B', 'film.mp4', 'ctl', 401):
+        rows = rows[:2] + rows[3:]
     C.check('Nächste Probe bereits an der Seiten-Origin', len(rows) > 2 and
             (rows[2]['host'], rows[2]['path'], rows[2]['role']) == ('W', 'fallback.mp4', 'probe'))
     C.check('Hauptplayer und Vorschau dekodieren nach dem Fehler', colour == 'rot' and decoded)
@@ -83,7 +86,7 @@ def measure(pg):
             all(sum(r['host'] == 'W' and r['role'] == role and r['path'] == path and r['status'] == 200
                     for r in rows[2:]) >= 2 for role, path in
                 [('master', 'fallback.mp4'), ('hls', 'level.m3u8'), ('hls', 'part.ts')]))
-    C.check('Keine Sitzungsaufwertung oder native Umgehung', bool(rows) and not any(r['cookie'] for r in rows)
+    C.check('Keine Sitzungsaufwertung oder native Umgehung', bool(rows) and not any(r['cookie'] for r in H.rows_of(CASE, 0))
             and not any(r['role'] == 'native' for r in H.LOG))
 
 
