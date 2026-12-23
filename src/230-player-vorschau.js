@@ -141,14 +141,28 @@
       return c;
     }
     // Beim Anschauen nebenbei Bilder merken (je Fach eins, höchstens jede Sekunde): Gesehenes erscheint beim Spulen sofort
-    let mainSnapAt = 0;
+    let mainSnapAt = 0, thumbRevision = -1;
+    // Nur bereits dekodierte Bilder des aktiven Controllers. Kein zusätzlicher
+    // Abruf und kein Übertrag zwischen zwei Ladeversuchen, auch bei gleicher URL.
+    function currentFrames() {
+      if (!st.ctl || st.ctl.dead || !ownsMedia() || !playbackAllowed(st.cur)) return false;
+      if (thumbRevision !== st.sourceRevision) {
+        thumbRevision = st.sourceRevision;
+        thumbs.clear(); bucket = 0; mainSnapAt = 0;
+        prev.classList.remove('img', 'stale');
+        prev.dataset.n = '0';
+      }
+      return true;
+    }
     const mainSnap = () => {
       if (FF_MOBILE || st.mode !== 'own' || vid.readyState < 2 || vid.seeking || prev.classList.contains('on')) return;
+      if (st.ctl && !currentFrames()) return;
+      const revision = st.sourceRevision;
       const now = Date.now();
       if (now - mainSnapAt < 1000 || thumbs.has(Math.round(vid.currentTime / bucketFor()))) return;
       mainSnapAt = now;
       // erst, wenn der Browser gerade nichts zu tun hat (kein Ruckeln mitten in einer Bewegung)
-      if (window.requestIdleCallback) requestIdleCallback(() => { if (vp === st && !vid.seeking) snap(vid); }, { timeout: 1500 });
+      if (window.requestIdleCallback) requestIdleCallback(() => { if (vp === st && revision === st.sourceRevision && ownsMedia() && !vid.seeking) snap(vid); }, { timeout: 1500 });
       else snap(vid);
     };
     vid.addEventListener('timeupdate', mainSnap);
@@ -411,8 +425,19 @@
       pvTime.textContent = fmtTime(t);
       if (liveMode() && !wrap.classList.contains('scrubx')) liveTo(t);
       prev.classList.toggle('tonly', !fin);   // Live-Stream mit Zurückspulen: nur die Zeit (eigene Klasse – bleibt nicht hängen)
-      const img = fin && !liveMode() && prevLoad() && !prev.classList.contains('noimg');
-      if (img) {
+      const cached = fin && !liveMode() && st.mode === 'own' && !!st.ctl;
+      let img = false;
+      if (cached) {
+        const n = currentFrames() && nearest(t);
+        pvs.lastWant = t;
+        // Für noch nicht gesehene Stellen nur Zeit. Ungenaue Bilder wie
+        // bei der HLS-Vorschau abdunkeln, weit entfernte nie zeigen.
+        prev.classList.remove('img', 'live', 'stale');
+        if (n && Math.abs(n[1] - t) <= 5) paint(n[0], n[1]);
+        img = prev.classList.contains('img');
+        prev.classList.toggle('noimg', !img);
+      } else if (fin && !liveMode() && prevLoad() && !prev.classList.contains('noimg')) {
+        img = true;
         if (!pvs.t1st) { pvs.t1st = Date.now(); pvs.got = false; }
         // Vorschau-Video lädt seit über 5 s nicht einmal sein Inhaltsverzeichnis? Einmal neu anstoßen
         if (pv.readyState === 0 && pvs.loadAt && Date.now() - pvs.loadAt > 5000) pvReload();

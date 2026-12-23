@@ -138,11 +138,11 @@
     function openingSession() { return st.sess || (st.sess = m4session()); }
     st.cleanup.push(() => { st.nativeOn = false; ctlStop(); });
     function startCtl(u) {
-      if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte MP4-Wiedergabe hier nicht verfügbar'; tryNext(); return; }
+      if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte Dateiwiedergabe hier nicht verfügbar'; tryNext(); return; }
       // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
       if (mediaProbeNoRange(u, openingSession())) {
         st.ctlWhy = 'Server liefert keine Teilbereiche (Range ignoriert)'; st.ctlFails = (st.ctlFails || 0) + 1;
-        showInd('MP4 nicht kontrolliert abspielbar – ' + st.ctlWhy);
+        showInd('Datei nicht kontrolliert abspielbar – ' + st.ctlWhy);
         tryNext(); return;
       }
       const rev = st.sourceRevision;
@@ -168,7 +168,7 @@
         onFail: (why) => {
           if (!current()) return;
           st.ctl = null; st.ctlWhy = why; st.ctlFails = (st.ctlFails || 0) + 1;
-          showInd('MP4 nicht kontrolliert abspielbar – ' + why);
+          showInd('Datei nicht kontrolliert abspielbar – ' + why);
           tryNext();
         },
       });
