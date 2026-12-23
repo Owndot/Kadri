@@ -460,7 +460,7 @@
     buttons.append(close);
     box.append(ta, status, buttons);
     // Im Vollbild sind Geschwister des Players weder sichtbar noch anklickbar.
-    const container = (vp && vp.wrap) || root;
+    const container = (vp && vp.layer && vp.layer()) || root;
     container.append(box);
     attachHost();
     if (!hostEl || !hostEl.isConnected || !box.getBoundingClientRect().height) throw new Error('Fenster nicht sichtbar');

@@ -169,6 +169,7 @@
       } catch (e) {}
     }
     st.dropDirect = dropOriginal;
+    st.layer = () => (lift ? lay : wrap);   // hierhin gehört, was über dem Bild bedienbar sein soll (Diagnose, src/280)
     st.cleanup.push(dropOriginal);
     // ----- Ein- und Ausstieg -----
     // Zustand der Seite (Ton, Tempo) beim Einstieg merken und beim Verlassen wiederherstellen

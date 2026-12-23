@@ -396,7 +396,8 @@
       bridgeDrop();
       // Original mit Netzadresse: Spiegeln hieße nur zusehen (H2 b) oder scheitert ganz (fremde Daten ohne Freigabe). Dann
       // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
-      const netOrig = !NATIVE_NET_START && !GECKO && !origPageDriven(orig);
+      // (Facebook/Instagram: Spiegeln bleibt der erste Weg – dort hängen Reel-Ende, Countdown und Schild daran)
+      const netOrig = !NATIVE_NET_START && !GECKO && !META && !origPageDriven(orig);
       if (netOrig && useDirect(st.ctlWhy)) return;
       dropPoster();
       const originalUrl = srcOf(orig);
