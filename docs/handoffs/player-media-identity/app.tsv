@@ -1,0 +1,9 @@
+Lauf	case	status	orders	workers	http	intents	player	interactive
+red4	GRENZE-json	200	1	1	1	2	False	False
+red4	GRENZE-anderes-element	200	1	1	1	2	False	False
+red4	GRENZE-html-spaet	200	1	1	1	2	False	False
+red4	GRENZE-206-ohne-typ	206	1	2	2	2	False	False
+finala1	GRENZE-json	200	1	1	1	0	True	True
+finala1	GRENZE-anderes-element	200	1	1	1	0	True	True
+finala1	GRENZE-html-spaet	200	1	1	1	0	True	True
+finala1	GRENZE-206-ohne-typ	206	1	2	2	0	True	True
