@@ -18,7 +18,7 @@ function session(){
   const context=vm.createContext({navigator:{mediaSession:ms},document:{pictureInPictureEnabled:true,querySelector(){return null;}},MediaMetadata:class{constructor(v){Object.assign(this,v);}},location:{href:'https://synthetic.test/'},clamp:(x,a,b)=>Math.max(a,Math.min(b,x)),pageTitle:()=>context.vp.label,pageHost:()=> 'synthetic.test',vp:null,Date,console});
   const install=vm.runInContext('(function(st,orig,vid,M,SKIP,seekBy){'+source('200-player-mediasession.js')+'})',context);
   const all=source('250-player-zurueck.js'),start=all.indexOf('    // Browser, die von selbst'),end=all.indexOf('    // ----- Im kleinen Fenster',start);assert(start>=0&&end>start,'production PiP section moved');
-  const pip=vm.runInContext('(function(st,vid){'+all.slice(start,end)+'})',context);
+  const pip=vm.runInContext('(function(st,vid){const PIC=()=>vid,picOn=(t,f)=>vid.addEventListener(t,f);'+all.slice(start,end)+'})',context);
   function open(label){const st={label,cleanup:[],pipOk:true,media:new Target(),orig:new Target()};context.vp=st;install(st,st.orig,st.media,()=>st.media,()=>10,n=>st.media.currentTime+=n);pip(st,st.media);return st;}
   const heaps=[];let failMs=false,failPip=false;
   for(let i=0;i<20;i++){

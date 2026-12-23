@@ -102,6 +102,7 @@ async function partP() {
   const log = [];
   let reply = null;
   const ctx = {
+    bgMediaHook: () => null, bgFirst: () => false,
     location: { origin: W }, URL, Promise, Date, Map, Uint8Array, String, Array, AbortController, setTimeout, clearTimeout,
     DASH_ROOT_RE: /^<\?xml[^>]*>\s*<MPD|^<MPD/, mediaEvidenceKey: (u) => u, noteMediaType: () => {}, mediaTypeOf: () => '',
     rawFetch: async (url, init) => {

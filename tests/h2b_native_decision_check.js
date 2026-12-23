@@ -55,6 +55,12 @@ const SITES = [
   ['170-player-laden.js', /\borig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
   // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse
   ['127-player-mp4.js', /this\.v\.src = url;/, 'const url = this.blob = URL.createObjectURL(ms);', 16, 'kontrollierte MP4: blob: der eigenen MediaSource'],
+  // Direktmodus: Start und Sprung am Original nur über den Griff drive – volle Bedienung nur mit Beleg (origFullDrive), sonst
+  // ausschließlich im geladenen Teil bzw. Fortsetzen dessen, was die Seite schon gespielt hat
+  ['165-player-original.js', /if \(reachable\(t\)\) orig\.currentTime = t; else limitNote/, 'if (origFullDrive()) {', 2, 'Direktmodus: Sprung bei belegter Einzeldatei'],
+  ['165-player-original.js', /if \(loadedRange\(t\)\) \{ orig\.currentTime = t; return; \}/, 'if (loadedRange(t))', 0, 'Direktmodus: Sprung im geladenen Teil'],
+  ['165-player-original.js', /if \(Math\.abs\(to - c\) > 0\.5\) orig\.currentTime = to;/, 'const to = clamp(t, r[0], Math.max(r[0], r[1] - 0.3));', 1, 'Direktmodus: bis an den Rand des geladenen Teils'],
+  ['165-player-original.js', /return orig\.play\(\);/, 'if (origFullDrive() || (started && (!orig.ended || loadedRange(0))))', 0, 'Direktmodus: Fortsetzen'],
   ['260-player-schliessen.js', /o\.currentTime = c \+ 0\.05;/, '!may()', 7, 'Hängerhilfe: Sprung (vorher may())'],
   ['260-player-schliessen.js', /const pr = o\.play\(\); if \(pr && pr\.catch\) pr\.catch\(\(\) => \{\}\);$/m, 'if (!may())', 1, 'Hängerhilfe: Start'],
   ['260-player-schliessen.js', /try \{ o\.currentTime = target; \} catch/, 'may()', 2, 'Übergabe: Positionsabgleich'],
@@ -79,7 +85,44 @@ check('B Bestand vollständig: keine unbekannte Quellzuweisung bzw. kein unbekan
 check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk, M() steuert nur ein steuerbares Original',
   /const prevDirectOk = \(u\) => NATIVE_NET_START && prevTypeOk\(u\);/.test(src('230-player-vorschau.js')) &&
   /if \(!origDriveOk\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
-  /const M = \(\) => \(st\.mode === 'capture' && origDriveOk\(orig\) \? orig : vid\);/.test(src('130-player-aufbau.js')));
+  /const M = \(\) => \(st\.mode === 'direct' \? drive : st\.mode === 'capture' && origDriveOk\(orig\) \? orig : vid\);/.test(src('130-player-aufbau.js')));
+{
+  // Belege des Direktmodus im echten Quelltext: Griff und Laufzeitbeleg (src/165, src/040) mit nachgebildeten Elementen
+  const s165 = src('165-player-original.js'), s040 = src('040-quellen-netzwerk.js');
+  const cut = (t, a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('Abschnitt fehlt: ' + a); return t.slice(i, j); };
+  const run = (o) => {
+    const ranges = (l) => ({ length: l.length, start: (i) => l[i][0], end: (i) => l[i][1] });
+    const log = [], notes = [];
+    let pos = o.at === undefined ? 20 : o.at;
+    const orig = { srcObject: null, readyState: 4, duration: o.dur || 120, currentSrc: o.src || 'https://cdn.test/v', paused: true, ended: !!o.ended, buffered: ranges(o.buf || [[10, 40]]), seekable: ranges(o.seek || [[0, 120]]),
+      played: { length: o.played === false ? 0 : 1 }, get currentTime() { return pos; }, set currentTime(t) { log.push('seek ' + t); pos = t; }, play() { log.push('play'); return Promise.resolve(); }, pause() { log.push('pause'); } };
+    const ctx = { orig, URL, Date, st: { mode: 'direct' }, toast: (m) => notes.push(m), clamp: (x, a, b) => Math.max(a, Math.min(b, x)), origDriveOk: () => !!o.pageDriven, mediaSourceAllowed: () => o.allowed !== false,
+      document: { addEventListener() {}, querySelectorAll: () => [] }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '' };
+    require('vm').createContext(ctx);
+    require('vm').runInContext(cut(s040, '  const elemUrls = new Set()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + (o.urls || []).map((u) => 'noteElemUrl(' + JSON.stringify(u) + ", 'video');").join('') +
+      cut(s165, '    function origFullDrive()', '    // Kommt dieses Ereignis') + '\nthis.drive = drive; this.full = origFullDrive;', ctx);
+    return { d: ctx.drive, full: ctx.full, log, notes };
+  };
+  const t = (n, o, act, want) => { const r = run(o); try { const p = act(r.d); if (p && p.catch) p.catch(() => {}); } catch (e) {} check('D ' + n, JSON.stringify(r.log) === JSON.stringify(want), { log: r.log, notes: r.notes }); };
+  const own = ['https://cdn.test/v'], seg = ['https://cdn.test/v', 'https://cdn.test/s1.ts'];
+  t('Einzeldatei belegt: Sprung überallhin', { urls: own }, (d) => { d.currentTime = 100; }, ['seek 100']);
+  t('fremder Elementabruf gesehen (getarntes HLS): kein Sprung hinaus, nur bis an den Rand', { urls: seg }, (d) => { d.currentTime = 45; }, ['seek 39.7']);
+  t('… weiter Sprung bleibt ganz aus', { urls: seg }, (d) => { d.currentTime = 100; }, []);
+  t('… im geladenen Teil frei', { urls: seg }, (d) => { d.currentTime = 30; }, ['seek 30']);
+  t('… „alles geladen“ ohne Listenadresse zählt nicht', { urls: seg, buf: [[0, 120]] }, (d) => { d.currentTime = 100; }, []);
+  t('… „alles geladen“ bei .m3u8 zählt', { urls: seg, src: 'https://cdn.test/x.m3u8', type: 'hls', buf: [[0, 120]] }, (d) => { d.currentTime = 100; }, ['seek 100']);
+  t('HLS-Beleg der Adresse: begrenzt', { urls: own, type: 'hls' }, (d) => { d.currentTime = 100; }, []);
+  t('DASH-Beleg der Adresse: begrenzt', { urls: own, type: 'dash' }, (d) => { d.currentTime = 100; }, []);
+  t('kein Beobachter: begrenzt', { urls: own, watch: false }, (d) => { d.currentTime = 100; }, []);
+  t('Livestream (Dauer unendlich): begrenzt', { urls: own, dur: Infinity }, (d) => { d.currentTime = 100; }, []);
+  t('unzulässige Quelle: begrenzt', { urls: own, allowed: false }, (d) => { d.currentTime = 100; }, []);
+  t('mehr als 256 Adressen: begrenzt', { urls: Array.from({ length: 257 }, (_, i) => 'https://cdn.test/v' + i) }, (d) => { d.currentTime = 100; }, []);
+  t('Seite liefert selbst (blob/srcObject): frei', { urls: seg, pageDriven: true }, (d) => { d.currentTime = 100; }, ['seek 100']);
+  t('Server ohne Bereichsabrufe: kein Sprung an den Anfang', { urls: own, seek: [[0, 0]] }, (d) => { d.currentTime = 100; }, []);
+  t('unbelegt, von der Seite schon gespielt: Fortsetzen', { urls: seg }, (d) => d.play(), ['play']);
+  t('unbelegt, nie gespielt: kein Start', { urls: seg, played: false, at: 0 }, (d) => d.play(), []);
+  t('unbelegt, am Ende, Anfang nicht geladen: kein Neustart', { urls: seg, ended: true, at: 120, buf: [[100, 120]] }, (d) => d.play(), []);
+}
 check('B Spiegeln: angehaltenes, nicht steuerbares Original → schließen statt starten (useCapture)',
   /if \(orig\.paused && \(\(originalUrl && !origSourceAllowed\(st, originalUrl, playbackAllowed\)\) \|\| !origDriveOk\(orig\)\)\) \{/.test(src('170-player-laden.js')));
 check('B Rückweg (handBack/resume): nicht steuerbares Original – keine Probe, kein Start',

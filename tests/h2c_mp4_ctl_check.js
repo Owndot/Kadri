@@ -38,7 +38,7 @@ class FakeURL extends URL {
 FakeURL.n = 0; FakeURL.map = new Map(); FakeURL.revoked = new Set();
 
 function load(env) {
-  const ctx = Object.assign({ IS_KADRI: true, GECKO: false, rawFetch: null, location: { origin: 'https://site.test', href: 'https://site.test/p' },
+  const ctx = Object.assign({ IS_KADRI: true, GECKO: false, rawFetch: null, bgMediaHook: () => null, location: { origin: 'https://site.test', href: 'https://site.test/p' },
     URL: FakeURL, TextEncoder, AbortController, performance, setTimeout, clearTimeout, setInterval, clearInterval, console, Uint8Array, DataView,
     Promise, Map, Set, Math, JSON, Error, Object, Array, String, Number, isFinite }, env || {});
   vm.createContext(ctx);

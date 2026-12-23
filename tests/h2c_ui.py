@@ -34,7 +34,7 @@ def kadri(pg):
                 obj = s.send('DOM.resolveNode', {'nodeId': n['nodeId']})['object']
                 fn = {'toast': 'function(){return {text:this.textContent||"",on:this.classList.contains("on")}}',
                       'ind': 'function(){return {text:this.textContent||"",on:this.classList.contains("on")}}',
-                      'vp': 'function(){return {ctl:this.classList.contains("ctl"),c:this.dataset.ctl||""}}', 'main': MAINFN}[role]
+                      'vp': 'function(){return {ctl:this.classList.contains("ctl"),c:this.dataset.ctl||"",d:this.dataset.direct||"",up:this.classList.contains("direct")}}', 'main': MAINFN}[role]
                 out[role] = s.send('Runtime.callFunctionOn', {'objectId': obj['objectId'], 'returnByValue': True, 'functionDeclaration': fn})['result']['value']
             return out
         except Exception:
