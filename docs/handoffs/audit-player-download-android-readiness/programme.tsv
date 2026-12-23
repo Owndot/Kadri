@@ -1,0 +1,25 @@
+Programm	Kandidat (Uebergabe)	Kandidat (eigener Lauf)	Basis 09d346a mit neuen Pruefern	Rote Referenz 6e45330
+audit_app_html	6/0/0	6/0/0		0/6/0
+audit_app_limits	25/0/0	25/0/0
+download_diag_check	103/0/0	103/0/0
+download_source_check	27/0/0	27/0/0
+h2b_native_decision_check	34/0/0	34/0/0
+h2c_app_output_check	25/0/0	25/0/0
+h2c_mp4_ctl_check	111/0/0	111/0/0
+h2c_session_gate_check	11/0/0	11/0/0
+media_registry_check	161/0/0	161/0/0
+test_android_readiness	26/0/0	26/0/0
+test_app_completion_ext	55/0/0	55/0/0
+test_app_html_ext	47/0/0	47/0/0		26/21/0
+test_facebook	5/1/0	5/1/0	5/1/0
+test_fbown	10/3/0	10/3/0	10/3/0
+test_h1n_redirect_ui_ext	27/0/2	27/0/2	27/0/2
+test_h2c_mp4_privacy_ext	6/0/1	6/0/1	6/0/1
+test_hls_reopen_ext	41/0/0	41/0/0	31/8/0
+test_metadata_seek	4/0/0	4/0/0	3/1/0
+test_mp4	147/0/0	147/0/0	127/20/0
+test_mp4_origin_ext	9/0/0	9/0/0	0/2/1
+test_mp4_to_hls_ext	5/0/0	5/0/0	5/0/0
+test_position_ext	10/0/0	10/0/0	9/1/0
+test_h2c_webm_ext	13/0/0	13/0/0	6/2/0
+test_mp4 (alter Pruefer)			129/14/0

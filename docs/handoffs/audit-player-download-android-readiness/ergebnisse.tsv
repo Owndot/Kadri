@@ -1,0 +1,349 @@
+Stand	Urteil	Pruefung	Hinweis
+Basis	PASS	kontrolle-mp4: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	url-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	kontrolle-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	url-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	naechster: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Kandidat	PASS	naechster: naechster Beitrag laeuft auf der Seite	-
+Kandidat	PASS	naechster-ohne-kadri: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Kandidat	PASS	naechster-ohne-kadri: naechster Beitrag laeuft auf der Seite	-
+Kandidat	PASS	umgehaengt-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	url-hls: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	hash-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	kontrolle-hls: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	recover-hls: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	FAIL	zurueck-hls: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	naechster: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Basis	FAIL	naechster: naechster Beitrag laeuft auf der Seite	-
+Basis	PASS	naechster-ohne-kadri: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Basis	PASS	naechster-ohne-kadri: naechster Beitrag laeuft auf der Seite	-
+Basis	PASS	umgehaengt-mp4: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	url-hls: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	hash-mp4: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	kontrolle-hls: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	recover-hls: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	zurueck-hls: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	PASS	zu-kontrolle: Seite uebernimmt Position, Ton und Wiedergabe	-
+Kandidat	FAIL	zu-url: Seite uebernimmt Position, Ton und Wiedergabe	-
+Kandidat	FAIL	entfernt-gross: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	kontrolle-gross: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	url-gross: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	entfernt-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	zurueck-app: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	FAIL	zurueck-app: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	FAIL	url-wieder: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	INVALID	url-wieder	-
+Kandidat	FAIL	url-wieder-vorgeladen: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	FAIL	url-wieder-vorgeladen: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	PASS	kontrolle-gross: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	url-gross: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	entfernt-mp4: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	zu-kontrolle: Seite uebernimmt Position, Ton und Wiedergabe	-
+Basis	PASS	zu-url: Seite uebernimmt Position, Ton und Wiedergabe	-
+Basis	PASS	entfernt-gross: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	zurueck-app: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	zurueck-app: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	PASS	url-wieder: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	url-wieder: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	FAIL	url-wieder-vorgeladen: wieder eigene Wiedergabe desselben Videos	-
+Basis	FAIL	url-wieder-vorgeladen: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	PASS	url-mp4-warten: eigene Wiedergabe laeuft nach 45 s weiter	-
+Kandidat	FAIL	url-mp4-warten: eigene Wiedergabe laeuft nach 45 s weiter	-
+Kandidat	PASS	hls-dann-mp4: neues Video mit Bild und Zeit	-
+Kandidat	PASS	hls-dann-mp4: Ton laeuft	-
+Kandidat	PASS	hls-dann-mp4: kein Abruf des alten Videos nach dem Wechsel	-
+Kandidat	PASS	hls-dann-mp4: vor der Wahl kein Helper-Auftrag	-
+Kandidat	PASS	hls-dann-mp4: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Kandidat	PASS	hls-dann-mp4: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Kandidat	PASS	hls-dann-mp4: Speicher ohne Medienadresse	-
+Kandidat	PASS	hls-dann-mp4: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	menue-wechsel: alter Eintrag loest nichts aus	-
+Kandidat	PASS	menue-wechsel: neues Video mit Bild und Zeit	-
+Kandidat	PASS	menue-wechsel: Ton laeuft	-
+Kandidat	PASS	menue-wechsel: vor der Wahl kein Helper-Auftrag	-
+Kandidat	PASS	menue-wechsel: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Kandidat	PASS	menue-wechsel: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Kandidat	PASS	menue-wechsel: Speicher ohne Medienadresse	-
+Kandidat	PASS	menue-wechsel: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	mp4-dann-hls: neues Video mit Bild und Zeit	-
+Kandidat	PASS	mp4-dann-hls: Ton laeuft	-
+Kandidat	PASS	mp4-dann-hls: kein Abruf des alten Videos nach dem Wechsel	-
+Kandidat	PASS	mp4-dann-hls: kein Helper-Auftrag	-
+Kandidat	PASS	mp4-dann-hls: vor der Wahl kein Intent und keine App-Aufloesung	-
+Kandidat	PASS	mp4-dann-hls: App-Ziel ist das sichtbare Video	-
+Kandidat	PASS	mp4-dann-hls: Speicher ohne Medienadresse	-
+Kandidat	PASS	mp4-dann-hls: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	spaet: neues Video mit Bild und Zeit	-
+Kandidat	PASS	spaet: Ton laeuft	-
+Kandidat	PASS	spaet: vor der Wahl kein Helper-Auftrag	-
+Kandidat	PASS	spaet: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Kandidat	PASS	spaet: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Kandidat	PASS	spaet: Speicher ohne Medienadresse	-
+Kandidat	PASS	spaet: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	vp9stumm: eigene WebM, Sprung zeigt Zielbild	-
+Kandidat	PASS	vp9stumm: nach Schliessen kein Abruf	-
+Kandidat	PASS	cuesvorn-opus: keine eigene Wiedergabe, sauberer Rueckfall auf Spiegel	-
+Kandidat	PASS	cuesvorn-opus: nach Schliessen kein Abruf	-
+Kandidat	PASS	livekopf-opus: keine eigene Wiedergabe, sauberer Rueckfall auf Spiegel	-
+Kandidat	PASS	livekopf-opus: nach Schliessen kein Abruf	-
+Kandidat	PASS	vp8vorbis: keine eigene Wiedergabe, sauberer Rueckfall auf Spiegel	-
+Kandidat	PASS	vp8vorbis: nach Schliessen kein Abruf	-
+Kandidat	PASS	fremd-umleitung: eigene WebM, Sprung zeigt Zielbild	-
+Kandidat	FAIL	fremd-umleitung: nach erstem anonymen Abruf kein Cookie	Aufbaufehler (Sec-Fetch-Kopf fehlte), danach korrigiert
+Kandidat	PASS	fremd-umleitung: nach Schliessen kein Abruf	-
+Kandidat	PASS	vp9opus: eigene WebM, Sprung zeigt Zielbild	-
+Kandidat	PASS	vp9opus: Ton dekodiert nach Sprung	-
+Kandidat	PASS	vp9opus: nach Schliessen kein Abruf	-
+Kandidat	PASS	altref-opus: eigene WebM, Sprung zeigt Zielbild	-
+Kandidat	PASS	altref-opus: Ton dekodiert nach Sprung	-
+Kandidat	PASS	altref-opus: nach Schliessen kein Abruf	-
+Kandidat	PASS	kaputt: ungueltige Fortsetzung wird nicht als eigene WebM gespielt	-
+Kandidat	PASS	kaputt: nach Schliessen kein Abruf	-
+Kandidat	PASS	wechsel: ungueltige Fortsetzung wird nicht als eigene WebM gespielt	-
+Kandidat	PASS	wechsel: nach Schliessen kein Abruf	-
+Kandidat	PASS	medium-falscher-typ vor Wahl	-
+Kandidat	PASS	medium-falscher-typ Netz	-
+Kandidat	PASS	medium-falscher-typ Ziel	-
+Kandidat	PASS	medium-falscher-typ Player	-
+Kandidat	PASS	GRENZE-206-ohne-typ vor Wahl	-
+Kandidat	PASS	GRENZE-206-ohne-typ Netz	-
+Kandidat	PASS	GRENZE-206-ohne-typ Ziel	-
+Kandidat	PASS	GRENZE-206-ohne-typ Player	-
+Kandidat	PASS	GRENZE-json vor Wahl	-
+Kandidat	PASS	GRENZE-json Netz	-
+Kandidat	PASS	GRENZE-json Ziel	-
+Kandidat	PASS	GRENZE-json Player	-
+Kandidat	PASS	GRENZE-anderes-element vor Wahl	-
+Kandidat	PASS	GRENZE-anderes-element Netz	-
+Kandidat	PASS	GRENZE-anderes-element Ziel	-
+Kandidat	PASS	GRENZE-anderes-element Player	-
+Kandidat	PASS	GRENZE-html-spaet vor Wahl	-
+Kandidat	PASS	GRENZE-html-spaet Netz	-
+Kandidat	PASS	GRENZE-html-spaet Ziel	-
+Kandidat	PASS	GRENZE-html-spaet Player	-
+Kandidat	PASS	fremd-umleitung: eigene WebM, Sprung zeigt Zielbild	-
+Kandidat	PASS	fremd-umleitung: nach erstem anonymen Abruf kein Cookie	-
+Kandidat	PASS	fremd-umleitung: nach Schliessen kein Abruf	-
+Kandidat	PASS	kaputt: ungueltige Fortsetzung wird nicht als eigene WebM gespielt	-
+Kandidat	PASS	kaputt: nach Schliessen kein Abruf	-
+Kandidat	PASS	wechsel: ungueltige Fortsetzung wird nicht als eigene WebM gespielt	-
+Kandidat	PASS	wechsel: nach Schliessen kein Abruf	-
+Kandidat	PASS	xhtml-schreibweise vor Wahl	-
+Kandidat	PASS	xhtml-schreibweise Netz	-
+Kandidat	PASS	xhtml-schreibweise Ziel	-
+Kandidat	PASS	xhtml-schreibweise Player	-
+Kandidat	PASS	xhtml-schreibweise Hinweis	-
+Kandidat	PASS	liste-html vor Wahl	-
+Kandidat	PASS	liste-html Netz	-
+Kandidat	PASS	liste-html Ziel	-
+Kandidat	PASS	liste-html Player	-
+Kandidat	PASS	liste-html Hinweis	-
+Kandidat	PASS	tab-parameter vor Wahl	-
+Kandidat	PASS	tab-parameter Netz	-
+Kandidat	PASS	tab-parameter Ziel	-
+Kandidat	PASS	tab-parameter Player	-
+Kandidat	PASS	tab-parameter Hinweis	-
+Kandidat	PASS	utf16-ohne-typ vor Wahl	-
+Kandidat	PASS	utf16-ohne-typ Netz	-
+Kandidat	PASS	utf16-ohne-typ Ziel	-
+Kandidat	PASS	utf16-ohne-typ Player	-
+Kandidat	PASS	utf16-ohne-typ Hinweis	-
+Kandidat	PASS	kommentar-doctype vor Wahl	-
+Kandidat	PASS	kommentar-doctype Netz	-
+Kandidat	PASS	kommentar-doctype Ziel	-
+Kandidat	PASS	kommentar-doctype Player	-
+Kandidat	PASS	kommentar-doctype Hinweis	-
+Kandidat	PASS	status-401 vor Wahl	-
+Kandidat	PASS	status-401 Netz	-
+Kandidat	PASS	status-401 Ziel	-
+Kandidat	PASS	status-401 Player	-
+Kandidat	PASS	status-401 Hinweis	-
+Kandidat	PASS	medium-ohne-endung vor Wahl	-
+Kandidat	PASS	medium-ohne-endung Netz	-
+Kandidat	PASS	medium-ohne-endung Ziel	-
+Kandidat	PASS	medium-ohne-endung Player	-
+Kandidat	PASS	nur-vorgeladen: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	PASS	nur-vorgeladen: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	FAIL	recover-app: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	INVALID	recover-app	-
+Basis	PASS	nur-vorgeladen: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	nur-vorgeladen: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	PASS	recover-app: wieder eigene Wiedergabe desselben Videos	-
+Basis	PASS	recover-app: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Basis	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… Bild-in-Bild möglich (Knopf da, nicht gesperrt)	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… MP4 mit anderer Länge → spiegeln statt falsches Video	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… auch beim Spiegeln Bild-in-Bild (Schild)	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)	Facebook-Variante VP9 ohne CORS
+Basis	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… unklar, welches Video läuft → spiegeln	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… und kein Vorschaubild geraten (vier Reels rundherum)	Facebook-Variante VP9 ohne CORS
+Basis	PASS	Startseite: unsicher → spiegeln	Facebook-Variante VP9 ohne CORS
+Basis	FAIL	… Vorschaubild aus der MP4 des Beitrags	Facebook-Variante VP9 ohne CORS
+Basis	PASS	… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit	Facebook-Variante VP9 ohne CORS
+Basis	PASS	keine Fehler der Seite	Facebook-Variante VP9 ohne CORS
+Kandidat	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… Bild-in-Bild möglich (Knopf da, nicht gesperrt)	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… MP4 mit anderer Länge → spiegeln statt falsches Video	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… auch beim Spiegeln Bild-in-Bild (Schild)	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)	Facebook-Variante VP9 ohne CORS
+Kandidat	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… unklar, welches Video läuft → spiegeln	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… und kein Vorschaubild geraten (vier Reels rundherum)	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	Startseite: unsicher → spiegeln	Facebook-Variante VP9 ohne CORS
+Kandidat	FAIL	… Vorschaubild aus der MP4 des Beitrags	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit	Facebook-Variante VP9 ohne CORS
+Kandidat	PASS	keine Fehler der Seite	Facebook-Variante VP9 ohne CORS
+Kandidat	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… Bild-in-Bild möglich (Knopf da, nicht gesperrt)	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… MP4 mit anderer Länge → spiegeln statt falsches Video	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… auch beim Spiegeln Bild-in-Bild (Schild)	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)	Facebook-Variante VP8 mit CORS
+Kandidat	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… unklar, welches Video läuft → spiegeln	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… und kein Vorschaubild geraten (vier Reels rundherum)	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	Startseite: unsicher → spiegeln	Facebook-Variante VP8 mit CORS
+Kandidat	FAIL	… Vorschaubild aus der MP4 des Beitrags	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit	Facebook-Variante VP8 mit CORS
+Kandidat	PASS	keine Fehler der Seite	Facebook-Variante VP8 mit CORS
+Kandidat	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… Bild-in-Bild möglich (Knopf da, nicht gesperrt)	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… MP4 mit anderer Länge → spiegeln statt falsches Video	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… auch beim Spiegeln Bild-in-Bild (Schild)	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)	Facebook-Variante VP9 mit CORS
+Kandidat	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… unklar, welches Video läuft → spiegeln	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… und kein Vorschaubild geraten (vier Reels rundherum)	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	Startseite: unsicher → spiegeln	Facebook-Variante VP9 mit CORS
+Kandidat	FAIL	… Vorschaubild aus der MP4 des Beitrags	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit	Facebook-Variante VP9 mit CORS
+Kandidat	PASS	keine Fehler der Seite	Facebook-Variante VP9 mit CORS
+Basis	FAIL	Facebook: laufendes Video sicher erkannt → EIGENER Player mit der MP4 genau dieses Videos	Facebook-Variante VP9 mit CORS
+Basis	PASS	… Bild-in-Bild möglich (Knopf da, nicht gesperrt)	Facebook-Variante VP9 mit CORS
+Basis	PASS	… MP4 mit anderer Länge → spiegeln statt falsches Video	Facebook-Variante VP9 mit CORS
+Basis	PASS	… auch beim Spiegeln Bild-in-Bild (Schild)	Facebook-Variante VP9 mit CORS
+Basis	PASS	… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)	Facebook-Variante VP9 mit CORS
+Basis	PASS	… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)	Facebook-Variante VP9 mit CORS
+Basis	FAIL	… beim Spiegeln trotzdem Vorschaubild beim Spulen (aus der MP4 desselben Videos)	Facebook-Variante VP9 mit CORS
+Basis	PASS	… unklar, welches Video läuft → spiegeln	Facebook-Variante VP9 mit CORS
+Basis	PASS	… und kein Vorschaubild geraten (vier Reels rundherum)	Facebook-Variante VP9 mit CORS
+Basis	PASS	Startseite: unsicher → spiegeln	Facebook-Variante VP9 mit CORS
+Basis	FAIL	… Vorschaubild aus der MP4 des Beitrags	Facebook-Variante VP9 mit CORS
+Basis	PASS	… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit	Facebook-Variante VP9 mit CORS
+Basis	PASS	keine Fehler der Seite	Facebook-Variante VP9 mit CORS
+Kandidat	FAIL	naechster: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Kandidat	PASS	naechster: naechster Beitrag laeuft auf der Seite	-
+Kandidat	FAIL	recover-hls: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	FAIL	zu-url: Seite uebernimmt Position, Ton und Wiedergabe	-
+Kandidat	FAIL	entfernt-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	url-mp4: Sprung in ungepufferten Bereich spielt	-
+Kandidat	FAIL	zurueck-app: wieder eigene Wiedergabe desselben Videos	-
+Kandidat	FAIL	zurueck-app: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	FAIL	url-gross: Sprung in ungepufferten Bereich spielt	-
+Kandidat	PASS	url-app: vor der Wahl kein Intent und keine App-Aufloesung	-
+Kandidat	PASS	url-app: App-Ziel ist das sichtbare Video	-
+Kandidat	PASS	url-app: Speicher ohne Medienadresse	-
+Kandidat	PASS	url-app: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	url-erst: eigene Wiedergabe desselben Videos	-
+Kandidat	PASS	url-erst: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	FAIL	url-menue: Helper-Angebot vorhanden	-
+Kandidat	PASS	url-menue: Speicher ohne Medienadresse	-
+Kandidat	PASS	url-menue: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	url-neu: neues Video mit Bild und Zeit	-
+Kandidat	PASS	url-neu: Ton laeuft	-
+Kandidat	PASS	url-neu: vor der Wahl kein Helper-Auftrag	-
+Kandidat	PASS	url-neu: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Kandidat	PASS	url-neu: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Kandidat	PASS	url-neu: Speicher ohne Medienadresse	-
+Kandidat	PASS	url-neu: Seite war angemeldet (Kontrolle)	-
+Basis	PASS	url-app: vor der Wahl kein Intent und keine App-Aufloesung	-
+Basis	PASS	url-app: App-Ziel ist das sichtbare Video	-
+Basis	PASS	url-app: Speicher ohne Medienadresse	-
+Basis	PASS	url-app: Seite war angemeldet (Kontrolle)	-
+Basis	PASS	url-erst: eigene Wiedergabe desselben Videos	-
+Basis	PASS	url-erst: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	PASS	blob-datei: nie eine blob-Adresse an Helper oder App	-
+Kandidat	PASS	blob-datei: Speicher ohne Medienadresse	-
+Kandidat	PASS	blob-datei: Seite war angemeldet (Kontrolle)	-
+Basis	FAIL	url-menue: Helper-Angebot vorhanden	-
+Basis	PASS	url-menue: Speicher ohne Medienadresse	-
+Basis	PASS	url-menue: Seite war angemeldet (Kontrolle)	-
+Basis	PASS	url-neu: neues Video mit Bild und Zeit	-
+Basis	PASS	url-neu: Ton laeuft	-
+Basis	FAIL	url-neu: Helper-Angebot vorhanden	-
+Basis	PASS	url-neu: Speicher ohne Medienadresse	-
+Basis	PASS	url-neu: Seite war angemeldet (Kontrolle)	-
+Kandidat	PASS	W: eigene Wiedergabe ohne Sicherheitsausnahme	-
+Gegenkorrektur	PASS	url-mp4: Sprung in ungepufferten Bereich spielt	-
+Gegenkorrektur	PASS	url-gross: Sprung in ungepufferten Bereich spielt	-
+Gegenkorrektur	PASS	zu-url: Seite uebernimmt Position, Ton und Wiedergabe	-
+Gegenkorrektur	PASS	naechster: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Gegenkorrektur	PASS	naechster: naechster Beitrag laeuft auf der Seite	-
+Gegenkorrektur	PASS	url-wieder: wieder eigene Wiedergabe desselben Videos	-
+Gegenkorrektur	PASS	url-wieder: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Gegenkorrektur	FAIL	url-wieder-vorgeladen: wieder eigene Wiedergabe desselben Videos	-
+Gegenkorrektur	FAIL	url-wieder-vorgeladen: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Gegenkorrektur	FAIL	recover-app: wieder eigene Wiedergabe desselben Videos	-
+Gegenkorrektur	INVALID	recover-app	-
+Gegenkorrektur	FAIL	zurueck-app: wieder eigene Wiedergabe desselben Videos	-
+Gegenkorrektur	FAIL	zurueck-app: App erhaelt das sichtbare Video (/a/index.m3u8)	-
+Kandidat	PASS	seitenwechsel: alter Player zu, keine weiteren Abrufe	-
+Kandidat	FAIL	qualitaet: Player bleibt beim Dateitausch desselben Videos offen	-
+Basis	PASS	qualitaet: Player bleibt beim Dateitausch desselben Videos offen	-
+Gegenkorrektur	PASS	mp4-dann-hls: neues Video mit Bild und Zeit	-
+Gegenkorrektur	PASS	mp4-dann-hls: Ton laeuft	-
+Gegenkorrektur	PASS	mp4-dann-hls: kein Abruf des alten Videos nach dem Wechsel	-
+Gegenkorrektur	PASS	mp4-dann-hls: kein Helper-Auftrag	-
+Gegenkorrektur	PASS	mp4-dann-hls: vor der Wahl kein Intent und keine App-Aufloesung	-
+Gegenkorrektur	PASS	mp4-dann-hls: App-Ziel ist das sichtbare Video	-
+Gegenkorrektur	PASS	mp4-dann-hls: Speicher ohne Medienadresse	-
+Gegenkorrektur	PASS	mp4-dann-hls: Seite war angemeldet (Kontrolle)	-
+Gegenkorrektur	PASS	hls-dann-mp4: neues Video mit Bild und Zeit	-
+Gegenkorrektur	PASS	hls-dann-mp4: Ton laeuft	-
+Gegenkorrektur	PASS	hls-dann-mp4: kein Abruf des alten Videos nach dem Wechsel	-
+Gegenkorrektur	PASS	hls-dann-mp4: vor der Wahl kein Helper-Auftrag	-
+Gegenkorrektur	PASS	hls-dann-mp4: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Gegenkorrektur	PASS	hls-dann-mp4: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Gegenkorrektur	PASS	hls-dann-mp4: Speicher ohne Medienadresse	-
+Gegenkorrektur	PASS	hls-dann-mp4: Seite war angemeldet (Kontrolle)	-
+Gegenkorrektur	PASS	menue-wechsel: alter Eintrag loest nichts aus	-
+Gegenkorrektur	PASS	menue-wechsel: neues Video mit Bild und Zeit	-
+Gegenkorrektur	PASS	menue-wechsel: Ton laeuft	-
+Gegenkorrektur	PASS	menue-wechsel: vor der Wahl kein Helper-Auftrag	-
+Gegenkorrektur	PASS	menue-wechsel: genau eine Datei, bytegleich mit dem sichtbaren Video	-
+Gegenkorrektur	PASS	menue-wechsel: ein Auftrag, unveraenderte Adresse, ohne Anmeldedaten	-
+Gegenkorrektur	PASS	menue-wechsel: Speicher ohne Medienadresse	-
+Gegenkorrektur	PASS	menue-wechsel: Seite war angemeldet (Kontrolle)	-
+Basis	PASS	mp4-dann-hls: neues Video mit Bild und Zeit	-
+Basis	PASS	mp4-dann-hls: Ton laeuft	-
+Basis	PASS	mp4-dann-hls: kein Abruf des alten Videos nach dem Wechsel	-
+Basis	PASS	mp4-dann-hls: kein Helper-Auftrag	-
+Basis	PASS	mp4-dann-hls: vor der Wahl kein Intent und keine App-Aufloesung	-
+Basis	PASS	mp4-dann-hls: App-Ziel ist das sichtbare Video	-
+Basis	PASS	mp4-dann-hls: Speicher ohne Medienadresse	-
+Basis	PASS	mp4-dann-hls: Seite war angemeldet (Kontrolle)	-
+Basis	PASS	hls-dann-mp4: neues Video mit Bild und Zeit	-
+Basis	PASS	hls-dann-mp4: Ton laeuft	-
+Basis	PASS	hls-dann-mp4: kein Abruf des alten Videos nach dem Wechsel	-
+Basis	FAIL	hls-dann-mp4: Helper-Angebot vorhanden	-
+Basis	PASS	hls-dann-mp4: Speicher ohne Medienadresse	-
+Basis	PASS	hls-dann-mp4: Seite war angemeldet (Kontrolle)	-
+Basis	INVALID	menue-wechsel	-
+Basis	PASS	menue-wechsel: Speicher ohne Medienadresse	-
+Basis	PASS	menue-wechsel: Seite war angemeldet (Kontrolle)	-
+Kandidat	FAIL	datei-tausch: Wiedergabe geht an der Kadri-Stelle mit Ton weiter	-
+Basis	PASS	datei-tausch: Wiedergabe geht an der Kadri-Stelle mit Ton weiter	-
+Basis	PASS	url-mp4: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	url-gross: Sprung in ungepufferten Bereich spielt	-
+Basis	PASS	naechster: Ton des naechsten Beitrags wie vor Kadri (an)	-
+Basis	FAIL	naechster: naechster Beitrag laeuft auf der Seite	-
+Kandidat	PASS	A: eigene Wiedergabe ohne Sicherheitsausnahme	-
+Kandidat	PASS	H: eigene Wiedergabe ohne Sicherheitsausnahme	-
+Kandidat	PASS	L: App-Ziel wie erwartet und Zielprobe tatsaechlich gelaufen	-
+Kandidat	PASS	L-Kontrolle: App-Ziel wie erwartet und Zielprobe tatsaechlich gelaufen	-
+Kandidat	PASS	U: App-Ziel wie erwartet und Zielprobe tatsaechlich gelaufen	-
+Kandidat	PASS	W: eigene Wiedergabe ohne Sicherheitsausnahme	-
