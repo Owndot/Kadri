@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 
 from hls_reopen_fixture import generate
@@ -80,6 +81,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if name == '/file':
             if self.path != '/file?check=demo&part=1&part=2':
                 return self.send_error(403)
+            # Das Original läuft sofort. Nur den kontrollierten Start verzögern,
+            # damit sich das offene Menü vor dem ersten eigenen Bild prüfen lässt.
+            if self.headers.get('Range') == 'bytes=0-65535':
+                time.sleep(2)
             name = '/a/source.mp4'
         if name == '/expired.mp4':
             if self.headers.get('Range') == 'bytes=0-1':

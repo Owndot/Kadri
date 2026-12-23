@@ -24,6 +24,8 @@ class Server(http.server.BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'text/html')
             self.end_headers()
             self.wfile.write(('<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">'
+                              '<script type="application/ld+json">{"@type":"VideoObject",'
+                              '"contentUrl":"http://127.0.0.1:8791/media/other.mp4"}</script>'
                               '<video id=v muted autoplay playsinline loop style="width:100%" src="' + FILE + '"></video>').encode())
             return
         if not self.path.startswith('/media/'):
@@ -153,6 +155,7 @@ def run(ctx, sw, helper):
     C.check('Je Tipp genau die unveränderte Auswahl ohne Cookie, Authorization oder Referer', exact(3))
     C.check('Nach erneuter Auswahl exakt eine bytegleiche Datei',
             len(files) == 1 and helper.cmd('dl-parts') == 'PARTS 0' and files[0].read_bytes() == VIDEO)
+    C.check('Fremde Datei aus Seitendaten nie angefragt', bool(HITS) and all(h[1] for h in HITS))
     store = sw.evaluate('async () => JSON.stringify([await chrome.storage.local.get(null), await chrome.storage.session.get(null)])')
     store += pg.evaluate('JSON.stringify([localStorage,sessionStorage])')
     toast = U.kadri(pg).get('toast', {}).get('text', '')
