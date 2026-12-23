@@ -132,6 +132,49 @@
     XP.open = wo;
   }
 
+  // hls.js kennt als einzige Instanz die Zuordnung von Element, MediaSource,
+  // Einstieg und tatsächlich gepuffertem Fragment. Keine Suchläufe über fremde
+  // Player und kein Netzabruf. Für das Inhaltsskript ist dies nur ein Hinweis.
+  const watched = new WeakSet(), attached = new WeakMap();
+  function observeHls() {
+    try {
+      const H = window.Hls, proto = H && H.prototype;
+      if (!proto || watched.has(proto) || !H.Events || !H.Events.FRAG_BUFFERED) return;
+      const attach = proto.attachMedia;
+      if (typeof attach !== 'function') return;
+      const wrap = function () {
+        const result = attach.apply(this, arguments);
+        try {
+          const video = this.media;
+          if (video && video.tagName === 'VIDEO') {
+            attached.set(video, this);
+            if (!watched.has(this)) {
+              watched.add(this);
+              this.on(H.Events.FRAG_BUFFERED, (_, data) => {
+                try {
+                  const v = this.media, frag = data.frag;
+                  if (!v || attached.get(v) !== this || !frag || frag.type !== 'main' ||
+                      frag.sn === 'initSegment' || !this.url || !frag.url || !v.src.startsWith('blob:')) return;
+                  v.dispatchEvent(new CustomEvent('kadri-buffer', {
+                    detail: JSON.stringify([v.src, this.url, frag.url])
+                  }));
+                } catch (e) {}
+              });
+            }
+          }
+        } catch (e) {}
+        return result;
+      };
+      keepName(wrap, attach);
+      proto.attachMedia = wrap;
+      watched.add(proto);
+    } catch (e) {}
+  }
+  document.addEventListener('load', (e) => {
+    if (e.target && e.target.tagName === 'SCRIPT') observeHls();
+  }, true);
+  observeHls();
+
   // ---------- 2. Schild ----------
   let shield = false;
   document.addEventListener('kadri-ctl', (e) => {

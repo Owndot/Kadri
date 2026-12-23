@@ -114,7 +114,25 @@
   // Herkunft am Request, nicht am URL-Text: die Seite darf dieselbe Liste selbst laden.
   // Nur die Kandidatensuche auslassen. Typ-, DASH- und Rollenbelege gelten weiterhin.
   const ownHlsRequests = new WeakSet();
-  const hlsBindings = new WeakMap();   // Netzwerkbeobachtung → bereits zugeordnete Medienepoche
+  // Seitenlisten getrennt vom rollenbasierten Index (dort absichtlich ohne Query).
+  // Diese Kanten sind nur für die Zuordnung, niemals ein Sitzungs- oder Typbeleg.
+  const pageLists = new Map(), bufferedHls = new WeakMap();
+  document.addEventListener('kadri-buffer', (e) => {
+    const v = e.target;
+    if (!v || v.tagName !== 'VIDEO' || typeof e.detail !== 'string' || e.detail.length > 16384) return;
+    try {
+      const row = JSON.parse(e.detail);
+      if (!Array.isArray(row) || row.length !== 3 || !row.every(x => typeof x === 'string')) return;
+      const [blob, root, part] = row;
+      if (!blob.startsWith('blob:') || blob !== v.currentSrc || blob !== v.src ||
+          !mediaUrlOk(root) || !mediaUrlOk(part)) return;
+      const old = bufferedHls.get(v), key = mediaEvidenceKey(root);
+      if (old && old.blob === blob && old.root !== key) { old.conflict = true; return; }
+      if (old && old.blob === blob && (old.conflict || old.confirmed)) return;
+      bufferedHls.set(v, { blob, root: key, part: mediaEvidenceKey(part) });
+    } catch (err) {}
+  }, true);
+  document.addEventListener('emptied', e => bufferedHls.delete(e.target), true);
   let sources = [];               // [{u, t}]
   let navAt = 0;
   let bodiesRead = 0;
@@ -656,6 +674,12 @@
       const head = text.slice(0, 600).trimStart();
       if (head.startsWith('#EXTM3U')) {
         info.ownHls = !!ownHls;
+        const links = new Set(), segments = new Set();
+        const record = (set, u) => {
+          if (ownHls || set.size >= 512) return;
+          const key = mediaEvidenceKey(u);
+          if (key) set.add(key);
+        };
         noteMediaType(reqUrl, 'hls'); if (finalUrl) noteMediaType(finalUrl, 'hls');
         const lines = text.split(/\r?\n/);
         let sum = 0, segs = 0, kidNext = false;
@@ -669,8 +693,16 @@
             else if (l.startsWith('#EXT-X-MAP:')) { const m = /URI="([^"]+)"/.exec(l); if (m) { addDir(abs(m[1])); part(abs(m[1]), 'init'); } }
             continue;
           }
-          if (kidNext) { info.kids.add(urlKey(abs(l))); part(abs(l), 'media-playlist'); noteMediaType(abs(l), 'hls'); kidNext = false; }
-          else { addDir(abs(l)); part(abs(l), 'segment'); }
+          if (kidNext) { record(links, abs(l)); info.kids.add(urlKey(abs(l))); part(abs(l), 'media-playlist'); noteMediaType(abs(l), 'hls'); kidNext = false; }
+          else { record(segments, abs(l)); addDir(abs(l)); part(abs(l), 'segment'); }
+        }
+        if (!ownHls) {
+          const key = mediaEvidenceKey(reqUrl);
+          if (key) {
+            pageLists.delete(key);
+            pageLists.set(key, { links, segments });
+            while (pageLists.size > 40) pageLists.delete(pageLists.keys().next().value);
+          }
         }
         if (segs) { info.live = text.indexOf('#EXT-X-ENDLIST') < 0; if (!info.live) info.dur = sum; }
       } else if (DASH_ROOT_RE.test(head) || DASH_ROOT_RE.test(text.slice(0, 4000))) {

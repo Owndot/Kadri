@@ -476,6 +476,23 @@
   }
 
 
+  // Der Seitenspieler darf keine Adresse einspeisen. Ein gepuffertes
+  // Bildsegment muss im Browser-Netzprotokoll UND in der konkreten Variante
+  // der mitgelesenen Hauptliste stehen. Nur die Hauptliste wird gewählt.
+  function elementStream(v) {
+    const hit = bufferedHls.get(v);
+    if (!hit || hit.conflict || v.srcObject || hit.blob !== v.currentSrc || hit.blob !== v.src) return '';
+    if (hit.confirmed) return hit.confirmed;
+    const root = pageLists.get(hit.root);
+    if (!root || !recentRes.some(x => x.k === hit.part && x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest'))) return '';
+    const inList = list => list && list.segments.has(hit.part);
+    if (!inList(root) && !Array.from(root.links).some(k => inList(pageLists.get(k)))) return '';
+    const entry = sources.find(x => mediaEvidenceKey(x.u) === hit.root);
+    if (!entry || !mediaSourceAllowed(entry.u)) return '';
+    hit.confirmed = entry.u;
+    return entry.u;
+  }
+
   function resolve(v) {
     const r = { best: '', alt: '', how: '', ids: [] };
     if (!v) return r;
@@ -503,25 +520,33 @@
       return r;
     }
 
+    // Ein Blob oder MediaStream ist keine Einladung, irgendeine zuletzt
+    // geladene Adresse zu übernehmen. Nur ein Einstieg, auch nach Fehlern.
+    if (v.srcObject || /^blob:/i.test(v.currentSrc || v.src)) {
+      const master = elementStream(v);
+      if (master) {
+        r.best = master; r.how = 'Stream (läuft gerade, geprüft)'; r.proof = 'Stücke';
+        r.list = [{ u: master, how: r.how }];
+      } else if (!v.srcObject && !v.hasAttribute('src')) {
+        // Native Auswahl aus <source>: nur ausdrücklich am selben Element
+        // deklarierte Alternativen hinter der ausgewählten Blob-Quelle.
+        const children = Array.from(v.querySelectorAll(':scope > source[src]')).slice(0, 16);
+        if (children.length && children[0].src === v.currentSrc) {
+          r.list = children.slice(1).map(x => x.src).filter(x => mediaUrlOk(x) && mediaSourceAllowed(x) &&
+            !['track', 'segment', 'init'].includes(mediaRoleHint(x))).map(u => ({ u, how: 'Video-Element' }));
+          if (r.list.length) { r.best = r.list[0].u; r.how = r.list[0].how; }
+        }
+      }
+      return r;
+    }
+
     // Alle anderen Seiten: Liste möglicher Quellen, die beste zuerst.
     // Was der Web-Player GERADE lädt (Netzwerk) ist zuverlässiger als Angaben in der Seitenbeschreibung.
     const list = [];
     // Gesperrte DASH-Manifeste (src/045) nie in die Auswahlliste – nur als Beobachtung für Registry und Diagnose (r.dashSeen).
     const dashSeen = [];
-    // Alte HLS-Familien bei Dokument-, Element- und Medienwechsel verwerfen. Ein explizites
-    // Elementziel (oben) und die manuelle Stufenwahl der laufenden Instanz bleiben vorrangig.
-    const family = new Map();
-    let ctx;
-    for (const s of sources) {
-      const binding = hlsBindings.get(s);
-      if (!binding) continue;
-      if (!ctx) ctx = mediaRegistry.contextFor(v);
-      const c = binding.ctx;
-      family.set(s.u, ctx.documentKey === c.documentKey && ctx.playerId === c.playerId &&
-        ctx.mediaEpoch === c.mediaEpoch ? binding.root : '');
-    }
     const add = (url, how) => {
-      if (!url || family.get(url) === '' || list.some((x) => x.u === url)) return;
+      if (!url || list.some((x) => x.u === url)) return;
       if (mediaSourceAllowed(url)) list.push({ u: url, how: how });
       // (nur ein tatsächlich gelesenes, gültiges MPD – eine bloße Typangabe oder ein verworfener Text ist kein Manifest)
       else if (mediaIsDashManifest(url) && dashSummaryOf(url) && dashSeen.length < 8 && !dashSeen.some((x) => x.u === url)) dashSeen.push({ u: url, how: how });
@@ -561,12 +586,6 @@
       list.sort((a, b) => a.c - b.c || a.i - b.i);
       if (!r.proof && list.length && list[0].c === 0) r.proof = 'Länge';
       list.forEach((x) => { delete x.c; delete x.i; });
-    }
-    // Nur innerhalb derselben Familie: bereits zugelassene Einstiegsliste vor ihren Kindern.
-    const root = list.length && family.get(list[0].u);
-    if (root) {
-      const i = list.findIndex((x) => mediaEvidenceKey(x.u) === root);
-      if (i > 0) list.unshift(list.splice(i, 1)[0]);
     }
     r.list = list.slice(0, 8);
     r.dashSeen = dashSeen;

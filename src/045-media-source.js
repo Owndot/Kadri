@@ -51,7 +51,9 @@
     const attribute = () => v.getAttribute ? v.getAttribute('src') : v.src;
     const src = attribute(), playing = v.currentSrc, object = v.srcObject, owner = v.ownerDocument;
     const ctx = mediaRegistry.contextFor(v);
+    const bound = typeof bufferedHls !== 'undefined' && bufferedHls.get(v);
     return () => {
+      if (bound && (bound.conflict || !bufferedHls.has(v) || bufferedHls.get(v).root !== bound.root)) return false;
       // Ein entferntes oder ersetztes Fenster behält isConnected im eigenen, abgelösten Dokument (defaultView null)
       if ((current && !current()) || !v.isConnected || (v.ownerDocument && v.ownerDocument.defaultView === null) ||
           v.ownerDocument !== owner || attribute() !== src || v.srcObject !== object ||

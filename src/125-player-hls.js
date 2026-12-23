@@ -209,16 +209,6 @@
     ((data && data.audioTracks) || []).concat((data && data.subtitleTracks) || []).forEach((t) => hlsMasterAdd(rec, t.url));
     rec.pending = false;
     if (run.text && !rec.failed) { rec.complete = true; } else { rec.complete = false; rec.failed = true; }
-    // Nur bereits beobachtete Adressen binden, einschließlich einer direkt gewählten Medienliste.
-    // Eine neue Seitenbeobachtung ersetzt den Eintrag. Keine neue Quelle, Freigabe oder Sitzung.
-    if (rec.complete && st.media && st.media.orig) {
-      const root = mediaEvidenceKey(master);
-      const binding = { root, ctx: st.media.orig };
-      sources.forEach((s) => {
-        const key = mediaEvidenceKey(s.u);
-        if (key && (key === root || rec.keys.has(key))) hlsBindings.set(s, binding);
-      });
-    }
     return rec;
   }
   function hlsMasterFailed(st, master, run) {

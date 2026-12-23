@@ -220,12 +220,14 @@
     }
     function hlsOptions(caps) {
       const out = [];
+      if (!hdlCurrent()) return out;
       const own = hlsOwnObserve();
       if (own && st.media.own) selectStreams(mediaRegistry.snapshot(st.media.own), caps).forEach((o) => { if (o.sourceId === own) out.push(Object.assign({ ctx: st.media.own }, o)); });
       if (st.media.orig) {
         const dup = own && st.cur ? mediaRegistry.idOf(st.media.orig, st.cur) : '';
         selectStreams(mediaRegistry.snapshot(st.media.orig), caps).forEach((o) => { if (o.sourceId !== dup) out.push(Object.assign({ ctx: st.media.orig }, o)); });
       }
+      for (const o of out) o.current = playerOutputContext();
       return out;
     }
     const hlsAttemptable = (assume) => hlsOptions({ hls: assume || st.hdl.hls }).filter((o) => o.state === 'attemptable');
@@ -389,14 +391,14 @@
     function hlsPlanMenu(o) {
       if (!o || st.hdl.busy) return;
       const sel = mediaRegistry.resolveStream(o.ctx, o.sourceId, o.revision);
-      if (!sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return; }
+      if (!o.current() || !sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return; }
       st.hdl.busy = true;
       toast('Helfer-App prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(o, sel.url), { stream: true, stage: 'hlsplan' });
       helperDl('hlsplan', { url: sel.url, bind: sel.bind }).then((r) => {
         st.hdl.busy = false;
         if (!r || !r.ok || !r.value || !Array.isArray(r.value.options)) hdlDiagFailure(info, r, sel.url);
-        if (vp !== st) return;
+        if (vp !== st || !o.current()) return;
         if (!r) { toast('Helfer-App nicht erreichbar'); return; }
         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
         const p = r.value;
@@ -412,7 +414,7 @@
       });
     }
     function hlsGo(u, planId, x, resume, o) {
-      if (st.hdl.busy) return;
+      if (st.hdl.busy || !o.current() || mediaRegistry.resolveStream(o.ctx, o.sourceId, o.revision).url !== u) return;
       st.hdl.busy = true;
       toast(resume ? 'Helfer-App setzt den Download fort …' : 'Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stream: true, planned: true, stage: resume ? 'hlsresume' : 'hlsstart' });
@@ -495,7 +497,7 @@
     }
     function playerOutputContext(current = () => vp === st) {
       const rev = st.sourceRevision, source = st.cur;
-      return mediaOutputContext(orig, () => current() && st.sourceRevision === rev && st.cur === source);
+      return mediaOutputContext(orig, () => st.playbackCurrent() && current() && st.sourceRevision === rev && st.cur === source);
     }
     function browserSave(d, allowed) {
       if (!allowed()) return;

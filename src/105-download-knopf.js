@@ -167,7 +167,7 @@
     const all = hdlElementOptions(v, ctx, snap).map((o) => Object.assign({ ctx,
       current: () => current() && hdlElementOptions(v, ctx, mediaRegistry.snapshot(ctx)).some((now) =>
         now.sourceId === o.sourceId && now.revision === o.revision && now.state === 'attemptable') }, o));
-    const allS = selectStreams(snap, { hls: !!(caps && caps.hls) }).map((o) => Object.assign({ ctx: ctx }, o));
+    const allS = selectStreams(snap, { hls: !!(caps && caps.hls) }).map((o) => Object.assign({ ctx, current }, o));
     const allD = selectDashStreams(snap).map((o) => Object.assign({ ctx: ctx }, o));
     let dashOffer = null;
     try { dashOffer = dashOfferFor(allD, dashFromOf(v), caps); } catch (e) { dashOffer = null; }
@@ -360,16 +360,17 @@
   async function pageDlPlan(x) {
     const rid = pageDlRid(), pageDlMenu = (t, it) => pageDlMenuR(t, it, rid), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision);
-    if (!sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
+    if (!x.current() || !sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
     const info = Object.assign(hdlSourceInfo(x), { stream: true, stage: 'hlsplan' });
     toast('Helfer-App prüft den Stream …');
     const r = await helperDl('hlsplan', { url: sel.url, bind: sel.bind });
+    if (!x.current() || !pageDlFlowOk(rid)) return;
     if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r, sel.url); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
     const p = r.value;
     if (p.job && pageDlActive(p.job)) { hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = sel.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
     const resume = p.job && p.job.state === 'interrupted' ? p.job : null;
-    const go = (opt) => pageDlGo(sel.url, p.planId, opt, resume, x);
+    const go = (opt) => pageDlFlowOk(rid) && pageDlGo(sel.url, p.planId, opt, resume, x);
     // auch bei nur einer Qualität/Tonspur erst die Auswahl (wie im Player); gestartet wird nur per Tipp
     const dur = p.duration > 0 ? fmtTime(p.duration) : '';
     // Hauptzeile: die Qualität (1080p, 720p …); Ton, Laufzeit, Datenrate und Formathinweis gedämpft darunter
@@ -420,6 +421,7 @@
     pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName() }), u, info, null, rid);
   }
   async function pageDlGo(u, planId, o, resume, x) {
+    if (!x.current() || mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision).url !== u) return;
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const info = Object.assign(hdlSourceInfo(x), { stream: true, planned: true, stage: resume ? 'hlsresume' : 'hlsstart' });
     toast(resume ? 'Helfer-App setzt den Download fort …' : 'Helfer-App startet den Download …');
