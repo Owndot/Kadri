@@ -43,6 +43,11 @@ def inputs(audit=None):
              for folder in ('tests', 'tools', '.github/workflows')
              for p in (ROOT / folder).rglob('*')
              if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
+    if os.getenv('KADRI_HLS_FIXTURES'):
+        directory = Path(os.environ['KADRI_HLS_FIXTURES'])
+        for p in directory.glob('[ab]/*'):
+            if p.is_file() and p.suffix in ('.m3u8', '.mp4', '.ts'):
+                paths['fixtures/' + p.relative_to(directory).as_posix()] = p
     if audit:
         paths[AUDIT_FILE] = audit
     # ctime is local only. It changes even when a helper is edited then

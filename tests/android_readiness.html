@@ -55,6 +55,7 @@ function select(button) {
   buttons.forEach(b => b.setAttribute('aria-pressed', b === button));
   title = button.textContent;
   const src = button.dataset.src;
+  video.muted = false;
   if (src.endsWith('.m3u8')) {
     if (!window.Hls || !Hls.isSupported()) {
       info.textContent = 'HLS über MediaSource fehlt';

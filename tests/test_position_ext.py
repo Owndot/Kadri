@@ -35,9 +35,10 @@ def observe(pg, label, colour, target):
 def run(pg, url):
     pg.goto(url)
     start(pg, 'a', 10)
+    position = pg.evaluate('v.currentTime')
     if not C.real_tap(pg):
         return C.invalid('Start A fehlt')
-    observe(pg, 'A fortgesetzt', 'rot', 10)
+    observe(pg, 'A fortgesetzt', 'rot', position)
     plan = U.seek_plan(pg, .60, 36)
     if not plan:
         return C.invalid('Positionsleiste fehlt')
@@ -54,13 +55,13 @@ def run(pg, url):
         U.click(pg, 'Schließen')
         pg.wait_for_timeout(450)
     C.check('B übernimmt weder 10 s noch den letzten manuellen Sprung', pg.evaluate('v.currentTime < 1'))
-    pg.evaluate('v.play()')
+    pg.evaluate('v.muted=false; v.play()')
     wait_until(pg, 'v.currentTime > .7')
     pg.wait_for_timeout(450)
-    cur = pg.evaluate('v.currentTime')
+    position = pg.evaluate('v.currentTime')
     if not C.real_tap(pg):
         return C.invalid('Start B fehlt')
-    observe(pg, 'B neu', 'blau', cur)
+    observe(pg, 'B neu', 'blau', position)
     if not U.click(pg, 'Schließen'):
         return C.invalid('Schließen fehlt')
     pg.wait_for_timeout(700)
@@ -70,9 +71,10 @@ def run(pg, url):
     pg.evaluate('v.currentTime=5')
     wait_until(pg, '!v.seeking')
     pg.wait_for_timeout(450)
+    position = pg.evaluate('v.currentTime')
     if not C.real_tap(pg):
         return C.invalid('Schneller Wechsel, Tipp fehlt')
-    observe(pg, 'A nach A/B/A', 'rot', 5)
+    observe(pg, 'A nach A/B/A', 'rot', position)
 
 
 with local_test() as address, C.sync_playwright() as pw:

@@ -233,7 +233,7 @@
       const type = mediaTypeFor(st, u);
       if (type === 'dash') { tryNext(); return; }
       // R1: in diesem Öffnungsvorgang schon anonym erreichte Endadresse – ohne Typprobe (die sendete die Sitzung) direkt
-      // in den kontrollierten Weg, dort nur anonym; der Kopf wird dort selbst geprüft (Liste/Manifest/WebM → Ablehnung)
+      // in den kontrollierten Weg, dort nur anonym; der Kopf wird dort selbst geprüft (Liste/Manifest → Ablehnung, WebM nur mit geprüftem Index)
       if (!NATIVE_NET_START && type !== 'hls' && st.anonFinals && st.anonFinals.has(u)) { startCtl(u); return; }
       if (type !== 'hls' && type !== 'file' && !PLAYLIST_RE.test(u) && !(st.probed && st.probed.has(u))) {
         // Während der Probe gibt es noch keine Typentscheidung: der Ladetimer ruht (sonst begänne er vor dem Ergebnis
