@@ -255,7 +255,7 @@
         clearTimeout(st.loadTimer);
         st.loadTimer = 0;
         const rev = st.sourceRevision;
-        const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own';
+        const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own' && st.playbackCurrent();
         const again = () => { if (current()) tryNext(); };
         // Leere eigene Probe: angemeldete Typprobe nur mit dem Budget dieses Öffnungsvorgangs (B-3: eins, nur nach echtem
         // Tipp, nur für die beim Tipp festgehaltene Adresse des Originals, verbraucht VOR jeder asynchronen Arbeit – die

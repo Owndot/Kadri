@@ -139,7 +139,8 @@
   function observeHls() {
     try {
       const H = window.Hls, proto = H && H.prototype;
-      if (!proto || watched.has(proto) || !H.Events || !H.Events.FRAG_BUFFERED) return;
+      if (!proto || watched.has(proto) || !H.Events || !H.Events.FRAG_BUFFERED ||
+          typeof proto.on !== 'function' || typeof proto.loadSource !== 'function') return;
       const attach = proto.attachMedia;
       if (typeof attach !== 'function') return;
       const wrap = function () {
@@ -147,13 +148,14 @@
         try {
           const video = this.media;
           if (video && video.tagName === 'VIDEO') {
-            attached.set(video, this);
+            attached.set(video, { player: this, blob: video.src });
             if (!watched.has(this)) {
               watched.add(this);
               this.on(H.Events.FRAG_BUFFERED, (_, data) => {
                 try {
                   const v = this.media, frag = data.frag;
-                  if (!v || attached.get(v) !== this || !frag || frag.type !== 'main' ||
+                  const link = attached.get(v);
+                  if (!link || link.player !== this || link.blob !== v.src || !frag || frag.type !== 'main' ||
                       frag.sn === 'initSegment' || !this.url || !frag.url || !v.src.startsWith('blob:')) return;
                   v.dispatchEvent(new CustomEvent('kadri-buffer', {
                     detail: JSON.stringify([v.src, this.url, frag.url])

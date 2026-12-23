@@ -464,7 +464,8 @@
     if (!hit || hit.conflict || v.srcObject || hit.blob !== v.currentSrc || hit.blob !== v.src) return '';
     if (hit.confirmed) return hit.confirmed;
     const root = pageLists.get(hit.root);
-    if (!root || !recentRes.some(x => x.k === hit.part && x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest'))) return '';
+    const pageRequest = key => recentRes.some(x => x.k === key && x.s && (x.it === 'fetch' || x.it === 'xmlhttprequest'));
+    if (!root || !pageRequest(hit.part)) return '';
     const inList = list => list && list.segments.has(hit.part);
     if (!inList(root) && !Array.from(root.links).some(k => inList(pageLists.get(k)))) return '';
     const entry = sources.find(x => mediaEvidenceKey(x.u) === hit.root);
@@ -491,7 +492,7 @@
       if (m) { r.best = m.hd || m.sd; r.alt = m.hd && m.sd ? m.sd : ''; r.how = m.hd ? 'HD' : 'SD'; return r; }
     }
     if (v.currentSrc && v.readyState === 0) return r;
-    let u = v.srcObject ? '' : srcOf(v);
+    const u = v.srcObject ? '' : srcOf(v);
     if (u) { r.best = u; r.how = 'Video-Element'; r.list = [{ u: u, how: r.how }]; return r; }
 
     if (META) {

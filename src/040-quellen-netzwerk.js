@@ -674,10 +674,14 @@
       if (head.startsWith('#EXTM3U')) {
         info.ownHls = !!ownHls;
         const links = new Set(), segments = new Set();
+        let remaining = 65536; // Zeichen je Liste, zusätzlich zum Eintragslimit
         const record = (set, u) => {
-          if (ownHls || set.size >= 512) return;
+          if (ownHls || set.size >= 512 || !remaining) return;
           const key = mediaEvidenceKey(u);
-          if (key) set.add(key);
+          if (!key || set.has(key)) return;
+          if (key.length > remaining) { remaining = 0; return; }
+          set.add(key);
+          remaining -= key.length;
         };
         noteMediaType(reqUrl, 'hls'); if (finalUrl) noteMediaType(finalUrl, 'hls');
         const lines = text.split(/\r?\n/);
