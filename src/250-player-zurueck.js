@@ -277,10 +277,22 @@
       } catch (e) {}
     };
     st.pushHist = pushHist;
+    // Ein Sprung der Seite zu einem Fragment löst ebenfalls popstate aus. „Zurück“ ist nur ein Schritt zu einem früheren
+    // Eintrag; currententrychange kommt davor. Ohne Navigation API bleibt der Player bei fremder Adresse offen.
+    const nav = window.navigation;
+    let wentBack = false;
+    const onEntry = (e) => {
+      wentBack = !!(e.navigationType === 'traverse' && e.from && nav.currentEntry && nav.currentEntry.index < e.from.index);
+    };
+    if (nav && nav.addEventListener) {
+      nav.addEventListener('currententrychange', onEntry);
+      st.cleanup.push(() => nav.removeEventListener('currententrychange', onEntry));
+    }
     const onPop = () => {
+      const back = wentBack;
+      wentBack = false;
       if (vp !== st) return;
-      // Ein Sprung der Seite zu einem Fragment löst ebenfalls popstate aus.
-      if (st.histPushed && location.href !== st.histHref) { st.histPushed = false; return; }
+      if (location.href !== st.histHref && (st.histPushed || !back)) { st.histPushed = false; return; }
       st.histPushed = false;
       if (menuOpen()) { menuStepBack(); pushHist(); return; }   // Menü offen: nur zurück im Menü
       closePlayer();
