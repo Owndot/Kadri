@@ -149,7 +149,7 @@
     }
     const posX = (p) => { const g = geom(), rr = bar.parentNode.getBoundingClientRect(); return g.L - rr.left + clamp(p, 0, 1) * g.w; };
     // Läuft noch dasselbe Video? (Quelle, Art, Länge – bei Live nur Quelle und Art)
-    const vidKey = () => { const m = M(), r = seekRange(m); return st.mode + '|' + (m.currentSrc || '') + '|' + (r ? (r.live ? 'L' : Math.round(r.len)) : '-'); };
+    const vidKey = () => { const m = M(), r = seekRange(m); if (m === early) return 'lädt|' + srcOf(orig); return st.mode + '|' + (m.currentSrc || '') + '|' + (r ? (r.live ? 'L' : Math.round(r.len)) : '-'); };
     const tlabel = (t) => (scr.r && scr.r.live ? behind(scr.r, t) : fmtTime(t));
     function scrubShow(t) {
       const r = scr.r;
@@ -243,6 +243,15 @@
       m.addEventListener('seeked', onSk);
       const tm = setTimeout(() => { m.removeEventListener('seeked', onSk); if (!m.seeking) spin.classList.remove('on'); }, 10000);
     }
+    // Beim Ziehen fertig geladen (oder Direktmodus)? Dasselbe Video mit derselben Länge: weiterziehen, nicht abbrechen
+    function sameVid() {
+      const k = vidKey();
+      if (k === scr.key) return true;
+      const r = seekRange(M());
+      if (scr.key !== 'lädt|' + srcOf(orig) || !r || r.live || Math.abs(r.len - scr.r.len) > lenTol(scr.r.len)) return false;
+      scr.key = k; scr.r = r;
+      return true;
+    }
     function scrubEnd(how) {   // how: 'seek' | 'tap' | 'cancel'
       if (!scr.on) return;
       scr.on = false;
@@ -255,7 +264,7 @@
       tCur.classList.remove('g', 'vtz'); tDur.classList.remove('g', 'vtz');
       const m = M(), r = seekRange(m) || scr.r;
       uiLast.cur = ''; uiLast.dur = ''; tDur.textContent = r && !r.live ? fmtTime(r.b) : lenText(lenOf(m));   // Zeiten wieder normal
-      if (how !== 'cancel' && vidKey() !== scr.key) { how = 'cancel'; showInd('Video hat gewechselt – Spulen abgebrochen'); }
+      if (how !== 'cancel' && !sameVid()) { how = 'cancel'; showInd('Video hat gewechselt – Spulen abgebrochen'); }
       if (how === 'cancel' || !r) { liveEnd(true); barBack(); }
       else {
         liveEnd(false);
@@ -278,7 +287,7 @@
     function moveNow() {
       scr.raf = 0;
       if (!scr.on) return;
-      if (vidKey() !== scr.key) { scrubEnd('cancel'); showInd('Video hat gewechselt – Spulen abgebrochen'); return; }
+      if (!sameVid()) { scrubEnd('cancel'); showInd('Video hat gewechselt – Spulen abgebrochen'); return; }
       const x = scr.mx, dy = scr.my - scr.y0, dx = x - scr.lx;
       scr.lx = x;
       if (!scr.moved) {
@@ -331,7 +340,8 @@
     });
     barHit.addEventListener('pointercancel', (e) => { if (scr.on && e.pointerId === scr.id) scrubEnd('cancel'); });   // Android hat die Geste übernommen
     // Finger „verloren“ (Benachrichtigung, Systemgeste …) ohne Loslassen – nach einem echten Loslassen ist scr.on schon aus
-    barHit.addEventListener('lostpointercapture', (e) => { if (scr.on && e.pointerId === scr.id) scrubEnd('cancel'); });
+    barHit.addEventListener('lostpointercapture', (e) => { if (scr.on && e.pointerId === scr.id && !barHit.hasPointerCapture(e.pointerId)) scrubEnd('cancel'); });
+    st.regrab.push(() => { if (scr.on) barHit.setPointerCapture(scr.id); });
     barHit.addEventListener('contextmenu', (e) => e.preventDefault());   // langes Drücken: kein Menü
     barHit.addEventListener('click', stop);
 

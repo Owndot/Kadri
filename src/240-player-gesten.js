@@ -1,6 +1,7 @@
     // ----- Gesten (wie Just Player) -----
     const pts = new Map();
     let g = null, pinch = null, lastTapT = 0, lastZone = 9;
+    st.regrab.push(() => { for (const id of pts.keys()) gest.setPointerCapture(id); });
     gest.addEventListener('pointerdown', (e) => {
       stop(e);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });

@@ -395,7 +395,7 @@
     // Sprung auf einmal; zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen.
     // Direktmodus: immer so (ein zweites Video dürfte Kadri dort nicht laden). Mit begrenzter Bedienung springt das Bild nur
     // innerhalb des geladenen Teils mit, außerhalb erscheint nur die Zeit.
-    const liveMode = () => (st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
+    const liveMode = () => (M() === early ? earlyLive() : st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
     const live = { on: false, busy: false, want: -1, t0: 0, tm: 0 };
     // Bild-Ebene beim Spulen im Bild: Chrome auf Android zeichnet ein Video als eigene Ebene am Bildschirm vorbei.
     // Ändert sich darüber etwas (die großen Zahlen beim Wischen), erneuert es beim schnellen Springen manchmal nur das
@@ -449,6 +449,7 @@
     function liveTo(t) {
       const m = M();
       if (st.mode === 'direct' && !(origFullDrive() ? reachable(t) : loadedRange(t))) return;
+      if (m === early && !earlyLive(t)) return;   // Seitenbild nicht steuerbar: erst beim Loslassen springen
       if (!live.on) { live.on = true; live.t0 = m.currentTime; layerOn(); }
       live.want = t;
       if (!live.busy) livePump();

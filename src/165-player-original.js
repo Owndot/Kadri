@@ -79,7 +79,7 @@
       addEventListener(t, f, o) { orig.addEventListener(t, f, o); }, removeEventListener(t, f, o) { orig.removeEventListener(t, f, o); },
     };
     // Kommt dieses Ereignis von dem Element, das gerade gesteuert wird?
-    function fromM(e) { return e.target === (st.mode === 'direct' ? orig : M()); }
+    function fromM(e) { return e.target === (st.mode === 'direct' ? orig : isEarly() ? vid : M()); }
     // ----- Darstellung -----
     const LIFT = [['position', 'fixed'], ['inset', '0px'], ['width', '100%'], ['height', '100%'], ['max-width', 'none'], ['max-height', 'none'],
       ['min-width', '0px'], ['min-height', '0px'], ['margin', '0px'], ['padding', '0px'], ['border', '0px none'], ['border-radius', '0px'], ['outline', 'none'],
@@ -104,6 +104,10 @@
       lift.own = s.cssText;
     }
     st.liftPic = () => { if (!lift) return; picStyle().forEach(([k, v]) => orig.style.setProperty(k, v, 'important')); lift.own = orig.style.cssText; };
+    // Umhängen der Bedienung mitten in einer Fingerbewegung (die eigene Kopie ist gerade fertig): Der Browser nimmt einem
+    // umgehängten Element den Finger weg. Leiste und Wischfläche halten ihn darum gleich wieder fest (src/220, src/240).
+    st.regrab = [];
+    const regrab = () => { for (const f of st.regrab) { try { f(); } catch (e) {} } };
     function liftOriginal() {
       if (lift) return true;
       if (typeof orig.showPopover !== 'function' || typeof lay.showPopover !== 'function' || !orig.isConnected) return false;
@@ -129,6 +133,7 @@
         wrap.append(lay);
         wrap.classList.add('direct');
         lay.showPopover();
+        regrab();
         if (typeof MutationObserver === 'function') {
           let n = 0;
           L.mo = new MutationObserver(() => {
@@ -147,7 +152,7 @@
       lift = null;
       if (L.mo) L.mo.disconnect();
       try { if (lay.matches(':popover-open')) lay.hidePopover(); } catch (e) {}
-      if (lay.parentNode) { wrap.append(...Array.from(lay.childNodes)); lay.remove(); }
+      if (lay.parentNode) { wrap.append(...Array.from(lay.childNodes)); lay.remove(); regrab(); }
       wrap.classList.remove('direct');
       try { if (orig.matches(':popover-open')) orig.hidePopover(); } catch (e) {}
       const s = orig.style;

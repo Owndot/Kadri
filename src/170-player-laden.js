@@ -69,6 +69,7 @@
       if (!st.playbackCurrent()) { bridgeDrop(); return; }
       if (st.mode !== 'own' || st.handed) { if (st.handed) st.bridgeMuted = true; bridgeDrop(); return; }   // (wird gerade geschlossen: die Seite hat schon übernommen)
       if (orig.paused || orig.ended) { bridgeEnd('Seite hält an'); return; }
+      if (isEarly()) b.at = Math.max(b.at, st.userSeekAt || 0);   // Sprünge beim Laden führt earlySeek aus – das Seitenbild bleibt
       if ((st.userSeekAt || 0) > b.at || (st.userPauseAt || 0) > b.at) { bridgeEnd('du bedienst'); return; }
       if (vid.readyState < 3 || vid.seeking || !ownsMedia()) return;   // eigene Kopie lädt noch
       if (vid.paused) { bridgeEnd('eigene Kopie angehalten'); return; }
@@ -107,7 +108,7 @@
       if (!b || (typeof b.to === 'number' && Math.abs(vid.currentTime - b.to) < 0.5)) return;
       if (st.openStat.own || Math.abs(vid.currentTime - orig.currentTime) > 3) bridgeEnd('gespult');
     });
-    vid.addEventListener('playing', () => { if (st.mode === 'own' && !st.openStat.own) st.openStat.own = performance.now(); });
+    vid.addEventListener('playing', () => { st.userHold = false; if (st.mode === 'own' && !st.openStat.own) st.openStat.own = performance.now(); });
     function bridgeSwap(d) {
       if (st.handed) { st.bridgeMuted = true; bridgeDrop(); return; }
       vid.playbackRate = st.speed;
@@ -125,13 +126,13 @@
       if (!st.playbackCurrent()) { bridgeDrop(); return; }
       const t = orig.currentTime;
       if (st.mode === 'own') {
-        const moved = why === 'gespult' || (st.userSeekAt || 0) > b.at;   // du hast schon eine Stelle gewählt – die bleibt
+        const moved = vid.readyState >= 1 && (why === 'gespult' || (st.userSeekAt || 0) > b.at);   // du hast schon eine Stelle gewählt – die bleibt
         dropPoster(); if (!moved) showPoster();   // (Standbild der Seite nur, wenn es auch die Stelle ist, an der es weitergeht)
         try { st.quietOriginal(); } catch (e) {}
         vid.muted = false; vid.playbackRate = st.speed;
         st.startTime = moved ? vid.currentTime : t;
         if (!moved && ownsMedia() && vid.readyState >= 1 && Math.abs(vid.currentTime - t) > 0.3) { try { vid.currentTime = t; } catch (e) {} }
-        if (vid.readyState >= 3 && !vid.paused) dropPoster(); else spin.classList.add('on');   // (jetzt wartet man wirklich auf die Kopie)
+        if (vid.readyState >= 3 && !vid.paused) dropPoster(); else if (!st.userHold) spin.classList.add('on');   // (jetzt wartet man wirklich auf die Kopie)
       }
       st.openStat.how = 'umgeschaltet (' + why + ')'; st.openStat.swap = performance.now();
       bridgeDrop();
@@ -147,6 +148,36 @@
       try { b.ms.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
     }
     st.cleanup.push(() => bridgeDrop());
+    // Sprung, während die eigene Kopie noch lädt (Griff early, src/130). Läuft das Bild der Seite noch und darf Kadri es
+    // steuern (dieselbe H2-Grenze wie im Direktmodus, src/165), springt es sofort dorthin; die eigene Kopie holt wie immer
+    // auf. Sonst bleibt das letzte Bild stehen, und die eigene Kopie beginnt gleich an dieser Stelle.
+    function earlyLive(t) { return !!st.bridge && !orig.paused && !orig.ended && origFullDrive() && (t === undefined || reachable(t)); }
+    let earlyTm = 0;
+    function earlySeek(t) {
+      const d = early.duration, to = clamp(t, 0, d > 0 ? Math.max(0, d - 0.5) : t);
+      st.userSeekAt = Date.now(); st.startTime = to; st.earlyMoved = true;
+      if (earlyLive(to)) {
+        const b = st.bridge;
+        b.at = Date.now(); b.to = to; b.back = false;
+        try { orig.currentTime = to; } catch (e) {}
+      } else {
+        if (st.bridge) {
+          showPoster();
+          try { st.quietOriginal(); } catch (e) {}
+          st.holdOrig = false; vid.muted = false; vid.playbackRate = st.speed;
+          st.openStat.how = 'umgeschaltet (beim Laden gespult)'; st.openStat.swap = performance.now();
+          bridgeDrop();
+        }
+        if (!st.userHold) spin.classList.add('on');
+      }
+      // Stream, der schon an der alten Stelle lädt: an der neuen anfangen (beim Ziehen nicht für jede Zwischenstelle)
+      clearTimeout(earlyTm);
+      earlyTm = setTimeout(() => { if (vp === st && isEarly() && st.hls && (st.hls.levels || []).length) { try { st.hls.startLoad(st.bridge ? orig.currentTime + 1 : st.startTime); } catch (e) {} } }, 200);
+      updateUI();
+    }
+    st.cleanup.push(() => clearTimeout(earlyTm));
+    // Start der eigenen Kopie – außer du hast beim Laden auf Pause getippt
+    function ownPlay() { if (!st.userHold) vid.play().catch(() => {}); }
     // Eigener Ladeweg steht fest: ein bis dahin weiterlaufendes Original jetzt still und angehalten (src/250)
     function commitOwnLoad() {
       if (!st.holdOrig) return;
@@ -217,7 +248,7 @@
       });
       st.ctl = ctl;
       ctl.open();
-      vid.play().catch(() => {});
+      ownPlay();
     }
     // ----- Laden: Quellen der Reihe nach, zuletzt Bild vom Original übernehmen -----
     // Ein Metadatenereignis selbst kennt weder die Laderevision noch den
@@ -369,7 +400,7 @@
             if (!pruneHlsLevels(hls, allowed)) { queueMicrotask(() => { if (activeHls()) tryNext(); }); return; }
             hls.startLevel = hls.levels.length - 1;
             hls.startLoad(from());
-            vid.play().catch(() => {});
+            ownPlay();
             refreshQual();
           });
           hls.on(Hls.Events.LEVEL_SWITCHED, () => refreshQual());
@@ -393,7 +424,7 @@
       st.nativeOn = true;
       commitOwnLoad();
       vid.src = u;
-      vid.play().catch(() => {});
+      ownPlay();
     }
     vid.addEventListener('loadedmetadata', () => {
       if (!ownsMedia() || vid.readyState < 1 || metadataRevision === st.sourceRevision) return;
@@ -425,14 +456,15 @@
       // (nahtloser Start: gleich an die Stelle, an der die Seite JETZT ist – etwas voraus, Springen dauert)
       const t0 = st.bridge ? orig.currentTime + 0.3 : st.startTime;
       const there = !!st.ctl && st.ctl.startedAt > 0 && Math.abs(st.ctl.startedAt - t0) < 3;   // (src/127 lädt schon ab dieser Stelle)
-      if (!st.hls && !there && t0 > 1 && isFinite(vid.duration) && vid.duration > t0) { if (st.bridge) st.bridge.to = t0; try { vid.currentTime = t0; } catch (e) {} }
+      const far = st.earlyMoved && Math.abs(vid.currentTime - t0) > 1; st.earlyMoved = false;   // beim Laden gespult: gilt auch für Streams und für „ganz an den Anfang“
+      if (((!st.hls && !there && t0 > 1) || far) && isFinite(vid.duration) && vid.duration > t0) { if (st.bridge) st.bridge.to = t0; try { vid.currentTime = t0; } catch (e) {} }
       vid.playbackRate = st.speed;
       autoOrient(vid.videoWidth, vid.videoHeight);
       refreshQual();
       layoutVideo();
       if (st.refreshDl) st.refreshDl();
       if (st.prevWarm) setTimeout(() => { if (vp === st) st.prevWarm(); }, 1500);
-      vid.play().catch(() => {});
+      ownPlay();
     });
     vid.addEventListener('error', () => { if (vid.error && ownsMedia()) tryNext(); });
 
@@ -479,7 +511,7 @@
       vid.play().catch(() => {});
       orig.playbackRate = st.speed;
       releaseOriginalMute(st);
-      if (orig.paused && origDriveOk(orig)) orig.play().catch(() => {});
+      if (orig.paused && !st.userHold && origDriveOk(orig)) orig.play().catch(() => {});
       spin.classList.remove('on');
       autoOrient(orig.videoWidth, orig.videoHeight);
       updateUI();

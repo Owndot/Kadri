@@ -52,10 +52,10 @@
     st.cleanup.push(() => clearTimeout(inf.tm));
     function lenOf(m) {
       const d = m.duration;
-      if (m === vid && st.mode === 'own') {
+      if ((m === vid || m === early) && st.mode === 'own') {
         const dt = hlsDetails();
         if (dt && dt.live) return { len: 0, live: true };
-        return { len: good(d) || (dt && good(dt.totalduration)) || good(st.expectDur) || (m.readyState < 1 ? good(orig.duration) : 0), live: false };
+        return { len: (m === vid && good(d)) || (dt && good(dt.totalduration)) || good(st.expectDur) || (vid.readyState < 1 ? good(orig.duration) : 0), live: false };
       }
       if (d !== Infinity) { inf.m = null; return { len: good(d), live: false }; }
       if (m.srcObject) return { len: 0, live: true };
@@ -89,8 +89,8 @@
       const m = st.mode === 'capture' ? orig : M();
       const held = heldAtEnd(m);
       const L = lenOf(m), d = L.len, hasLen = d > 0;
-      // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit) · eigener Player lädt noch: die Stelle, an der es weitergeht
-      const c = held ? m.duration : m === vid && st.mode === 'own' && m.readyState < 1 ? (st.bridge ? orig.currentTime : st.startTime) || 0 : m.currentTime;
+      // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit)
+      const c = held ? m.duration : m.currentTime;
       if (uiLast.len !== hasLen) { uiLast.len = hasLen; wrap.classList.toggle('nolen', !hasLen); }   // Live-Stream: keine Linie
       if (hasLen) {
         const mf = 'scaleX(' + Math.min(1, Math.max(0, c / d)).toFixed(3) + ')';

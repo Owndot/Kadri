@@ -169,7 +169,7 @@
     // Deine Stelle ZUERST merken – wird hls.js beendet, springt das eigene Video auf 0 zurück.
     // Gleiche Länge prüfen, damit nicht z. B. eine Werbung oder ein anderes Video verstellt wird.
     try {
-      const t = st.vid.currentTime, vd = st.vid.duration, od = o.duration;
+      const t = st.earlyMoved && st.vid.readyState < 1 ? st.startTime : st.vid.currentTime, vd = st.vid.duration, od = o.duration;
       const sameLen = !isFinite(od) || !isFinite(vd) || Math.abs(od - vd) < 3;
       if (st.mode === 'own' && !st.bridge && !st.bridgeMuted && t > 0 && sameLen) {   // (nahtloser Start noch nicht fertig: die Seite steht schon richtig)
         target = t;

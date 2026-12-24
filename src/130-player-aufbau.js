@@ -158,7 +158,22 @@
     // origDriveOk) steuert Kadri nicht – Start und Spulen ließen es selbst laden (natives HLS nicht ausschließbar). Die
     // Bedienung wirkt dann nur auf die eigene Spiegelansicht (srcObject, kein Netzabruf); die Seite spielt unverändert.
     // Direktmodus (src/165): das Original selbst, über einen Griff mit denselben Grenzen für Start und Sprung.
-    const M = () => (st.mode === 'direct' ? drive : st.mode === 'capture' && origDriveOk(orig) ? orig : vid);
+    // Eigener Player lädt noch (keine Länge, kein Bild): Bedienung ab der ersten Sekunde. Gleiche Schnittstelle wie ein
+    // Videoelement; Länge und Stelle kommen vom Video der Seite, Sprünge führt earlySeek aus (src/170), Pause gilt auch
+    // dann noch, wenn die eigene Kopie fertig geladen ist (userHold).
+    const early = {
+      get paused() { return !!st.userHold; }, get ended() { return false; }, get seeking() { return false; }, get readyState() { return vid.readyState; },
+      get duration() { return hlsLive() ? NaN : lenOf(vid).len || NaN; },
+      get currentTime() { return (st.bridge ? orig.currentTime : st.startTime) || 0; }, set currentTime(t) { if (isFinite(t)) earlySeek(t); },
+      get buffered() { return vid.buffered; }, get seekable() { return vid.seekable; }, get videoWidth() { return vid.videoWidth; }, get videoHeight() { return vid.videoHeight; },
+      get currentSrc() { return vid.currentSrc; }, get audioTracks() { return vid.audioTracks; }, get error() { return vid.error; },
+      get playbackRate() { return vid.playbackRate; }, set playbackRate(v) { vid.playbackRate = v; },
+      play() { if (st.swipeHold || !st.userHold) return Promise.resolve(); st.userHold = false; spin.classList.add('on'); vid.play().catch(() => {}); updateUI(); return Promise.resolve(); },
+      pause() { if (st.swipeHold) return; st.userHold = true; vid.pause(); updateUI(); },
+      addEventListener(t, f, o) { vid.addEventListener(t, f, o); orig.addEventListener(t, f, o); }, removeEventListener(t, f, o) { vid.removeEventListener(t, f, o); orig.removeEventListener(t, f, o); },
+    };
+    const isEarly = () => st.mode === 'own' && vid.readyState < 1 && !st.handed;
+    const M = () => (st.mode === 'direct' ? drive : st.mode === 'capture' && origDriveOk(orig) ? orig : isEarly() ? early : vid);
     // Ton beim Spiegeln: Chrome spielt ihn weiter über das Original. Firefox (mozCaptureStream) leitet ihn in die
     // Spiegelung um – dort kommt er also aus unserem Video, und die Lautstärke wird dort geregelt.
     const VOL = () => (st.mode === 'direct' || (st.mode === 'capture' && !FF_CAP) ? orig : vid);
