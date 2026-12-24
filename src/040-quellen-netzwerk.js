@@ -181,21 +181,41 @@
   // HLS lädt Unterlisten und Stücke unter anderen Adressen als die am Element; eine einzelne Datei nur unter ihrer eigenen
   // (Teilbereiche derselben Adresse). Jede andere, keinem Videoelement zuzuordnende Adresse ist deshalb ein Veto. Der
   // Beobachter läuft ab Dokumentstart; begrenzt auf 256 Adressen, Überlauf = kein Beleg mehr in diesem Dokument.
-  const elemUrls = new Set(), elemSrcs = new Set();
+  // Kein Veto sind Abrufe, die nachweislich nichts mit dem Inhalt dieses Elements zu tun haben: Startbilder (der Browser
+  // meldet auch das poster-Bild mit Auslöser 'video'), Quellen anderer Videoelemente (auch in offenen Shadow-Bereichen),
+  // Tonelemente – und alles, was zuletzt vor dem ersten Laden dieser Quelle begann (Unterlisten folgen immer erst danach).
+  const elemUrls = new Map(), elemSrcs = new Map(), elemPics = new Set();   // Adresse → letzter Beginn · Adresse → erstes loadstart (0: unbekannt)
   let elemOverflow = false, elemWatch = false;
-  function noteElemUrl(u, it) {
-    if (it !== 'video' && it !== 'audio') return;
+  const elemNow = () => (performance.timeOrigin ? performance.timeOrigin + performance.now() : 0);
+  function noteElemUrl(u, it, started) {
+    if (it !== 'video') return;
     const k = dashUrlKey(u);
-    if (!k || elemUrls.has(k)) return;
+    if (!k) return;
+    const at = started > 0 ? started : elemNow() || Infinity;
+    if (elemUrls.has(k)) { elemUrls.set(k, Math.max(elemUrls.get(k), at)); return; }
     if (elemUrls.size >= 256) { elemOverflow = true; return; }
-    elemUrls.add(k);
+    elemUrls.set(k, at);
+    if (!elemSrcs.has(k)) noteElems();   // solange das Element (und sein Startbild) noch da ist
+  }
+  // Startbild: nur wenn es genau so an einem Videoelement steht und nicht nach Liste oder Medienstück aussieht
+  const PIC_NOT_RE = /\.(m3u8?|mpd|ts|m2ts|m4[sva]|mp4|cmf[vat]|webm|mov|aac|mp3|vtt)$/i;
+  function noteElemPic(v) {
+    try {
+      if (!v.poster || !/^https?:/i.test(v.poster) || PIC_NOT_RE.test(new URL(v.poster).pathname)) return;
+      const k = dashUrlKey(v.poster); if (k && elemPics.size < 256) elemPics.add(k);
+    } catch (e) {}
+  }
+  function noteElems() {
+    let list = [];
+    try { list = allVideos(); } catch (e) {}
+    list.forEach((v) => { noteElemSrc(v); noteElemPic(v); });
   }
   // Quelladressen aller Videoelemente (auch früherer Zuweisungen, soweit gesehen) – deren eigene Abrufe sind kein Veto
-  function noteElemSrc(v) {
-    try { const k = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : ''; if (k && elemSrcs.size < 256) elemSrcs.add(k); } catch (e) {}
+  function noteElemSrc(v, at) {
+    try { const k = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : ''; if (k && elemSrcs.size < 256 && !elemSrcs.has(k)) elemSrcs.set(k, at || 0); } catch (e) {}
   }
   ['loadstart', 'loadedmetadata'].forEach((t) => document.addEventListener(t, (e) => {
-    const v = e.target; if (v && (v.tagName === 'VIDEO' || v.tagName === 'AUDIO')) noteElemSrc(v);
+    const v = e.target; if (v && v.tagName === 'VIDEO') noteElemSrc(v, t === 'loadstart' ? elemNow() : 0);
   }, true));
   function elemLoadsOneFile(v) {
     if (!elemWatch || elemOverflow || !v || v.srcObject || v.readyState < 1 || !isFinite(v.duration)) return false;
@@ -203,14 +223,14 @@
     if (!cur) return false;
     const t = mediaTypeOf(v.currentSrc);
     if (t === 'hls' || t === 'dash') return false;
-    try { document.querySelectorAll('video,audio').forEach(noteElemSrc); } catch (e) {}
-    noteElemSrc(v);
-    for (const k of elemUrls) if (!elemSrcs.has(k)) return false;
+    noteElems(); noteElemSrc(v);
+    const since = elemSrcs.get(cur) || 0;
+    for (const [k, at] of elemUrls) if (!elemSrcs.has(k) && !elemPics.has(k) && !(at < since)) return false;
     return true;
   }
   function seeUrl(u, arrived, it, started) {
     if (typeof u !== 'string' || u.indexOf('http') !== 0) return;
-    noteElemUrl(u, it);
+    noteElemUrl(u, it, started);
     try { dashSee(u, arrived, it, started); } catch (e) {}
     if (SPLIT_CDN_RE.test(hostOf(u))) { noteSplit(u, arrived); return; }
     noteSegment(u);

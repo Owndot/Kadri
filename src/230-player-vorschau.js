@@ -124,10 +124,10 @@
       return [176, Math.max(40, Math.min(320, Math.round(176 * vh / vw)))];
     }
     // aktuelles Bild eines Videos merken (Vorschau-Video oder – kostenlos – das laufende Video selbst)
-    function snap(v) {
+    function snap(v, when) {
       v = v || pv;
       if (!(v.videoWidth > 0)) return null;
-      const tt = v.currentTime;
+      const tt = when != null ? when : v.currentTime;
       const d = thumbDims(v);
       const c = document.createElement('canvas');
       c.width = d[0]; c.height = d[1];
@@ -185,7 +185,58 @@
     }
     // gezeigtes Bild weit weg von der Fingerstelle (das richtige lädt noch)? → abgedunkelt
     function staleCheck() {
-      prev.classList.toggle('stale', pvs.shownT != null && pvs.lastWant >= 0 && Math.abs(pvs.shownT - pvs.lastWant) > Math.max(1.5, bucketFor() * 1.5));
+      prev.classList.toggle('stale', pvs.shownT != null && pvs.lastWant >= 0 && pvs.shownT !== pvs.keyT && Math.abs(pvs.shownT - pvs.lastWant) > Math.max(1.5, bucketFor() * 1.5));
+    }
+    // ----- Vorschaubilder für den eigenen MP4-/WebM-Weg (src/127 Mp4Peek) -----
+    // Fingerstelle zuerst; in Pausen das Raster, das dem Finger am nächsten liegt. Nur beim Spulen, danach wird der Decoder
+    // wieder frei (Handys haben wenige).
+    const pk = { p: null, c: null, v: null, want: -1, busy: false, tm: 0, grid: null };
+    function peekClose() {
+      clearTimeout(pk.tm);
+      if (pk.p) pk.p.close();
+      if (pk.v) pk.v.remove();
+      pk.p = pk.c = pk.v = pk.grid = null; pk.want = -1;
+    }
+    st.cleanup.push(peekClose);
+    function peekOf() {
+      const c = st.ctl;
+      if (FF_MOBILE || !Mp4Peek.can(c)) return null;
+      if (pk.c !== c) {
+        peekClose();
+        pk.v = document.createElement('video');
+        pk.v.className = 'vpv'; pk.v.muted = true; pk.v.preload = 'auto'; pk.v.disablePictureInPicture = true;
+        pk.v.setAttribute('playsinline', '');
+        pvBox.prepend(pk.v);
+        pk.c = c; pk.p = new Mp4Peek(c, pk.v);
+      }
+      return pk.p.dead ? null : pk.p;
+    }
+    const thumbAt = (t) => thumbs.has(Math.round(t / bucketFor()));
+    function peekGrid() {
+      let save = false;
+      try { save = !!(navigator.connection && navigator.connection.saveData); } catch (e) {}
+      const d = M().duration;
+      if (save || !isFinite(d) || d <= 0) return null;
+      if (!pk.grid) pk.grid = Array.from({ length: 24 }, (_, i) => (i + 0.5) * d / 24);
+      pk.grid.sort((a, b) => Math.abs(a - pvs.lastWant) - Math.abs(b - pvs.lastWant));
+      while (pk.grid.length) { const k = pk.p.key(pk.grid.shift()); if (k && !thumbAt(k.t)) return k; }
+      return null;
+    }
+    async function peekRun() {
+      if (pk.busy) return;
+      pk.busy = true;
+      try {
+        while (vp === st && pk.p && !pk.p.dead && pk.c === st.ctl && prev.classList.contains('on')) {
+          const p = pk.p, user = pk.want >= 0, k = user ? p.key(pk.want) : peekGrid();
+          if (user) pk.want = -1;
+          if (!k) { if (user) continue; break; }
+          if (user && thumbAt(k.t)) { const n = nearest(k.t); if (n && better(n[1])) paint(n[0], n[1]); continue; }
+          const ok = await p.show(k);
+          if (!ok || pk.p !== p || vp !== st || !currentFrames()) continue;
+          const c = snap(pk.v, k.t);
+          if (c && prev.classList.contains('on') && better(k.t)) { paint(c, k.t); prev.classList.remove('noimg', 'timeonly'); prevPlace(); }
+        }
+      } finally { pk.busy = false; }
     }
     function nearest(t) {
       const k = Math.round(t / bucketFor());
@@ -341,8 +392,9 @@
     // Während du ziehst, springt das Video selbst an die Stelle – du siehst das echte Bild in voller Größe. Geht überall
     // gleich, auch beim Spiegeln (dann springt das Video der Seite), ohne zweite Kopie des Videos. Sicher: immer nur EIN
     // Sprung auf einmal; zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen.
-    // (Direktmodus mit begrenzter Bedienung: beim Ziehen nur die Zeit – springen erst beim Loslassen)
-    const liveMode = () => CONFIG.seekPreview !== 'thumb' && (st.mode !== 'direct' || origFullDrive());
+    // Direktmodus: immer so (ein zweites Video dürfte Kadri dort nicht laden). Mit begrenzter Bedienung springt das Bild nur
+    // innerhalb des geladenen Teils mit, außerhalb erscheint nur die Zeit.
+    const liveMode = () => (st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
     const live = { on: false, busy: false, want: -1, t0: 0, tm: 0 };
     // Bild-Ebene beim Spulen im Bild: Chrome auf Android zeichnet ein Video als eigene Ebene am Bildschirm vorbei.
     // Ändert sich darüber etwas (die großen Zahlen beim Wischen), erneuert es beim schnellen Springen manchmal nur das
@@ -395,6 +447,7 @@
     st.cleanup.push(() => { layer.id++; if (layer.cv) layer.cv.remove(); });
     function liveTo(t) {
       const m = M();
+      if (st.mode === 'direct' && !(origFullDrive() ? reachable(t) : loadedRange(t))) return;
       if (!live.on) { live.on = true; live.t0 = m.currentTime; layerOn(); }
       live.want = t;
       if (!live.busy) livePump();
@@ -429,12 +482,18 @@
       const cached = fin && !liveMode() && st.mode === 'own' && !!st.ctl;
       let img = false;
       if (cached) {
-        const n = currentFrames() && nearest(t);
-        pvs.lastWant = t;
+        const n = currentFrames() && nearest(t), peek = peekOf(), key = peek && peek.key(t);
+        pvs.lastWant = t; pvs.keyT = key ? key.t : null;
+        if (key) {   // sofort das nächstgelegene gemerkte Bild (abgedunkelt), dann das richtige
+          if (n && better(n[1])) paint(n[0], n[1]);
+          staleCheck();
+          clearTimeout(pk.tm); pk.want = t; prev.classList.add('on'); peekRun();
+        } else {
         // Für noch nicht gesehene Stellen nur Zeit. Ungenaue Bilder wie
         // bei der HLS-Vorschau abdunkeln, weit entfernte nie zeigen.
         prev.classList.remove('img', 'live', 'stale');
         if (n && Math.abs(n[1] - t) <= 5) paint(n[0], n[1]);
+        }
         img = prev.classList.contains('img');
         prev.classList.toggle('noimg', !img);
       } else if (fin && !liveMode() && prevLoad() && !prev.classList.contains('noimg')) {
@@ -449,6 +508,14 @@
         prevSeek(t);                                // … und die genaue Stelle nachschärfen
         if (pv.readyState >= 1) startGrid(); else pvs.autoGrid = true;
       }
+      pvs.p = p; prev.dataset.box = img ? '1' : '';
+      prevPlace();
+      prev.classList.add('on');
+      wrap.classList.add('scrub');   // Knöpfe darüber kurz ausblenden, damit die Vorschau frei steht
+    }
+    // Größe und Platz der Vorschau über der Fingerstelle
+    function prevPlace() {
+      const p = pvs.p, img = !liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1';
       const vw = PIC().videoWidth || 16, vh = PIC().videoHeight || 9;
       let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
       const maxH = innerWidth > innerHeight ? 110 : 150;
@@ -461,13 +528,12 @@
       prev.style.width = Math.round(pw) + 'px';
       prev.style.left = Math.round(clamp(x - pw / 2, 8, wr.width - pw - 8)) + 'px';
       prev.style.bottom = Math.round(wr.bottom - br.top + 6) + 'px';
-      prev.classList.add('on');
-      wrap.classList.add('scrub');   // Knöpfe darüber kurz ausblenden, damit die Vorschau frei steht
     }
     function prevHide() {
       // (Diagnose: Spulen ganz ohne Bild mitzählen)
       if (pvs.t1st && !pvs.got && !prev.classList.contains('noimg')) st.prevMiss = (st.prevMiss || 0) + 1;
       pvs.t1st = 0; pvs.got = false;
+      if (pk.p) { pk.want = -1; clearTimeout(pk.tm); pk.tm = setTimeout(peekClose, 8000); }
       prev.classList.remove('on', 'stale'); wrap.classList.remove('scrub');
     }
 

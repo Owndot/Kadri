@@ -308,7 +308,7 @@
       // Notbremse: kommt 15 s lang gar nichts vom Finger (Loslassen verloren), sauber abbrechen
       clearInterval(scr.wd);
       scr.wd = setInterval(() => { if (!scr.on) { clearInterval(scr.wd); scr.wd = 0; return; } if (Date.now() - scr.last > 15000) scrubEnd('cancel'); }, 1000);
-      if (!liveMode() && !r.live) { pv.preload = 'auto'; pvs.autoGrid = true; if (prevLoad() && pv.readyState >= 1) startGrid(); }
+      if (!liveMode() && !r.live && !st.ctl) { pv.preload = 'auto'; pvs.autoGrid = true; if (prevLoad() && pv.readyState >= 1) startGrid(); }
     });
     barHit.addEventListener('pointermove', (e) => {
       if (!scr.on || e.pointerId !== scr.id) return;

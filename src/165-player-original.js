@@ -169,10 +169,52 @@
       } catch (e) {}
     }
     // Vollbild erst nach dem Einblenden erreicht: es läge über dem Element – beide Ebenen wieder nach oben
+    // Jede Ebene für sich: Greift die Seite am Videoelement ein (popover-Angabe entfernt, Element verschoben), darf das die
+    // Bedienung nicht mitreißen – sie läge sonst unter der Vollbildfläche, unsichtbar für jeden Tipp.
+    function raise(el) {
+      try {
+        if (el.getAttribute('popover') !== 'manual') el.setAttribute('popover', 'manual');
+        if (el.matches(':popover-open')) el.hidePopover();
+        el.showPopover();
+        return true;
+      } catch (e) { return false; }
+    }
     function restackOriginal() {
       if (!lift) return;
-      try { orig.hidePopover(); orig.showPopover(); lay.hidePopover(); lay.showPopover(); } catch (e) {}
+      raise(orig);
+      raise(lay);
     }
+    // Liegt die Bedienung wirklich oben? Geprüft wird, was ein Tipp in der Bildmitte träfe.
+    function layOnTop() {
+      const x = innerWidth / 2, y = innerHeight / 2, root = wrap.getRootNode();
+      let e = document.elementFromPoint(x, y);
+      if (!e) return true;   // (nicht messbar)
+      if (root.host) { if (e !== root.host) return false; e = root.elementFromPoint(x, y); }
+      return !!e && lay.contains(e);
+    }
+    // Wächter, solange das Element der Seite gezeigt wird: Bild oder Bedienung verdrängt → beide wieder nach oben. Begrenzt;
+    // hält die Seite dagegen, endet der Player an deiner Stelle, statt ohne Bedienung stehen zu bleiben.
+    const liftWatch = setInterval(() => {
+      const L = lift;
+      if (!L || vp !== st || document.hidden || wrap.classList.contains('vgone') || !orig.isConnected) return;
+      const pic = orig.matches(':popover-open');
+      if (pic && layOnTop()) { L.lost = 0; return; }
+      if ((L.lost = (L.lost || 0) + 1) > 5) {
+        if (!pic) { if (st.mode === 'direct') { closePlayer(); toast('Diese Seite lässt ihr Video nicht im Player anzeigen'); } else bridgeEnd('Seite greift ein'); }
+        else if (L.lost % 8 === 0) raise(lay);
+        return;
+      }
+      if (!pic) liftStyle();
+      restackOriginal();
+    }, 400);
+    st.cleanup.push(() => clearInterval(liftWatch));
+    // Tipp landet auf der Fläche statt auf der Bedienung: sofort nach oben holen und zeigen (nicht erst auf den Wächter warten)
+    wrap.addEventListener('pointerdown', (e) => {
+      if (!lift || e.target !== wrap) return;
+      e.stopPropagation();
+      restackOriginal();
+      showControls();
+    });
     st.dropDirect = dropOriginal;
     st.layer = () => (lift ? lay : wrap);   // hierhin gehört, was über dem Bild bedienbar sein soll (Diagnose, src/280)
     st.cleanup.push(dropOriginal);
