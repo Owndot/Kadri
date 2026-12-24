@@ -58,6 +58,11 @@
       b.iv = setInterval(bridgeTick, 50);
       st.openStat.how = 'nahtlos (läuft)';
     }
+    function loadedAt(t, len) {
+      const f = vid.buffered;
+      for (let i = 0; i < f.length; i++) if (f.start(i) <= t + 0.05 && f.end(i) >= t + len) return true;
+      return false;
+    }
     function bridgeTick() {
       const b = st.bridge;
       if (!b || vp !== st) return;
@@ -71,10 +76,15 @@
       const d = orig.currentTime - vid.currentTime;   // > 0: die eigene Kopie ist noch hinten
       if (Math.abs(d) <= 0.08) {
         // Umschalten erst mit etwas Vorrat, sonst stockt es gleich danach – das Bild der Seite läuft ja so lange weiter
-        const t = vid.currentTime, bf = vid.buffered;
-        let room = t + 1.2 >= vid.duration || Date.now() - b.at > 8000;
-        for (let i = 0; i < bf.length && !room; i++) room = bf.start(i) <= t + 0.1 && bf.end(i) > t + 1.2;
-        if (room) bridgeSwap(d); else vid.playbackRate = base;
+        const t = vid.currentTime;
+        if (t + 1.2 >= vid.duration || Date.now() - b.at > 8000 || loadedAt(t, 1.2)) bridgeSwap(d); else vid.playbackRate = base;
+        return;
+      }
+      // Schneller Server: die Kopie ist da, bevor das Seitenbild ihre Stelle erreicht. Einmal in den geladenen Daten zurück
+      // (kein Abruf), statt zu warten
+      if (d < -0.3 && !b.back && loadedAt(orig.currentTime, 1.2)) {
+        b.back = true; b.to = orig.currentTime + 0.1 * base; vid.playbackRate = base;
+        try { vid.currentTime = b.to; } catch (e) {}
         return;
       }
       if (Math.abs(d) > 1.5) {
