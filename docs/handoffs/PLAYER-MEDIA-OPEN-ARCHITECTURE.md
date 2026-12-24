@@ -79,3 +79,25 @@ Die Rückgabe der Stelle beim Schließen aus 1.12.20 scheiterte auf Seiten mit S
   Ziel. Kadri hielt das Ziel für ein HLS-Stück. Deshalb ging der erste Sprung, ein späterer nicht mehr.
 - Lösung: Weiterleitung nachweisen, siehe Sicherheitsnotiz Abschnitt 6.
 - Die anonymisierte Diagnose nennt jetzt auch nach dem Schließen den letzten Player, den Beleg und den Status der Leseprobe.
+
+## Fünfte Rückmeldung vom Gerät: Spulkreis reagiert in den ersten Sekunden nicht (1.12.24)
+
+**Ursache.** `M()` lieferte beim Laden das eigene, noch leere Videoelement: keine Länge, also kein Spulbereich. Leiste,
+±10 s, Wischen und Pause liefen ins Leere (Pause ging nach dem Laden verloren). Zusätzlich brach ein Zug ab, sobald die
+eigene Kopie fertig war: Quelle und Länge änderten sich, und beim Umhängen der Bedienung verlor die Leiste den Finger.
+
+**Lösung.** Bis zu den ersten Metadaten steuert `M()` den Griff `early` (`src/130`): Länge und Stelle vom Seitenvideo.
+`earlySeek` (`src/170`) führt den Sprung aus:
+
+- Seitenvideo läuft, `origFullDrive()` und Stelle erreichbar: Das Bild der Seite springt sofort, die eigene Kopie holt auf.
+- sonst (z. B. HLS): Standbild und Ladekreis; die eigene Kopie beginnt an der gewählten Stelle. Kein Eingriff am Seitenvideo.
+- Pause bleibt nach dem Laden bestehen (`userHold`); ein laufender Zug gilt weiter (`sameVid`, `regrab`).
+- Schließen beim Laden übergibt die gewählte Stelle bzw. merkt sie für das nächste Öffnen.
+
+**H2.** Keine neue Freigabe: dieselbe Grenze wie im Direktmodus. `tests/h2b_native_decision_check.js` führt die neue
+Sprungstelle im Bestand und prüft ihre Wache; ohne `origFullDrive()` ist der Prüfer rot. Die offene H2-Abschwächung
+bleibt unverändert nicht freigegeben.
+
+**Nachweis.** `tests/test_player_touch_ext.py`, Gruppe B (`slowmp4`, `slowhls`, `slowno`): Kadri erhält die ersten Antworten
+2,2 s verzögert. Verglichen mit 1.12.23 in fünf der Fälle: dort reagierte die Leiste beim Laden nicht. Nicht geprüft: echtes
+Gerät, Android 17, Vivaldi.
