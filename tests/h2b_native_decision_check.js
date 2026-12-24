@@ -82,9 +82,9 @@ for (const [f, re, guard, back, label] of SITES) {
 }
 const unknown = found.filter((x) => !known.has(x));
 check('B Bestand vollständig: keine unbekannte Quellzuweisung bzw. kein unbekannter Start/Sprung am Seitenelement', unknown.length === 0, unknown);
-check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk, M() steuert nur ein steuerbares Original',
+check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk bzw. den Dateibeleg, M() steuert nur ein steuerbares Original',
   /const prevDirectOk = \(u\) => NATIVE_NET_START && prevTypeOk\(u\);/.test(src('230-player-vorschau.js')) &&
-  /if \(!origDriveOk\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
+  /if \(!origDriveOk\(o\) && !origProvenFile\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
   /const M = \(\) => \(st\.mode === 'direct' \? drive : st\.mode === 'capture' && origDriveOk\(orig\) \? orig : vid\);/.test(src('130-player-aufbau.js')));
 {
   // Belege des Direktmodus im echten Quelltext: Griff und Laufzeitbeleg (src/165, src/040) mit nachgebildeten Elementen
@@ -119,6 +119,20 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
   t('mehr als 256 Adressen: begrenzt', { urls: Array.from({ length: 257 }, (_, i) => 'https://cdn.test/v' + i) }, (d) => { d.currentTime = 100; }, []);
   t('Seite liefert selbst (blob/srcObject): frei', { urls: seg, pageDriven: true }, (d) => { d.currentTime = 100; }, ['seek 100']);
   t('Server ohne Bereichsabrufe: kein Sprung an den Anfang', { urls: own, seek: [[0, 0]] }, (d) => { d.currentTime = 100; }, []);
+  // Übergabe beim Schließen (src/260 origProvenFile): strenger als der Direktmodus – zusätzlich eigene Leseprobe dieser Adresse
+  const proven = (o) => {
+    const ctx = { document: { addEventListener() {}, querySelectorAll: () => [] }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '',
+      el: { srcObject: null, readyState: o.rs === undefined ? 4 : o.rs, duration: o.dur || 120, currentSrc: o.src || 'https://cdn.test/v' } };
+    require('vm').createContext(ctx);
+    return require('vm').runInContext(cut(s040, '  const elemUrls = new Set()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + (o.urls || own).map((u) => 'noteElemUrl(' + JSON.stringify(u) + ", 'video');").join('') +
+      cut(s260, '  function origProvenFile(', '  // Stelle, an der du im Player') + '\norigProvenFile(el)', ctx);
+  };
+  for (const [n, o, want] of [['eigene Leseprobe und nur diese Adresse', { type: 'file' }, true], ['nur Endung .mp4', { type: 'claimed-file' }, false], ['Typ unbekannt', {}, false],
+    ['HLS-Beleg', { type: 'hls' }, false], ['DASH-Beleg', { type: 'dash' }, false], ['Leseprobe MP4, Element holt aber Stücke (getarntes HLS)', { type: 'file', urls: seg }, false],
+    ['kein Beobachter', { type: 'file', watch: false }, false], ['Livestream', { type: 'file', dur: Infinity }, false], ['nichts geladen', { type: 'file', rs: 0 }, false],
+    ['zu viele Adressen', { type: 'file', urls: Array.from({ length: 257 }, (_, i) => 'https://cdn.test/v' + i) }, false]]) {
+    check('E Übergabe: ' + n + ' → ' + (want ? 'Sprung erlaubt' : 'kein Sprung'), proven(o) === want);
+  }
   t('unbelegt, von der Seite schon gespielt: Fortsetzen', { urls: seg }, (d) => d.play(), ['play']);
   t('unbelegt, nie gespielt: kein Start', { urls: seg, played: false, at: 0 }, (d) => d.play(), []);
   t('unbelegt, am Ende, Anfang nicht geladen: kein Neustart', { urls: seg, ended: true, at: 120, buf: [[100, 120]] }, (d) => d.play(), []);
@@ -126,7 +140,10 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
 check('B Spiegeln: angehaltenes, nicht steuerbares Original → schließen statt starten (useCapture)',
   /if \(orig\.paused && \(\(originalUrl && !origSourceAllowed\(st, originalUrl, playbackAllowed\)\) \|\| !origDriveOk\(orig\)\)\) \{/.test(src('170-player-laden.js')));
 check('B Rückweg (handBack/resume): nicht steuerbares Original – keine Probe, kein Start',
-  /if \(may\(\)\) \{ start\(\); return; \}\n\s*if \(!origDriveOk\(o\)\) return;/.test(s260));
+  /if \(placed && may\(\)\) \{ start\(\); return; \}\n\s*if \(!origDriveOk\(o\)\) return;/.test(s260));
+check('B Rückweg: Typprobe nur, wenn das Element nachweislich eine einzelne Datei lädt; Sprung nur mit gültiger Entscheidung und erreichbarer Stelle',
+  /if \(!NATIVE_NET_START && !origDriveOk\(o\) && elemLoadsOneFile\(o\) && \(type === 'claimed-file' \|\| type === ''\)\) \{\n\s*mediaProbe\(o\.currentSrc, st\.sess\)/.test(s260) &&
+  /if \(!may\(\) \|\| !\(origDriveOk\(o\) \|\| inReach\(\)\)\) return false;/.test(s260));
 check('B keine Eingrenzungsaufrufe mehr im Inhaltsskript (kadri-scope ruhend)', !files.some((f) => src(f).split('\n').some((l) => !/^\s*\/\//.test(l) && /kadri-scope|scopeHook\(|nativeScopeClaim/.test(l))));
 
 // ---------- Teil C ----------
