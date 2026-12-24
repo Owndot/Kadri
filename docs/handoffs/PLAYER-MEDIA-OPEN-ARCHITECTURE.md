@@ -60,3 +60,12 @@ Behoben in 1.12.21 (Skript 19.33), Programm `tests/test_player_touch_ext.py`:
 | keine Vorschaubilder beim Spulen | MP4, WebM und Direktmodus zeigten nur schon gesehene Stellen | ein Schlüsselbild je Stelle, im Direktmodus springt das große Bild mit |
 
 Die Rückgabe der Stelle beim Schließen aus 1.12.20 scheiterte auf Seiten mit Startbild an demselben Beleg. Der Test von 1.12.20 hatte kein Startbild.
+
+### Dritte Rückmeldung vom Gerät (zu 1.12.21)
+
+„Beim Öffnen steht manchmal Live, später erst die echte Zeit.“ Behoben in 1.12.22 (Skript 19.34), `src/160-player-anzeige.js`
+`lenOf`, Fälle `len…` in `tests/test_player_touch_ext.py`:
+
+- Ursache: Jede unbekannte Länge galt als Live, also auch das Laden und eine kurz auf „unendlich“ stehende Seitenquelle.
+- „Live“ braucht jetzt einen Beleg: HLS-Liste ohne Ende, Kamerastrom oder ein Seitenvideo, das 3 s lang unendlich bleibt.
+- Beim Laden zeigt Kadri Länge und Stelle des Seitenvideos, ohne diese „–:––“. Es entsteht kein zusätzlicher Abruf.
