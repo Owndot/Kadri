@@ -280,7 +280,10 @@ def run_case(ctx, name, c):
             bg = [x for x in mine if x['site'] == 'none']
             check(name + ' Leseweg: ' + c['via'], bool(bg) == (c['via'] == 'hintergrund'), dict(bg=len(bg), seite=len(mine) - len(bg)))
         if way == 'own':
-            nat = [x for x in LOG[n1:] if x['case'] == name and x['native']]
+            # Stücke direkt hinter der Stelle der Seite liest ihr angehaltenes Element selbst voraus; Kadris Sprungziele (80 %) lägen weit dahinter
+            here = pg.evaluate(ORIG)['t']
+            ahead = lambda leaf: leaf.endswith('.ts') and here - 4 <= int(leaf[1:-3]) * 4 <= here + 16
+            nat = [x for x in LOG[n1:] if x['case'] == name and x['native'] and not ahead(x['leaf'])]
             check(name + ' kein nativer Folgeabruf während der eigenen Wiedergabe', not nat, [x['leaf'] for x in nat][:4])
         # Schließen: Element der Seite unverändert zurück
         if direct:

@@ -656,7 +656,10 @@ with sync_playwright() as p:
     close_player(pg)
     # ---------- nichts Sensibles gespeichert oder angezeigt ----------
     stored = json.dumps(sw.evaluate('async () => await chrome.storage.local.get(null)'))
-    check('Speicher der Erweiterung ohne URL, Pfad oder Token', not re.search(r'SECRET|8791|/videos/|\.mp4', stored), re.findall(r'SECRET[^"]*|/videos/[^"]*', stored))
+    # (Port nur als Teil einer Adresse: bloße Ziffern 8791 kommen zufällig in Zeitstempeln und Kennungen vor)
+    leak = r'SECRET|:8791|127\.0\.0\.1|https?:|/videos/|\.mp4'
+    check('Speicher der Erweiterung ohne URL, Pfad oder Token', not re.search(leak, stored), [stored[max(0, m.start() - 30):m.end() + 30] for m in re.finditer(leak, stored)][:4])
+    print('INFO Ziffern 8791 ohne Adresse:', [stored[max(0, m.start() - 24):m.end() + 12] for m in re.finditer('8791', stored)][:4])
     check('Hinweise ohne URL oder Token', notice_counts[0] > 0 and notice_counts[1] == 0,
           dict(samples=notice_counts[0], leaks=notice_counts[1]))
     check('alter Klartext-Port 47811 nie angesprochen', not LEGACY_HITS, LEGACY_HITS)
