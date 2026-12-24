@@ -1,0 +1,52 @@
+# Sicherheitsnotiz zu Direktmodus und Medienleser
+
+Ergänzung zu `PLAYER-MEDIA-COMPATIBILITY.md`. Gilt für Produktstand `494ebe3` (1.12.19), unverändert bis `03a51d6`. Teststand, keine Freigabe.
+
+## 1. HLS-Restrisiko im Direktmodus und der H2-Blocker N6/N7
+
+**Es ist dieselbe Risikoklasse.** N6 (Hauptliste verweist auf dieselbe Adresse) und N7 (Medienliste mit Init und Stücken unter derselben Adresse) nutzen dieselbe Lücke: Folgeabrufe an der bereits bekannten Adresse sind nicht als HLS erkennbar. Der Auslöser ist ein anderer.
+
+| | H2-Blocker N6/N7 | Restrisiko im Direktmodus |
+|---|---|---|
+| Ladendes Element | Kadris eigenes Videoelement | Videoelement der Seite |
+| Auslöser | Kadri setzte die Netzadresse und startete den Abruf | Die Seite lädt bereits. Kadri springt, setzt fort oder ändert das Tempo |
+| Anmeldedaten | wie bei jedem Elementabruf des Browsers | wie beim Player der Seite, Kadri fügt nichts hinzu |
+| Voraussetzung | Start in Kadri | Seite spielt schon, Kadri darf selbst nicht lesen, alle Teile liegen unter exakt der Adresse des Videos |
+| Andere Adressen (N1 bis N5) | 0 nach der Behebung | Freies Spulen endet, sobald eine fremde Teiladresse sichtbar ist |
+| Status | behoben, 0 native Abrufe durch Kadris Element | nicht ausgeschlossen |
+
+**Was sich an der H2-Garantie ändert:** Für Kadris eigenes Element gilt sie unverändert, es lädt nie eine Netzadresse nativ. Für das Element der Seite galt bisher zusätzlich: Kadri startet und verstellt es nicht, wenn es eine Netzadresse hat. Der Direktmodus lockert diese zweite Regel. Ein Sprung bei „Spulen frei“ löst einen nativen Bereichsabruf an der Adresse aus, die das Element schon lädt. Kadri kann dessen Antwort und eine dabei neue Weiterleitung nicht prüfen. H2 hatte einen früheren Beleg derselben Adresse nicht als ausreichend gewertet. Der Laufzeitbeleg `elemLoadsOneFile` ist also schwächer als die H2-Garantie.
+
+**Messung:** HLS mit Selbstbezug in fünf Servervarianten (Antwort 200 oder 206, verschiedene Größenangaben). Desktop-Chromium spielte keine davon ab, der Direktmodus wurde deshalb nicht erreicht. Das passt zum alten N7-Befund (`decoded: false`), beweist aber nicht, dass der Fall unmöglich ist. Android wurde nicht gemessen.
+
+**Strengere Alternative ohne Umbau:** freies Spulen nur bei Medien, die die Seite selbst liefert. Dann entfällt das Restrisiko beim Spulen, und die Fälle „Direkt, frei“ mit Netzadresse werden „Direkt, begrenzt“. Nicht umgesetzt, Produktentscheidung.
+
+## 2. Anonyme Nachfrage nach HTTP 401
+
+**Mit der Sitzungsgrenze vereinbar, aber eine Erweiterung des bisherigen Ablaufs.**
+
+- H1 verbietet, einen abgelehnten **Sitzungsauftrag** der Brücke anonym zu ersetzen. `media-range` ist nie ein Sitzungsauftrag: Der Zweck steht nicht in `SESSION_PURPOSES`, `anonymous` ist im Hintergrund fest auf `true` gesetzt.
+- Bei einer fremden Medienadresse war schon die erste Anfrage anonym. Die Nachfrage ändert nur den Transport: ohne `Origin`-Kopfzeile, mit der Origin der Seite als Referer, so wie ein Videoelement anfragt. Rechte kommen nicht hinzu.
+- Antwortet die Origin der Seite selbst mit 401 oder 403, fragt Kadri nicht nach.
+- Die Nachfrage erfolgt einmal. Nur wenn nach einer Weiterleitung das Ziel 401 oder 403 meldet, folgt genau eine zweite direkt an dieses Ziel, ebenfalls anonym.
+- „Kein Ersatzabruf“ bei App-Übergabe und „Hier speichern“ gilt unverändert. Diese Wege benutzen `media-range` nicht.
+
+**Neu gegenüber H1:** Beginnt ein Seitenabruf an der eigenen Origin mit Sitzung und wird er wegen einer Weiterleitung auf eine fremde Origin unlesbar oder abgelehnt, liest der Hintergrund dieselbe Startadresse anonym. Dasselbe gilt, wenn der Abruf ohne lesbare Antwort scheitert. Das ist ein anonymer Ersatz auf Seitenebene, den es vorher nicht gab. Der Öffnungsvorgang bleibt danach dauerhaft anonym und kehrt nicht zur Sitzung zurück. Der umgekehrte Weg, von anonym zu angemeldet, existiert nicht.
+
+## 3. Grenzen des Hintergrundabrufs `media-range`
+
+| Bereich | Grenze |
+|---|---|
+| Ziele | Nur `http` und `https`, höchstens 8192 Zeichen, keine Zugangsdaten in der Adresse. Eine https-Seite kann keine http-Adresse anfragen. |
+| Eigenes Netz | Lokale Namen und private IP-Adressen gesperrt. Ausnahme wie bisher: Die Seite liegt selbst auf genau diesem Host. |
+| Weiterleitungen | Erster Abruf folgt ihnen. Ziele im eigenen Netz sperrt eine Browserregel vor dem Senden. Eine Weiterleitung von https auf http wird verworfen, der http-Schritt selbst ist dann aber schon gesendet. Folgebereiche einer Datei gehen nur an die festgelegte Endadresse und folgen keiner Weiterleitung. |
+| Anmeldedaten | Immer `credentials: 'omit'`. Eine Browserregel entfernt zusätzlich Cookie und Authorization. Hinaus geht höchstens die Origin der Seite als Referer, bei `no-referrer` keiner. |
+| Datenmenge | Je Bereich höchstens 2 MiB. HLS-Liste oder ganzes Stück höchstens 24 MiB, sonst verworfen. Ignoriert der Server den Bereich, höchstens 4096 Bytes. Zeitgrenze 15 s, bei ganzen Stücken 30 s. |
+| Antwort | Status, Endadresse, sechs feste Kopfzeilen und die Bytes, nur an Kadris abgeschottetes Skript. Die Seite erhält sie nicht. |
+| Berechtigungen | Keine neue Berechtigung. Genutzt wird das vorhandene Hostrecht `<all_urls>`. Absender muss Kadris Skript in einem aktiven Dokument eines Tabs sein. |
+| Schlüssel | HLS-Schlüssel werden nie über den Hintergrund geholt. |
+
+**Offene Punkte**
+- Ein öffentlicher Name, der im DNS auf eine private IP-Adresse zeigt, wird nicht erkannt. Das gilt wie bisher für alle Hintergrundabrufe.
+- Es gibt keine Gesamtmenge je Film, nur Grenzen je Abruf.
+- Die Bindung an das Öffnen des Players liegt im Inhaltsskript. Der Hintergrund prüft Absender und Auftrag, nicht den Fingertipp.
