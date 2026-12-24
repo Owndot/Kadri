@@ -101,3 +101,21 @@ bleibt unverändert nicht freigegeben.
 **Nachweis.** `tests/test_player_touch_ext.py`, Gruppe B (`slowmp4`, `slowhls`, `slowno`): Kadri erhält die ersten Antworten
 2,2 s verzögert. Verglichen mit 1.12.23 in fünf der Fälle: dort reagierte die Leiste beim Laden nicht. Nicht geprüft: echtes
 Gerät, Android 17, Vivaldi.
+
+## Sechste Rückmeldung vom Gerät: Vorschaubild fehlt beim ersten Ziehen, Teilbild beim Wischen (1.12.25)
+
+**Vorschaubild, Ursachen.** (1) `prevWarm` lief 1,5 s nach dem Start auch beim eigenen MP4-/WebM-Weg, setzte dort die
+Vorschau zurück und vergaß die Fingerstelle; danach galt ein Bild vom Filmanfang als das nächste. (2) Beim Laden und im
+Direktmodus gab es nur die Zeit. (3) Lag der Finger still, wurde nach dem Umschalten nichts nachgeholt.
+
+**Lösung.** `prevWarm` lässt diesen Weg aus, `prevReset` behält die Fingerstelle, misslungene Bilder werden bis zu dreimal
+wiederholt. Springt das große Bild mit, kopiert `bigSnap` das kleine daraus: kein zusätzlicher Abruf, nur mit Bildmeldung zu
+genau dieser Stelle. Die Kopie fremder Bilder ist vom Browser gesperrt und wird nur angezeigt, nie ausgelesen.
+
+**Teilbild.** Die Schutzebene gegen unvollständig erneuerte Videobilder (Chrome auf Android) lag nur über der eigenen Kopie.
+Jetzt liegt sie über dem Bild, das zu sehen ist (`shownPic`: Seitenvideo, Spiegelbild oder eigene Kopie), auch über dem
+Standbild, und bleibt, bis die großen Zahlen ausgeblendet sind. Geschütztes Video (`mediaKeys`) bleibt ohne Ebene.
+
+**Nachweis.** `tests/test_player_touch_ext.py`, Gruppen E (erstes Ziehen) und G (Wischen). Der Darstellungsfehler selbst ist auf
+dem Prüfrechner nicht auslösbar; belegt ist, dass die Ebene in 1.12.24 beim Laden und im Direktmodus fehlte und jetzt durchgehend
+alles abdeckt. Nicht geprüft: echtes Gerät.

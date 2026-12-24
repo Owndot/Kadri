@@ -77,6 +77,7 @@ CASES = {
     'taps': ('f.mp4', False, '', ''),
     # Kadri bekommt die ersten Antworten spät: Bedienung in der Ladephase
     'slowmp4': ('big.mp4', False, '', ''), 'slowhls': ('x.m3u8', False, '', ''), 'slowno': ('big.mp4', True, '', ''),
+    'slowbyte': ('big.mp4', False, '', ''),   # gleiche Origin: Seitenbild als Spiegelbild
     'lenmp4': ('f.mp4', False, '', ''), 'lenhls': ('x.m3u8', False, '', ''), 'lenlive': ('live.m3u8', False, '', ''),
     'lenmse': ('f.mp4', False, 'data-mse muted', MSE), 'lenmselive': ('f.mp4', False, 'data-mse muted', MSE),
 }
@@ -401,6 +402,59 @@ def early(ctx, name, act):   # B  Bedienung, solange die eigene Kopie noch lädt
         pg.close()
 
 
+def firstview(ctx, name):   # E  kleine Vorschau beim allerersten Ziehen gleich nach dem Öffnen
+    SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg)
+    vis = lambda: (lambda p: 'img' in p['cls'].split() and 'timeonly' not in p['cls'].split() and 'noimg' not in p['cls'].split() and p['t'])(st(pg)['prev'])
+    try:
+        time.sleep(0.3); show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120; rs = st(pg)['rs']; out = []
+        for t in (85, 35):   # erster Zug, Finger bleibt liegen; dann gleich der zweite
+            show_ctl(pg); f.ev('touchStart', X(4 if t == 85 else 85), y)
+            for i in range(1, 9):
+                f.ev('touchMove', X((4 if t == 85 else 85) + (t - (4 if t == 85 else 85)) * i / 8), y); time.sleep(0.03)
+            t0 = time.time(); ok = until(lambda: abs((vis() or -99) - t) < 5.1, 9); out.append((t, ok, round(time.time() - t0, 1))); s = st(pg)
+            if os.environ.get('TOUCH_SHOT'):
+                pg.screenshot(path='%s-%s-%d.png' % (os.environ['TOUCH_SHOT'], name, t))
+            if t == 85:
+                lbl = pg.evaluate("() => document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vprev b').textContent")
+            f.ev('touchEnd'); time.sleep(0.4)
+        d = int(lbl.split('+')[-1].split(' ')[0].replace('1:', '')) + (60 if '+1:' in lbl else 0) if '+' in lbl else 0
+        check('E %s: angezeigter Sprung zählt ab der Ausgangsstelle' % name, 65 < d < 85, lbl)
+        print('MESSUNG E %s: rs beim ersten Ziehen %d, %s, %s' % (name, rs, out, s['prev']))
+        check('E %s: kleine Vorschau schon beim ersten Ziehen, ohne den Finger zu bewegen' % name, all(o[1] for o in out), out)
+    finally:
+        pg.close()
+
+
+LAYER = '''() => { const w = document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vp'), c = w.querySelector('.vlayer'); if (!c) return null;
+ const a = c.getBoundingClientRect(), pics = [...w.querySelectorAll('.vv,.vposter')].filter(x => x !== c && getComputedStyle(x).display !== 'none' && x.compareDocumentPosition(c) & 2);
+ return { full: Math.abs(a.width - innerWidth) < 2 && Math.abs(a.height - innerHeight) < 2, show: getComputedStyle(c).display !== 'none' && c.style.visibility === 'visible', ratio: Math.round(c.width / c.height * 100) / 100, over: !pics.length }; }'''
+
+
+def swipe(ctx, name, hold):   # G  Wischen über das Video: das große Bild ist überall dasselbe, eine Ebene deckt es ganz ab
+    SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); lab = 'G %s%s: ' % (name, ' (bis fertig geladen)' if hold else '')
+    try:
+        time.sleep(0.6); vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); rs = st(pg)['rs']; mode = st(pg)['direct']
+        f.ev('touchStart', vw * .25, vh * .3); lay = []; spots = []
+        for i in range(1, 25):
+            f.ev('touchMove', vw * (.25 + .025 * min(i, 24)), vh * .3); time.sleep(0.05); lay.append(pg.evaluate(LAYER))
+        if hold:
+            until(lambda: st(pg)['rs'] > 2 and not st(pg)['up'], 12); f.ev('touchMove', vw * .84, vh * .3)
+        time.sleep(1.2); lay.append(pg.evaluate(LAYER)); png = str(TMP / ('g-%s-%d.png' % (name, os.getpid()))); pg.screenshot(path=png)
+        from PIL import Image
+        im = Image.open(png).convert('RGB'); W, H = im.size; pw, ph = (W, W * 9 / 16) if W * 9 / 16 < H else (H * 16 / 9, H)
+        spots = [tuple(int(x) for x in im.crop((int(W / 2 + pw * a) - 5, int(H / 2 + ph * b) - 5, int(W / 2 + pw * a) + 5, int(H / 2 + ph * b) + 5)).resize((1, 1), Image.BOX).getpixel((0, 0))) for a in (-.47, -.2, .2, .47) for b in (-.46, .46)]
+        t = max(st(pg)['vt'], st(pg)['own']) if not hold else st(pg)['own']
+        check(lab + 'ein einziges, volles Bild an der richtigen Stelle', all(color_ok(list(c), t) for c in spots), dict(t=t, spots=spots))
+        bad = [x for x in lay[2:] if not x or not x['full'] or not x['show'] or not x['over'] or abs(x['ratio'] - 1.78) > .02]
+        check(lab + 'Schutzebene deckt das Bild die ganze Zeit ab', not bad, dict(rs=rs, direct=mode, fehlt=len(bad), von=len(lay) - 2, bsp=bad[:1]))
+        f.ev('touchEnd'); time.sleep(0.45); mid = pg.evaluate(LAYER)
+        check(lab + 'Ebene bleibt, bis die großen Zahlen weg sind, und verschwindet dann', bool(mid) and until(lambda: pg.evaluate(LAYER) is None, 4), mid)
+        pos = lambda: st(pg)['own'] if hold else max(st(pg)['vt'], st(pg)['own'])
+        a = pos(); time.sleep(1); check(lab + 'läuft danach weiter', pos() > a + 0.5, a)
+    finally:
+        pg.close()
+
+
 KNOB = "() => +document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vp input[type=range]').value / 1000"
 
 
@@ -453,6 +507,12 @@ with sync_playwright() as p:
     for n, a in (('slowmp4', 'tipp'), ('slowmp4', 'zug'), ('slowmp4', 'halten'), ('slowmp4', 'vor'), ('slowmp4', 'pause'), ('slowmp4', 'wisch'), ('slowmp4', 'zu'), ('slowhls', 'zug'), ('slowhls', 'halten'), ('slowhls', 'zu'), ('slowno', 'zug'), ('slowno', 'halten')):
         if not ONLY or n in ONLY or n + a in ONLY:
             early(ctx, n, a)
+    for n in ('mp4', 'frag', 'webm', 'hls', 'slowmp4', 'slowhls', 'slowno', 'redirok', 'plain'):
+        if not ONLY or 'E' + n in ONLY:
+            firstview(ctx, n)
+    for n, hold in (('mp4', 0), ('hls', 0), ('slowmp4', 0), ('slowmp4', 1), ('slowno', 0), ('plain', 0), ('slowbyte', 0)):
+        if not ONLY or 'G' + n + str(hold) in ONLY:
+            swipe(ctx, n, hold)
     for n in ('lenmp4', 'lenhls', 'lenlive', 'lenmse', 'lenmselive'):
         if not ONLY or n in ONLY:
             length(ctx, n)
