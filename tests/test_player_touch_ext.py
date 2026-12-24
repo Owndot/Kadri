@@ -3,6 +3,7 @@
 L  Spulsperre: Der Server lehnt Kadri ab, der Browser darf laden (Direktmodus). Eine einzelne Datei muss frei spulbar bleiben,
    auch wenn die Seite Startbilder, Vorschauclips oder fehlgeschlagene Quellen lädt. Gegenproben: echtes und getarntes HLS
 T  Tippen: Finger liegt auf, während Kadri die Bedienung umbaut; danach muss jeder Tipp die Leisten zeigen und ausblenden
+N  Längenanzeige: „Live“ nur bei echten Live-Streams, nie während des Ladens (Rückmeldung zu 1.12.21)
 V  Vorschaubilder an nie gesehenen Stellen; Bildinhalt geprüft (der Prüffilm trägt je Abschnitt eine eigene Farbe)
 Testbau, echte Berührungen (CDP). Medienserver auf fremder Origin mit Laufzeit LAT."""
 import http.server, os, subprocess, tempfile, threading, time
@@ -18,6 +19,7 @@ LAT = float(os.environ.get('TOUCH_LAT', '0.15'))
 ONLY = set(x for x in os.environ.get('TOUCH_ONLY', '').split(',') if x)
 TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v1'
 LOG = []
+T0 = time.time()
 # 12 Abschnitte zu 10 s, je eine Farbe
 COLORS = ['c00000', '00c000', '0000c0', 'c0c000', 'c000c0', '00c0c0', 'c06000', '6000c0', '00c060', '808080', 'c08080', '8080c0']
 
@@ -47,6 +49,9 @@ def make():
 
 make()
 V = '<video id=v src="%s" %s autoplay playsinline style="width:360px;height:202px"></video>'
+# Seite spielt über MediaSource; die Länge steht auf „unendlich“, bis die Seite sie nachträgt (window.fix)
+MSE = '''<script>const ms=new MediaSource();v.src=URL.createObjectURL(ms);ms.onsourceopen=async()=>{const b=ms.addSourceBuffer('video/mp4; codecs="avc1.42c01e,mp4a.40.2"');
+ const d=await (await fetch('/m/open/frag.mp4')).arrayBuffer();b.onupdateend=()=>{b.onupdateend=null;ms.duration=Infinity;window.fix=()=>{ms.duration=b.buffered.end(b.buffered.length-1)+0.1};v.play()};b.appendBuffer(d)};</script>'''
 # Name -> (Datei, Server lehnt Kadri ab, Zusatz im Videoelement, weiteres HTML/Skript)
 CLIP = "const p=document.createElement('video');p.muted=true;p.src='%s/m/open/f.mp4?vorschau=1';p.play().catch(()=>{});window.keep=p;" % CDN
 CASES = {
@@ -60,6 +65,8 @@ CASES = {
     'fakeno': ('fake.mp4', True, 'poster="%s/m/pic/poster.jpg"' % CDN, '<script>%s</script>' % CLIP),
     'mp4': ('f.mp4', False, '', ''), 'frag': ('frag.mp4', False, '', ''), 'webm': ('f.webm', False, '', ''), 'hls': ('x.m3u8', False, '', ''),
     'taps': ('f.mp4', False, '', ''),
+    'lenmp4': ('f.mp4', False, '', ''), 'lenhls': ('x.m3u8', False, '', ''), 'lenlive': ('live.m3u8', False, '', ''),
+    'lenmse': ('f.mp4', False, 'data-mse muted', MSE), 'lenmselive': ('f.mp4', False, 'data-mse muted', MSE),
 }
 
 
@@ -93,11 +100,14 @@ class Srv(http.server.BaseHTTPRequestHandler):
         name, leaf = p[1], p[-1]
         native = self.headers.get('Sec-Fetch-Dest', '') in ('video', 'audio')
         LOG.append(dict(name=name, leaf=leaf, q=self.path.partition('?')[2], native=native, range=self.headers.get('Range', ''), t=time.time(), cookie=self.headers.get('Cookie', '')))
-        time.sleep(LAT)
+        time.sleep(LAT + (2 if name.startswith('len') and not native and leaf[0] != 's' else 0))   # Länge: Kadri bekommt sie spät
         if name == 'pic':
             return self.out(200, (TMP / leaf).read_bytes(), 'image/jpeg') if leaf == 'poster.jpg' else self.out(404)
         if not native and CASES.get(name, ('', False))[1]:
             return self.out(403)
+        if leaf == 'live.m3u8':   # echter Live-Stream: rollende Liste ohne Ende, 5 Stücke zu 4 s
+            k = min(20, int((time.time() - T0) / 4) % 20)
+            return self.out(200, ('#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:%d\n' % k + ''.join('#EXTINF:4.0,\ns%d.ts\n' % (k + j) for j in range(5))).encode(), 'application/vnd.apple.mpegurl')
         if leaf in ('x.m3u8', 'fake.mp4'):
             return self.out(200, (TMP / 'x.m3u8').read_bytes(), 'video/mp4' if leaf == 'fake.mp4' else 'application/vnd.apple.mpegurl')
         body, ct = (TMP / leaf).read_bytes(), {'ts': 'video/mp2t', 'webm': 'video/webm'}.get(leaf.rsplit('.', 1)[1], 'video/mp4')
@@ -270,6 +280,31 @@ def trouble(ctx, name, page):
         pg.close()
 
 
+# Jede Zeitanzeige seit dem Öffnen mitschreiben (auch ganz kurze)
+WATCH = """() => { window.seen = []; setInterval(() => { const h = document.querySelector('[data-kadri-test]'), w = h && h.shadowRoot && h.shadowRoot.querySelector('.vp'); if (!w || getComputedStyle(w).display === 'none') return;
+ const t = w.querySelectorAll('.vtime'), k = w.querySelector('.vv'), s = t[1].textContent, l = seen[seen.length - 1]; if (!l || l[0] !== s) seen.push([s, t[0].textContent, k.readyState, Math.round(performance.now())]); }, 16); }"""
+
+
+def length(ctx, name):
+    pg = ctx.new_page(); pg.goto(SITE + '/page/' + name); pg.wait_for_function('() => v.currentTime > 1.5 && !v.paused', timeout=30000)
+    try:
+        pg.evaluate("() => { v.muted = false; }"); time.sleep(0.5); pg.evaluate(WATCH); real_tap(pg)
+        if not until(lambda: st(pg)['open'], 6):
+            invalid('N %s offen: %s' % (name, st(pg)))
+        end = 'Live' if 'live' in name else '1:59' if name == 'lenhls' else '2:00'
+        if name == 'lenmse':
+            show_ctl(pg); time.sleep(1); pg.evaluate('() => fix()')
+        until(lambda: (show_ctl(pg), pg.evaluate('() => seen.length && seen[seen.length - 1][0]') == end)[1] and (name.startswith('lenmse') or st(pg)['rs'] > 2), 15)
+        time.sleep(1); seen = pg.evaluate('() => seen'); texts = [x[0] for x in seen]; print('MESSUNG %s: %s' % (name, seen))
+        check('N %s: am Ende „%s“' % (name, end), texts[-1] == end, texts)
+        if end != 'Live':
+            check('N %s: nie „Live“ bei einem normalen Video' % name, not any('live' in x.lower() for x in texts), texts)
+        if name == 'lenmp4':
+            check('N lenmp4: Länge steht schon da, während Kadri lädt', texts[0] == '2:00' or texts[1:2] == ['2:00'] and seen[1][2] == 0, seen)
+    finally:
+        pg.close()
+
+
 def thumbs(ctx, name):
     pg = begin(ctx, name); f = Finger(ctx, pg)
     try:
@@ -316,6 +351,9 @@ with sync_playwright() as p:
         if not ONLY or n in ONLY:
             for page in ('plain', 'taps'):
                 trouble(ctx, n, page)
+    for n in ('lenmp4', 'lenhls', 'lenlive', 'lenmse', 'lenmselive'):
+        if not ONLY or n in ONLY:
+            length(ctx, n)
     for n in ('mp4', 'frag', 'webm', 'hls', 'direct'):
         if not ONLY or n in ONLY:
             thumbs(ctx, 'plain' if n == 'direct' else n)
