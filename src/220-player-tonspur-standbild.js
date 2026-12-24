@@ -151,6 +151,8 @@
     // Läuft noch dasselbe Video? (Quelle, Art, Länge – bei Live nur Quelle und Art)
     const vidKey = () => { const m = M(), r = seekRange(m); if (m === early) return 'lädt|' + srcOf(orig); return st.mode + '|' + (m.currentSrc || '') + '|' + (r ? (r.live ? 'L' : Math.round(r.len)) : '-'); };
     const tlabel = (t) => (scr.r && scr.r.live ? behind(scr.r, t) : fmtTime(t));
+    // Ausgangsstelle des Ziehens: Springt das große Bild mit, ist die laufende Stelle nicht mehr der Anfang
+    const homeT = () => (live.on ? live.t0 : M().currentTime);
     function scrubShow(t) {
       const r = scr.r;
       if (!r) return;
@@ -173,7 +175,7 @@
       wrap.classList.toggle('zoom', !!scr.z);
       if (scr.mode === 'cancel') pvTime.textContent = tr('Abbrechen');
       else if (scr.moved) {
-        const tx = r.live ? behind(r, t) : tlabel(t) + ' · ' + delta(t - M().currentTime);
+        const tx = r.live ? behind(r, t) : tlabel(t) + ' · ' + delta(t - homeT());
         pvTime.textContent = scr.lv ? tr('Lupe') + ' · ' + tx : tx;
       }
     }
@@ -210,7 +212,7 @@
       if (!scr.on || scr.mode !== 'cancel') return;
       scr.tk = setInterval(() => {
         if (!scr.on || scr.mode !== 'cancel') { clearInterval(scr.tk); scr.tk = 0; return; }
-        scrubShow(M().currentTime);
+        scrubShow(homeT());
       }, 250);
     }
     // Lupe am Ende der Leiste: der Ausschnitt wandert mit (je weiter am Rand, desto schneller)
@@ -295,7 +297,7 @@
         scr.moved = true;
         wrap.classList.add('thick');
       }
-      if (dy < -Math.max(70, geom().br.height * 1.5)) { const was = scr.mode; scr.mode = 'cancel'; scrubShow(M().currentTime); if (was !== 'cancel') { cancelTick(); buzz(20); } return; }
+      if (dy < -Math.max(70, geom().br.height * 1.5)) { const was = scr.mode; scr.mode = 'cancel'; scrubShow(homeT()); if (was !== 'cancel') { cancelTick(); buzz(20); } return; }
       scr.mode = '';
       if (scr.first && Math.abs(x - scr.x0) < 10 && dy < 30) { scrubShow(scr.t); return; }   // (noch) Hochwischen
       if (scr.first) { scr.first = false; scrubAt(x, 0); }   // erst unter den Finger, dann ggf. Lupe

@@ -44,7 +44,7 @@
 .vp.direct,.vp.direct::backdrop{background:transparent}
 .vlay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;overflow:hidden;overflow:clip}
 .vlay::backdrop{display:none}
-.vp.direct .vv,.vp.direct .vamb,.vp.direct .vposter{display:none}
+.vp.direct .vv,.vp.direct .vamb,.vp.direct .vposter:not(.vlayer){display:none}
 .vp.vgone .vlay{opacity:0!important}
 .vposter{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 /* Ambient-Modus: die Farben des Bildes leuchten weich in die schwarzen Ränder (wie bei YouTube) */

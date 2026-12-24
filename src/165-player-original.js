@@ -13,6 +13,8 @@
     // Element, dessen Bild zu sehen ist
     function PIC() { return st.mode === 'direct' ? orig : vid; }
     st.pic = PIC;
+    // Element, dessen Bild man gerade wirklich sieht: beim nahtlosen Start das der Seite bzw. dessen Spiegelbild
+    function shownPic() { const b = st.bridge; return st.mode === 'direct' || (b && b.lift) ? orig : b && b.el ? b.el : vid; }
     // Ereignis des sichtbaren Bildes (Bild-in-Bild): eigenes Video immer, das Original nur im Direktmodus
     function picOn(t, f) {
       const g = (e) => { if (st.mode === 'direct') f(e); };
