@@ -50,3 +50,21 @@ Ergänzung zu `PLAYER-MEDIA-COMPATIBILITY.md`. Gilt für Produktstand `494ebe3` 
 - Ein öffentlicher Name, der im DNS auf eine private IP-Adresse zeigt, wird nicht erkannt. Das gilt wie bisher für alle Hintergrundabrufe.
 - Es gibt keine Gesamtmenge je Film, nur Grenzen je Abruf.
 - Die Bindung an das Öffnen des Players liegt im Inhaltsskript. Der Hintergrund prüft Absender und Auftrag, nicht den Fingertipp.
+
+## 4. Übergabe an die Seite beim Schließen (1.12.20)
+
+**Anlass:** Rückmeldung vom Gerät. Nach dem Schließen stand das Video der Seite an der Stelle, an der der Player geöffnet wurde. H2 (b) verbot jeden Sprung und Start an einem Element mit Netzadresse, auch bei nachgewiesenen Dateien.
+
+**Neue, enge Ausnahme (`origProvenFile`, src/260):** Kadri stellt das Element der Seite nur dann auf die Stelle im Player und lässt es laufen, wenn alles zugleich gilt:
+- Kadri hat die ersten Bytes genau dieser Adresse selbst gelesen und als MP4 oder WebM erkannt. Endung, Content-Type und Angaben der Seite zählen nicht.
+- Kein Videoelement des Dokuments hat etwas anderes geladen als seine eigene Quelle.
+- Dauer endlich, gleiche Länge wie im Player, Stelle laut Browser erreichbar.
+- Element, Dokument und Quelle sind unverändert (`origStartGuard`, bei jeder Abfrage neu geprüft).
+
+Das ist strenger als „Spulen frei“ im Direktmodus, dort fehlt die eigene Leseprobe. In allen anderen Fällen, auch bei nativem HLS, bleibt das Element unberührt. Kadri merkt sich dann die Stelle im Speicher des Dokuments und macht beim nächsten Öffnen dort weiter.
+
+**Restrisiko:** dieselbe Klasse wie in Abschnitt 1. Ein Server müsste Kadri unter derselben Adresse eine passende MP4 zeigen, dem Element aber eine HLS-Liste, deren Stücke alle unter genau dieser Adresse liegen. Liegt ein Stück woanders, unterbleibt der Sprung (Test `twoface`). Diese Ausnahme gehört zur offenen H2-Frage und ist **nicht freigegeben**.
+
+**Seitenbild beim Öffnen:** Bis der eigene Player bereit ist, zeigt Kadri bei nicht spiegelbaren Quellen das laufende Element der Seite. Kadri startet und verstellt es dabei nicht, es entstehen keine zusätzlichen Abrufe des Elements.
+
+**Hintergrundleser:** Die Typprobe über den Hintergrund liest 64 KiB statt 4 KiB, und ihre Antwort dient als erster Bereich des Lesers. Damit entfällt ein Abruf. Ihre Verwendung ist auf denselben Öffnungsvorgang, einmal und zehn Sekunden begrenzt. Alle Grenzen aus Abschnitt 3 gelten unverändert.

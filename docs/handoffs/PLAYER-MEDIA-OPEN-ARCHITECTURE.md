@@ -35,3 +35,16 @@ Alle vier sind offen. Die Ansätze sind Vorschläge, keine Festlegung.
 
 ## Rückmeldung aus der Erprobung
 Hilfreich je Seite: eigener Player oder Direktmodus, Spulen frei oder begrenzt, dazu die anonymisierte Diagnose (Zeilen „Leseweg“ und „Direktmodus“).
+
+### Erste Rückmeldung vom Gerät (zu 1.12.19)
+
+Der Player öffnet sich jetzt auf den vorher gescheiterten Seiten. Gemeldet wurden zwei Mängel, behoben in 1.12.20 (Skript 19.32):
+
+| Mangel | Ursache | Lösung |
+|---|---|---|
+| Player braucht länger, bis das Bild läuft | Standbild bis zum eigenen Bild, weil sich fremde Quellen nicht spiegeln lassen. Dazu Einzelanfragen nacheinander und ein verworfener Filmanfang | Laufendes Seitenbild bis zum synchronen Umschalten. Leser beginnt an der richtigen Stelle und fasst Anfragen zusammen |
+| Seite steht nach dem Schließen noch an der alten Stelle | H2 (b): kein Sprung an Elementen mit Netzadresse, auch bei belegten Dateien | Sprung nur mit eigenem Dateibeleg (`PLAYER-MEDIA-SECURITY-NOTES.md`, Abschnitt 4), sonst merkt sich Kadri die Stelle |
+
+Messung mit 200 ms Netzlaufzeit je Anfrage in Desktop-Chromium: erstes bewegtes Bild vorher nach 2,1 bis 2,3 s, jetzt nach wenigen Millisekunden. Programm: `tests/test_media_return_ext.py`. Android und Vivaldi wurden nicht gemessen.
+
+Bei nativem HLS bleibt die Seite nach dem Schließen stehen. Ein Sprung dort gehört zu A2 und ist nicht entschieden.
