@@ -39,7 +39,7 @@
   //    Öffnen der MediaSource sofort widerrufen (weder Download- noch Identitätsadresse); st.cur bleibt die Netzadresse.
   const MP4C = Object.freeze({
     head: 64 << 10, range: 2 << 20, moov: 16 << 20, samples: 1000000, sample: 4 << 20, frag: 16 << 20, seg: 8 << 20,
-    tops: 12, kids: 4096, boxes: 50000, tracks: 16, runs: 64, gap: 32 << 10, total: 2 ** 40, duration: 864000,
+    tail: 256 << 10, tops: 12, kids: 4096, boxes: 50000, tracks: 16, runs: 64, gap: 32 << 10, total: 2 ** 40, duration: 864000,
     ahead: 24, behind: 12, timeout: 15000, retries: 2, retryBudget: 8, scanStep: 32, segSec: 2, edit: 60,
   });
   const M4_TOP = ['ftyp', 'moov', 'mdat', 'free', 'skip', 'wide', 'uuid', 'moof', 'sidx', 'mfra', 'styp', 'emsg', 'prft', 'meta', 'pdin'];
@@ -860,6 +860,8 @@
   // hooks: allowed(url) – gilt dieser Ladeschritt und ist die Adresse zulässig; onReady(); onFail(why, kind);
   // anonOnly – nur anonym (R1); onMode(endadresse, credentials) – festgelegter Modus nach der ersten Antwort;
   // bg – gleich über den Hintergrund lesen (Dokument darf nicht, src/040 bgMedia); noteBg() – erst hier festgestellt;
+  // firstRead(url, b) – schon gelesene Antwort auf den ersten Bereich 0–b oder null (src/040 mediaProbeFirst);
+  // startAt(stats) – Anfangsstelle in Sekunden (0: Anfang): spart das Laden des Filmanfangs, das sofort verworfen würde;
   // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
   // registriert den Controller zuerst als gültigen Ladeschritt – allowed() ist schon beim ersten Abruf maßgeblich.
   class Mp4Ctl {
@@ -880,6 +882,7 @@
       this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
+      this.startedAt = 0; this.ownSeek = null;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
@@ -926,7 +929,9 @@
       const drop = () => { try { if (r && r.body && !r.bodyUsed) r.body.cancel(); } catch (e) {} };
       try {
         try {
-          r = this.bg ? await bgMedia(target, { a: lo, b: hi - 1, pin: !first }, ac.signal) :
+          // (Typprobe über den Hintergrund: ihre Antwort ist schon dieser erste Bereich – dieselben Prüfungen folgen)
+          const had = this.bg && first && lo === 0 && this.h.firstRead ? this.h.firstRead(target, hi - 1) : null;
+          r = had ? had : this.bg ? await bgMedia(target, { a: lo, b: hi - 1, pin: !first }, ac.signal) :
             await f(target, { method: 'GET', headers: headers, credentials: cred, cache: 'no-store',
               redirect: first ? 'follow' : 'error', mode: 'cors', signal: ac.signal });
         } catch (e) {
@@ -1027,8 +1032,15 @@
         else await this.prepareMp4(head, ep);
         if (!this.live(ep)) return;
         this.v.addEventListener('seeking', this.onSeeking);   // vor dem Anhängen: auch der erste Sprung des Players zählt
+        // Anfangsstelle vor dem ersten Medienabruf festlegen (eine schon gewählte Stelle des Nutzers geht vor)
+        const at = this.h.startAt ? this.h.startAt(this.stats) : 0;
+        if (at > 1 && this.duration > at) this.startedAt = at;
         await this.attach(ep);
         if (!this.live(ep)) return;
+        if (this.startedAt && this.seekTo === null) {
+          this.seekTo = this.ownSeek = this.startedAt;
+          try { this.v.currentTime = this.startedAt; } catch (e) {}
+        }
         this.stats.state = 'spielt';
         this.tick = setInterval(() => this.step(), 250);
         if (this.h.onReady) this.h.onReady();
@@ -1048,14 +1060,20 @@
       this.init = info.init; this.duration = info.duration;
     }
     async prepareMp4(head, ep) {
-      // oberste Ebene: nur Köpfe (außerhalb des Anfangs je höchstens 16 Bytes nachgelesen)
+      // oberste Ebene: nur Köpfe. Außerhalb des Anfangs wird in einem Fenster nachgelesen, das den nächsten Schritt möglichst
+      // schon enthält (jede Anfrage kostet eine Netzlaufzeit): direkt hinter dem Filmkopf zusammen mit ihm, hinter den
+      // Mediendaten das Dateiende (dort steht der Filmkopf), sonst 4 KiB. Geprüft wird jede Box wie bisher.
       const tops = [];
-      let o = 0, moov = null, moof = null, sidx = null;
+      let o = 0, moov = null, moof = null, sidx = null, win = head, winAt = 0;
+      const seen = (a, b) => a >= winAt && b <= winAt + win.length;
       while (o < this.total) {
         if (tops.length >= MP4C.tops) throw m4no('zu viele Boxen auf oberster Ebene', 'limit');
-        let hb = head, base = 0;
-        if (o + 16 > head.length) { hb = await this.range(o, Math.min(o + 16, this.total), ep); base = o; }
-        const h = m4top(hb, o - base, base, this.total);
+        if (!seen(o, Math.min(o + 16, this.total))) {
+          const withMoov = moov && moov.end === o && moov.end > head.length && moov.end - moov.start <= MP4C.range - 4096;
+          const from = withMoov ? moov.start : o, size = !moov && tops.length && tops[tops.length - 1].type === 'mdat' ? MP4C.tail : 4096;
+          win = await this.range(from, Math.min(o + size, this.total), ep); winAt = from;
+        }
+        const h = m4top(win, o - winAt, winAt, this.total);
         if (!tops.length && (h.type !== 'ftyp' || h.end > 1024)) throw m4no('keine MP4 (Anfang ist kein ftyp)');
         if (M4_TOP.indexOf(h.type) < 0) throw m4no('unerwartete Box ' + m4safe(h.type));
         tops.push(h);
@@ -1066,7 +1084,8 @@
         o = h.end;
       }
       if (!moov) throw m4no('Filmkopf (moov) fehlt');
-      const md = moov.end <= head.length ? head.slice(moov.start, moov.end) : await this.big(moov.start, moov.end, ep, MP4C.moov);
+      const md = moov.end <= head.length ? head.slice(moov.start, moov.end) :
+        seen(moov.start, moov.end) ? win.slice(moov.start - winAt, moov.end - winAt) : await this.big(moov.start, moov.end, ep, MP4C.moov);
       const mv = m4box(md, 0, md.length);
       if (mv.type !== 'moov' || mv.end !== md.length) throw m4no('Filmkopf geändert', 'changed');
       const info = this.info = m4moov(md, mv, this.P, this.total, moov);
@@ -1310,7 +1329,9 @@
     // Spulen an eine nicht gepufferte Stelle: laufenden Abruf abbrechen, alte Epoche verfällt, Abschnitt neu bestimmen
     seeking() {
       if (this.dead) return;
-      const t = this.v.currentTime;
+      const t = this.v.currentTime, own = this.ownSeek;
+      this.ownSeek = null;
+      if (own !== null && Math.abs(t - own) < 0.01) return;   // Sprung an die Anfangsstelle: wird schon geladen
       if (!this.sb) { this.seekTo = t; return; }   // noch beim Öffnen: gilt ab dem ersten Pumpen
       if (this.ahead(t) > 0.5) return;
       this.epoch++; this.stats.seeks++;

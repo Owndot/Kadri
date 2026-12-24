@@ -112,6 +112,25 @@
     if (NATIVE_NET_START) return true;
     try { return !!o && o.readyState >= 1 && origPageDriven(o); } catch (e) { return false; }
   }
+  // Nachgewiesene Einzeldatei: Kadri hat die ersten Bytes genau dieser Adresse selbst gelesen und als MP4/WebM erkannt
+  // ('file' – nie eine Endung oder Angabe der Seite), das Element hat sie mit endlicher Länge geladen, und kein
+  // Videoelement dieses Dokuments hat je etwas anderes geholt als seine eigene Quelle (src/040 elemLoadsOneFile). Ein Sprung
+  // lädt dann nur weitere Teile derselben Datei. Wird bei jeder Abfrage neu geprüft.
+  function origProvenFile(o) {
+    try { return elemLoadsOneFile(o) && mediaTypeOf(o.currentSrc) === 'file'; } catch (e) { return false; }
+  }
+  // Stelle, an der du im Player warst, wenn Kadri die Seite nicht dorthin stellen darf oder kann (natives HLS, unbelegte
+  // Quelle): Beim nächsten Öffnen desselben Videos geht es dort weiter – solange die Seite dieselbe Quelle zeigt und seitdem
+  // nicht selbst woanders ist. Nur im Speicher dieses Dokuments, an das Element gebunden.
+  const backPlaces = new WeakMap();
+  function backPlace(o) {
+    const b = backPlaces.get(o);
+    if (!b) return 0;
+    const d = (o.currentTime || 0) - b.was;
+    if (b.url === srcOf(o) && Date.now() - b.at < 6 * 3600e3 && d > -1 && d < 30) return b.t;
+    backPlaces.delete(o);
+    return 0;
+  }
   function origStartGuard(st) {
     const o = st.orig, url = srcOf(o);
     let same = null;
@@ -123,7 +142,7 @@
       if (!valid) return false;
       try {
         if (!(same() && srcOf(o) === url)) { valid = false; return false; }
-        if (!origDriveOk(o)) return false;   // H2 (b): Netzadresse oder nicht geladen – Kadri startet/verstellt nicht
+        if (!origDriveOk(o) && !origProvenFile(o)) return false;   // H2 (b): unbelegte Netzadresse oder nicht geladen – Kadri startet/verstellt nicht
         return origSourceAllowed(st, url, (u) => mediaRegistry.playbackAllowed(mediaRegistry.contextFor(o), u));
       } catch (e) { valid = false; return false; }
     };
@@ -152,7 +171,7 @@
     try {
       const t = st.vid.currentTime, vd = st.vid.duration, od = o.duration;
       const sameLen = !isFinite(od) || !isFinite(vd) || Math.abs(od - vd) < 3;
-      if (st.mode === 'own' && !st.bridge && t > 0 && sameLen) {   // (nahtloser Start noch nicht fertig: die Seite steht schon richtig)
+      if (st.mode === 'own' && !st.bridge && !st.bridgeMuted && t > 0 && sameLen) {   // (nahtloser Start noch nicht fertig: die Seite steht schon richtig)
         target = t;
         // am Ende: kurz VOR das Ende stellen und angehalten lassen – sonst springt eine Reels-Seite zum nächsten Video
         if (isFinite(vd) && (st.vid.ended || t >= vd - 1)) { atEnd = true; target = Math.max(0, (isFinite(od) ? od : vd) - 0.3); }
@@ -160,22 +179,47 @@
     } catch (e) {}
     // Positionsabgleich ist ein Eingriff am Original wie Play: nur mit aktuell gültiger Übergabeentscheidung. Ohne sie
     // bleibt das Original unverändert (kein Overlay, kein Seek); Ton und Pause folgen wie bisher.
-    if (target >= 0 && Math.abs((o.currentTime || 0) - target) > 0.4 && may()) {
+    const off = () => target >= 0 && Math.abs((o.currentTime || 0) - target) > 0.4;
+    const inReach = () => { try { const s = o.seekable; for (let i = 0; i < s.length; i++) if (target >= s.start(i) - 0.05 && target <= s.end(i) + 0.05) return true; } catch (e) {} return false; };
+    const place = () => {
+      if (!off()) return true;
+      if (!may() || !(origDriveOk(o) || inReach())) return false;
       coverOver(o, st.vid);
-      try { o.currentTime = target; } catch (e) {}
-    }
+      try { o.currentTime = target; } catch (e) { return false; }
+      backPlaces.delete(o);
+      return true;
+    };
+    const keep = () => {
+      if (!off() || atEnd || Math.abs((o.currentTime || 0) - target) < 5) return;
+      backPlaces.set(o, { url: srcOf(o), t: target, was: o.currentTime || 0, at: Date.now() });
+      st.backNote = 'Kadri macht beim nächsten Öffnen bei ' + fmtTime(target) + ' weiter';
+      if (vp !== st) { toast(st.backNote); st.backNote = ''; }
+    };
+    const placed = place();
     const start = () => {
       try { const pr = o.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
       watchStall(o, may);
     };
     const resume = () => {
-      if (may()) { start(); return; }
-      if (!origDriveOk(o)) return;   // H2 (b): Netzadresse – Start bleibt der Seite (keine Probe, kein Start)
+      if (placed && may()) { start(); return; }
+      if (!origDriveOk(o)) return;   // H2 (b): unbelegte Netzadresse – Start bleibt der Seite (keine Probe, kein Start)
       // Typ nur behauptet (Endung) oder unbekannt: eigene Probe, danach dieselbe Übergabe erneut prüfen
       const url = srcOf(o), type = url ? mediaTypeOf(url) : 'none';
       if (type !== 'claimed-file' && type !== '') return;
       mediaProbe(url).then(() => { if (CONFIG.resumeAfterClose && may()) start(); }, () => {});
     };
+    // Andere Adresse als die im Player gespielte (z. B. andere Qualität): Beleg für genau diese Adresse holen – eine eigene
+    // Typprobe, nur wenn sonst alles für eine einzelne Datei spricht. Danach dieselbe Prüfung; sonst die Stelle merken.
+    if (!placed) {
+      const type = mediaTypeOf(o.currentSrc);
+      if (!NATIVE_NET_START && !origDriveOk(o) && elemLoadsOneFile(o) && (type === 'claimed-file' || type === '')) {
+        mediaProbe(o.currentSrc, st.sess).then(() => {
+          if (!st.handed || handedLast !== st) return;
+          if (!place()) { keep(); return; }
+          if (!atEnd && !st.closePaused && CONFIG.resumeAfterClose) start();
+        }, () => {});
+      } else keep();
+    }
     // Video auf der Seite weiterlaufen lassen (Instagram & Co. haben oft keinen Play-Knopf)
     if (atEnd || st.closePaused) { try { o.pause(); } catch (e) {} }   // (nach einem Download: angehalten lassen)
     else if (CONFIG.resumeAfterClose && st.mode === 'own') resume();
@@ -274,14 +318,15 @@
       // letztes Bild so lange stehen lassen, bis das Fenster wieder klein ist (spätestens nach 0,4 s)
       try { fpost(window.parent, { t: 'release' }); } catch (e) {}
       let hidden = false;
-      const hide = () => { if (hidden) return; hidden = true; removeEventListener('resize', hide); if (st.mode === 'direct') st.leaveDirect(); st.wrap.style.display = 'none'; if (st.afterHide) st.afterHide(); };
+      const hide = () => { if (hidden) return; hidden = true; removeEventListener('resize', hide); if (st.mode === 'direct') st.leaveDirect(); else if (st.dropDirect) st.dropDirect(); st.wrap.style.display = 'none'; if (st.afterHide) st.afterHide(); };
       addEventListener('resize', hide);
       setTimeout(hide, 400);
       st.hideWait = () => !hidden;
-    } else { if (st.mode === 'direct') st.leaveDirect(); st.wrap.style.display = 'none'; }
+    } else { if (st.mode === 'direct') st.leaveDirect(); else if (st.dropDirect) st.dropDirect(); st.wrap.style.display = 'none'; }
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
     handBack(st);   // Seite übernimmt an deiner Stelle (bei der Zurück-Geste schon geschehen)
+    if (st.backNote) toast(st.backNote);
     // Mit ✕ geschlossen: unseren Verlaufseintrag wieder entfernen, damit "Zurück" danach normal funktioniert
     if (st.histPushed && location.href === st.histHref) {
       try {

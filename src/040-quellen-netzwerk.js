@@ -543,6 +543,7 @@
   const mediaProbes = new Map();   // Schlüssel -> { p: Promise, type, at }
   const PROBE_MISS_MS = 30000;
   const PROBE_TIMEOUT_MS = 10000;
+  const PROBE_BG_LAST = 65535;   // Hintergrundprobe: gleich der erste Bereich des kontrollierten Lesers (src/127 MP4C.head)
   function mediaProbeType(b) {
     const head = String.fromCharCode.apply(null, Array.from(b.subarray(0, 600))).replace(/^(\uFEFF|\xEF\xBB\xBF)/, '').trimStart();
     if (head.startsWith('#EXTM3U')) return 'hls';
@@ -599,11 +600,12 @@
       const viaBg = async () => {
         if (timedOut || !session || !bgMediaHook()) return '';
         session.lower('anonymer Abruf');
-        const b = await bgMedia(ukey, { a: 0, b: 4095 }, ac ? ac.signal : undefined);
+        const b = await bgMedia(ukey, { a: 0, b: PROBE_BG_LAST }, ac ? ac.signal : undefined);
         if (timedOut || !(b.status === 200 || b.status === 206)) return '';
         const type = mediaProbeType(b.bytes.subarray(0, 4096));
         if (!type) return '';
         entry.bg = true;
+        if (type === 'file' && b.status === 206) entry.first = { r: b, session: session, at: Date.now() };
         entry.noRange = b.status === 200;
         noteMediaType(u, type); noteMediaType(b.url, type);
         notePerProbeFinal(ukey, type === 'file' && b.redirected ? b.url : '');
@@ -663,6 +665,14 @@
   }
   // Hat der Hintergrund den Typ gelesen (Dokument selbst durfte nicht)? Dann beginnt auch der Controller dort.
   function mediaProbeViaBg(u, session) { const hit = mediaProbeEntry(u, session); return !!(hit && hit.bg); }
+  // Antwort der Hintergrundprobe als erster Bereich des kontrollierten Lesers (src/127): einmalig, nur derselbe
+  // Öffnungsvorgang, höchstens zehn Sekunden alt, genau derselbe Bereich. Spart einen gleichen zweiten Abruf.
+  function mediaProbeFirst(u, session, last) {
+    const hit = mediaProbeEntry(u, session), f = hit && hit.first;
+    if (!f) return null;
+    hit.first = null;
+    return f.session === session && last === PROBE_BG_LAST && Date.now() - f.at < 10000 ? f.r : null;
+  }
   function mediaProbeNoRange(u, session) {
     const hit = mediaProbeEntry(u, session);
     return !!(hit && hit.noRange && Date.now() - hit.at < PROBE_MISS_MS);

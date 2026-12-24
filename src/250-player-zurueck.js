@@ -151,6 +151,7 @@
       if (M().paused && !st.lastPauseByUser && Date.now() - (st.lastPauseAt || 0) < 3000) setTimeout(resumePip, 120);
     });
     const onFs = () => {
+      if (vp === st && isFs()) restackOriginal();
       if (vp !== st || isFs()) return;
       // Zurück-Taste bei offenem Menü (Einstellungen …): nur eine Ebene zurück, Player bleibt offen;
       // das Vollbild holt der nächste Tipp zurück (auch ein Tipp im Menü)
@@ -231,6 +232,7 @@
       } catch (e) {}
       wrap.classList.toggle('vgone', on);
       if (st.mode === 'direct') { if (on) st.dropDirect(); else if (!liftOriginal()) { closePlayer(); return; } }
+      else if (on && st.bridge && st.bridge.lift) { st.bridgeMuted = true; bridgeDrop(); }
       // Seite übernimmt sofort (an deiner Stelle, mit Ton) – war es doch kein Zurück, wieder zurücknehmen
       if (on) handBack(st); else unHand(st);
     }
@@ -408,10 +410,10 @@
     // Original anhalten (außer wir übernehmen dessen Bild) und mit dem Laden beginnen
     // (alle Seiten: läuft das Video, zeigt der Player gleich sein laufendes Bild – nahtloser Start, siehe startBridge)
     if (st.sources.length) {
-      showPoster();
+      if (!st.back) showPoster();   // (gemerkte Stelle: das Bild der Seite gehört nicht dazu)
       // Ohne Brücke: ein laufendes Original erst anhalten, wenn ein eigener Ladeweg feststeht (src/170 commitOwnLoad).
       // Verwirft Kadri alle Quellen (kein Typbeleg), bleibt es so, wie die Seite es abspielt.
-      if (!startBridge()) { st.openStat.how = GECKO ? 'Standbild (Firefox)' : orig.paused ? 'Standbild (Video stand)' : 'Standbild'; if (!orig.paused) st.holdOrig = true; }
+      if (st.back || !startBridge()) { st.openStat.how = GECKO ? 'Standbild (Firefox)' : orig.paused ? 'Standbild (Video stand)' : 'Standbild'; if (!orig.paused) st.holdOrig = true; }
       tryNext();
     }
     else useCapture();

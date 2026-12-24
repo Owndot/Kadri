@@ -168,6 +168,11 @@
         L.scroll.forEach(([el, x, y]) => { if (el.scrollTop !== y) el.scrollTop = y; if (el.scrollLeft !== x) el.scrollLeft = x; });
       } catch (e) {}
     }
+    // Vollbild erst nach dem Einblenden erreicht: es läge über dem Element – beide Ebenen wieder nach oben
+    function restackOriginal() {
+      if (!lift) return;
+      try { orig.hidePopover(); orig.showPopover(); lay.hidePopover(); lay.showPopover(); } catch (e) {}
+    }
     st.dropDirect = dropOriginal;
     st.layer = () => (lift ? lay : wrap);   // hierhin gehört, was über dem Bild bedienbar sein soll (Diagnose, src/280)
     st.cleanup.push(dropOriginal);

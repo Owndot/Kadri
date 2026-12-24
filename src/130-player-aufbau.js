@@ -14,7 +14,7 @@
     const st = {
       orig: orig, sources: FB_MIRROR && (orig.captureStream || orig.mozCaptureStream) ? (FB_TRY_OWN ? fbSureSources(orig, srcRes) : []) : playerSources(orig, srcRes), srcRes: srcRes, idx: 0, hls: null, mode: 'own', cur: '',
       capFallback: FB_TRY_OWN,   // passt die Datei doch nicht (andere Länge): sofort spiegeln
-      startTime: orig.currentTime || 0, loadTimer: 0, hideTimer: 0, u2: 0, locked: false,
+      startTime: orig.currentTime || 0, back: false, loadTimer: 0, hideTimer: 0, u2: 0, locked: false,
       dim: 0, fit: 'contain', speed: 1, wasFs: false, cleanup: [], barDrag: false, orient: '',
       level: 1,      // Lautstärke 0–2 (über 1 = Verstärkung)
       bright: 1,     // Helligkeit 0,15–1,5 (unter 1 = abdunkeln, über 1 = Bild aufhellen)
@@ -22,6 +22,7 @@
       framed: IN_FRAME, rfs: false, fsWait: null,   // eingebettetes Fenster: Hauptseite übernimmt Vollbild/Drehen
     };
     st.authProbe = opts && opts.userTap === true && !IN_FRAME ? { key: mediaEvidenceKey(srcOf(orig)), left: 1 } : null;
+    { const t = backPlace(orig); if (t > 0) { st.startTime = t; st.back = true; } }   // zuletzt im Player gesehene Stelle (src/260)
     st.sess = m4session();   // R1-Lebenszyklus: eine Sitzungsentscheidung je Öffnungsvorgang, nur sinkend (src/127, src/170)
     vp = st;
     // Identität des Originals beim Öffnen, über alle Ladeversuche hinweg.

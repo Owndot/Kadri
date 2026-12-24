@@ -25,7 +25,7 @@
     function startBridge() {
       if (GECKO || orig.paused || orig.ended || !(orig.readyState >= 2) || !orig.captureStream) return false;
       let ms = null;
-      try { ms = orig.captureStream(); } catch (e) { return false; }
+      try { ms = orig.captureStream(); } catch (e) { return liftBridge(); }
       if (!ms) return false;
       const el = document.createElement('video');
       el.className = 'vposter vbridge';
@@ -34,14 +34,29 @@
       el.play().catch(() => {});
       el.addEventListener('playing', () => { if (!st.openStat.live) st.openStat.live = performance.now(); }, { once: true });
       (st.posterCv || vid).after(el);
-      const b = { el: el, ms: ms, at: Date.now(), seeks: 0, seekAt: 0, lead: 0.35, tm: 0, iv: 0 };
+      bridgeRun({ el: el, ms: ms });
+      return true;
+    }
+    // Fremde Daten ohne Freigabe lassen sich nicht spiegeln. Dann zeigt der Player so lange das Element der Seite selbst
+    // (Darstellung wie im Direktmodus, src/165) – es spielt unverändert weiter, Kadri startet und verstellt dabei nichts.
+    // Sobald die eigene Kopie an derselben Stelle läuft, kommt es an seinen Platz zurück.
+    function liftBridge() {
+      if (NATIVE_NET_START || META || !orig.videoWidth || !liftOriginal()) return false;
+      dropPoster();
+      bridgeRun({ el: null, ms: null, lift: true });
+      st.openStat.live = performance.now();
+      return true;
+    }
+    function bridgeRun(x) {
+      const b = Object.assign({ at: Date.now(), seeks: 0, seekAt: 0, lead: 0.35, tm: 0, iv: 0 }, x);
       st.bridge = b;
       spin.classList.remove('on');   // das Bild läuft – kein Ladekreis
       vid.muted = true;
-      b.tm = setTimeout(() => bridgeEnd('nach 10 s'), 10000);
+      // Bild der Seite selbst: nichts drängt, solange die eigene Kopie noch lädt (die Ladezeit begrenzt tryNext)
+      const late = () => { if (b.lift && vid.readyState < 3 && Date.now() - b.at < 40000) b.tm = setTimeout(late, 1000); else bridgeEnd('nach 10 s'); };
+      b.tm = setTimeout(late, 10000);
       b.iv = setInterval(bridgeTick, 50);
       st.openStat.how = 'nahtlos (läuft)';
-      return true;
     }
     function bridgeTick() {
       const b = st.bridge;
@@ -54,14 +69,21 @@
       if (vid.paused) { bridgeEnd('eigene Kopie angehalten'); return; }
       const base = orig.playbackRate || 1;
       const d = orig.currentTime - vid.currentTime;   // > 0: die eigene Kopie ist noch hinten
-      if (Math.abs(d) <= 0.08) { bridgeSwap(d); return; }
+      if (Math.abs(d) <= 0.08) {
+        // Umschalten erst mit etwas Vorrat, sonst stockt es gleich danach – das Bild der Seite läuft ja so lange weiter
+        const t = vid.currentTime, bf = vid.buffered;
+        let room = t + 1.2 >= vid.duration || Date.now() - b.at > 8000;
+        for (let i = 0; i < bf.length && !room; i++) room = bf.start(i) <= t + 0.1 && bf.end(i) > t + 1.2;
+        if (room) bridgeSwap(d); else vid.playbackRate = base;
+        return;
+      }
       if (Math.abs(d) > 1.5) {
         if (b.seeks >= 3) { bridgeEnd('holt nicht auf'); return; }
         b.seeks++; b.seekAt = performance.now(); b.to = orig.currentTime + b.lead * base;
         try { vid.currentTime = b.to; } catch (e) {}   // etwas voraus springen (Springen dauert)
         return;
       }
-      vid.playbackRate = base * clamp(1 + d, 0.5, 2);   // aufholen (stumm – die Tonhöhe ist egal)
+      vid.playbackRate = base * clamp(1 + 3 * d, 0.25, 2);   // aufholen (stumm – die Tonhöhe ist egal)
     }
     vid.addEventListener('seeked', () => {
       const b = st.bridge;
@@ -104,15 +126,17 @@
       st.openStat.how = 'umgeschaltet (' + why + ')'; st.openStat.swap = performance.now();
       bridgeDrop();
     }
-    function bridgeDrop() {
+    // keepLift: der Direktmodus übernimmt das schon gezeigte Element (kein Aus- und Wiedereinblenden)
+    function bridgeDrop(keepLift) {
       const b = st.bridge;
       if (!b) return;
       st.bridge = null;
       clearTimeout(b.tm); clearInterval(b.iv);
+      if (b.lift) { if (keepLift !== true && st.mode !== 'direct') dropOriginal(); return; }
       try { b.el.srcObject = null; b.el.remove(); } catch (e) {}
       try { b.ms.getTracks().forEach((tr) => tr.stop()); } catch (e) {}
     }
-    st.cleanup.push(bridgeDrop);
+    st.cleanup.push(() => bridgeDrop());
     // Eigener Ladeweg steht fest: ein bis dahin weiterlaufendes Original jetzt still und angehalten (src/250)
     function commitOwnLoad() {
       if (!st.holdOrig) return;
@@ -158,11 +182,19 @@
         session: openingSession(),
         // Dokument darf diese Quelle nicht lesen (keine CORS-Freigabe): gleich bzw. ab dem ersten Abruf über den Hintergrund
         bg: mediaProbeViaBg(u, openingSession()) || bgFirst(u),
+        firstRead: (x, last) => mediaProbeFirst(x, openingSession(), last),
         noteBg: (why) => { st.bgWhy = why; if (vp === st) noteBgOrigin(u); },
         onMode: (fin, cred) => {
           if (vp !== st || cred !== 'omit' || !m4sameOrigin(fin)) return;
           const s = st.anonFinals || (st.anonFinals = new Set());
           if (s.size < 64) s.add(fin);
+        },
+        // gleich an deine Stelle; mit laufendem Seitenbild etwas voraus (so lange, wie ein Abruf hier dauert)
+        startAt: (s) => {
+          if (!current()) return 0;
+          const b = st.bridge;
+          if (!b) return st.startTime;
+          return (b.to = orig.currentTime + (0.6 + Math.min(1.8, 1.5 * (performance.now() - ctl.t0) / 1000 / Math.max(1, s.requests))) * (orig.playbackRate || 1));
         },
         onReady: () => { if (current()) commitOwnLoad(); },   // erst jetzt das Original anhalten (vorher läuft es weiter)
         noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
@@ -299,7 +331,9 @@
           // wie der erste MP4-Abruf), sonst ausdrücklich ohne Cookies. Nach anonymem Verlauf (auch aus MP4) erreicht W
           // daher höchstens eine anonyme Anfrage.
           const allowed = (url) => activeHls() && playbackAllowed(u) && playbackAllowed(url);
-          const startPosition = st.startTime > 1 ? st.startTime : -1;
+          // Seitenbild läuft weiter: dorthin, wo es sein wird, wenn das erste Stück da ist (beim Laden der Liste neu bestimmt)
+          const from = () => { const t = st.bridge ? (st.bridge.to = orig.currentTime + 1.2 * (orig.playbackRate || 1)) : st.startTime; return t > 1 ? t : -1; };
+          const startPosition = from();
           // Masteranalyse für einen späteren nativen Originalstart: beginnt vor dem ersten Abruf (src/125)
           const masterRun = hlsMasterBegin(st, u);
           const hls = new Hls(hlsSafeConfig({ enableWorker: false, subtitleDisplay: false, autoStartLoad: false, startPosition }, guardedHlsLoader(allowed, (context) => {
@@ -324,7 +358,7 @@
             if (master && master.urls.some((x) => !allowed(x))) master.denied = true;
             if (!pruneHlsLevels(hls, allowed)) { queueMicrotask(() => { if (activeHls()) tryNext(); }); return; }
             hls.startLevel = hls.levels.length - 1;
-            hls.startLoad(startPosition);
+            hls.startLoad(from());
             vid.play().catch(() => {});
             refreshQual();
           });
@@ -380,7 +414,8 @@
       }
       // (nahtloser Start: gleich an die Stelle, an der die Seite JETZT ist – etwas voraus, Springen dauert)
       const t0 = st.bridge ? orig.currentTime + 0.3 : st.startTime;
-      if (!st.hls && t0 > 1 && isFinite(vid.duration) && vid.duration > t0) { if (st.bridge) st.bridge.to = t0; try { vid.currentTime = t0; } catch (e) {} }
+      const there = !!st.ctl && st.ctl.startedAt > 0 && Math.abs(st.ctl.startedAt - t0) < 3;   // (src/127 lädt schon ab dieser Stelle)
+      if (!st.hls && !there && t0 > 1 && isFinite(vid.duration) && vid.duration > t0) { if (st.bridge) st.bridge.to = t0; try { vid.currentTime = t0; } catch (e) {} }
       vid.playbackRate = st.speed;
       autoOrient(vid.videoWidth, vid.videoHeight);
       refreshQual();
@@ -393,12 +428,13 @@
 
     function useCapture() {
       clearTimeout(st.loadTimer);
-      bridgeDrop();
       // Original mit Netzadresse: Spiegeln hieße nur zusehen (H2 b) oder scheitert ganz (fremde Daten ohne Freigabe). Dann
       // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
       // (Facebook/Instagram: Spiegeln bleibt der erste Weg – dort hängen Reel-Ende, Countdown und Schild daran)
       const netOrig = !NATIVE_NET_START && !GECKO && !META && !origPageDriven(orig);
+      bridgeDrop(netOrig);
       if (netOrig && useDirect(st.ctlWhy)) return;
+      dropOriginal();
       dropPoster();
       const originalUrl = srcOf(orig);
       // Ein angehaltenes Original startet Kadri nur mit positiver Quellenentscheidung (src/260 origSourceAllowed) und –
