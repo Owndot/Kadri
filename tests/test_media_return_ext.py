@@ -34,6 +34,7 @@ def make():
 
 
 make()
+PIC = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
 DATA = {k: (TMP / k).read_bytes() for k in ('front.mp4', 'tail.mp4')}
 # Name -> Datei, CORS, Besonderheit
 CASES = {'front': ('front.mp4', ''), 'tail': ('tail.mp4', ''), 'cors': ('front.mp4', '*'), 'hls': ('x.m3u8', ''), 'fake': ('x.m3u8', ''), 'twoface': ('front.mp4', ''),
@@ -66,8 +67,10 @@ class Srv(http.server.BaseHTTPRequestHandler):
             src = '%s/m/%s/%s' % (CDN, p[1], 'clip.mp4' if p[1] == 'fake' else f)
             html = ('<!doctype html><meta name=viewport content="width=device-width"><title>Rueckgabe</title><body style="margin:0"><div style="height:50px"></div>'
                     '<video id=v src="%s" %s playsinline style="width:360px;height:202px"></video>'
-                    '<script>window.ev=[];["seeking","play","pause","emptied"].forEach(t=>v.addEventListener(t,()=>ev.push([t,+v.currentTime.toFixed(1)])))</script>') % (src, 'autoplay')
+                    '<script>window.ev=[];["seeking","play","pause","emptied"].forEach(t=>v.addEventListener(t,()=>ev.push([t,+v.currentTime.toFixed(1)])))</script>') % (src, 'autoplay' + (' poster="%s/bild.jpg"' % CDN if p[1] in ('front', 'hls', 'fake', 'twoface') else ''))
             return self.out(200, html.encode(), 'text/html; charset=utf-8')
+        if p[0] == 'bild.jpg':   # Startbild: der Browser meldet es mit Auslöser 'video'
+            return self.out(200, PIC, 'image/png')
         if p[0] != 'm':
             return self.out(404)
         native = self.headers.get('Sec-Fetch-Dest', '') in ('video', 'audio')

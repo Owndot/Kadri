@@ -55,6 +55,7 @@ const SITES = [
   ['170-player-laden.js', /\borig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
   // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse
   ['127-player-mp4.js', /this\.v\.src = url;/, 'const url = this.blob = URL.createObjectURL(ms);', 16, 'kontrollierte MP4: blob: der eigenen MediaSource'],
+  ['127-player-mp4.js', /this\.v\.src = this\.blob;/, 'const ms = this.ms = new MediaSource();', 3, 'Vorschaubild: blob: der eigenen MediaSource'],
   // Direktmodus: Start und Sprung am Original nur über den Griff drive – volle Bedienung nur mit Beleg (origFullDrive), sonst
   // ausschließlich im geladenen Teil bzw. Fortsetzen dessen, was die Seite schon gespielt hat
   ['165-player-original.js', /if \(reachable\(t\)\) orig\.currentTime = t; else limitNote/, 'if (origFullDrive()) {', 2, 'Direktmodus: Sprung bei belegter Einzeldatei'],
@@ -90,6 +91,7 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
   // Belege des Direktmodus im echten Quelltext: Griff und Laufzeitbeleg (src/165, src/040) mit nachgebildeten Elementen
   const s165 = src('165-player-original.js'), s040 = src('040-quellen-netzwerk.js');
   const cut = (t, a, b) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('Abschnitt fehlt: ' + a); return t.slice(i, j); };
+  const NOTE = (l) => l.map((u) => (Array.isArray(u) ? u : [u, 0])).map(([u, at, it]) => 'noteElemUrl(' + JSON.stringify(u) + ',' + JSON.stringify(it || 'video') + ',' + at + ');').join('');
   const run = (o) => {
     const ranges = (l) => ({ length: l.length, start: (i) => l[i][0], end: (i) => l[i][1] });
     const log = [], notes = [];
@@ -97,10 +99,11 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
     const orig = { srcObject: null, readyState: 4, duration: o.dur || 120, currentSrc: o.src || 'https://cdn.test/v', paused: true, ended: !!o.ended, buffered: ranges(o.buf || [[10, 40]]), seekable: ranges(o.seek || [[0, 120]]),
       played: { length: o.played === false ? 0 : 1 }, get currentTime() { return pos; }, set currentTime(t) { log.push('seek ' + t); pos = t; }, play() { log.push('play'); return Promise.resolve(); }, pause() { log.push('pause'); } };
     const ctx = { orig, URL, Date, st: { mode: 'direct' }, toast: (m) => notes.push(m), clamp: (x, a, b) => Math.max(a, Math.min(b, x)), origDriveOk: () => !!o.pageDriven, mediaSourceAllowed: () => o.allowed !== false,
-      document: { addEventListener() {}, querySelectorAll: () => [] }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '' };
+      performance: { timeOrigin: 1000, now: () => 500 }, allVideos: () => o.vids || [], document: { addEventListener(n, f) { if (n === 'loadstart') o.onLoad = f; } }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '' };
     require('vm').createContext(ctx);
-    require('vm').runInContext(cut(s040, '  const elemUrls = new Set()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + (o.urls || []).map((u) => 'noteElemUrl(' + JSON.stringify(u) + ", 'video');").join('') +
+    require('vm').runInContext(cut(s040, '  const elemUrls = new Map()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + NOTE(o.urls || []) +
       cut(s165, '    function origFullDrive()', '    // Kommt dieses Ereignis') + '\nthis.drive = drive; this.full = origFullDrive;', ctx);
+    if (o.load) o.onLoad({ target: { tagName: 'VIDEO', currentSrc: o.load } });
     return { d: ctx.drive, full: ctx.full, log, notes };
   };
   const t = (n, o, act, want) => { const r = run(o); try { const p = act(r.d); if (p && p.catch) p.catch(() => {}); } catch (e) {} check('D ' + n, JSON.stringify(r.log) === JSON.stringify(want), { log: r.log, notes: r.notes }); };
@@ -121,10 +124,10 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
   t('Server ohne Bereichsabrufe: kein Sprung an den Anfang', { urls: own, seek: [[0, 0]] }, (d) => { d.currentTime = 100; }, []);
   // Übergabe beim Schließen (src/260 origProvenFile): strenger als der Direktmodus – zusätzlich eigene Leseprobe dieser Adresse
   const proven = (o) => {
-    const ctx = { document: { addEventListener() {}, querySelectorAll: () => [] }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '',
+    const ctx = { performance: { timeOrigin: 1000, now: () => 500 }, allVideos: () => o.vids || [], document: { addEventListener(n, f) { if (n === 'loadstart') o.onLoad = f; } }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '',
       el: { srcObject: null, readyState: o.rs === undefined ? 4 : o.rs, duration: o.dur || 120, currentSrc: o.src || 'https://cdn.test/v' } };
     require('vm').createContext(ctx);
-    return require('vm').runInContext(cut(s040, '  const elemUrls = new Set()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + (o.urls || own).map((u) => 'noteElemUrl(' + JSON.stringify(u) + ", 'video');").join('') +
+    return require('vm').runInContext(cut(s040, '  const elemUrls = new Map()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + NOTE(o.urls || own) +
       cut(s260, '  function origProvenFile(', '  // Stelle, an der du im Player') + '\norigProvenFile(el)', ctx);
   };
   for (const [n, o, want] of [['eigene Leseprobe und nur diese Adresse', { type: 'file' }, true], ['nur Endung .mp4', { type: 'claimed-file' }, false], ['Typ unbekannt', {}, false],
@@ -133,6 +136,19 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
     ['zu viele Adressen', { type: 'file', urls: Array.from({ length: 257 }, (_, i) => 'https://cdn.test/v' + i) }, false]]) {
     check('E Übergabe: ' + n + ' → ' + (want ? 'Sprung erlaubt' : 'kein Sprung'), proven(o) === want);
   }
+  // Was kein Veto ist (Startbild, andere Elemente, Ton, vor dieser Quelle) – und was eins bleibt
+  const pic = 'https://cdn.test/bild.jpg', V = (o) => Object.assign({ tagName: 'VIDEO', currentSrc: '', poster: '' }, o);
+  const F = (n, o, want) => { const r = run(Object.assign({ type: '' }, o)); check('F Beleg „eine Datei“: ' + n + ' → ' + (want ? 'frei' : 'begrenzt'), r.full() === want); };
+  F('Startbild eines Videoelements', { urls: own.concat(pic), vids: [V({ poster: pic })] }, true);
+  F('dasselbe Bild ohne Element, an dem es steht', { urls: own.concat(pic) }, false);
+  F('Stück als Startbild ausgegeben', { urls: seg, vids: [V({ poster: 'https://cdn.test/s1.ts' })] }, false);
+  F('Unterliste als Startbild ausgegeben', { urls: own.concat('https://cdn.test/a.m3u8'), vids: [V({ poster: 'https://cdn.test/a.m3u8' })] }, false);
+  F('Quelle eines anderen Videoelements', { urls: own.concat('https://cdn.test/clip.mp4'), vids: [V({ currentSrc: 'https://cdn.test/clip.mp4' })] }, true);
+  F('Tonelement', { urls: own.concat([['https://cdn.test/ton.mp3', 0, 'audio']]) }, true);
+  F('Abruf vor dem ersten Laden dieser Quelle', { urls: own.concat([['https://cdn.test/s1.ts', 1400]]), load: 'https://cdn.test/v' }, true);
+  F('Abruf danach', { urls: own.concat([['https://cdn.test/s1.ts', 1600]]), load: 'https://cdn.test/v' }, false);
+  F('davor und noch einmal danach', { urls: own.concat([['https://cdn.test/s1.ts', 1400], ['https://cdn.test/s1.ts', 1600]]), load: 'https://cdn.test/v' }, false);
+  F('Ladebeginn dieser Quelle unbekannt', { urls: own.concat([['https://cdn.test/s1.ts', 1]]) }, false);
   t('unbelegt, von der Seite schon gespielt: Fortsetzen', { urls: seg }, (d) => d.play(), ['play']);
   t('unbelegt, nie gespielt: kein Start', { urls: seg, played: false, at: 0 }, (d) => d.play(), []);
   t('unbelegt, am Ende, Anfang nicht geladen: kein Neustart', { urls: seg, ended: true, at: 120, buf: [[100, 120]] }, (d) => d.play(), []);

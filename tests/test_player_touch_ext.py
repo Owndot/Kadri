@@ -1,0 +1,320 @@
+"""Rückmeldung vom Gerät zu 1.12.20: Spulsperre ohne Grund, Bedienung reagiert manchmal nicht auf Tippen, keine Vorschaubilder.
+
+L  Spulsperre: Der Server lehnt Kadri ab, der Browser darf laden (Direktmodus). Eine einzelne Datei muss frei spulbar bleiben,
+   auch wenn die Seite Startbilder, Vorschauclips oder fehlgeschlagene Quellen lädt. Gegenproben: echtes und getarntes HLS
+T  Tippen: Finger liegt auf, während Kadri die Bedienung umbaut; danach muss jeder Tipp die Leisten zeigen und ausblenden
+V  Vorschaubilder an nie gesehenen Stellen; Bildinhalt geprüft (der Prüffilm trägt je Abschnitt eine eigene Farbe)
+Testbau, echte Berührungen (CDP). Medienserver auf fremder Origin mit Laufzeit LAT."""
+import http.server, os, subprocess, tempfile, threading, time
+from pathlib import Path
+
+from common import R, check, done, invalid, launch, real_tap, sync_playwright
+from h2c_ui import bar_box, show_ctl
+
+PORT = 8857
+SITE = 'http://www.kadri-a.test:%d' % PORT
+CDN = 'http://cdn.kadri-b.test:%d' % PORT
+LAT = float(os.environ.get('TOUCH_LAT', '0.15'))
+ONLY = set(x for x in os.environ.get('TOUCH_ONLY', '').split(',') if x)
+TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v1'
+LOG = []
+# 12 Abschnitte zu 10 s, je eine Farbe
+COLORS = ['c00000', '00c000', '0000c0', 'c0c000', 'c000c0', '00c0c0', 'c06000', '6000c0', '00c060', '808080', 'c08080', '8080c0']
+
+
+def ff(*a):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
+
+
+def make():
+    if (TMP / 'fertig').exists():
+        return
+    TMP.mkdir(exist_ok=True)
+    src = []
+    for c in COLORS:
+        src += ['-f', 'lavfi', '-i', 'color=c=0x%s:s=320x180:r=24:d=10' % c]
+    n = len(COLORS)
+    chain = ''.join('[%d:v]' % i for i in range(n)) + 'concat=n=%d:v=1,noise=alls=12:allf=t,format=yuv420p[v]' % n
+    ff(*src, '-f', 'lavfi', '-i', 'sine=frequency=300:duration=120', '-filter_complex', chain, '-map', '[v]', '-map', '%d:a' % n, '-c:v', 'libx264', '-preset', 'veryfast',
+       '-crf', '30', '-g', '96', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', str(TMP / 'f.mp4'))
+    f = str(TMP / 'f.mp4')
+    ff('-i', f, '-c', 'copy', '-movflags', 'frag_keyframe+empty_moov+default_base_moof+global_sidx', str(TMP / 'frag.mp4'))
+    ff('-i', f, '-c', 'copy', '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod', '-hls_segment_filename', str(TMP / 's%d.ts'), str(TMP / 'x.m3u8'))
+    ff('-i', f, '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '300k', '-g', '96', '-c:a', 'libopus', str(TMP / 'f.webm'))
+    ff('-f', 'lavfi', '-i', 'testsrc=s=320x180:d=0.1', '-frames:v', '1', str(TMP / 'poster.jpg'))
+    (TMP / 'fertig').touch()
+
+
+make()
+V = '<video id=v src="%s" %s autoplay playsinline style="width:360px;height:202px"></video>'
+# Name -> (Datei, Server lehnt Kadri ab, Zusatz im Videoelement, weiteres HTML/Skript)
+CLIP = "const p=document.createElement('video');p.muted=true;p.src='%s/m/open/f.mp4?vorschau=1';p.play().catch(()=>{});window.keep=p;" % CDN
+CASES = {
+    'plain': ('f.mp4', True, '', ''),
+    'poster': ('f.mp4', True, 'poster="%s/m/pic/poster.jpg"' % CDN, ''),
+    'clip': ('f.mp4', True, 'preload=none data-spaet', "<script>%sv.pause();const u=v.src;v.removeAttribute('src');v.load();setTimeout(()=>{v.src=u;v.play()},1200);</script>" % CLIP),
+    'cliplate': ('f.mp4', True, '', '<script>setTimeout(()=>{%s},700)</script>' % CLIP),
+    'source': ('f.mp4', True, 'SOURCE', ''),
+    'shadow': ('f.mp4', True, '', "<div id=h></div><script>h.attachShadow({mode:'open'}).innerHTML='<video muted autoplay src=\"%s/m/open/f.mp4?schatten=1\" style=\"width:60px\"></video>'</script>" % CDN),
+    'hlsno': ('x.m3u8', True, 'poster="%s/m/pic/poster.jpg"' % CDN, ''),
+    'fakeno': ('fake.mp4', True, 'poster="%s/m/pic/poster.jpg"' % CDN, '<script>%s</script>' % CLIP),
+    'mp4': ('f.mp4', False, '', ''), 'frag': ('frag.mp4', False, '', ''), 'webm': ('f.webm', False, '', ''), 'hls': ('x.m3u8', False, '', ''),
+    'taps': ('f.mp4', False, '', ''),
+}
+
+
+class Srv(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+
+    def log_message(self, *a):
+        pass
+
+    def out(self, code, body=b'', ct='text/plain', extra=()):
+        self.send_response(code); self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(body)))
+        for k, v in extra:
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except OSError:
+            pass
+
+    def do_GET(self):
+        p = self.path.split('?')[0].strip('/').split('/')
+        if p[0] == 'page':
+            f, _, attr, more = CASES[p[1]]
+            url = '%s/m/%s/%s' % (CDN, p[1], f)
+            tag = V % (url, attr)
+            if attr == 'SOURCE':
+                tag = '<video id=v autoplay playsinline style="width:360px;height:202px"><source src="%s/m/pic/fehlt.mp4"><source src="%s"></video>' % (CDN, url)
+            return self.out(200, ('<!doctype html><meta name=viewport content="width=device-width"><title>Tippen</title><body style="margin:0"><div style="height:50px"></div>' + tag + more).encode(), 'text/html; charset=utf-8')
+        if p[0] != 'm':
+            return self.out(404)
+        name, leaf = p[1], p[-1]
+        native = self.headers.get('Sec-Fetch-Dest', '') in ('video', 'audio')
+        LOG.append(dict(name=name, leaf=leaf, q=self.path.partition('?')[2], native=native, range=self.headers.get('Range', ''), t=time.time(), cookie=self.headers.get('Cookie', '')))
+        time.sleep(LAT)
+        if name == 'pic':
+            return self.out(200, (TMP / leaf).read_bytes(), 'image/jpeg') if leaf == 'poster.jpg' else self.out(404)
+        if not native and CASES.get(name, ('', False))[1]:
+            return self.out(403)
+        if leaf in ('x.m3u8', 'fake.mp4'):
+            return self.out(200, (TMP / 'x.m3u8').read_bytes(), 'video/mp4' if leaf == 'fake.mp4' else 'application/vnd.apple.mpegurl')
+        body, ct = (TMP / leaf).read_bytes(), {'ts': 'video/mp2t', 'webm': 'video/webm'}.get(leaf.rsplit('.', 1)[1], 'video/mp4')
+        rg = self.headers.get('Range', '')
+        if not rg:
+            return self.out(200, body, ct, [('Accept-Ranges', 'bytes')])
+        a, _, z = rg[6:].partition('-'); a = int(a); z = min(int(z) if z else len(body) - 1, len(body) - 1)
+        self.out(206, body[a:z + 1], ct, [('Accept-Ranges', 'bytes'), ('ETag', '"e"'), ('Content-Range', 'bytes %d-%d/%d' % (a, z, len(body)))])
+
+
+READ = """() => { const h = document.querySelector('[data-kadri-test]'), r = h && h.shadowRoot, w = r && r.querySelector('.vp'), k = r && r.querySelector('.vv'), v = document.getElementById('v'), t = r && r.querySelector('.toast');
+ const open = !!w && getComputedStyle(w).display !== 'none', ch = open && w.querySelector('.vchrome'), pr = open && w.querySelector('.vprev'), cv = pr && pr.querySelector('canvas');
+ let rgb = null; if (cv && pr.classList.contains('img')) { try { const d = cv.getContext('2d').getImageData(cv.width / 2 | 0, cv.height / 2 | 0, 1, 1).data; rgb = [d[0], d[1], d[2]]; } catch (e) { rgb = 'geschützt'; } }
+ let gest = null; if (open) { const p = [innerWidth / 2, innerHeight * 0.36]; let e = document.elementFromPoint(p[0], p[1]); while (e && e.shadowRoot) { const x = e.shadowRoot.elementFromPoint(p[0], p[1]); if (!x || x === e) break; e = x; } gest = e && (e.className || e.id || e.tagName); }
+ return { open, cls: open ? w.className : '', ctl: !!ch && getComputedStyle(ch).visibility === 'visible', gest, up: v.matches(':popover-open'), direct: w ? w.dataset.direct || '' : '', fs: !!document.fullscreenElement,
+  own: k ? k.currentTime : -1, rs: k ? k.readyState : 0, vt: v.currentTime, prev: pr ? { cls: pr.className, t: +(cv && pr.dataset.t || -1), w: pr.clientWidth, rgb } : null, toast: t && t.classList.contains('on') ? t.textContent : '' }; }"""
+
+
+def st(pg):
+    return pg.evaluate(READ)
+
+
+def until(f, secs=8):
+    end = time.time() + secs
+    while time.time() < end:
+        if f():
+            return True
+        time.sleep(0.05)
+    return False
+
+
+class Finger:
+    def __init__(self, ctx, pg):
+        self.c = ctx.new_cdp_session(pg)
+
+    def ev(self, kind, x=0, y=0):
+        self.c.send('Input.dispatchTouchEvent', dict(type=kind, touchPoints=[] if kind == 'touchEnd' else [dict(x=x, y=y, id=1)]))
+
+    def tap(self, x, y, hold=0.05):
+        self.ev('touchStart', x, y); time.sleep(hold); self.ev('touchEnd')
+
+
+def begin(ctx, name):
+    pg = ctx.new_page(); pg.goto(SITE + '/page/' + name)
+    pg.wait_for_function('() => v.currentTime > 1.5 && !v.paused', timeout=30000)
+    if not real_tap(pg):
+        invalid(name + ' Tipp zugestellt')
+    until(lambda: st(pg)['open'], 6)
+    return pg
+
+
+def color_ok(rgb, t):
+    c = COLORS[min(11, int(t // 10))]; want = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
+    return isinstance(rgb, list) and all(abs(a - b) < 45 for a, b in zip(rgb, want))
+
+
+def limit(ctx, name):
+    pg = begin(ctx, name); n0 = len(LOG)
+    try:
+        if not until(lambda: st(pg)['direct'], 25):
+            return check('L %s: Direktmodus erreicht' % name, False, st(pg))
+        time.sleep(0.5); s = st(pg); full = name not in ('hlsno', 'fakeno', 'cliplate')
+        check('L %s: Bedienung %s' % (name, 'frei' if full else 'begrenzt (H2)'), s['direct'] == ('voll' if full else 'begrenzt'), s['direct'])
+        show_ctl(pg); x0, x1, y = bar_box(pg); x = x0 + 7 + (x1 - x0 - 14) * 85 / 120
+        n1 = len(LOG); f = Finger(ctx, pg); f.tap(x, y); time.sleep(2.5); s = st(pg)
+        far = [e['leaf'] for e in LOG[n1:] if e['native'] and e['leaf'].endswith('.ts') and int(e['leaf'][1:-3]) > 15]
+        if full:
+            check('L %s: Sprung auf 1:25 erreicht' % name, s['vt'] > 83, s)
+        else:
+            check('L %s: kein ferner nativer Folgeabruf durch Kadri' % name, not far and s['vt'] < 70, dict(far=far, t=s['vt']))
+    finally:
+        pg.close()
+
+
+def toggles(pg, f, label):
+    s = st(pg); x, y = pg.evaluate('() => [innerWidth / 2, innerHeight * 0.36]')
+    if s['ctl']:   # erst ausblenden lassen
+        f.tap(x, y); until(lambda: not st(pg)['ctl'], 5); time.sleep(0.5)
+    got = []
+    for want in (True, False, True):
+        f.tap(x, y); got.append(until(lambda: st(pg)['ctl'] == want, 1.5)); time.sleep(0.5)
+    check('T %s: jeder Tipp schaltet die Leisten um' % label, all(got), dict(got=got, s=st(pg)))
+
+
+def taps(ctx):
+    # Finger liegt zu verschiedenen Zeiten auf: beim Einblenden, während des Seitenbilds, über das Umschalten hinweg
+    for label, at, hold in (('Finger beim Einblenden', 0.0, 0.3), ('Finger über das Umschalten', -1, 0), ('kurzer Tipp im Seitenbild', 0.3, 0.05)):
+        pg = begin(ctx, 'taps'); f = Finger(ctx, pg)
+        try:
+            x, y = pg.evaluate('() => [innerWidth / 2, innerHeight * 0.36]')
+            if at < 0:
+                until(lambda: st(pg)['up'], 3); time.sleep(0.4); f.ev('touchStart', x, y); time.sleep(0.05)
+                was = st(pg)['up']; until(lambda: not st(pg)['up'], 10); time.sleep(0.2); f.ev('touchEnd')
+                if not was:
+                    invalid('T Finger lag vor dem Umschalten auf')
+            else:
+                time.sleep(at); f.tap(x, y, hold)
+                if at:
+                    s = st(pg); check('T Seitenbild: Leisten erscheinen beim Tippen oder waren schon da', s['ctl'] or 'vgone' not in s['cls'], s)
+                until(lambda: not st(pg)['up'] and st(pg)['rs'] > 2, 12)
+            time.sleep(0.6); toggles(pg, f, label)
+        finally:
+            pg.close()
+
+
+# Störungen durch Seite, Browser und Finger rund um das Umschalten; danach muss die Bedienung da sein
+SLOWFS = """(ms) => { const P = Element.prototype, o = P.requestFullscreen; P.requestFullscreen = function (x) { return new Promise((r) => setTimeout(r, ms)).then(() => o.call(this, x)); }; }"""
+TROUBLE = {
+    'swipe': None, 'swipebar': None, 'twofinger': None,
+    'slowfs300': SLOWFS.replace('(ms)', '(ms = 300)'), 'slowfs1200': SLOWFS.replace('(ms)', '(ms = 1200)'), 'slowfs3500': SLOWFS.replace('(ms)', '(ms = 3500)'),
+    'nofs': '() => { Element.prototype.requestFullscreen = () => Promise.reject(new TypeError("nein")); }',
+    'popattr': '() => { new MutationObserver(() => { if (v.hasAttribute("popover")) v.removeAttribute("popover"); }).observe(v, { attributes: true, attributeFilter: ["popover"] }); }',
+    'moved': '() => { let n = 0; document.addEventListener("fullscreenchange", () => { if (n++ < 1) setTimeout(() => { const d = document.createElement("div"); document.body.append(d); (d.moveBefore ? d.moveBefore(v, null) : d.append(v)); }, 100); }); }',
+    'styled': '() => { const s = document.createElement("style"); s.textContent = "video[popover],[popover]{display:none!important}"; document.head.append(s); }',
+    'toplayer': '() => { document.addEventListener("fullscreenchange", () => setTimeout(() => { const d = document.createElement("div"); d.popover = "manual"; d.style.cssText = "position:fixed;inset:0;width:100%;height:100%;background:transparent;border:0"; document.body.append(d); d.showPopover(); }, 200)); }',
+# in Kadris Skriptwelt: das erneute Anheben des Seitenvideos scheitert (einmal / immer)
+    'raisefail': '() => { const P = HTMLElement.prototype, o = P.showPopover; let n = 0; P.showPopover = function () { if (this.tagName === "VIDEO" && ++n === 2) throw new DOMException("x", "InvalidStateError"); return o.apply(this, arguments); }; }',
+    'poponce': '() => { let n = 0; new MutationObserver(() => { if (v.hasAttribute("popover") && n++ < 2) v.removeAttribute("popover"); }).observe(v, { attributes: true, attributeFilter: ["popover"] }); }',
+    'cover': None,
+}
+
+
+def kadri_world(ctx, pg, code):   # Vollbild so verzögern, wie Kadri es erlebt: in der Skriptwelt der Erweiterung
+    c = ctx.new_cdp_session(pg); found = []
+    c.on('Runtime.executionContextCreated', lambda e: found.append(e['context']))
+    c.send('Runtime.enable'); time.sleep(0.3)
+    ids = [x['id'] for x in found if x.get('origin', '').startswith('chrome-extension://') or x.get('auxData', {}).get('type') == 'isolated' and 'playwright' not in x.get('name', '')]
+    for i in ids:
+        c.send('Runtime.evaluate', dict(expression='(%s)()' % code, contextId=i))
+    return len(ids)
+
+
+def trouble(ctx, name, page):
+    pg = ctx.new_page(); pg.goto(SITE + '/page/' + page); pg.wait_for_function('() => v.currentTime > 1.5 && !v.paused', timeout=30000)
+    f = Finger(ctx, pg)
+    try:
+        if name.startswith('slowfs') or name in ('nofs', 'raisefail'):
+            if not kadri_world(ctx, pg, TROUBLE[name]):
+                invalid(name + ' Skriptwelt gefunden')
+        elif TROUBLE[name]:
+            pg.evaluate('(c) => { const e = document.createElement("script"); e.textContent = "(" + c + ")()"; document.head.append(e); }', TROUBLE[name])
+        real_tap(pg); until(lambda: st(pg)['open'], 6)
+        if name in ('swipe', 'swipebar', 'twofinger'):
+            until(lambda: st(pg)['up'], 3); time.sleep(0.4)
+            if name == 'swipebar':
+                show_ctl(pg); x0, x1, y = bar_box(pg); x = x0 + 60
+            else:
+                x, y = pg.evaluate('() => [innerWidth * 0.3, innerHeight * 0.36]')
+            f.ev('touchStart', x, y)
+            if name == 'twofinger':
+                f.c.send('Input.dispatchTouchEvent', dict(type='touchStart', touchPoints=[dict(x=x, y=y, id=1), dict(x=x + 60, y=y, id=2)]))
+                until(lambda: not st(pg)['up'], 3); time.sleep(0.2)
+            else:
+                for i in range(12):
+                    f.ev('touchMove', x + 6 * i, y); time.sleep(0.12)
+            f.ev('touchEnd')
+        if name == 'cover':   # die Seite legt eine eigene durchsichtige Ebene über alles
+            time.sleep(1); pg.evaluate('() => { const d = document.createElement("div"); d.setAttribute("popover", "manual"); d.style.cssText = "position:fixed;inset:0;width:100%;height:100%;background:transparent;border:0"; document.body.append(d); d.showPopover(); }')
+        time.sleep(1.5 if not name.startswith('slowfs') else 0.7)
+        x, y = pg.evaluate('() => [innerWidth / 2, innerHeight * 0.36]')
+        s = st(pg)
+        if s['up'] and s['open']:   # noch mit dem Bild der Seite: Tippen muss schon wirken
+            toggles(pg, f, name + ' (Seitenbild)')
+        until(lambda: (st(pg)['direct'] if page == 'plain' else not st(pg)['up'] and st(pg)['rs'] > 2), 12); time.sleep(1.2 if name != 'slowfs3500' else 3)
+        if name == 'popattr' and page == 'plain':   # die Seite wehrt sich dauerhaft: nie ein Player ohne Bedienung, Seite spielt weiter
+            until(lambda: not st(pg)['open'], 6); s = st(pg); t = s['vt']; time.sleep(1)
+            return check('T popattr (Direktmodus): Player endet, statt ohne Bedienung zu stehen; Seite läuft weiter', not s['open'] and st(pg)['vt'] > t + 0.4, s)
+        toggles(pg, f, name + (' (Direktmodus)' if page == 'plain' else ''))
+    finally:
+        pg.close()
+
+
+def thumbs(ctx, name):
+    pg = begin(ctx, name); f = Finger(ctx, pg)
+    try:
+        direct = CASES[name][1]
+        until(lambda: (st(pg)['direct'] if direct else st(pg)['rs'] > 2 and not st(pg)['up']), 25); time.sleep(1.5)
+        show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
+        n0 = len(LOG); f.ev('touchStart', X(4), y); res = []
+        for t in (25, 65, 105, 45):
+            f.ev('touchMove', X(t), y); t0 = time.time()
+            if direct:
+                ok = until(lambda: abs(st(pg)['vt'] - t) < 3, 4)
+            else:
+                ok = until(lambda: 'noimg' not in st(pg)['prev']['cls'] and st(pg)['prev']['rgb'] and color_ok(st(pg)['prev']['rgb'], st(pg)['prev']['t']) and abs(st(pg)['prev']['t'] - t) < 5.1, 4)
+            s = st(pg); res.append((t, ok, int((time.time() - t0) * 1000), s['prev'] if not direct else s['vt']))
+        if os.environ.get('TOUCH_SHOT'):
+            pg.screenshot(path=os.environ['TOUCH_SHOT'])
+        main = st(pg)['own']; f.ev('touchEnd')
+        reqs = [e for e in LOG[n0:] if e['name'] == name and not e['native']]
+        size = sum(int(e['range'][6:].split('-')[1]) - int(e['range'][6:].split('-')[0]) + 1 for e in reqs if e['range'])
+        print('MESSUNG %s: %s, Abrufe %d, %d KB' % (name, [(r[0], r[2]) for r in res], len(reqs), size // 1024))
+        check('V %s: richtiges Bild an jeder nie gesehenen Stelle' % name, all(r[1] for r in res), res)
+        if not direct:
+            check('V %s: der Film selbst springt beim Ziehen nicht' % name, main < 40, main)
+            check('V %s: nach dem Loslassen spielt der Film an der neuen Stelle' % name, until(lambda: st(pg)['own'] > 46 and st(pg)['rs'] > 2, 8), st(pg)['own'])
+        check('V %s: keine Cookies' % name, not any(e['cookie'] for e in reqs))
+    finally:
+        pg.close()
+
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv); srv.daemon_threads = True
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+with sync_playwright() as p:
+    ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
+                                       '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN))])
+    for n in ('plain', 'poster', 'clip', 'cliplate', 'source', 'shadow', 'hlsno', 'fakeno'):
+        if not ONLY or n in ONLY:
+            limit(ctx, n)
+    if not ONLY or 'taps' in ONLY:
+        taps(ctx)
+    for n in TROUBLE:
+        if not ONLY or n in ONLY:
+            for page in ('plain', 'taps'):
+                trouble(ctx, n, page)
+    for n in ('mp4', 'frag', 'webm', 'hls', 'direct'):
+        if not ONLY or n in ONLY:
+            thumbs(ctx, 'plain' if n == 'direct' else n)
+    ctx.close()
+done()
