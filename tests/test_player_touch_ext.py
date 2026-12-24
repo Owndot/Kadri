@@ -197,7 +197,7 @@ def limit(ctx, name):
     try:
         if not until(lambda: st(pg)['direct'], 25):
             return check('L %s: Direktmodus erreicht' % name, False, st(pg))
-        time.sleep(0.5); s = st(pg); full = name not in ('hlsno', 'fakeno', 'cliplate', 'redirhls', 'redirbyte', 'byteno')
+        time.sleep(0.5); s = st(pg); full = name not in ('hlsno', 'fakeno', 'redirhls', 'redirbyte', 'byteno')
         check('L %s: Bedienung %s' % (name, 'frei' if full else 'begrenzt (H2)'), s['direct'] == ('voll' if full else 'begrenzt'), s['direct'])
         show_ctl(pg); x0, x1, y = bar_box(pg); x = x0 + 7 + (x1 - x0 - 14) * 85 / 120
         n1 = len(LOG); f = Finger(ctx, pg); f.tap(x, y); time.sleep(2.5); s = st(pg)
