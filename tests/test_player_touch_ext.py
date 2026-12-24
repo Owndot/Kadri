@@ -10,15 +10,16 @@ import http.server, os, subprocess, tempfile, threading, time
 from pathlib import Path
 
 from common import R, check, done, invalid, launch, real_tap, sync_playwright
-from h2c_ui import bar_box, show_ctl
+from h2c_ui import bar_box, click, show_ctl
 
 PORT = 8857
 SITE = 'http://www.kadri-a.test:%d' % PORT
 CDN = 'http://cdn.kadri-b.test:%d' % PORT
 LAT = float(os.environ.get('TOUCH_LAT', '0.15'))
 ONLY = set(x for x in os.environ.get('TOUCH_ONLY', '').split(',') if x)
-TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v1'
+TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v3'
 LOG = []
+WORKER = [None]
 T0 = time.time()
 # 12 Abschnitte zu 10 s, je eine Farbe
 COLORS = ['c00000', '00c000', '0000c0', 'c0c000', 'c000c0', '00c0c0', 'c06000', '6000c0', '00c060', '808080', 'c08080', '8080c0']
@@ -44,6 +45,10 @@ def make():
     ff('-i', f, '-c', 'copy', '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod', '-hls_segment_filename', str(TMP / 's%d.ts'), str(TMP / 'x.m3u8'))
     ff('-i', f, '-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '8', '-b:v', '300k', '-g', '96', '-c:a', 'libopus', str(TMP / 'f.webm'))
     ff('-f', 'lavfi', '-i', 'testsrc=s=320x180:d=0.1', '-frames:v', '1', str(TMP / 'poster.jpg'))
+    # große Dateien (der Browser lädt sie nicht auf einmal): Index vorn, Index hinten, HLS mit Bereichen einer einzigen Datei
+    ff('-i', f, '-vf', 'noise=alls=22:allf=t', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '16', '-g', '48', '-c:a', 'copy', '-movflags', '+faststart', str(TMP / 'big.mp4'))
+    ff('-i', str(TMP / 'big.mp4'), '-c', 'copy', str(TMP / 'tail.mp4'))
+    ff('-i', f, '-c', 'copy', '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod', '-hls_flags', 'single_file', '-hls_segment_filename', str(TMP / 'all.ts'), str(TMP / 'one.m3u8'))
     (TMP / 'fertig').touch()
 
 
@@ -63,6 +68,10 @@ CASES = {
     'shadow': ('f.mp4', True, '', "<div id=h></div><script>h.attachShadow({mode:'open'}).innerHTML='<video muted autoplay src=\"%s/m/open/f.mp4?schatten=1\" style=\"width:60px\"></video>'</script>" % CDN),
     'hlsno': ('x.m3u8', True, 'poster="%s/m/pic/poster.jpg"' % CDN, ''),
     'fakeno': ('fake.mp4', True, 'poster="%s/m/pic/poster.jpg"' % CDN, '<script>%s</script>' % CLIP),
+    # (HLS mit Bereichen einer einzigen Datei spielt Chrome nur von der Origin der Seite)
+    # Quelle leitet weiter (…/get_file/1.mp4/ → cdn/remote_control.php?t=…), wie viele Videoseiten
+    'redir': ('big.mp4', True, '', ''), 'redirtail': ('tail.mp4', True, '', ''), 'redirposter': ('big.mp4', True, 'poster="%s/m/pic/poster.jpg"' % CDN, ''),
+    'redirhls': ('x.m3u8', True, '', ''), 'redirbyte': ('one.m3u8', True, '', ''), 'byteno': ('one.m3u8', True, '', ''), 'redirok': ('big.mp4', False, '', ''), 'redirtailok': ('tail.mp4', False, '', ''),
     'mp4': ('f.mp4', False, '', ''), 'frag': ('frag.mp4', False, '', ''), 'webm': ('f.webm', False, '', ''), 'hls': ('x.m3u8', False, '', ''),
     'taps': ('f.mp4', False, '', ''),
     'lenmp4': ('f.mp4', False, '', ''), 'lenhls': ('x.m3u8', False, '', ''), 'lenlive': ('live.m3u8', False, '', ''),
@@ -90,11 +99,14 @@ class Srv(http.server.BaseHTTPRequestHandler):
         p = self.path.split('?')[0].strip('/').split('/')
         if p[0] == 'page':
             f, _, attr, more = CASES[p[1]]
-            url = '%s/m/%s/%s' % (CDN, p[1], f)
+            url = '%s/m/%s/%s' % (SITE if 'byte' in p[1] else CDN, p[1], f) if not p[1].startswith('redir') else '%s/get_file/%s/1.mp4/' % (SITE, p[1])
             tag = V % (url, attr)
             if attr == 'SOURCE':
                 tag = '<video id=v autoplay playsinline style="width:360px;height:202px"><source src="%s/m/pic/fehlt.mp4"><source src="%s"></video>' % (CDN, url)
             return self.out(200, ('<!doctype html><meta name=viewport content="width=device-width"><title>Tippen</title><body style="margin:0"><div style="height:50px"></div>' + tag + more).encode(), 'text/html; charset=utf-8')
+        if p[0] == 'get_file':
+            LOG.append(dict(name=p[1], leaf='get_file', q='', native=self.headers.get('Sec-Fetch-Dest', '') == 'video', range=self.headers.get('Range', ''), t=time.time(), cookie=''))
+            return self.out(302, extra=[('Location', '%s/m/%s/remote_control.php?t=%d' % (SITE if 'byte' in p[1] else CDN, p[1], time.time() * 1000))])
         if p[0] != 'm':
             return self.out(404)
         name, leaf = p[1], p[-1]
@@ -108,6 +120,10 @@ class Srv(http.server.BaseHTTPRequestHandler):
         if leaf == 'live.m3u8':   # echter Live-Stream: rollende Liste ohne Ende, 5 Stücke zu 4 s
             k = min(20, int((time.time() - T0) / 4) % 20)
             return self.out(200, ('#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:%d\n' % k + ''.join('#EXTINF:4.0,\ns%d.ts\n' % (k + j) for j in range(5))).encode(), 'application/vnd.apple.mpegurl')
+        if leaf == 'remote_control.php':
+            leaf = CASES[name][0]
+        if leaf == 'one.m3u8':
+            return self.out(200, (TMP / leaf).read_bytes(), 'application/vnd.apple.mpegurl')
         if leaf in ('x.m3u8', 'fake.mp4'):
             return self.out(200, (TMP / 'x.m3u8').read_bytes(), 'video/mp4' if leaf == 'fake.mp4' else 'application/vnd.apple.mpegurl')
         body, ct = (TMP / leaf).read_bytes(), {'ts': 'video/mp2t', 'webm': 'video/webm'}.get(leaf.rsplit('.', 1)[1], 'video/mp4')
@@ -164,18 +180,37 @@ def color_ok(rgb, t):
     return isinstance(rgb, list) and all(abs(a - b) < 45 for a, b in zip(rgb, want))
 
 
+def diagnosis(ctx, pg, name):   # nach dem Schließen: Der Grund steht in der Diagnose, Adressen nicht
+    click(pg, 'Schließen'); until(lambda: not st(pg)['open'], 5); time.sleep(0.5)
+    ctx.grant_permissions(['clipboard-read', 'clipboard-write']); pg.bring_to_front()
+    WORKER[0].evaluate('async (u) => { const t = (await chrome.tabs.query({})).find((x) => (x.url || "").endsWith(u)); await chrome.tabs.sendMessage(t.id, { t: "kadri-menu" }, { frameId: 0 }); }', '/page/' + name)
+    btn = "document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.diag .danon')"
+    until(lambda: pg.evaluate('() => !!' + btn), 8); pg.evaluate('() => ' + btn + '.click()'); time.sleep(0.6)
+    txt = pg.evaluate('() => navigator.clipboard.readText()'); part = [x for x in txt.split('\n') if x.startswith('  ') or x.startswith('Letzter')]
+    want = ['Letzter Player, geschlossen vor', 'Spulen frei', 'Letzte Leseprobe: ', '403'] + (['eine Datei, weitergeleitet', 'nach Weiterleitung'] if name == 'redir' else ['eine Datei'])
+    check('D %s: Diagnose nennt den letzten Player mit Grund' % name, all(w in txt for w in want), part)
+    check('D %s: Diagnose ohne Adressen' % name, not any(w in txt for w in ('://', 'kadri-', 'get_file', 'remote_control', 'f.mp4', 'cdn')), part)
+
+
 def limit(ctx, name):
     pg = begin(ctx, name); n0 = len(LOG)
     try:
         if not until(lambda: st(pg)['direct'], 25):
             return check('L %s: Direktmodus erreicht' % name, False, st(pg))
-        time.sleep(0.5); s = st(pg); full = name not in ('hlsno', 'fakeno', 'cliplate')
+        time.sleep(0.5); s = st(pg); full = name not in ('hlsno', 'fakeno', 'cliplate', 'redirhls', 'redirbyte', 'byteno')
         check('L %s: Bedienung %s' % (name, 'frei' if full else 'begrenzt (H2)'), s['direct'] == ('voll' if full else 'begrenzt'), s['direct'])
         show_ctl(pg); x0, x1, y = bar_box(pg); x = x0 + 7 + (x1 - x0 - 14) * 85 / 120
         n1 = len(LOG); f = Finger(ctx, pg); f.tap(x, y); time.sleep(2.5); s = st(pg)
         far = [e['leaf'] for e in LOG[n1:] if e['native'] and e['leaf'].endswith('.ts') and int(e['leaf'][1:-3]) > 15]
         if full:
             check('L %s: Sprung auf 1:25 erreicht' % name, s['vt'] > 83, s)
+            if name.startswith('redir'):   # ab hier lädt der Browser unter dem Ziel der Weiterleitung
+                got = []
+                for t in (35, 110, 60):
+                    show_ctl(pg); f.tap(x0 + 7 + (x1 - x0 - 14) * t / 120, y); got.append((t, until(lambda: t - 2 < st(pg)['vt'] < t + 6, 4), st(pg)['toast']))
+                check('L %s: auch jeder weitere Sprung' % name, all(g[1] for g in got) and len([e for e in LOG if e['name'] == name and e['native'] and e['leaf'] == 'remote_control.php']) > 2, got)
+            if name in ('redir', 'plain'):
+                diagnosis(ctx, pg, name)
         else:
             check('L %s: kein ferner nativer Folgeabruf durch Kadri' % name, not far and s['vt'] < 70, dict(far=far, t=s['vt']))
     finally:
@@ -340,9 +375,9 @@ def thumbs(ctx, name):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 with sync_playwright() as p:
-    ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
+    ctx, WORKER[0], _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
                                        '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN))])
-    for n in ('plain', 'poster', 'clip', 'cliplate', 'source', 'shadow', 'hlsno', 'fakeno'):
+    for n in ('plain', 'poster', 'clip', 'cliplate', 'source', 'shadow', 'redir', 'redirtail', 'redirposter', 'hlsno', 'fakeno', 'redirhls', 'redirbyte', 'byteno'):
         if not ONLY or n in ONLY:
             limit(ctx, n)
     if not ONLY or 'taps' in ONLY:
@@ -354,7 +389,7 @@ with sync_playwright() as p:
     for n in ('lenmp4', 'lenhls', 'lenlive', 'lenmse', 'lenmselive'):
         if not ONLY or n in ONLY:
             length(ctx, n)
-    for n in ('mp4', 'frag', 'webm', 'hls', 'direct'):
+    for n in ('mp4', 'frag', 'webm', 'hls', 'redirok', 'redirtailok', 'direct'):
         if not ONLY or n in ONLY:
             thumbs(ctx, 'plain' if n == 'direct' else n)
     ctx.close()

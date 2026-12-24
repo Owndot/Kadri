@@ -99,10 +99,18 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
     const orig = { srcObject: null, readyState: 4, duration: o.dur || 120, currentSrc: o.src || 'https://cdn.test/v', paused: true, ended: !!o.ended, buffered: ranges(o.buf || [[10, 40]]), seekable: ranges(o.seek || [[0, 120]]),
       played: { length: o.played === false ? 0 : 1 }, get currentTime() { return pos; }, set currentTime(t) { log.push('seek ' + t); pos = t; }, play() { log.push('play'); return Promise.resolve(); }, pause() { log.push('pause'); } };
     const ctx = { orig, URL, Date, st: { mode: 'direct' }, toast: (m) => notes.push(m), clamp: (x, a, b) => Math.max(a, Math.min(b, x)), origDriveOk: () => !!o.pageDriven, mediaSourceAllowed: () => o.allowed !== false,
-      performance: { timeOrigin: 1000, now: () => 500 }, allVideos: () => o.vids || [], document: { addEventListener(n, f) { if (n === 'loadstart') o.onLoad = f; } }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '' };
+      performance: { timeOrigin: 1000, now: () => 500 }, allVideos: () => o.vids || [], document: { addEventListener(n, f) { if (n === 'loadstart') o.onLoad = f; else if (n === 'loadedmetadata') o.onMeta = f; } }, dashUrlKey: (u) => String(u).split('#')[0], mediaTypeOf: () => o.type || '' };
+    ctx.performance.now = () => o.now || 500;
     require('vm').createContext(ctx);
     require('vm').runInContext(cut(s040, '  const elemUrls = new Map()', '  function seeUrl(') + '\nelemWatch = ' + (o.watch !== false) + ';' + NOTE(o.urls || []) +
       cut(s165, '    function origFullDrive()', '    // Kommt dieses Ereignis') + '\nthis.drive = drive; this.full = origFullDrive;', ctx);
+    // Verlauf: ['load'|'meta', Adresse, Zeit] und ['get', Adresse, Zeit]
+    (o.flow || []).forEach(([k, u, at]) => {
+      o.now = at; orig.videoWidth = 640;
+      if (k === 'get') require('vm').runInContext('noteElemUrl(' + JSON.stringify(u) + ',"video",' + (1000 + at) + ')', ctx);
+      else if (k === 'final') require('vm').runInContext('noteElemFinal(' + JSON.stringify(orig.currentSrc) + ',' + JSON.stringify(u) + ')', ctx);
+      else (k === 'load' ? o.onLoad : o.onMeta)({ target: { tagName: 'VIDEO', currentSrc: u, videoWidth: at < 0 ? 0 : 640 } });
+    });
     if (o.load) o.onLoad({ target: { tagName: 'VIDEO', currentSrc: o.load } });
     return { d: ctx.drive, full: ctx.full, log, notes };
   };
@@ -149,6 +157,19 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
   F('Abruf danach', { urls: own.concat([['https://cdn.test/s1.ts', 1600]]), load: 'https://cdn.test/v' }, false);
   F('davor und noch einmal danach', { urls: own.concat([['https://cdn.test/s1.ts', 1400], ['https://cdn.test/s1.ts', 1600]]), load: 'https://cdn.test/v' }, false);
   F('Ladebeginn dieser Quelle unbekannt', { urls: own.concat([['https://cdn.test/s1.ts', 1]]) }, false);
+  // Weiterleitung: Startadresse einmal, danach nur noch das Ziel
+  const U = own[0], Z = 'https://x.test/rc.php?t=1', L0 = ['load', U, 10], G0 = ['get', U, 11], M0 = ['meta', U, 100];
+  F('Weiterleitungsziel erst nach dem Bild', { flow: [L0, G0, M0, ['get', Z, 200], ['get', Z, 300]] }, true);
+  F('dasselbe Ziel mit neuem Zeitstempel', { flow: [L0, G0, M0, ['get', Z, 200], ['get', 'https://x.test/rc.php?t=2', 300]] }, true);
+  F('zwei verschiedene Ziele nach dem Bild', { flow: [L0, G0, M0, ['get', Z, 200], ['get', 'https://x.test/s2.ts', 300]] }, false);
+  F('fremde Adresse schon vor dem Bild (HLS)', { flow: [L0, G0, ['get', Z, 50], M0, ['get', Z, 200]] }, false);
+  F('Bildzeit unbekannt', { flow: [L0, G0, ['get', Z, 200]] }, false);
+  F('Ladebeginn unbekannt', { flow: [G0, M0, ['get', Z, 200]] }, false);
+  F('vor dem Bild, aber eigener Abruf kam genau dort an (Index am Dateiende)', { flow: [L0, G0, ['get', Z, 50], M0, ['final', 'https://x.test/rc.php?t=9', 120]] }, true);
+  F('… Ziel gesehen, dazu Stücke (weitergeleitete HLS-Liste)', { flow: [L0, G0, ['get', Z, 40], ['get', 'https://x.test/s0.ts', 50], M0, ['final', Z, 120]] }, false);
+  F('… eigener Abruf kam woanders an (Liste mit Bereichen einer Datei)', { flow: [L0, G0, ['get', Z, 50], M0, ['final', 'https://x.test/anders.php', 120]] }, false);
+  F('andere Qualität: frühere Weiterleitung derselben Seite belegt', { flow: [['load', 'https://cdn.test/a', 1], ['get', 'https://cdn.test/a', 2], ['meta', 'https://cdn.test/a', 5], ['get', 'https://x.test/a.php', 7], L0, G0, M0, ['get', Z, 200]] }, true);
+  F('frühere Quelle war HLS', { flow: [['load', 'https://cdn.test/a', 1], ['get', 'https://x.test/s0.ts', 3], ['meta', 'https://cdn.test/a', 5], L0, G0, M0, ['get', Z, 200]] }, false);
   t('unbelegt, von der Seite schon gespielt: Fortsetzen', { urls: seg }, (d) => d.play(), ['play']);
   t('unbelegt, nie gespielt: kein Start', { urls: seg, played: false, at: 0 }, (d) => d.play(), []);
   t('unbelegt, am Ende, Anfang nicht geladen: kein Neustart', { urls: seg, ended: true, at: 120, buf: [[100, 120]] }, (d) => d.play(), []);
