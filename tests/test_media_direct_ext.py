@@ -207,6 +207,7 @@ def switch(ctx):
     pg, f = start(ctx, 'cut1')
     if not real_tap(pg) or not until(lambda: st(f)['own'] and st(f)['own']['src'] == 'blob:' and not st(f)['own']['paused'] and st(f)['own']['t'] > 1 and st(f)['o']['paused'], 15):
         return invalid('W eigener Player läuft zuerst', st(f))
+    t0, first = time.time(), st(f)['ctl']; until(lambda: st(f)['ctl'], 10); print('MESSUNG W Wert sofort da: %s, nach %.1f s' % (bool(first), time.time() - t0))   # der Player meldet seine Werte erst, wenn der Vorrat gefüllt ist
     check('W Leseweg Hintergrund', st(f)['ctl'].endswith('hintergrund'), st(f)['ctl'])
     CUT['cut1'] = True
     f.evaluate('() => { const b = %s.querySelector(".vv"); b.currentTime = 90; }' % R)   # ungeladene Stelle → Abruf scheitert
