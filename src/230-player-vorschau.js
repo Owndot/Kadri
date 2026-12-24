@@ -557,7 +557,7 @@
       clearTimeout(pvs.again);
       const again = () => {
         if (vp !== st || !prev.classList.contains('on')) return;
-        if (dry || (M() === early) !== wasEarly) prevShow(pvs.p, t); else if (wasEarly) pvs.again = setTimeout(again, 150);
+        if (dry || (M() === early) !== wasEarly) { const tx = pvTime.textContent; prevShow(pvs.p, t); pvTime.textContent = tx; } else if (wasEarly) pvs.again = setTimeout(again, 150);
       };
       if (dry || wasEarly) pvs.again = setTimeout(again, 150);
       pvs.p = p; prev.dataset.box = img ? '1' : '';
