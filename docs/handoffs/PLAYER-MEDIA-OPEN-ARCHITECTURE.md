@@ -69,3 +69,13 @@ Die Rückgabe der Stelle beim Schließen aus 1.12.20 scheiterte auf Seiten mit S
 - Ursache: Jede unbekannte Länge galt als Live, also auch das Laden und eine kurz auf „unendlich“ stehende Seitenquelle.
 - „Live“ braucht jetzt einen Beleg: HLS-Liste ohne Ende, Kamerastrom oder ein Seitenvideo, das 3 s lang unendlich bleibt.
 - Beim Laden zeigt Kadri Länge und Stelle des Seitenvideos, ohne diese „–:––“. Es entsteht kein zusätzlicher Abruf.
+
+### Vierte Rückmeldung vom Gerät (zu 1.12.22)
+
+„Spulen nur im schon geladenen Teil“ bei einer normalen MP4. Behoben in 1.12.23 (Skript 19.35), Fälle `redir…` und `byteno` in
+`tests/test_player_touch_ext.py`:
+
+- Ursache: Die Quelle leitet weiter. Der Browser meldet den ersten Abruf unter der Startadresse, jeden weiteren Bereich unter dem
+  Ziel. Kadri hielt das Ziel für ein HLS-Stück. Deshalb ging der erste Sprung, ein späterer nicht mehr.
+- Lösung: Weiterleitung nachweisen, siehe Sicherheitsnotiz Abschnitt 6.
+- Die anonymisierte Diagnose nennt jetzt auch nach dem Schließen den letzten Player, den Beleg und den Status der Leseprobe.

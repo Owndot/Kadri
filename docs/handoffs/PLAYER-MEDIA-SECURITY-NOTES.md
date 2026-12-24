@@ -85,3 +85,16 @@ Unterlisten und Stücke eines HLS-Videos beginnen erst nach `loadstart` und blei
 **Restrisiko:** Eine Seite kann ein HLS-Stück ohne Medienendung zugleich als Startbild eintragen und den Beleg damit täuschen. Sie könnte ihr eigenes Element allerdings auch selbst verstellen. Der Beleg gehört zur offenen H2-Frage und ist **nicht freigegeben**.
 
 **Vorschaubilder (`Mp4Peek`):** Beim Spulen liest Kadri je Stelle ein Schlüsselbild (höchstens 2 MiB) über den laufenden MP4-/WebM-Leser: dieselbe festgelegte Endadresse, dieselbe Betriebsart, dieselbe Prüfung jeder Antwort. Keine neue Adresse, keine Anmeldung zusätzlich, kein natives Laden. Der Leser endet mit dem Player. Im Direktmodus lädt Kadri kein zweites Video; dort springt das große Bild mit, bei begrenzter Bedienung nur im geladenen Teil.
+
+## 6. Beleg bei Weiterleitungen (1.12.23)
+
+Eine zweite Adresse ist kein Veto, wenn einer dieser Belege vorliegt (`src/040` `elemRedirected`):
+
+| Beleg | Bedingung |
+|---|---|
+| Reihenfolge | Bildmaße der Quelle waren bekannt, bevor die erste fremde Adresse begann. Eine HLS-Liste allein ergibt kein Bild. Je Quelle ist nur ein Ziel (Origin und Pfad) erlaubt, auch bei früheren Quellen der Seite |
+| Ziel gesehen | Kadris anonymer Abruf der Quelle wurde zur selben Origin und zum selben Pfad geleitet, ein Bild ist da und es gibt insgesamt genau eine fremde Adresse |
+
+Fehlt eine Zeitangabe, bleibt die Bedienung begrenzt. Gegenproben bleiben begrenzt: HLS, getarntes HLS, weitergeleitetes HLS und HLS mit Bereichen einer einzigen Datei, auch hinter einer Weiterleitung. Kadri sendet dafür nichts zusätzlich und nutzt keine Anmeldung.
+
+**Restrisiko:** Eine Liste mit eingebettetem erstem Stück (`data:`) hätte ein Bild ohne fremden Abruf. Danach fiele sie erst mit der zweiten fremden Adresse auf. Der Beleg gehört zur offenen H2-Frage und ist **nicht freigegeben**.
