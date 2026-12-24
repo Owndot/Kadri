@@ -302,6 +302,7 @@
   function closePlayer() {
     const st = vp;
     if (!st) return;
+    keepLastPlayer(st);
     vp = null;
     // Kleines Fenster (Bild-in-Bild) gleich mitschließen – sonst bliebe es pausiert und tot stehen
     try {

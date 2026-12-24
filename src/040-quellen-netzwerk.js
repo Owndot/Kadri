@@ -184,7 +184,10 @@
   // Kein Veto sind Abrufe, die nachweislich nichts mit dem Inhalt dieses Elements zu tun haben: Startbilder (der Browser
   // meldet auch das poster-Bild mit Auslöser 'video'), Quellen anderer Videoelemente (auch in offenen Shadow-Bereichen),
   // Tonelemente – und alles, was zuletzt vor dem ersten Laden dieser Quelle begann (Unterlisten folgen immer erst danach).
-  const elemUrls = new Map(), elemSrcs = new Map(), elemPics = new Set();   // Adresse → letzter Beginn · Adresse → erstes loadstart (0: unbekannt)
+  //  Weiterleitung: Der Browser meldet den ersten Abruf unter der Adresse am Element, alle weiteren Teilbereiche derselben
+  //  Datei aber unter dem Ziel der Weiterleitung. Auch das ist kein Veto, wenn es belegt ist (elemRedirected).
+  const elemUrls = new Map(), elemSrcs = new Map(), elemPics = new Set();   // Adresse → [erster, letzter Beginn] · Adresse → erstes loadstart (0: unbekannt)
+  const elemMeta = new Map(), elemFinals = new Map();   // Adresse → erstes Bildmaß dieser Quelle · Adresse → beim eigenen Lesen gesehenes Weiterleitungsziel
   let elemOverflow = false, elemWatch = false;
   const elemNow = () => (performance.timeOrigin ? performance.timeOrigin + performance.now() : 0);
   function noteElemUrl(u, it, started) {
@@ -192,9 +195,9 @@
     const k = dashUrlKey(u);
     if (!k) return;
     const at = started > 0 ? started : elemNow() || Infinity;
-    if (elemUrls.has(k)) { elemUrls.set(k, Math.max(elemUrls.get(k), at)); return; }
+    { const w = elemUrls.get(k); if (w) { w[0] = Math.min(w[0], at); w[1] = Math.max(w[1], at); return; } }
     if (elemUrls.size >= 256) { elemOverflow = true; return; }
-    elemUrls.set(k, at);
+    elemUrls.set(k, [at, at]);
     if (!elemSrcs.has(k)) noteElems();   // solange das Element (und sein Startbild) noch da ist
   }
   // Startbild: nur wenn es genau so an einem Videoelement steht und nicht nach Liste oder Medienstück aussieht
@@ -215,18 +218,50 @@
     try { const k = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : ''; if (k && elemSrcs.size < 256 && !elemSrcs.has(k)) elemSrcs.set(k, at || 0); } catch (e) {}
   }
   ['loadstart', 'loadedmetadata'].forEach((t) => document.addEventListener(t, (e) => {
-    const v = e.target; if (v && v.tagName === 'VIDEO') noteElemSrc(v, t === 'loadstart' ? elemNow() : 0);
+    const v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+    noteElemSrc(v, t === 'loadstart' ? elemNow() : 0);
+    if (t === 'loadedmetadata' && v.videoWidth > 0) { const k = dashUrlKey(v.currentSrc || ''); if (elemSrcs.get(k) > 0 && !elemMeta.has(k)) elemMeta.set(k, elemNow()); }
   }, true));
+  function noteElemFinal(u, fin) {
+    const k = dashUrlKey(u), f = fin ? dashUrlKey(fin) : '';
+    if (k && f && f !== k && (elemFinals.has(k) || elemFinals.size < 256)) elemFinals.set(k, f);
+  }
+  // Sind die fremden Adressen nur das Weiterleitungsziel der eigenen Datei? Zwei Belege, sonst nein:
+  //  (1) Reihenfolge: Eine HLS-Liste allein ergibt nie ein Bild – das Element muss dafür vorher Stücke unter anderen Adressen
+  //      holen. Kannte es die Bildmaße, bevor die erste fremde Adresse auftauchte, steckt der Film in der Quelle selbst.
+  //      Danach darf es je Quelle genau ein Ziel (Origin und Pfad) geben. Das gilt auch für jede frühere Quelle der Seite.
+  //  (2) Ziel gesehen (Dateiindex am Ende: der Browser liest dort schon vor dem ersten Bild): Kadris eigener anonymer Abruf der
+  //      Quelle wurde dorthin weitergeleitet (gleiche Origin, gleicher Pfad; die Query trägt oft einen Zeitstempel) – auch wenn
+  //      der Server ihn dort ablehnt. Bild vorhanden und insgesamt genau eine fremde Adresse: Bei einer weitergeleiteten
+  //      HLS-Liste kämen die Stücke als weitere Adressen dazu.
+  function elemRedirected(v, cur, foreign) {
+    const path = (k) => (k || '').split('?')[0];
+    if (v.videoWidth > 0 && foreign.length === 1 && path(elemFinals.get(cur)) === path(foreign[0][0])) return true;
+    const from = Array.from(elemSrcs).filter((x) => x[1] > 0).sort((x, y) => x[1] - y[1]), goal = new Map();
+    return elemMeta.has(cur) && foreign.every(([k, at]) => {
+      const src = from.filter((x) => x[1] <= at[0]).pop(), meta = src && elemMeta.get(src[0]), to = path(k);
+      if (!meta || !(at[0] >= meta) || (goal.has(src[0]) && goal.get(src[0]) !== to)) return false;
+      goal.set(src[0], to);
+      return true;
+    });
+  }
+  let elemWhy = '';   // fester Text für die Diagnose (keine Adressen)
   function elemLoadsOneFile(v) {
+    elemWhy = 'Element nicht belegbar';
     if (!elemWatch || elemOverflow || !v || v.srcObject || v.readyState < 1 || !isFinite(v.duration)) return false;
     const cur = /^https?:/i.test(v.currentSrc || '') ? dashUrlKey(v.currentSrc) : '';
     if (!cur) return false;
     const t = mediaTypeOf(v.currentSrc);
-    if (t === 'hls' || t === 'dash') return false;
+    if (t === 'hls' || t === 'dash') { elemWhy = 'Quelle ist ' + t; return false; }
     noteElems(); noteElemSrc(v);
     const since = elemSrcs.get(cur) || 0;
-    for (const [k, at] of elemUrls) if (!elemSrcs.has(k) && !elemPics.has(k) && !(at < since)) return false;
-    return true;
+    const foreign = Array.from(elemUrls).filter(([k]) => !elemSrcs.has(k) && !elemPics.has(k));
+    const open = foreign.filter((x) => !(x[1][1] < since)), meta = elemMeta.get(cur) || 0;
+    if (!open.length) { elemWhy = 'eine Datei'; return true; }
+    const ok = elemRedirected(v, cur, foreign);
+    elemWhy = (ok ? 'eine Datei, weitergeleitet' : 'fremde Abrufe') + ' (' + open.length + ' Adressen, ' + (meta ? open.filter((x) => x[1][0] < meta).length + ' vor dem Bild' : 'Bildzeit unbekannt') +
+      (elemFinals.has(cur) ? ', Ziel gesehen' : '') + ', früher ' + (foreign.length - open.length) + ')';
+    return ok;
   }
   function seeUrl(u, arrived, it, started) {
     if (typeof u !== 'string' || u.indexOf('http') !== 0) return;
@@ -560,6 +595,7 @@
   // das Abbrechen nach 4096 Bytes beendet das Lesen, verhindert aber nicht, dass bereits gesendete Daten übertragen
   // werden. Ein vorübergehender Fehler (z. B. 503) gilt 30 s als unbelegt; nach Verdrängung aus dem Cache (257. Adresse)
   // wird dieselbe Adresse erneut geprüft.
+  let probeSaw = '';   // letzte Leseprobe für die Diagnose: nur Weg, Status und Art
   const mediaProbes = new Map();   // Schlüssel -> { p: Promise, type, at }
   const PROBE_MISS_MS = 30000;
   const PROBE_TIMEOUT_MS = 10000;
@@ -621,6 +657,8 @@
         if (timedOut || !session || !bgMediaHook()) return '';
         session.lower('anonymer Abruf');
         const b = await bgMedia(ukey, { a: 0, b: PROBE_BG_LAST }, ac ? ac.signal : undefined);
+        if (b.redirected) noteElemFinal(ukey, b.url);
+        probeSaw = 'Hintergrund HTTP ' + b.status + (b.redirected ? ' nach Weiterleitung' : '') + ' · ' + (mediaProbeType(b.bytes.subarray(0, 4096)) || 'keine Mediendaten');
         if (timedOut || !(b.status === 200 || b.status === 206)) return '';
         const type = mediaProbeType(b.bytes.subarray(0, 4096));
         if (!type) return '';
@@ -644,6 +682,7 @@
       } finally { settleProbe(res && res.url ? res.url : (res ? ukey : ''), res || null); }
       // fremder Server lehnt gerade die Anfrage mit Origin-Kopfzeile ab: so nachfragen, wie das Videoelement es täte
       if ((res.status === 401 || res.status === 403) && !m4sameOrigin(res.url || ukey)) return viaBg();
+      probeSaw = 'Seite HTTP ' + (res && res.status) + (res && res.redirected ? ' nach Weiterleitung' : '');
       if (!res || !(res.ok || res.status === 206) || !res.body || !res.body.getReader) return '';
       // H2-C: vollständige Antwort trotz Range – der kontrollierte Pfad (src/127) braucht Teilbereiche und fragt dann
       // nicht ein zweites Mal ab (src/170 startCtl, mediaProbeNoRange)
@@ -669,7 +708,7 @@
       limit = setTimeout(() => { timedOut = true; settleProbe('', null); try { if (ac) ac.abort(); } catch (e) {} resolve(''); }, PROBE_TIMEOUT_MS);
     });
     const entry = { p: null, type: undefined, at: 0 };
-    entry.p = Promise.race([run().catch(() => ''), expire])
+    entry.p = Promise.race([run().catch((e) => { probeSaw = 'Abruf gescheitert (' + ((e && e.code) || 'Netz') + ')'; return ''; }), expire])
       .then((type) => { clearTimeout(limit); entry.type = timedOut ? '' : type; entry.at = Date.now(); return entry.type; });
     // take() lief eben synchron in run(): Befund unter dem tatsächlich gesendeten Modus ablegen
     if (session && tk && tk.cred !== 'same-origin') key = probeKey(ukey, 'omit');

@@ -26,6 +26,7 @@
       if (origDriveOk(orig)) return true;
       try { return mediaSourceAllowed(orig.currentSrc) && elemLoadsOneFile(orig); } catch (e) { return false; }
     }
+    st.directNow = origFullDrive;
     // Geladener Teil um die Stelle t. „Alles geladen“ gilt nur bei einer Liste, die schon an der Adresse erkennbar ist: Tarnt
     // sich HLS als Datei, meldet Chrome 0 bis Filmende (gemessen – gezählt wird dort die Liste, nicht die Stücke), und ein
     // Sprung lüde weit entfernte Stücke nach.
