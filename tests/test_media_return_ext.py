@@ -153,7 +153,7 @@ def run(ctx, name):
             return
         if name == 'quick':   # noch während das Bild der Seite gezeigt wird: Bild wirklich oben, Leiste bedienbar
             until(lambda: st(pg)['v']['up'], 5); time.sleep(0.35)
-            s = st(pg); shot = pg.screenshot(path=os.environ.get('RET_SHOT') or None)
+            s = st(pg); shot = max((pg.screenshot() for _ in range(3)), key=len)   # (der Prüffilm blitzt jede Sekunde ein Bild lang weiß)
             hit = pg.evaluate('() => { const r = document.fullscreenElement, o = document.elementsFromPoint(200, 400).map((e) => e.id || e.tagName); return { fs: !!r, o }; }')
             check('S quick: Seitenbild sofort da, bevor der eigene Player bereit ist', s['v']['up'] and not s['v']['paused'] and not (s['w'] or {}).get('own') and len(shot) > 20000, dict(s=s, hit=hit, png=len(shot)))
             seek(pg, 90); ok = until(lambda: st(pg)['own']['t'] > 88 and st(pg)['own']['rs'] > 2 and not st(pg)['own']['paused'], 12); time.sleep(1); s = st(pg)

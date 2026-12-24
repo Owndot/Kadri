@@ -119,8 +119,8 @@ def probe_stage(ctx, pg, label, dest):
     check('U %s: genau eine anonyme Probe der Seite an A' % label, len([e for e in probe1 if e['org'] == 'page']) == 1 and
           probe1[0]['org'] == 'page' and not probe1[0]['cookies'] and not probe1[0]['auth'] and
           probe1[0]['status'] == 302, steps(probe1))
-    check('U %s: Hintergrund höchstens eine Probe an A und zwei am Ziel, je 4096 Bytes, ohne Cookies und Anmeldung' % label,
-          len(v1) <= 1 and len(v2) <= 2 and all(e['range'] == 'bytes=0-4095' and not e['cookies'] and not e['auth'] for e in v1 + v2)
+    check('U %s: Hintergrund höchstens eine Probe an A und zwei am Ziel, je 64 KiB (erster Bereich des Lesers), ohne Cookies und Anmeldung' % label,
+          len(v1) <= 1 and len(v2) <= 2 and all(e['range'] == 'bytes=0-65535' and not e['cookies'] and not e['auth'] for e in v1 + v2)
           and not any(e['org'] == 'page' and e['dest'] == 'empty' for e in S.by_tag(tv2)), steps(v1 + v2))
     pg.keyboard.press('Escape')
 
