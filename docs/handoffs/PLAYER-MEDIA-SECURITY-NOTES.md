@@ -80,7 +80,7 @@ Das ist strenger als „Spulen frei“ im Direktmodus, dort fehlt die eigene Les
 | Tonelement | Auslöser `audio`; das Element der Seite ist immer ein Videoelement |
 | früherer Abruf | zuletzt begonnen vor dem ersten `loadstart` dieser Quelle; ist der Zeitpunkt unbekannt, bleibt das Veto |
 
-Unterlisten und Stücke eines HLS-Videos beginnen erst nach `loadstart` und bleiben ein Veto. Gegenproben: natives und getarntes HLS mit Startbild und Clip (`test_player_touch_ext.py`), Stück oder Liste als Startbild ausgegeben (`h2b_native_decision_check.js`, Teil F). Ein Clip in einem losgelösten Element, der nach dem Film startet, ist nicht zuzuordnen; dort bleibt die Bedienung begrenzt.
+Unterlisten und Stücke eines HLS-Videos beginnen erst nach `loadstart` und bleiben ein Veto. Gegenproben: natives und getarntes HLS mit Startbild und Clip (`test_player_touch_ext.py`), Stück oder Liste als Startbild ausgegeben (`h2b_native_decision_check.js`, Teil F). Ein einzelner Clip in einem losgelösten Element, der erst nach dem Bild des Films startet, sperrt seit 1.12.23 nicht mehr (Abschnitt 6, Reihenfolge). Startet er früher oder sind es mehrere, bleibt die Bedienung begrenzt.
 
 **Restrisiko:** Eine Seite kann ein HLS-Stück ohne Medienendung zugleich als Startbild eintragen und den Beleg damit täuschen. Sie könnte ihr eigenes Element allerdings auch selbst verstellen. Der Beleg gehört zur offenen H2-Frage und ist **nicht freigegeben**.
 
