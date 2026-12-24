@@ -39,9 +39,33 @@
     // Spulbereich: Datei/Video = 0 … Länge. Live-Stream mit Zurückspulen (z. B. ARD live) = der Bereich, den der Stream
     // zurückhält (ab 1 min; rechts ist „live“). Sonst (reines Live) kein Spulen.
     // (hls.js gibt Live-Streams eine endliche, wachsende Länge – dort fragen, ob die Liste „live“ ist)
-    const hlsLive = () => {
-      try { const h = st.mode === 'own' && st.hls; if (!h) return false; const dt = h.latestLevelDetails || ((h.levels || [])[h.currentLevel] || {}).details; return !!(dt && dt.live); } catch (e) { return false; }
+    const hlsDetails = () => {
+      try { const h = st.mode === 'own' && st.hls; if (!h) return null; return h.latestLevelDetails || ((h.levels || [])[h.currentLevel] || {}).details || null; } catch (e) { return null; }
     };
+    const hlsLive = () => { const dt = hlsDetails(); return !!(dt && dt.live); };
+    // Länge der Anzeige: { len, live }. „Live“ nur mit Beleg – eine noch unbekannte Länge (es lädt) ist kein Live-Stream.
+    //  Eigener Player: HLS sagt es selbst (Liste ohne Ende), eine Datei ist nie live. Solange er lädt, gilt die Länge, die
+    //  das Video der Seite schon kennt. Video der Seite: Kamerastrom, oder „unendlich“ bleibt länger als LIVE_MS stehen
+    //  (manche Seiten tragen die echte Länge erst kurz nach dem Start ein).
+    const LIVE_MS = 3000, inf = { m: null, src: '', at: 0, tm: 0 };
+    const good = (x) => (isFinite(x) && x > 0 ? x : 0);
+    st.cleanup.push(() => clearTimeout(inf.tm));
+    function lenOf(m) {
+      const d = m.duration;
+      if (m === vid && st.mode === 'own') {
+        const dt = hlsDetails();
+        if (dt && dt.live) return { len: 0, live: true };
+        return { len: good(d) || (dt && good(dt.totalduration)) || good(st.expectDur) || (m.readyState < 1 ? good(orig.duration) : 0), live: false };
+      }
+      if (d !== Infinity) { inf.m = null; return { len: good(d), live: false }; }
+      if (m.srcObject) return { len: 0, live: true };
+      if (inf.m !== m || inf.src !== m.currentSrc) {
+        inf.m = m; inf.src = m.currentSrc; inf.at = Date.now();
+        clearTimeout(inf.tm); inf.tm = setTimeout(() => { if (vp === st) updateUI(); }, LIVE_MS + 50);
+      }
+      return { len: 0, live: Date.now() - inf.at >= LIVE_MS };
+    }
+    const lenText = (l) => (l.len ? fmtTime(l.len) : l.live ? 'Live' : NO_LEN);
     function seekRange(m) {
       m = m || M();
       const d = m.duration;
@@ -58,14 +82,15 @@
     // Live-Rand: wo „live“ ist – hls.js spielt Live bewusst ein paar Stücke hinter dem Ende der Liste (liveSyncPosition)
     const liveEdge = (r) => { try { const p = st.mode === 'own' && st.hls && st.hls.liveSyncPosition; if (isFinite(p) && p > r.a) return Math.min(r.b, p); } catch (e) {} return r.b; };
     // Live: wie weit hinter live („−5:30“), nah am Live-Rand „LIVE“
-    const behind = (r, t) => { const e = liveEdge(r); return e - t < 8 ? tr('LIVE') : '−' + fmtTime(e - t); };
+    const behind = (r, t) => { if (!lenOf(M()).live) return fmtTime(t); const e = liveEdge(r); return e - t < 8 ? tr('LIVE') : '−' + fmtTime(e - t); };
     function updateUI() {
       // captureStream ist ein Live-Strom, seine Uhr startet bei null.
       // Nur für die Anzeige das Original lesen. M() bleibt die Steuergrenze.
       const m = st.mode === 'capture' ? orig : M();
       const held = heldAtEnd(m);
-      const d = m.duration, c = held ? d : m.currentTime;   // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit)
-      const hasLen = isFinite(d) && d > 0 && !(m === vid && hlsLive());
+      const L = lenOf(m), d = L.len, hasLen = d > 0;
+      // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit) · eigener Player lädt noch: die Stelle, an der es weitergeht
+      const c = held ? m.duration : m === vid && st.mode === 'own' && m.readyState < 1 ? (st.bridge ? orig.currentTime : st.startTime) || 0 : m.currentTime;
       if (uiLast.len !== hasLen) { uiLast.len = hasLen; wrap.classList.toggle('nolen', !hasLen); }   // Live-Stream: keine Linie
       if (hasLen) {
         const mf = 'scaleX(' + Math.min(1, Math.max(0, c / d)).toFixed(3) + ')';
@@ -75,18 +100,18 @@
       if (uiLast.play !== pk) { uiLast.play = pk; setIcon(bPlay, P[pk]); }
       if (!wrap.classList.contains('ctl') && !st.barDrag) return;   // Leisten aus: Zeiten und Zeitleiste ruhen lassen
       const dvr = hasLen ? null : seekRange(m);   // Live mit Zurückspulen
-      const tc = dvr ? behind(dvr, c) : fmtTime(c), td = hasLen ? fmtTime(d) : 'Live';
+      const tc = dvr ? behind(dvr, c) : fmtTime(c), td = lenText(L);
       if (tc !== uiLast.cur) { uiLast.cur = tc; tCur.textContent = tc; }
       if (td !== uiLast.dur) { uiLast.dur = td; tDur.textContent = td; }
       if (!st.barDrag) {
-        const p = hasLen ? c / d : dvr ? clamp((c - dvr.a) / dvr.len, 0, 1) : 0;
+        const p = hasLen ? Math.min(1, c / d) : dvr ? clamp((c - dvr.a) / dvr.len, 0, 1) : 0;
         bar.value = String(Math.round(p * 1000));
         paintBar(p);
       }
     }
     const onMediaEv = (e) => {
       const fromOrig = e.currentTarget === orig;
-      if (onOrig() !== fromOrig) return;
+      if (onOrig() !== fromOrig) { if (fromOrig && st.mode === 'own' && vid.readyState < 1) updateUI(); return; }   // eigener Player lädt: Zeit des Seitenbilds zeigen
       if (e.type === 'waiting' && !st.bridge) spin.classList.add('on');   // (die stumme Kopie hinter dem nahtlosen Start lädt unsichtbar)
       if (e.type === 'playing' || e.type === 'canplay') spin.classList.remove('on');
       if (e.type === 'pause' && !st.swipeHold) showControls();   // (kurze Pause beim Wischen übers Video: Leisten nicht zeigen)

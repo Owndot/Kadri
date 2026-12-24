@@ -164,7 +164,7 @@
       } else {
         paintBar(p);
         tCur.textContent = r.live ? behind(r, t) : fmtTime(t);
-        if (scr.on) tDur.textContent = r.live ? tr('LIVE') : fmtTime(r.b);
+        if (scr.on) tDur.textContent = r.live && lenOf(M()).live ? tr('LIVE') : fmtTime(r.b);
       }
       bar.value = String(Math.round(p * 1000));
       barKnob.style.left = Math.round(posX(p) - 17) + 'px';
@@ -254,7 +254,7 @@
       wrap.classList.remove('thick', 'scrubx', 'zoom');
       tCur.classList.remove('g', 'vtz'); tDur.classList.remove('g', 'vtz');
       const m = M(), r = seekRange(m) || scr.r;
-      uiLast.cur = ''; uiLast.dur = ''; tDur.textContent = r && !r.live ? fmtTime(r.b) : 'Live';   // Zeiten wieder normal
+      uiLast.cur = ''; uiLast.dur = ''; tDur.textContent = r && !r.live ? fmtTime(r.b) : lenText(lenOf(m));   // Zeiten wieder normal
       if (how !== 'cancel' && vidKey() !== scr.key) { how = 'cancel'; showInd('Video hat gewechselt – Spulen abgebrochen'); }
       if (how === 'cancel' || !r) { liveEnd(true); barBack(); }
       else {
