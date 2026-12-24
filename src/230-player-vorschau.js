@@ -226,6 +226,7 @@
       if (pk.busy) return;
       pk.busy = true;
       try {
+        await new Promise((r) => setTimeout(r, 30));   // nur beim Ziehen: ein kurzer Tipp auf die Leiste lädt kein Bild
         while (vp === st && pk.p && !pk.p.dead && pk.c === st.ctl && prev.classList.contains('on')) {
           const p = pk.p, user = pk.want >= 0, k = user ? p.key(pk.want) : peekGrid();
           if (user) pk.want = -1;
@@ -533,7 +534,7 @@
       // (Diagnose: Spulen ganz ohne Bild mitzählen)
       if (pvs.t1st && !pvs.got && !prev.classList.contains('noimg')) st.prevMiss = (st.prevMiss || 0) + 1;
       pvs.t1st = 0; pvs.got = false;
-      if (pk.p) { pk.want = -1; clearTimeout(pk.tm); pk.tm = setTimeout(peekClose, 8000); }
+      if (pk.p) { pk.want = -1; pk.p.stop(); clearTimeout(pk.tm); pk.tm = setTimeout(peekClose, 8000); }
       prev.classList.remove('on', 'stale'); wrap.classList.remove('scrub');
     }
 

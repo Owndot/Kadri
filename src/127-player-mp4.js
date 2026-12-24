@@ -1424,7 +1424,9 @@
       if (lo + 1 < K.length && Math.abs(at(lo + 1) - t) < Math.abs(at(lo) - t)) lo++;
       return Math.abs(at(lo) - t) <= PEEK.far ? { t: Math.max(0, at(lo)), off: S.off[K[lo]], size: S.size[K[lo]] } : null;
     }
-    read(lo, hi) { return this.r.range(lo, hi, 0); }
+    read(lo, hi) { return this.r.range(lo, hi, this.r.epoch); }
+    // Finger weg: laufenden Bildabruf abbrechen, die Leitung gehört wieder dem Film
+    stop() { this.r.epoch++; try { if (this.r.ac) this.r.ac.abort(); } catch (e) {} }
     async bytes(k) {   // Medienfragment mit genau diesem Bild an der Stelle 2·n
       const c = this.c, at = 2 * this.n, P = { boxes: 0, samples: 0 };
       if (c.info.webm) return this.webm(k.seg, at);
@@ -1522,6 +1524,7 @@
         this.fails = 0;
         return this.live() && this.v.readyState >= 2 && this.v.videoWidth > 0;
       } catch (e) {
+        if (e && e.kind === 'abort') return false;
         if (++this.fails >= 3 || e && (e.kind === 'mse' || e.kind === 'changed')) this.close();
         return false;
       }

@@ -276,6 +276,9 @@ def thumbs(ctx, name):
         direct = CASES[name][1]
         until(lambda: (st(pg)['direct'] if direct else st(pg)['rs'] > 2 and not st(pg)['up']), 25); time.sleep(1.5)
         show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
+        if name == 'mp4':   # kurzer Tipp in den geladenen Teil: kein Abruf für ein Bild, das niemand sieht
+            k = len(LOG); f.tap(X(6), y); time.sleep(1); tiny = [e['range'] for e in LOG[k:] if e['range'] and int(e['range'][6:].split('-')[1] or 1e9) - int(e['range'][6:].split('-')[0]) < 4000]
+            check('V mp4: Tipp auf die Leiste lädt kein Vorschaubild', not tiny, tiny); show_ctl(pg)
         n0 = len(LOG); f.ev('touchStart', X(4), y); res = []
         for t in (25, 65, 105, 45):
             f.ev('touchMove', X(t), y); t0 = time.time()
