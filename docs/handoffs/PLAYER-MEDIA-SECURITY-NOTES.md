@@ -68,3 +68,20 @@ Das ist strenger als „Spulen frei“ im Direktmodus, dort fehlt die eigene Les
 **Seitenbild beim Öffnen:** Bis der eigene Player bereit ist, zeigt Kadri bei nicht spiegelbaren Quellen das laufende Element der Seite. Kadri startet und verstellt es dabei nicht, es entstehen keine zusätzlichen Abrufe des Elements.
 
 **Hintergrundleser:** Die Typprobe über den Hintergrund liest 64 KiB statt 4 KiB, und ihre Antwort dient als erster Bereich des Lesers. Damit entfällt ein Abruf. Ihre Verwendung ist auf denselben Öffnungsvorgang, einmal und zehn Sekunden begrenzt. Alle Grenzen aus Abschnitt 3 gelten unverändert.
+
+## 5. Beleg „lädt genau eine Datei“ und Vorschaubilder (1.12.21)
+
+**Beleg:** Bis 1.12.20 war jede fremde Adresse mit Auslöser `video` ein Veto. Der Browser meldet so aber auch Startbilder (`poster`) und Vorschauclips. Folge: Spulsperre im Direktmodus und keine Rückgabe der Stelle beim Schließen, obwohl kein HLS im Spiel war. Kein Veto sind jetzt nur:
+
+| Abruf | Bedingung |
+|---|---|
+| Startbild | steht genau so als `poster` an einem Videoelement und endet nicht wie eine Liste oder ein Medienstück |
+| Quelle eines anderen Videoelements | wie bisher, jetzt auch in offenen Shadow-Bereichen |
+| Tonelement | Auslöser `audio`; das Element der Seite ist immer ein Videoelement |
+| früherer Abruf | zuletzt begonnen vor dem ersten `loadstart` dieser Quelle; ist der Zeitpunkt unbekannt, bleibt das Veto |
+
+Unterlisten und Stücke eines HLS-Videos beginnen erst nach `loadstart` und bleiben ein Veto. Gegenproben: natives und getarntes HLS mit Startbild und Clip (`test_player_touch_ext.py`), Stück oder Liste als Startbild ausgegeben (`h2b_native_decision_check.js`, Teil F). Ein Clip in einem losgelösten Element, der nach dem Film startet, ist nicht zuzuordnen; dort bleibt die Bedienung begrenzt.
+
+**Restrisiko:** Eine Seite kann ein HLS-Stück ohne Medienendung zugleich als Startbild eintragen und den Beleg damit täuschen. Sie könnte ihr eigenes Element allerdings auch selbst verstellen. Der Beleg gehört zur offenen H2-Frage und ist **nicht freigegeben**.
+
+**Vorschaubilder (`Mp4Peek`):** Beim Spulen liest Kadri je Stelle ein Schlüsselbild (höchstens 2 MiB) über den laufenden MP4-/WebM-Leser: dieselbe festgelegte Endadresse, dieselbe Betriebsart, dieselbe Prüfung jeder Antwort. Keine neue Adresse, keine Anmeldung zusätzlich, kein natives Laden. Der Leser endet mit dem Player. Im Direktmodus lädt Kadri kein zweites Video; dort springt das große Bild mit, bei begrenzter Bedienung nur im geladenen Teil.

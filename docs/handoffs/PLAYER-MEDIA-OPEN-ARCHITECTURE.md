@@ -48,3 +48,15 @@ Der Player öffnet sich jetzt auf den vorher gescheiterten Seiten. Gemeldet wurd
 Messung mit 200 ms Netzlaufzeit je Anfrage in Desktop-Chromium: erstes bewegtes Bild vorher nach 2,1 bis 2,3 s, jetzt nach wenigen Millisekunden. Programm: `tests/test_media_return_ext.py`. Android und Vivaldi wurden nicht gemessen.
 
 Bei nativem HLS bleibt die Seite nach dem Schließen stehen. Ein Sprung dort gehört zu A2 und ist nicht entschieden.
+
+### Zweite Rückmeldung vom Gerät (zu 1.12.20)
+
+Behoben in 1.12.21 (Skript 19.33), Programm `tests/test_player_touch_ext.py`:
+
+| Mangel | Ursache | Lösung |
+|---|---|---|
+| „Spulen nur im schon geladenen Teil“ | Startbild oder Vorschauclip der Seite galt als HLS-Hinweis | engerer Beleg, siehe Sicherheitsnotiz Abschnitt 5 |
+| Bild läuft, Bedienung erscheint beim Tippen nicht | Fehlerbild nachgestellt: Scheitert beim Vollbild das Anheben des Seitenvideos, bleibt die Bedienung unter der Vollbildfläche. Ob das auf dem Gerät der Auslöser war, ist nicht belegt | Ebenen getrennt anheben, Wächter, Tipp auf die Fläche holt die Bedienung zurück |
+| keine Vorschaubilder beim Spulen | MP4, WebM und Direktmodus zeigten nur schon gesehene Stellen | ein Schlüsselbild je Stelle, im Direktmodus springt das große Bild mit |
+
+Die Rückgabe der Stelle beim Schließen aus 1.12.20 scheiterte auf Seiten mit Startbild an demselben Beleg. Der Test von 1.12.20 hatte kein Startbild.
