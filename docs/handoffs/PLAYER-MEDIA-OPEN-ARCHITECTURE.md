@@ -1,0 +1,37 @@
+# Offene Architekturaufgaben: Direktmodus und Medienleser
+
+Grundlage: `PLAYER-MEDIA-COMPATIBILITY.md` und `PLAYER-MEDIA-SECURITY-NOTES.md`, Produktstand 1.12.19 (`494ebe3`).
+
+## Entscheidung des Product Owners
+
+- 1.12.19 bleibt für die kontrollierte praktische Erprobung unverändert.
+- **Die Abschwächung von H2 im Direktmodus ist weder dauerhaft akzeptiert noch sicherheitstechnisch freigegeben.**
+- Über weitere Einschränkungen wird erst nach der Bewertung auf dem Gerät entschieden.
+- Bis dahin keine Produktänderungen und keine erneute Gesamtregression. Alle Freigabesperren bleiben bestehen.
+
+## Aufgaben
+
+Alle vier sind offen. Die Ansätze sind Vorschläge, keine Festlegung.
+
+### A1 · Sichere vollständige Bedienung des Originalvideos
+- **Stand:** Kadri bedient das Element der Seite. Bei „Spulen frei“ mit Netzadresse stützt sich das auf den Laufzeitbeleg `elemLoadsOneFile`, der schwächer ist als die H2-Garantie. Im begrenzten Modus fehlen weite Sprünge. Auch Fortsetzen und Tempo können die Seite weiterladen lassen.
+- **Zu klären:** Welche Bedienung am Original gilt als kontrolliert, und welcher Beleg reicht dafür?
+- **Erledigt, wenn:** für jede Bedienhandlung feststeht, welche nativen Abrufe sie auslösen darf, und ein Prüfer das am Server nachweist.
+
+### A2 · Freies Spulen ohne unkontrollierte native Folgeabrufe
+- **Stand:** Ein Sprung löst einen nativen Bereichsabruf an der schon geladenen Adresse aus. Antwort und neue Weiterleitungen kann Kadri nicht prüfen. HLS mit Selbstbezug (Klasse N6/N7) ist nicht ausgeschlossen und auf Android nicht gemessen.
+- **Ansätze:** mehr Quellen im eigenen Player lesen; Medienabrufe des Tabs während des Direktmodus auf die bekannte Adresse eingrenzen (hilft nicht gegen Selbstbezug und kann andere Medien der Seite stören); sonst nur im geladenen Teil spulen.
+- **Erledigt, wenn:** N1 bis N8 auch bei Sprüngen im Direktmodus null ungeprüfte Folgeabrufe zeigen oder freies Spulen dort entfällt.
+
+### A3 · Schutz des Hintergrundabrufs vor privaten Netzwerkzielen
+- **Stand:** Lokale Namen und private IP-Adressen sind gesperrt, auch nach Weiterleitungen. Ein öffentlicher Name, der im DNS auf eine private IP-Adresse zeigt, wird nicht erkannt. Das betrifft alle Hintergrundabrufe, nicht nur `media-range`.
+- **Ansätze:** prüfen, ob der Browser die aufgelöste Adresse vor dem Senden bereitstellt oder solche Ziele selbst sperrt; Verhalten auf Android messen. Eine Prüfung erst nach der Antwort verhindert den Abruf nicht.
+- **Erledigt, wenn:** ein Prüfer mit umgelenktem DNS null Anfragen am privaten Ziel zeigt oder die verbleibende Grenze ausdrücklich entschieden ist.
+
+### A4 · Unabhängige Bewertung der anonymen Wiederholungslogik
+- **Stand:** Nach fehlgeschlagenem Lesen durch die Seite fragt der Hintergrund anonym nach, nach HTTP 401 oder 403 nur bei fremder Origin. Neu gegenüber H1 ist der anonyme Ersatz eines Seitenabrufs, der an der eigenen Origin mit Sitzung begann.
+- **Zu prüfen:** Vereinbarkeit mit dem H1-Vertrag, Umgang mit einer ausdrücklichen Ablehnung des Servers, Anzahl der Nachfragen, Referer und fehlende `Origin`-Kopfzeile.
+- **Erledigt, wenn:** eine Stelle, die den Code nicht entwickelt hat, ein schriftliches Urteil vorlegt. Die bisherige Bewertung stammt vom Entwickler selbst.
+
+## Rückmeldung aus der Erprobung
+Hilfreich je Seite: eigener Player oder Direktmodus, Spulen frei oder begrenzt, dazu die anonymisierte Diagnose (Zeilen „Leseweg“ und „Direktmodus“).
