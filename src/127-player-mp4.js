@@ -40,7 +40,7 @@
   const MP4C = Object.freeze({
     head: 64 << 10, range: 2 << 20, moov: 16 << 20, samples: 1000000, sample: 4 << 20, frag: 16 << 20, seg: 8 << 20,
     tail: 256 << 10, tops: 12, kids: 4096, boxes: 50000, tracks: 16, runs: 64, gap: 32 << 10, total: 2 ** 40, duration: 864000,
-    ahead: 24, behind: 12, timeout: 15000, retries: 2, retryBudget: 8, scanStep: 32, segSec: 2, edit: 60,
+    ahead: 24, ease: 6, behind: 12, timeout: 15000, retries: 2, retryBudget: 8, scanStep: 32, segSec: 2, edit: 60,
   });
   const M4_TOP = ['ftyp', 'moov', 'mdat', 'free', 'skip', 'wide', 'uuid', 'moof', 'sidx', 'mfra', 'styp', 'emsg', 'prft', 'meta', 'pdin'];
   const M4_FRAG_TOP = ['styp', 'sidx', 'emsg', 'prft', 'free', 'skip', 'moof', 'mdat'];
@@ -885,7 +885,7 @@
       this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
-      this.startedAt = 0; this.ownSeek = null; this.stuck = 0; this.hold = false; this.listed = false;
+      this.startedAt = 0; this.ownSeek = null; this.stuck = 0; this.hold = false; this.soft = false; this.listed = false;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
@@ -1316,6 +1316,9 @@
       this.hold = on;
       if (on) { this.epoch++; try { if (this.ac) this.ac.abort(); } catch (e) {} } else this.pump();
     }
+    // Erster Vorrat an Vorschaubildern (src/230): kurz nicht so weit vorausladen. Nichts wird abgebrochen, und unter MP4C.ease
+    // Sekunden Vorrat lädt der Film immer weiter.
+    ease(on) { if (this.dead || this.soft === !!on) return; this.soft = !!on; if (!on) this.pump(); }
     async pump() {
       if (this.busy || this.dead || !this.sb || this.hold) return;
       this.busy = true;
@@ -1333,7 +1336,7 @@
           const t = this.v.currentTime, ahead = this.ahead(t), bt = this.bufferedTotal();
           this.stats.maxAhead = Math.max(this.stats.maxAhead, Math.round(ahead * 10) / 10);
           this.stats.maxBuffered = Math.max(this.stats.maxBuffered, Math.round(bt * 10) / 10);
-          if (ahead >= MP4C.ahead) break;
+          if (ahead >= (this.soft ? MP4C.ease : MP4C.ahead)) break;
           const p = ahead ? t + ahead : t;
           if (this.misplaced(p)) { this.seekTo = p; continue; }
           const buf = await this.next(ep);

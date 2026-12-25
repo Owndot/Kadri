@@ -5,6 +5,8 @@
     //  2) dann genau ein Schlüsselbild der Fingerstelle (src/128, wenige KB, bis zu drei Abrufe nebeneinander); der Film hält seine
     //     Abrufe so lange an, wenn er weit genug vorausgeladen ist
     //  3) läuft der Film ruhig, kommt im Hintergrund ein Raster über die ganze Länge dazu – erst grob, dann feiner
+    //  4) gibt es denselben Film in einer kleineren Fassung, kommen die Bilder von dort („zweites Video“, nur zum Nachsehen): der Film
+    //     bleibt in voller Qualität, ein Vorschaubild kostet nur einen Bruchteil und ist entsprechend schneller da
     // Wo src/128 nicht passt (verschlüsselte oder andere Streams, Userscript mit nativem Laden): ein zweites, stummes Video in der
     // kleinsten Qualität springt an die Fingerstelle.
     const pv = document.createElement('video');
@@ -18,7 +20,7 @@
     const pvTime = h('b', { class: 'g' }, '0:00');   // im Glas des Designs (Glas/Schlicht)
     const prev = h('div', { class: 'vprev', 'aria-hidden': 'true' }, pvBox, pvTime);
     wrap.append(prev);
-    const pvs = { key: '', src: '', hls: null, want: -1, lastWant: -1, busy: false, kind: '', grid: [], gridOn: false, autoGrid: false, userDone: false };
+    const pvs = { key: '', src: '', hls: null, want: -1, lastWant: -1, busy: false, kind: '', grid: [], gridOn: false, autoGrid: false, userDone: false, lv: 0 };
     const thumbs = new Map();   // Zeit-Fach -> { c: kleines Bild, t: genaue Zeit }
     let bucket = 0;             // Fachbreite in Sekunden (≈ Länge / 300), einmal pro Video festgelegt
     const bucketFor = () => {
@@ -29,7 +31,7 @@
       if (pvs.hls) { try { pvs.hls.destroy(); } catch (e) {} }
       // (mitten im Ziehen bleibt die Fingerstelle gemerkt – sonst gälte danach ein Bild vom Filmanfang als das passende)
       pvs.hls = null; pvs.src = ''; pvs.key = ''; pvs.want = -1; if (!prev.classList.contains('on')) pvs.lastWant = -1; pvs.busy = false; pvs.grid = []; pvs.gridOn = false; pvs.userDone = false;
-      pvs.reloaded = false; pvs.loadAt = 0;
+      pvs.reloaded = false; pvs.loadAt = 0; pvs.lv = 0;
       clearInterval(pvs.wd); clearTimeout(pvs.settle); pvs.target = -1; pvs.retried = -1;
       // gemerkte Bilder gehören zum Video, nicht zur Quelle der Vorschau – sie bleiben (auch bei anderer Qualität)
       prev.classList.remove('img', 'live');
@@ -108,7 +110,8 @@
         hp.on(Hls.Events.MANIFEST_PARSED, () => {
           if (!activePreview()) return;
           if (!pruneHlsLevels(hp, allowed)) { unavailable(); return; }
-          hp.loadLevel = 0;
+          pvs.lv = pvs.full ? 0 : hlsPicLevel(hp.levels);
+          hp.loadLevel = pvs.lv;
           hp.startLoad();
         });
         // Zuerst nur die Stückliste der kleinsten Stufe; das Video dazu (ganze Stücke) erst, wenn Einzelbilder hier nicht gehen
@@ -127,9 +130,17 @@
       }
       return true;
     }
-    function thumbDims(v) {   // 176 breit, sehr hohe Bilder schmaler – das Seitenverhältnis bleibt immer das des Videos
-      const w = Math.min(176, 320 * v.videoWidth / v.videoHeight);
-      return [Math.max(16, Math.round(w)), Math.max(16, Math.round(w * v.videoHeight / v.videoWidth))];
+    // So scharf, wie der Kasten es auf einem Handy braucht (nie größer als das Video), so viele, wie das Gerät gut verträgt.
+    // long: längste Seite · bytes: Obergrenze für alle gemerkten Bilder zusammen
+    const THUMB = (() => {
+      let m = 0;
+      try { m = navigator.deviceMemory || 0; } catch (e) {}
+      return FF_MOBILE || m && m < 4 ? { long: 208, bytes: 16e6 } : m >= 8 ? { long: 400, bytes: 56e6 } : { long: 320, bytes: 32e6 };
+    })();
+    function thumbDims(v) {   // das Seitenverhältnis bleibt immer das des Videos
+      const w = v.videoWidth, hh = v.videoHeight, L = THUMB.long;
+      const k = Math.min(1, L / Math.max(w, hh), Math.sqrt(L * L * 9 / 16 / (w * hh)));
+      return [Math.max(16, Math.round(w * k)), Math.max(16, Math.round(hh * k))];
     }
     // aktuelles Bild eines Videos merken (Vorschau-Video oder – kostenlos – das laufende Video selbst)
     function snap(v, when) {
@@ -139,12 +150,11 @@
       const d = thumbDims(v);
       const c = document.createElement('canvas');
       c.width = d[0]; c.height = d[1];
-      try { c.getContext('2d').drawImage(v, 0, 0, d[0], d[1]); } catch (e) { return null; }
+      try { const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; g.drawImage(v, 0, 0, d[0], d[1]); } catch (e) { return null; }
       const k = Math.round(tt / bucketFor());
       thumbs.delete(k); thumbs.set(k, { c: c, t: tt });
-      // höchstens ~16 MB Bilder (je Bild Breite × Höhe × 4 Byte – Hochkant-Videos haben größere Bilder, also weniger davon).
-      // Zu viele: das Bild mit den nächsten Nachbarn entfällt (die ganze Länge bleibt abgedeckt), nicht das älteste
-      thumbMost = Math.max(64, Math.min(180, Math.floor(16e6 / (d[0] * d[1] * 4))));
+      // Höchstens THUMB.bytes Bilder (je Bild Breite × Höhe × 4 Byte). Zu viele: das Bild mit den nächsten Nachbarn entfällt (die ganze Länge bleibt abgedeckt), nicht das älteste
+      thumbMost = Math.max(64, Math.min(200, Math.floor(THUMB.bytes / (d[0] * d[1] * 4))));
       while (thumbs.size > thumbMost) {
         const L = Array.from(thumbs.keys()).sort((a, b) => a - b);
         let worst = 1, gap = Infinity;
@@ -217,7 +227,7 @@
       try { pvcx.drawImage(c, 0, 0); } catch (e) { return; }
       prev.dataset.t = String(Math.round(t * 10) / 10);
       prev.classList.add('img');
-      st.prevWhy = st.mode === 'own' ? 'Bilder' : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
+      st.prevWhy = st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
       staleCheck();
       if (!prev.classList.contains('img')) return;
       if (pvs.t1st && !pvs.got) { pvs.got = true; st.prevFirst = Date.now() - pvs.t1st; }   // (Diagnose: wie lange bis zum ersten Bild)
@@ -230,7 +240,10 @@
     function staleCheck() {
       const c = prev.classList, off = pvs.shownT == null || pvs.lastWant < 0 || pvs.shownT === pvs.keyT ? 0 : Math.abs(pvs.shownT - pvs.lastWant);
       if (off > nearSpan() && !c.contains('live')) c.remove('img');
-      c.toggle('stale', c.contains('img') && off > Math.max(1.5, bucketFor() * 1.5));
+      // Solange der Finger zieht, bleibt ein Bild aus unmittelbarer Nähe hell (sonst flackert es bei jedem Schritt); liegt er, zeigt das
+      // Abdunkeln, dass das genaue Bild noch kommt
+      const moving = performance.now() - pk.moved < 90;
+      c.toggle('stale', c.contains('img') && off > Math.max(moving ? 4 : 1.5, bucketFor() * (moving ? 2 : 1.5)));
     }
     // Kommt an der Fingerstelle überhaupt noch ein Bild? Sonst kein Ladefeld, nur schon Gesehenes oder die Zeit
     function noPics(peek, key) {
@@ -243,7 +256,8 @@
     // ----- Einzelbilder (src/128): Fingerstelle zuerst, dann das Raster -----
     // src: Bildquelle (Mp4Peek/HlsPeek) · view: Anzeige-Element, nur solange gebraucht (Handys haben wenige Decoder)
     const pk = { src: null, of: null, no: false, v: null, view: null, views: 0, jobs: new Map(), ready: [], now: '', at: new Map(), want: -1, moved: 0, last: 0, busy: false,
-      tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', sideSrc: '', hold: null, holdTm: 0 };
+      tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', sideSrc: '', hold: null, holdTm: 0,
+      vel: 0, wantAt: 0, size: 0, small: null, smallFor: '', smallBad: [] };
     const netInfo = () => {
       try { const c = navigator.connection; if (c) return { save: !!c.saveData, slow: /2g$/.test(c.effectiveType || ''), wifi: c.type === 'wifi' || c.type === 'ethernet' }; } catch (e) {}
       return { save: false, slow: false, wifi: false };
@@ -265,6 +279,7 @@
       if (pk.src instanceof HlsPeek) pk.src.dead = true;
       peekDrop();
       if (pk.side) pk.side.close();
+      if (pk.small) pk.small.close();
     });
     // Stream: Stückliste der kleinsten Stufe (Vorschau-Instanz) – bis sie da ist, die der laufenden Stufe des Films
     const hlsPeekable = (d) => !pk.no && !FF_MOBILE && PeekView.can() && HlsPeek.can(d);
@@ -272,15 +287,25 @@
     function hlsList(low) {
       if (pk.no) return null;
       const L = (st.hls && st.hls.levels) || [], P = (pvs.hls && pvs.hls.levels) || [];
-      if (P[0] && P[0].details && hlsPeekable(P[0].details)) return P[0].details;
+      const p0 = P[pvs.lv] || P[0];
+      if (p0 && p0.details && hlsPeekable(p0.details)) return p0.details;
       const l = L.find((x) => x.details && hlsPeekable(x.details));
       return l && (!low || L.length === 1) ? l.details : null;
     }
     const hlsRate = (d) => { const l = ((st.hls && st.hls.levels) || []).concat((pvs.hls && pvs.hls.levels) || []).find((x) => x.details === d); return (l && l.bitrate) || 0; };
+    // Stufe für die Bilder: die kleinste, die für den Kasten reicht (ab 240 Zeilen, höchstens 900 kbit/s). Langsame Leitung oder
+    // Datensparen: die kleinste überhaupt
+    function hlsPicLevel(L) {
+      const n = netInfo(), bw = (st.hls && st.hls.bandwidthEstimate) || 0;
+      if (n.save || n.slow || bw && bw < 2e6) return 0;
+      const i = L.findIndex((l) => Math.min(l.width || 0, l.height || 0) >= 240);
+      return i > 0 && L[i].bitrate <= 9e5 ? i : 0;
+    }
     function hlsFull() {
       if (pvs.full || !pvs.hls) return;
       pvs.full = true;
       if (pk.src instanceof HlsPeek) peekDrop();
+      if (pvs.lv) { pvs.lv = 0; pvs.hls.loadLevel = 0; }   // hier lädt hls.js ganze Stücke: dann doch die kleinste Stufe
       pvs.hls.attachMedia(pv);
       if (prev.classList.contains('on') && pvs.lastWant >= 0) prevSeek(pvs.lastWant);
     }
@@ -322,12 +347,62 @@
         } else if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant);
       });
     }
+    // Eigener Player: „zweites Video“ nur für die Bilder – dieselbe Aufnahme in einer kleineren Fassung. Woher? Nur, was nachweislich zu
+    // genau diesem Element gehört: Kadris Qualitätsliste, die <source>-Kinder des Elements mit Größenangabe, bei Facebook/Instagram die
+    // Dateien derselben Video-Kennung. Nie geraten, nie aus der Nähe auf der Seite. Gelesen wird nur ihr Inhaltsverzeichnis und danach einzelne Bilder, immer anonym, über denselben
+    // geprüften Leser; der Film selbst bleibt in seiner Qualität. Andere Länge oder andere Form = anderes Video: nie verwendet.
+    function smallFile() {
+      const c = st.ctl, cur = Math.min(vid.videoWidth, vid.videoHeight);
+      if (st.mode !== 'own' || !c || c.dead || !Mp4Peek.can(c) || !cur || !(c.duration > 0)) return '';
+      // Lohnt es sich? Das zweite Inhaltsverzeichnis (rund 450 Byte je Filmsekunde) muss weniger kosten als 15 Bilder der großen Datei
+      const k = pk.of === c && pk.src && !pk.src.dead && pk.src.key(c.duration / 2), pic = k && k.size || c.total / c.duration * 0.3;
+      if (pic < 3e4 || c.duration * 450 > 15 * pic) return '';
+      const L = st.sources.map((u) => ({ u: u, res: st.srcRes[u] || 0 }));
+      if (srcOf(orig) && (st.sources.indexOf(srcOf(orig)) >= 0)) Array.from(orig.querySelectorAll('source[src]')).slice(0, 16).forEach((s) => {
+        L.push({ u: s.src, res: mediaHeight(s.getAttribute('size') || s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label') || s.getAttribute('data-quality')) || 0 });
+      });
+      if (META) { try { assetFiles(orig).forEach((x) => L.push({ u: x.u, res: x.res })); } catch (e) {} }
+      return (L.filter((x) => x.u !== st.cur && /^https?:/i.test(x.u) && !PLAYLIST_RE.test(x.u) && x.res >= 240 && x.res <= cur * 0.75 && pk.smallBad.indexOf(x.u) < 0 && playbackAllowed(x.u))
+        .sort((a, b) => a.res - b.res)[0] || {}).u || '';
+    }
+    function smallDrop(bad) {
+      const s = pk.small;
+      if (!s) return;
+      if (bad) pk.smallBad.push(s.url);
+      pk.small = null; pk.smallFor = '';
+      if (pk.of === s) peekDrop();
+      s.close();
+    }
+    function smallOpen() {   // → true, solange gerade geöffnet wird
+      if (netInfo().save) return false;
+      const id = st.cur + '|' + st.sourceRevision;
+      if (pk.small && (pk.smallFor !== id || pk.small.dead)) smallDrop(pk.small.dead);
+      if (pk.small) return !pk.small.listed;
+      const u = smallFile();
+      if (!u) return false;
+      pk.smallFor = id;
+      const same = () => vp === st && st.mode === 'own' && pk.small === c && pk.smallFor === st.cur + '|' + st.sourceRevision;
+      const c = new Mp4Ctl(document.createElement('video'), u, { allowed: (x) => same() && playbackAllowed(u) && playbackAllowed(x), anonOnly: true, picsOnly: true, bg: bgFirst(u), noteBg: () => noteBgOrigin(u) });
+      pk.small = c;
+      c.openList().then((ok) => {
+        if (!same()) { if (pk.small === c) smallDrop(false); return; }
+        if (!ok || !(Math.abs(c.duration - M().duration) <= 1)) smallDrop(true);
+      });
+      return true;
+    }
+    function smallNow() {
+      const s = pk.small;
+      return s && !s.dead && s.listed && pk.smallFor === st.cur + '|' + st.sourceRevision && Mp4Peek.can(s) ? s : null;
+    }
     function peekOf() {
       if (FF_MOBILE || !PeekView.can()) return null;
       let of = null;
       if (st.mode === 'own') {
-        if (st.ctl) of = Mp4Peek.can(st.ctl) ? st.ctl : null;
-        else if (st.hls && !pvs.full) { of = hlsList(); if (!of || of !== (pvs.hls && pvs.hls.levels[0] || {}).details && st.hls.levels.length > 1) prevLoad(); }
+        if (st.ctl) {
+          of = Mp4Peek.can(st.ctl) ? st.ctl : null;
+          of = of && smallNow() || of;
+        }
+        else if (st.hls && !pvs.full) { of = hlsList(); if (!of || of !== (pvs.hls && (pvs.hls.levels[pvs.lv] || pvs.hls.levels[0]) || {}).details && st.hls.levels.length > 1) prevLoad(); }
       } else if (M() !== early) { sideOpen(); of = pk.side && pk.sideSrc === srcOf(orig) && Mp4Peek.can(pk.side) ? pk.side : null; }
       if (!of) { if (pk.src) peekDrop(); return null; }
       if (pk.of !== of) {
@@ -346,13 +421,28 @@
     const keyHave = (k) => thumbAt(keyTime(k));
     const keyBusy = (k) => pk.jobs.has(k.id) || pk.now === k.id || pk.ready.some((x) => x.k.id === k.id);
     function peekWant(t) {
-      if (Math.abs(t - pk.want) > 0.05 || pk.want < 0) pk.moved = performance.now();
+      const now = performance.now();
+      if (Math.abs(t - pk.want) > 0.05 || pk.want < 0) {   // Tempo des Fingers (Filmsekunden je Sekunde, geglättet)
+        const dt = now - pk.wantAt, v = pk.want >= 0 && dt > 4 && dt < 250 ? (t - pk.want) / dt * 1000 : 0;
+        pk.vel = pk.vel * v > 0 ? pk.vel * 0.5 + v * 0.5 : v;
+        pk.moved = pk.wantAt = now;
+      }
       pk.want = t; pk.tries = 0;
       clearTimeout(pk.feed);
       pk.feed = setTimeout(peekFeed, prev.classList.contains('on') ? 0 : 30);   // ein kurzer Tipp auf die Leiste lädt kein Bild
     }
-    // Was als Nächstes laden? Beim Ziehen höchstens zwei Bilder zugleich, damit laufend welche ankommen; liegt der Finger still, sofort
-    // das richtige – ist kein Platz, weicht der am weitesten entfernte Abruf.
+    // Was als Nächstes laden? Beim Ziehen das Bild der Stelle, an der der Finger sein wird, wenn es ankommt (Tempo × bisherige Ladezeit) –
+    // auf guter Leitung bis zu vier zugleich, sonst zwei, damit laufend welche ankommen. Liegt der Finger still, sofort das richtige;
+    // ist kein Platz, weicht der am weitesten entfernte Abruf. Danach die Nachbarn für die Feinsuche, dann das Raster ringsum.
+    const swift = () => pk.got > 0 && pk.took < (pk.size < 4e4 ? 450 : 260);   // (kleine Bilder: es wartet nur die Laufzeit, nicht die Leitung)
+    function nextTo(t) {
+      const d = M().duration, step = Math.max(2, d / Math.max(200, bar.clientWidth || 340) * 4);
+      for (let i = 1; i <= 4; i++) for (const s of pk.vel < 0 ? [-i, i] : [i, -i]) {
+        const x = t + s * step, k = x >= 0 && x < d ? pk.src.key(x) : null;
+        if (k && !keyHave(k) && !keyBusy(k)) return k;
+      }
+      return null;
+    }
     function peekFeed() {
       clearTimeout(pk.feed);
       const src = pk.src;
@@ -361,21 +451,30 @@
       const now = performance.now(), rest = now - pk.moved > 90, t = pvs.lastWant, k = src.key(t);
       if (!k) return;
       pvs.keyT = keyTime(k);
+      const most = swift() ? 4 : 2;
+      if (!rest) {
+        if (keyHave(k)) { const n = nearest(t); if (n && better(n[1])) paint(n[0], n[1]); }
+        staleCheck();
+        if (pk.jobs.size < most && now - pk.last > (most > 2 ? 40 : 110)) {
+          const d = M().duration, x = Math.min(d - 0.1, Math.max(0, t + pk.vel * Math.min(0.7, (pk.took || 250) / 1000 + 0.05))), a = src.key(x);
+          const g = a && !keyHave(a) && !keyBusy(a) ? a : !keyHave(k) && !keyBusy(k) ? k : null;
+          if (g) peekLoad(g, g === k);
+        }
+        again(most > 2 ? 30 : 60);
+        return;
+      }
+      staleCheck();
       if (!keyHave(k) && !keyBusy(k)) {
         if (pk.tries >= 4) { boxOff(); return; }
-        if (rest || pk.jobs.size < 2 && now - pk.last > 110) {
-          // Langsame Leitung und der Finger liegt: was weit weg liegt, macht Platz für das eine Bild, auf das man wartet
-          const L = Array.from(pk.jobs.values()).sort((a, b) => Math.abs(b.k.t - t) - Math.abs(a.k.t - t)), slow = rest && (!pk.got || pk.took > 500);
-          L.forEach((j, i) => { if (slow ? Math.abs(j.k.t - t) > (M().duration || 0) * 0.04 : L.length >= 3 && !i) { j.r.halt(); pk.jobs.delete(j.k.id); } });
-          peekLoad(k, true);
-        }
-        if (!rest) again(60);
+        // Langsame Leitung: was weit weg liegt, macht Platz für das eine Bild, auf das man wartet
+        const L = Array.from(pk.jobs.values()).sort((a, b) => Math.abs(b.k.t - t) - Math.abs(a.k.t - t)), slow = !pk.got || pk.took > 500;
+        L.forEach((j, i) => { if (slow ? Math.abs(j.k.t - t) > (M().duration || 0) * 0.04 : i < L.length - 2) { j.r.halt(); pk.jobs.delete(j.k.id); } });
+        peekLoad(k, true);
         return;
       }
       if (keyHave(k)) { const n = nearest(t); if (n && better(n[1])) paint(n[0], n[1]); staleCheck(); }
-      if (!rest) { again(100); return; }
-      // Finger liegt, sein Bild ist da: das Raster rund um die Stelle füllen
-      if (keyHave(k) && pk.jobs.size < 2 && !netInfo().save) { const g = gridNext(t); if (g) { peekLoad(g, false); again(0); } }
+      // Finger liegt, sein Bild ist da: die Nachbarn und dann das Raster rund um die Stelle füllen
+      if (keyHave(k) && pk.jobs.size < (most > 2 ? 3 : 2) && !netInfo().save) { const g = nextTo(t) || gridNext(t); if (g) { peekLoad(g, false); again(0); } }
     }
     async function peekLoad(k, user) {
       const src = pk.src, r = src.reader(), job = { k: k, r: r, user: user }, t0 = pk.last = performance.now();
@@ -385,7 +484,7 @@
       if (pk.jobs.get(k.id) === job) pk.jobs.delete(k.id);
       if (vp !== st || pk.src !== src) return;
       if (it) {
-        pk.miss = 0; pk.got++; pk.spent += it.size || 0; pk.took = performance.now() - t0; pk.ended = performance.now();
+        pk.miss = 0; pk.got++; pk.spent += it.size || 0; pk.size = it.size || 1e6; pk.took = performance.now() - t0; pk.ended = performance.now();
         if (it.t !== undefined) pk.at.set(k.id, it.t);
         pk.ready.push({ k: k, it: it });
         peekDraw();
@@ -401,6 +500,7 @@
     // Einzelbilder gehen hier nicht: Streams nehmen den Ersatzweg (hls.js), sonst bleiben die gemerkten Bilder
     function peekFail() {
       const hls = pk.src instanceof HlsPeek;
+      if (pk.small && pk.of === pk.small) { smallDrop(true); if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant); return; }   // zurück zur Datei des Films
       if (hls) { pk.src.dead = true; pk.no = true; }
       const of = pk.of;
       peekDrop();
@@ -428,6 +528,7 @@
           if (vp !== st || pk.src !== src || pk.view !== view) continue;
           if (!ok) { if (x.again) pk.tries++; else if (!document.hidden) { x.again = true; pk.ready.push(x); } continue; }
           if (st.ctl && st.mode === 'own' && !currentFrames()) return;
+          if (pk.small && pk.of === pk.small && sizeOf(vid) && Math.abs(pk.v.videoWidth / pk.v.videoHeight / (vid.videoWidth / vid.videoHeight) - 1) > 0.05) { peekFail(); return; }   // andere Form: anderes Video
           const t = keyTime(x.k), c = snap(pk.v, t);
           if (c && prev.classList.contains('on') && better(t)) { paint(c, t); if (prev.classList.contains('img')) { prev.classList.remove('noimg'); prev.dataset.box = '1'; prevPlace(); } }
         }
@@ -443,11 +544,11 @@
       const d = M().duration, src = pk.src;
       if (!src || !isFinite(d) || d <= 0) return null;
       if (!pk.grid) {
-        const N = Math.round(Math.max(12, Math.min(72, thumbMost * 0.6, d / 4))), bits = Math.ceil(Math.log2(N)), L = [];
+        const N = Math.round(Math.max(12, Math.min(144, thumbMost * 0.75, d / 3))), bits = Math.ceil(Math.log2(N)), L = [];
         for (let i = 0; i < 1 << bits; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i >> b & 1) r |= 1 << (bits - 1 - b); if (r < N) L.push((r + 0.5) * d / N); }
         pk.grid = L; pk.gridN = N;
       }
-      if (pk.spent > (netInfo().wifi ? 10e6 : 4e6)) return null;
+      if (pk.spent > (netInfo().wifi ? 12e6 : 4e6)) return null;
       const L = near === undefined ? pk.grid : pk.grid.slice().sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
       for (const g of L.slice()) {
         const k = src.key(g);
@@ -457,21 +558,52 @@
       }
       return null;
     }
-    // Im Hintergrund: nur, wenn der Film weit genug vorausgeladen ist, ein Bild nach dem anderen und höchstens die halbe Zeit
+    // Im Hintergrund: nur, wenn der Film weit genug vorausgeladen ist, ein Bild nach dem anderen und höchstens die halbe Zeit (auf guter
+    // Leitung zwei nebeneinander ohne Pause)
     const aheadOf = (m) => { const b = m.buffered, t = m.currentTime; for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.1 && b.end(i) > t) return isFinite(m.duration) && b.end(i) >= m.duration - 1 ? 1e6 : b.end(i) - t; return 0; };
+    // Erster Vorrat: Liegt der Film 5 s voraus, lädt er für höchstens 4 s nicht weiter vor als 6 s (nichts wird abgebrochen; unter
+    // 5 s gehört die Leitung ihm allein). In dieser Zeit kommen die ersten Bilder über die ganze Länge – dann zeigt schon das erste Spulen überall etwas.
+    const FIRST = 28;
+    const ease = { on: null, tm: 0, left: 4000, at: 0, old: null };
+    function easeOff() {
+      clearTimeout(ease.tm);
+      const w = ease.on; ease.on = null;
+      if (!w) return;
+      ease.left -= performance.now() - ease.at;
+      if (ease.old) { try { Object.assign(w.config, ease.old); } catch (e) {} ease.old = null; } else w.ease(false);
+    }
+    function easeOn() {
+      const w = st.mode === 'own' ? st.ctl || st.hls : null;
+      if (ease.on || !w || ease.left < 300 || pk.got >= FIRST || netInfo().save) return;
+      ease.on = w; ease.at = performance.now(); ease.tm = setTimeout(easeOff, ease.left);
+      if (w === st.ctl) w.ease(true);
+      else { ease.old = { maxBufferLength: w.config.maxBufferLength, maxMaxBufferLength: w.config.maxMaxBufferLength }; w.config.maxBufferLength = w.config.maxMaxBufferLength = MP4C.ease; }
+    }
+    st.cleanup.push(easeOff);
     function idleStart() { clearTimeout(pk.idle); pk.idle = setTimeout(idleRun, 300); }
     function idleRun() {
       clearTimeout(pk.idle);
       if (vp !== st || CONFIG.seekPreview !== 'thumb') return;
-      const n = netInfo(), m = st.mode === 'own' ? vid : orig, ahead = m.readyState >= 2 ? aheadOf(m) : 0;
+      const own = st.mode === 'own', n = netInfo(), m = own ? vid : orig, ahead = m.readyState >= 2 ? aheadOf(m) : 0;
       let ms = 700;
-      if (!n.save && !document.hidden && !prev.classList.contains('on') && !pk.jobs.size && !pk.ready.length && ahead >= (n.slow ? 1e6 : pk.got < 6 ? 6 : 10) && peekOf()) {
-        const wait = pk.took - (performance.now() - pk.ended);
+      if (!prev.classList.contains('on') && !document.hidden && ahead >= 3 && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }   // (erst das zweite Video, dann seine Bilder)
+      if (pk.src && ahead >= 5) easeOn();
+      if (ease.on && (ahead < 2 || pk.got >= FIRST || ease.on !== (st.ctl || st.hls) || document.hidden)) easeOff();
+      // Die eigene Kopie holt seit über 4 s auf, zu sehen ist so lange das Bild der Seite: die Leitung ist knapp. Dann schon ein Vorrat aus
+      // der kleinen Fassung (ein Bild nach dem anderen, zusammen unter 1 MB) – sonst fände das erste Spulen nichts vor.
+      const early = own && st.bridge && !orig.paused && vid.readyState >= 1 && pk.got < FIRST;
+      if (!early) pk.slowAt = 0; else if (!pk.slowAt) pk.slowAt = performance.now();
+      const meager = early && performance.now() - pk.slowAt > 4000 && !n.save && !n.slow;
+      if (meager && !prev.classList.contains('on') && !document.hidden && peekOf() && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }
+      const spare = meager && !!pk.src && (pk.of === pk.small || !!st.hls);
+      const quick = !!ease.on || swift() && ahead >= 15;
+      if (!n.save && !document.hidden && !prev.classList.contains('on') && pk.jobs.size < (ease.on && swift() ? 3 : quick ? 2 : 1) && pk.ready.length < (quick ? 3 : 1) && (spare || ahead >= (n.slow ? 1e6 : ease.on ? 5 : pk.got < 6 ? 6 : 10)) && peekOf()) {
+        const wait = quick ? 0 : pk.took - (performance.now() - pk.ended);
         if (wait > 0) ms = wait;
         else {
           const k = gridNext();
-          if (k) { peekLoad(k, false).then(idleStart2); return; }
-          if (pk.grid && !pk.grid.length || pk.spent > 4e6) return;   // fertig
+          if (k) { peekLoad(k, false).then(idleStart2); if (quick) idleStart2(); return; }
+          if (pk.grid && !pk.grid.length || pk.spent > 4e6 && !n.wifi) { easeOff(); return; }   // fertig
         }
       }
       pk.idle = setTimeout(idleRun, Math.max(40, Math.min(700, ms)));
@@ -772,7 +904,7 @@
         const n = (st.ctl && own ? currentFrames() : true) && nearest(t);
         if (n && better(n[1])) paint(n[0], n[1]);   // sofort das nächstgelegene gemerkte Bild (abgedunkelt), dann das richtige
         staleCheck();
-        if (key) { clearTimeout(pk.tm); peekWant(t); }
+        if (key) { clearTimeout(pk.tm); peekWant(t); if (pk.of === st.ctl && !pk.small) smallOpen(); }   // (gibt es eine kleine Fassung? Ihre Bilder sind schneller da)
         // Kein Bild an dieser Stelle zu bekommen (z. B. kennt nur die Seite die Datei): nur schon Gesehenes zeigen, sonst nur die Zeit –
         // nicht dauerhaft ein Bild von anderswo. Lädt noch etwas, steht ein Bild aus der Nähe abgedunkelt da, sonst das Ladefeld.
         const none = noPics(peek, key);
@@ -817,8 +949,9 @@
       const f = prevForm(), p = pvs.p;
       const img = !!f && (!liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1');
       const [vw, vh] = f || [1, 1];
-      let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
-      const maxH = innerWidth > innerHeight ? 110 : 150;
+      // So groß, dass man die Szene erkennt: etwa das halbe Hochformat, quer gut ein Viertel der Breite (kleine Fenster: weniger)
+      const wide = innerWidth > innerHeight, maxH = wide ? clamp(innerHeight * 0.36, 90, 150) : clamp(innerHeight * 0.27, 130, 240);
+      let w = wide ? clamp(innerWidth * 0.28, 160, 264) : clamp(innerWidth * 0.54, 164, 240), hh = w * vh / vw;
       if (hh > maxH) { hh = maxH; w = hh * vw / vh; }   // Hochkant-Videos nicht zu groß
       pvBox.style.width = Math.round(w) + 'px'; pvBox.style.height = Math.round(hh) + 'px';
       const br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
