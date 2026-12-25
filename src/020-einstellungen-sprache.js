@@ -390,6 +390,7 @@
     'gehört nicht nachweislich zu diesem Video – nicht angeboten': 'can’t be proven to belong to this video – not offered',
     'Helfer-App: MP4 nicht sicher zugeordnet': 'Helper app: MP4 not matched with certainty',
     'Diese Seite lässt ihr Video nicht im Player anzeigen': 'This page doesn’t let its video be shown in the player',
+    'Die Seite kann dieses Video nicht laden': 'The page can’t load this video',
     'Dieses Video bitte zuerst auf der Seite starten': 'Please start this video on the page first',
     'Das geht nur im eigenen Player, nicht am Video der Seite': 'Only available in Kadri’s own player, not on the page’s video',
   });

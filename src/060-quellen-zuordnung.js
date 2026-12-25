@@ -501,6 +501,14 @@
     return entry.u;
   }
 
+  // Lädt das Element gerade selbst genau die Adresse, die an ihm steht? Dann ist sie eindeutig, auch wenn noch nichts
+  // angekommen ist (langsamer Server, Tipp gleich nach dem Start). Nach einem Fehler oder solange src und currentSrc
+  // auseinanderlaufen (Quellwechsel), gilt sie nicht.
+  function loadingOwn(v) {
+    if (v.srcObject || v.error || v.networkState === 3) return false;
+    if (v.hasAttribute('src')) return v.src === v.currentSrc;
+    return Array.from(v.querySelectorAll(':scope > source[src]')).some((s) => s.src === v.currentSrc);
+  }
   function resolve(v) {
     const r = { best: '', alt: '', how: '', ids: [] };
     if (!v) return r;
@@ -518,7 +526,7 @@
       }
       if (m) { r.best = m.hd || m.sd; r.alt = m.hd && m.sd ? m.sd : ''; r.how = m.hd ? 'HD' : 'SD'; return r; }
     }
-    if (v.currentSrc && v.readyState === 0) return r;
+    if (v.currentSrc && v.readyState === 0 && !loadingOwn(v)) return r;
     const u = v.srcObject ? '' : srcOf(v);
     if (u) { r.best = u; r.how = 'Video-Element'; r.list = [{ u: u, how: r.how }]; return r; }
 

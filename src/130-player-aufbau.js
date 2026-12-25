@@ -167,9 +167,21 @@
       get currentTime() { return (st.bridge ? orig.currentTime : st.startTime) || 0; }, set currentTime(t) { if (isFinite(t)) earlySeek(t); },
       get buffered() { return vid.buffered; }, get seekable() { return vid.seekable; }, get videoWidth() { return vid.videoWidth; }, get videoHeight() { return vid.videoHeight; },
       get currentSrc() { return vid.currentSrc; }, get audioTracks() { return vid.audioTracks; }, get error() { return vid.error; },
-      get playbackRate() { return vid.playbackRate; }, set playbackRate(v) { vid.playbackRate = v; },
-      play() { if (st.swipeHold || !st.userHold) return Promise.resolve(); st.userHold = false; spin.classList.add('on'); vid.play().catch(() => {}); updateUI(); return Promise.resolve(); },
-      pause() { if (st.swipeHold) return; st.userHold = true; vid.pause(); updateUI(); },
+      get playbackRate() { return vid.playbackRate; }, set playbackRate(v) { vid.playbackRate = v; if (st.bridge) { try { orig.playbackRate = v; } catch (e) {} } },   // (das sichtbare Bild ist noch das der Seite)
+      play() {
+        const was = st.userHold;
+        st.userHold = false; earlyResume();
+        if (was) spin.classList.add('on');
+        vid.play().catch(() => {}); updateUI(); return Promise.resolve();
+      },
+      // Beim Ziehen nur kurz festhalten (src/170). Sonst wirklich anhalten – auch das Video der Seite, das noch zu sehen und zu
+      // hören ist (App verlassen, Sleep-Timer, Kopfhörertaste …)
+      pause() {
+        if (st.swipeHold) { earlyHold(); return; }
+        st.userHold = true; vid.pause();
+        if (st.bridge) bridgeEnd('angehalten'); else commitOwnLoad();
+        updateUI();
+      },
       addEventListener(t, f, o) { vid.addEventListener(t, f, o); orig.addEventListener(t, f, o); }, removeEventListener(t, f, o) { vid.removeEventListener(t, f, o); orig.removeEventListener(t, f, o); },
     };
     const isEarly = () => st.mode === 'own' && vid.readyState < 1 && !st.handed;

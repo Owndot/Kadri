@@ -68,6 +68,7 @@
       if (!b || vp !== st) return;
       if (!st.playbackCurrent()) { bridgeDrop(); return; }
       if (st.mode !== 'own' || st.handed) { if (st.handed) st.bridgeMuted = true; bridgeDrop(); return; }   // (wird gerade geschlossen: die Seite hat schon übernommen)
+      if (b.hold && isEarly()) return;   // Finger zieht gerade: das Seitenbild steht
       if (orig.paused || orig.ended) { bridgeEnd('Seite hält an'); return; }
       if (isEarly()) b.at = Math.max(b.at, st.userSeekAt || 0);   // Sprünge beim Laden führt earlySeek aus – das Seitenbild bleibt
       if ((st.userSeekAt || 0) > b.at || (st.userPauseAt || 0) > b.at) { bridgeEnd('du bedienst'); return; }
@@ -151,7 +152,15 @@
     // Sprung, während die eigene Kopie noch lädt (Griff early, src/130). Läuft das Bild der Seite noch und darf Kadri es
     // steuern (dieselbe H2-Grenze wie im Direktmodus, src/165), springt es sofort dorthin; die eigene Kopie holt wie immer
     // auf. Sonst bleibt das letzte Bild stehen, und die eigene Kopie beginnt gleich an dieser Stelle.
-    function earlyLive(t) { return !!st.bridge && !orig.paused && !orig.ended && origFullDrive() && (t === undefined || reachable(t)); }
+    function earlyLive(t) { return !!st.bridge && (!orig.paused || !!st.bridge.hold) && !orig.ended && origFullDrive() && (t === undefined || reachable(t)); }
+    // Während du ziehst, steht das Seitenbild (wie überall beim Wischen); danach läuft es weiter
+    function earlyHold() { if (earlyLive() && !st.bridge.hold) { st.bridge.hold = true; try { orig.pause(); } catch (e) {} } }
+    function earlyResume() {
+      const b = st.bridge;
+      if (!b || !b.hold) return;
+      if (earlyLive()) { try { orig.play().catch(() => {}); } catch (e) {} }
+      b.hold = false;
+    }
     let earlyTm = 0;
     function earlySeek(t) {
       const d = early.duration, to = clamp(t, 0, d > 0 ? Math.max(0, d - 0.5) : t);
@@ -176,8 +185,11 @@
       updateUI();
     }
     st.cleanup.push(() => clearTimeout(earlyTm));
-    // Start der eigenen Kopie – außer du hast beim Laden auf Pause getippt
-    function ownPlay() { if (!st.userHold) vid.play().catch(() => {}); }
+    // Tempo der Seite: Beim Spiegeln und beim Laden stellt Kadri dein Tempo am Video der Seite ein – nach dem Schließen gilt wieder ihres
+    const pageRate = orig.playbackRate;
+    st.cleanup.push(() => { try { if (orig.playbackRate !== pageRate) orig.playbackRate = pageRate; } catch (e) {} });
+    // Start der eigenen Kopie – außer du hast beim Laden auf Pause getippt oder ziehst gerade (dann beim Loslassen)
+    function ownPlay() { if (!st.userHold && !st.swipeHold) vid.play().catch(() => {}); }
     // Eigener Ladeweg steht fest: ein bis dahin weiterlaufendes Original jetzt still und angehalten (src/250)
     function commitOwnLoad() {
       if (!st.holdOrig) return;
@@ -398,6 +410,7 @@
             const master = hlsMasterParsed(st, u, masterRun, data);
             if (master && master.urls.some((x) => !allowed(x))) master.denied = true;
             if (!pruneHlsLevels(hls, allowed)) { queueMicrotask(() => { if (activeHls()) tryNext(); }); return; }
+            commitOwnLoad();   // Liste lesbar: erst jetzt das Original anhalten (wie bei Dateien – verweigert der Server Kadri die Liste, läuft es weiter)
             hls.startLevel = hls.levels.length - 1;
             hls.startLoad(from());
             ownPlay();
@@ -405,7 +418,6 @@
           });
           hls.on(Hls.Events.LEVEL_SWITCHED, () => refreshQual());
           if (!playbackAllowed(u)) { tryNext(); return; }
-          commitOwnLoad();
           hls.loadSource(u);
           hls.attachMedia(vid);
           return;
@@ -468,13 +480,32 @@
     });
     vid.addEventListener('error', () => { if (vid.error && ownsMedia()) tryNext(); });
 
+    let waiting = false;
+    function waitOrig() {
+      spin.classList.add('on');
+      if (waiting) return;
+      waiting = true;
+      const EV = ['loadedmetadata', 'error'], off = () => { waiting = false; EV.forEach((t) => orig.removeEventListener(t, go, true)); };
+      const go = () => { off(); setTimeout(() => { if (vp === st && st.mode === 'own' && !st.handed) useCapture(); }, 50); };
+      EV.forEach((t) => orig.addEventListener(t, go, true));   // (Fehler einer <source> kommen am Kind an – der Browser versucht dann die nächste)
+      st.cleanup.push(off);
+    }
     function useCapture() {
       clearTimeout(st.loadTimer);
       // Original mit Netzadresse: Spiegeln hieße nur zusehen (H2 b) oder scheitert ganz (fremde Daten ohne Freigabe). Dann
       // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
-      // (Facebook/Instagram: Spiegeln bleibt der erste Weg – dort hängen Reel-Ende, Countdown und Schild daran)
-      const netOrig = !NATIVE_NET_START && !GECKO && !META && !origPageDriven(orig);
+      // (Facebook/Instagram: Spiegeln bleibt der erste Weg – außer die Seite spielt nachweislich eine einzelne Datei. Die ließe
+      // sich gespiegelt nur ansehen, am Original dagegen voll bedienen; Reel-Ende und Countdown gelten dort genauso)
+      const netKind = !NATIVE_NET_START && !GECKO && !origPageDriven(orig), netOrig = netKind && (!META || origFullDrive());
       bridgeDrop(netOrig);
+      // Die Seite lädt ihr Video selbst noch: Erst mit den ersten Daten steht fest, was sicher geht. Jetzt gespiegelt, bliebe
+      // es bis zum Schließen beim Zusehen ohne Bedienung.
+      if (netKind && !orig.paused && !orig.error && orig.networkState === 2 && orig.readyState < 1) { waitOrig(); return; }
+      if (netKind && orig.readyState < 1 && (orig.error || orig.networkState === 3)) {   // nichts da, was sich zeigen ließe
+        toast('Die Seite kann dieses Video nicht laden');
+        closePlayer();
+        return;
+      }
       if (netOrig && useDirect(st.ctlWhy)) return;
       dropOriginal();
       dropPoster();
@@ -516,8 +547,14 @@
       autoOrient(orig.videoWidth, orig.videoHeight);
       updateUI();
       watchMirror(ms);
-      st.viewOnly = !origDriveOk(orig);   // H2 (b): nur ansehen – Start, Pause, Spulen bleiben bei der Seite
-      if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht' + (st.ctlWhy ? ' – ' + plainWhy(st.ctlWhy) : ''));
+      // H2 (b): nur ansehen – Start, Pause, Spulen bleiben bei der Seite (steht erst fest, wenn das Original geladen hat)
+      const drivable = () => {
+        if (vp !== st || st.mode !== 'capture') return;
+        st.viewOnly = !origDriveOk(orig);
+        if (st.viewOnly) showInd('Gespiegelt – Kadri steuert dieses Seitenvideo nicht' + (st.ctlWhy ? ' – ' + plainWhy(st.ctlWhy) : ''));
+      };
+      if (orig.readyState >= 1) drivable();
+      else { orig.addEventListener('loadedmetadata', drivable, { once: true }); st.cleanup.push(() => orig.removeEventListener('loadedmetadata', drivable)); }
       if (st.prevWarm) setTimeout(() => { if (vp === st && st.mode === 'capture') st.prevWarm(); }, 1500);
     }
     // Spiegeln am Leben halten: Facebook/Instagram laden ein Reel am Ende jeder Schleife NEU ins Videoelement.

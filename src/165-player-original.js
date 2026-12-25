@@ -264,8 +264,8 @@
       if (quieted) {
         st.quieted = false;
         if (Math.abs(orig.currentTime - (st.startTime || 0)) > 1) drive.currentTime = st.startTime || 0;
-        if (!(st.userPauseAt && st.userPauseAt >= (st.userSeekAt || 0))) drive.play().catch(() => {});
-      } else if (orig.paused && !orig.ended && !st.userPauseAt && origFullDrive()) drive.play().catch(() => {});
+        if (!st.userHold && !st.swipeHold && !(st.userPauseAt && st.userPauseAt >= (st.userSeekAt || 0))) drive.play().catch(() => {});
+      } else if (orig.paused && !orig.ended && !st.userPauseAt && !st.userHold && !st.swipeHold && origFullDrive()) drive.play().catch(() => {});
       dropPoster();
       spin.classList.toggle('on', orig.readyState < 3);
       if (!st.openStat.swap) st.openStat.how = 'Original der Seite';

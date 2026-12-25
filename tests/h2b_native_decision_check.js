@@ -54,7 +54,8 @@ const SITES = [
   ['230-player-vorschau.js', /pvs\.src = st\.cur; pv\.src = st\.cur; pvs\.key = k; return;/, 'prevDirectOk(st.cur)', 0, 'Vorschau folgt dem Quellwechsel'],
   // Spulen, solange die eigene Kopie lädt: das Seitenbild springt nur in derselben Grenze wie im Direktmodus
   ['170-player-laden.js', /try \{ orig\.currentTime = to; \} catch/, 'if (earlyLive(to)) {', 3, 'Sprung beim Laden'],
-  ['170-player-laden.js', /\borig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
+  ['170-player-laden.js', /orig\.paused && !st\.userHold && origDriveOk\(orig\)\) orig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
+  ['170-player-laden.js', /try \{ orig\.play\(\)\.catch/, 'if (earlyLive())', 0, 'Weiter nach dem Ziehen beim Laden'],
   // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse
   ['127-player-mp4.js', /this\.v\.src = url;/, 'const url = this.blob = URL.createObjectURL(ms);', 16, 'kontrollierte MP4: blob: der eigenen MediaSource'],
   ['127-player-mp4.js', /this\.v\.src = this\.blob;/, 'const ms = this.ms = new MediaSource();', 3, 'Vorschaubild: blob: der eigenen MediaSource'],
@@ -90,8 +91,8 @@ check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard ent
   /if \(!origDriveOk\(o\) && !origProvenFile\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
   /const M = \(\) => \(st\.mode === 'direct' \? drive : st\.mode === 'capture' && origDriveOk\(orig\) \? orig : isEarly\(\) \? early : vid\);/.test(src('130-player-aufbau.js')));
 check('B Bedienung beim Laden: Sprung am Seitenbild nur bei laufendem, belegtem Original und erreichbarer Stelle; der Griff early startet und verstellt es nie selbst',
-  /function earlyLive\(t\) \{ return !!st\.bridge && !orig\.paused && !orig\.ended && origFullDrive\(\) && \(t === undefined \|\| reachable\(t\)\); \}/.test(src('170-player-laden.js')) &&
-  /const early = \{/.test(src('130-player-aufbau.js')) && !/orig\.(play|pause|load|currentTime\s*=[^=])/.test(src('130-player-aufbau.js').split('const early = {')[1].split('const isEarly')[0]));
+  /function earlyLive\(t\) \{ return !!st\.bridge && \(!orig\.paused \|\| !!st\.bridge\.hold\) && !orig\.ended && origFullDrive\(\) && \(t === undefined \|\| reachable\(t\)\); \}/.test(src('170-player-laden.js')) &&
+  /const early = \{/.test(src('130-player-aufbau.js')) && !/orig\.(play\(|pause\(|load\(|currentTime\s*=[^=])/.test(src('130-player-aufbau.js').split('const early = {')[1].split('const isEarly')[0]));
 {
   // Belege des Direktmodus im echten Quelltext: Griff und Laufzeitbeleg (src/165, src/040) mit nachgebildeten Elementen
   const s165 = src('165-player-original.js'), s040 = src('040-quellen-netzwerk.js');
