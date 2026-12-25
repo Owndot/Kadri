@@ -149,3 +149,11 @@ Dokumentwechsel (`ad08006`), zeitliche Nähe ist keine Bindung (`ff99221`).
 **Nachweis.** `tests/test_fbown.py` (Pixelvergleich mit dem laufenden Reel, kein Abruf, Abbrechen), `tests/test_player_touch_ext.py`
 Gruppen N (Seite lädt noch), R (ruhender Finger, Tempo), E/G `capmse`, `tests/h2c_mp4_ctl_check.js` (Bildraten). Nicht geprüft:
 echtes Facebook, echtes Gerät.
+
+**Gesamtlauf 1.12.26:** 184 Prüfprogramme. 33 auffällig, jeweils mit 1.12.25 verglichen: keine Verschlechterung am Produkt. 15 davon sind geklärt
+(Prüferwartung oder Messmaß veraltet; fünf DASH-Prüfer brachen schon beim Einlesen ab und prüfen wieder). 18 bleiben mit demselben
+Ergebnis wie vorher offen: überholte Erwartungen aus der Zeit vor H2-C (angemeldete Typproben, Raten von Quellen aus dem Netz),
+Prüfumgebung ohne IPv6 bzw. BFCache, Cookies im Prüfbrowser, und `test_frame_ui`.
+
+**Offen, kein Playerfehler:** In eingebetteten Fenstern, in die Kadri erst nach Streambeginn geladen wird, fehlt die sichere Zuordnung
+der HLS-Liste zum Video. Der Stream wird dort nicht zum Speichern angeboten (`test_frame_ui`, seit mindestens `a32b3e6`).
