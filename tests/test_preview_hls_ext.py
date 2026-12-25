@@ -80,7 +80,7 @@ def form(ctx, name):
         main = pg.evaluate('() => %s.querySelector(".vv").currentTime' % k); f.ev('touchEnd')
         spiel = pg.wait_for_function('() => { const x = %s.querySelector(".vv"); return x.currentTime > 191.5 && x.currentTime < 215 && x.readyState > 2; }' % k, timeout=12000)
         E = [e for e in LOG[n0:] if not e['native']]; mode = pg.evaluate('() => { const w = %s.querySelector(".vp"); return w.classList.contains("direct") ? "direkt" : %s.querySelector(".vv").srcObject ? "gespiegelt" : "eigen"; }' % (k, k))
-        print('MESSUNG %-8s %s, %s, %d Abrufe, davon Schlüssel %d, %d KB' % (name, mode, [r[:3] for r in res], len(E), sum(e['leaf'] == 'key.bin' for e in E), 0))
+        print('MESSUNG %-8s %s, %s, %d Abrufe, davon Schlüssel %d' % (name, mode, [r[:3] for r in res], len(E), sum(e['leaf'] == 'key.bin' for e in E)))
         check('%s: eigener Player' % name, mode == 'eigen', mode)
         check('%s: richtiges Bild an jeder nie gesehenen Stelle' % name, all(r[1] is not None for r in res), res)
         check('%s: nie ein Bild unter falscher Zeit' % name, not any(r[3] for r in res), res)
