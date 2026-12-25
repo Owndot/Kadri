@@ -272,3 +272,10 @@ Fenstern und bei offenem Player bleibt es bei kurzen Hinweisen; nach dem Schlie�
 
 **Nachweis.** `test_browser_save_ext.py` mit den neuen Gruppen `karte`, `merken`, `wechsel`, dazu `browser_save_memory_check.js`. R체ckbauten (kein Warten,
 nichts merken, Karte verschwindet, keine Nachfrage) wurden erkannt. Nicht gepr체ft: die gemeldete Seite, echtes Ger채t.
+
+**Regression 1.12.29.** Kein neuer Gesamtlauf, sondern die betroffenen Programme: `test_browser_save_ext` 86/86, `test_mp4` 149/149, `test_direct_dl` 87/87,
+`test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10, `test_dash_wrong_video` 25/25, `test_mp4_origin_ext` ohne
+Befund, `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` 15/15, `test_frame_ui` 61/61, `h1n_bridge_boundary` 374/374, Kanal- und Helfer-Pr체fungen, P4-Gegenstelle 74/74.
+Dabei gefunden und behoben: Das Men체 im Player zeigte das Ende eines Downloads bis zu 1,5 s sp채ter als die Diagnose, und das Blatt wartete anfangs auch
+bei schon klarer Auskunft. `test_p0a_auth_type_probe_ext` bleibt auff채llig wie vorher: Der mit 1.12.28 verglichene Teil hat dieselben Befunde; in beiden Fassungen
+lief das Programm in die Zeitgrenze.
