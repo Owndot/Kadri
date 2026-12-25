@@ -1,4 +1,4 @@
-# DASH-Produktabnahme nach P0-A: beide Menüs zeigen die fehlende Elementzuordnung.
+# DASH ohne Beleg am Videoelement (P0-A): Die Seite spielt andere Medien ein, als ihr Manifest nennt – beide Menüs zeigen die fehlende Zuordnung.
 # Der gepaarte Desktop-Helfer ist verfügbar, erhält aber keine Planung und keinen Start.
 # Die positive Protokoll-/Engine-Abnahme läuft in tests/channel/dash_integration_check.js.
 import os, re, time, json, threading, http.server, urllib.parse, subprocess, tempfile
