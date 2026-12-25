@@ -198,6 +198,19 @@
     }
     return false;
   }
+  // Gerade gewechseltes oder startendes Video (Weiterwischen, neu gesetzte Quelle): seine Quelle steht oft erst Augenblicke nach dem
+  // Tipp fest. Dann bis zu 2 s darauf warten, statt sofort „nichts erkannt“ zu zeigen oder noch das ersetzte Video anzubieten.
+  const pageDlNone = (o) => !o.mp4.length && !o.hls.length && !(o.dashOffer && o.dashOffer.offer);
+  const pageDlYoung = (v) => !v.isConnected || (!v.srcObject && !v.error && (v.readyState < 3 || v.currentTime < 1.5));
+  async function pageDlSoon(v, caps, say) {
+    const t0 = Date.now();
+    for (let told = false; ;) {
+      const now = active || v, o = now.isConnected ? pageDlOptions(now, caps) : null;
+      if (o && (!pageDlNone(o) || !pageDlYoung(now)) || vp || Date.now() - t0 > 2000) return { v: now, o: o };
+      if (!told && Date.now() - t0 > 250) { told = true; say('Video wird erkannt …'); }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
   const HDL_FORMAT = /\.(webm|ogv|ogg|mkv|avi)(\?|#|$)/i;   // spielt der Browser, die Helfer-App nimmt nur MP4 und HLS an
   // Warum nichts angeboten wird (feste Texte, ohne Adresse)
   function pageDlReason(o, caps, v) {
@@ -256,7 +269,7 @@
           : 'Die Seite sperrt den Download'));
       } });
     }
-    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob) {
+    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob && !items.some((x) => x.label === 'Im Browser speichern')) {
       items.push({ label: 'Im Browser speichern', sub: 'ohne Helfer-App und ohne Anmeldung · Seite offen lassen', allowed: fileAllowed, fn: () => { if (fileAllowed()) browserStore(d); } });
     }
     if (d) {
@@ -301,7 +314,7 @@
     toast(msg);
   }
   async function onPageDownload() {
-    const v = active;
+    let v = active;
     if (!v) return;
     // (Auswahl mit der Kennung des LETZTEN ⬇-Tipps: ein zweiter Tipp, während dieser Ablauf noch läuft, übernimmt ihn –
     // dieselbe Aktion; sonst wäre die Antwort für das Hauptfenster veraltet und der zweite Tipp bliebe ohne Antwort)
@@ -330,6 +343,11 @@
       if (META && !o.mp4.length && !o.hls.length) {
         if (await pageDlAwaitAsset(v, toast)) o = pageDlOptions(v, caps);
         if (active && active !== v) return;   // inzwischen anderes Video (Weiterwischen): kein Angebot für das alte
+      } else if (!v.isConnected || (pageDlNone(o) && pageDlYoung(v))) {
+        const s = await pageDlSoon(v, caps, toast);
+        if (vp) return;
+        if (!s.o) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
+        v = s.v; o = s.o;
       }
       // läuft schon (z. B. aus dem Player gestartet)? dieselbe zentrale Verwaltung findet ihn
       const known = o.mp4.map((x) => mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision))
@@ -345,11 +363,13 @@
       }
       const dashOk = o.dashOffer && o.dashOffer.offer ? o.dashOffer : null;
       const n = o.mp4.length + o.hls.length + (dashOk ? 1 : 0);
+      if (!n) fuiLog(pageDl.rid, 'dl:nichts', 'bereit=' + v.readyState + ' t=' + Math.round(v.currentTime || 0) + ' quellen=' + (o.all.length + o.allS.length) + (v.srcObject ? ' strom' : ''));
       if (!n) { pageDlMenu('Speichern', pageDlExternal(v, [Object.assign({ label: pageDlReason(o, caps, v), info: true }, pageDlReasonSub(o) ? { sub: pageDlReasonSub(o) } : {})])); return; }
       // Immer zuerst die Auswahl, auch bei nur einer Option (kein Sofortstart). Tatsächlich Geladenes zuerst (MP4 oder Stream); sonst bisherige Reihenfolge (stabile Sortierung)
       // Direkter Download über die Helfer-App: je MP4-Variante ein Eintrag (Qualität in der Unterzeile), Streams mit
       // Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
-      const items = o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: { label: 'Mit Helper herunterladen', sub: (x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (x.height ? ' · ' + x.height + 'p' : '') + ' · ' +
+      const refused = (x) => { const r = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision); return r.ok && typeof bsKnown === 'function' && bsKnown(r.url); };
+      const items = o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: refused(x) ? bsKnownItem(() => pageDlStartMp4(x)) : { label: 'Mit Helper herunterladen', sub: (x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (x.height ? ' · ' + x.height + 'p' : '') + ' · ' +
         tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' + tr(hdlEvidenceText(x)), fn: () => pageDlStartMp4(x) } }))
         .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
           tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true } })))
@@ -385,7 +405,7 @@
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision);
     if (!sel.ok || !x.current()) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
-    if (typeof bsInstead === 'function' && bsInstead(sel.url)) return;
+    if (typeof bsInstead === 'function' && bsInstead(sel.url, () => pageDlStartMp4(x))) return;
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
     toast('Helfer-App startet den Download …');

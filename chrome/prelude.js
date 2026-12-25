@@ -266,10 +266,20 @@
         onLost: (f) => { lost = f; },
       };
     };
-    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaRange: mediaRange, mediaScope: mediaScope };
+    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaRange: mediaRange, mediaScope: mediaScope, saveState: null,
+      privateTab: (() => { try { return !!(api.extension && api.extension.inIncognitoContext); } catch (e) { return true; } })() };
     try {
       api.runtime.onMessage.addListener((m) => {
         if (m && m.t === 'kadri-src' && typeof KADRI_HOOKS.onSrc === 'function') { try { KADRI_HOOKS.onSrc(m.u, m.k); } catch (e) {} }
+      });
+    } catch (e) {}
+    // Erweiterungsmenü: Stand von „Im Browser speichern“ auf dieser Seite (src/095), Abbrechen. Nachrichten kommen nur aus der Erweiterung.
+    try {
+      api.runtime.onMessage.addListener((m, sender, reply) => {
+        if (!m || m.t !== 'kadri-save' || window.top !== window || !sender || sender.id !== api.runtime.id) return;
+        let r = null;
+        try { r = typeof KADRI_HOOKS.saveState === 'function' ? KADRI_HOOKS.saveState(m.op === 'cancel' ? 'cancel' : '') : null; } catch (e) {}
+        reply(r);
       });
     } catch (e) {}
     // ---------- Menü ----------

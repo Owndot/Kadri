@@ -1,0 +1,36 @@
+'use strict';
+// Merkzettel „Server lässt die Helfer-App nicht zu“ (src/095): echte Funktionen, künstlicher Speicher.
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const src = read('src/095-browser-speichern.js'), part = src.slice(src.indexOf('  let bsJob = null'), src.indexOf('  const bsNo ='));
+const hash = read('src/030-eingebettete-fenster.js'), h0 = hash.indexOf('  function sha256hex('), sha = hash.slice(h0, hash.indexOf('\n  }\n', h0) + 5);
+let ok = 0, n = 0;
+const check = (name, v, info) => { n++; if (v) ok++; console.log((v ? 'OK   ' : 'FAIL ') + name + (v || info === undefined ? '' : ' – ' + JSON.stringify(info))); };
+const store = {}; let writes = 0;
+function doc(priv, now) {
+  const ctx = { URL, crypto: require('crypto').webcrypto, TextEncoder, Uint8Array, Uint32Array, KADRI_HOOKS: { privateTab: priv }, Date: { now: () => now || Date.now() },
+    bgMediaHook: () => true, mediaUrlOk: (u) => /^https:/.test(u), baseDomain: (h) => h.split('.').slice(-2).join('.'),
+    GM_getValue: (k, d) => (k in store ? JSON.parse(store[k]) : d), GM_setValue: (k, v) => { writes++; store[k] = JSON.stringify(v); } };
+  vm.createContext(ctx); vm.runInContext(sha + part + '\nglobalThis.api = { bsKnown, bsRemember };', ctx);
+  return ctx.api;
+}
+const u = (s) => 'https://cdn7.' + s + '/a/video.mp4?token=GEHEIM', book = () => JSON.parse(store.saveSites || '{"m":{}}');
+let d = doc(false);
+check('unbekannt: Helfer-App bleibt der erste Weg', !d.bsKnown(u('eins.test')));
+d.bsRemember(u('eins.test'), true);
+check('gemerkt: andere Unterdomain und andere Datei desselben Servers, neues Dokument', doc(false).bsKnown('https://cdn9.eins.test/b.mp4') && !doc(false).bsKnown(u('zwei.test')));
+check('Speicher: keine Adresse, keine Domain, nur Prüfsumme und Zeit', !/eins|cdn|http|GEHEIM/.test(store.saveSites) && Object.keys(book().m).every((k) => /^[0-9a-f]{24}$/.test(k)), store.saveSites);
+const w = writes, p = doc(true); p.bsRemember(u('privat.test'), true);
+check('privates Fenster: gilt nur im Dokument, nichts wird gespeichert', p.bsKnown(u('privat.test')) && writes === w && !doc(false).bsKnown(u('privat.test')));
+p.bsRemember(u('eins.test'), false);
+check('privates Fenster ändert auch bestehende Einträge nicht', writes === w && doc(false).bsKnown(u('eins.test')));
+check('14 Tage gültig, danach nicht mehr', doc(false, Date.now() + 13 * 864e5).bsKnown(u('eins.test')) && !doc(false, Date.now() + 15 * 864e5).bsKnown(u('eins.test')));
+check('Zeit aus der Zukunft gilt nicht', !doc(false, Date.now() - 864e5).bsKnown(u('eins.test')));
+for (let i = 0; i < 60; i++) doc(false, Date.now() + i).bsRemember(u('n' + i + '.test'), true);
+check('höchstens 40 Einträge, die jüngsten bleiben', Object.keys(book().m).length === 40 && doc(false, Date.now() + 99).bsKnown(u('n59.test')) && !doc(false, Date.now() + 99).bsKnown(u('n3.test')), Object.keys(book().m).length);
+d = doc(false, Date.now() + 99); d.bsRemember(u('n59.test'), false);
+check('vergessen gilt sofort und dauerhaft', !d.bsKnown(u('n59.test')) && !doc(false, Date.now() + 99).bsKnown(u('n59.test')));
+for (const bad of ['"x"', '{"s":"kurz","m":{}}', '{"s":1}', 'null', '{"s":"' + 'a'.repeat(32) + '","m":{"__proto__":5,"zz":1}}']) { store.saveSites = bad; doc(false).bsRemember(u('neu.test'), true); if (!doc(false).bsKnown(u('neu.test')) || Object.keys(book().m).length !== 1) { check('beschädigter Speicher: ' + bad, false, store.saveSites); } }
+check('beschädigter Speicher wird ersetzt, ohne Fehler', doc(false).bsKnown(u('neu.test')));
+check('nicht zulässige Adresse wird nie als bekannt geführt', !doc(false).bsKnown('http://cdn.neu.test/a.mp4') && !doc(false).bsKnown('quatsch'));
+console.log('ERGEBNIS: ' + ok + ' von ' + n); process.exit(ok === n ? 0 : 1);

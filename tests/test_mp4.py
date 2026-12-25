@@ -392,7 +392,7 @@ with sync_playwright() as p:
     # liegt dafür auf der Medien-Origin. Keine Ausnahme für fremde Origins.
     player(pg, page('/videos/login.mp4?auth=1&token=SECRET-C', login=True).replace(B, 'http://127.0.0.1:8791/', 1))
     start_item(pg, '/videos/login.mp4', 'Anmeldung')
-    check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server verlangt Anmeldung', 15), toasts(pg))
+    check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server lässt die Helfer-App nicht zu', 15), toasts(pg))
     lb = [x for x in MHITS if x['path'] == '/videos/login.mp4']
     check('… Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN', any(x['browser'] and 'sess=' in x['cookie'] for x in lb) and helper_hits('/videos/login.mp4') and all(not x['cookie'] for x in helper_hits('/videos/login.mp4')), len(lb))
     check('… kein Wechsel auf einen anderen Weg (keine weitere Anfrage, kein Browser-Download)', len(helper_hits('/videos/login.mp4')) == 1 and not pg.evaluate('() => !!document.querySelector("a[download]")'))

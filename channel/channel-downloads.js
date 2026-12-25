@@ -635,7 +635,8 @@
   }
   function reasonText(r) {
     r = String(r || '');
-    if (/^http_40[137]$/.test(r)) return 'Server verlangt Anmeldung – direkter Download nicht möglich';
+    if (r === 'http_403') return 'Server lässt die Helfer-App nicht zu';
+    if (/^http_40[17]$/.test(r)) return 'Server verlangt Anmeldung – direkter Download nicht möglich';
     if (/^http_(404|410)$/.test(r)) return 'Datei nicht gefunden';
     if (/^http_\d+$/.test(r)) return 'Server-Fehler (' + r.replace('http_', 'HTTP ') + ')';
     if (/^blocked_(address|host_name|no_address|peer|port)$/.test(r)) return 'Adresse nicht erlaubt (eigenes oder privates Netz)';

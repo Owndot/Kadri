@@ -367,7 +367,7 @@
       }
       const u = sel.url;
       if (hdlActive(st.hdl.job) && st.hdl.url === u) { toast(hdlText(st.hdl.job)); return; }
-      if (bsInstead(u)) return;
+      if (bsInstead(u, () => hdlStart(o))) return;
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
@@ -565,7 +565,8 @@
           // Ist der Eintrag nachweislich das gesehene Video oder nur von der Seite zugeordnet? (siehe selectDownloads)
           // P4b: Streams – erst Plan (Qualität/Ton wählen), dann Start. Tatsächlich Geladenes (MP4 oder Stream) zuerst,
           // sonst bisherige Reihenfolge (stabile Sortierung).
-          can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: { label: 'Mit Helper herunterladen',
+          const refused = (o) => { const r = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision); return r.ok && bsKnown(r.url); };
+          can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: refused(o) ? bsKnownItem(() => hdlStart(o)) : { label: 'Mit Helper herunterladen',
             sub: (o.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (o.height ? ' · ' + o.height + 'p' : '') + ' · ' + tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' +
               tr(hdlEvidenceText(o)), fn: () => hdlStart(o) } }))
             .concat(streams.slice(0, 2).map((o) => ({ loaded: o.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +

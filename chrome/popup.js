@@ -55,7 +55,24 @@
   // Downloads über die Helfer-App (Phase C3): Liste aus dem Hintergrund (ohne URL), Stand und Abbrechen. Abgefragt wird
   // nur, solange das Menü offen ist; laufende Aufträge fragen den Helfer (dlstatus).
   const dls = el('div', { class: 'card', id: 'downloads', style: 'display:none' });
-  app.append(dls);
+  // „Im Browser speichern“ auf dieser Seite (src/095): Stand und Abbrechen. Helfer-Aufträge, die dort weitergingen, sind keine Fehler mehr.
+  const svs = el('div', { class: 'card', id: 'saving', style: 'display:none' });
+  app.append(svs, dls);
+  let settled = [];   // Kennungen von Helfer-Aufträgen, deren Datei der Browser gerade speichert oder gespeichert hat
+  async function saving(op) {
+    let r = null;
+    try { if (host) r = await api.tabs.sendMessage(tab.id, { t: 'kadri-save', op: op || '' }, { frameId: 0 }); } catch (e) {}
+    const kept = (await api.storage.local.get('gm:saveJobs').catch(() => ({})))['gm:saveJobs'];
+    settled = (Array.isArray(kept) ? kept : []).concat(r && r.job || []).filter((x) => typeof x === 'string');
+    const j = r && r.save, run = !!j && j.state === 'run', show = !!j && (run || (j.state === 'done' && Date.now() - j.end < 600000) || (j.state === 'fail' && Date.now() - j.end < 600000));
+    svs.style.display = show ? '' : 'none';
+    if (show) svs.replaceChildren(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Speichern im Browser'))),
+      el('div', { class: 'row dl', 'data-state': j.state }, el('div', { class: 'lab' }, String(j.name || 'Video'), el('small', {}, run
+        ? t('Wird gespeichert – Seite offen lassen') + (j.total > 0 ? ' · ' + (+j.pct || 0) + ' % · ' + (j.got / 1e6).toFixed(1) + ' / ' + (j.total / 1e6).toFixed(1) + ' MB' : '')
+        : j.state === 'done' ? t('Gespeichert in den Downloads des Browsers') : t('Speichern fehlgeschlagen') + ': ' + t(String(j.why)))),
+      run ? el('button', { onclick: async () => { await saving('cancel'); } }, t('Abbrechen')) : null));
+    return run;
+  }
   const send = (m) => api.runtime.sendMessage(Object.assign({ t: 'kadri-download' }, m)).catch(() => null);
   const ACTIVE = ['starting', 'unconfirmed', 'running', 'cancelling'];
   // Nur die Ansicht ausblenden, niemals das Downloadjournal verändern. Bereits fertige Aufträge bleiben beim
@@ -90,7 +107,7 @@
     for (const [id, until] of notices) if (until <= now || !jobs.some((j) => j.id === id)) notices.delete(id);
     for (const id of observed) if (!jobs.some((j) => j.id === id)) observed.delete(id);
     for (const key of dismissed) if (!jobs.some((j) => failed(j) && noticeKey(j) === key)) dismissed.delete(key);
-    const visible = jobs.filter((j) => ACTIVE.includes(j.state) || (j.state === 'done' && notices.has(j.id)) || (failed(j) && !dismissed.has(noticeKey(j))));
+    const visible = jobs.filter((j) => ACTIVE.includes(j.state) || (j.state === 'done' && notices.has(j.id)) || (failed(j) && !settled.includes(j.id) && !dismissed.has(noticeKey(j))));
     dls.style.display = visible.length ? '' : 'none';
     dls.replaceChildren(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Downloads über die Helfer-App'))),
       ...visible.map((j) => el('div', { class: 'row dl', 'data-state': j.state },
@@ -108,8 +125,10 @@
     return jobs.some((j) => ACTIVE.includes(j.state)) || notices.size > 0;
   }
   (async function loop() {
-    let active = false;
+    let active = false, run = false;
+    try { run = await saving(''); } catch (e) {}
     try { active = await downloads(); } catch (e) {}
+    active = active || run;
     setTimeout(loop, active ? 1500 : 5000);
   })();
   // Knöpfe

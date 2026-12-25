@@ -133,7 +133,7 @@ def run(ctx, sw, helper):
 
     pg.mouse.click(*point)
     C.check('403 bleibt sichtbar, keine Ausweichanfrage oder Datei',
-            wait_text('Server verlangt Anmeldung') and exact(1) and helper.cmd('dl-files') == 'FILES')
+            wait_text('Server lässt die Helfer-App nicht zu') and exact(1) and helper.cmd('dl-files') == 'FILES')
     if not choose('Mit Helper herunterladen'):
         return C.invalid('Auswahl nach 403')
     pg.wait_for_timeout(1700)

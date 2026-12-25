@@ -318,7 +318,7 @@
       // Nur die Helfer-App wird abgewiesen, der Browser bekommt die Datei ohne Anmeldung: Kadri speichert sie selbst (src/095, anonym)
       const free = (r) => /^HTTP 20[06]$/.test(r.text);
       let going = false;
-      const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && /^(range_)?http_40[13]$/.test(d.reason) && typeof bsAfterHelper === 'function') going = bsAfterHelper(u, (t) => { d.store = t; if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} } }); };
+      const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && /^(range_)?http_40[13]$/.test(d.reason) && typeof bsAfterHelper === 'function') going = bsAfterHelper(u, (t) => { d.store = t; if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} } }, d.id); };
       go(a);
       const b = await run('ref', true);
       go(b);
@@ -358,15 +358,16 @@
     }, 20000);
   }
   function hdlDiagWatch(d) {
+    let n = 0;   // anfangs öfter: eine Abweisung kommt meist in der ersten Sekunde
     const tick = () => {
       if (hdlDiags.indexOf(d) < 0 || HDL_TERMINAL.indexOf(d.state) >= 0 || Date.now() - d.at > 15 * 60e3) { if (d.probe !== 'läuft') hdlDiagUrl.delete(d); return; }
       if (document.hidden) { setTimeout(tick, 3000); return; }
       helperDl('status', { id: d.id }).then((r) => {
         if (r && r.ok && r.value && r.value.job) hdlDiagUpdate(r.value.job);
-        setTimeout(tick, 2000);
+        setTimeout(tick, ++n < 4 ? 700 : 2000);
       });
     };
-    setTimeout(tick, 2000);
+    setTimeout(tick, 700);
   }
   function hdlDiagText(d) {
     if (!d) return '-';

@@ -376,7 +376,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     check('Fähigkeit: nicht gekoppelt → nicht erreichbar, nicht unterstützt', c3.supported === false && c3.reachable === false && c3.error === 'unpaired');
   }
   // Texte: fest, ohne URL; Anmeldung verlangt
-  check('Text: 401/403 → Anmeldung verlangt, kein anderer Weg', NS.downloadReasonText('http_403').includes('Anmeldung') && NS.downloadReasonText('http_401').includes('Anmeldung'));
+  check('Text: 401/407 → Anmeldung verlangt; 403 → Server lässt die Helfer-App nicht zu', NS.downloadReasonText('http_401').includes('Anmeldung') && NS.downloadReasonText('http_407').includes('Anmeldung') && NS.downloadReasonText('http_403') === 'Server lässt die Helfer-App nicht zu');
   check('Text: private Adresse', NS.downloadReasonText('blocked_address').includes('privates Netz'));
   check('Text: Speicherberechtigung (Android 8–9)', NS.downloadReasonText('storage_permission').includes('Speicherzugriff'));
   check('Text: unbekannter Grund → allgemein', NS.downloadReasonText('xyz') === 'Download fehlgeschlagen');

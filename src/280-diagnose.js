@@ -266,7 +266,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.40');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.41');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -287,6 +287,7 @@
       const tr0 = fuiTrace.length ? fuiTrace[0][0] : 0;
       L.push('Relay-Spur (' + fuiTrace.length + '): ' + (fuiTrace.length ? fuiTrace.slice(-30).map((e) => '+' + (e[0] - tr0) + 'ms ' + e[1] + ' ' + e[2] + (e[3] ? '(' + e[3] + ')' : '')).join(' | ') : '-'));
     } catch (e) {}
+    L.push('Speichern im Browser: ' + bsDiagText());
     L.push('Helfer-Downloads (jüngste zuerst): ' + (hdlDiags.length ? '' : '-'));
     hdlDiags.forEach((d, i) => L.push(' ' + (i + 1) + '. ' + hdlDiagText(d)));
     return anonScrub(L.join('\n'));
@@ -500,7 +501,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.40',
+      'Video-Assistent 19.41',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

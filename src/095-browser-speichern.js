@@ -5,12 +5,56 @@
   // Nur nach einem Tipp: selbst gewählt oder als Fortsetzung eines gewählten Helfer-Downloads. Nie mit Cookies, auch nicht als Ausweg.
   // Fertig ist die Datei nur, wenn jedes Byte genau einmal da ist: Größe, Kennung (ETag) und Endadresse bleiben bei jedem Stück gleich.
   // Der Verweis auf die fertige Datei kommt nie in das Dokument der Seite – sie kann sie so wenig lesen wie vorher.
-  const BSTORE = { min: 128 << 10, first: 512 << 10, max: 2 << 20, par: 3, tries: 5, limit: 2 ** 31, aim: 3000, idle: 600000 };
-  let bsJob = null;
-  const bsRefused = new Set();   // Origins, die hier die Helfer-App abwiesen und dem Browser die Datei gaben (nur dieses Dokument)
+  const BSTORE = { min: 128 << 10, first: 512 << 10, max: 2 << 20, par: 4, tries: 5, limit: 2 ** 31, aim: 3000, idle: 600000 };
+  let bsJob = null, bsLast = null, bsCard = null, bsTimer = 0;
+  // Server, die die Helfer-App abwiesen und dem Browser die Datei ohne Anmeldung gaben: beim nächsten Mal gleich im Browser, ohne
+  // vergeblichen Versuch und ohne Fehlermeldung der App. Gemerkt wird nur eine gesalzene Prüfsumme der Site, 14 Tage, höchstens 40,
+  // im Speicher der Erweiterung; im privaten Fenster nur für dieses Dokument. Schlägt das Speichern hier fehl, wird sie vergessen.
+  const bsRefused = new Set(), BSKNOW = { key: 'saveSites', days: 14, max: 40 };
+  const bsPrivate = () => !!(typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && KADRI_HOOKS.privateTab);
+  const bsSite = (u) => { try { return baseDomain(new URL(u).hostname); } catch (e) { return ''; } };
+  function bsBook() {
+    let o = null;
+    try { o = GM_getValue(BSKNOW.key, null); } catch (e) {}
+    const now = Date.now(), m = {};
+    if (!o || typeof o.s !== 'string' || !/^[0-9a-f]{32}$/.test(o.s) || !o.m || typeof o.m !== 'object') return { s: '', m: m };
+    for (const k in o.m) if (/^[0-9a-f]{24}$/.test(k) && o.m[k] <= now && now - o.m[k] < BSKNOW.days * 864e5) m[k] = o.m[k];
+    return { s: o.s, m: m };
+  }
+  const bsMark = (salt, site) => sha256hex(salt + '|' + site).slice(0, 24);
+  function bsKnown(u) {
+    const site = bsCan(u) ? bsSite(u) : '';
+    if (!site) return false;
+    if (bsRefused.has(site)) return true;
+    const b = bsBook();
+    return !!b.s && !!b.m[bsMark(b.s, site)];
+  }
+  function bsRemember(u, yes) {
+    const site = bsSite(u);
+    if (!site) return;
+    if (yes) bsRefused.add(site); else bsRefused.delete(site);
+    if (bsPrivate() || typeof GM_setValue !== 'function') return;
+    try {
+      const b = bsBook();
+      if (!b.s) { if (!yes) return; b.s = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join(''); }
+      const k = bsMark(b.s, site);
+      if (yes) b.m[k] = Date.now(); else if (b.m[k]) delete b.m[k]; else return;
+      const keep = Object.keys(b.m).sort((x, y) => b.m[y] - b.m[x]).slice(0, BSKNOW.max), m = {};
+      keep.forEach((x) => { m[x] = b.m[x]; });
+      GM_setValue(BSKNOW.key, { s: b.s, m: m });
+    } catch (e) {}
+  }
   const bsCan = (u) => !!bgMediaHook() && mediaUrlOk(u);
   const bsNo = (why, code) => Object.assign(new Error(why), { bs: why, code: code || '' });
-  const bsProgress = (j) => (j.total ? Math.floor(j.got / j.total * 100) + ' % · ' + Math.max(1, Math.round(j.total / 1e6)) + ' MB' : '…');
+  const bsMb = (n) => (n < 1e7 ? (n / 1e6).toFixed(1).replace('.', UI_EN() ? '.' : ',') : String(Math.round(n / 1e6)));
+  const bsProgress = (j) => (j.total ? Math.floor(j.got / j.total * 100) + ' % · ' + bsMb(j.got) + ' / ' + bsMb(j.total) + ' MB' : '…');
+  // Restzeit erst, wenn das Tempo ein paar Sekunden lang gemessen ist
+  function bsLeft(j) {
+    const s = (Date.now() - j.t0) / 1000;
+    if (!j.total || s < 3 || j.got < 1 << 20) return '';
+    const n = Math.ceil((j.total - j.got) / (j.got / s));
+    return n >= 90 ? tr('noch etwa') + ' ' + Math.round(n / 60) + ' min' : tr('noch etwa') + ' ' + Math.max(1, n) + ' s';
+  }
   // Video, das der Inhalt selbst ausweist (nie Endung oder Typangabe): ganze MP4 oder WebM. Teilstücke und Listen nicht.
   function bsKind(b) {
     if (b.length > 12 && String.fromCharCode(b[4], b[5], b[6], b[7]) === 'ftyp') return { ext: 'mp4', mime: 'video/mp4' };
@@ -40,11 +84,11 @@
     const signal = j.ac.signal;
     for (let k = 0; ; k++) {
       if (signal.aborted) throw bsNo('abgebrochen', 'abort');
-      const pinned = j.pin, t0 = performance.now();
+      const pinned = j.pin, t0 = performance.now(); j.asks++;
       let r = null, code = '';
       try { r = await bgMedia(pinned ? j.at : j.url, { a: a, b: b, pin: pinned, noref: j.noref }, signal); } catch (e) { code = (e && e.code) || 'network'; }
       if (signal.aborted) throw bsNo('abgebrochen', 'abort');
-      if (r && r.status === 200 && a === 0 && !j.total) return { whole: true };
+      if (r && r.status === 200 && a === 0 && !j.total) { j.way = 'ganze Datei'; return { whole: true }; }
       if (r && r.status === 206) {
         const cr = /^bytes (\d+)-(\d+)\/(\d+)$/.exec((r.headers.get('content-range') || '').trim()), enc = r.headers.get('content-encoding');
         if (!cr || +cr[1] !== a || +cr[2] > b || +cr[2] - a + 1 !== r.bytes.length || !r.bytes.length || enc && enc !== 'identity') throw bsNo('Server liefert falsche Teile', 'range');
@@ -68,6 +112,7 @@
         if (r.status < 500 && r.status !== 429 && r.status !== 408) throw bsNo(code, 'http');
       } else if (code === 'guard' || code === 'limit') throw bsNo('nicht zulässig', code);
       else if (pinned && k === 2 && j.renew++ < 3) j.pin = false;   // (leitet die Endadresse inzwischen selbst weiter?)
+      j.again++; j.err = code;
       if (bsAway()) k = Math.min(k, 3);
       if (bsAway() ? Date.now() - j.last > BSTORE.idle : k >= BSTORE.tries) throw bsNo(code === 'timeout' ? 'Zeitüberschreitung' : /^HTTP/.test(code) ? code : 'Netzfehler', 'network');
       if (code === 'timeout') { j.size = BSTORE.min; b = Math.min(b, a + BSTORE.min - 1); }   // langsame Leitung: kleinere Stücke
@@ -128,32 +173,86 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(bu), 120000);
   }
-  // → '' bei Erfolg, sonst der Grund. o.say: Anfangshinweis; o.on(text): Stand für die Diagnose
+  // Karte unten auf der Seite: bleibt stehen, solange gespeichert wird, mit Stand und Abbruch, danach das Ergebnis. Die Hinweise allein
+  // verschwinden nach gut zwei Sekunden – daneben meldet die Helfer-App ihren Fehlschlag, und alles sah gescheitert aus.
+  // Im Player und in eingebetteten Fenstern (abgeschnitten) bleibt es bei den Hinweisen; nach dem Schließen des Players erscheint sie.
+  const bsCardable = () => !IN_FRAME && !!root;
+  function bsPaint() {
+    const j = bsLast;
+    if (!j || !bsCardable()) return;
+    if (!bsCard) {
+      const c = { box: h('div', { class: 'bsc', role: 'status', 'aria-live': 'polite' }), head: h('b'), line: h('span', { class: 'bsl' }), sub: h('small'), bar: h('i'),
+        go: h('button', { type: 'button', class: 'bsb' }), x: h('button', { type: 'button', class: 'bsx', 'aria-label': tr('Schließen') }, '✕') };
+      c.box.append(h('div', { class: 'bst' }, c.head, c.x), c.line, h('div', { class: 'bsp' }, c.bar), c.sub, c.go);
+      c.go.addEventListener('click', () => { const k = bsLast; if (!k) return; if (k.state === 'run') k.ac.abort(); else if (k.state === 'fail') { if (k.back) { k.hide = true; bsPaint(); k.back(); } else browserStore(k.url, k.o); } });
+      c.x.addEventListener('click', () => { if (bsLast) bsLast.hide = true; bsPaint(); });
+      bsCard = c;
+    }
+    const c = bsCard, run = j.state === 'run', done = j.state === 'done', set = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+    if (!c.box.isConnected) root.append(c.box);
+    if (done && !vp && !document.hidden) { if (!j.seen) j.seen = Date.now(); if (Date.now() - j.seen > 15000) j.hide = true; }
+    const on = !vp && !j.hide && j.state !== 'cut';
+    c.box.classList.toggle('on', on); c.box.dataset.state = j.state; hostEl.classList.toggle('saving', on);
+    set(c.head, tr(run ? 'Video wird im Browser gespeichert' : done ? 'Video gespeichert' : 'Speichern im Browser fehlgeschlagen'));
+    set(c.line, run ? bsProgress(j) + (bsLeft(j) ? ' · ' + bsLeft(j) : '') : done ? j.name + ' · ' + bsMb(j.total || j.got) + ' MB' : tr(j.why));
+    set(c.sub, tr(run ? (j.o.after ? 'Der Server lässt die Helfer-App nicht zu. Ihre Fehlermeldung kannst du ignorieren. Seite bitte offen lassen.' : 'Seite bitte offen lassen, bis es fertig ist.')
+      : done ? 'Zu finden in den Downloads des Browsers (Ordner „Download“).' : 'Es wurde keine Datei gespeichert.'));
+    c.bar.style.width = (done ? 100 : j.total ? Math.max(2, j.got / j.total * 100) : 2) + '%';
+    c.go.style.display = done ? 'none' : ''; set(c.go, tr(run ? 'Abbrechen' : j.back ? 'Mit Helper herunterladen' : 'Erneut versuchen'));
+    c.x.style.display = run ? 'none' : '';
+    if (!run && !on && (j.hide || j.state === 'cut')) { clearInterval(bsTimer); bsTimer = 0; }
+  }
+  // Seite verlassen, während gespeichert wird: der Browser fragt nach (sonst wäre alles bisher Geladene verloren)
+  const bsLeave = (e) => { e.preventDefault(); e.returnValue = ''; };
+  // Stand für Diagnose und Erweiterungsmenü – ohne Adresse und ohne Titel
+  function bsDiagText() {
+    const j = bsLast;
+    if (!j) return '-';
+    return ({ run: 'läuft', done: 'fertig', fail: 'fehlgeschlagen (' + j.why + ')', cut: 'abgebrochen' })[j.state] + ' · ' + bsProgress(j) + ' · seit Start ' + Math.round(((j.t1 || Date.now()) - j.t0) / 1000) + ' s' +
+      ' · Weg ' + j.way + ' · Abrufe ' + j.asks + ' · Wiederholungen ' + j.again + (j.err ? ' (zuletzt ' + j.err + ')' : '') + (j.noref ? ' · ohne Referer' : '') +
+      ' · Auslöser ' + (j.o.after ? 'Helfer-App abgewiesen' : j.o.known ? 'Server bekannt' : 'gewählt');
+  }
+  // Kennung des abgewiesenen Helfer-Auftrags, dessen Datei hier ankam: das Erweiterungsmenü führt ihn dann nicht mehr als Fehler
+  function bsSettle(id) {
+    if (!id || bsPrivate() || typeof GM_setValue !== 'function') return;
+    try { const l = GM_getValue('saveJobs', []); GM_setValue('saveJobs', (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && x !== id).slice(-19).concat(id)); } catch (e) {}
+  }
+  // → '' bei Erfolg, sonst der Grund. o: { say Anfangshinweis, on(text) Stand für den Helfer-Eintrag der Diagnose, after nach Abweisung, known Server bekannt }
   async function browserStore(u, o) {
     o = o || {};
     if (!bsCan(u)) return 'nicht möglich';
     if (bsJob) { toast(bsJob.url === u ? 'Wird schon im Browser gespeichert' : 'Es wird schon ein Video im Browser gespeichert'); if (o.on) o.on('nicht gestartet (anderes Speichern läuft)'); return 'läuft schon'; }
     let said = 0;
-    const j = bsJob = { url: u, at: '', pin: false, noref: false, renew: 0, total: 0, got: 0, last: Date.now(), size: BSTORE.first, tag: '', ac: new AbortController(),
-      note: () => { const p = j.total ? Math.floor(j.got / j.total * 10) : 0; if (o.on) o.on('läuft ' + p * 10 + ' %'); if (p > said && p < 10) { said = p; toast(tr('Wird im Browser gespeichert') + ' … ' + p * 10 + ' %'); } } };
-    toast(o.say || 'Wird im Browser gespeichert – diese Seite bitte offen lassen');
+    const j = bsJob = bsLast = { url: u, o: o, state: 'run', why: '', name: '', way: 'Stücke', asks: 0, again: 0, err: '', t0: Date.now(), t1: 0, seen: 0, hide: false, back: null,
+      at: '', pin: false, noref: false, renew: 0, total: 0, got: 0, last: Date.now(), size: BSTORE.first, tag: '', ac: new AbortController(),
+      note: () => {
+        const p = j.total ? Math.floor(j.got / j.total * 10) : 0;
+        if (o.on) o.on('läuft ' + (j.total ? Math.floor(j.got / j.total * 100) : 0) + ' %');
+        if (p > said && p < 10) { said = p; if (vp || !bsCardable()) toast(tr('Wird im Browser gespeichert') + ' … ' + p * 10 + ' %'); }
+      } };
+    ui();
+    if (vp || !bsCardable()) toast(o.say || 'Wird im Browser gespeichert – diese Seite bitte offen lassen');
+    else if (toastEl) toastEl.classList.remove('on');   // („Helfer-App lädt …“ gilt nicht mehr)
     if (o.on) o.on('läuft');
+    clearInterval(bsTimer); bsTimer = setInterval(bsPaint, 400); bsPaint();
+    if (!IN_FRAME) addEventListener('beforeunload', bsLeave);
     const title = fileNameFor('x.mp4').replace(/\.mp4$/, '');   // Name vom Zeitpunkt des Tipps
-    let why = '';
     try {
       const x = await bsRun(j);
       if (j.ac.signal.aborted) throw bsNo('abgebrochen', 'abort');
-      bsHand(x.blob, title + '.' + x.kind.ext);
-      toast('Gespeichert in den Downloads des Browsers');
+      j.name = title + '.' + x.kind.ext; j.got = j.total = x.blob.size; j.state = 'done';
+      bsHand(x.blob, j.name);
+      bsSettle(o.job);
       if (o.on) o.on('fertig (' + Math.round(x.blob.size / 1e5) / 10 + ' MB)');
     } catch (e) {
-      why = (e && e.bs) || 'Fehler';
+      j.why = (e && e.bs) || 'Fehler'; j.state = j.why === 'abgebrochen' ? 'cut' : 'fail';
       j.ac.abort();
-      if (o.on) o.on(why === 'abgebrochen' ? why : 'fehlgeschlagen (' + why + ')');
-      const cut = why === 'abgebrochen';
-      toast(cut ? 'Speichern abgebrochen' : tr('Speichern im Browser fehlgeschlagen') + ': ' + tr(why));
-    } finally { if (bsJob === j) bsJob = null; }
-    return why;
+      if (e && (e.code === 'http' || e.code === 'format')) { bsRemember(u, false); j.back = o.back || null; }   // auch hier nicht zu haben: wieder die Helfer-App (Knopf der Karte)
+      if (o.on) o.on(j.state === 'cut' ? j.why : 'fehlgeschlagen (' + j.why + ')');
+    } finally { j.t1 = Date.now(); if (bsJob === j) bsJob = null; removeEventListener('beforeunload', bsLeave); }
+    if (vp || !bsCardable() || j.state === 'cut') toast(j.state === 'done' ? 'Gespeichert in den Downloads des Browsers' : j.state === 'cut' ? 'Speichern abgebrochen' : tr('Speichern im Browser fehlgeschlagen') + ': ' + tr(j.why));
+    bsPaint();
+    return j.why;
   }
   // Einträge für beide Download-Menüs: laufendes Speichern mit Stand und Abbruch
   function bsItems() {
@@ -161,16 +260,24 @@
     return j ? [{ label: 'Wird im Browser gespeichert', sub: bsProgress(j), info: true, stay: true, fn: () => {} },
       { label: 'Speichern abbrechen', sub: 'die Teile werden verworfen', fn: () => { if (bsJob === j) j.ac.abort(); } }] : [];
   }
+  // Eintrag statt „Mit Helper herunterladen“, wenn der Server die Helfer-App bekanntlich abweist
+  const bsKnownItem = (fn) => ({ label: 'Im Browser speichern', sub: 'Dieser Server lässt die Helfer-App nicht zu · Seite offen lassen', fn: fn });
   // Helfer-App vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
-  function bsAfterHelper(u, on) {
+  function bsAfterHelper(u, on, id) {
     if (!bsCan(u)) return false;
-    bsRefused.add(originOf(u));
-    browserStore(u, { on: on, say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
+    bsRemember(u, true);
+    browserStore(u, { on: on, after: true, job: typeof id === 'string' ? id : '', say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
     return true;
   }
   // Schon bekannt, dass dieser Server die Helfer-App abweist: gleich im Browser
-  function bsInstead(u) {
-    if (!bsCan(u) || !bsRefused.has(originOf(u))) return false;
-    browserStore(u, { say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
+  function bsInstead(u, back) {
+    if (!bsKnown(u)) return false;
+    browserStore(u, { known: true, back: back, say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
     return true;
   }
+  // Erweiterungsmenü (chrome/popup.js über prelude.js): Stand dieser Seite, Abbrechen
+  if (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && !IN_FRAME) KADRI_HOOKS.saveState = (op) => {
+    if (op === 'cancel' && bsJob) bsJob.ac.abort();
+    const j = bsLast;
+    return { job: j && (j.state === 'run' || j.state === 'done') ? j.o.job || '' : '', save: j ? { state: j.state, name: j.name || pageTitle() || '', why: j.why, pct: j.total ? Math.floor(j.got / j.total * 100) : 0, got: j.got, total: j.total, end: j.t1 } : null };
+  };

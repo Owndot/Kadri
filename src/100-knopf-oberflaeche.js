@@ -66,11 +66,29 @@
 .toast::before{border:1px solid rgba(0,0,0,.62);z-index:0}
 .toast::after{background:linear-gradient(155deg,rgba(0,0,0,.34),rgba(0,0,0,.14) 45%,rgba(0,0,0,.2));box-shadow:0 0 24px rgba(0,0,0,.18),inset 0 1px 1px rgba(0,0,0,.7)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* Karte „Video wird im Browser gespeichert“ (src/095): fester dunkler Grund, auf hellen wie dunklen Seiten lesbar */
+.bsc{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));box-sizing:border-box;display:none;flex-direction:column;gap:6px;
+ padding:12px 14px;border-radius:18px;background:rgba(30,32,42,.96);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.4);font:500 14px/1.35 var(--font);z-index:2147483646;pointer-events:auto;text-align:left}
+.bsc.on{display:flex}
+.bsc .bst{display:flex;align-items:center;gap:8px}
+.bsc b{flex:1;font:600 15px/1.3 var(--font)}
+.bsc .bsl{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bsc small{font:400 12.5px/1.35 var(--font);color:rgba(255,255,255,.74)}
+.bsc .bsp{height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.bsc .bsp i{display:block;height:100%;width:2%;border-radius:3px;background:#6ea8ff;transition:width .3s}
+.bsc[data-state=done] .bsp i{background:#5fd08a}
+.bsc[data-state=fail] .bsp{display:none}
+.bsc button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bsc .bsb{align-self:flex-end;min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.16);font:600 14px var(--font)}
+.bsc .bsx{min-width:36px;min-height:36px;margin:-6px -8px -6px 0;display:flex;align-items:center;justify-content:center;font:500 16px var(--font)}
+.bsc button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+:host(.saving) .toast:not(.g){bottom:176px}
 /* Design „Schlicht“ (Einstellungen → Design): helles Milchglas wie Android One UI – keine Glaskante, kein Glanz,
    keine Lupe; das Bild dahinter scheint hell und farbig durch, Schrift/Symbole mit leichtem Schatten gut lesbar */
 :host(.flat) .g,:host(.flat) .vb.g,:host(.flat) .pill,:host(.flat) .toast{background:rgba(255,255,255,.17)!important;
  -webkit-backdrop-filter:blur(22px) saturate(1.7) brightness(1.06)!important;backdrop-filter:blur(22px) saturate(1.7) brightness(1.06)!important;
  box-shadow:0 2px 14px rgba(0,0,0,.16)!important}
+:host(.flat) .toast:not(.g){background:rgba(52,54,64,.92)!important}   /* auf der Seite: weiße Schrift bleibt auch auf Weiß lesbar */
 :host(.flat) .g::before,:host(.flat) .g::after,:host(.flat) .pill::before,:host(.flat) .pill::after,:host(.flat) .toast::before,:host(.flat) .toast::after{display:none!important}
 
 :host(.flat) .vb.g:active,:host(.flat) .vchip:active{background:rgba(255,255,255,.32)!important}
