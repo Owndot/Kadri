@@ -157,3 +157,57 @@ Prüfumgebung ohne IPv6 bzw. BFCache, Cookies im Prüfbrowser, und `test_frame_u
 
 **Offen, kein Playerfehler:** In eingebetteten Fenstern, in die Kadri erst nach Streambeginn geladen wird, fehlt die sichere Zuordnung
 der HLS-Liste zum Video. Der Stream wird dort nicht zum Speichern angeboten (`test_frame_ui`, seit mindestens `a32b3e6`).
+
+## Achte Rückmeldung: Vorschaubild sofort und bei schlechtem Netz, Downloads (1.12.27)
+
+### Vorschaubilder
+
+**Vorher.** Für jedes Bild sprang ein zweites, stummes Video an die Fingerstelle und lud dafür ganze Stücke. Bei schlechtem Netz kam
+das erste Bild nach 0,6 bis 5,5 Sekunden oder gar nicht, und der Film lud daneben weiter.
+
+**Jetzt** (`src/128-vorschaubilder.js`, Ablauf in `src/230-player-vorschau.js`):
+
+1. Beim Berühren erscheint sofort das nächstgelegene gemerkte Bild, mindestens das gerade laufende. Es ist abgedunkelt, bis das
+   richtige da ist.
+2. Danach wird genau **ein Schlüsselbild** der Fingerstelle gelesen: bei MP4/WebM über das Inhaltsverzeichnis, bei HLS der Anfang des
+   Stücks (TS mit H.264 oder fragmentierte MP4). Meist wenige KB statt eines ganzen Stücks.
+3. Läuft der Film ruhig und ist er weit genug vorausgeladen, kommt im Hintergrund ein Raster über die ganze Länge dazu, erst grob,
+   dann feiner. Obergrenze 4 MB je Video. Im Datensparmodus lädt Kadri im Hintergrund nichts.
+4. Liegt der Finger auf der Leiste, hält der Film seine Abrufe an, solange er genug Vorrat hat. Wird der Vorrat knapp, lädt er sofort weiter.
+5. Direktmodus und Spiegelung: Die Seite lädt selbst. Bei langsamer Leitung steuert Kadri dort nicht mehr jede Zwischenstelle an.
+
+Verschlüsselte Streams, andere Codecs in TS und Browser ohne die nötigen Schnittstellen behalten den bisherigen Weg.
+
+**Gemessen** (nachgebaute Server, je zwei Züge an nie gesehene Stellen, Millisekunden bis zum ersten / bis zum richtigen Bild):
+
+| Fall | Netz | 1.12.26 | 1.12.27 |
+|---|---|---|---|
+| MP4 | gut | 1 / 126 | 17 / 17 |
+| HLS | gut | 15 / 207 | 14 / 14 |
+| Direktmodus | gut | 112 / 262 | 11 / 335 |
+| MP4 | 1,6 Mbit/s, 300 ms | 603 / 1328 | 1 / 673 |
+| HLS | 1,6 Mbit/s, 300 ms | 5531 / 5531 | 11 / 850 |
+| WebM | 1,6 Mbit/s, 300 ms | 813 / 1484 | 1 / 1426 |
+| Direktmodus | 1,6 Mbit/s, 300 ms | 2103 / 2103 | 5 / 2072 |
+| Datenstrom der Seite | 1,6 Mbit/s, 300 ms | 5031 / 5031 | 6 / 4530 |
+
+Jeweils der langsamere der beiden Züge. Beim schnellen Ziehen steht jetzt durchgehend ein Bild über dem Finger (vorher 0 bis 60 % der Zeit
+bei Direktmodus, Datenstrom und HLS). Der Film läuft vor dem Ziehen so flüssig wie in 1.12.26 (14 s, gleiche Standzeit).
+
+**Grenze.** Im Direktmodus und bei gespiegelten Videos ohne bekannte Datei kommt das genaue Bild erst, wenn die Seite die Stelle geladen hat.
+
+### Downloads
+
+| Fehler | Ursache | Lösung |
+|---|---|---|
+| Facebook/Instagram: Helfer bietet nichts an | Das Element zeigt nur eine `blob:`-Adresse; seit `2b95525` fielen deshalb alle MP4 weg | fertige Datei anbieten, wenn sie dieselbe Video-Kennung trägt wie die Stücke, die dieses Element gerade lädt (`playingAsset`, `assetFiles`) |
+| Tipp gleich nach dem Start | Kennung noch unbekannt | kurz warten statt ablehnen |
+| Eingebettete Fenster: Stream fehlt im Menü | Kadri fragte die schon geladenen Listen ab, bevor die eigene Prüfung bereit war | Abfrage ist jetzt die letzte Anweisung des Starts |
+| Fenster mit leerem Startdokument | Herkunft nicht erkennbar | Herkunft kommt vom Browser (`sender.origin`), nur für Helfer-Download und anonyme Leseabrufe |
+| Datei ohne Endung oder hinter Weiterleitung | nicht als Datei erkannt | anbieten, wenn das Element nachweislich genau eine Datei lädt |
+| WebM und andere Formate | unklare Meldung | eigener Text: Die Helfer-App speichert MP4 und HLS |
+
+**Grenzen.** Die Helfer-App speichert kein WebM, keine nur im Speicher erzeugten Videos und keine Datei, deren Server die Länge verschweigt.
+
+**Nachweis.** `preview_peek_check.js` (mit Rückbauten), `test_preview_hls_ext.py`, `test_preview_speed_ext.py`, `test_fb_preview.py`,
+`asset_files_check.js` (mit Rückbauten), `test_download_forms.py`, `test_fb_download.py`. Nicht geprüft: echtes Facebook, echtes Gerät.

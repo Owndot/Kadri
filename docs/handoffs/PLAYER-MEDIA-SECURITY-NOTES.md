@@ -105,3 +105,23 @@ Fehlt eine Zeitangabe, bleibt die Bedienung begrenzt. Gegenproben bleiben begren
 - **Facebook/Instagram mit einzelner Datei:** jetzt Direktmodus statt nur ansehen, ausschließlich bei `origFullDrive()`. Damit gilt die geduldete, **nicht freigegebene** H2-Abschwächung auch dort, wo bisher trotz lesbarer Datei nur gespiegelt wurde. Ohne Lesefreigabe war das schon seit 1.12.19 so.
 - **Quelle vor dem ersten Laden:** `loadingOwn` nimmt nur die Adresse, die am Element selbst steht und gerade geladen wird. Fehler, `NETWORK_NO_SOURCE`, Quellwechsel und `srcObject` schließen sie aus. Kadri liest sie über dieselben geprüften Wege, anonym außerhalb der eigenen Origin.
 - **HLS:** Das Seitenvideo läuft weiter, bis Kadri die Liste gelesen hat. Kadri startet oder verstellt es dabei nicht.
+
+## 8. Vorschaubilder und Helfer-Downloads (1.12.27)
+
+- **Einzelbilder aus Streams:** Jeder Abruf geht durch `hlsRequest` mit der Sitzungsentscheidung des Öffnungsvorgangs und wird je Adresse
+  neu geprüft (`playbackAllowed`, gleiche Quelle, gleicher Player). Nur anonyme Teilbereiche im Hintergrundleser. Verschlüsselte Listen,
+  verschlüsselte Pakete und Live-Listen werden hier nicht gelesen. Kein Schlüsselabruf.
+- **Einzelbilder aus Dateien:** derselbe Leser wie der Film (`Mp4Ctl`), dieselben Grenzen, eigener Abbruch je Bild.
+- **Gespiegeltes Facebook-/Instagram-Video:** Kadri liest anonym nur Inhaltsverzeichnis und einzelne Bilder der fertigen Datei, wenn sie
+  dieselbe Video-Kennung trägt wie die laufenden Stücke. Weicht die Länge ab, wird sie verworfen. Kein natives Laden, die
+  H2-Sperre bleibt unverändert.
+- **Zusätzliche Abrufe:** Das Raster im Hintergrund ist neu. Es liest nur aus der Quelle, die gerade spielt, höchstens 4 MB je Video
+  und nicht im Datensparmodus. Bei gespiegelten Facebook-/Instagram-Videos ist die Quelle die fertige Datei desselben Videos.
+- **Bild und Zeit:** Direkt nach einem Sprung wird ein Bild nur gemerkt, wenn der Browser genau diese Stelle meldet oder der Sprung
+  mindestens 250 ms her ist.
+- **Helfer-Download von Facebook/Instagram:** Der Beleg ist die Video-Kennung in den Stücken, die in genau dieses Element geladen werden.
+  Bei schwachem Beleg muss zusätzlich die Länge passen, bei Widerspruch gibt es kein Angebot. Weiterhin ohne Cookies.
+- **Fenster mit leerem Startdokument:** Die Herkunft kommt vom Browser, nie aus der Seite, und gilt nur für Helfer-Downloads und anonyme
+  Leseabrufe, nie für eine Sitzung.
+
+Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7).
