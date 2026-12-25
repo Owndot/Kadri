@@ -363,7 +363,10 @@
       if (hdlDiags.indexOf(d) < 0 || HDL_TERMINAL.indexOf(d.state) >= 0 || Date.now() - d.at > 15 * 60e3) { if (d.probe !== 'läuft') hdlDiagUrl.delete(d); return; }
       if (document.hidden) { setTimeout(tick, 3000); return; }
       helperDl('status', { id: d.id }).then((r) => {
-        if (r && r.ok && r.value && r.value.job) hdlDiagUpdate(r.value.job);
+        if (r && r.ok && r.value && r.value.job) {
+          hdlDiagUpdate(r.value.job);
+          if (typeof vp !== 'undefined' && vp && vp.hdlNews) vp.hdlNews(r.value.job);   // offener Player: gleicher Stand in Menü und Knopf
+        }
         setTimeout(tick, ++n < 4 ? 700 : 2000);
       });
     };

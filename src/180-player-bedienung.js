@@ -288,6 +288,7 @@
       if (menuOpen() && st.hdl.menu) dlMenu(false, true);   // offenes Menü zeigt den Stand live
       if (hdlActive(j)) hdlWatch(); else hdlStop();
     }
+    st.hdlNews = (j) => { if (vp === st && st.hdl.job && st.hdl.job.id === j.id && st.hdl.job.state !== j.state && hdlActive(st.hdl.job)) hdlSet(j); };
     function hdlStop() { clearTimeout(st.hdl.timer); st.hdl.timer = 0; }
     // Stand abfragen: alle 1,5 s, nur solange der Player offen und die Seite sichtbar ist (Android: Tab im
     // Hintergrund → keine Abfragen; beim Zurückkommen geht es weiter, der Helfer lädt unabhängig davon).
