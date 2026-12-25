@@ -244,3 +244,31 @@ Drei Rückbauten (Kennungsprüfung, Vollständigkeitsprüfung, Abruf ohne Refere
 `test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10), Sitzungsgrenzen (`h1n_bridge_boundary` 374/374,
 `h1_bridge_context` 213/213, `test_h1n_redirect_ui_ext` 31/31, `test_h1c_download_contract_ext` 19/19), Fenster und Menüs, Diagnose, Facebook,
 Kopplung mit der unveränderten P4-APK-Gegenstelle 74/74.
+
+## Zehnte Rückmeldung: „Wieder das gleiche Problem“ (1.12.29)
+
+**Befund vom Gerät.** Mit 1.12.28 lehnte derselbe Server die App erneut ab, und Kadri hatte das Speichern im Browser begonnen (Stand 0 %, wenige
+Sekunden nach dem Tipp). Ob die Datei ankam, geht aus der Diagnose nicht hervor. In der Nachstellung kam sie an, sah aber wie ein Fehlschlag aus:
+Die App meldet „Download fehlgeschlagen“, das Erweiterungsmenü ebenso, und Kadris Hinweis verschwand nach 2,4 s, auf weißem Grund kaum lesbar.
+Nach jedem Neuladen der Seite begann der vergebliche Versuch von vorn.
+
+| Punkt | 1.12.28 | 1.12.29 |
+|---|---|---|
+| Anzeige | Hinweise von je 2,4 s | Karte bleibt vom Start bis zum Ergebnis: Prozent, MB, Restzeit, Abbrechen, Grund bei Fehlschlag, erneut versuchen |
+| Derselbe Server später | erst wieder die App, dann der Browser | gleich im Browser, 14 Tage lang, auch nach Neuladen. Lehnt er auch den Browser ab, wird er vergessen und die App wieder angeboten |
+| Erkennen der Abweisung | nach 2 s | nach 0,7 s |
+| Gleichzeitige Stücke | 3 | 4 (42 MB bei 1,5 MB/s je Verbindung: 12,4 s → 8,4 s, je eine Messung) |
+| Erweiterungsmenü | „Fehlgeschlagen: Server verlangt Anmeldung“ | Stand des Speicherns mit Abbrechen. Der App-Auftrag gilt nur noch als Fehler, wenn auch der Browser die Datei nicht bekam |
+| Text bei HTTP 403 | „Server verlangt Anmeldung“ | „Server lässt die Helfer-App nicht zu“ |
+| Seite verlassen | Speichern bricht still ab | der Browser fragt nach |
+| Diagnose | `läuft 0 %` in Zehnerschritten | eigene Zeile: Zustand, MB, Dauer, Weg, Abrufe, Wiederholungen, letzter Fehler, Auslöser |
+
+**Download-Blatt mit nur einem Eintrag.** Die Relay-Spur derselben Diagnose zeigt ein Blatt mit einem Eintrag, kurz nachdem ein neues Video begann.
+Nachgestellt: Beim Tipp während eines Videowechsels stand die neue Quelle noch nicht fest, oder das ersetzte Video wurde noch angeboten. Jetzt wartet
+das Blatt bis zu 2 s auf die neue Quelle, aber nur, wenn noch gar nichts erkannt ist (`pageDlSoon`, `src/105`).
+
+**Grenzen.** Die Meldung der App selbst („Zugriff abgelaufen“) steht in der APK und bleibt beim ersten Mal; die Karte erklärt sie. In eingebetteten
+Fenstern und bei offenem Player bleibt es bei kurzen Hinweisen; nach dem Schließen des Players erscheint die Karte. Die Grenzen aus 1.12.28 gelten weiter.
+
+**Nachweis.** `test_browser_save_ext.py` mit den neuen Gruppen `karte`, `merken`, `wechsel`, dazu `browser_save_memory_check.js`. Rückbauten (kein Warten,
+nichts merken, Karte verschwindet, keine Nachfrage) wurden erkannt. Nicht geprüft: die gemeldete Seite, echtes Gerät.

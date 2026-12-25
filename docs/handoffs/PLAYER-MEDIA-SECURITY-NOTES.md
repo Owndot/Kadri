@@ -137,3 +137,16 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
 - **Referer:** Origin der Seite. Lehnt der Server das ab, genau ein Versuch ganz ohne Referer, nie mit einem anderen.
 - **Die Seite erfährt nichts.** Die Daten bleiben in Kadris Bereich, der Verweis zum Speichern steht nie im Dokument.
 - **Weniger Rückfragen nach Cookies:** Variante C der Diagnose entfällt, sobald ein Abruf ohne Cookies gelingt.
+
+## 10. Gemerkte Server und bleibende Anzeige (1.12.29)
+
+- **Was gespeichert wird:** je Server eine auf 24 Hex-Zeichen gekürzte SHA-256-Prüfsumme aus Zufallswert und registrierbarer Domain sowie die Zeit, höchstens 40 Einträge,
+  14 Tage gültig, im Speicher der Erweiterung. Webseiten können ihn nicht lesen. Der Zufallswert liegt daneben: Wer den Speicher der Erweiterung hat, kann
+  vermutete Domains nachprüfen. Es ist eine Sparsamkeit, keine Verschlüsselung.
+- **Privates Fenster:** Es wird nichts dauerhaft gespeichert, der Eintrag gilt nur im Dokument. Ist der Zustand nicht feststellbar, gilt das Fenster als privat.
+- **Wann gemerkt wird:** nur wenn die App 401/403 bekam und derselbe Abruf im Browser ohne Cookies gelang. Eine Seite kann damit höchstens erreichen,
+  dass für ihren Server der Browser statt der App benutzt wird; Rechte, Cookies oder Ziele ändern sich nicht.
+- **Erweiterungsmenü:** Die Nachricht `kadri-save` nimmt nur die Erweiterung selbst an, nur im Hauptfenster. Sie liefert Stand, Titel und Kennung des
+  Auftrags, keine Adresse, und kann nur abbrechen.
+- **Kennungen erledigter App-Aufträge** (höchstens 20, ohne Adresse) liegen im selben Speicher, damit das Menü sie nicht als Fehler führt.
+- **Unverändert:** Netzwege, Rechte im Manifest, anonyme Abrufe, Vollständigkeitsprüfung und die Helfer-App.

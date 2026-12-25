@@ -200,13 +200,14 @@
   }
   // Gerade gewechseltes oder startendes Video (Weiterwischen, neu gesetzte Quelle): seine Quelle steht oft erst Augenblicke nach dem
   // Tipp fest. Dann bis zu 2 s darauf warten, statt sofort „nichts erkannt“ zu zeigen oder noch das ersetzte Video anzubieten.
-  const pageDlNone = (o) => !o.mp4.length && !o.hls.length && !(o.dashOffer && o.dashOffer.offer);
+  // (Schon eine klare Auskunft – DASH-Stand, vom Browser geladene Datei wie WebM? Dann gibt es nichts abzuwarten.)
+  const pageDlNone = (o, v) => !o.mp4.length && !o.hls.length && !(o.dashOffer && o.dashOffer.offer) && !(o.dashLv && o.dashLv.first) && !pageDlDirect(v);
   const pageDlYoung = (v) => !v.isConnected || (!v.srcObject && !v.error && (v.readyState < 3 || v.currentTime < 1.5));
   async function pageDlSoon(v, caps, say) {
     const t0 = Date.now();
     for (let told = false; ;) {
       const now = active || v, o = now.isConnected ? pageDlOptions(now, caps) : null;
-      if (o && (!pageDlNone(o) || !pageDlYoung(now)) || vp || Date.now() - t0 > 2000) return { v: now, o: o };
+      if (o && (!pageDlNone(o, now) || !pageDlYoung(now)) || vp || Date.now() - t0 > 2000) return { v: now, o: o };
       if (!told && Date.now() - t0 > 250) { told = true; say('Video wird erkannt …'); }
       await new Promise((r) => setTimeout(r, 120));
     }
@@ -343,7 +344,7 @@
       if (META && !o.mp4.length && !o.hls.length) {
         if (await pageDlAwaitAsset(v, toast)) o = pageDlOptions(v, caps);
         if (active && active !== v) return;   // inzwischen anderes Video (Weiterwischen): kein Angebot für das alte
-      } else if (!v.isConnected || (pageDlNone(o) && pageDlYoung(v))) {
+      } else if (!v.isConnected || (pageDlNone(o, v) && pageDlYoung(v))) {
         const s = await pageDlSoon(v, caps, toast);
         if (vp) return;
         if (!s.o) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }

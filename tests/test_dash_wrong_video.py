@@ -57,6 +57,7 @@ export = '''
       hdlAttemptable = () => hdlOptions().filter(x => x.state === 'attemptable'),
       hlsOptions = () => [], hlsAttemptable = () => [], menu = {querySelector: () => null};
     let labels;
+    const bsItems = () => [], bsKnown = () => false;   // „Im Browser speichern“ (src/095) ist hier nicht Gegenstand
     const openMenu = (_, items) => { labels = items.map(x => x.label); };
     __PLAYER__
     dlMenu(false, true);

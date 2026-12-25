@@ -34,7 +34,9 @@ class Server(http.server.BaseHTTPRequestHandler):
         HITS.append((browser, self.path == FILE, bool(self.headers.get('Cookie')),
                      bool(self.headers.get('Authorization')), bool(self.headers.get('Referer'))))
         attempt = sum(not hit[0] for hit in HITS)
-        if not browser and attempt == 1:
+        # Beim ersten Versuch verlangt der Server eine Anmeldung: weder die App noch ein Abruf ohne Cookies bekommt die Datei
+        # (bekäme der Browser sie ohne Anmeldung, speicherte Kadri sie dort weiter – test_browser_save_ext.py)
+        if attempt == 1 and (not browser or not self.headers.get('Cookie')):
             self.send_response(403)
             self.send_header('Content-Length', '0')
             self.end_headers()
