@@ -465,3 +465,22 @@ einen lädt und das andere abspielt. Deshalb die Rückfrage. Ob die Adressen der
 
 **Grenze.** Auf Seiten, deren Video Kadri nur spiegelt (Blob/MSE), zeigt die Vorschau wie bisher schon gesehene Bilder oder die Zeit. Der DASH-Beleg
 wird dafür bewusst nicht verwendet.
+
+### Nachweis
+
+- **DASH im Browser:** `test_dash_proof` 22/22 mit echten VP9/Opus-Streams und der Helfer-App (richtiges Video gespeichert; anderes Raster, andere Länge, zweites
+  laufendes Video und Quellenwechsel gesperrt). `s3d_dash_page_e2e` 19/19 und `s3d_dash_page_redirect_e2e` 13/13 (H.264/AAC, auch über eine Umleitung).
+  S4a-Matrix: alle 43 Fälle, die Fälle mit fremdem oder mehrdeutigem Video weiter ohne Angebot. `test_dash_dl` 29/29, `test_dash_wrong_video` 25/25,
+  `test_dash_bind` 32/32, `test_dash_gate` 139/139, `test_dash_fp` 33/33 und die übrigen DASH-Programme.
+- **Regeln:** `dash_proof_check` 53/53, `dash_integration_check` 32/32. Zwölf Rückbauten der neuen Prüfungen, jeder wird erkannt.
+- **Ältere Helfer-App ohne WebM:** kein Angebot, Hinweis auf die Aktualisierung.
+- **Vorschau:** `test_preview_view_ext` für gutes, mittleres und schlechtes Netz (Farbe unter dem Finger stimmt immer, der Film stockt nicht, angemeldete Seite: kleine
+  Fassung ohne Cookie). Zwei Rückbauten (Cookies, andere Länge) werden erkannt. `test_preview_shape_ext` alle Formen, `test_preview_speed_ext` gut und schlecht,
+  `test_preview_hls_ext` 47/47, `test_fb_preview` 10/10. HLS bei 0,75 Mbit/s mit 0,6 s Laufzeit bleibt eine Grenze (nur Zeit) wie in 1.12.31.
+- **Regression:** `test_player_touch_ext` 241/241, `test_media_compat_ext` 217/217, `test_media_return_ext` 55/55, `test_media_identity_ext` 48/48, `test_media_direct_ext` 27/27,
+  `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` alle Fälle, `test_h2c_hls_session_ext` 26/26, `test_h2c_mp4_privacy_ext` 7/7, `test_diag_privacy` 49/49,
+  `test_mp4` 151/151 (eine Erwartung an die App ab 1.0.21 angepasst), `test_direct_dl` 87/87, `test_download_forms` 51/51, `test_browser_save_ext` alle elf Gruppen,
+  `test_dl_sheet` 41/41, `test_frame_ui` 61/61, `test_fbown` 23/23, `test_fb_download` 10/10, `test_player_menu_access` 18/18 und die Node-Prüfungen. Kein Gesamtlauf.
+- **P4-Paket:** Erweiterung zweimal gebaut und bytegleich, Kanal 74/74, Download-Kette 44/44. Neue P4-APK 1.0.23 mit Wegwerfschlüssel, Paketprüfung bestanden,
+  Installation und Start auf dem Emulator (Android 14).
+- **Nicht geprüft:** die gemeldete Seite, Vivaldi, Android 17, das S26 Ultra. Keine unabhängige Abnahme der DASH-Zulassung.
