@@ -63,10 +63,19 @@
   });
   const ID = /^[0-9a-f]{32}$/;
   // Nur Kadris Inhaltsskript (in einem Tab) oder das Menü; je Befehl genau diese Felder.
-  const fromTab = (sender) => own(sender) && !!sender.tab && typeof sender.url === 'string' && /^https?:/.test(sender.url);
+  const fromTab = (sender) => own(sender) && !!sender.tab && docUrl(sender) !== '';
+  // Eingebettetes Fenster derselben Herkunft: Das Inhaltsskript startet dort schon im leeren Anfangsdokument, und der Browser
+  // nennt als Absenderadresse dauerhaft about:blank – die Herkunft (sender.origin, ebenfalls vom Browser gesetzt) stimmt aber.
+  // Dann zählt nur diese Herkunft, nur in Unterfenstern; ein undurchsichtiger Ursprung („null“, sandbox) bleibt abgelehnt.
+  const docUrl = (s) => {
+    if (typeof s.url !== 'string') return '';
+    if (/^https?:/.test(s.url)) return s.url;
+    return (s.url === 'about:blank' || s.url === 'about:srcdoc') && Number.isInteger(s.frameId) && s.frameId > 0 &&
+      typeof s.origin === 'string' && /^https?:\/\/[^\/?#@\s]+$/.test(s.origin) ? s.origin + '/' : '';
+  };
   // Anfragekontext eines Auftrags: Seitenherkunft aus dem Absender (vom Browser gesetzt, nicht aus der Nachricht) und
   // der User-Agent dieses Browsers; streng geprüft (NS.requestContext), ungültige Teile entfallen.
-  const pageContext = (s) => NS.requestContext(s.url, typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  const pageContext = (s) => NS.requestContext(docUrl(s), typeof navigator !== 'undefined' ? navigator.userAgent : '');
   const DL = {
     start: { keys: ['url', 'name'], ok: (s) => fromTab(s), run: (m, s) => downloads.start(m.url, m.name, pageContext(s)) },
     find: { keys: ['url'], ok: (s) => fromTab(s), run: (m) => downloads.find(m.url) },

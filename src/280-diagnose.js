@@ -553,4 +553,7 @@
       ' ' + (i + 1) + '. ' + c.kind + ' ' + (c.res ? c.res + 'p' : '?') + ' | ID ' + (c.asset || '-') + ' | ' + (c.tag || 'kein Tag').slice(0, 50) + ' | ' + String(c.from || '').slice(0, 40)
     )).join('\n'));
   }
+  // Kadri: page.js hebt seine letzten Meldungen auf – jetzt, wo alles bereit ist, noch einmal schicken lassen
+  // (in eingebetteten Fenstern startet Kadri erst, wenn ein Video auftaucht). Muss die letzte Anweisung bleiben.
+  if (IS_KADRI) { try { document.dispatchEvent(new Event('kadri-hello')); } catch (e) {} }
 })();

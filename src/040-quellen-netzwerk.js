@@ -975,9 +975,8 @@
       addSource(u);
     };
   }
-  // Kadri: page.js hebt seine letzten Meldungen auf – jetzt, wo alles zuhört, noch einmal schicken lassen
-  // (in eingebetteten Fenstern startet Kadri erst, wenn ein Video auftaucht)
-  if (IS_KADRI) { try { document.dispatchEvent(new Event('kadri-hello')); } catch (e) {} }
+  // (Die aufgehobenen Meldungen von page.js lässt sich Kadri erst ganz am Ende des Starts nachreichen – src/280: Hier sind die
+  // Prüfer aus src/045 noch nicht bereit, und jede Hauptliste eingebetteter Fenster ginge still verloren.)
   // Ein beobachteter Abruf als Stück einer Darstellung eines gelesenen MPD (nur Pfad + Zeit; höchstens 3000 je Manifest)
   // (t: Antwort angekommen; s: Anfrage begonnen – S4b-4: für die Zugehörigkeit zur Medien-Epoche, src/060; null = unbekannt)
   function dashHit(info, k, t, s) {

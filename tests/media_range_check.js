@@ -72,6 +72,21 @@ const U = 'https://cdn.kadri-b.test/v.mp4';
     r = await ask(W, m, s || top());
     ok('Verweigert ohne Abruf: ' + n, r.f.length === 0 && !r.head && !r.bytes, r);
   }
+  // Eingebettetes Fenster derselben Herkunft (Browser nennt about:blank): anonym mit seiner Herkunft, sonst nichts
+  const blank = (o) => Object.assign({ id: 'x', frameId: 4, tab: { id: 7, url: PAGE }, url: 'about:blank', origin: 'https://www.kadri-a.test', documentLifecycle: 'active', documentId: 'D4' }, o);
+  r = await ask(W, { url: U, session: true, anonymous: false, credentials: 'include' }, blank());
+  ok('Unterfenster mit about:blank: gelesen, anonym, Referer nur seine Herkunft', r.last.t === 'done' && r.f.length === 1 && r.f[0].o.credentials === 'omit' &&
+    r.f[0].rules.some((x) => x.action.requestHeaders.some((h) => h.header === 'referer' && h.value === 'https://www.kadri-a.test/')), r);
+  for (const [n, o, m] of [['undurchsichtiger Ursprung', { origin: 'null' }], ['Ursprung fehlt', { origin: undefined }], ['Hauptfenster', { frameId: 0 }], ['Kennung fehlt', { frameId: undefined }], ['fremde Erweiterung', { id: 'y' }],
+    ['nicht aktiv', { documentLifecycle: 'cached' }], ['data:-Fenster', { url: 'data:text/html,x' }], ['http aus https-Herkunft', {}, { url: 'http://cdn.kadri-b.test/v.mp4' }], ['eigenes Gerät', { origin: 'http://www.kadri-a.test' }, { url: 'http://127.0.0.1:47811/v.mp4' }]]) {
+    r = await ask(W, Object.assign({ url: U }, m), blank(o));
+    ok('Unterfenster mit about:blank verweigert: ' + n, r.f.length === 0 && !r.head && !r.bytes, r);
+  }
+  for (const purpose of [undefined, 'save', 'helper-diag']) {
+    const w2 = world(); await new Promise((x) => setTimeout(x, 30));
+    r = await ask(w2, { purpose, url: 'https://www.kadri-a.test/v.mp4', a: undefined, b: undefined, anonymous: false, session: true }, blank());
+    ok('about:blank zählt nie für eine Sitzung (' + purpose + ')', r.f.every((x) => x.o.credentials !== 'include'), r.f);
+  }
   W = world(() => ({ size: 5 << 20 })); await new Promise((x) => setTimeout(x, 50));
   r = await ask(W, { url: U, a: 0, b: 999 });
   ok('Server schickt mehr als angefragt: verworfen, Übertragung abgebrochen', r.bytes <= 1000 && r.f[0].read <= 131072 && r.f[0].o.signal.aborted, { b: r.bytes, l: r.last, read: r.f[0].read });

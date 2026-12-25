@@ -118,6 +118,7 @@
       // Facebook: HD-Version selbstständig im Hintergrund suchen, sobald sicher ist, welches Video läuft
       if (META) {
         if (!FB_MIRROR || FB_TRY_OWN) { try { fetchHD(v); } catch (e) {} }   // beim (reinen) Spiegeln unnötig – spart Daten
+        try { playingAsset(v); } catch (e) {}   // Kennung merken, solange sie sicher ist (für ⬇, src/060)
         const a = assetFor(v).asset;
         const c = a && hdCache.get(a);
         setLabel(c && c.best >= 1080 ? 'Player · Full HD' : c && c.best >= 720 ? 'Player · HD' : 'Player');

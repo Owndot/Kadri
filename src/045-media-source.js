@@ -177,8 +177,11 @@
   // Vom Kadri-Player selbst nachweislich abgespielte Datei (Herkunft player, Beleg own-player-loaded, Bilddaten geladen):
   // ihr Typ ist oft nicht an der Adresse erkennbar (ohne Endung). Dann trotzdem auswählbar – die Helfer-App prüft
   // Content-Type und MP4-Signatur selbst und lehnt anderes ab. Nie für Angaben der Seite, Adapter oder Netzbeobachtungen.
+  // Ebenso, was das Videoelement der Seite selbst nachweislich als EINE Datei abspielt (element-file: Laufzeitbeleg
+  // elemLoadsOneFile, src/040 – auch hinter einer Weiterleitung); ein natives HLS ohne Endung hat diesen Beleg nie.
   const mediaOwnPlayed = (s) => s.kind === 'unknown' && s.browser === 'loaded' && s.association.state === 'bound' &&
-    s.association.evidence.indexOf('own-player-loaded') >= 0 && s.provenance.some((p) => p.kind === 'player');
+    ((s.association.evidence.indexOf('own-player-loaded') >= 0 && s.provenance.some((p) => p.kind === 'player')) ||
+     (s.association.evidence.indexOf('element-file') >= 0 && s.provenance.some((p) => p.kind === 'element' && p.origin === 'element-playing')));
   function mediaDownloadState(s) {
     if (s.kind === 'hls' || s.kind === 'dash' || s.role === 'master' || s.role === 'media-playlist' || s.role === 'manifest') return { state: 'unavailable', reason: 'stream-not-supported' };
     if (s.kind === 'unsupported') return { state: 'unavailable', reason: 'container-not-supported' };
@@ -194,7 +197,8 @@
   // identity trennt belegte Gleichheit von bloßer Zuordnung (Gerätetest R2: eine am Element genannte MP4 hatte 12 s, der
   // laufende Stream 60 s): 'played' = genau diese Datei hat der Browser in diesem Player geladen und Bilder daraus gezeigt
   // (browser: loaded) – sie IST das gesehene Video; 'declared' = die Seite ordnet sie dem Video zu (<source>, src,
-  // Seitendaten, Adapter), Inhalt und Länge sind nicht geprüft. Kein Abruf, um das zu klären.
+  // Seitendaten, Adapter), Inhalt und Länge sind nicht geprüft. Kein Abruf, um das zu klären. 'asset' = die Datei trägt
+  // dieselbe Video-Kennung wie die Stücke, die gerade in diesem Element laufen (Facebook/Instagram, src/060 assetFiles).
   // loaded: der Browser hat genau diese Quelle tatsächlich geladen (MP4: browser loaded; HLS zusätzlich: Stücke genau
   // dieses Streams geladen, "segments-loaded"). Tatsächlich Geladenes steht vor bloß behaupteten Varianten (Adapter,
   // Seitendaten) – auch vor einer höheren, nur behaupteten Qualität (Samsung-Test: behauptete 1080p-MP4 → HTTP 404).
@@ -209,7 +213,7 @@
       if (d.state === 'attemptable' && caps && caps.active === s.sourceId) d = { state: 'active', reason: null };
       const h = s.quality.status !== 'unknown' && s.quality.value.height ? s.quality.value.height : 0;
       out.push({ sourceId: s.sourceId, revision: s.revision, state: d.state, reason: d.reason, height: h, quality: s.quality.status,
-        identity: s.browser === 'loaded' ? 'played' : 'declared', loaded: mediaSourceLoaded(s), typeChecked: s.kind === 'mp4', i: i });
+        identity: s.browser === 'loaded' ? 'played' : s.association.evidence.indexOf('asset-playing') >= 0 ? 'asset' : 'declared', loaded: mediaSourceLoaded(s), typeChecked: s.kind === 'mp4', i: i });
     });
     out.sort((a, b) => (Number(b.loaded) - Number(a.loaded)) || (b.height - a.height) || (a.i - b.i));
     out.forEach((x) => { delete x.i; });

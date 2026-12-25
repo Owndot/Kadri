@@ -88,6 +88,15 @@ function verify(modelText, regText) {
   eq(reg.resolveSelection(ctx, adOwn.sourceId, adOwn.revision).reason, 'type-unknown', 'adapter never counts as own playback');
   const notLoaded = reg.observe(ctx, ownObs('https://cdn.example/stream?id=10', { browser: 'unknown' }));
   eq(reg.resolveSelection(ctx, notLoaded.sourceId, notLoaded.revision).reason, 'type-unknown', 'own player without loaded data: not attemptable');
+  // Seitenelement: nur mit Laufzeitbeleg „genau eine Datei“ (element-file) UND eigener Beobachtung der Wiedergabe
+  const ctxEl = reg.contextFor(new FakeVideo());
+  const elObs = (u, evidence, x) => reg.observe(ctxEl, obs(u, Object.assign({ provenance: { kind: 'element', origin: 'element-playing' }, association: { state: 'bound', evidence }, browser: 'loaded' }, x || {})));
+  const res = (r) => reg.resolveSelection(ctxEl, r.sourceId, r.revision);
+  ok(res(elObs('https://cdn.example/get?id=20', ['element-src', 'element-playing', 'element-file'])).ok, 'page element playing one file without extension: attemptable');
+  eq(res(elObs('https://cdn.example/get?id=21', ['element-src', 'element-playing'])).reason, 'type-unknown', 'playing without the one-file proof (e.g. native HLS): not attemptable');
+  eq(res(elObs('https://cdn.example/get?id=22', ['element-file'], { browser: 'unknown' })).reason, 'type-unknown', 'one-file proof without loaded data: not attemptable');
+  eq(res(elObs('https://cdn.example/get?id=23', ['element-file'], { provenance: { kind: 'adapter', origin: 'site-adapter' } })).reason, 'type-unknown', 'adapter cannot claim the one-file proof');
+  eq(res(elObs('https://cdn.example/get?id=24', ['element-file'], { provenance: { kind: 'element', origin: 'element-src' } })).reason, 'type-unknown', 'bare element attribute cannot claim the one-file proof');
   const ownWebm = reg.observe(ctx, ownObs('https://cdn.example/clip.webm'));
   eq(reg.resolveSelection(ctx, ownWebm.sourceId, ownWebm.revision).reason, 'container-not-supported', 'own player WebM stays unsupported');
   const kvs = reg.observe(ctx, obs('https://cdn.example/get_file/1/ab/123/123.mp4/?rnd=5'));
@@ -201,6 +210,8 @@ if (process.argv.includes('--mutations')) {
     [model, "if (s.association.state !== 'bound')", 'if (false)'],                                               // binding ignored
     [model, "if (s.kind !== 'mp4' && !mediaOwnPlayed(s)) return { state: 'candidate', reason: 'type-unknown' };", ''],   // unknown as mp4
     [model, "s.association.evidence.indexOf('own-player-loaded') >= 0 && s.provenance.some((p) => p.kind === 'player')", 'true'],   // fremde Angaben als eigene Wiedergabe
+    [model, "s.association.evidence.indexOf('element-file') >= 0 && ", ''],   // Wiedergabe der Seite ohne Dateibeleg
+    [model, " && p.origin === 'element-playing'", ''],
     [model, "&& pv.kind !== 'player') return no('unverifiable-claim');", "&& false) return no('unverifiable-claim');"], // page data accepted as verified
     [model, "if (/\\.m3u8?$/.test(p)", "if (/\\.mp4/.test(p)) return 'mp4';\n    if (/\\.m3u8?$/.test(p)"],    // extension over path end
     [model, "if (s.protection === 'encrypted' || s.protection === 'drm')", 'if (false)'],

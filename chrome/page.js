@@ -136,6 +136,11 @@
   // Einstieg und tatsächlich gepuffertem Fragment. Keine Suchläufe über fremde
   // Player und kein Netzabruf. Für das Inhaltsskript ist dies nur ein Hinweis.
   const watched = new WeakSet(), attached = new WeakMap();
+  // Letzter Hinweis je Video aufgehoben: In eingebetteten Fenstern startet Kadri erst danach, und ein kurzes Video ist dann
+  // schon ganz geladen – es käme kein weiterer. Auf „kadri-hello“ noch einmal; Kadri prüft ihn wie einen neuen.
+  const bufKeep = [];
+  const bufFire = (v, d) => { try { v.dispatchEvent(new CustomEvent('kadri-buffer', { composed: true, detail: d })); } catch (e) {} };   // (composed: auch aus dem Schattenbaum)
+  document.addEventListener('kadri-hello', () => { bufKeep.slice().forEach((x) => { const v = x[0].deref(); if (v) bufFire(v, x[1]); }); });
   function observeHls() {
     try {
       const H = window.Hls, proto = H && H.prototype;
@@ -157,9 +162,12 @@
                   const link = attached.get(v);
                   if (!link || link.player !== this || link.blob !== v.src || !frag || frag.type !== 'main' ||
                       frag.sn === 'initSegment' || !this.url || !frag.url || !v.src.startsWith('blob:')) return;
-                  v.dispatchEvent(new CustomEvent('kadri-buffer', { composed: true,   // auch aus dem Schattenbaum
-                    detail: JSON.stringify([v.src, this.url, frag.url])
-                  }));
+                  const d = JSON.stringify([v.src, this.url, frag.url]);
+                  if (typeof WeakRef === 'function') {
+                    for (let i = bufKeep.length - 1; i >= 0; i--) { const o = bufKeep[i][0].deref(); if (!o || o === v) bufKeep.splice(i, 1); }
+                    bufKeep.push([new WeakRef(v), d]); if (bufKeep.length > 16) bufKeep.shift();
+                  }
+                  bufFire(v, d);
                 } catch (e) {}
               });
             }

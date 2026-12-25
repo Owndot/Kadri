@@ -259,6 +259,8 @@
       if (h) extra.quality = { status: 'claimed', value: { height: h }, evidenceIds: ['source-attribute'] };
       mediaPut(ctx, s.src, 'element', 'element-source', 'bound', ['element-source'], extra);
     });
+    if (META) assetFiles(v).forEach((x) => mediaPut(ctx, x.u, 'page-metadata', 'asset-playing', 'bound', ['asset-id', 'asset-playing'],
+      x.res ? { quality: { status: 'claimed', value: { height: x.res }, evidenceIds: ['page-quality'] } } : {}));
     if (PH && phCache && phCache.length) {
       const single = countEligible() <= 1;
       phCache.slice(0, 16).forEach((c) => mediaPut(ctx, c.u, 'adapter', 'site-adapter', single ? 'bound' : 'ambiguous',

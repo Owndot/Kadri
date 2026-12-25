@@ -2,6 +2,18 @@
   const metaMap = new Map();     // Video-ID / Shortcode -> {hd, sd}
   const metaRecent = [];
   let metaCount = 0;
+  // Dieselben fertigen Dateien nach der Kennung in ihrer eigenen Adresse (efg: xpv_asset_id). Die Nummer im Beitrag ist oft
+  // eine andere; die laufenden Bild-/Tonstücke tragen aber genau diese Kennung (src/060 assetFiles).
+  const assetIndex = new Map();   // Kennung -> Adressen
+  function assetIndexAdd(u) {
+    const a = u ? assetOf(u) : '';
+    if (!a) return;
+    const set = assetIndex.get(a) || new Set();
+    set.add(u);
+    if (set.size > 8) set.delete(set.values().next().value);
+    assetIndex.delete(a); assetIndex.set(a, set);
+    if (assetIndex.size > 400) assetIndex.delete(assetIndex.keys().next().value);
+  }
   const KEYWORDS = /video_versions|playable_url|browser_native_|progressive_url|hd_src|sd_src|video_url/;
   const HD_KEYS = ['browser_native_hd_url', 'playable_url_quality_hd', 'hd_src', 'hd_src_no_ratelimit'];
   const SD_KEYS = ['browser_native_sd_url', 'playable_url', 'sd_src', 'sd_src_no_ratelimit', 'video_url'];
@@ -50,6 +62,7 @@
       if (us > 0) metaMap.set(id.slice(0, us), e);   // Instagram: "123_456" -> "123"
     });
     metaCount++;
+    assetIndexAdd(f.sd); assetIndexAdd(f.hd);
     metaRecent.push(e);
     if (metaRecent.length > 50) metaRecent.shift();
     if (metaMap.size > 4000) {

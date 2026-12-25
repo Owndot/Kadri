@@ -531,6 +531,7 @@
       st.hdl.menu = false;
       // Prüfung noch nicht fertig oder vorübergehend gescheitert: beim Öffnen erneut fragen (nur den Helfer, kein Medienabruf)
       const channel = typeof KADRI_DOWNLOAD === 'function' && CONFIG.systemHelper !== false;
+      if (META && st.media && st.media.orig && hdlCurrent()) mediaObserveLight(orig, st.media.orig);   // inzwischen erkannte Datei (src/060 assetFiles)
       if (channel && !keep) hdlProbe();
       const sources = hdlOptions(!keep);
       st.hdl.view = hdlMenuKey(sources);
@@ -593,6 +594,7 @@
         else if (s === 'unreachable') items.push(st.hdl.err === 'unpaired' || st.hdl.err === 'rejected' ? { label: pageDlHelperText(st.hdl.err), stay: true, fn: () => {} }
           : { label: 'Helfer-App nicht erreichbar', sub: 'App öffnen und ⬇ erneut tippen', stay: true, fn: () => {} });
         else if (s === 'unsupported') items.push({ label: 'Helfer-App: diese Version kann keine direkten Downloads', sub: 'Helfer-App aktualisieren', stay: true, fn: () => {} });
+        else if (d && HDL_FORMAT.test(d)) items.push({ label: 'Helfer-App: Format nicht unterstützt', sub: 'die Helfer-App speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
         else if (dashItem) items.push(dashItem);
         else items.push({ label: 'Helfer-App: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
       }

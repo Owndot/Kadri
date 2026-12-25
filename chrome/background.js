@@ -435,7 +435,7 @@ function mediaRangeRequest(m) {
 }
 // → Grund, wenn der Medienleser nicht tätig werden darf; sonst ''. (Nach guard.)
 function mediaRangeRefusal(m, sender) {
-  const d = senderDocument(sender);
+  const d = senderDocument(sender) || blankFrameDocument(sender);
   if (!d) return 'kein Dokument';
   const u = new URL(m.url);
   if (u.username || u.password) return 'Zugangsdaten in der Adresse';
@@ -526,6 +526,17 @@ function senderDocument(sender) {
   if (d.protocol !== 'https:' && d.protocol !== 'http:') return null;
   if (d.origin !== sender.origin) return null;   // Origin mit der Adresse abgleichen (nicht nur die Site)
   return d;
+}
+// Nur für anonyme Bereichsabrufe: eingebettetes Fenster derselben Herkunft, dessen Inhaltsskript schon im leeren
+// Anfangsdokument lief. Der Browser nennt dort dauerhaft about:blank als Adresse, die Herkunft (sender.origin) stimmt.
+// Zählt nie für eine Sitzung: senderDocument und firstPartyContext verlangen weiter die echte Adresse im Hauptfenster.
+function blankFrameDocument(sender) {
+  if (!sender || sender.id !== api.runtime.id || !sender.tab || !Number.isInteger(sender.tab.id) || sender.tab.id < 0) return null;
+  if (!Number.isInteger(sender.frameId) || sender.frameId < 1 || sender.documentLifecycle !== 'active') return null;
+  if ((sender.url !== 'about:blank' && sender.url !== 'about:srcdoc') || typeof sender.origin !== 'string') return null;
+  let d;
+  try { d = new URL(sender.origin); } catch (e) { return null; }
+  return (d.protocol === 'https:' || d.protocol === 'http:') && d.origin === sender.origin ? d : null;
 }
 // Erstkontext (NO-GO B-2, H1 P3-2): Hauptfenster seines Tabs, aktives Dokument, nicht opak, Tab-Adresse mit derselben Origin.
 function firstPartyContext(sender) {
@@ -644,7 +655,8 @@ api.runtime.onConnect.addListener((port) => {
     const range = m.purpose === 'media-range';
     if (range) { m = mediaRangeRequest(m); if (!m) { post({ t: 'error', timeout: false, msg: 'nicht erlaubt: Bereich', code: 'guard' }); return; } }
     // Adresse des Dokuments nur aus sender.url (vom Browser); kein Rückfall auf die Tab-Adresse (H1 P3-2)
-    const from = port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
+    const blank = range && blankFrameDocument(port.sender);
+    const from = blank ? blank.href : port.sender && typeof port.sender.url === 'string' ? port.sender.url : '';
     // H1-Vertragsabschluss: Wunsch unverändert erfassen, BEVOR guard oder eine andere Prüfung etwas deutet (Audit 619d387 #1).
     const wish = m.anonymous;
     // Fehlerarten (stabil bis zur Oberfläche, prelude.js → r.kadriError): 'guard' Netzschutz, 'session' Sitzungsvertrag –

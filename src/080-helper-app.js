@@ -38,6 +38,8 @@
   // Beide Menüs verwenden nur aktuell am Original belegte MP4-Dateien.
   // Eine frühere Beobachtung allein bleibt auch nach einer DOM-Änderung im Register.
   // Live-Alternativen bleiben ausdrücklich „laut Seite“ und werden nicht vorab abgerufen.
+  // Facebook/Instagram spielen meist über einen Datenstrom; dann steht am Element nur „blob:“. Dort gilt die Datei mit
+  // derselben Video-Kennung wie die laufenden Stücke (assetFiles, src/060) – jedes Mal neu geprüft, nie bloße Nähe.
   function hdlElementOptions(v, ctx, snapshot) {
     const ids = new Set();
     function include(u) {
@@ -50,6 +52,7 @@
         if (child.parentElement === v && /^video\/mp4(?:\s*;|$)/i.test(child.type.trim())) include(child.src);
       });
     }
+    if (META) assetFiles(v).forEach((x) => include(x.u));
     return selectDownloads(snapshot, { supported: true }).filter((o) => o.state !== 'attemptable' || ids.has(o.sourceId));
   }
   // Gemeinsame Quellenangaben für Webseitenknopf und Player. Alter = erste Beobachtung, NICHT Token-Gültigkeit.
@@ -68,7 +71,7 @@
   const hdlDiagCode = (s) => typeof s === 'string' && /^[a-z0-9_-]{1,40}$/.test(s) ? s : '';
   // Beleg einer Auswahl in festen Worten (Download-Menüs): gesehene Wiedergabe, tatsächlich geladener Stream oder nur
   // von der Seite/dem Adapter behauptet.
-  const hdlEvidenceText = (x) => (x && x.identity === 'played' ? 'diese Wiedergabe'
+  const hdlEvidenceText = (x) => (x && x.identity === 'played' ? 'diese Wiedergabe' : x && x.identity === 'asset' ? 'gleiche Video-Kennung wie die Wiedergabe'
     : x && x.loaded ? 'läuft gerade (Stücke geladen)' : 'laut Seite, Länge/Inhalt ungeprüft');
   // Fehler vor einer Auftragskennung (z. B. hlsplan): ebenfalls behalten, ohne künstlichen Downloadauftrag.
   // url (optional, nur hlsplan): die gewählte Liste – nur für den Browser-Vergleich, wenn der Helfer genau sie als

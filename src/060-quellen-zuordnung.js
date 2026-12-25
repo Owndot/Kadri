@@ -160,6 +160,52 @@
     return p;
   }
 
+  // ---------- Facebook/Instagram: fertige Datei zu genau dem Video, das gerade als Datenstrom läuft ----------
+  // Am Element steht dann nur „blob:“. Bewiesen wird die Zuordnung über die Video-Kennung (asset): Die Stücke, die in dieses
+  // Element eingespeist werden, tragen sie in ihrer Adresse, die fertige Datei mit Ton ebenso. Einmal sicher erkannt, gilt sie
+  // für genau diese Quelle des Elements (gleiche blob-Adresse, gleiche Länge) – ein kurzes Reel ist schnell ganz geladen, danach
+  // kommen keine Stücke mehr. Nähe auf der Seite, Reihenfolge oder „zuletzt geladen“ zählen nie.
+  // strong: Beleg am Element selbst (Beitrag oder Puffer). Nur aus der Menge des Netzverkehrs erschlossen: Dann muss
+  // zusätzlich die Länge laut Datei zur Wiedergabe passen. Eine widersprechende Länge schließt immer aus.
+  const assetSeen = new WeakMap();   // Video-Element -> { src, dur, asset, strong }
+  function playingAsset(v) {
+    if (!META || !v || v.srcObject || v.error || !v.currentSrc) return null;
+    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    if (/^https?:/i.test(v.currentSrc)) {
+      const a = isSplitTrack(v.currentSrc) ? '' : assetOf(v.currentSrc);
+      return a ? { asset: a, strong: true, dur: dur } : null;   // die gespielte Datei nennt sich selbst
+    }
+    if (!/^blob:/i.test(v.currentSrc)) return null;
+    let m = assetSeen.get(v) || null;
+    if (m && (m.src !== v.currentSrc || (m.dur && dur && Math.abs(m.dur - dur) > 1))) m = null;
+    const af = assetFor(v);
+    if (af.sure && af.asset) {
+      const strong = !/^Netzwerk/.test(af.via);
+      if (!m || (strong && (!m.strong || m.asset !== af.asset))) m = { src: v.currentSrc, dur: dur, asset: af.asset, strong: strong };
+    }
+    if (m && !m.dur) m.dur = dur;
+    if (m) assetSeen.set(v, m); else assetSeen.delete(v);
+    return m ? { asset: m.asset, strong: m.strong, dur: dur } : null;
+  }
+  const efgSeconds = (u) => { try { const n = +(JSON.parse(efgInfo(u) || '{}') || {}).duration_s; return n > 0 ? n : 0; } catch (e) { return 0; } };
+  function assetFiles(v) {
+    const p = playingAsset(v);
+    if (!p) return [];
+    const e = metaMap.get(p.asset) || {}, urls = new Set(assetIndex.get(p.asset) || []);
+    [e.hd, e.sd].forEach((u) => { if (u) urls.add(u); });
+    ((hdCache.get(p.asset) || {}).found || []).forEach((c) => urls.add(c.u));
+    if (!urls.size) { const all = []; scanWholePage(all, new Set()); all.forEach((c) => { if (c.asset === p.asset) urls.add(c.u); }); }
+    const out = [];
+    urls.forEach((u) => {
+      const c = classify(u), s = efgSeconds(u);
+      if (c.kind === 'split' || isSplitTrack(u) || (c.asset && c.asset !== p.asset) || !mediaUrlOk(u) || mediaKindOf(u, '') !== 'mp4') return;
+      if (s && p.dur && Math.abs(s - p.dur) > Math.max(2, p.dur * 0.02)) return;
+      if (!p.strong && !(s && p.dur)) return;
+      out.push({ u: u, res: c.res || (u === e.hd ? 720 : u === e.sd ? 360 : 0), br: c.br });
+    });
+    return out.sort(byQuality).filter((x, i, l) => !x.res || l.findIndex((y) => y.res === x.res) === i).slice(0, 4);
+  }
+
   let lastVia = '';
   function qualityResult(group, via) {
     const full = group.filter((c) => c.kind === 'full').sort(byQuality);

@@ -340,6 +340,14 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     check('Service: ref/ua aus der Nachricht abgelehnt', !forged.ok && !forged2.ok && got.length === 2);
     const fromHttpFile = await ask({ t: 'kadri-download', op: 'start', url: URL1 }, { id: 'test-extension', tab: { id: 1 }, url: 'file:///x' });
     check('Service: Nicht-Web-Absender wie bisher abgelehnt', !fromHttpFile.ok && got.length === 2);
+    // Eingebettetes Fenster derselben Herkunft: Der Browser nennt about:blank, die Herkunft stimmt
+    const blank = (o) => Object.assign({ id: 'test-extension', tab: { id: 1 }, frameId: 3, url: 'about:blank', origin: 'https://www.page.example' }, o);
+    const inFrame = await ask({ t: 'kadri-download', op: 'start', url: URL1 }, blank());
+    check('Service: Unterfenster mit about:blank zählt mit seiner Herkunft', inFrame.ok && got.length === 3 && got[2][1].ref === 'https://www.page.example/', JSON.stringify(got[2]));
+    let refused = 0;
+    for (const o of [{ origin: 'null' }, { origin: undefined }, { origin: 'file://' }, { origin: 'chrome-extension://other' }, { origin: 'https://a@b.example' }, { frameId: 0 }, { frameId: undefined }, { tab: undefined }, { id: 'other' },
+      { url: 'about:config' }, { url: 'data:text/html,x' }, { url: 'blob:https://www.page.example/1' }]) if (!(await ask({ t: 'kadri-download', op: 'start', url: URL1 }, blank(o)).catch(() => ({}))).ok) refused++;
+    check('Service: undurchsichtige, fremde oder nicht eingebettete Absender weiter abgelehnt', refused === 12 && got.length === 3, String(refused));
   }
   summary('hls-unit');
 })().catch((e) => { console.error(e); process.exit(1); });
