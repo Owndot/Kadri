@@ -158,7 +158,8 @@ with sync_playwright() as p:
     # (P0-B NO-GO B4: MPD deklariert H.264 + AAC-LC, siehe oben)
     MAN = ('DASH-Manifest: VOD · Perioden 1 · AdaptationSets 2 · Darstellungen 2 · Video 1 (avc ×1; mp4; bis 360p) · Audio 1 (aac ×1; mp4; Sprachen 0) · Text 0 · Bild 0'
            ' · Adressierung template-duration · Schutz angegeben: nein (Verschlüsselung damit nicht ausgeschlossen)')
-    for m, bind in (('a', r'ambiguous\(start-timing\)'), ('b', r'ambiguous\([^)]*dash-segments')):
+    # (seit ff99221 ist ein zeitnaher Abruf allein keine Bindung mehr: das Manifest wird gezeigt, aber als nicht gebunden)
+    for m, bind in (('a', r'unbound\(\)'), ('b', r'ambiguous\([^)]*dash-segments')):
         dg = anon_diag(m)
         lines = [l for l in dg.split('\n') if 'dash:' in l or 'DASH-Manifest' in l or 'Listen gelesen' in l]
         check('Diagnose (%s): Eintrag dash:manifest mit Bindung %s' % ('zeitnah' if m == 'a' else 'Netzfolge', bind), re.search(r'dash:manifest · Bindung ' + bind, dg), lines)

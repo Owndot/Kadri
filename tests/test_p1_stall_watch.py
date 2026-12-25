@@ -110,11 +110,22 @@ def run(page):
     check('Elementersatz: kein Seek oder Play an altem oder neuem Element', not ops(late, 'play') and not ops(late, 'seek'),
           dict(latePlays=len(ops(late, 'play')), lateSeeks=len(ops(late, 'seek'))))
 
-    # ---------- Dokumentwechsel (SPA-Navigation: neue Registry-Dokumentkennung) ----------
+    # ---------- Dokumentwechsel ----------
+    # Eine reine Adressänderung (pushState) ist seit ad08006 kein Dokumentwechsel mehr: gleiches Dokument, gleiches Element,
+    # gleiche Quelle – die Rückgabe gilt weiter (viele Seiten ändern die Adresse beim Öffnen eines Beitrags). Ein Element, das
+    # in ein anderes Dokument wandert, beendet den Wächter.
     setup(page)
     open_close(page)
     t0 = page.evaluate('performance.now()')
     page.evaluate("() => history.pushState(null, '', '/anderer-beitrag')")
+    page.wait_for_timeout(4500)
+    late = page.evaluate('after', t0)
+    check('Nur Adressänderung: dieselbe zulässige MP4 wird höchstens einmal angestoßen', len(ops(late, 'play')) <= 1 and len(ops(late, 'seek')) <= 1,
+          dict(latePlays=len(ops(late, 'play')), lateSeeks=len(ops(late, 'seek'))))
+    setup(page)
+    open_close(page)
+    t0 = page.evaluate('performance.now()')
+    page.evaluate("() => { const f = document.createElement('iframe'); document.body.append(f); f.contentDocument.body.append(v); }")
     page.wait_for_timeout(4500)
     late = page.evaluate('after', t0)
     check('Dokumentwechsel: alter Wächter endet ohne Seek oder Play', not ops(late, 'play') and not ops(late, 'seek'),
