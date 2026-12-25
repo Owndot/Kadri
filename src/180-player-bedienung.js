@@ -288,6 +288,7 @@
       if (menuOpen() && st.hdl.menu) dlMenu(false, true);   // offenes Menü zeigt den Stand live
       if (hdlActive(j)) hdlWatch(); else hdlStop();
     }
+    st.hdlSwap = (id, j) => { if (vp === st && st.hdl.job && st.hdl.job.id === id) hdlSet(j, true); };   // zweiter Auftrag für dieselbe Datei (src/080 hdlSecond)
     st.hdlNews = (j) => { if (vp === st && st.hdl.job && st.hdl.job.id === j.id && st.hdl.job.state !== j.state && hdlActive(st.hdl.job)) hdlSet(j); };
     function hdlStop() { clearTimeout(st.hdl.timer); st.hdl.timer = 0; }
     // Stand abfragen: alle 1,5 s, nur solange der Player offen und die Seite sichtbar ist (Android: Tab im
@@ -374,10 +375,10 @@
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
       // Nur für die eigene Wiedergabe: nach einem Fehler einmal nachsehen, ob der Browser dieselbe Adresse weiter lädt
       const local = info.play ? () => (st.sourceRevision === o.step ? hdlPlaySample(u) : null) : null;
-      helperDl('start', { url: u, name: (pageTitle() || 'Video').slice(0, 100) }).then((r) => {
+      hdlStartMp4(u, (pageTitle() || 'Video').slice(0, 100)).then((r) => {
         st.hdl.busy = false;
         // Diagnose unabhängig vom Player: auch wenn er inzwischen zu oder ersetzt ist (Gerätetest R3)
-        if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, local);
+        if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing, name: r.name }), u, r.value.job, local);
         else hdlDiagFailure(info, r);
         if (vp !== st) return;
         if (!r) { toast('Helfer-App nicht erreichbar'); return; }
@@ -608,7 +609,9 @@
         fn: () => { if (linkAllowed()) dlOut(() => toYtdlnis(link, linkAllowed)); } });
       // Browser-Download nur bei einer Datei derselben Herkunft (sonst öffnet der Browser sie als Seite, siehe 105) und nicht
       // auf Android: dort öffnen Browser die Datei auch dann oft als Seite (Weiterleitung auf einen anderen Server)
-      if (d && !browserFailed && sameOrigin(d) && !IS_ANDROID_UA()) items.push({ label: 'Im Browser herunterladen',
+      // Kadri für Chrome: der Browser lädt jede direkt erreichbare Datei als Datei (src/095 browserFile), auch auf Android.
+      if (d && bfCan(d)) items.push(bfItem(d, fileAllowed));
+      else if (d && !browserFailed && sameOrigin(d) && !IS_ANDROID_UA()) items.push({ label: 'Im Browser herunterladen',
         sub: 'Download-Manager des Browsers · bleibt auf dieser Seite', fn: () => browserSave(d, fileAllowed) });
       if (d) {
         items.push({ label: 'Im Browser öffnen', sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',

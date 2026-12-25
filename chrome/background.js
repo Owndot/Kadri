@@ -1011,8 +1011,72 @@ function fuiRelay(m, sender, reply) {
   if (!down) return done(null);
   return go(down, { frameId: to.f, documentId: to.d }, fuiBack);
 }
+// ---------- Als Datei laden (src/095 browserFile) ----------
+// Öffnet man eine Videoadresse, spielt der Browser sie ab, statt sie herunterzuladen – nur der Server könnte das ändern
+// (Content-Disposition). Für genau eine Adresse in einem Tab und nur für wenige Sekunden setzt Kadri diese Angabe selbst und ruft sie
+// auf: Der Browser lädt die Datei dann mit seinem eigenen Download-Manager; die Seite bleibt stehen und wird dafür nicht mehr gebraucht.
+//  - nur für ein Inhaltsskript in einem aktiven Dokument dieses Tabs, nach einem Tipp dort; die Seite erfährt die Adresse nicht
+//  - Adresse: http(s), ohne Zugangsdaten, nicht ins eigene Netz (außer die Seite liegt selbst dort), von https nie auf http
+//  - ohne Anmeldung: Cookie und Authorization werden entfernt, neue Cookies der Antwort verworfen; Referer höchstens die Herkunft
+//  - keine Weiterleitung: Location wird entfernt, der Browser geht nirgendwohin weiter
+//  - die Regel trifft nur die Adresszeile dieses Tabs mit dieser Adresse; andere Abrufe der Seite bleiben unberührt
+//  - lehnt der Server gerade diesen Aufruf ab (Fehlerseite) oder käme doch das Video selbst: zurück zur Seite, mit Hinweis
+const FILE_WAIT_MS = 40000, fileTabs = new Set();
+const fileHeader = (name) => {
+  let n = String(name || '').replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069"\\/:*?<>|]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '');
+  const ext = (/\.(mp4|webm)$/i.exec(n) || ['.mp4'])[0];
+  n = (Array.from(n.replace(/\.(mp4|webm)$/i, '')).slice(0, 100).join('').trim() || 'Video') + ext.toLowerCase();
+  const star = encodeURIComponent(n.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '_')).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  return 'attachment; filename="' + n.replace(/[^\x20-\x7e]/g, '_').replace(/%/g, '_') + '"; filename*=UTF-8\'\'' + star;
+};
+async function fileBack(tab) {
+  try {
+    await api.tabs.goBack(tab);
+    for (let i = 0; i < 60; i++) {
+      await new Promise((res) => setTimeout(res, 200));
+      if ((await api.tabs.get(tab)).status !== 'complete') continue;
+      await api.tabs.sendMessage(tab, { t: 'kadri-file-no' }, { frameId: 0 });
+      return;
+    }
+  } catch (e) {}
+}
+// → { ok, taken }: ok = aufgerufen, taken = der Browser hat daraus einen Download gemacht (die Seite steht noch)
+async function fileLoad(m, sender) {
+  const d = senderDocument(sender) || blankFrameDocument(sender), dnr = api.declarativeNetRequest;
+  if (!d || typeof m.url !== 'string' || m.url.length > 8192 || !/^[\x21-\x7e]+$/.test(m.url)) return { ok: false };
+  const u = new URL(m.url), tab = sender.tab.id;
+  if (guard({ url: m.url, method: 'GET' }, d.href) || u.href !== m.url || u.username || u.password || u.hash || (d.protocol === 'https:' && u.protocol !== 'https:')) return { ok: false };
+  if (fileTabs.has(tab) || !(await netGuard())) return { ok: false };
+  fileTabs.add(tab);
+  const id = nextRule++;
+  if (nextRule > 900000) nextRule = 1000;
+  const set = (header, value) => (value ? { header, operation: 'set', value } : { header, operation: 'remove' });
+  try {
+    await dnr.updateSessionRules({ removeRuleIds: [id], addRules: [{ id, priority: 40,
+      action: { type: 'modifyHeaders', requestHeaders: [set('cookie'), set('authorization'), set('referer', m.noref === true ? '' : mediaReferrer(m.url, d.origin))],
+        responseHeaders: [set('content-disposition', fileHeader(m.name)), set('set-cookie'), set('location'), set('refresh')] },
+      condition: { urlFilter: '|' + m.url + '|', isUrlFilterCaseSensitive: true, resourceTypes: ['main_frame'], tabIds: [tab] } }] });
+    if (!(await dnr.getSessionRules()).some((r) => r.id === id)) return { ok: false };
+    const sent = (await api.tabs.update(tab, { url: m.url })).pendingUrl || m.url;
+    // Wird daraus ein Download, verwirft der Browser den Seitenwechsel: keine wartende Adresse mehr, die Seite ist dieselbe
+    for (const end = Date.now() + FILE_WAIT_MS; Date.now() < end;) {
+      await new Promise((res) => setTimeout(res, 150));
+      const t = await api.tabs.get(tab);
+      if (t.pendingUrl) continue;
+      if (t.url !== sent) return { ok: true, taken: true };
+      fileBack(tab);
+      return { ok: true, taken: false };
+    }
+    try { await api.scripting.executeScript({ target: { tabId: tab }, func: () => window.stop() }); } catch (e) {}   // antwortet nicht: aufhören
+    return { ok: true, taken: false };
+  } finally {
+    fileTabs.delete(tab);
+    try { await dnr.updateSessionRules({ removeRuleIds: [id] }); } catch (e) {}
+  }
+}
 api.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || !sender || sender.id !== api.runtime.id) return;
+  if (m.t === 'kadri-file') { fileLoad(m, sender).then(reply, () => reply({ ok: false })); return true; }
   if (m.t === 'kadri-fui') { fuiRelay(m, sender, reply); return true; }
   if (m.t === 'kadri-hls') { inject(sender, ['hls.min.js']).then(() => reply({ ok: true }), (e) => reply({ ok: false, e: String(e && e.message || e) })); return true; }
   if (m.t === 'kadri-sub' && sender.frameId > 0) { inject(sender, ['content.js']).then(() => reply({ ok: true }), () => reply({ ok: false })); return true; }

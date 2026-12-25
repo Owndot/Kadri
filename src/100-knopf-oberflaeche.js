@@ -79,7 +79,8 @@
 .bsc[data-state=done] .bsp i{background:#5fd08a}
 .bsc[data-state=fail] .bsp{display:none}
 .bsc button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bsc .bsb{align-self:flex-end;min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.16);font:600 14px var(--font)}
+.bsc .bsr{display:flex;flex-flow:row-reverse wrap;gap:8px}
+.bsc .bsb{min-height:36px;display:flex;align-items:center;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.16);font:600 14px var(--font)}
 .bsc .bsx{min-width:36px;min-height:36px;margin:-6px -8px -6px 0;display:flex;align-items:center;justify-content:center;font:500 16px var(--font)}
 .bsc button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 :host(.saving) .toast:not(.g){bottom:176px}

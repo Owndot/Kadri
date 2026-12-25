@@ -14,6 +14,22 @@
     let r = null;
     try { r = await KADRI_DOWNLOAD(op, args || {}); } catch (e) { return null; }
     if (op === 'caps') { try { hdlCapsNote(r); } catch (e) {} }   // nur für die Diagnose; Antwort unverändert
+    // Auftrag mit der Endadresse (hdlSecond): unter der Adresse des Videos wiederfinden
+    if (op === 'find' && r && r.ok && !r.value && hdlEnds.has(args.url)) { try { r = await KADRI_DOWNLOAD(op, { url: hdlEnds.get(args.url) }); } catch (e) {} }
+    return r;
+  }
+  // MP4 über die Helfer-App starten. Weiß Kadri schon, dass dieser Server die App nur an der Startadresse abweist, bekommt sie gleich
+  // die Endadresse (anonym ermittelt, siehe hdlSecond). Gelingt das Ermitteln nicht, bleibt es beim normalen Weg.
+  const hdlEnds = new Map();   // Adresse des Videos → zuletzt übergebene Endadresse (nur Arbeitsspeicher, höchstens 16)
+  const hdlEndNote = (u, at) => { hdlEnds.delete(u); hdlEnds.set(u, at); if (hdlEnds.size > 16) hdlEnds.delete(hdlEnds.keys().next().value); };
+  async function hdlStartMp4(u, name) {
+    let at = u;
+    if (typeof bsEndKnown === 'function' && bsEndKnown(u)) {
+      try { const x = await bsLocate(u); if (x.kind.ext === 'mp4') at = x.at; } catch (e) {}
+      if (at !== u) hdlEndNote(u, at);
+    }
+    const r = await helperDl('start', { url: at, name: name });
+    if (r && typeof r === 'object') r.name = name;
     return r;
   }
   // S3g: zuletzt gemeldete Fähigkeiten des Helfers (nur Wahrheitswerte, fester Fehlercode und Zeit) – damit die Diagnose
@@ -22,7 +38,7 @@
   function hdlCapsNote(r) {
     const v = r && r.ok && r.value;
     hdlCapsSeen = { at: Date.now(), reachable: !!(v && v.reachable), supported: !!(v && v.supported), hls: !!(v && v.supported && v.hls),
-      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), forms: !!(v && v.supported && v.forms), error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
+      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), forms: v && v.supported && Number(v.forms) || 0, error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
   }
   // ---------- Diagnose der Helfer-Downloads (Seitenleben, NICHT an den Player gebunden; nie eine Adresse) ----------
   // Je gestartetem oder gefundenem Auftrag: Herkunft/Bindung/Art der Quelle (aus der Registry, ohne Adresse), Alter beim
@@ -120,7 +136,7 @@
     const previous = d.state + ':' + d.reason;
     d.state = ['starting', 'unconfirmed', 'running', 'cancelling', 'interrupted', 'done', 'failed', 'cancelled'].indexOf(job.state) >= 0 ? job.state : 'unknown';
     d.reason = hdlDiagCode(job.reason);
-    d.tries = typeof job.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,3}$/.test(job.tries) ? job.tries : d.tries || '';   // Antworten je Form (Helfer-App nach 403)
+    d.tries = typeof job.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,5}$/.test(job.tries) ? job.tries : d.tries || '';   // Antworten je Form (Helfer-App nach 403)
     d.check = hdlDiagCode(job.check);
     d.phase = ['fetch', 'mux', 'verify', 'save'].indexOf(job.phase) >= 0 ? job.phase : '';
     if (d.type === 'hls' || d.type === 'dash') {
@@ -130,9 +146,10 @@
     }
     if ((d.state === 'failed' || d.state === 'interrupted') && previous !== d.state + ':' + d.reason) {
       d.failAfter = Math.round((Date.now() - d.at) / 1000);
-      if (/^(range_)?http_\d{3}$/.test(d.reason)) hdlDiagProbe(d);
+      if (/^(range_)?http_\d{3}$/.test(d.reason)) { if (!hdlSecondRefused(d)) hdlDiagProbe(d); }
       hdlDiagAfter(d);
     }
+    hdlSecondNews(d, job);
     if (HDL_TERMINAL.indexOf(d.state) >= 0 && d.probe !== 'läuft') hdlDiagUrl.delete(d);
     if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} }
   }
@@ -319,7 +336,7 @@
       // Nur die Helfer-App wird abgewiesen, der Browser bekommt die Datei ohne Anmeldung: Kadri speichert sie selbst (src/095, anonym)
       const free = (r) => /^HTTP 20[06]$/.test(r.text);
       let going = false;
-      const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && /^(range_)?http_40[13]$/.test(d.reason) && typeof bsAfterHelper === 'function') going = bsAfterHelper(u, (t) => { d.store = t; if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} } }, d.id); };
+      const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && HDL_REFUSED.test(d.reason) && typeof bsAfterHelper === 'function' && bsCan(u)) { going = true; hdlRefused(d, u); } };
       go(a);
       const b = await run('ref', true);
       go(b);
@@ -338,6 +355,51 @@
       hdlDiagUrl.delete(d);
       if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} }
     });
+  }
+  // ---------- Vom Server abgewiesen, dem Browser gibt er die Datei ohne Anmeldung ----------
+  // Zuerst genau ein zweiter Auftrag an die Helfer-App: mit der Endadresse nach den Weiterleitungen, wie sie der Browser anonym bekommt
+  // (src/095 bsLocate). Oft prüft nur der erste Server so streng, der Medienserver dahinter nicht. Ohne Weiterleitung oder wieder
+  // abgewiesen: Kadri speichert im Browser (bsAfterHelper). Die App bekommt nie Cookies; sie prüft die Adresse wie jede andere selbst.
+  const HDL_REFUSED = /^(range_)?http_40[13]$/;
+  const hdlStoreNote = (d) => (t) => { d.store = t; if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} } };
+  async function hdlRefused(d, u) {
+    let ok = false;
+    try { ok = await hdlSecond(d, u); } catch (e) { d.second = 'nicht möglich'; }
+    if (!ok) bsAfterHelper(u, hdlStoreNote(d), [d.id]);
+  }
+  async function hdlSecond(d, u) {
+    if (d.first) return false;   // (war schon der zweite)
+    let x = null;
+    try { x = await bsLocate(u); } catch (e) { d.second = 'nicht möglich (' + ((e && e.bs) || 'Fehler') + ')'; return false; }
+    if (x.at === u.split('#')[0]) { d.second = 'entfällt (keine Weiterleitung)'; return false; }
+    if (x.kind.ext !== 'mp4' || hdlEnds.get(u) === x.at) { d.second = 'entfällt'; return false; }
+    if (bsJob) { d.second = 'entfällt (anderes Speichern läuft)'; return false; }
+    const r = await helperDl('start', { url: x.at, name: d.name || (pageTitle() || 'Video').slice(0, 100) }), job = r && r.ok && r.value && r.value.job;
+    if (!job) { d.second = 'nicht gestartet'; return false; }
+    hdlEndNote(u, x.at);
+    d.second = 'gestartet';
+    const info = {};
+    ['identity', 'qstate', 'origin', 'binding', 'kind', 'role', 'height', 'ageSec', 'loaded', 'current', 'stage'].forEach((k) => { info[k] = d[k]; });
+    const n = hdlDiagNew(Object.assign(info, { at: Date.now(), first: { d: d, u: u } }), null, job);
+    // Player und ⬇ auf der Seite folgen dem neuen Auftrag
+    if (typeof pageDl !== 'undefined' && pageDl.job && pageDl.job.id === d.id) pageDl.job = job;
+    if (typeof vp !== 'undefined' && vp && vp.hdlSwap) vp.hdlSwap(d.id, job);
+    toast('Der Server ließ die Helfer-App nicht zu – zweiter Versuch läuft …');
+    return !!n;
+  }
+  // Auch der zweite Auftrag abgewiesen: weiter im Browser. → true, wenn damit alles Nötige veranlasst ist
+  function hdlSecondRefused(d) {
+    if (!d.first || !HDL_REFUSED.test(d.reason)) return false;
+    const f = d.first;
+    f.d.second = 'wieder abgewiesen';
+    return bsAfterHelper(f.u, hdlStoreNote(f.d), [f.d.id, d.id]);
+  }
+  // Erste Bytes beim zweiten Auftrag: Diese Site bekommt künftig gleich die Endadresse, die erste Abweisung zählt nicht mehr als Fehler
+  function hdlSecondNews(d, job) {
+    if (!d.first || d.first.ok || !(d.state === 'done' || d.state === 'running' && job.progress)) return;
+    d.first.ok = true; d.first.d.second = 'angenommen';
+    if (typeof bsEndRemember === 'function') { bsEndRemember(d.first.u, true); bsSettle([d.first.d.id]); }
+    if (d.state !== 'done') toast('Helfer-App lädt – Fortschritt in der Benachrichtigung');
   }
   // Nach einem Fehler: Lädt der Browser im eigenen Player DIESELBE Adresse ohne Fehler weiter? Kein zusätzlicher Abruf –
   // nur gepufferte Sekunden und Fehlercode des Videoelements, jetzt und 20 s später. Hinweis, kein Beweis (der Browser
@@ -380,6 +442,7 @@
     const phase = d.state === 'rejected' && (d.stage === 'hlsplan' || d.stage === 'dashplan') ? d.stage : status && type === 'mp4' ? (d.reason.indexOf('range_') === 0 ? 'mp4-range' : 'mp4-get') : d.phase || 'unbekannt';
     return 'Typ ' + type + ' · Zustand ' + (d.state || '?') + (d.reason ? ' · Grund ' + d.reason + ' nach ' + d.failAfter + ' s' : '') +
       (d.tries ? ' · Versuche der App ' + d.tries.split(',').map((x) => (x === '0' ? 'keine Antwort' : x)).join(' / ') : '') +
+      (d.first ? ' · zweiter Versuch mit der Endadresse' : '') + (d.second ? ' · zweiter Versuch der App mit der Endadresse: ' + d.second : '') +
       (status ? ' · HTTP ' + status[1] : '') + ' · Phase ' + phase + (d.stage ? ' · Aufruf ' + d.stage : '') +
       (d.planPhase ? ' · Planungsschritt ' + d.planPhase + ' · Listen verarbeitet ' + d.playlists + ' · Medienabrufe noch nicht begonnen' : '') +
       (d.check ? ' · Statusabfrage ' + d.check : '') +

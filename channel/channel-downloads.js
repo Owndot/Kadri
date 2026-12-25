@@ -149,7 +149,7 @@
       // P4c: der Helfer wartet selbst auf Netz bzw. den nächsten Versuch (der Auftrag läuft weiter)
       j.wait = r.state === 'running' && (r.wait === 'offline' || r.wait === 'retry') ? r.wait : '';
       // Antworten je Anfrageform, wenn der Server die App zunächst abwies (403) – nur Statuscodes, für die Diagnose
-      if (typeof r.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,3}$/.test(r.tries)) j.tries = r.tries;
+      if (typeof r.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,5}$/.test(r.tries)) j.tries = r.tries;
       if (r.kind === 'dash' || j.kind === 'dash') {
         // S3c: DASH-Auftrag (gleiche Felder wie HLS; Fehlerort: MPD, Init, Stück)
         if (r.kind !== 'dash' || (j.kind && j.kind !== 'dash')) { const e = new Error('protocol'); e.kind = 'protocol'; throw e; }   // nie die Art wechseln
@@ -581,7 +581,7 @@
               value.hls = !!(st && st.hls && st.hls.v === 1);
               value.ctx = value.hls && st.hls.ctx === 1;
               ctxCaps = { at: now(), ok: value.ctx };
-              value.forms = !!(st && st.mp4dl && st.mp4dl.v === 1 && st.mp4dl.forms === 1);   // MP4: weitere Anfrageformen nach 403
+              value.forms = st && st.mp4dl && st.mp4dl.v === 1 && (st.mp4dl.forms === 1 || st.mp4dl.forms === 2) ? st.mp4dl.forms : 0;   // MP4 nach 403: 1 = weitere Anfrageformen, 2 = dazu die Netzschicht von Android
               // S3c: DASH nur, wenn der Helfer genau dieses Profil und diesen Fingerabdruck meldet (alte Helfer: kein Angebot)
               value.dash = !!(st && dashCapable(st));
               value.dashAlt = value.dash && st.dashdl.alt === 1;   // S4b-6: dashplan v2 (Auswahl unter mehreren BaseURL)

@@ -11,7 +11,7 @@ function doc(priv, now, forms) {
   const ctx = { hdlCapsSeen: forms === undefined ? null : { forms: forms }, URL, crypto: require('crypto').webcrypto, TextEncoder, Uint8Array, Uint32Array, KADRI_HOOKS: { privateTab: priv }, Date: { now: () => now || Date.now() },
     bgMediaHook: () => true, mediaUrlOk: (u) => /^https:/.test(u), baseDomain: (h) => h.split('.').slice(-2).join('.'),
     GM_getValue: (k, d) => (k in store ? JSON.parse(store[k]) : d), GM_setValue: (k, v) => { writes++; store[k] = JSON.stringify(v); } };
-  vm.createContext(ctx); vm.runInContext(sha + part + '\nglobalThis.api = { bsKnown, bsRemember };', ctx);
+  vm.createContext(ctx); vm.runInContext(sha + part + '\nglobalThis.api = { bsKnown, bsRemember, bsEndKnown, bsEndRemember };', ctx);
   return ctx.api;
 }
 const u = (s) => 'https://cdn7.' + s + '/a/video.mp4?token=GEHEIM', book = () => JSON.parse(store.saveSites || '{"m":{}}');
@@ -33,11 +33,22 @@ check('vergessen gilt sofort und dauerhaft', !d.bsKnown(u('n59.test')) && !doc(f
 for (const bad of ['"x"', '{"s":"kurz","m":{}}', '{"s":1}', 'null', '{"s":"' + 'a'.repeat(32) + '","m":{"__proto__":5,"zz":1}}']) { store.saveSites = bad; doc(false).bsRemember(u('neu.test'), true); if (!doc(false).bsKnown(u('neu.test')) || Object.keys(book().m).length !== 1) { check('beschädigter Speicher: ' + bad, false, store.saveSites); } }
 check('beschädigter Speicher wird ersetzt, ohne Fehler', doc(false).bsKnown(u('neu.test')));
 // Neue Helfer-App (weitere Anfrageformen): darf einmal versuchen, was die alte nicht bekam; ihre eigene Abweisung gilt für beide
-delete store.saveSites; doc(false, 0, false).bsRemember(u('alt.test'), true);
-check('von einer älteren App gemerkt: die ältere fragt nicht mehr, die neue versucht es', doc(false, 0, false).bsKnown(u('alt.test')) && !doc(false, 0, true).bsKnown(u('alt.test')));
-doc(false, 0, true).bsRemember(u('alt.test'), true);
-check('auch die neue App abgewiesen: gilt für neue, ältere und unbekannte App', doc(false, 0, true).bsKnown(u('alt.test')) && doc(false, 0, false).bsKnown(u('alt.test')) && doc(false).bsKnown(u('alt.test')));
-doc(false, 0, true).bsRemember(u('alt.test'), false);
-check('vergessen löscht beide Merkmale', !Object.keys(book().m).length && !doc(false, 0, false).bsKnown(u('alt.test')), store.saveSites);
+delete store.saveSites; doc(false, 0, 0).bsRemember(u('alt.test'), true);
+check('von einer älteren App gemerkt: die ältere fragt nicht mehr, die neue versucht es', doc(false, 0, 0).bsKnown(u('alt.test')) && !doc(false, 0, 1).bsKnown(u('alt.test')));
+doc(false, 0, 1).bsRemember(u('alt.test'), true);
+check('auch die neue App abgewiesen: gilt für neue, ältere und unbekannte App', doc(false, 0, 1).bsKnown(u('alt.test')) && doc(false, 0, 0).bsKnown(u('alt.test')) && doc(false).bsKnown(u('alt.test')));
+check('Stufe 1 abgewiesen: eine App mit der Netzschicht von Android darf es noch einmal versuchen', !doc(false, 0, 2).bsKnown(u('alt.test')));
+doc(false, 0, 2).bsRemember(u('alt.test'), true);
+check('auch diese abgewiesen: gilt für alle', [0, 1, 2, 9, undefined].every((l) => doc(false, 0, l).bsKnown(u('alt.test'))));
+// Endadresse: eigenes Merkmal, unabhängig vom Merkmal „abgewiesen“
+check('Endadresse: zunächst unbekannt', !doc(false).bsEndKnown(u('alt.test')));
+{ const w1 = writes; doc(false).bsEndRemember(u('alt.test'), false); check('Endadresse: Vergessen ohne Eintrag schreibt nichts', writes === w1); }
+doc(false).bsEndRemember(u('weiter.test'), true);
+check('Endadresse gemerkt: gilt für die Site, ohne Adresse im Speicher, sperrt die App nicht', doc(false).bsEndKnown('https://cdn2.weiter.test/x.mp4') && !doc(false).bsKnown(u('weiter.test')) && !/weiter|http|GEHEIM/.test(store.saveSites));
+{ const w1 = writes, q = doc(true); q.bsEndRemember(u('still.test'), true); check('Endadresse im privaten Fenster: nur für dieses Dokument', q.bsEndKnown(u('still.test')) && writes === w1 && !doc(false).bsEndKnown(u('still.test'))); }
+doc(false).bsEndRemember(u('weiter.test'), false);
+check('Endadresse vergessen', !doc(false).bsEndKnown(u('weiter.test')) && doc(false).bsKnown(u('alt.test')));
+doc(false, 0, 1).bsRemember(u('alt.test'), false);
+check('vergessen löscht alle Stufen', !Object.keys(book().m).length && !doc(false, 0, 0).bsKnown(u('alt.test')), store.saveSites);
 check('nicht zulässige Adresse wird nie als bekannt geführt', !doc(false).bsKnown('http://cdn.neu.test/a.mp4') && !doc(false).bsKnown('quatsch'));
 console.log('ERGEBNIS: ' + ok + ' von ' + n); process.exit(ok === n ? 0 : 1);

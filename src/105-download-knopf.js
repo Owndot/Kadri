@@ -249,9 +249,9 @@
     return /\.m3u8(\?|#|$)/i.test(u) || !mediaSourceAllowed(u) ? '' : u;
   }
   // Alternativen, nur auf ausdrücklichen Tipp (wie im Player): YTDLnis, Browser-Download, im Browser öffnen, Teilen.
-  // „Im Browser herunterladen“ nur, wenn der Browser die Datei sicher als Download behandelt: Datei derselben Herkunft wie
-  // die Seite (dort gilt das download-Attribut). Bei fremden Servern ignoriert der Browser es und öffnet die Datei als
-  // Seite – dann gibt es diesen Eintrag nicht, nur das ausdrücklich so benannte „Im Browser öffnen“.
+  // „Im Browser herunterladen“: Der Hintergrund weist den Browser an, genau diese Datei zu speichern statt abzuspielen (bfItem in
+  // src/095). Ohne diesen Weg (Userscript) nur, wenn der Browser sie sicher als Download behandelt: Datei derselben Herkunft wie
+  // die Seite (dort gilt das download-Attribut); sonst bleibt das ausdrücklich so benannte „Im Browser öffnen“.
   function pageDlExternal(v, items) {
     let link = '';
     try { link = SHOW_DOWNLOAD ? postUrlFor(v) : ''; } catch (e) {}
@@ -262,7 +262,8 @@
     const linkAllowed = link && mediaOutputFor(link, current, v);
     if (link) items.push({ label: 'Mit YTDLnis', sub: 'Link an YTDLnis', frameConfirm: true,
       allowed: linkAllowed, fn: () => toYtdlnis(link, linkAllowed) });
-    if (d && sameOrigin(d) && !IS_ANDROID_UA()) {
+    if (d && typeof bfCan === 'function' && bfCan(d)) items.push(bfItem(d, fileAllowed));
+    else if (d && sameOrigin(d) && !IS_ANDROID_UA()) {
       items.push({ label: 'Im Browser herunterladen', sub: 'Download-Manager des Browsers · bleibt auf dieser Seite', allowed: fileAllowed, fn: () => {
         if (!fileAllowed()) return;
         toast('Download wird vorbereitet …');
@@ -394,7 +395,7 @@
   }
   function pageDlStarted(r, u, info, local, rid) {
     const toast = (m) => pageDlToastR(m, rid);
-    if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, local);
+    if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing, name: r.name }), u, r.value.job, local);
     else hdlDiagFailure(info, r);
     if (!r) { toast('Helfer-App nicht erreichbar'); return; }
     if (!r.ok) { toast((r.error && r.error.message) || 'Helfer-App: Verbindung fehlgeschlagen'); return; }
@@ -410,7 +411,7 @@
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
     toast('Helfer-App startet den Download …');
-    pageDlStarted(await helperDl('start', { url: sel.url, name: pageDlName() }), sel.url, info,
+    pageDlStarted(await hdlStartMp4(sel.url, pageDlName()), sel.url, info,
       info.play ? () => pageDlPlaySample(v, sel.url) : null, rid);
   }
   async function pageDlPlan(x) {

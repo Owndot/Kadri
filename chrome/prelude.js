@@ -197,6 +197,15 @@
       port.onDisconnect.addListener(() => bad('protection', 'getrennt'));
       try { port.postMessage({ t: 'req', purpose: 'media-range', url: String(o.url || ''), a: o.a, b: o.b, whole: o.whole === true, pin: o.pin === true, noref: o.noref === true }); } catch (e) { bad('protection', 'senden'); }
     });
+    // Als Datei laden (src/095 browserFile): Der Hintergrund lässt den Browser genau diese Adresse herunterladen, statt sie zu
+    // öffnen → { ok: aufgerufen, taken: der Browser hat den Download übernommen }
+    const asFile = (o) => new Promise((resolve) => {
+      try {
+        api.runtime.sendMessage({ t: 'kadri-file', url: String(o.url || ''), name: String(o.name || ''), noref: o.noref === true }, (r) => {
+          const e = api.runtime.lastError; resolve({ ok: !e && !!(r && r.ok), taken: !e && !!(r && r.taken) });
+        });
+      } catch (e) { resolve({ ok: false, taken: false }); }
+    });
     // H2 P2-1: Medienabruf-Eingrenzung eines Players (src/170). Eigener Port „kadri-scope“; der Hintergrund setzt für
     // den Tab des Absenders Medienabrufe nur auf die gemeldeten Adressen frei und entfernt die Regeln, sobald der Port
     // endet. set(urls) → Promise<bool> (true erst nach bestätigten Regeln); close(); onLost(f): Eingrenzung endgültig
@@ -266,11 +275,17 @@
         onLost: (f) => { lost = f; },
       };
     };
-    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaRange: mediaRange, mediaScope: mediaScope, saveState: null,
+    const KADRI_HOOKS = { onSrc: null, loadHls: loadHls, typeProbe: typeProbe, mediaRange: mediaRange, asFile: asFile, mediaScope: mediaScope, saveState: null,
       privateTab: (() => { try { return !!(api.extension && api.extension.inIncognitoContext); } catch (e) { return true; } })() };
     try {
       api.runtime.onMessage.addListener((m) => {
         if (m && m.t === 'kadri-src' && typeof KADRI_HOOKS.onSrc === 'function') { try { KADRI_HOOKS.onSrc(m.u, m.k); } catch (e) {} }
+      });
+    } catch (e) {}
+    // Der Browser konnte die Datei nicht laden (src/095 browserFile) und ist zu dieser Seite zurückgekehrt
+    try {
+      api.runtime.onMessage.addListener((m, sender) => {
+        if (m && m.t === 'kadri-file-no' && window.top === window && sender && sender.id === api.runtime.id && typeof KADRI_HOOKS.fileNo === 'function') { try { KADRI_HOOKS.fileNo(); } catch (e) {} }
       });
     } catch (e) {}
     // Erweiterungsmenü: Stand von „Im Browser speichern“ auf dieser Seite (src/095), Abbrechen. Nachrichten kommen nur aus der Erweiterung.

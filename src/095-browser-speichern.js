@@ -10,8 +10,10 @@
   // Server, die die Helfer-App abwiesen und dem Browser die Datei ohne Anmeldung gaben: beim nächsten Mal gleich im Browser, ohne
   // vergeblichen Versuch und ohne Fehlermeldung der App. Gemerkt wird nur eine gesalzene Prüfsumme der Site, 14 Tage, höchstens 40,
   // im Speicher der Erweiterung; im privaten Fenster nur für dieses Dokument. Schlägt das Speichern hier fehl, wird sie vergessen.
-  // Neuere Helfer-Apps versuchen es nach einer Abweisung selbst in weiteren Formen (Fähigkeit „forms“). Was eine ältere App nicht
-  // bekam, dürfen sie deshalb noch einmal versuchen; erst ihre eigene Abweisung zählt für sie (Merkmal mit Zusatz BSFORMS).
+  // Neuere Helfer-Apps versuchen es nach einer Abweisung selbst auf weiteren Wegen (Fähigkeit „forms“ 0, 1, 2). Was eine ältere App
+  // nicht bekam, dürfen sie deshalb noch einmal versuchen; erst eine Abweisung ihrer Stufe (oder höher) zählt für sie.
+  // Zweites Merkmal („Endadresse“): Der Server wies die App nur an der Startadresse ab, an der Endadresse nach der Weiterleitung nicht.
+  // Dann bekommt sie beim nächsten Mal gleich diese.
   const bsRefused = new Set(), BSKNOW = { key: 'saveSites', days: 14, max: 40 };
   const bsPrivate = () => !!(typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && KADRI_HOOKS.privateTab);
   const bsSite = (u) => { try { return baseDomain(new URL(u).hostname); } catch (e) { return ''; } };
@@ -23,20 +25,15 @@
     for (const k in o.m) if (/^[0-9a-f]{24}$/.test(k) && o.m[k] <= now && now - o.m[k] < BSKNOW.days * 864e5) m[k] = o.m[k];
     return { s: o.s, m: m };
   }
-  const BSFORMS = '|2', bsForms = () => !!(typeof hdlCapsSeen !== 'undefined' && hdlCapsSeen && hdlCapsSeen.forms);
-  const bsMark = (salt, site) => sha256hex(salt + '|' + site).slice(0, 24);
-  function bsKnown(u) {
-    const site = bsCan(u) ? bsSite(u) : '';
-    if (!site) return false;
-    const keys = bsForms() ? [site + BSFORMS] : [site, site + BSFORMS];
+  const BSLEVELS = 3, bsLevel = () => Math.max(0, Math.min(BSLEVELS - 1, Number((typeof hdlCapsSeen !== 'undefined' && hdlCapsSeen && hdlCapsSeen.forms) || 0)));
+  const bsKeys = (site, from) => Array.from({ length: BSLEVELS - from }, (x, i) => site + '|a' + (from + i)), bsEndKey = (site) => site + '|e';
+  const bsMark = (salt, key) => sha256hex(salt + '|' + key).slice(0, 24);
+  function bsNoted(keys) {
     if (keys.some((k) => bsRefused.has(k))) return true;
     const b = bsBook();
     return !!b.s && keys.some((k) => !!b.m[bsMark(b.s, k)]);
   }
-  function bsRemember(u, yes) {
-    const site = bsSite(u);
-    if (!site) return;
-    const keys = yes ? [bsForms() ? site + BSFORMS : site] : [site, site + BSFORMS];
+  function bsNote(keys, yes) {
     keys.forEach((k) => { if (yes) bsRefused.add(k); else bsRefused.delete(k); });
     if (bsPrivate() || typeof GM_setValue !== 'function') return;
     try {
@@ -50,6 +47,10 @@
       GM_setValue(BSKNOW.key, { s: b.s, m: m });
     } catch (e) {}
   }
+  function bsKnown(u) { const site = bsCan(u) ? bsSite(u) : ''; return !!site && bsNoted(bsKeys(site, bsLevel())); }
+  function bsRemember(u, yes) { const site = bsSite(u); if (site) bsNote(yes ? [site + '|a' + bsLevel()] : bsKeys(site, 0), yes); }
+  function bsEndKnown(u) { const site = bsCan(u) ? bsSite(u) : ''; return !!site && bsNoted([bsEndKey(site)]); }
+  function bsEndRemember(u, yes) { const site = bsSite(u); if (site && (yes || bsNoted([bsEndKey(site)]))) bsNote([bsEndKey(site)], yes); }
   const bsCan = (u) => !!bgMediaHook() && mediaUrlOk(u);
   const bsNo = (why, code) => Object.assign(new Error(why), { bs: why, code: code || '' });
   const bsMb = (n) => (n < 1e7 ? (n / 1e6).toFixed(1).replace('.', UI_EN() ? '.' : ',') : String(Math.round(n / 1e6)));
@@ -188,8 +189,9 @@
     if (!j || !bsCardable()) return;
     if (!bsCard) {
       const c = { box: h('div', { class: 'bsc', role: 'status', 'aria-live': 'polite' }), head: h('b'), line: h('span', { class: 'bsl' }), sub: h('small'), bar: h('i'),
-        go: h('button', { type: 'button', class: 'bsb' }), x: h('button', { type: 'button', class: 'bsx', 'aria-label': tr('Schließen') }, '✕') };
-      c.box.append(h('div', { class: 'bst' }, c.head, c.x), c.line, h('div', { class: 'bsp' }, c.bar), c.sub, c.go);
+        go: h('button', { type: 'button', class: 'bsb' }), file: h('button', { type: 'button', class: 'bsb' }), x: h('button', { type: 'button', class: 'bsx', 'aria-label': tr('Schließen') }, '✕') };
+      c.box.append(h('div', { class: 'bst' }, c.head, c.x), c.line, h('div', { class: 'bsp' }, c.bar), c.sub, h('div', { class: 'bsr' }, c.go, c.file));
+      c.file.addEventListener('click', () => { const k = bsLast; if (k) browserFile(k.url); });
       c.go.addEventListener('click', () => { const k = bsLast; if (!k) return; if (k.state === 'run') k.ac.abort(); else if (k.state === 'fail') { if (k.back) { k.hide = true; bsPaint(); k.back(); } else browserStore(k.url, k.o); } });
       c.x.addEventListener('click', () => { if (bsLast) bsLast.hide = true; bsPaint(); });
       bsCard = c;
@@ -205,6 +207,7 @@
       : done ? 'Zu finden in den Downloads des Browsers (Ordner „Download“).' : 'Es wurde keine Datei gespeichert.'));
     c.bar.style.width = (done ? 100 : j.total ? Math.max(2, j.got / j.total * 100) : 2) + '%';
     c.go.style.display = done ? 'none' : ''; set(c.go, tr(run ? 'Abbrechen' : j.back ? 'Mit Helper herunterladen' : 'Erneut versuchen'));
+    c.file.style.display = done || !bfCan(j.url) ? 'none' : ''; set(c.file, tr('Vom Browser laden lassen'));
     c.x.style.display = run ? 'none' : '';
     if (!run && !on && (j.hide || j.state === 'cut')) { clearInterval(bsTimer); bsTimer = 0; }
   }
@@ -218,10 +221,68 @@
       ' · Weg ' + j.way + ' · Abrufe ' + j.asks + ' · Wiederholungen ' + j.again + (j.err ? ' (zuletzt ' + j.err + ')' : '') + (j.noref ? ' · ohne Referer' : '') +
       ' · Auslöser ' + (j.o.after ? 'Helfer-App abgewiesen' : j.o.known ? 'Server bekannt' : 'gewählt');
   }
+  // Wo liegt die Datei wirklich? Anonym die ersten Bytes lesen: Es muss eine Videodatei sein. Die Endadresse nach Weiterleitungen wird
+  // einmal unmittelbar geprüft – nur wenn sie auch allein und ohne Anmeldung gilt, bekommt sie der Download-Manager oder die Helfer-App.
+  // → { at Endadresse, kind, noref ohne Referer }, sonst Fehler mit .bs
+  async function bsLocate(u) {
+    const ask = async (url, pin) => {
+      let r = null;
+      for (const noref of [false, true]) {
+        try { r = await bgMedia(url, { a: 0, b: 4095, pin: pin, noref: noref }); } catch (e) { throw bsNo(e && e.code === 'timeout' ? 'Zeitüberschreitung' : 'Netzfehler'); }
+        if (r.status !== 401 && r.status !== 403) return { r: r, noref: noref };
+      }
+      return { r: r, noref: true };
+    };
+    let x = await ask(u, false), at = x.r.url.split('#')[0];
+    if (at !== u.split('#')[0] && (x.r.status === 200 || x.r.status === 206)) x = await ask(at, true);
+    if (x.r.status !== 200 && x.r.status !== 206) throw bsNo('HTTP ' + x.r.status);
+    const kind = bsKind(x.r.bytes);
+    if (!kind) throw bsNo('keine Videodatei');
+    if (!mediaUrlOk(at) || x.r.url.split('#')[0] !== at) throw bsNo('Adresse nicht zulässig');
+    return { at: at, kind: kind, noref: x.noref || pageNoReferrer() };
+  }
+  // ---------- Vom Browser als Datei laden lassen ----------
+  // Statt das Video zu öffnen (wo man es noch einmal selbst herunterladen müsste): Der Browser lädt die Datei gleich mit seinem
+  // Download-Manager, die Seite darf danach zu sein. Der Hintergrund setzt dafür kurz „Anhang“ und entfernt die Anmeldung
+  // (chrome/background.js fileLoad). Ob der Download bis zum Ende gelingt, sieht nur der Browser – Kadri behauptet nie „gespeichert“.
+  let bfLast = null, bfBusy = false;
+  const bfHook = () => (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && typeof KADRI_HOOKS.asFile === 'function' ? KADRI_HOOKS.asFile : null);
+  const bfCan = (u) => !!bfHook() && bsCan(u);
+  const bfDiagText = () => (bfLast ? bfLast.text + ' · vor ' + Math.round((Date.now() - bfLast.at) / 1000) + ' s' : '-');
+  // allowed(): gilt der Tipp noch (Quelle, Ablauf)?  say: Hinweise zeigen   → true, wenn der Browser den Download übernommen hat
+  async function browserFile(u, allowed, say) {
+    const show = say || toast, note = (t) => { bfLast = { text: t, at: Date.now() }; };
+    if (!bfCan(u) || bfBusy) return false;
+    bfBusy = true;
+    show('Browser-Download wird vorbereitet …');
+    const run = bsJob && bsJob.url === u ? bsJob : null;   // läuft das Speichern in der Seite schon: der Browser übernimmt
+    try {
+      const x = await bsLocate(u);
+      if (allowed && !allowed()) throw bsNo('Quelle hat sich geändert');
+      if (run) removeEventListener('beforeunload', bsLeave);
+      const r = await bfHook()({ url: x.at, name: fileNameFor('x.mp4').replace(/mp4$/, x.kind.ext), noref: x.noref });
+      if (!r.ok) throw bsNo('nicht möglich');
+      if (!r.taken) throw bsNo('der Browser hat ihn nicht übernommen');
+      if (run && bsJob === run) { run.moved = true; run.ac.abort(); bsSettle(run.o.job); }
+      note('an den Browser übergeben' + (x.at !== u ? ' (Endadresse)' : '') + (x.noref ? ' · ohne Referer' : ''));
+      show('Der Browser lädt die Datei – Stand in seinen Downloads, diese Seite darf zu');
+      return true;
+    } catch (e) {
+      if (run && bsJob === run && !IN_FRAME) addEventListener('beforeunload', bsLeave);
+      const why = (e && e.bs) || 'Fehler';
+      note('nicht möglich (' + why + ')');
+      show(tr('Browser-Download nicht möglich') + ': ' + tr(why));
+      return false;
+    } finally { bfBusy = false; }
+  }
+  const bfNo = () => toast(tr('Browser-Download nicht möglich') + ': ' + tr('Server lehnt ab') + ' – ' + tr('bitte „Im Browser speichern“ wählen'));
+  if (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && !IN_FRAME) KADRI_HOOKS.fileNo = bfNo;
+  const bfItem = (u, allowed) => ({ label: 'Im Browser herunterladen', sub: 'als Datei in die Downloads · Seite darf danach zu sein', allowed: allowed, fn: () => { if (!allowed || allowed()) browserFile(u, allowed); } });
   // Kennung des abgewiesenen Helfer-Auftrags, dessen Datei hier ankam: das Erweiterungsmenü führt ihn dann nicht mehr als Fehler
   function bsSettle(id) {
-    if (!id || bsPrivate() || typeof GM_setValue !== 'function') return;
-    try { const l = GM_getValue('saveJobs', []); GM_setValue('saveJobs', (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && x !== id).slice(-19).concat(id)); } catch (e) {}
+    if (!id || !id.length || bsPrivate() || typeof GM_setValue !== 'function') return;
+    const ids = [].concat(id);
+    try { const l = GM_getValue('saveJobs', []); GM_setValue('saveJobs', (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string' && ids.indexOf(x) < 0).slice(-20 + ids.length).concat(ids)); } catch (e) {}
   }
   // → '' bei Erfolg, sonst der Grund. o: { say Anfangshinweis, on(text) Stand für den Helfer-Eintrag der Diagnose, after nach Abweisung, known Server bekannt }
   async function browserStore(u, o) {
@@ -254,9 +315,9 @@
       j.why = (e && e.bs) || 'Fehler'; j.state = j.why === 'abgebrochen' ? 'cut' : 'fail';
       j.ac.abort();
       if (e && (e.code === 'http' || e.code === 'format')) { bsRemember(u, false); j.back = o.back || null; }   // auch hier nicht zu haben: wieder die Helfer-App (Knopf der Karte)
-      if (o.on) o.on(j.state === 'cut' ? j.why : 'fehlgeschlagen (' + j.why + ')');
+      if (o.on) o.on(j.moved ? 'an den Browser-Download übergeben' : j.state === 'cut' ? j.why : 'fehlgeschlagen (' + j.why + ')');
     } finally { j.t1 = Date.now(); if (bsJob === j) bsJob = null; removeEventListener('beforeunload', bsLeave); }
-    if (vp || !bsCardable() || j.state === 'cut') toast(j.state === 'done' ? 'Gespeichert in den Downloads des Browsers' : j.state === 'cut' ? 'Speichern abgebrochen' : tr('Speichern im Browser fehlgeschlagen') + ': ' + tr(j.why));
+    if (!j.moved && (vp || !bsCardable() || j.state === 'cut')) toast(j.state === 'done' ? 'Gespeichert in den Downloads des Browsers' : j.state === 'cut' ? 'Speichern abgebrochen' : tr('Speichern im Browser fehlgeschlagen') + ': ' + tr(j.why));
     bsPaint();
     return j.why;
   }
@@ -273,8 +334,8 @@
   // Helfer-App vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
   function bsAfterHelper(u, on, id) {
     if (!bsCan(u)) return false;
-    bsRemember(u, true);
-    browserStore(u, { on: on, after: true, job: typeof id === 'string' ? id : '', say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
+    bsRemember(u, true); bsEndRemember(u, false);
+    browserStore(u, { on: on, after: true, job: id || '', say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
     return true;
   }
   // Schon bekannt, dass dieser Server die Helfer-App abweist: gleich im Browser

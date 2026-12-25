@@ -139,7 +139,7 @@
       const yn = (b) => (b ? 'ja' : 'nein');
       L.push('Helfer-Fähigkeiten: ' + (!hc ? 'noch nicht abgefragt (⬇ antippen fragt ab)'
         : (!hc.reachable ? 'nicht erreichbar' + (hc.error ? ' (' + hc.error + ')' : '') : !hc.supported ? 'keine direkten Downloads'
-          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + ' · weitere Versuche nach Abweisung ' + yn(hc.forms)) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
+          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
       let o = null;
       try { o = pageDlOptions(v, caps); } catch (e) {}
       let snap = [];
@@ -288,6 +288,7 @@
       L.push('Relay-Spur (' + fuiTrace.length + '): ' + (fuiTrace.length ? fuiTrace.slice(-30).map((e) => '+' + (e[0] - tr0) + 'ms ' + e[1] + ' ' + e[2] + (e[3] ? '(' + e[3] + ')' : '')).join(' | ') : '-'));
     } catch (e) {}
     L.push('Speichern im Browser: ' + bsDiagText());
+    L.push('Browser-Download: ' + bfDiagText());
     L.push('Helfer-Downloads (jüngste zuerst): ' + (hdlDiags.length ? '' : '-'));
     hdlDiags.forEach((d, i) => L.push(' ' + (i + 1) + '. ' + hdlDiagText(d)));
     return anonScrub(L.join('\n'));

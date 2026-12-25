@@ -25,7 +25,10 @@ function setup(kind = 'mp4', env = {}) {
     gmXhr: () => (o) => { probes.push(o); ctx.probeReply(o); return { abort() {} }; },
     // Normalfall dieser Datei: ohne Anmeldung verweigert, mit Browsersitzung geliefert – nur dann wird überhaupt nach C gefragt
     probeReply: (o) => o.onload({ status: o.anonymous ? 403 : 206 }),
-    stored: [], bsAfterHelper: (u, on) => { ctx.stored.push({ u, on }); return true; }, bsInstead: () => false,
+    stored: [], bsAfterHelper: (u, on, ids) => { ctx.stored.push({ u, on, ids }); return true; }, bsInstead: () => false,
+    // Endadresse nach den Weiterleitungen (src/095 bsLocate); ohne env.end keine Weiterleitung
+    ends: [], bsJob: null, bsCan: () => true, bsSettle: () => {}, bsEndKnown: () => false, bsEndRemember: (u, yes) => { ctx.ends.push([u, yes]); },
+    bsLocate: async (u) => { if (env.end === 'weg') throw Object.assign(new Error('x'), { bs: 'Netz' }); return { at: env.end || u, kind: { ext: env.ext || 'mp4' } }; },
     // Browser-Vergleich: zulässiger Referer und Sitzungsregel wie im Inhaltsskript (synthetisch)
     mediaReferrer: () => (env.ref === undefined ? 'https://private.invalid/page' : env.ref),
     baseDomain: (h) => String(h).split('.').slice(-2).join('.'),
@@ -232,6 +235,27 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     check('reachable without login (' + name + '): ' + (stored ? 'saving continues in the browser, once' : 'no saving in the browser'), z.ctx.stored.length === stored && z.ctx.stored.every((x) => x.u === z.url));
     if (stored) { z.ctx.stored[0].on('fertig (3 MB)'); check('result of saving appears in the diagnostic (' + name + ')', /danach im Browser gespeichert: fertig \(3 MB\)/.test(z.api.hdlDiagText(z.api.diags[0]))); }
   }
+  // Endadresse nach einer Weiterleitung: genau ein zweiter Auftrag an die App, erst danach der Browser
+  const END = 'https://end.private.invalid/final.mp4?token=PRIVATE';
+  for (const [name, env, how, starts, stored, ends, second] of [
+    ['accepted', { end: END }, 'ok', 2, 0, 1, 'angenommen'], ['refused again', { end: END }, 'http_403', 2, 1, 0, 'wieder abgewiesen'],
+    ['second fails for another reason', { end: END }, 'network', 2, 0, 0, 'gestartet'], ['no redirect', {}, '', 1, 1, 0, 'entfällt \\(keine Weiterleitung\\)'],
+    ['end not found', { end: 'weg' }, '', 1, 1, 0, 'nicht möglich \\(Netz\\)'], ['end is WebM', { end: END, ext: 'webm' }, '', 1, 1, 0, 'entfällt']]) {
+    const z = setup('mp4', { ...env, confirm: () => true });
+    let n = 0;
+    z.ctx.probeReply = (o) => o.onload({ status: 200 });
+    z.ctx.reply = (op) => ({ ok: true, value: { job: { id: op === 'start' && n++ ? 'job-two-id' : 'job-private-id', state: 'running' } } });
+    await z.api.pageDlStartMp4(z.opt);
+    z.api.hdlDiagUpdate({ id: 'job-private-id', state: 'failed', reason: 'http_403' });
+    await flush(); await flush();
+    if (how === 'ok') { z.api.hdlDiagUpdate({ id: 'job-two-id', state: 'running', progress: 5 }); z.api.hdlDiagUpdate({ id: 'job-two-id', state: 'done' }); }
+    else if (how) z.api.hdlDiagUpdate({ id: 'job-two-id', state: 'failed', reason: how });
+    await flush(); await flush();
+    const st = z.requests.filter((r) => r.op === 'start'), all = z.api.diags.map((d) => z.api.hdlDiagText(d)).join('\n');
+    check('second job with the final address (' + name + ')', st.length === starts && st[0].args.url === z.url && (starts < 2 || st[1].args.url === END) && z.ctx.stored.length === stored && z.ctx.ends.length === ends &&
+      z.ctx.ends.every((x) => x[0] === z.url && x[1] === true) && z.ctx.confirms.length === 0 && (stored !== 1 || starts < 2 || z.ctx.stored[0].u === z.url && z.ctx.stored[0].ids.length === 2));
+    check('second job: diagnostic names it, without address (' + name + ')', new RegExp('zweiter Versuch der App mit der Endadresse: ' + second).test(all) && !/private|PRIVATE|token=|https:|\.invalid/.test(z.ctx.scrub(all)));
+  }
   check('refused for everybody: nothing is saved in the browser', [a, x1, x2, x3, x4].every((t) => t.ctx.stored.length === 0));
   check('no Cookie header is ever set by Kadri; no cookie text in the diagnostic',
     [a, x2, x3, x4].every((t) => t.probes.every((o) => !Object.keys(o.headers).some((k) => /cookie/i.test(k)))) &&
@@ -344,6 +368,7 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     u.ctx.sameOrigin = () => true;   // Datei derselben Herkunft wie die Seite
     u.ctx.IS_ANDROID_UA = () => false;
     u.toasts = []; u.ctx.toast = (m) => u.toasts.push(m);
+    delete u.ctx.bsCan;   // ohne Erweiterung: nur die Wege der Seite
     Object.assign(u.ctx, env || {});
     return Object.assign(u, { items: u.ctx.pageDlExternal(u.ctx.active, []), opened, saved });
   };
@@ -368,6 +393,12 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   x = ext({}, { sameOrigin: () => false });
   check('alternatives (other server): no misleading browser download – only "Im Browser öffnen" and share',
     x.items.map((i) => i.label).join('|') === 'Im Browser öffnen|Teilen …');
+  // Mit der Erweiterung lässt der Hintergrund den Browser laden (src/095 bfItem): auch auf Android und von anderen Servern, genau ein Eintrag
+  for (const patch of [{ sameOrigin: () => false, IS_ANDROID_UA: () => true }, {}]) {
+    x = ext({}, { ...patch, bfCan: () => true, bfItem: (u, allowed) => ({ label: 'Im Browser herunterladen', sub: 'als Datei', allowed, fn: () => x.saved.push('datei ' + u) }) });
+    check('alternatives in the extension: one browser download entry, through the browser itself, only for the played source',
+      x.items.map((i) => i.label).join('|') === 'Im Browser herunterladen|Im Browser öffnen|Teilen …' && x.items[0].sub === 'als Datei' && x.items[0].allowed() === true && !x.saved.length);
+  }
   // Helfer-Download: kein neuer Tab, keine Navigation
   t = btn([mp4p], []);
   let opens = 0; t.ctx.window = { open: () => { opens++; return {}; } };
