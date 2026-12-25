@@ -56,7 +56,10 @@ with sync_playwright() as p:
     check('Querprüfung: %d Abdrücke identisch mit dem Helper, %d vom Helper abgelehnte MPDs auch hier ohne Abdruck' % (n_ok, n_err),
           len(rows) == 116 and n_ok == 74 and n_err == 42 and not diff, diff[:5])
     r = fp(fx('vod-timeline-avc-aac.mpd'))
-    check('Ergebnis enthält nur Abdruck (64 Hex), Vorprüfung und Kennzeichen „Alternativen“/„Annex I“ (ohne Descriptor: keins) – keine Adresse, keine Kennung', set(r.keys()) <= {'fp', 'gate', 'text', 'multi', 'urlq', 'win'} and r.get('urlq') is None and len(r['fp']) == 64
+    # P0-A-Beleg: Stückzeiten für src/062 – nur Zahlen, dazu „video“/„audio“ und ja/nein
+    nums = lambda x: all(nums(y) for y in (x.values() if isinstance(x, dict) else x)) if isinstance(x, (dict, list)) else x is None or isinstance(x, (int, float)) or x in ('video', 'audio')
+    check('Stückzeiten für den Beleg am Video: nur Zahlen, Länge wie im Manifest', bool(r.get('times')) and nums(r['times']) and r['times']['duration'] > 0, str(r.get('times'))[:200])
+    check('Ergebnis enthält nur Abdruck (64 Hex), Vorprüfung und Kennzeichen „Alternativen“/„Annex I“ (ohne Descriptor: keins) – keine Adresse, keine Kennung', set(r.keys()) <= {'fp', 'gate', 'text', 'multi', 'urlq', 'win', 'times'} and r.get('urlq') is None and len(r['fp']) == 64
           # P0-B B4: win = Planfenster je Darstellung, nur ganze Zahlen (first/count) oder null
           and all(w is None or (set(w) == {'first', 'count'} and all(isinstance(w[k], int) for k in w)) for w in (r.get('win') or []))
           and 'http' not in json.dumps(r) and 'cdn.example' not in json.dumps(r), r)

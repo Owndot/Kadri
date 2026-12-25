@@ -1,5 +1,5 @@
 # S3d-Gerätetestseite lokal mit Erweiterung und gepaartem Desktop-Helfer.
-# Die echte MSE-Wiedergabe, Netzfolge und Vorprüfung bleiben positiv. P0-A sperrt Planung und Start.
+# Zu früh getippt (Beleg am Video fehlt noch): kein Angebot, kein Abruf. Einige Sekunden später: Angebot, Rückfrage, eine Datei.
 import os, re, sys, time, json, threading, http.server, urllib.parse
 KADRI = os.path.realpath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, os.path.join(KADRI, 'tests'))
 from common import *   # noqa
@@ -61,8 +61,8 @@ with sync_playwright() as p:
     pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Video speichern\\"]").click(); return true;'))
     wait(lambda: any(x[0] != 'Schließen' for x in (pg.evaluate(js(ITEMS)) or [])), 15)
     it = pg.evaluate(js(ITEMS)) or []
-    check('Seitenmenü zeigt E2 ohne DASH-Angebot', OFFER not in [x[0] for x in it] and
-          any('Zuordnung zum Video nicht nachgewiesen' in x[0] for x in it), it)
+    check('Zu früh getippt: Seitenmenü zeigt E2 ohne DASH-Angebot und sagt, was zu tun ist', OFFER not in [x[0] for x in it] and
+          any('Zuordnung zum Video nicht nachgewiesen' in x[0] and 'weiterlaufen lassen' in x[1] for x in it), it)
     pg.evaluate(js('r.querySelector(".dlm .dlx").click(); return true;'))
     check('Kein Helfer-Abruf, kein Job, keine neue Datei', not any(not x['browser'] for x in HITS[n0:]) and
           helper.cmd('dl-files') == files and sw.evaluate('async () => !((await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []).length'))
@@ -72,6 +72,23 @@ with sync_playwright() as p:
           re.search(r'Bindung ambiguous\([^)]*dash-segments', dg) and 'Ergebnis Netzfolge passt (stueckfolge)' in dg and
           'Vorprüfung bestanden' in dg and 'Angebot nein' in dg)
     check('Diagnose anonym (keine Adresse, kein Pfad, kein Host)', not re.search(r'://|127\.0\.0|s3d-dash|manifest\.mpd|chunk-|init-\d', dg))
+    # Einige Sekunden später ist der Beleg am Video da (P0-A eng geöffnet): Angebot → Qualität → Rückfrage → genau eine Datei
+    head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
+    tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf("' + t + '") === 0); if (b) b.click(); return !!b;'))
+    wait(lambda: pg.evaluate('() => document.getElementById("v").currentTime') > 8, 20)
+    def menu():
+        wait(lambda: pg.evaluate(js('return !!r.querySelector(".pill.on");')), 15); time.sleep(0.3)
+        pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Video speichern\\"]").click(); return true;'))
+        wait(lambda: any(x[0] != 'Schließen' for x in (pg.evaluate(js(ITEMS)) or [])), 15)
+        return [x[0] for x in (pg.evaluate(js(ITEMS)) or [])]
+    it = menu(); check('Später: DASH-Angebot', OFFER in it, it)
+    n1 = len(HITS); tap(OFFER); wait(lambda: head() == 'DASH-Stream speichern', 15); tap('360p')
+    check('Rückfrage vor dem Speichern, noch keine Datei', wait(lambda: head() == 'Video speichern?', 5) and helper.cmd('dl-files') == files, pg.evaluate(js(ITEMS)))
+    tap('Ja, speichern'); wait(lambda: helper.cmd('dl-files') != files, 20)
+    new = [x for x in helper.cmd('dl-files').split(' ')[1:] if x not in files.split(' ')[1:]]
+    check('Genau eine Datei, ein Auftrag; Helfer ohne Cookies und Anmeldung', len(new) == 1 and '.mp4' in new[0] and
+          sw.evaluate('async () => ((await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []).length') == 1 and
+          any(not x['browser'] for x in HITS[n1:]) and not any(x['cookie'] or x['auth'] for x in HITS[n1:] if not x['browser']), new)
     # Zeitfenster: nach > 20 s ohne neue Stücke kein neues Angebot (bewusst, nicht-aktiv); „Neu starten“ stellt es wieder her
     pg.goto(BASE + 's3d-dash.html?q=180'); pg.bring_to_front()
     wait(lambda: 'Stückfolge aktuell' in pg.inner_text('#w'), 30)

@@ -3,7 +3,8 @@
 #  1. Gegenprobe: Seitenvariante mit dem früheren Fehler (Stücke relativ zur ANGEFRAGTEN MPD-Adresse) → genau der
 #     Samsung-Befund: Stücke exakt 0, „gleicher Pfad, anderer Host“, Init anderer Host, ambiguous (keine-treffer), kein Angebot.
 #  2. Unveränderte Seite tests/web/public/s3d-dash.html (Stücke relativ zur ENDGÜLTIGEN Adresse, Response.url):
-#     passende Netzfolge und gültige Vorprüfung, aber keine Elementfreigabe (P0-A).
+#     passende Netzfolge und gültige Vorprüfung; zu früh getippt noch ohne Beleg am Video, einige Sekunden später mit Angebot
+#     (P0-A eng geöffnet) – der Plan des Helfers folgt der Umleitung und nennt die Qualitäten.
 #   node tools/build.js --test; HELPER_HOST_DIR=<Helper 3887569: tests/java/channel/build.sh OUT> xvfb-run -a python3 tests/s3d_dash_page_redirect_e2e.py
 import os, re, sys, time, json, threading, http.server, urllib.parse
 KADRI = os.path.realpath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, os.path.join(KADRI, 'tests'))
@@ -113,11 +114,18 @@ with sync_playwright() as p:
     check('Diagnose anonym', not re.search(r'://|127\.0\.0|example\.org|s3d-dash|manifest\.mpd|chunk-|init-\d', dg))
     n1, files = len(HITS), helper.cmd('dl-files')
     it = menu()
-    check('E2 im Menü, kein DASH-Angebot', OFFER not in [x[0] for x in it] and
+    check('Zu früh getippt: E2 im Menü, kein DASH-Angebot', OFFER not in [x[0] for x in it] and
           any('Zuordnung zum Video nicht nachgewiesen' in x[0] for x in it), it)
     hs = [x for x in HITS[n1:] if x['path'].endswith(('.mpd', '.m4s'))]
     check('Kein weiterer MPD-/Stückabruf, kein Job, keine Datei', not hs and helper.cmd('dl-files') == files and
           sw.evaluate('async () => !((await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []).length'))
+    # Einige Sekunden später ist der Beleg am Video da (P0-A eng geöffnet): Angebot → Qualität → Rückfrage → genau eine Datei
+    head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
+    tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf("' + t + '") === 0); if (b) b.click(); return !!b;'))
+    close(); wait(lambda: pg.evaluate('() => document.getElementById("v").currentTime') > 8, 20); it = [x[0] for x in menu()]
+    check('Später: DASH-Angebot', OFFER in it, it)
+    tap(OFFER); wait(lambda: head() == 'DASH-Stream speichern', 15); it = pg.evaluate(js(ITEMS))
+    check('Plan des Helfers über die Umleitung: Qualitäten, noch keine Datei', head() == 'DASH-Stream speichern' and it and it[0][0].startswith('360p') and helper.cmd('dl-files') == files, [head(), it])
     check('keine Seitenfehler', not errs, errs)
     ctx.close()
 helper.stop()
