@@ -421,3 +421,47 @@ Adresse, Host, Namen und Nummern erscheinen nicht. Die Angaben fließen in keine
 **Nachweis.** 126 gemeinsame Vektoren und alle Fingerabdrücke gleich in Kadri und Helfer-App (`test_dash_gate.py` 139/139).
 `test_dash_dl.py` 29/29, `test_dash_wrong_video.py` 25/25, `test_dash_bind.py` 32/32, `test_dash_msg.py` 23/23, S4a-Matrix
 für h1, h2, h3, e3 und a1 44/44. Fall h1 (VP9/Opus in WebM) ist jetzt Kandidat ohne Angebot. Keine neue Version, kein Testpaket.
+
+## Vierzehnte Rückmeldung: Länge vergleichen, Vorschau über ein „zweites Video“ (1.12.32)
+
+**Auftrag des Nutzers.** Die Freigabesperre P0-A für DASH-Downloads wird **eng geöffnet**: nur mit den unten genannten Prüfungen und einer
+Rückfrage vor dem Speichern. Alle anderen Freigabesperren bleiben. Außerdem soll die Vorschau beim Spulen schneller und besser werden.
+
+### DASH-Download mit Beleg am Videoelement (`src/062-dash-beleg.js`)
+
+Angeboten wird ein Stream nur, wenn alles zugleich gilt:
+
+| Prüfung | Grenze |
+|---|---|
+| Länge des Videos und des Manifests | höchstens 0,5 s Unterschied |
+| Der Puffer des Videoelements wächst an den Stückgrenzen **dieses** Manifests | mindestens 3 passende Kanten; daneben keine, ab 5 passenden höchstens eine je 5 |
+| Stücke in Folge seit dem Start dieses Mediums geladen, exakt unter den Adressen des Manifests | mindestens 3 |
+| Laufende Videos im Dokument, passende Manifeste | je genau eines |
+| Kopierschutz | keiner angegeben, keine `mediaKeys` am Element |
+
+Passt etwas nicht oder fehlt noch etwas, bleibt der Download gesperrt und die Meldung nennt den Grund („noch einige Sekunden weiterlaufen lassen“).
+Vor dem Speichern stehen Titel, Länge, Qualität und Format in einer Rückfrage; ohne „Ja, speichern“ geht nichts an die App. Der Beleg wird beim Öffnen
+des Menüs, nach dem Plan, nach der Rückfrage und unmittelbar vor jedem Absenden neu berechnet. Für den letzten Schritt fragt der Hintergrund genau das
+Dokument, aus dem der Tipp kam; keine Antwort gilt als Nein. Hat sich der Stream geändert, wird nicht still neu geplant.
+
+**Restpunkt.** Zwei verschiedene Videos mit gleicher Länge und gleichen Stückgrenzen lassen sich so nicht unterscheiden, wenn die Seite die Stücke des
+einen lädt und das andere abspielt. Deshalb die Rückfrage. Ob die Adressen der gemeldeten Seite passen, zeigt sich erst dort.
+
+### Vorschaubild
+
+- **Zweites Video:** Nennt die Seite dasselbe Video auch in einer kleineren Fassung, liest ein zweiter, unsichtbarer Leser daraus die Bilder. Er
+  arbeitet immer ohne Cookies, mit denselben Adressprüfungen wie der Film, und wird bei anderer Länge (> 1 s) oder anderem Seitenverhältnis verworfen.
+  Ohne kleine Fassung kommen die Bilder weiter aus der Filmdatei. HLS nimmt die Stufe, die für den Kasten reicht.
+- **Vorrat:** Sobald der Film 5 s Reserve hat, werden bis zu 28 Bilder über den ganzen Film geholt, danach die Lücken. Bei schlechtem Netz weniger.
+- **Laden in Fingerrichtung** mit bis zu vier Abrufen, in Ruhe zuerst die Nachbarn.
+- **Kasten größer und schärfer** (216 × 122 statt 164 × 92, Bild 400 statt 176 Punkte breit). Speicher 16, 32 oder 56 MB je nach Gerät.
+
+| Messung (Kasten zeigt das passende Bild) | 1.12.31 | 1.12.32 |
+|---|---|---|
+| gutes Netz, beim Ziehen | 56 / 97 % | 97 / 100 % |
+| mittleres Netz, eine Datei: Bild nach dem Anhalten | rund 420 ms | rund 20 ms |
+| schlechtes Netz, Feinsuche | 0 % | 66 bis 85 % |
+| schlechtes Netz: Bild nach dem Anhalten | nicht in 1,3 s | 0,5 bis 0,8 s |
+
+**Grenze.** Auf Seiten, deren Video Kadri nur spiegelt (Blob/MSE), zeigt die Vorschau wie bisher schon gesehene Bilder oder die Zeit. Der DASH-Beleg
+wird dafür bewusst nicht verwendet.

@@ -180,3 +180,19 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
 - **Netzschicht von Android:** nur in der App, nur nach 403, nur HTTPS, nie über einen eingetragenen Proxy. Restrisiko N7 in `NETWORK-SECURITY-C1.md`
   (Namenswechsel zwischen Prüfung und Verbindungsaufbau; ohne gültiges Zertifikat geht keine Anfrage hinaus).
 - **Vorschau:** nur Darstellung, keine neuen Abrufe. Die H2-Abschwächung bleibt **nicht freigegeben**.
+
+## 13. DASH-Download eng geöffnet, zweiter Leser für Vorschaubilder (1.12.32)
+
+- **Entscheidung:** Der Product Owner hat die Sperre P0-A für DASH-Downloads ausdrücklich eng geöffnet. Das weicht vom Sanierungsplan ab, der eine
+  unabhängige Abnahme vor jeder Zulassung vorsieht (`P0-SANIERUNGSPLAN-SOL.md`, P0-A und P0-C). Eine solche Abnahme gibt es **nicht**; es bleibt ein Teststand.
+- **Zulassung nur mit** `dash-segments` **und** `element-buffer`: Länge ± 0,5 s, mindestens drei Pufferkanten an den Stückgrenzen dieses
+  Manifests (daneben keine, ab fünf passenden höchstens eine je fünf), exakte Stückfolge in der aktuellen Medienepoche, ein laufendes Video, ein passendes Manifest, kein Schutzhinweis.
+- **Letzte Prüfung beim Absenden:** `channel/channel-session.js` fragt vor jedem `dashplan` und `dashstart` das auslösende Dokument, auch nach einem neuen
+  Verbindungsaufbau. Nein, Fehler und Zeitüberschreitung (3 s) sperren. Kein automatisches Neuplanen.
+- **Nie an die App:** Cookies, `Authorization`, Sitzungsdaten. Der Helfer prüft Manifest, Fingerabdruck und Schutz weiterhin selbst.
+- **Restrisiko:** Gleiche Länge und gleiche Stückgrenzen bei verschiedenem Inhalt sind nicht unterscheidbar. Eine Seite kann das absichtlich
+  herbeiführen; gespeichert würde dann ein anderer Stream derselben Seite. Dagegen steht nur die Rückfrage mit Titel, Länge und Qualität.
+- **Zweiter Leser für Vorschaubilder** (`src/230-player-vorschau.js`): nur Adressen, die dieses Videoelement oder dieselbe Medienkennung nennt, immer anonym
+  (auch auf angemeldeten Seiten), mit derselben Zielprüfung und denselben Größengrenzen wie der Film. Schreibt nichts auf das Gerät.
+- Unverändert: keine Codeeinspeisung in Seiten oder Worker, keine neuen Berechtigungen, keine Umgehung von Schutz. Die H2-Abschwächung bleibt
+  **nicht freigegeben**.

@@ -395,7 +395,9 @@ with sync_playwright() as p:
     check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server lässt die Helfer-App nicht zu', 15), toasts(pg))
     lb = [x for x in MHITS if x['path'] == '/videos/login.mp4']
     check('… Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN', any(x['browser'] and 'sess=' in x['cookie'] for x in lb) and helper_hits('/videos/login.mp4') and all(not x['cookie'] for x in helper_hits('/videos/login.mp4')), len(lb))
-    check('… kein Wechsel auf einen anderen Weg (keine weitere Anfrage, kein Browser-Download)', len(helper_hits('/videos/login.mp4')) == 1 and not pg.evaluate('() => !!document.querySelector("a[download]")'))
+    # (ab Helfer-App 1.0.21: nach 403 höchstens drei weitere Formen derselben Anfrage – dieselbe Adresse, weiter ohne Cookies)
+    lh = helper_hits('/videos/login.mp4')
+    check('… kein Wechsel auf einen anderen Weg (nur dieselbe Anfrage ohne Anmeldung, höchstens viermal; kein Browser-Download)', 1 <= len(lh) <= 4 and not any(x['cookie'] or x.get('auth') for x in lh) and not pg.evaluate('() => !!document.querySelector("a[download]")'))
     check('… Wiedergabe unverändert', playing(pg))
     close_player(pg)
 
