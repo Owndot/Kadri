@@ -174,6 +174,14 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 .vprev.img .vpc{opacity:1}
 /* Bild lädt noch (gezeigt wird ein gemerktes Bild einer anderen Stelle): leicht abgedunkelt, bis das richtige da ist */
 .vprev.img.stale .vpc{opacity:.55;filter:brightness(.8)}
+/* Kein Bild aus der Nähe: graues Feld in der Form des Videos, ein Lichtschein zeigt das Laden. Ein altes Bild blendet dabei kurz aus –
+   kommt das richtige sofort, sieht man das Grau gar nicht */
+.vprev[data-box="1"]:not(.img) .vpc{filter:brightness(.8);transition:opacity .16s ease .12s}
+.vpl{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#4c505b;opacity:0}
+.vpl::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.3) 50%,transparent 85%)}
+.vprev[data-box="1"]:not(.img) .vpl{opacity:1}
+.vprev.on[data-box="1"]:not(.img) .vpl::after{animation:vpload 1.15s ease-in-out .12s infinite}
+@keyframes vpload{to{transform:translateX(100%)}}
 .vprev.live .vpv{opacity:1}
 .vprev.live .vpc{opacity:0}
 .vprev.noimg .vpbox,.vprev.tonly .vpbox,.vprev.timeonly .vpbox{display:none}

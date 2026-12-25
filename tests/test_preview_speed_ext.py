@@ -2,6 +2,7 @@
 
 Film 5 Minuten (je 10 s eine Farbe, Bildinhalt wird geprüft), gemeinsame Drossel für alle Medienabrufe (Bandbreite + Laufzeit).
 Je Fall: öffnen, WAIT s ansehen, erster Zug (Finger bleibt liegen), zweiter Zug, schnelles Hin und Her. Echte Berührungen (CDP).
+Sofort heißt: ein Bild aus der Nähe oder das graue Ladefeld. Ein Bild, das mehr als 10 s von der Fingerstelle weg ist, darf nie dastehen.
 Fälle cap und direkt: Nur die Seite kennt bzw. liest die Datei. Dort läuft der Film beim Ziehen weiter und das Vorschaufeld zeigt nur die Zeit;
 mit der Einstellung „Spul-Vorschau: Im Bild“ (Zusatz +) springt dafür das große Bild mit.
   SPEED_ONLY=mp4:schlecht,hls:gut   einzelne Fälle   ·   SPEED_WAIT=3   ·   SPEED_MESS=1   nur messen, nichts werten"""
@@ -117,7 +118,10 @@ class Srv(http.server.BaseHTTPRequestHandler):
 WATCH = """() => { const r = document.querySelector('[data-kadri-test]').shadowRoot, w = r.querySelector('.vp'), pr = w.querySelector('.vprev'), cv = pr.querySelector('canvas'), k = r.querySelector('.vv'), v = document.getElementById('v');
  window.__w = []; clearInterval(window.__wi); window.__wi = setInterval(() => { const c = pr.classList, vis = c.contains('on') && c.contains('img') && !c.contains('noimg') && !c.contains('timeonly'); let rgb = null;
   if (vis) try { const d = cv.getContext('2d').getImageData(cv.width / 2 | 0, cv.height / 2 | 0, 1, 1).data; rgb = [d[0], d[1], d[2]]; } catch (e) { rgb = 'zu'; }
-  window.__w.push([performance.now(), vis ? +pr.dataset.t : -1, rgb, pr.querySelector('b').textContent, c.contains('stale'), k.srcObject || w.classList.contains('direct') ? v.currentTime : k.currentTime, pr.dataset.n || '0']); }, 25); }"""
+  window.__w.push([performance.now(), vis ? +pr.dataset.t : -1, rgb, pr.querySelector('b').textContent, c.contains('stale'), k.srcObject || w.classList.contains('direct') ? v.currentTime : k.currentTime, pr.dataset.n || '0',
+   c.contains('on') && !vis && pr.querySelector('.vpbox').offsetWidth > 0]); }, 25); }"""
+sec = lambda s: sum(int(p) * 60 ** i for i, p in enumerate(reversed(s.split(' ')[0].split(':')))) if s[:1].isdigit() else -1
+near = lambda x: x[1] < 0 or abs(x[1] - sec(x[3])) < 11.1   # (10 s, Anzeige in ganzen Sekunden)
 right = lambda rgb, t: rgb == 'zu' or (isinstance(rgb, list) and all(abs(a - int(COLORS[int(t // 10) % 12][i:i + 2], 16)) < 48 for a, i in zip(rgb, (0, 2, 4))))
 
 
@@ -155,7 +159,7 @@ def case(ctx, name, net, sw):
                 check('%s: nur Zeit, kein Bild von anderswo' % lab, all(x[1] < 0 or right(x[2], x[1]) and abs(x[1] - 8) < 12 for x in w) and z[1] < 0 and '3:05' in z[3], z)
             f.ev('touchEnd'); time.sleep(0.4 if net == 'gut' else 1.2); z = pg.evaluate('() => window.__w[window.__w.length - 1]')
             check('%s: Loslassen springt genau dorthin' % lab, 183 < z[5] < 189, z); check('%s: ohne Cookies' % lab, not any(e['cookie'] for e in LOG[n0:])); return
-        res = []; at = 8; tz = time.time()
+        res = []; far = []; at = 8; tz = time.time()
         f.ev('touchStart', X(at), y)
         for t in (185, 65):
             for i in range(1, 7):
@@ -163,16 +167,16 @@ def case(ctx, name, net, sw):
             t0 = pg.evaluate('() => performance.now()'); first = good = None; end = time.time() + 9
             while time.time() < end and good is None:
                 pg.wait_for_timeout(60); w = pg.evaluate('(t) => window.__w.filter((x) => x[0] > t)', t0 - 5)
-                first = next((round(x[0] - t0) for x in w if x[1] >= 0), None)
+                first = next((round(x[0] - t0) for x in w if x[1] >= 0 or x[7]), None)
                 good = next((round(x[0] - t0) for x in w if x[1] >= 0 and abs(x[1] - t) < 5.1 and right(x[2], x[1])), None)
-            bad = [x for x in w if x[1] >= 0 and x[2] is not None and not right(x[2], x[1])]
+            bad = [x for x in w if x[1] >= 0 and x[2] is not None and not right(x[2], x[1])]; far += [x for x in w if not near(x)]
             res.append((t, max(0, first) if first is not None else None, max(0, good) if good is not None else None, len(bad))); at = t; time.sleep(0.25)
         t0 = pg.evaluate('() => performance.now()')
         path = [65, 90, 120, 150, 180, 210, 240, 270, 285, 260, 230, 200, 170, 140, 110, 80, 50, 20, 40, 75, 100]
         for t in path:
             f.ev('touchMove', X(t), y); time.sleep(0.08)
-        w = pg.evaluate('(t) => window.__w.filter((x) => x[0] > t)', t0); sec = lambda s: sum(int(p) * 60 ** i for i, p in enumerate(reversed(s.split(' ')[0].split(':')))) if s[:1].isdigit() else -1
-        see = sum(1 for x in w if x[1] >= 0) / max(1, len(w)); f.ev('touchEnd')
+        w = pg.evaluate('(t) => window.__w.filter((x) => x[0] > t)', t0); far += [x for x in w if not near(x)]
+        see = sum(1 for x in w if x[1] >= 0) / max(1, len(w)); box = sum(1 for x in w if x[1] >= 0 or x[7]) / max(1, len(w)); f.ev('touchEnd')
         kb = sum(e.get('size', 0) for e in LOG[n0:] if not e['native']) // 1024
         if os.environ.get('SPEED_LOG'):
             print('\n'.join('  %6.2f %s %s %s %d' % (e['t'] - tz, 'nativ' if e['native'] else 'kadri', e['leaf'], e['range'], e.get('size', 0)) for e in LOG[n0:]))
@@ -180,10 +184,11 @@ def case(ctx, name, net, sw):
         print('MESSUNG %-14s erstes Bild %s ms, richtiges %s ms, beim schnellen Ziehen %d %% mit Bild, gemerkt %s, geladen bis dahin %d KB, danach %d KB' % (lab, [r[1] for r in res], [r[2] for r in res], see * 100, w[-1][6] if w else '?', warm, kb), flush=True)
         if not MESS:
             lim = {'gut': (150, 1200), 'schlecht': (150, 2500), 'mies': (150, 4000)}[net]
-            check('%s: sofort ein Bild' % lab, all(r[1] is not None and r[1] <= lim[0] for r in res), res)
+            check('%s: sofort ein Bild aus der Nähe oder das Ladefeld' % lab, all(r[1] is not None and r[1] <= lim[0] for r in res), res)
             check('%s: richtiges Bild rechtzeitig' % lab, all(r[2] is not None and r[2] <= lim[1] for r in res), res)
             check('%s: nie ein Bild unter falscher Zeit' % lab, all(r[3] == 0 for r in res), res)
-            check('%s: beim schnellen Ziehen fast immer ein Bild' % lab, see > 0.9, round(see, 2))
+            check('%s: nie ein Bild von weit weg' % lab, not far, (len(far), far[:2]))
+            check('%s: beim schnellen Ziehen nie ein leerer Platz' % lab, box > 0.97, (round(box, 2), round(see, 2)))
             check('%s: ohne Cookies' % lab, not any(e['cookie'] for e in LOG[n0:]))
     finally:
         pg.close(); NET[0] = 'gut'

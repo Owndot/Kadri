@@ -1,6 +1,7 @@
     // ----- Vorschaubild beim Spulen auf der Leiste -----
     // Sofort ein Bild, auch bei schlechtem Netz:
-    //  1) beim Berühren zuerst das nächstgelegene gemerkte Bild (mindestens das gerade laufende) – abgedunkelt, bis das richtige da ist
+    //  1) beim Berühren zuerst das nächstgelegene gemerkte Bild, wenn es aus der Nähe ist – abgedunkelt, bis das richtige da ist. Liegt
+    //     es weiter weg, sagt es nichts über die Stelle: dann ein graues Feld in der Form des Videos mit Ladeanzeige
     //  2) dann genau ein Schlüsselbild der Fingerstelle (src/128, wenige KB, bis zu drei Abrufe nebeneinander); der Film hält seine
     //     Abrufe so lange an, wenn er weit genug vorausgeladen ist
     //  3) läuft der Film ruhig, kommt im Hintergrund ein Raster über die ganze Länge dazu – erst grob, dann feiner
@@ -13,7 +14,7 @@
     pvc.className = 'vpc'; pvc.width = 192; pvc.height = 108;
     let pvcx = null;
     try { pvcx = pvc.getContext('2d'); } catch (e) {}
-    const pvBox = h('div', { class: 'vpbox g' }, pv, pvc);
+    const pvBox = h('div', { class: 'vpbox g' }, pv, h('i', { class: 'vpl' }), pvc);   // vpl: Ladefeld, solange kein passendes Bild da ist
     const pvTime = h('b', { class: 'g' }, '0:00');   // im Glas des Designs (Glas/Schlicht)
     const prev = h('div', { class: 'vprev', 'aria-hidden': 'true' }, pvBox, pvTime);
     wrap.append(prev);
@@ -126,14 +127,14 @@
       }
       return true;
     }
-    function thumbDims(v) {
-      const vw = v.videoWidth || 16, vh = v.videoHeight || 9;
-      return [176, Math.max(40, Math.min(320, Math.round(176 * vh / vw)))];
+    function thumbDims(v) {   // 176 breit, sehr hohe Bilder schmaler – das Seitenverhältnis bleibt immer das des Videos
+      const w = Math.min(176, 320 * v.videoWidth / v.videoHeight);
+      return [Math.max(16, Math.round(w)), Math.max(16, Math.round(w * v.videoHeight / v.videoWidth))];
     }
     // aktuelles Bild eines Videos merken (Vorschau-Video oder – kostenlos – das laufende Video selbst)
     function snap(v, when) {
       v = v || pv;
-      if (!(v.videoWidth > 0)) return null;
+      if (!sizeOf(v)) return null;
       const tt = when != null ? when : v.currentTime;
       const d = thumbDims(v);
       const c = document.createElement('canvas');
@@ -211,18 +212,34 @@
     function paint(c, t) {
       if (!pvcx || !c) return;
       pvs.shownT = t;
-      if (pvc.width !== c.width || pvc.height !== c.height) { pvc.width = c.width; pvc.height = c.height; }
+      const form = pvc.width !== c.width || pvc.height !== c.height;
+      if (form) { pvc.width = c.width; pvc.height = c.height; }
       try { pvcx.drawImage(c, 0, 0); } catch (e) { return; }
       prev.dataset.t = String(Math.round(t * 10) / 10);
       prev.classList.add('img');
       st.prevWhy = st.mode === 'own' ? 'Bilder' : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
-      if (pvs.t1st && !pvs.got) { pvs.got = true; st.prevFirst = Date.now() - pvs.t1st; }   // (Diagnose: wie lange bis zum ersten Bild)
       staleCheck();
+      if (!prev.classList.contains('img')) return;
+      if (pvs.t1st && !pvs.got) { pvs.got = true; st.prevFirst = Date.now() - pvs.t1st; }   // (Diagnose: wie lange bis zum ersten Bild)
+      if (prev.classList.contains('on') && (form || prev.classList.contains('timeonly'))) prevPlace();   // Kasten in der Form dieses Bildes
     }
-    // gezeigtes Bild weit weg von der Fingerstelle (das richtige lädt noch)? → abgedunkelt
+    // Gezeigtes Bild nicht das der Fingerstelle (das richtige lädt noch)? Aus der Nähe: abgedunkelt stehen lassen. Weiter weg – mehr als
+    // 10 s, bei langen Filmen mehr als etwa eine Fingerspitze auf der Leiste – gar nicht zeigen: Ein Bild vom Anfang hilft bei
+    // Minute 20 nicht. Dann steht das graue Ladefeld da (data-box ohne „img“, src/120), bis ein passendes Bild kommt.
+    const nearSpan = () => { const d = M().duration; return Math.max(10, isFinite(d) ? d / 120 : 0); };
     function staleCheck() {
-      prev.classList.toggle('stale', pvs.shownT != null && pvs.lastWant >= 0 && pvs.shownT !== pvs.keyT && Math.abs(pvs.shownT - pvs.lastWant) > Math.max(1.5, bucketFor() * 1.5));
+      const c = prev.classList, off = pvs.shownT == null || pvs.lastWant < 0 || pvs.shownT === pvs.keyT ? 0 : Math.abs(pvs.shownT - pvs.lastWant);
+      if (off > nearSpan() && !c.contains('live')) c.remove('img');
+      c.toggle('stale', c.contains('img') && off > Math.max(1.5, bucketFor() * 1.5));
     }
+    // Kommt an der Fingerstelle überhaupt noch ein Bild? Sonst kein Ladefeld, nur schon Gesehenes oder die Zeit
+    function noPics(peek, key) {
+      if (key) return false;
+      if (st.mode !== 'own') return !(pk.side && !pk.side.listed);
+      const c = st.ctl;
+      return !!peek || FF_MOBILE || !PeekView.can() || !!c && (c.dead || !!(c.sb && c.final && !c.peek) || !!(pk.src && pk.src.dead) && pk.of === c);
+    }
+    function boxOff() { if (prev.classList.contains('img')) return; prev.dataset.box = ''; prev.classList.add('noimg'); prevPlace(); }   // aufgegeben: nur die Zeit
     // ----- Einzelbilder (src/128): Fingerstelle zuerst, dann das Raster -----
     // src: Bildquelle (Mp4Peek/HlsPeek) · view: Anzeige-Element, nur solange gebraucht (Handys haben wenige Decoder)
     const pk = { src: null, of: null, no: false, v: null, view: null, views: 0, jobs: new Map(), ready: [], now: '', at: new Map(), want: -1, moved: 0, last: 0, busy: false,
@@ -345,7 +362,7 @@
       if (!k) return;
       pvs.keyT = keyTime(k);
       if (!keyHave(k) && !keyBusy(k)) {
-        if (pk.tries >= 4) return;
+        if (pk.tries >= 4) { boxOff(); return; }
         if (rest || pk.jobs.size < 2 && now - pk.last > 110) {
           // Langsame Leitung und der Finger liegt: was weit weg liegt, macht Platz für das eine Bild, auf das man wartet
           const L = Array.from(pk.jobs.values()).sort((a, b) => Math.abs(b.k.t - t) - Math.abs(a.k.t - t)), slow = rest && (!pk.got || pk.took > 500);
@@ -412,7 +429,7 @@
           if (!ok) { if (x.again) pk.tries++; else if (!document.hidden) { x.again = true; pk.ready.push(x); } continue; }
           if (st.ctl && st.mode === 'own' && !currentFrames()) return;
           const t = keyTime(x.k), c = snap(pk.v, t);
-          if (c && prev.classList.contains('on') && better(t)) { paint(c, t); prev.classList.remove('noimg', 'timeonly'); prevPlace(); }
+          if (c && prev.classList.contains('on') && better(t)) { paint(c, t); if (prev.classList.contains('img')) { prev.classList.remove('noimg'); prev.dataset.box = '1'; prevPlace(); } }
         }
       } finally {
         pk.busy = false; pk.now = '';
@@ -556,6 +573,7 @@
         const key = pvs.key; pvs.src = st.cur; pv.src = st.cur; pvs.key = key; return;
       }
       bucketFor();
+      if (prev.classList.contains('on')) prevPlace();   // (Form vorher unbekannt: jetzt der Kasten)
       if (pvs.autoGrid) startGrid();
       pump();
     });
@@ -564,7 +582,7 @@
       pvs.busy = false; clearInterval(pvs.wd);
       if (FF_MOBILE) {
         // Vorschau-Video direkt zeigen (statt eines kopierten Bildes)
-        if (prev.classList.contains('on')) { prev.dataset.t = String(Math.round(pv.currentTime * 10) / 10); prev.classList.add('img', 'live'); }
+        if (prev.classList.contains('on')) { prev.dataset.t = String(Math.round(pv.currentTime * 10) / 10); prev.classList.add('img', 'live'); prevPlace(); }
         pump();
         return;
       }
@@ -747,7 +765,7 @@
       if (big && !wrap.classList.contains('scrubx')) liveTo(t);
       prev.classList.toggle('tonly', !fin);   // Live-Stream mit Zurückspulen: nur die Zeit (eigene Klasse – bleibt nicht hängen)
       const own = st.mode === 'own', cached = fin && thumb && (!own || wasEarly || !!st.ctl || !!st.hls && !hlsOld());
-      let img = false, dry = false;
+      let img = false, dry = false;   // img: Kasten zeigen (Bild oder Ladefeld)
       if (cached) {
         const peek = peekOf(), key = peek && peek.key(t);
         pvs.lastWant = t; pvs.keyT = key ? keyTime(key) : null;
@@ -755,12 +773,13 @@
         if (n && better(n[1])) paint(n[0], n[1]);   // sofort das nächstgelegene gemerkte Bild (abgedunkelt), dann das richtige
         staleCheck();
         if (key) { clearTimeout(pk.tm); peekWant(t); }
-        // Kein Bild an dieser Stelle zu bekommen (die Seite allein kennt die Datei): nur schon Gesehenes zeigen, sonst nur die Zeit –
-        // nicht dauerhaft ein Bild von anderswo. Lädt noch etwas, steht das nächstgelegene abgedunkelt da, bis das richtige kommt.
-        const none = !key && !own && !(pk.side && !pk.side.listed);
-        img = prev.classList.contains('img') && !(none && prev.classList.contains('stale')); dry = !key && !none;
+        // Kein Bild an dieser Stelle zu bekommen (z. B. kennt nur die Seite die Datei): nur schon Gesehenes zeigen, sonst nur die Zeit –
+        // nicht dauerhaft ein Bild von anderswo. Lädt noch etwas, steht ein Bild aus der Nähe abgedunkelt da, sonst das Ladefeld.
+        const none = noPics(peek, key);
+        dry = !key && !none;
+        img = prev.classList.contains('img') ? !(none && prev.classList.contains('stale')) : !none && !(dry && Date.now() - pvs.t1st > 12000);   // (kennt Kadri die Datei nach 12 s noch nicht: nur die Zeit)
         prev.classList.toggle('noimg', !img);
-        if (none && !img) st.prevWhy = st.prevWhy && /^nur /.test(st.prevWhy) ? st.prevWhy : 'nur Zeit und schon Gesehenes (Datei für Kadri nicht lesbar)';
+        if (none && !img) st.prevWhy = st.prevWhy && /^nur /.test(st.prevWhy) ? st.prevWhy : 'nur Zeit und schon Gesehenes (' + (own ? 'an dieser Stelle keine Einzelbilder' : 'Datei für Kadri nicht lesbar') + ')';
         lineHold(true);
       } else if (fin && thumb && own && prevLoad() && !prev.classList.contains('noimg')) {
         img = true;
@@ -785,10 +804,19 @@
       prev.classList.add('on');
       wrap.classList.add('scrub');   // Knöpfe darüber kurz ausblenden, damit die Vorschau frei steht
     }
+    // Form des Kastens: die des gezeigten Bildes. Ist noch keins da, die des Videos, das man gerade sieht – die eigene Kopie
+    // kennt ihre Größe beim Laden noch nicht. Kennt sie niemand, gibt es keinen Kasten, nur die Zeit (nie eine geratene Form).
+    function sizeOf(v) { return v && v.videoWidth > 0 && v.videoHeight > 0 ? [v.videoWidth, v.videoHeight] : null; }
+    function prevForm() {
+      const c = prev.classList;
+      if (c.contains('img') && !c.contains('live')) return [pvc.width, pvc.height];
+      return c.contains('live') && sizeOf(pv) || sizeOf(shownPic()) || sizeOf(PIC()) || sizeOf(orig) || sizeOf(pv);
+    }
     // Größe und Platz der Vorschau über der Fingerstelle
     function prevPlace() {
-      const p = pvs.p, img = !liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1';
-      const vw = PIC().videoWidth || 16, vh = PIC().videoHeight || 9;
+      const f = prevForm(), p = pvs.p;
+      const img = !!f && (!liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1');
+      const [vw, vh] = f || [1, 1];
       let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
       const maxH = innerWidth > innerHeight ? 110 : 150;
       if (hh > maxH) { hh = maxH; w = hh * vw / vh; }   // Hochkant-Videos nicht zu groß

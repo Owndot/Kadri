@@ -265,7 +265,7 @@
       wrap.classList.remove('thick', 'scrubx', 'zoom');
       tCur.classList.remove('g', 'vtz'); tDur.classList.remove('g', 'vtz');
       const m = M(), r = seekRange(m) || scr.r;
-      uiLast.cur = ''; uiLast.dur = ''; tDur.textContent = r && !r.live ? fmtTime(r.b) : lenText(lenOf(m));   // Zeiten wieder normal
+      tDur.textContent = r && !r.live ? fmtTime(r.b) : lenText(lenOf(m));   // Zeiten wieder normal
       if (how !== 'cancel' && !sameVid()) { how = 'cancel'; showInd('Video hat gewechselt – Spulen abgebrochen'); }
       if (how === 'cancel' || !r) { liveEnd(true); barBack(); }
       else {

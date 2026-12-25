@@ -27,7 +27,7 @@
     // ----- Anzeige aktualisieren -----
     // Nur schreiben, was sich geändert hat – und Zeitleiste/Zeiten nur, solange sie zu sehen sind (beim Einblenden
     // aktualisiert showControls sofort). Spart beim normalen Schauen ständige Stil-Neuberechnungen.
-    const uiLast = { cur: '', dur: '', play: null, len: null, mini: '' };
+    const uiLast = { play: null, len: null, mini: '' };
     // Am Ende angehalten (Reels: kurz VOR dem Ende, damit die Seite nicht zum nächsten springt) – aber nur, solange es
     // noch dort steht (nicht nach Zurückspulen)
     function heldAtEnd(m) {
@@ -100,10 +100,10 @@
       if (uiLast.play !== pk) { uiLast.play = pk; setIcon(bPlay, P[pk]); }
       if (!wrap.classList.contains('ctl') && !st.barDrag) return;   // Leisten aus: Zeiten und Zeitleiste ruhen lassen
       const dvr = hasLen ? null : seekRange(m);   // Live mit Zurückspulen
-      const tc = dvr ? behind(dvr, c) : fmtTime(c), td = lenText(L);
-      if (tc !== uiLast.cur) { uiLast.cur = tc; tCur.textContent = tc; }
-      if (td !== uiLast.dur) { uiLast.dur = td; tDur.textContent = td; }
-      if (!st.barDrag) {
+      if (!st.barDrag) {   // beim Ziehen gehören Leiste und Zeiten dem Finger (src/220 scrubShow) – der Film läuft dabei weiter
+        const tc = dvr ? behind(dvr, c) : fmtTime(c), td = lenText(L);
+        if (tCur.textContent !== tc) tCur.textContent = tc;
+        if (tDur.textContent !== td) tDur.textContent = td;
         const p = hasLen ? Math.min(1, c / d) : dvr ? clamp((c - dvr.a) / dvr.len, 0, 1) : 0;
         bar.value = String(Math.round(p * 1000));
         paintBar(p);
