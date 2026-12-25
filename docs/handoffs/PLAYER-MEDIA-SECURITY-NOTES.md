@@ -125,3 +125,15 @@ Fehlt eine Zeitangabe, bleibt die Bedienung begrenzt. Gegenproben bleiben begren
   Leseabrufe, nie für eine Sitzung.
 
 Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7).
+
+## 9. Speichern im Browser (1.12.28)
+
+- **Keine neuen Rechte, kein neuer Netzweg.** Genutzt werden `media-range` und, bei Servern ohne Teilbereiche, `browser-download` ausdrücklich
+  mit `anonymous: true`. Netzschutz, Schutz privater Adressen und Prüfung jeder Endadresse gelten unverändert. Nie Cookies, auch nicht auf der eigenen Site.
+- **Nur nach einem Tipp.** Die automatische Fortsetzung gehört zu einem Helfer-Download, den der Nutzer selbst gestartet hat. Ein vorgefundener
+  Auftrag löst sie nicht aus.
+- **Keine Umgehung.** Kadri täuscht dem Server keine andere App vor. Lehnt er auch den Browser ohne Anmeldung ab, wird nichts gespeichert.
+  Bei 429 und 451 geht es nicht im Browser weiter. Verschlüsselte Medien werden nicht entschlüsselt.
+- **Referer:** Origin der Seite. Lehnt der Server das ab, genau ein Versuch ganz ohne Referer, nie mit einem anderen.
+- **Die Seite erfährt nichts.** Die Daten bleiben in Kadris Bereich, der Verweis zum Speichern steht nie im Dokument.
+- **Weniger Rückfragen nach Cookies:** Variante C der Diagnose entfällt, sobald ein Abruf ohne Cookies gelingt.

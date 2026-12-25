@@ -211,3 +211,36 @@ bei Direktmodus, Datenstrom und HLS). Der Film läuft vor dem Ziehen so flüssig
 
 **Nachweis.** `preview_peek_check.js` (mit Rückbauten), `test_preview_hls_ext.py`, `test_preview_speed_ext.py`, `test_fb_preview.py`,
 `asset_files_check.js` (mit Rückbauten), `test_download_forms.py`, `test_fb_download.py`. Nicht geprüft: echtes Facebook, echtes Gerät.
+
+**Gesamtlauf 1.12.27:** 189 Prüfprogramme, 23 auffällig, 17 davon mit denselben Befunden wie in 1.12.26. Bei sechs passte die Erwartung des
+Prüfers nicht mehr zur neuen Vorschau oder zum neuen Start (`test_player_touch_ext` N, `test_h2c_guard_ext` E10/E11, `test_h2c_app_output_ext`,
+`test_mp4_to_hls_ext`, `diag_privacy_check`, `passive_player_capture`). Sie sind angepasst und bestehen.
+
+## Neunte Rückmeldung: Server weist die Helfer-App mit HTTP 403 ab (1.12.28)
+
+**Befund vom Gerät.** Eine MP4 lief in Kadri, der Helfer-Download scheiterte nach 2 s mit `http_403` in der Phase `mp4-get`. Der Vergleich
+aus dem Browser ergab HTTP 200 ohne Cookies und Referer, mit Referer und mit Sitzung. Eine Anmeldung fehlte also nicht: Der Server gibt die
+Datei dem Browser und lehnt die Verbindung der App ab. Woran er sie erkennt, ist von hier aus nicht feststellbar.
+
+**Entscheidung.** Die Helfer-App wird nicht als Browser getarnt und bekommt keine Cookies. Stattdessen speichert Kadri die Datei selbst
+(`src/095-browser-speichern.js`), auf dem Weg, auf dem der Player sie ohnehin liest: Hintergrundzweck `media-range`, immer anonym.
+
+| Punkt | Verhalten |
+|---|---|
+| Auslöser | Tipp auf „Im Browser speichern“ im Menü am Video, oder Fortsetzung eines getippten Helfer-Downloads (MP4, `http_401/403`), wenn der Vergleich ohne Cookies gelingt. Nicht bei 404, 429, 451 oder 5xx |
+| Zweiter Download | Im selben Dokument geht derselbe Server direkt über den Browser |
+| Laden | drei Stücke gleichzeitig, 128 KiB bis 2 MiB je nach Leitung, Wiederholung je Stück, Warten bei Funkloch oder Hintergrund |
+| Vollständigkeit | Größe, ETag/Änderungsdatum und Endadresse müssen bei jedem Stück gleich bleiben; MP4 braucht `moov` und `mdat`. Sonst keine Datei |
+| Rückfrage | Die Frage nach der Browsersitzung kommt nur noch, wenn beide Abrufe ohne Cookies scheitern |
+| Bedienung | Stand und Abbruch im Download-Menü, Ergebnis in der Diagnose |
+
+**Grenzen.** Die Seite muss offen bleiben. Die Datei liegt in den Downloads des Browsers, nicht in `Download/Video-Assistent`. Höchstens 2 GB.
+Streams (HLS, DASH), die nur der Helfer-App verweigert werden, bleiben offen. Firefox und Userscript haben diesen Weg nicht.
+
+**Nachweis.** `test_browser_save_ext.py` (Seite und Medienserver auf verschiedenen Sites, echter Helfer-Kern), `download_diag_check.js`.
+Drei Rückbauten (Kennungsprüfung, Vollständigkeitsprüfung, Abruf ohne Referer) wurden jeweils erkannt. Nicht geprüft: die gemeldete Seite, echtes Gerät.
+
+**Regression 1.12.28.** Kein neuer Gesamtlauf, sondern die betroffenen Programme: Downloads (`test_mp4` 149/149, `test_direct_dl` 87/87,
+`test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10), Sitzungsgrenzen (`h1n_bridge_boundary` 374/374,
+`h1_bridge_context` 213/213, `test_h1n_redirect_ui_ext` 31/31, `test_h1c_download_contract_ext` 19/19), Fenster und Menüs, Diagnose, Facebook,
+Kopplung mit der unveränderten P4-APK-Gegenstelle 74/74.
