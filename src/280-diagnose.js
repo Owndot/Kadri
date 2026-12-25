@@ -169,6 +169,8 @@
           L.push('DASH-Stückprüfung ' + (i + 1) + '/' + b.list.length + ': Treffer ' + (r.hits || 0) + ' · Darstellungen mit Treffern ' + (r.reps || 0) +
             ' · längste Folge ' + (r.run || 0) + ' · Init-Abrufe ' + (e.p.dashInit || 0) + ' · prüfbare Darstellungen ' + (e.p.dashIdx ? e.p.dashIdx.reps.length : 0) + (e.p.dashIdx && e.p.dashIdx.time ? ' (Zeitgrenze)' : '') +
             ' · Ergebnis ' + (r.state === 'bound' ? 'Netzfolge passt' : r.state || '?') + ' (' + (r.reason || '?') + ')' +
+            // Beleg am Videoelement (src/062): fester Grund und zwei Zählungen
+            (r.proof ? ' · am Video ' + (r.proof.ok ? 'belegt' : 'nicht belegt: ' + r.proof.reason) + ', Pufferkanten passend ' + r.proof.n + ' daneben ' + r.proof.off : '') +
             (r.unknownStart ? ' · Anfragebeginn unbekannt ' + r.unknownStart + ' (start-unknown, nicht gezählt)' : '') +
             // S3g: S3-Vorprüfung dieses MPD (am gelesenen Text, src/039) – fester Code, auch wenn es (noch) nicht gebunden ist
             ' · Vorprüfung ' + (!e.p.dashFp || e.p.dashFp.error ? 'nicht prüfbar' + (e.p.dashFp && /^[a-z0-9-]{1,40}$/.test(e.p.dashFp.error || '') ? ' (' + e.p.dashFp.error + ')' : '')

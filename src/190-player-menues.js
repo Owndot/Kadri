@@ -18,7 +18,7 @@
       }
       menu.append(list);
       items.forEach((it) => {
-        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
+        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : '') + (it.stack ? ' stack' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
           String(it.label), it.sub ? h('small', null, String(it.sub)) : null);
         b.addEventListener('click', (e) => {
           stop(e);

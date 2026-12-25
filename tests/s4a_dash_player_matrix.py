@@ -1,5 +1,5 @@
 # DASH-Player-Matrix in der ungepackten Test-Erweiterung mit echtem Desktop-Helfer.
-# P0-A: keine Elementfreigabe. Die Netzqualifikation und die getrennten E1-/E3-/E4-Befunde bleiben prüfbar.
+# Angebot nur mit Beleg am Videoelement (src/062) und Rückfrage; die getrennten E1-/E3-/E4-Befunde bleiben prüfbar.
 # Keine Domain-Sonderregeln: alle Szenarien laufen auf zwei neutralen lokalen Hosts (Seite 127.0.0.1, „CDN“ cdn.example.org,
 # im Browser per --host-resolver-rules auf 127.0.0.1). Medien: S3d-Fixture (H.264 + AAC-LC) und tests/make_s4a_fixtures.sh.
 #   node tools/build.js --test
@@ -62,6 +62,7 @@ for k in ('u1', 'u2', 'u3', 'u5'): mk(k, mpd_up(BASE_MPD))
 mk('u4', mpd_up(mpd_base(BASE_MPD, 'http://%s/m/u4/' % FRONT, 'http://%s/m/u4/' % OTHER)))
 mk('u6', mpd_up(BASE_MPD, 'urn:mpeg:dash:urlparam:2016', 'ExtUrlQueryInfo'))
 NEEDQ = {'u1': 'tok=s4a-token', 'u2': 'tok=s4a-token', 'u3': 'tok=s4a-tokenB', 'u4': 'tok=s4a-token'}
+FASTSEG = {'a2w'}
 SEGDELAY = {'f1cad': 3.0}   # Stücke dieses Szenarios kommen 3 s verspätet an
 # P0-B NO-GO F-T-4: g1 und h3 standen hinter dem Kommentar oben und wurden nie erzeugt (Szenarien nie geprüft)
 mk('g1', BASE_MPD); mk('h3', BASE_MPD.replace('mp4a.40.2', 'mp4a.40.5'))
@@ -167,18 +168,19 @@ SCN = [
     ('h2', 'H Codec', 'dash.js · VP9 + Opus in fMP4'),
     ('h3', 'H Codec', 'eigener Player · AAC als mp4a.40.5 (HE-AAC) gekennzeichnet'),
 ]
-# Die am Auditstand positiven Bindungsfälle bleiben positive Kandidatenfälle.
-# P0-B NO-GO B4 (geplante Erwartungsänderung): e3 (Abdeckung), h1/h2 (VP9/Opus) und h3 (HE-AAC) haben keinen zulässigen
-# Helper-Plan – keine Planfenster, kein Stücknachweis mehr (vorher „Netzfolge passt“ aus dem bloßen Manifestfenster); sie
-# melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE) und steht nach 1.12.31 in der Meldung.
-# h1 (VP9 + Opus in WebM) hat nach 1.12.31 einen zulässigen Plan: Kandidat wie MATCH – die Sperre P0-A gilt unverändert.
+# MATCH: das Video spielt nachweislich diesen Stream (Netzfolge UND Beleg am Element, src/062: Länge, Pufferkanten) – angeboten wird
+# er mit Rückfrage; gestartet erst nach „Ja, speichern“ (SAVE: ganzer Weg bis zur Datei; die übrigen haben Stücke auf dem zweiten
+# Testhost, den der Desktop-Helfer nicht auflöst). Alle anderen Fälle bleiben ohne Angebot.
+# e3 (Abdeckung), h2 (VP9/Opus in fMP4) und h3 (HE-AAC) haben keinen zulässigen Helper-Plan – keine Planfenster, kein
+# Stücknachweis; sie melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE) und steht in der Meldung.
 NOPLAN = {'e3', 'h2', 'h3'}
 MATCH = {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
          'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
+SAVE = {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 M_NONE = 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen'
-LV = {k: ('E2/element-unproven', M_E2, r'Passende Stücke im Netzwerk') for k in MATCH}
+LV = {k: ('-', None, None) for k in MATCH}
 LV.update({
     'd2': ('E2/host', M_E2, r'anderen Server'), 'd4': ('E2/query', M_E2, r'Zusatzparameter'),
     'u5': ('E2/query', M_E2, r'Zusatzparameter'), 'u6': ('E2/urlparam', 'DASH-Stream erkannt – nicht speicherbar', r'Adressparameter \(UrlQueryInfo\)'),
@@ -247,7 +249,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if NEEDQ.get(key) and name.endswith('.m4s') and u.query != NEEDQ[key]: return self.out(403)
         if name == 'manifest.mpd':
             return self.out(200, m['mpd'].encode(), 'application/dash+xml')
-        if SEGDELAY.get(key) and name.startswith('chunk-'): time.sleep(SEGDELAY[key])
+        # Laufzeit wie im echten Netz (0,12 s je Stück); a2w ohne (das ganze Video in Millisekunden geladen) – beides muss gehen
+        if name.startswith('chunk-') and key not in FASTSEG: time.sleep(SEGDELAY.get(key, 0.12))
         if m.get('time'):
             mm = re.match(r'chunk-(\d)-(\d+)\.m4s$', name)
             if mm:
@@ -400,17 +403,42 @@ with sync_playwright() as p:
         time.sleep(0.5)
         # Das MPD ist bereits gelesen. Eine Neuplanung würde erneut auf das MPD zugreifen.
         r['mpd_after_menu'] = sum(x['path'].endswith('.mpd') for x in HITS[n_menu:])
-        check('[%s] Produkt: keine Bindung, kein DASH-Angebot' % sid, not r['bound'] and not r['offer'], [r['bindung'], it])
-        check('[%s] Kein Helfer-Plan, neuer Job oder Datei' % sid,
+        check('[%s] Vor einer Auswahl: kein Helfer-Plan, neuer Job oder Datei' % sid,
               r['mpd_after_menu'] == 0 and journal() == jobs_before and helper.cmd('dl-files') == files_before)
-        if sid in MATCH:
-            check('[%s] Positive Netzfolge bleibt diagnostisch sichtbar' % sid,
-                  any(x[0] == 'Netzfolge passt' for x in r['pruef']), r['pruef'])
+        if sid not in MATCH:
+            check('[%s] Produkt: keine Bindung, kein DASH-Angebot' % sid, not r['bound'] and not r['offer'], [r['bindung'], it])
+            # Der Pufferbeleg sagt nur „diese Stücke laufen in diesem Video“ – das kann auch bei einem nicht eindeutigen Stream stimmen
+            # (d8: vermischte Server-Alternativen, r2: zweites Manifest). Entscheidend: nie Bindung UND Beleg zusammen.
+            check('[%s] In der Diagnose nie zugleich gebunden und belegt' % sid, not any(x[0] == 'Netzfolge passt' and 'am Video belegt' in x[2] for x in r['pruef']), r['pruef'])
+        else:
+            kind = 'WebM' if sid == 'h1' else 'MP4'
+            check('[%s] Netzfolge und Beleg am Video passen, Angebot mit richtigem Format' % sid, any(x[0] == 'Netzfolge passt' and x[2].startswith('am Video belegt') for x in r['pruef'])
+                  and [x[1] for x in it if x[0] == OFFER] == ['als %s · Qualität und Ton wählen · Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
+        if sid in SAVE and r['offer']:
+            tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf(%s) === 0); if (b) b.click(); return !!b;' % json.dumps(t)))
+            head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
+            rows = lambda: [x for x in (pg.evaluate(js(ITEMS)) or []) if x[0] != 'Schließen']
+            tap(OFFER)
+            wait(lambda: head() == 'DASH-Stream speichern', 20)
+            opts = rows()
+            check('[%s] Auswahl der Qualität: Optionen mit Format' % sid, head() == 'DASH-Stream speichern' and opts and all(re.match(r'\d+p · Ton: ', x[0]) for x in opts)
+                  and all(x[1].endswith('VP9 + Opus (WebM)' if sid == 'h1' else 'H.264 + AAC (MP4)') for x in opts), [head(), opts])
+            tap(opts[0][0] if opts else '-')
+            wait(lambda: head() == 'Video speichern?', 5); time.sleep(0.4)
+            ask = rows()
+            check('[%s] Rückfrage mit Titel, Länge und Qualität – bis hierher kein Auftrag' % sid, head() == 'Video speichern?' and len(ask) == 3 and ask[0][0] == 'S4a' and re.match(r'Länge 0:20 · \d+p · ', ask[0][1])
+                  and ask[2][0] == 'Ja, speichern' and journal() == jobs_before and helper.cmd('dl-files') == files_before, [head(), ask])
+            tap('Ja, speichern')
+            wait(lambda: helper.cmd('dl-files') != files_before, 25)
+            fl = helper.cmd('dl-files').split(' ')[1:]; old = files_before.split(' ')[1:]
+            new = [x for x in fl if x not in old]
+            check('[%s] „Ja, speichern“: genau ein Auftrag, genau eine Datei (%s)' % (sid, kind), len(journal()) == len(jobs_before) + 1 and len(new) == 1 and ('.webm' in new[0]) == (sid == 'h1'), [new, [x.get('state') for x in journal()][:3]])
+            check('[%s] Der Helfer bekommt keine Cookies und keine Anmeldung' % sid, not [x for x in HITS[n_menu:] if x['cookie'] or x['auth']])
         if sid == 'u3':
             check('[u3] Kein Stückabruf mit der Query der Anfrageadresse', not any(
                 's4a-tokenA' in x['q'] for x in HITS if '/m/u3/' in x['path'] and x['path'].endswith('.m4s')))
         if sid in ('c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x'):
-            check('[%s] Relay: E2-Hinweis steht im Hauptfenster ohne auswählbares DASH' % sid, any(x[0] == M_E2 for x in it) and not r['offer'], it)
+            check('[%s] Relay: Angebot steht im Hauptfenster (einmal)' % sid, len([1 for x in it if x[0] == OFFER]) == 1, it)
         try: pg.evaluate(js('const b = r.querySelector(".dlm .dlx"); if (b) b.click(); return true;'))
         except Exception: pass
         r['errs'] = errs

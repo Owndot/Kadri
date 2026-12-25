@@ -254,7 +254,15 @@
       }
     }
 
-    async function request(obj) {
+    // before: letzte Prüfung unmittelbar vor dem Absenden, hinter Warteschlange und Verbindungsaufbau (DASH: gilt der Beleg am
+    // Video noch?). Verneint oder gescheitert: nichts geht hinaus.
+    const gate = async (before) => {
+      if (before === undefined) return;
+      let ok = false;
+      try { ok = (await before()) === true; } catch (e) { ok = false; }
+      if (!ok) { const e = new ChannelError('plan-rejected', 'nicht mehr aktuell'); e.reason = 'source_changed'; e.notSent = true; throw e; }
+    };
+    async function request(obj, before) {
       return serial(async () => {
         const pin = await store.pin();
         if (!pin) { drop(); state = 'unpaired'; throw fail('unpaired'); }
@@ -262,11 +270,13 @@
         // notSent: der Befehl hat den Helfer sicher nicht erreicht (kein Handshake bzw. Sitzung dort unbekannt → Record
         // nie geöffnet). Für die Download-Verwaltung: dann ist ein Start sicher nicht angekommen.
         if (!session) { try { await connect(pin, await store.identity()); } catch (e) { e.notSent = true; throw e; } }
+        await gate(before);
         try { return await exchange(obj); }
         catch (e) {
           if (e.kind !== 'stale-session') throw e;
           if (!retryableAfterStaleSession(obj.op)) { const e2 = fail('stale-session', 'Sitzung beim Helfer unbekannt – Befehl nicht automatisch wiederholt'); e2.notSent = true; throw e2; }
           await connect(pin, await store.identity());   // genau einmal
+          await gate(before);
           try { return await exchange(obj); }
           catch (e2) { throw e2.kind === 'stale-session' ? fail('record-rejected') : e2; }
         }
@@ -340,10 +350,10 @@
     // Ein Download-Befehl (Phase C3). Antwort des Helfers ({ok:true, id, state, …}, {ok:false, state:"busy"} oder
     // {ok:false} bei einem Helfer ohne Downloads). Nach "Sitzung unbekannt" wird dlstart NICHT automatisch wiederholt
     // (retryableAfterStaleSession) – das entscheidet die Download-Verwaltung mit derselben Kennung.
-    async function download(op, args) {
+    async function download(op, args, before) {
       const msg = downloadMessage(op, args);
       if (!msg) throw fail('input', 'ungültiger Download-Befehl');
-      const reply = replyOf(await request(msg));
+      const reply = replyOf(await request(msg, before));
       if (!reply || typeof reply.ok !== 'boolean') { drop(); throw fail('protocol', 'ungültige Antwort auf ' + op); }
       lastError = null;
       return reply;

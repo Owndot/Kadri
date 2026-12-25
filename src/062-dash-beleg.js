@@ -1,0 +1,118 @@
+  // ---------- DASH: Beleg am Videoelement ----------
+  // Eine passende Stückfolge (src/038 dashBindDecision) belegt nur Abrufe im Fenster, nicht die Wiedergabe in GENAU diesem Video.
+  // Dieser Beleg kommt vom Element selbst: Kadri liest mit den eigenen (von der Seite nicht erreichbaren) Zugriffen des
+  // Inhaltsskripts Länge und Puffer. Der Puffer einer MediaSource wächst mit jedem eingebrachten Stück genau bis zu dessen Ende –
+  // diese Kanten müssen auf den Stückgrenzen DIESES Manifests liegen, und zwar auf Stücken, die vorher abgerufen wurden.
+  // Ein Angebot (src/105) verlangt ALLES davon, bei jeder Prüfung neu:
+  //  1. sichere Medienepoche, genau ein passendes Manifest, mindestens drei Stücke in Folge seit dem Start (src/038)
+  //  2. darunter drei Bildstücke in Folge (eine gemeinsame Tonspur mehrerer Manifeste genügt nie)
+  //  3. Länge des Videos = Länge des Manifests (± 0,5 s)
+  //  4. mindestens drei verschiedene Pufferkanten auf Enden abgerufener Stücke, nahezu keine daneben; eine davon liegt noch im
+  //     jetzigen Puffer
+  //  5. kein anderes laufendes Video der Seite, kein DRM am Element
+  // Nicht erkennbar bleibt ein fremdes Video mit gleicher Länge UND gleichem Raster, dessen Stücke im selben Takt laden; darum
+  // fragt Kadri vor dem Speichern nach. Keine Abrufe, keine Eingriffe in die Seite, nichts verlässt das Fenster.
+  const DASH_PROOF = Object.freeze({ EDGES: 3, RUN: 3, TOL: 0.07, TOL_NOMINAL: 0.15, TOL_LAST: 0.25, DUR: 0.5, SETTLE: 20, KEEP: 160, TICK: 25, FAST: 60000, ENOUGH: 24 });
+  const dashProofRec = new WeakMap();   // Video → { gen, prev: [[Beginn, Ende, seit]], edges: [{ e, t }] }
+  const dashProofEl = new WeakSet();
+  const dashRanges = (v) => { const out = []; try { const b = v.buffered; for (let i = 0; i < b.length && i < 32; i++) out.push([b.start(i), b.end(i)]); } catch (e) {} return out; };
+  // Pufferstand festhalten: Eine Kante zählt, wenn ein Bereich bis zu ihr GEWACHSEN ist und dort kurz stehen blieb
+  function dashProofSample(v) {
+    let ep = null;
+    try { if (!/^blob:/i.test(v.currentSrc || '') && !v.srcObject) return null; ep = dashEpochOf(v); } catch (e) { return null; }
+    if (!ep || !ep.safe) { dashProofRec.delete(v); return null; }
+    let r = dashProofRec.get(v);
+    if (!r || r.gen !== ep.gen) dashProofRec.set(v, r = { gen: ep.gen, prev: [], edges: [] });
+    const now = dashNow();
+    dashProofFast(v, r, now);
+    r.prev = dashRanges(v).map(([s, e]) => {
+      const old = r.prev.find((x) => x[0] <= e && x[1] >= s);   // derselbe Bereich beim letzten Blick
+      if (old && Math.abs(old[1] - e) < 0.002) {
+        if (old[3] && now - old[2] >= DASH_PROOF.SETTLE) { r.edges.push({ e: e, t: old[2] }); if (r.edges.length > DASH_PROOF.KEEP) r.edges.shift(); return [s, e, old[2], false]; }
+        return [s, e, old[2], old[3]];
+      }
+      return [s, e, now, !old || e > old[1]];   // gewachsen oder neu (nach einem Sprung) – ein Kürzen ist keine Kante
+    });
+    return r;
+  }
+  // Zu Beginn lädt ein Player mehrere Stücke schnell hintereinander – die Pufferereignisse des Browsers (alle 250–350 ms) sehen
+  // dann nur jede zweite Kante. Darum in der ersten Minute eines Mediums öfter hinsehen, aber nur, wenn die Seite überhaupt ein
+  // DASH-Manifest geladen hat, und nur, bis genug Kanten da sind (reines Ablesen, kein Abruf).
+  function dashProofFast(v, r, now) {
+    if (r.timer || r.edges.length >= DASH_PROOF.ENOUGH || (r.since !== undefined && now - r.since > DASH_PROOF.FAST)) return;
+    if (typeof dashInfo === 'undefined' || !dashInfo.size) return;
+    if (r.since === undefined) r.since = now;
+    r.timer = setTimeout(() => { r.timer = 0; try { if (v.isConnected && dashProofRec.get(v) === r) dashProofSample(v); } catch (e) {} }, DASH_PROOF.TICK);
+  }
+  function dashProofWatch(v) {
+    if (!v || dashProofEl.has(v)) return;
+    dashProofEl.add(v);
+    const see = () => { try { dashProofSample(v); } catch (e) {} };
+    try { ['progress', 'timeupdate', 'durationchange', 'canplay', 'playing', 'pause'].forEach((ty) => v.addEventListener(ty, see, false)); } catch (e) {}
+  }
+  // Läuft neben diesem Video noch eines der Seite? (Kadris eigene Videos zählen nicht)
+  function dashProofOthers(v) {
+    return allVideos().some((x) => {
+      if (x === v || x.paused || x.ended || (vp && x === vp.vid)) return false;
+      try { if (typeof root !== 'undefined' && root && x.getRootNode() === root) return false; } catch (e) {}
+      return !!(x.currentSrc || x.srcObject);
+    });
+  }
+  // Reine Entscheidung. c: { edges: [{ e, t }], ranges: [[s, e]], dur, times (src/039 dfpTimes), hits: zulässige Abrufe
+  // [{ rep, idx, s, t }] der Epoche, early: gesehene Abrufe DAVOR (Vorladen: weder Beleg noch Gegenbeleg), others, drm } → { ok, reason, n (Kanten auf Stücken), off (daneben) }
+  function dashProofDecide(c) {
+    const T = c.times, no = (reason, n, off) => ({ ok: false, reason: reason, n: n || 0, off: off || 0 });
+    if (!T || !Array.isArray(T.reps)) return no('zeiten');
+    if (c.drm) return no('drm');
+    if (c.others) return no('mehrere-videos');
+    const end = T.from + T.duration;
+    if (!(c.dur > 0) || !isFinite(c.dur) || !(Math.abs(c.dur - end) <= DASH_PROOF.DUR)) return no('laenge');
+    // abgerufene Stücke mit ihren Zeiten; Bild und Ton getrennt
+    const segs = new Map(), video = new Set(), before = [];
+    const tol = (r, i) => (i === r.count - 1 ? DASH_PROOF.TOL_LAST : r.nominal ? DASH_PROOF.TOL_NOMINAL : DASH_PROOF.TOL);
+    (c.early || []).forEach((h) => { const r = T.reps[h.rep], i = r ? h.idx - r.first : -1; if (r && i >= 0 && i < r.count) before.push({ e: r.ends[i], t: h.t, tol: tol(r, i) }); });
+    (c.hits || []).forEach((h) => {
+      const r = T.reps[h.rep], i = r ? h.idx - r.first : -1;
+      if (!r || i < 0 || i >= r.count) return;
+      const k = r.kind + i + '|' + r.ends[i].toFixed(3), x = segs.get(k);
+      if (r.kind === 'video') video.add(h.idx);
+      if (!x) segs.set(k, { s: r.starts[i], e: r.ends[i], tol: tol(r, i), from: h.s, t: h.t });
+      else { x.from = Math.max(x.from, h.s); x.t = Math.min(x.t, h.t); }
+    });
+    let run = 0, best = 0, prev = -2;
+    Array.from(video).sort((a, b) => a - b).forEach((i) => { run = i === prev + 1 ? run + 1 : 1; prev = i; best = Math.max(best, run); });
+    if (best < DASH_PROOF.RUN) return no('zu-wenig');
+    const list = Array.from(segs.values()), good = new Set();
+    let off = 0, here = false;
+    (c.edges || []).forEach((g) => {
+      let hit = null;
+      list.forEach((x) => { if (x.t <= g.t && Math.abs(x.e - g.e) <= x.tol && (!hit || Math.abs(x.e - g.e) < Math.abs(hit.e - g.e))) hit = x; });
+      if (hit) {
+        good.add(hit.e.toFixed(1));
+        if ((c.ranges || []).some((q) => q[0] <= g.e && g.e <= q[1] + 0.002)) here = true;
+        return;
+      }
+      // Stück noch unterwegs und stückweise eingebracht: weder Beleg noch Gegenbeleg
+      if (list.some((x) => g.e > x.s && g.e < x.e && x.from <= g.t && g.t < x.t)) return;
+      if (before.some((x) => x.t <= g.t && Math.abs(x.e - g.e) <= x.tol)) return;
+      off++;
+    });
+    const n = good.size;
+    if (off > Math.floor(n / 5)) return no('puffer', n, off);
+    // Schon alles geladen: weiteres Abspielen bringt keine neuen Kanten – der Nutzer muss das Video neu laden
+    if (n < DASH_PROOF.EDGES) return no((c.ranges || []).some((q) => q[0] <= 0.5 && q[1] >= c.dur - 0.5) ? 'alles-geladen' : 'zu-wenig', n, off);
+    if (!here) return no('zu-wenig', n, off);
+    return { ok: true, reason: 'puffer-passt', n: n, off: off };
+  }
+  // Beleg für ein gelesenes Manifest (dashInfo-Eintrag) an diesem Video, jetzt
+  function dashProofFor(v, info) {
+    const no = { ok: false, reason: 'unbekannt', n: 0, off: 0 };
+    try {
+      if (!v || !info || !info.dashTimes || !info.dash || info.dash.type !== 'static') return no;
+      dashProofWatch(v);
+      const r = dashProofSample(v), from = dashFromOf(v), now = dashNow(), all = (info.dashHits || []).filter((h) => Number.isInteger(h.idx));
+      if (!r) return no;
+      return dashProofDecide({ edges: r.edges, ranges: dashRanges(v), dur: v.duration, times: info.dashTimes, others: dashProofOthers(v), drm: !!v.mediaKeys,
+        hits: all.filter((h) => dashHitAdmit(h, from, now)), early: all.filter((h) => typeof h.s === 'number' && h.s > 0 && h.s <= from && h.t >= h.s && h.t <= now) });
+    } catch (e) { return no; }
+  }

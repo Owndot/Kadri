@@ -34,11 +34,20 @@
       h > 0 && !isHls ? { quality: { status: 'observed', value: { height: h }, evidenceIds: ['decoded-frame'] } } : {}));
   }
   // ---------- S3c: DASH-Streams (gemeinsam für Webseitenknopf und Player) ----------
-  // Ein Angebot verlangt eine bestätigte Elementzuordnung, die selectDashStreams unter P0-A nicht liefert.
-  // Nach erfolgter Zuordnung wären Fingerabdruck und S3-Vorprüfung erforderlich (src/039: fMP4/H.264 mit
-  // AAC-LC oder WebM/VP9 mit Opus, statisch, eine Periode, ohne ContentProtection) und der Helfer meldet die Fähigkeit "dashdl" (caps.dash).
-  // Ergebnis: { x, offer } – sonst { reason } (fester Hinweistext) oder null (kein gebundenes DASH-Manifest).
-  function dashOfferFor(list, from, caps) {
+  // Ein Angebot verlangt den Beleg am Videoelement (src/062: Länge, Pufferkanten, Stückfolge, einziges Video und Manifest) – in
+  // der Registry vermerkt UND jetzt gültig. Dazu Fingerabdruck und S3-Vorprüfung (src/039: fMP4/H.264 mit AAC-LC oder WebM/VP9
+  // mit Opus, statisch, eine Periode, ohne ContentProtection) und ein Helfer mit der Fähigkeit "dashdl" (caps.dash).
+  // Ergebnis: { x, offer } – sonst { reason } (fester Hinweistext) oder null (kein belegtes DASH-Manifest).
+  // Genau das Manifest unter dieser Adresse an diesem Video belegt? (jedes Mal neu gerechnet)
+  function dashProvenNow(v, url) {
+    try {
+      const mine = dashInfo.get(dashUrlKey(new URL(url).href)), b = v ? dashBindingFor(v) : null;
+      const own = mine && b ? b.list.filter((e) => e.p === mine) : [];
+      const r = own.length === 1 ? b.res[own[0].key] : null;
+      return !!(r && r.state === 'bound' && r.proof && r.proof.ok === true);
+    } catch (e) { return false; }
+  }
+  function dashOfferFor(list, from, caps, v) {
     // (S3g: je Grund zusätzlich ein fester Code für die anonyme Diagnose – die Entscheidung selbst ist unverändert)
     const bound = (list || []).filter((x) => x.state === 'attemptable' || x.reason === 'helper-unavailable');
     if (!bound.length) return (list || []).some((x) => x.reason === 'protected') ? { reason: 'geschützt (DRM) – nicht speicherbar', code: 'protected' } : null;
@@ -46,6 +55,7 @@
     if (x.reason === 'helper-unavailable') return { reason: 'diese Helfer-App-Version speichert kein DASH', code: 'helper-no-dash' };
     const sel = mediaRegistry.resolveDash(x.ctx, x.sourceId, x.revision);
     if (!sel.ok) return { reason: 'Quelle hat sich geändert – erneut tippen', code: 'source-changed' };
+    if (!dashProvenNow(v, sel.url)) return null;   // (der Grund steht in den Ebenen, src/046 E2)
     const offer = dashOfferOf(sel.url, from);
     if (!offer) return { reason: 'Manifest nicht mehr verfügbar – Video kurz abspielen und erneut tippen', code: 'manifest-gone' };
     if (offer.error === 'baseurl-multiple') return { reason: 'mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt', code: 'baseurl-multiple' };
@@ -115,8 +125,8 @@
   //  - die AKTUELLE Entscheidung (src/060 dashBindingFor) bindet GENAU das eigene MPD (bound) mit derselben Alternative –
   //    eine frische Folge eines anderen MPD ersetzt die eigene Frische nie; kein anderes MPD gebunden oder in Konkurrenz
   //  - dieselbe Bindung {player, gen, rev}
-  // Unter P0-A liefert selectDashStreams nie „attemptable“: im Produkt bleibt jeder DASH-Plan/-Start gesperrt (A1/A2).
-  // Diese Prüfung ist KEIN Freigabebeweis; sie entzieht nur veralteten Kandidaten jede weitere Verwendung.
+  //  - der Beleg am Element (src/062) gilt weiterhin
+  // Unmittelbar vor dem Versand an den Helfer fragt der Hintergrund über dashGuard noch einmal genau diese Prüfung ab.
   const DASH_CHANGED = 'Quelle hat sich geändert – erneut auswählen';
   // Angebot an das Element und seine Medienepoche heften (beim Angebot, für alle späteren Prüfzeitpunkte)
   function dashOfferPin(d, v) {
@@ -144,7 +154,7 @@
     try {
       dashObserveFor(d.v, d.x.ctx);   // aktuelle Netz-Kandidaten nachtragen
       const list = selectDashStreams(mediaRegistry.snapshot(d.x.ctx)).map((o) => Object.assign({ ctx: d.x.ctx }, o));
-      now = dashOfferFor(list, ep.from);
+      now = dashOfferFor(list, ep.from, null, d.v);
     } catch (e) { return false; }
     if (!now || !now.offer || now.x.sourceId !== d.x.sourceId || now.x.revision !== d.x.revision) return false;
     if (now.offer.url !== d.offer.url || now.offer.fp !== d.offer.fp || (now.offer.alt || '') !== (d.offer.alt || '')) return false;   // (S4b-6: auch dieselbe Alternative)
@@ -155,12 +165,35 @@
       const own = mine ? b.list.filter((e) => e.p === mine) : [];
       if (own.length !== 1) return false;
       const r = b.res[own[0].key];
-      if (!r || r.state !== 'bound' || (r.alt || '') !== (d.offer.alt || '')) return false;
+      if (!r || r.state !== 'bound' || !r.proof || r.proof.ok !== true || (r.alt || '') !== (d.offer.alt || '')) return false;
       if (b.list.some((e) => e.p !== mine && b.res[e.key] && (b.res[e.key].state === 'bound' || b.res[e.key].reason === 'konkurrenz'))) return false;
     } catch (e) { return false; }
     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
     return !!(sel.ok && sel.bind.player === bind.player && sel.bind.gen === bind.gen && sel.bind.rev === bind.rev);
   }
+  // Wächter für den Versand: Zwischen Tipp und Absenden können im Hintergrund Warteschlange und Verbindungsaufbau liegen. Direkt
+  // davor fragt er dieses Dokument (channel/channel-service.js) – nur mit „ja“ geht dashplan/dashstart hinaus. Je Vorgang eine
+  // Zufallskennung, höchstens zwei Minuten; ein geschlossenes oder gewechseltes Dokument antwortet nicht (= nein).
+  const dashGuards = new Map();
+  function dashGuard(d, bind, scopeOk) {
+    let k = '';
+    try { k = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; }
+    dashGuards.set(k, { until: Date.now() + 120000, fn: () => dashOfferStill(d, bind, scopeOk) });
+    while (dashGuards.size > 8) dashGuards.delete(dashGuards.keys().next().value);
+    return k;
+  }
+  if (typeof KADRI_HOOKS !== 'undefined') {
+    KADRI_HOOKS.dashStill = (k) => { const g = dashGuards.get(k); if (!g || Date.now() > g.until) { dashGuards.delete(k); return false; } try { return g.fn() === true; } catch (e) { return false; } };
+  }
+  const dashFormat = (o) => (o.container === 'webm' ? 'VP9 + Opus (WebM)' : 'H.264 + AAC (MP4)');
+  const dashOfferItem = (d, fn) => ({ label: 'DASH-Stream mit Helper herunterladen …', sub: tr(d.offer.gate.needs === 'webm' ? 'als WebM · Qualität und Ton wählen' : 'als MP4 · Qualität und Ton wählen') + ' · ' +
+    tr('Länge und Puffer passen zu diesem Video'), fn: fn });
+  // Rückfrage vor dem Speichern: Titel, Länge, Qualität. Gestartet wird nur mit dem ausdrücklichen Ja.
+  const dashAsk = (d, it, go) => [
+    { label: pageDlName(), sub: [d.v && d.v.duration > 0 ? tr('Länge') + ' ' + fmtTime(d.v.duration) : '', it.label, dashFormat(it.o)].filter(Boolean).join(' · '), info: true, stay: true, fn: () => {} },
+    { label: 'Ist das dein Video?', sub: 'Länge und geladene Stücke passen. Ganz ausschließen lässt sich eine Verwechslung nicht.', info: true, stay: true, fn: () => {} },
+    { label: 'Ja, speichern', sub: 'Helfer-App lädt das Video direkt · ohne deine Anmeldung', fn: go },
+  ].map((x) => Object.assign(x, { stack: true }));
   // played-Hinweis für den Helfer: Nummern der Darstellungen mit beobachteten Stücken (nur Zahlen, ≤ 8)
   const dashPlayedArg = (offer) => (offer.played.length ? offer.played.join(',') : undefined);
 
@@ -179,7 +212,7 @@
     const allS = selectStreams(snap, { hls: !!(caps && caps.hls) }).map((o) => Object.assign({ ctx, current }, o));
     const allD = selectDashStreams(snap).map((o) => Object.assign({ ctx: ctx }, o));
     let dashOffer = null;
-    try { dashOffer = dashOfferFor(allD, dashFromOf(v), caps); } catch (e) { dashOffer = null; }
+    try { dashOffer = dashOfferFor(allD, dashFromOf(v), caps, v); } catch (e) { dashOffer = null; }
     if (dashOffer && dashOffer.offer) dashOfferPin(dashOffer, v);   // (für die Nachprüfung vor Plan, Auswahl und Start)
     // S4b: dieselbe Ebenen-Entscheidung wie Player-Menü und Diagnose (src/046)
     let dashLv = null;
@@ -300,7 +333,7 @@
   // des Ablaufs gelten nur, solange er der aktuelle ist und nicht bewusst abgebrochen wurde (Warteblatt geschlossen,
   // Zeit abgelaufen). Eingebettetes Fenster mit Auswahl im Hauptfenster: die Kennung kommt von dort (fui.rid), und das
   // Hauptfenster entscheidet (src/035).
-  const pageDlFlow = { id: '', cancelled: [] };
+  const pageDlFlow = { id: '', cancelled: [], told: '' };
   const pageDlNewId = () => { try { const a = new Uint8Array(4); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; } };
   const pageDlRelayed = () => IN_FRAME && !!fui.n && !fui.local;
   const pageDlRid = () => (pageDlRelayed() ? fui.rid : pageDlFlow.id);
@@ -318,7 +351,7 @@
     const prog = PAGE_DL_PROGRESS.indexOf(msg) >= 0;
     if (pageDlRelayed() && fuiRelay()) { toast(msg, { rid: rid, prog: prog }); return; }   // das Hauptfenster entscheidet
     if (!pageDlFlowOk(rid)) { fuiLog(rid, 'hinweis:veraltet', ''); return; }
-    if (!prog) pageDlWaitDone(rid);
+    if (!prog) { pageDlFlow.told = rid; pageDlWaitDone(rid); }
     toast(msg);
   }
   async function onPageDownload() {
@@ -382,8 +415,7 @@
         .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
           tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true } })))
         // S3c: DASH – erst Plan beim Helfer (er lädt und prüft das MPD selbst, Fingerabdruck), dann Qualität und Ton wählen
-        .concat(dashOk ? [{ loaded: true, item: { label: 'DASH-Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-          tr('Stücke dieses Streams gerade geladen'), fn: () => pageDlDashPlan(dashOk), wait: true } }] : [])
+        .concat(dashOk ? [{ loaded: true, item: Object.assign(dashOfferItem(dashOk, () => pageDlDashPlan(dashOk)), { wait: true }) }] : [])
         .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).reduce((l, e) => l.concat(e.item), []);
       if (o.dashLv && o.dashLv.code === 'E2/element-unproven') items.push({ label: o.dashLv.main, sub: o.dashLv.sub, info: true });
       pageDlMenu('Speichern', pageDlExternal(v, items));
@@ -452,12 +484,12 @@
     const sel = mediaRegistry.resolveDash(d.x.ctx, d.x.sourceId, d.x.revision);
     if (!sel.ok) { fuiLog(rid, 'plan:ende', 'quelle-geaendert'); toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
     // P0-B B2: Ablauf gültig (rid) und eigener Kandidat frisch – unmittelbar vor dashplan
-    const scope = () => pageDlFlowOk(rid);
+    const scope = () => pageDlFlowOk(rid), flow = { rid: rid };   // flow: Kennung über Qualität und Rückfrage hinweg (aus einem Fenster neu je Tipp, src/035)
     if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(d.x), { stream: true, dash: true, stage: 'dashplan' });
     toast('Helfer-App prüft den Stream …');
     fuiLog(rid, 'plan:helfer-send', '');
-    const r = await helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
+    const r = await helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind, guard: dashGuard(d, sel.bind, scope) }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
       d.offer.alt ? { alt: d.offer.alt } : {}));
     fuiLog(rid, 'plan:helfer-antwort', (!r ? 'keine' : r.ok && r.value && Array.isArray(r.value.options) ? 'ok:' + r.value.options.length : 'fehler:' + hdlDiagCode(r.error && (r.error.reason || r.error.kind))) + ' ms=' + (Date.now() - t0));
     if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
@@ -472,8 +504,12 @@
     const dur = p.duration > 0 ? fmtTime(p.duration) : '';
     pageDlMenu('DASH-Stream speichern', items.slice(0, 12).map((it) => ({
       label: it.label,
-      sub: [it.o.played ? tr('läuft gerade') : '', dur, it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s' : '', 'H.264 + AAC'].filter(Boolean).join(' · '),
-      fn: () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind, rid) })));
+      sub: [it.o.played ? tr('läuft gerade') : '', dur, it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s' : '', dashFormat(it.o)].filter(Boolean).join(' · '),
+      flow: flow, wait: true,
+      fn: () => {
+        if (pageDlRid() !== flow.rid || !dashOfferStill(d, sel.bind, () => pageDlFlowOk(flow.rid))) { pageDlToastR(DASH_CHANGED, pageDlRid()); return; }
+        pageDlMenuR('Video speichern?', dashAsk(d, it, () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind, flow.rid)).map((x) => (x.info ? x : Object.assign(x, { flow: flow }))), flow.rid);
+      } })));
   }
   async function pageDlDashGo(u, planId, o, x, d, bind, planRid) {
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
@@ -481,7 +517,7 @@
     if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind, () => pageDlFlowOk(planRid))) { toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart' });
     toast('Helfer-App startet den Download …');
-    pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName() }), u, info, null, rid);
+    pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName(), guard: dashGuard(d, bind, () => pageDlFlowOk(planRid)) }), u, info, null, rid);
   }
   async function pageDlGo(u, planId, o, resume, x) {
     if (!x.current() || mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision).url !== u) return;
@@ -653,12 +689,15 @@
         used = true;
         box.classList.add('used');
         // eigener Eintrag: neuer Ablauf mit eigener Kennung; Eintrag aus dem Fenster-Relay: dessen Kennung (fuiTopPick)
-        const fid = it.relay ? '' : pageDlFlowStart();
+        // (it.flow: Folgeschritt desselben Ablaufs, z. B. Qualität → Rückfrage – die Kennung bleibt, solange der Ablauf gilt)
+        const fid = it.relay ? '' : it.flow && it.flow.rid && it.flow.rid === pageDlFlow.id && pageDlFlowOk(it.flow.rid) ? it.flow.rid : pageDlFlowStart();
         let ret;
+        pageDlFlow.told = '';
         try { ret = it.fn(); } catch (err) {}
         if (pageDlEl !== ov) return;   // die Aktion hat schon ein neues Blatt geöffnet
         const wid = it.relay ? (typeof ret === 'string' ? ret : '') : fid;
-        if (it.wait && wid) pageDlWaitOn(ov, box, wid);
+        // (Ergebnis schon da, z. B. „Quelle hat sich geändert“: nicht noch auf eine Antwort warten)
+        if (it.wait && wid && pageDlFlow.told !== wid) pageDlWaitOn(ov, box, wid);
         else pageDlClose(false, 'nach-aktion');   // keine Folge-Auswahl: jetzt schließen
       });
       else b.disabled = true;

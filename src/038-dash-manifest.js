@@ -628,7 +628,9 @@
       if (co.any < DASH_RUN) { r.reason = 'zu-wenig-folge'; return; }
       if (vid.othersPlaying) { r.reason = 'mehrere-videos'; return; }
       if (m.duration > 0 && vid.duration > 0 && isFinite(vid.duration) && Math.abs(m.duration - vid.duration) > Math.max(4, m.duration * 0.015)) { r.reason = 'dauer-abweicht'; return; }
-      if (co.recent < DASH_RUN) { r.reason = 'nicht-aktiv'; return; }
+      // (Beleg am Element, src/062: der Puffer dieser Epoche enthält die Stücke noch – dann genügt die Folge seit dem Start, auch
+      // wenn alles geladen oder das Video angehalten ist)
+      if (co.recent < DASH_RUN && m.proven !== true) { r.reason = 'nicht-aktiv'; return; }
       qual.push(m.key);
     });
     if (qual.length === 1) Object.assign(res[qual[0]], { state: 'bound', reason: 'stueckfolge' });

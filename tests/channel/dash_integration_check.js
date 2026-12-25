@@ -51,7 +51,7 @@ function setup() {
   const channel = NS.createChannel({ core, store, transport });
   const mem = { jobs: undefined, writes: [] }, sent = [];
   const dl = NS.createDownloads({
-    channel: { download: (op, a) => { sent.push({ op, a: JSON.parse(JSON.stringify(a)) }); return channel.download(op, a); }, status: () => channel.command('status') },
+    channel: { download: (op, a, before) => { sent.push({ op, a: JSON.parse(JSON.stringify(a)) }); return channel.download(op, a, before); }, status: () => channel.command('status') },
     storage: { get: async () => mem.jobs && JSON.parse(JSON.stringify(mem.jobs)), set: async (v) => { mem.jobs = JSON.parse(JSON.stringify(v)); mem.writes.push(JSON.stringify(v)); } },
     digest: async (u) => crypto.createHash('sha256').update('salt\n' + u).digest('hex'),
     random: () => crypto.randomBytes(16).toString('hex'),
@@ -134,16 +134,39 @@ async function main() {
     const reuse = await s.channel.download('dashstart', { id: sameId, planId: pb.planId, option: pb.options[0].id, bind: BIND });
     check('Kennung eines fertigen Auftrags erneut: kein zweiter Download (Kennung gehört dem Auftrag)', reuse.ok !== false ? reuse.state === 'done' : true, JSON.stringify(reuse));
 
-    // ---------- neue Kanal-Sitzung zwischen Plan und Start: einmal neu planen (gleicher Fingerabdruck), gleiche Kennung ----------
+    // ---------- neue Kanal-Sitzung zwischen Plan und Start: kein stilles Neuplanen – der Nutzer wählt neu (P0-A) ----------
     const p4 = await s.dl.dashPlan(m.url('three'), fps[m.url('three')], BIND, '0,2');
     check('Kanal neu gestartet (alle Sitzungen und Pläne ungültig)', /^READY/.test(await h.cmd('restart')));
-    const n4 = s.sent.length;
-    const r4 = await s.dl.dashStart(p4.planId, p4.options.find((o) => o.height === 180).id, 'Neue Sitzung');
-    const d4 = await until(s.dl, r4.job.id, (j) => j.state === 'done' || j.state === 'failed');
-    const ops4 = s.sent.slice(n4).filter((x) => x.op !== 'dlstatus');
-    check('Plan an alte Sitzung gebunden → automatisch neu geplant (gleiches fp und played), gleiche Auswahl und Kennung, fertig',
-      d4.job.state === 'done' && ops4.map((x) => x.op).join(',') === 'dashstart,dashplan,dashstart' && ops4[1].a.fp === fps[m.url('three')] && ops4[1].a.played === '0,2'
-      && ops4[0].a.id === ops4[2].a.id, JSON.stringify(ops4.map((x) => [x.op, x.a.id || ''])) + ' ' + JSON.stringify(d4.job));
+    const n4 = s.sent.length, a4 = m.hits.length, f4 = await files(h);
+    let r4 = null, e4 = null;
+    try { r4 = await s.dl.dashStart(p4.planId, p4.options.find((o) => o.height === 180).id, 'Neue Sitzung'); } catch (e) { e4 = e; }
+    const ops4 = s.sent.slice(n4).filter((x) => x.op !== 'dlstatus').map((x) => x.op);
+    check('Plan an alte Sitzung gebunden → genau ein Startversuch, nicht neu geplant, nichts geladen, kein Auftrag', ops4.join(',') === 'dashstart' && m.hits.length === a4
+      && String(await files(h)) === String(f4) && (e4 ? e4.kind === 'plan-rejected' && e4.reason === 'plan_stale' : false), JSON.stringify([ops4, e4, r4]));
+    const p4b = await s.dl.dashPlan(m.url('three'), fps[m.url('three')], BIND, '0,2');
+    const r4b = await s.dl.dashStart(p4b.planId, p4b.options.find((o) => o.height === 180).id, 'Neue Sitzung');
+    const d4 = await until(s.dl, r4b.job.id, (j) => j.state === 'done' || j.state === 'failed');
+    check('… neu gewählt: fertig', d4.job.state === 'done', JSON.stringify(d4.job));
+
+    // ---------- letzte Frage unmittelbar vor dem Absenden (P0-A): gilt der Beleg am Video noch? ----------
+    const asked = []; let answer = [];
+    const still = () => { asked.push(1); return answer.length > 1 ? answer.shift() : answer[0]; };
+    const tryOp = async (f) => { try { const x = await f(); return x && x.job ? x.job.reason || x.job.state : 'ok'; } catch (e) { return e.reason || e.kind; } };
+    let a6 = m.hits.length; answer = [false];
+    const g1 = await tryOp(() => s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND, undefined, undefined, undefined, still));
+    check('Beleg gilt beim Absenden nicht mehr: kein dashplan geht hinaus, der Helfer ruft nichts ab', g1 === 'source_changed' && asked.length === 1 && m.hits.length === a6, JSON.stringify([g1, asked.length, m.hits.length - a6]));
+    answer = [true];
+    const p6g = await s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND, undefined, undefined, undefined, still);
+    a6 = m.hits.length; const f6 = String(await files(h)); answer = [false];
+    const g2 = await tryOp(() => s.dl.dashStart(p6g.planId, p6g.options[0].id, 'Nie', still));
+    await sleep(400);
+    check('… ebenso dashstart: nichts geladen, keine Datei', g2 === 'source_changed' && m.hits.length === a6 && String(await files(h)) === f6, JSON.stringify([g2, m.hits.length - a6]));
+    const g3 = await tryOp(() => s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND, undefined, undefined, undefined, () => { throw new Error('zu'); }));
+    check('… keine Antwort oder Fehler beim Nachfragen gilt als Nein', g3 === 'source_changed' && await tryOp(() => s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND, undefined, undefined, undefined, () => 'ja')) === 'source_changed', g3);
+    check('Kanal erneut neu gestartet', /^READY/.test(await h.cmd('restart')));
+    asked.length = 0; answer = [true, false]; a6 = m.hits.length;
+    const g4 = await tryOp(() => s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND, undefined, undefined, undefined, still));
+    check('… nach einem neuen Verbindungsaufbau wird noch einmal gefragt – dann nein: nichts geladen', g4 === 'source_changed' && asked.length === 2 && m.hits.length === a6, JSON.stringify([g4, asked.length]));
 
     // ---------- Fehlerort und Status ----------
     m.fault = { name: 'four', file: 'chunk-1-00004.m4s' };

@@ -75,6 +75,7 @@
     // E2 (nur mit gelesenem MPD prüfbar)
     if (!L.e1.ok) L.e2 = { ok: false, code: 'n/a' };
     else if (inp.changed) L.e2 = { ok: false, code: 'changed' };
+    else if (inp.bindReason === 'stueckfolge' && inp.proof && inp.proof.ok === true) L.e2 = { ok: true, code: 'bound' };   // Beleg am Videoelement (src/062)
     else if (!inp.bound || inp.bindReason === 'stueckfolge') {
       let c = DASH_LV_E2[inp.bindReason] || 'none';
       if (c === 'none') { const k = inp.cls || {}; c = k.host > 0 ? 'host' : k.query > 0 ? 'query' : k.number > 0 ? 'number' : inp.invisible ? 'invisible' : 'none'; }
@@ -191,6 +192,11 @@
       ? t('Manifest widersprüchlich') + ': ' + (cov ? t(cov.track === 'audio' ? 'Tonspur' : 'Videospur') + ' ' + cov.described + ' s ' + t('statt') + ' ' + cov.period + ' s'
         : t('Länge der Spuren passt nicht zur Dauer'))
       : e[1] === null ? fmtSub() : t(e[1] || '');
+    // Passende Folge, aber der Beleg am Video fehlt (src/062): sagen, woran es liegt
+    const pf = why === 'E2/element-unproven' && inp.proof ? { 'zu-wenig': 'Video noch einige Sekunden weiterlaufen lassen und erneut tippen',
+      'alles-geladen': 'das Video ist aber schon ganz geladen: Seite neu laden, Video starten und nach einigen Sekunden erneut tippen', laenge: 'die Länge passt aber nicht zu diesem Video',
+      puffer: 'sie kommen aber nicht in diesem Video an', 'mehrere-videos': 'die anderen Videos anhalten und erneut tippen', drm: 'das Video ist geschützt (DRM)' }[inp.proof.reason] : '';
+    if (pf) out.sub = t('Passende Stücke im Netzwerk gesehen') + ' – ' + t(pf);
     if (why === 'E3/audio-codec' && fmt.audio.length) out.sub = t('Ton') + ' ' + fmt.audio.join('/') + ' – ' + t('gespeichert wird bisher nur AAC-LC (MP4) oder Opus (WebM)');
     return out;
   }
@@ -233,7 +239,7 @@
     const lv = dashLevels({
       read: b.list.length > 0, invalid: !b.list.length && Object.keys(dashRejected).length > 0, invisible: mse && media === 0,
       gone: oc === 'manifest-gone', changed: oc === 'source-changed',
-      bindReason: r.reason || '', cls: cls,
+      bindReason: r.reason || '', proof: r.proof || null, cls: cls,
       epochLate: (() => { try { const ep = v ? dashEpochOf(v) : null; return !!ep && (ep.by === 'beobachtet' || ep.by === 'quellwechsel' || ep.by === 'navigation') && dashNow() - ep.at < 30000; } catch (e) { return false; } })(),
       protectedSource: oc === 'protected' || ents.some((s) => s.protection === 'encrypted' || s.protection === 'drm'),
       // S4b-6: mehrere BaseURL – Vorprüfung der Projektion der gebundenen Auswahl (dashOfferOf), nicht die der ersten Alternative

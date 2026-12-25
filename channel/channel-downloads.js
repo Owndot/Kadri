@@ -492,21 +492,20 @@
       const expiresSec = Number.isSafeInteger(r.expiresSec) && r.expiresSec > 0 && r.expiresSec <= 3600 ? r.expiresSec : 600;
       return { planId: r.planId, duration, expiresSec, options: opts };
     }
-    const sameDashOption = (a, b) => a.height === b.height && a.width === b.width && a.bandwidth === b.bandwidth && a.lang === b.lang && a.video === b.video && a.audio === b.audio && a.vr === b.vr && a.ar === b.ar;
 
     // dashplan: Optionen (Qualität × Ton) für einen vom Nutzer gewählten, an genau dieses Video gebundenen DASH-Stream.
     // fp: Kadris Fingerabdruck des gebundenen MPD (der Helfer lehnt ein abweichendes MPD ab); played: Hinweis.
-    function dashPlan(rawUrl, fp, bind, played, rawCtx, alt) {
+    function dashPlan(rawUrl, fp, bind, played, rawCtx, alt, still) {
       // S4b-6: Fähigkeit VOR dem Einreihen abfragen (capabilities() reiht sich selbst in serial ein – sonst Verklemmung)
       if (alt !== undefined && alt !== null) {
         return capabilities().then((c) => {
           if (!c || !c.dashAlt) { const e = new Error('plan'); e.kind = 'plan'; e.reason = 'alt_unsupported'; throw e; }
-          return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt);
+          return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still);
         });
       }
-      return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt);
+      return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still);
     }
-    function dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt) {
+    function dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still) {
       return serial(async () => {
         const url = normalizeUrl(rawUrl);
         if (!url || typeof fp !== 'string' || !/^[0-9a-f]{64}$/.test(fp)) { const e = new Error('input'); e.kind = 'input'; throw e; }
@@ -514,7 +513,7 @@
         const key = await digest('dash\n' + url);
         // (S4b-6: mit Auswahl nur an einen Helfer, der sie prüft – oben vor dem Einreihen geprüft)
         const args = Object.assign({ url, fp, bind }, played ? { played } : {}, ctx || {}, alt ? { alt } : {});
-        const r = await channel.download('dashplan', args);
+        const r = await channel.download('dashplan', args, still);
         if (r && r.ok === false) {
           const ok = typeof r.reason === 'string' && /^[a-z0-9_]{1,40}$/.test(r.reason);
           const e = new Error(ok ? 'plan' : 'unsupported'); e.kind = ok ? 'plan' : 'unsupported'; if (ok) e.reason = r.reason;
@@ -523,31 +522,24 @@
         }
         const p = dashPlanOf(r);
         if (!p) { const e = new Error('protocol'); e.kind = 'protocol'; throw e; }
-        keepPlan(Object.assign({ kind: 'dash', key, url, fp, bind, played: played || '', ctx, alt: alt || '', at: now() }, p));
+        keepPlan(Object.assign({ kind: 'dash', key, bind, at: now() }, p));
         const all = await load();
         for (const x of all) if (x.kind === 'dash' && x.key === key && !TERMINAL.has(x.state)) await stillActive(all, x);
         const job = all.find((x) => x.key === key && x.kind === 'dash' && !TERMINAL.has(x.state));
         return { planId: p.planId, duration: p.duration, options: p.options, job: job ? view(job) : null };
       });
     }
-    // dashstart mit gespeicherter Kennung; ist der Plan beim Helfer abgelaufen (plan_stale, z. B. neue Kanal-Sitzung oder
-    // 10 min um), genau einmal neu planen (gleicher Fingerabdruck) und dieselbe Auswahl erneut senden – DIESELBE Kennung.
-    async function dashSend(j, plan, option, name) {
-      const args = (p, o) => Object.assign({ id: j.id, planId: p.planId, option: o, bind: p.bind }, name != null ? { name } : {});
-      try { return apply(j, await channel.download('dashstart', args(plan, option))); }
+    // dashstart mit gespeicherter Kennung, genau EINMAL. Ist der Plan beim Helfer abgelaufen (plan_stale, z. B. neue Kanal-Sitzung
+    // oder 10 min um), wird nicht von selbst neu geplant: Der Beleg am Video gehört zum Tipp des Nutzers, also zurück zur Auswahl.
+    // still: Prüfung unmittelbar vor dem Absenden (channel-session.js request).
+    async function dashSend(j, plan, option, name, still) {
+      try { return apply(j, await channel.download('dashstart', Object.assign({ id: j.id, planId: plan.planId, option, bind: plan.bind }, name != null ? { name } : {}), still)); }
       catch (e) {
-        const stale = (e && e.kind === 'plan-rejected' && e.reason === 'plan_stale') || (e && e.kind === 'stale-session' && e.notSent);
-        if (!stale) throw e;
-        const want = plan.options.find((o) => o.id === option);
-        const fresh = dashPlanOf(await channel.download('dashplan', Object.assign({ url: plan.url, fp: plan.fp, bind: plan.bind }, plan.played ? { played: plan.played } : {}, plan.ctx || {}, plan.alt ? { alt: plan.alt } : {})));
-        const again = fresh && want && fresh.options.filter((o) => sameDashOption(o, want));
-        if (!again || again.length !== 1) { const e2 = new Error('plan-changed'); e2.kind = 'plan-rejected'; e2.reason = 'plan_changed'; throw e2; }
-        const np = Object.assign({ kind: 'dash', key: plan.key, url: plan.url, fp: plan.fp, bind: plan.bind, played: plan.played, ctx: plan.ctx, alt: plan.alt || '', at: now() }, fresh);
-        keepPlan(np);
-        return apply(j, await channel.download('dashstart', args(np, again[0].id)));
+        if (!(e && e.kind === 'stale-session' && e.notSent)) throw e;
+        const e2 = new Error('plan-rejected'); e2.kind = 'plan-rejected'; e2.reason = 'plan_stale'; throw e2;
       }
     }
-    function dashStart(planId, option, rawName) {
+    function dashStart(planId, option, rawName, still) {
       return serial(async () => {
         const plan = plans.get(planId);
         if (!plan || plan.kind !== 'dash' || !plan.options.some((o) => o.id === option)) { const e = new Error('plan-rejected'); e.kind = 'plan-rejected'; e.reason = 'plan_stale'; throw e; }
@@ -560,7 +552,7 @@
         jobs.unshift(j);
         await save(jobs);                // erst gespeichert, dann gesendet
         try {
-          await dashSend(j, plan, option, named ? j.name : null);
+          await dashSend(j, plan, option, named ? j.name : null, still);
         } catch (e) {
           if (uncertain(e)) { j.state = 'unconfirmed'; await save(jobs); followUp(j.id); return { job: view(j), existing: false }; }
           await save(jobs.filter((x) => x.id !== j.id));
@@ -662,7 +654,7 @@
       busy: 'Helfer lädt schon zwei Dateien – später erneut', stopped: 'Helfer-App beendet', long_body: 'Fehlerhafte Antwort des Servers',
       timeout: 'Server antwortet nicht',
       // P4b: HLS
-      plan_changed: 'Stream hat sich geändert – bitte erneut auswählen', plan_stale: 'Auswahl abgelaufen – bitte erneut auswählen',
+      plan_changed: 'Stream hat sich geändert – bitte erneut auswählen', source_changed: 'Video hat sich geändert – nichts gestartet, bitte erneut auswählen', plan_stale: 'Auswahl abgelaufen – bitte erneut auswählen',
       option_unknown: 'Auswahl abgelaufen – bitte erneut auswählen', id_in_use: 'Kennung schon vergeben – bitte erneut starten',
       restarted: 'Helfer-App neu gestartet', segment_size: 'Teil des Streams zu groß', size_limit: 'Stream zu groß (über 16 GiB)',
       segments_limit: 'Stream hat zu viele Teile', samples_limit: 'Stream zu lang für dieses Handy', memory: 'Zu wenig Arbeitsspeicher auf dem Handy',

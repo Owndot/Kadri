@@ -827,7 +827,7 @@
     const miss = p.effDur - covered * 1000000n;
     if ((miss < 0n ? -miss : miss) > DFP_LIM.TOLERANCE) return ex('coverage-mismatch', { described: covered, period: p.effDur / 1000000n });
     if (BigInt(maxD) > DFP_LIM.SEG_SECONDS * ts) return ex('segment-duration');
-    return { excluded: null, first: first, count: last - first + 1, covered: covered, maxD: maxD, joints: joints };
+    return { excluded: null, first: first, count: last - first + 1, covered: covered, maxD: maxD, joints: joints, runs: runs };
   }
   function dfpExpand(m, ctx) {
     dfpPeriodTiming(m);
@@ -839,7 +839,7 @@
       r.excluded = e.excluded;
       r.coverInfo = e.info || null;
       if (e.excluded) return;
-      r.first = e.first; r.count = e.count; r.covered = e.covered; r.maxD = e.maxD; r.joints = e.joints;
+      r.first = e.first; r.count = e.count; r.covered = e.covered; r.maxD = e.maxD; r.joints = e.joints; r.runs = e.runs;
       if (r.media && r.media.pre.length + r.media.suf.length + Math.max(r.media.width, 16) > DFP_LIM.URI) r.excluded = 'uri-length';
     });
   }
@@ -850,6 +850,35 @@
     if (!m || !m.expanded || m.expandFailed) return null;
     return m.reps.map((r) => (!r.excluded && Number.isSafeInteger(r.first) && Number.isSafeInteger(r.count) && r.first >= 0 && r.count > 0
       ? { first: r.first, count: r.count } : null));
+  }
+  // Zeiten der Stücke je Darstellung (Nummer wie oben) in Sekunden der Wiedergabe – für den Beleg am Videoelement (src/062):
+  // { kind, first, count, starts: Float64Array, ends: Float64Array, nominal } oder null. Dieselben Werte wie der Plan (dfpCompute).
+  function dfpTimes(m) {
+    if (!m || !m.expanded || m.expandFailed || m.periods.length !== 1) return null;
+    const base = m.periods[0].start === null ? 0 : Number(m.periods[0].start) / Number(DFP_SCALE), memo = new Map();
+    const reps = m.reps.map((r) => {
+      const kind = dfpKind(m.sets[r.set], r.mimeType);
+      if (r.excluded || !r.runs || (kind !== 'video' && kind !== 'audio')) return null;
+      const ts = r.timescale === null ? 1 : r.timescale, pto = r.pto === null ? 0 : r.pto, key = ts + '|' + pto;
+      let by = memo.get(r.runs);
+      if (!by) memo.set(r.runs, by = new Map());
+      let x = by.get(key);
+      if (!x) {
+        x = { starts: new Float64Array(r.count), ends: new Float64Array(r.count) };
+        let ord = 0;
+        for (const [t, d, cnt] of r.runs) {
+          for (let j = Math.max(0, r.first - ord); j < cnt && ord + j < r.first + r.count; j++) {
+            dfpTick();
+            x.starts[ord + j - r.first] = base + (t + j * d - pto) / ts; x.ends[ord + j - r.first] = base + (t + (j + 1) * d - pto) / ts;
+          }
+          ord += cnt;
+        }
+        by.set(key, x);
+      }
+      // nominal: nur eine feste Stückdauer genannt – die wirklichen Schnitte dürfen davon etwas abweichen (Ton: ganze Rahmen)
+      return { kind: kind, first: r.first, count: r.count, starts: x.starts, ends: x.ends, nominal: r.tl === null };
+    });
+    return { reps: reps, duration: Number(m.periods[0].effDur) / Number(DFP_SCALE), from: base };
   }
   // Dieselben Planfenster direkt aus einem gelesenen MPD (DOMParser-Ergebnis, src/038 dashParse) und der Adresse des MPD –
   // für Aufrufer ohne Abdruck (Prüfer); das Produkt reicht die Fenster aus dashFingerprint weiter (src/040). null bei Fehler.
@@ -1093,7 +1122,7 @@
       // P0-B NO-GO B4: dazu die zulässige Planmitgliedschaft über alle vollständigen BaseURL-Projektionen (win.plan)
       const win = dfpWithPlan(dfpWindows(m), dfpPlanAdmit(root, documentUrl, m, gate));
       if (typeof dashBudgetLate === 'function' && dashBudgetLate()) dfpFail('time-limit');   // H3 R-PERF: auch eine abgefangene Überschreitung
-      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: win };
+      return { fp: sha ? sha.hex() : '', text: canonical ? txt : undefined, gate: gate, multi: multi, urlq: urlq, win: win, times: gate.ok || multi ? dfpTimes(m) : null };
     } catch (e) {
       return { error: e && e.dfp ? e.dfp : 'internal' };
     }

@@ -364,6 +364,7 @@
     const v = e && e.target;
     if (!v || v.tagName !== 'VIDEO' || dashEpochEv.has(e)) return;
     dashEpochEv.add(e);
+    dashEpochWatch(v);
     // synthetisch (dispatchEvent der Seite): nur restriktiv – neue Generation, keine positive Evidenz
     if (e.isTrusted === false) dashEpochNew(v, 'seite-' + e.type, false, dashSrcOf(v));
     else dashEpochNew(v, e.type, true, dashSrcOf(v));
@@ -374,6 +375,7 @@
     if (dashEpochEl.has(v)) return;
     dashEpochEl.add(v);
     try { ['loadstart', 'emptied'].forEach((ty) => v.addEventListener(ty, dashEpochEvent, false)); } catch (e) {}
+    try { dashProofWatch(v); } catch (e) {}   // Pufferkanten von Anfang an mitlesen (src/062)
   }
   document.addEventListener('kadri-ls', (e) => {
     const v = e.target;
@@ -412,11 +414,15 @@
     if (!list.length || !v) return { list: [], res: {} };
     let others = false;
     try { others = allVideos().some((x) => x !== v && !x.paused && !x.ended && /^blob:/.test(x.currentSrc || '')); } catch (e) {}
+    // Beleg am Element je Manifest mit Abrufen (src/062) – Pflicht für ein Angebot; hier nur beigefügt
+    const proof = new Map();
+    list.forEach((e) => { if (typeof dashProofFor === 'function' && e.p.dashHits && e.p.dashHits.length) proof.set(e.key, dashProofFor(v, e.p)); });
     const res = dashBindDecision({
-      manifests: list.map((e) => ({ key: e.key, hits: e.p.dashHits || [], duration: e.p.dash.type === 'static' ? e.p.dash.duration : 0,
+      manifests: list.map((e) => ({ key: e.key, proven: !!(proof.get(e.key) || {}).ok, hits: e.p.dashHits || [], duration: e.p.dash.type === 'static' ? e.p.dash.duration : 0,
         checkable: !!(e.p.dashIdx && e.p.dashIdx.reps.length), overflow: !!(e.p.dashIdx && e.p.dashIdx.overflow), urlparam: (e.p.dashIdx && e.p.dashIdx.urlparam) || '',
         noplan: !!(e.p.dashIdx && e.p.dashIdx.planNone), combos: e.p.dashIdx ? e.p.dashIdx.combos : null })),
       from: dashFromOf(v), video: { duration: v.duration, othersPlaying: others } });
+    proof.forEach((x, k) => { if (res[k]) res[k].proof = x; });
     return { list: list, res: res };
   }
   // Videos auch in gekapselten Bereichen (Shadow DOM) finden – viele moderne Player verstecken sie dort.

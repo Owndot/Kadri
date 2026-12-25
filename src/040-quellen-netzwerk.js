@@ -918,6 +918,7 @@
           const f = dashWithBudget(DASH_BUDGET.fp, () => dashFingerprint(text, parsed, doc)).v;
           info.dashFp = f && f.fp ? { fp: f.fp, gate: f.gate, url: doc, multi: !!f.multi, urlq: !!f.urlq } : { error: (f && f.error) || 'fp' };
           // S4b-6: mehrere BaseURL – für die Vorprüfung der später gebundenen Auswahl (dashGateFor) Text und Baum behalten
+          info.dashTimes = f && f.fp && f.times ? f.times : null;   // Zeiten der Stücke für den Beleg am Videoelement (src/062)
           if (f && f.fp && f.multi) info.dashSrc = { text: text, parsed: parsed, doc: doc };
           // S4b-8: Annex-I-Query je Darstellung aus derselben Auswertung (Gleichlauf mit dem Helfer) – für den Index
           uq = f && f.fp ? (f.urlq || { reps: [] }) : { error: (f && f.error) || 'fp' };

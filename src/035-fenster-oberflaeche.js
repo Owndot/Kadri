@@ -153,6 +153,7 @@
     fui.relayUntil = Date.now() + 60000;
     if (it.allowed && !it.allowed()) return { ok: false };
     if (it.frameConfirm) return fuiFrameConfirm(it);
+    if (it.flow) it.flow.rid = fui.rid;   // Eintrag der aktuellen Auswahl: derselbe Ablauf mit der Kennung dieses Tipps (src/105)
     try { it.fn(); } catch (e) {}
     return { ok: true };
   }

@@ -233,7 +233,7 @@
     }
     const hlsAttemptable = (assume) => hlsOptions({ hls: assume || st.hdl.hls }).filter((o) => o.state === 'attemptable');
     // ---------- S3c: DASH-Streams über die Helfer-App ----------
-    // P0-A: MPDs aus der Netzbeobachtung stehen hier für die Diagnose zur Verfügung.
+    // MPDs aus der Netzbeobachtung: Diagnose; angeboten nur mit dem Beleg am Originalvideo (src/062, src/105).
     function dashList() {
       if (!st.media || !st.media.orig) return [];
       try { dashObserveFor(orig, st.media.orig); } catch (e) {}
@@ -254,9 +254,17 @@
         const r = mediaRegistry.resolveStream(h.ctx, h.sourceId, h.revision);
         return r.ok ? r.url : '';
       }
-      return '';
+      // sonst ein am Originalvideo belegter DASH-Stream (src/062): sonst würde die Helfer-App dafür nie gefragt
+      return dashProvenUrl();
     }
-    const hdlShown = () => !!(st.hdl.ok && (hdlAttemptable(false).length || (st.hdl.hls && hlsAttemptable(false).length)));
+    function dashProvenUrl() {
+      try {
+        const o = dashList().find((x) => x.state === 'attemptable');
+        const r = o ? mediaRegistry.resolveDash(o.ctx, o.sourceId, o.revision) : null;
+        return r && r.ok && dashProvenNow(orig, r.url) ? r.url : '';
+      } catch (e) { return ''; }
+    }
+    const hdlShown = () => !!(st.hdl.ok && (hdlAttemptable(false).length || (st.hdl.hls && hlsAttemptable(false).length) || (st.hdl.dash && dashProvenUrl())));
     // Gehört der laufende Auftrag zu diesem Player (eine seiner bekannten Quellen)?
     const hdlJobHere = () => !!st.hdl.url && (st.hdl.url === hdlUrl() || !!(st.media.orig && mediaRegistry.idOf(st.media.orig, st.hdl.url)) ||
       !!(st.media.own && mediaRegistry.idOf(st.media.own, st.hdl.url)));
@@ -450,7 +458,7 @@
       st.hdl.busy = true;
       toast('Helfer-App prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(d.x, d.offer.url), { stream: true, dash: true, stage: 'dashplan' });
-      helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
+      helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind, guard: dashGuard(d, sel.bind, scope) }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
         d.offer.alt ? { alt: d.offer.alt } : {})).then((r) => {
         st.hdl.busy = false;
         if (!r || !r.ok || !r.value || !Array.isArray(r.value.options)) hdlDiagFailure(info, r);
@@ -466,8 +474,9 @@
         const dur = p.duration > 0 ? fmtTime(p.duration) + ' · ' : '';
         openMenu('DASH-Stream speichern', its.slice(0, 12).map((it) => ({
           label: it.label,
-          sub: (it.o.played ? tr('läuft gerade') + ' · ' : '') + dur + (it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s · ' : '') + 'H.264 + AAC',
-          fn: () => dashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind) })));
+          sub: (it.o.played ? tr('läuft gerade') + ' · ' : '') + dur + (it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s · ' : '') + dashFormat(it.o),
+          stay: true,
+          fn: () => openMenu('Video speichern?', dashAsk(d, it, () => dashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind))) })));
       });
     }
     function dashGo(u, planId, x, o, d, bind) {
@@ -477,7 +486,7 @@
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stream: true, dash: true, planned: true, stage: 'dashstart' });
-      helperDl('dashstart', { planId, option: x.id, name: (pageTitle() || 'Video').slice(0, 100) }).then((r) => {
+      helperDl('dashstart', { planId, option: x.id, name: (pageTitle() || 'Video').slice(0, 100), guard: dashGuard(d, bind, () => vp === st && st.orig === d.v) }).then((r) => {
         st.hdl.busy = false;
         if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, null);
         else hdlDiagFailure(info, r);
@@ -544,9 +553,9 @@
       const sOpts = st.hdl.ok ? hlsOptions({ hls: st.hdl.hls }) : [];
       const streams = sOpts.filter((o) => o.state === 'attemptable');
       const j = hdlActive(st.hdl.job) && hdlJobHere() ? st.hdl.job : null;
-      // P0-A: DASH-Kandidaten liefern eine Diagnose, aber keine Downloadaktion.
+      // DASH nur mit dem Beleg am Originalvideo (src/062); sonst nennt der Hinweis unten den Grund.
       let dashD = null;
-      try { if (st.hdl.ok && st.media && st.media.orig) dashD = dashOfferFor(dashList(), dashFromOf(orig), { reachable: true, dash: st.hdl.dash, dashAlt: st.hdl.dashAlt, dashUrlq: st.hdl.dashUrlq, dashWebm: st.hdl.dashWebm }); } catch (e) { dashD = null; }
+      try { if (st.hdl.ok && st.media && st.media.orig) dashD = dashOfferFor(dashList(), dashFromOf(orig), { reachable: true, dash: st.hdl.dash, dashAlt: st.hdl.dashAlt, dashUrlq: st.hdl.dashUrlq, dashWebm: st.hdl.dashWebm }, orig); } catch (e) { dashD = null; }
       if (dashD && dashD.offer) dashOfferPin(dashD, orig);   // (für die Nachprüfung vor Plan, Auswahl und Start)
       const dashOk = dashD && dashD.offer ? dashD : null;
       // S4b: Warum kein DASH-Angebot? Dieselben Ebenen wie Webseiten-Knopf und Diagnose (src/046)
@@ -574,8 +583,7 @@
               tr(hdlEvidenceText(o)), fn: () => hdlStart(o) } }))
             .concat(streams.slice(0, 2).map((o) => ({ loaded: o.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
               tr(hdlEvidenceText(o)), fn: () => hlsPlanMenu(o) } })))
-            .concat(dashOk ? [{ loaded: true, item: { label: 'DASH-Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-              tr('Stücke dieses Streams gerade geladen'), fn: () => dashPlanMenu(dashOk) } }] : [])
+            .concat(dashOk ? [{ loaded: true, item: dashOfferItem(dashOk, () => dashPlanMenu(dashOk)) }] : [])
             .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).forEach((e) => items.push(...[].concat(e.item)));
         }
         if (dashMatch) items.push(dashItem);

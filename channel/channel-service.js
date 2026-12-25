@@ -56,7 +56,7 @@
   }).catch((e) => { saltP = null; throw e; }));
   const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join('');
   const downloads = NS.createDownloads({
-    channel: { download: (op, a) => ready().then((c) => c.download(op, a)), status: () => ready().then((c) => c.command('status')) },
+    channel: { download: (op, a, before) => ready().then((c) => c.download(op, a, before)), status: () => ready().then((c) => c.command('status')) },
     storage: { get: () => local.get('kadri-dl-jobs').then((o) => o['kadri-dl-jobs']), set: (v) => local.set({ 'kadri-dl-jobs': v }) },
     digest: async (url) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode((await salt()) + '\n' + url)))),
     random: () => hex(crypto.getRandomValues(new Uint8Array(16))),
@@ -76,6 +76,14 @@
   // Anfragekontext eines Auftrags: Seitenherkunft aus dem Absender (vom Browser gesetzt, nicht aus der Nachricht) und
   // der User-Agent dieses Browsers; streng geprüft (NS.requestContext), ungültige Teile entfallen.
   const pageContext = (s) => NS.requestContext(docUrl(s), typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  // Fragt genau das Dokument, aus dem der Tipp kam, ob Video, Manifest und Beleg noch dieselben sind. Keine Antwort in 3 s = nein.
+  const dashStill = (s, guard) => async () => {
+    try {
+      const to = typeof s.documentId === 'string' && s.documentId ? { documentId: s.documentId } : { frameId: s.frameId };
+      const r = await Promise.race([api.tabs.sendMessage(s.tab.id, { t: 'kadri-dash-still', guard }, to), new Promise((k) => setTimeout(k, 3000, null))]);
+      return !!r && r.ok === true;
+    } catch (e) { return false; }
+  };
   const DL = {
     start: { keys: ['url', 'name'], ok: (s) => fromTab(s), run: (m, s) => downloads.start(m.url, m.name, pageContext(s)) },
     find: { keys: ['url'], ok: (s) => fromTab(s), run: (m) => downloads.find(m.url) },
@@ -87,7 +95,10 @@
     hlsplan: { keys: ['url', 'bind'], ok: (s) => fromTab(s), run: (m, s) => downloads.hlsPlan(m.url, m.bind, pageContext(s)) },
     hlsstart: { keys: ['planId', 'option', 'name'], ok: (s) => fromTab(s), run: (m) => downloads.hlsStart(m.planId, m.option, m.name) },
     hlsresume: { keys: ['id', 'planId', 'option'], ok: (s) => fromTab(s), run: (m) => downloads.hlsResume(m.id, m.planId, m.option) },
-    // P0-A: Ohne nachgewiesene Elementzuordnung darf kein Tab einen DASH-Plan oder -Start anfordern.
+    // DASH-Streams: nur mit dem Beleg am Videoelement (src/062). Das prüft das Inhaltsskript beim Angebot und beim Tipp – und
+    // hier unmittelbar vor dem Absenden noch einmal über den Wächter des Vorgangs (guard, src/105): ohne „ja“ geht nichts hinaus.
+    dashplan: { keys: ['url', 'fp', 'bind', 'played', 'alt', 'guard'], ok: (s) => fromTab(s), run: (m, s) => downloads.dashPlan(m.url, m.fp, m.bind, m.played, pageContext(s), m.alt, dashStill(s, m.guard)) },
+    dashstart: { keys: ['planId', 'option', 'name', 'guard'], ok: (s) => fromTab(s), run: (m, s) => downloads.dashStart(m.planId, m.option, m.name, dashStill(s, m.guard)) },
   };
   const HEX = (n) => new RegExp('^[0-9a-f]{' + n + '}$');
   const dlValid = (m, d) => Object.keys(m).every((k) => k === 't' || k === 'op' || d.keys.includes(k)) &&
@@ -96,7 +107,10 @@
     (m.name === undefined || (typeof m.name === 'string' && m.name.length <= 400)) &&
     (!d.keys.includes('planId') || (typeof m.planId === 'string' && HEX(32).test(m.planId))) &&
     (!d.keys.includes('option') || (typeof m.option === 'string' && HEX(24).test(m.option))) &&
-    (!d.keys.includes('bind') || NS.hlsBindValid(m.bind));
+    (!d.keys.includes('bind') || NS.hlsBindValid(m.bind)) &&
+    (!d.keys.includes('fp') || (typeof m.fp === 'string' && HEX(64).test(m.fp))) &&
+    (!d.keys.includes('guard') || (typeof m.guard === 'string' && HEX(32).test(m.guard))) &&
+    (m.played === undefined || NS.dashPlayedValid(m.played));
 
   const own = (sender) => !!sender && sender.id === api.runtime.id;
   const pageOf = (sender) => (sender && typeof sender.url === 'string' ? sender.url.split(/[?#]/)[0] : '');
@@ -125,7 +139,7 @@
       }, (e) => {
         const kind = (e && e.kind) || 'error';
         const reason = e && typeof e.reason === 'string' && /^[a-z0-9_]{1,40}$/.test(e.reason) ? e.reason : '';
-        const diag = kind === 'plan' && m.op === 'hlsplan' ? NS.planDiagnostic(e.diag) : null;
+        const diag = kind !== 'plan' ? null : m.op === 'hlsplan' ? NS.planDiagnostic(e.diag) : m.op === 'dashplan' ? NS.dashPlanDiagnostic(e.diag) : null;
         reply({ ok: false, error: Object.assign({ kind, message: reason ? NS.downloadReasonText(reason) : NS.downloadErrorText(kind) }, reason ? { reason } : {}, diag ? { diag } : {}) });
       });
       return true;

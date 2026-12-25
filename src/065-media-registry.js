@@ -233,7 +233,8 @@
     Object.assign(o, extra || {});
     return mediaRegistry.observe(ctx, o);
   }
-  // P0-A: Eine passende Netzfolge gehört zur Diagnose. Der Abruf belegt keine Wiedergabe am ausgewählten Element.
+  // Eine passende Netzfolge allein gehört zur Diagnose: der Abruf belegt keine Wiedergabe am ausgewählten Element. Erst der Beleg
+  // am Element selbst (Länge, Puffer; src/062) kommt als „element-buffer“ dazu.
   function dashObserveFor(v, ctx) {
     if (!v || !ctx) return;
     const b = dashBindingFor(v);
@@ -242,7 +243,7 @@
       if (!r || r.state !== 'bound') return;
       const s = sources.find((x) => { try { return dashUrlKey(new URL(x.u).href) === e.key; } catch (er) { return false; } });
       const u = s ? s.u : (PLAYLIST_RE.test(e.p.u) ? e.p.u : e.p.u.split('#')[0] + '#kadri.mpd');
-      mediaPut(ctx, u, 'network', 'dash-segments', 'ambiguous', ['dash-segments']);
+      mediaPut(ctx, u, 'network', 'dash-segments', 'ambiguous', r.proof && r.proof.ok ? ['dash-segments', 'element-buffer'] : ['dash-segments']);
     });
   }
   // Leichte Adapter (auch beim Öffnen des Download-Menüs): Element, <source>-Kinder, vorhandener Site-Adapter

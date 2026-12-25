@@ -36,7 +36,7 @@
       // S3c: dashplan/dashstart (DASH speichern) – dazu der Fingerabdruck des gebundenen MPD und die gespielten Darstellungen
       if (!['start', 'find', 'status', 'cancel', 'caps', 'hlsplan', 'hlsstart', 'hlsresume', 'dashplan', 'dashstart'].includes(op)) return null;
       const msg = { t: 'kadri-download', op };
-      for (const k of ['url', 'name', 'id', 'planId', 'option', 'fp', 'played', 'alt']) if (a && typeof a[k] === 'string') msg[k] = a[k];   // (S4b-6: alt)
+      for (const k of ['url', 'name', 'id', 'planId', 'option', 'fp', 'played', 'alt', 'guard']) if (a && typeof a[k] === 'string') msg[k] = a[k];   // (S4b-6: alt)
       if (a && a.bind && typeof a.bind === 'object' && typeof a.bind.player === 'string') msg.bind = { player: a.bind.player, gen: a.bind.gen, rev: a.bind.rev };
       const r = await api.runtime.sendMessage(msg);
       return r && typeof r === 'object' ? r : null;
@@ -286,6 +286,15 @@
     try {
       api.runtime.onMessage.addListener((m, sender) => {
         if (m && m.t === 'kadri-file-no' && window.top === window && sender && sender.id === api.runtime.id && typeof KADRI_HOOKS.fileNo === 'function') { try { KADRI_HOOKS.fileNo(); } catch (e) {} }
+      });
+    } catch (e) {}
+    // DASH: unmittelbar vor dem Versand fragt der Hintergrund, ob das Video noch dasselbe ist (src/105 dashGuard)
+    try {
+      api.runtime.onMessage.addListener((m, sender, reply) => {
+        if (!m || m.t !== 'kadri-dash-still' || !sender || sender.id !== api.runtime.id || sender.tab) return;
+        let ok = false;
+        try { ok = typeof KADRI_HOOKS.dashStill === 'function' && typeof m.guard === 'string' && KADRI_HOOKS.dashStill(m.guard) === true; } catch (e) {}
+        reply({ ok });
       });
     } catch (e) {}
     // Erweiterungsmenü: Stand von „Im Browser speichern“ auf dieser Seite (src/095), Abbrechen. Nachrichten kommen nur aus der Erweiterung.

@@ -232,8 +232,9 @@
     if (s.association.state === 'bound') return { state: 'attemptable', reason: null };
     return { state: 'candidate', reason: s.association.state === 'ambiguous' ? 'ambiguous' : 'not-bound' };
   }
-  // P0-A: Netzbeobachtung liefert Kandidaten, aber keinen Nachweis am Videoelement.
-  // Auch alte Registry-Einträge mit "bound" bleiben ohne DASH-Freigabe.
+  // Netzbeobachtung allein (dash-segments) liefert Kandidaten, aber keinen Nachweis am Videoelement – auch ein Eintrag „bound“
+  // gibt nichts frei. Auswählbar wird ein DASH-Manifest nur mit dem Beleg am Element (element-buffer, src/062); vor jedem Schritt
+  // prüft src/105 ihn neu (dashOfferFor/dashOfferStill).
   function mediaDashState(snapshots) {
     const candidate = (snapshots || []).some((snap) => (snap || []).some((s) =>
       s && s.kind === 'dash' && (s.role === 'manifest' || s.role === 'unknown') &&
@@ -244,6 +245,8 @@
     if (!s || s.kind !== 'dash') return { state: 'unavailable', reason: 'not-dash' };
     if (s.role !== 'manifest' && s.role !== 'unknown') return { state: 'unavailable', reason: 'not-standalone' };
     if (['encrypted', 'drm'].indexOf(s.protection) >= 0) return { state: 'unavailable', reason: 'protected' };
+    const ev = s.association.evidence || [];
+    if (ev.indexOf('dash-segments') >= 0 && ev.indexOf('element-buffer') >= 0) return { state: 'attemptable', reason: null };
     return { state: 'candidate', reason: s.association.state === 'unbound' ? 'not-bound' : 'ambiguous' };
   }
   function selectDashStreams(snapshot) {

@@ -107,7 +107,7 @@ function world(hooks) {
   const digest = async (u) => crypto.createHash('sha256').update('salt\n' + u).digest('hex');
   const timers = [];
   const dl = NS.createDownloads({ channel, storage, digest, setTimer: (f, ms) => timers.push({ f, ms }), random: () => (++n).toString(16).padStart(32, '0') });
-  return { mem, sent, helper, dl, timers };
+  return { mem, sent, helper, dl, timers, channel };
 }
 const err = (kind, notSent) => { const e = new Error(kind); e.kind = kind; if (notSent) e.notSent = true; return e; };
 const ops = (w, op) => w.sent.filter((s) => s.op === op);
@@ -167,22 +167,18 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     }
   }
   {
-    // Planablauf: Plan beim Helfer verfallen → genau einmal neu planen (gleicher Fingerabdruck), dieselbe Auswahl, dieselbe Kennung
+    // Planablauf: Plan beim Helfer verfallen → zurück zur Auswahl; nie von selbst neu planen oder erneut starten
     const w = world();
     const p = await w.dl.dashPlan(URL1, FP, BIND, '1,2');
     w.helper.plans.clear();
-    const r = await w.dl.dashStart(p.planId, p.options[1].id, 'x');
-    const starts = ops(w, 'dashstart');
-    check('plan_stale: genau einmal neu geplant (gleiches fp, played), dieselbe Kennung, gleiche Option (180p)',
-      ops(w, 'dashplan').length === 2 && ops(w, 'dashplan')[1].a.fp === FP && ops(w, 'dashplan')[1].a.played === '1,2' && starts.length === 2 && starts[0].a.id === starts[1].a.id
-        && w.helper.chosen[0] === 180 && r.job.state === 'running', JSON.stringify(starts.map((x) => x.a)));
-    const w2 = world();
+    const e = await rejectWith(w.dl.dashStart(p.planId, p.options[1].id, 'x'));
+    check('plan_stale: kein Neuplanen, kein zweiter Start, kein Auftrag', e && e.kind === 'plan-rejected' && e.reason === 'plan_stale' && ops(w, 'dashplan').length === 1
+      && ops(w, 'dashstart').length === 1 && w.helper.jobs.size === 0 && (!w.mem.jobs || !w.mem.jobs.length), JSON.stringify(e));
+    const w2 = world({ dashstart: () => err('stale-session', true) });
     const q = await w2.dl.dashPlan(URL1, FP, BIND);
-    w2.helper.plans.clear();
-    w2.helper.opts = [OPTS[1], Object.assign({}, OPTS[1], { id: '9'.repeat(24) })];   // zweimal dieselben Merkmale: nicht eindeutig
-    const e = await rejectWith(w2.dl.dashStart(q.planId, q.options[1].id, 'x'));
-    check('Neuer Plan nicht eindeutig (zwei gleiche Optionen): plan_changed, kein Start, kein Auftrag', e && e.reason === 'plan_changed' && ops(w2, 'dashstart').length === 1
-      && (!w2.mem.jobs || !w2.mem.jobs.length), JSON.stringify(e));
+    const e2 = await rejectWith(w2.dl.dashStart(q.planId, q.options[1].id, 'x'));
+    check('Sitzung beim Helfer weg: ebenso zurück zur Auswahl (plan_stale), nichts wiederholt', e2 && e2.reason === 'plan_stale' && ops(w2, 'dashplan').length === 1
+      && ops(w2, 'dashstart').length === 1 && (!w2.mem.jobs || !w2.mem.jobs.length), JSON.stringify(e2));
     const w3 = world();
     const z = await w3.dl.dashPlan(URL1, FP, BIND);
     const unknownPlan = await rejectWith(w3.dl.dashStart(PLAN, z.options[0].id, 'x'));
@@ -290,38 +286,68 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     check('… mit dashdl.ctx 1: ref (nur Herkunft) und ua gesendet', ops(w4, 'dashplan')[0].a.ref === 'https://site.example/' && ops(w4, 'dashplan')[0].a.ua === 'Mozilla/5.0 (X11)');
   }
   {
-    // Route im Hintergrund: Felder streng, Antwort ohne Adresse/Fingerabdruck
+    // Route im Hintergrund: Felder streng, Antwort ohne Adresse/Fingerabdruck. Dazu der Wächter: unmittelbar vor dem Absenden
+    // fragt der Hintergrund das Dokument des Tipps; der echte Kanalkern (channel-session.js request) setzt ihn um – hier der
+    // Schein-Kanal mit derselben Regel.
     const w = world();
-    let receive;
+    let receive, still = true;
+    const asked = [];
+    const inner = w.channel.download;
+    w.channel.download = async (op, a, before) => {
+      if ((op === 'dashplan' || op === 'dashstart') && gated) {
+        if (typeof before !== 'function') throw new Error('Wächter fehlt: ' + op);
+        if ((await before()) !== true) { const e = new Error('plan-rejected'); e.kind = 'plan-rejected'; e.reason = 'source_changed'; e.notSent = true; throw e; }
+      }
+      return inner(op, a);
+    };
+    let gated = false;
     const serviceNS = Object.assign({}, NS, { createDownloads: () => w.dl, createTransport: () => ({}), createStore: () => ({}), createChannel: () => ({}), idbBackend: () => ({}) });
-    const context = { KadriChannel: serviceNS, wasm_bindgen: () => Promise.resolve(), URL,
-      chrome: { runtime: { id: 'test-extension', getURL: (p) => 'chrome-extension://test-extension/' + p, onMessage: { addListener: (f) => { receive = f; } } }, storage: { local: {} } } };
+    const context = { KadriChannel: serviceNS, wasm_bindgen: () => Promise.resolve(), URL, setTimeout: (f, ms) => setTimeout(f, Math.min(ms, 60)), Promise,
+      chrome: { tabs: { sendMessage: async (id, m, to) => { asked.push({ id, m, to }); return typeof still === 'function' ? still() : { ok: still }; } },
+        runtime: { id: 'test-extension', getURL: (p) => 'chrome-extension://test-extension/' + p, onMessage: { addListener: (f) => { receive = f; } } }, storage: { local: {} } } };
     context.self = context;
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../channel/channel-service.js'), 'utf8'), context);
-    const tab = { id: 'test-extension', tab: { id: 1 }, url: 'https://page.example/watch' };
+    const tab = { id: 'test-extension', tab: { id: 1 }, frameId: 3, documentId: 'DOC7', url: 'https://page.example/watch' };
     const call = (m, s) => new Promise((resolve) => receive(Object.assign({ t: 'kadri-download' }, m), s || tab, resolve));
     const popup = { id: 'test-extension', url: 'chrome-extension://test-extension/popup.html' };
     const oldPlan = await w.dl.dashPlan(URL1, FP, BIND);
     const old = await w.dl.dashStart(oldPlan.planId, oldPlan.options[0].id, 'Altauftrag');
-    const unused = await w.dl.dashPlan('https://media.example/other/manifest.mpd', FP, BIND);
-    const planRequest = { op: 'dashplan', url: URL1, fp: FP, bind: BIND, played: '1' };
-    const startRequest = { op: 'dashstart', planId: unused.planId, option: unused.options[0].id, name: 'x' };
+    gated = true;
+    const GUARD = 'e'.repeat(32), URL2 = 'https://media.example/other/manifest.mpd';
+    const planRequest = { op: 'dashplan', url: URL2, fp: FP, bind: BIND, played: '1', guard: GUARD };
     const refused = (r) => r.ok === false && r.error.kind === 'refused';
     const before = w.sent.length;
-    const requests = await Promise.all([call(planRequest), call(startRequest), call(startRequest)]);
-    check('Berechtigter Tab: gültiges dashplan und wiederholtes dashstart mit altem Plan lokal abgewiesen',
-      requests.every(refused), JSON.stringify(requests.map(r => r.ok ? 'weitergeleitet' : r.error.kind)));
-    const forwarded = w.sent.slice(before).map(({ op }) => op);
-    check('Sperre: null weitergeleitete Befehle, null neue Pläne und Jobs',
-      forwarded.length === 0 && w.helper.plans.size === 1 && w.helper.plans.has(unused.planId) &&
-      w.helper.jobs.size === 1 && w.mem.jobs.length === 1,
-      JSON.stringify({ forwarded, plans: w.helper.plans.size, jobs: w.helper.jobs.size }));
+    check('Ohne Wächterkennung (dashplan und dashstart): schon an der Route abgewiesen, nichts gesendet',
+      refused(await call(Object.assign({}, planRequest, { guard: undefined }))) && refused(await call({ op: 'dashstart', planId: PLAN, option: OPT, name: 'x' }))
+      && refused(await call(Object.assign({}, planRequest, { guard: 'x' }))) && w.sent.length === before && asked.length === 0);
+    for (const [what, st] of [['nein', false], ['keine Antwort', () => new Promise(() => {})], ['Dokument weg', () => Promise.reject(new Error('gone'))], ['leere Antwort', () => undefined], ['nur wahrheitsähnlich', () => ({ ok: 1 })]]) {
+      still = st;
+      const r = await call(planRequest);
+      check('Wächter des Dokuments „' + what + '“: dashplan geht nicht hinaus', r.ok === false && r.error.reason === 'source_changed' && w.sent.length === before
+        && r.error.message === 'Video hat sich geändert – nichts gestartet, bitte erneut auswählen', JSON.stringify(r));
+    }
+    still = true;
+    asked.length = 0;
+    const plan = await call(planRequest);
+    check('Wächter „ja“: dashplan einmal gesendet; gefragt wurde genau das Dokument des Tipps mit genau dieser Kennung', plan.ok && ops(w, 'dashplan').length === 2 && asked.length === 1
+      && asked[0].id === 1 && JSON.stringify(asked[0].to) === '{"documentId":"DOC7"}' && JSON.stringify(asked[0].m) === JSON.stringify({ t: 'kadri-dash-still', guard: GUARD }), JSON.stringify(asked));
+    check('… Antwort und Nachricht an die Seite ohne Adresse und Fingerabdruck', !JSON.stringify([plan, asked]).includes('media.example') && !JSON.stringify([plan, asked]).includes(FP));
+    const startRequest = { op: 'dashstart', planId: plan.value.planId, option: plan.value.options[0].id, name: 'x', guard: GUARD };
+    still = false;
+    const n0 = ops(w, 'dashstart').length, no = await call(startRequest);
+    check('Zwischen Auswahl und Start gewechselt: dashstart geht nicht hinaus, kein Auftrag bleibt zurück', no.ok === false && no.error.reason === 'source_changed'
+      && ops(w, 'dashstart').length === n0 && w.mem.jobs.length === 1, JSON.stringify(no));
+    still = true;
+    const yes = await Promise.all([call(startRequest), call(startRequest)]);
+    check('Start mit „ja“, zweimal getippt: genau ein dashstart, derselbe Auftrag', yes.every((r) => r.ok) && ops(w, 'dashstart').length === n0 + 1
+      && yes[0].value.job.id === yes[1].value.job.id && w.mem.jobs.length === 2, JSON.stringify(yes));
+    const mark = w.sent.length;
     const status = await call({ op: 'status', id: old.job.id });
     const list = await call({ op: 'list' }, popup);
     const cancel = await call({ op: 'cancel', id: old.job.id }, popup);
     check('Berechtigter Tab und Popup verwalten einen laufenden DASH-Altauftrag',
       status.value.job.state === 'running' && list.value.some(j => j.id === old.job.id && j.state === 'running') &&
-      cancel.value.job.state === 'cancelled' && w.sent.slice(before + forwarded.length).map(({ op }) => op).every(op => op === 'dlstatus' || op === 'dlcancel'));
+      cancel.value.job.state === 'cancelled' && w.sent.slice(mark).map(({ op }) => op).every(op => op === 'dlstatus' || op === 'dlcancel'));
     w.helper.hooks.dlstart = (m) => ({ ok: true, id: m.id, state: 'running' });
     w.helper.hooks.hlsplan = () => ({ ok: true, planId: PLAN, options: [{ id: OPT, height: 360, audio: 'muxed' }] });
     const mp4 = await call({ op: 'start', url: 'https://media.example/clip.mp4' });
@@ -330,17 +356,17 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
       hls.ok && hls.value.options[0].id === OPT && ops(w, 'dlstart').length === 1 && ops(w, 'hlsplan').length === 1,
       JSON.stringify({ mp4: mp4.ok, hls: hls.ok }));
     for (const [what, m, s] of [
-      ['ohne Tab (Menü)', { op: 'dashplan', url: URL1, fp: FP, bind: BIND }, { id: 'test-extension', url: 'chrome-extension://test-extension/popup.html' }],
-      ['fremde Erweiterung', { op: 'dashplan', url: URL1, fp: FP, bind: BIND }, { id: 'other', tab: { id: 1 }, url: 'https://page.example/' }],
-      ['Zusatzfeld cookie', { op: 'dashplan', url: URL1, fp: FP, bind: BIND, cookie: 'a' }],
-      ['Fingerabdruck ungültig', { op: 'dashplan', url: URL1, fp: 'zz', bind: BIND }],
-      ['played ungültig', { op: 'dashplan', url: URL1, fp: FP, bind: BIND, played: '1,1' }],
-      ['dashstart mit URL', { op: 'dashstart', planId: PLAN, option: OPT, url: URL1 }],
+      ['ohne Tab (Menü)', planRequest, { id: 'test-extension', url: 'chrome-extension://test-extension/popup.html' }],
+      ['fremde Erweiterung', planRequest, { id: 'other', tab: { id: 1 }, url: 'https://page.example/' }],
+      ['Zusatzfeld cookie', Object.assign({ cookie: 'a' }, planRequest)],
+      ['Fingerabdruck ungültig', Object.assign({}, planRequest, { fp: 'zz' })],
+      ['played ungültig', Object.assign({}, planRequest, { played: '1,1' })],
+      ['dashstart mit URL', { op: 'dashstart', planId: PLAN, option: OPT, guard: GUARD, url: URL1 }],
     ]) { const r = await call(m, s); check('Route abgelehnt: ' + what, r.ok === false && r.error.kind === 'refused'); }
 
   }
   {
-    // Quellen-Registry: Netzfolgen und alte Snapshots ohne Freigabe; Auflösung mit Bindung
+    // Quellen-Registry: Netzfolgen und alte Snapshots ohne Freigabe; nur der Beleg am Element macht auswählbar
     const SRC = (f) => fs.readFileSync(path.join(__dirname, '../../src', f), 'utf8');
     const ctx = { URL, Uint8Array, JSON, Object, Array, Math, Number, String, Map, Set, WeakMap, Date, isFinite, Promise,
       location: { href: 'https://site.example/watch/1' }, crypto: { getRandomValues: (a) => a } };
@@ -374,6 +400,17 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const c3 = reg.contextFor({ addEventListener() {} });
     reg.observe(c3, { url: 'https://cdn.example/d/manifest.mpd', provenance: { kind: 'network', origin: 'dash-segments' }, association: { state: 'bound', evidence: ['dash-segments'] }, protection: 'drm' });
     check('Gebunden, aber als geschützt bekannt: nicht angeboten (protected)', A.selectDashStreams(reg.snapshot(c3), { dash: true })[0].reason === 'protected');
+    // Beleg am Element (src/062): nur zusammen mit der Stückfolge auswählbar, nur bei fähigem Helfer, nie geschützt
+    const c4 = reg.contextFor({ addEventListener() {} });
+    const put4 = (ev, extra) => reg.observe(c4, Object.assign({ url: 'https://cdn.example/e/manifest.mpd', provenance: { kind: 'network', origin: 'dash-segments' }, association: { state: 'ambiguous', evidence: ev } }, extra || {}));
+    put4(['element-buffer']);
+    check('Beleg element-buffer ohne Stückfolge: nicht auswählbar', A.selectDashStreams(reg.snapshot(c4), { dash: true })[0].state === 'candidate');
+    put4(['dash-segments', 'element-buffer']);
+    const ok4 = A.selectDashStreams(reg.snapshot(c4), { dash: true });
+    check('Stückfolge + Beleg am Element: auswählbar, Auflösung liefert die Adresse', ok4.length === 1 && ok4[0].state === 'attemptable'
+      && reg.resolveDash(c4, ok4[0].sourceId, ok4[0].revision).url === 'https://cdn.example/e/manifest.mpd', JSON.stringify(ok4));
+    put4(['dash-segments', 'element-buffer'], { protection: 'drm' });
+    check('… nicht mehr, sobald geschützt', A.selectDashStreams(reg.snapshot(c4), { dash: true })[0].reason === 'protected');
     check('HLS- und MP4-Auswahl bieten DASH weiterhin nie an', A.selectStreams(reg.snapshot(c), { hls: true }).length === 0 && A.selectDownloads(reg.snapshot(c), { supported: true }).length === 0);
   }
   summary('dash-unit');
