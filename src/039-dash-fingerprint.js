@@ -10,8 +10,8 @@
   //  - Vererbung, BaseURL-Kette und Adressierung wie DashManifest (nur die Teile, die in den Abdruck eingehen).
   // Ergebnis { fp, gate } oder { error }. Fehler heißt: kein Abdruck → kein Angebot (lieber nichts als ein falsches).
   // Vorprüfung (gate): dasselbe S3-Profil wie der Helfer (DashProfile), soweit es ohne Stückfolge entscheidbar ist –
-  // statisch, eine Periode, kein ContentProtection, Dauer bekannt/begrenzt, Video fMP4/H.264 (avc1/avc3), Ton nur AAC-LC
-  // (mp4a.40.2, wie es der Helfer speichert). Der Helfer prüft beim Plan alles (auch Abdeckung und Stückfolge) erneut.
+  // statisch, eine Periode, kein ContentProtection, Dauer bekannt/begrenzt; gleichartige Paare: fMP4 mit H.264 (avc1/avc3) und
+  // AAC-LC (mp4a.40.2) oder WebM mit VP9 und Opus – wie es der Helfer speichert. Der Helfer prüft beim Plan alles (auch Abdeckung und Stückfolge) erneut.
   // Keine Adresse, keine Kennung verlässt diese Funktionen außer dem Abdruck (Hex) und festen Gründen.
   const DFP = Object.freeze({
     VERSION: 'kadri-dash-fp/1', NS: 'urn:mpeg:dash:schema:mpd:2011', XLINK: 'http://www.w3.org/1999/xlink',
@@ -704,12 +704,17 @@
   // ---------- S4b-5: Vorprüfung im Gleichlauf mit dem Helfer (dashplan) ----------
   // Dieselbe Entscheidung wie der Helfer für ein gelesenes MPD – ohne Netz, deterministisch, ohne Website-Regeln:
   //  1. Stückfolge, Fenster und Abdeckung jeder Darstellung (DashManifest.periodTiming/expand/compute),
-  //  2. S3-Profil (DashProfile.check), 3. Plan (DashPlan.build), 4. Optionen (DashEngine.options: nur AAC-LC,
+  //  2. S3-Profil (DashProfile.check), 3. Plan (DashPlan.build), 4. Optionen (DashEngine.options: AAC-LC bzw. Opus,
   //     Ressourcengrenze des Journals). Exakt gerechnet (BigInt, Dauern × 10^15) wie BigDecimal/long beim Helfer.
   // Ergebnis code = der Grund, den dashplan des Helfers für dieses MPD meldet ("ok" oder z. B. dash_addressing,
   // mpd_limits). Geprüft an den gemeinsamen Golden-Vektoren dash-gate/1 (tests/web/dash/gate, im Helfer identisch).
   const DFP_AVC = /^(avc1|avc3)\.[0-9A-Fa-f]{6}$/;
   const DFP_AAC = /^mp4a\.40\.(2|5|29)$/;   // DashProfile: AAC-LC/HE-AAC/HE-AACv2 sind Profil; gespeichert wird nur AAC-LC
+  // WebM: "vp9" (ohne Einzelheiten) oder vp09 mit Profil 0/2 (4:2:0), Ton Opus (DashProfile.VP9/OPUS)
+  const DFP_VP9 = /^(?:vp9|vp09\.0[02]\.[0-9]{2}\.(?:08|10|12)(?:\.[0-9]{2}){0,5})$/;
+  const DFP_OPUS = /^opus$/i;
+  const DFP_JOINT = 15;   // Rundungsfuge der Zeitleiste: höchstens ⌊timescale/15⌋ Ticks (DashLimits.MAX_JOINT_FRACTION)
+  const dfpWebm = (r) => /\/webm$/.test(r.mimeType === null ? '' : r.mimeType.trim().toLowerCase());   // DashProfile.family
   const DFP_LIM = Object.freeze({ SEG_TRACK: 20000, EXPANDED: 1000000, SEG_SECONDS: 3600n, OPTIONS: 256, MEDIA_BYTES: 16n << 30n,
     PLAN_SEGMENTS: 20000, URI: 4096, TOLERANCE: DFP_SCALE /* 1,0 s */ });
   const DFP_ADDRESSING = new Set(['addressing-single', 'byte-range', 'time-without-timeline', 'addressing-media', 'addressing-duration', 'addressing-attr',
@@ -739,16 +744,25 @@
     const ts = BigInt(r.timescale === null ? 1 : r.timescale), pto = r.pto === null ? 0 : r.pto, ptoB = BigInt(pto);
     const pdS = p.effDur * ts;   // Periodendauer in Ticks × 10^15
     const runs = [];   // [t, d, cnt] als Number (alle Werte ≤ 2^53−1, unten geprüft)
-    let total = 0;
+    let total = 0, joints = 0;
     if (r.tl !== null) {
       let end = -1;
+      const slack = Math.floor((r.timescale === null ? 1 : r.timescale) / DFP_JOINT);
       for (let k = 0; k < r.tlCount; k++) {
         dfpTick();
         let t = r.tl[k * 3];
         const d = r.tl[k * 3 + 1], rr = r.tl[k * 3 + 2];
         if (d <= 0) return ex('zero-duration');
         if (t === null) t = k === 0 ? 0 : end;
-        else if (k > 0 && t !== end) return ex(t > end ? 'timeline-gap' : 'timeline-overlap');
+        else if (k > 0 && t !== end) {
+          // Rundung des Packagers: der genannte Beginn gilt, das vorige Stück endet genau dort (wie DashManifest.compute);
+          // größere Lücken/Überlappungen und ein Stück ohne verbleibende Dauer bleiben ausgeschlossen
+          const diff = t - end, prev = runs[runs.length - 1];
+          if (Math.abs(diff) > slack || prev[1] + diff <= 0) return ex(diff > 0 ? 'timeline-gap' : 'timeline-overlap');
+          joints++;
+          if (prev[2] === 1) prev[1] += diff;
+          else { prev[2]--; runs.push([prev[0] + prev[1] * prev[2], prev[1] + diff, 1]); }
+        }
         let cnt;
         if (rr >= 0) cnt = rr + 1;
         else if (k + 1 < r.tlCount) {
@@ -813,7 +827,7 @@
     const miss = p.effDur - covered * 1000000n;
     if ((miss < 0n ? -miss : miss) > DFP_LIM.TOLERANCE) return ex('coverage-mismatch', { described: covered, period: p.effDur / 1000000n });
     if (BigInt(maxD) > DFP_LIM.SEG_SECONDS * ts) return ex('segment-duration');
-    return { excluded: null, first: first, count: last - first + 1, covered: covered, maxD: maxD };
+    return { excluded: null, first: first, count: last - first + 1, covered: covered, maxD: maxD, joints: joints };
   }
   function dfpExpand(m, ctx) {
     dfpPeriodTiming(m);
@@ -825,7 +839,7 @@
       r.excluded = e.excluded;
       r.coverInfo = e.info || null;
       if (e.excluded) return;
-      r.first = e.first; r.count = e.count; r.covered = e.covered; r.maxD = e.maxD;
+      r.first = e.first; r.count = e.count; r.covered = e.covered; r.maxD = e.maxD; r.joints = e.joints;
       if (r.media && r.media.pre.length + r.media.suf.length + Math.max(r.media.width, 16) > DFP_LIM.URI) r.excluded = 'uri-length';
     });
   }
@@ -931,8 +945,9 @@
     if (r.excluded) return r.excluded;
     const mime = r.mimeType === null ? '' : r.mimeType.trim().toLowerCase(), codecs = r.codecs === null ? '' : r.codecs.trim();
     if (codecs.indexOf(',') >= 0) return 'muxed';
-    if (kind === 'video') { if (mime !== 'video/mp4') return 'container'; if (!DFP_AVC.test(codecs)) return 'codec'; }
-    else { if (mime !== 'audio/mp4') return 'container'; if (!DFP_AAC.test(codecs)) return 'codec'; }
+    if (mime !== kind + '/mp4' && mime !== kind + '/webm') return 'container';
+    const webm = dfpWebm(r);
+    if (!(kind === 'video' ? (webm ? DFP_VP9 : DFP_AVC) : (webm ? DFP_OPUS : DFP_AAC)).test(codecs)) return 'codec';
     if (r.bandwidth <= 0) return 'bandwidth';
     if (r.initUrl === null) return 'init-missing';
     return null;
@@ -1018,6 +1033,8 @@
     if (!anyVideo) return no('dash-no-video', 'dash-no-video');
     if (!video.length) return blocked('video', vWhy, vEx);
     if (anyAudio && !audio.length) return blocked('audio', aWhy, aEx);
+    // Bild und Ton nur in verschiedenen Behältern (VP9/WebM mit AAC/MP4): kein gemeinsames Paar
+    if (anyAudio && !video.some((v) => audio.some((a) => dfpWebm(v) === dfpWebm(a)))) return no('dash-codec', 'dash-codec');
     // Plan (DashPlan.build)
     const pairs = video.length * Math.max(1, audio.length);
     if (pairs > DFP_LIM.OPTIONS) return no('options-limit', 'dash-limit');
@@ -1025,13 +1042,13 @@
     const bytes = (v, a) => dfpCeilDiv(BigInt(v.bandwidth + (a ? a.bandwidth : 0)) * pd, 8n * DFP_SCALE);
     const options = [];
     video.forEach((v) => { if (!audio.length) { if (bytes(v, null) <= DFP_LIM.MEDIA_BYTES) options.push([v, null]); return; }
-      audio.forEach((a) => { if (bytes(v, a) <= DFP_LIM.MEDIA_BYTES) options.push([v, a]); }); });
+      audio.forEach((a) => { if (dfpWebm(v) === dfpWebm(a) && bytes(v, a) <= DFP_LIM.MEDIA_BYTES) options.push([v, a]); }); });
     if (!options.length) return no('size-limit', 'dash-limit');
-    // Optionen des Helfers (DashEngine.options): Ton Pflicht, nur AAC-LC, Journalgrenze Video + Ton
+    // Optionen des Helfers (DashEngine.options): Ton Pflicht, AAC-LC (MP4) bzw. Opus (WebM), Journalgrenze Video + Ton
     if (!audio.length) return no('dash-no-audio', 'dash-no-audio');
     let onlyHe = true;
     const usable = options.filter(([v, a]) => {
-      if (!a || a.codecs.trim() !== 'mp4a.40.2') return false;
+      if (!a || (!dfpWebm(v) && a.codecs.trim() !== 'mp4a.40.2')) return false;
       onlyHe = false;
       return (v.count + 1) + (a.count + 1) <= DFP_LIM.PLAN_SEGMENTS + 2 && bytes(v, a) <= DFP_LIM.MEDIA_BYTES;
     });
@@ -1042,7 +1059,10 @@
     const out = (r) => ({ index: r.index, height: dim(r.height), width: dim(r.width), bandwidth: r.bandwidth, codecs: r.codecs.trim(),
       lang: m.sets[r.set].lang !== null && /^[A-Za-z0-9-]{1,16}$/.test(m.sets[r.set].lang) ? m.sets[r.set].lang : '' });
     const uv = video.filter((v) => usable.some((o) => o[0] === v)), ua = audio.filter((a) => usable.some((o) => o[1] === a));
-    return res('ok', '', { reps: reps, video: uv.map(out), audio: ua.map(out) });
+    // needs: was ein Helfer dafür zusätzlich können muss ('webm' bzw. 'joint' – Fähigkeiten "webm-vp9-opus" und joint); '' = jeder
+    // DASH-Helfer kann mindestens ein Paar (H.264/AAC mit exakter Zeitleiste) speichern
+    const mp4 = usable.filter(([v]) => !dfpWebm(v)), needs = !mp4.length ? 'webm' : mp4.some(([v, a]) => !v.joints && !a.joints) ? '' : 'joint';
+    return res('ok', '', { reps: reps, video: uv.map(out), audio: ua.map(out), needs: needs });
   }
 
   // Öffentlich: Abdruck und Vorprüfung aus dem gelesenen Text, dem DOMParser-Ergebnis (src/038 dashParse) und der finalen

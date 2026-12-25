@@ -135,11 +135,11 @@
       // dieselbe Auswertung wie beim Tipp auf ⬇ (ohne Abruf). S3g: mit den zuletzt tatsächlich gemeldeten Fähigkeiten der
       // Helfer-App (hdlCapsSeen, src/080); noch nie abgefragt: MP4/HLS wie bisher angenommen, DASH ausdrücklich „unbekannt“
       const hc = typeof hdlCapsSeen !== 'undefined' ? hdlCapsSeen : null;
-      const caps = hc && hc.reachable && hc.supported ? { reachable: true, supported: true, hls: hc.hls, dash: hc.dash } : { supported: true, hls: true };
+      const caps = hc && hc.reachable && hc.supported ? { reachable: true, supported: true, hls: hc.hls, dash: hc.dash, dashAlt: hc.dashAlt, dashUrlq: hc.dashUrlq, dashWebm: hc.dashWebm } : { supported: true, hls: true };
       const yn = (b) => (b ? 'ja' : 'nein');
       L.push('Helfer-Fähigkeiten: ' + (!hc ? 'noch nicht abgefragt (⬇ antippen fragt ab)'
         : (!hc.reachable ? 'nicht erreichbar' + (hc.error ? ' (' + hc.error + ')' : '') : !hc.supported ? 'keine direkten Downloads'
-          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
+          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + (hc.dash ? ' (WebM VP9/Opus ' + yn(hc.dashWebm) + ')' : '') + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
       let o = null;
       try { o = pageDlOptions(v, caps); } catch (e) {}
       let snap = [];
@@ -175,6 +175,7 @@
               : e.p.dashFp.gate && e.p.dashFp.gate.ok ? 'bestanden' : dashGateCode(e.p.dashFp.gate && e.p.dashFp.gate.reason)
                 // S4b-5: derselbe Grund, den dashplan des Helfers melden würde (fester Code), und die blockierende Spur
                 + (e.p.dashFp.gate && /^[a-z0-9-]{1,40}$/.test(e.p.dashFp.gate.code || '') ? ' (Helfer ' + e.p.dashFp.gate.code.replace(/-/g, '_')
+                  + (e.p.dashFp.gate.needs ? ' · nur mit neuer Helfer-App: ' + (e.p.dashFp.gate.needs === 'webm' ? 'WebM VP9/Opus' : 'Rundungsfugen') : '')
                   + (e.p.dashFp.gate.track ? ' · ' + e.p.dashFp.gate.track + ': ' + (e.p.dashFp.gate.detail || []).filter((x) => /^[a-z-]{1,30}$/.test(x)).join(',') : '') + ')' : '')));
         });
         // Stufe-1-Diagnose: jeder vom Beobachter seit dem Videostart gemeldete Abruf stufenweise gegen dieses MPD
@@ -183,6 +184,7 @@
         b.list.forEach((e, i) => {
           const c = { exact: 0, query: 0, host: 0, number: 0, none: 0, init: 0, 'init-query': 0, 'init-host': 0 };
           let n = 0, noneMedia = 0, unk = 0;
+          const miss = [];
           recentRes.forEach((x) => {
             if (resAt(x) === null) { unk++; return; }   // S4b-6 P1: Anfragebeginn unbekannt – nicht zugerechnet, eigens gezählt
             if (!dashHitAdmit(x, from, now)) return;   // (P0-B NO-GO: gemeinsamer Evidenzvertrag, src/038)
@@ -191,12 +193,19 @@
             try { if (e.p.dashIdx) k = dashDiagClassify(e.p.dashIdx, x.k); } catch (er) {}
             c[k] = (c[k] || 0) + 1;
             if (k === 'none' && /^(xmlhttprequest|fetch|other|video|audio)$/.test(x.it || '')) noneMedia++;
+            if (k === 'none' && /^(xmlhttprequest|fetch|video|audio)$/.test(x.it || '')) miss.push(x.k);
           });
           L.push('DASH-Abgleich ' + (i + 1) + '/' + b.list.length + ' (Beobachter-Abrufe seit Videostart ' + n +
             (recentRes.length >= 800 && dashHitAdmit(recentRes[0], from, now) ? ', ältere nicht mehr gespeichert' : '') + '): Stücke exakt ' + c.exact +
             ' · nur Query abweichend ' + c.query + ' · gleicher Pfad, anderer Host ' + c.host + ' · Muster passt, Nummer/Zeitleiste abweichend ' + c.number +
             ' · kein struktureller Treffer ' + c.none + ' (davon xhr/fetch/other/Medien ' + noneMedia + ') · Init exakt ' + c.init +
             ' · Init nur Query abweichend ' + c['init-query'] + ' · Init anderer Host ' + c['init-host'] + ' · für die Netzfolge zählt nur exakt' + (unk ? ' · Anfragebeginn unbekannt ' + unk + ' (start-unknown, nicht gezählt)' : ''));
+          // Abrufe ohne Treffer: nur ihre Form (Zeichenart und Länge je Pfadteil), nie Adresse, Host oder Nummer
+          if (miss.length && !c.exact) {
+            const d = dashDiagUnmatched(e.p.dashIdx, e.key, miss);
+            L.push('DASH-Abgleich Form ' + (i + 1) + '/' + b.list.length + ': Vorlage ' + (d.tpl.join(' | ') || '-') + ' · ohne Treffer ' + d.n + ': ' + d.shapes.join(' | ') +
+              ' · vom Server der Vorlage ' + d.tplHost + ' · vom Server des Manifests ' + d.docHost + ' · mit einer Stückzeit der Zeitleiste ' + d.time);
+          }
         });
       } catch (e) {}
     } else L.push('Video-Element: keines');

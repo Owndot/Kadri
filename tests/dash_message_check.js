@@ -85,13 +85,19 @@ for (const [name, snap, lv, want, sub] of [
     network.code === 'E2/element-unproven' && network.e3.ok && network.e4.ok);
   const nod = L({ gate: { ok: true }, caps: { known: true, reachable: true, supported: true, dash: false } });
   check('Helfer ohne DASH: E4/no-dash', nod.code === 'E4/no-dash' && /kein DASH/.test(nod.sub));
+  const cap = (webm) => ({ known: true, reachable: true, supported: true, dash: true, alt: true, urlq: true, webm });
+  const oldApp = L({ gate: { ok: true, needs: 'webm' }, caps: cap(false) }), joint = L({ gate: { ok: true, needs: 'joint' }, caps: cap(false) });
+  check('Helfer ohne WebM/Rundungsfugen: E4/no-webm mit Hinweis App aktualisieren', oldApp.code === 'E4/no-webm' && joint.code === 'E4/no-webm' && /App aktualisieren/.test(oldApp.sub), oldApp);
+  check('neuer Helfer oder gewöhnlicher Plan: E4 ok', L({ gate: { ok: true, needs: 'webm' }, caps: cap(true) }).e4.ok && L({ gate: { ok: true, needs: '' }, caps: cap(false) }).e4.ok);
+  const why = L({ bound: false, bindReason: 'kein-plan', gate: { ok: false, reason: 'dash-codec' }, fmt: { video: ['AV1'], audio: ['Opus'], container: ['WebM'] } });
+  check('Kein Plan (E2/no-plan): der Grund der Vorprüfung wird genannt, Code bleibt E2/no-plan', why.code === 'E2/no-plan' && why.main === 'DASH-Stream erkannt – nicht speicherbar' && /AV1.*nur H\.264 mit AAC-LC \(MP4\) oder VP9 mit Opus/.test(why.sub), why);
   const unk = L({ gate: { ok: true }, caps: { known: false } });
   check('Helfer-Fähigkeit noch nicht abgefragt: kein Hindernis (E4 unknown)', unk.first === '' && unk.e4.code === 'unknown');
   const both = L({ bound: false, bindReason: 'keine-treffer', cls: { query: 3 }, gate: { ok: false, reason: 'dash-codec' }, fmt: { video: ['VP9'], audio: ['Opus'], container: ['WebM'] } });
   check('mehrere Hindernisse: Hauptmeldung = erste (E2/query), E3 trotzdem in den Codes', both.code === 'E2/query' && both.e3.code === 'format' && /Zusatzparameter/.test(both.sub));
   const en = T.dashLevels({ read: true, bound: true, gate: { ok: false, reason: 'dash-codec' }, fmt: { video: ['VP9'], audio: ['Opus'], container: ['WebM'] }, caps: { known: false } },
-    (x) => ({ 'DASH-Stream zugeordnet – Format wird noch nicht gespeichert': 'DASH stream matched – format cannot be saved yet', Video: 'Video', Ton: 'Audio', 'gespeichert wird bisher nur H.264 mit AAC-LC (MP4)': 'only H.264 with AAC-LC (MP4) can be saved so far' })[x] || x);
-  check('Übersetzung: Hauptzeile und Unterzeile aus übersetzten Teilen', en.main === 'DASH stream matched – format cannot be saved yet' && en.sub === 'Video VP9 · Audio Opus · WebM – only H.264 with AAC-LC (MP4) can be saved so far', en);
+    (x) => ({ 'DASH-Stream zugeordnet – Format wird noch nicht gespeichert': 'DASH stream matched – format cannot be saved yet', Video: 'Video', Ton: 'Audio', 'gespeichert wird bisher nur H.264 mit AAC-LC (MP4) oder VP9 mit Opus (WebM)': 'only H.264 with AAC-LC (MP4) or VP9 with Opus (WebM) can be saved so far' })[x] || x);
+  check('Übersetzung: Hauptzeile und Unterzeile aus übersetzten Teilen', en.main === 'DASH stream matched – format cannot be saved yet' && en.sub === 'Video VP9 · Audio Opus · WebM – only H.264 with AAC-LC (MP4) or VP9 with Opus (WebM) can be saved so far', en);
 }
 check('DASH erscheint weder in der MP4- noch in der Stream-Auswahl', T.selectDownloads([entry('dash', 'manifest', 'bound')], { supported: true }).length === 0 &&
   T.selectStreams([entry('dash', 'manifest', 'bound')], { hls: true }).length === 0);

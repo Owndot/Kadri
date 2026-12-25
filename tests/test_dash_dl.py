@@ -117,7 +117,7 @@ UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h &
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
 ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""]);'
 BLOCKED = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
-BLOCKED_NOPLAN = 'DASH-Stream erkannt – Zuordnung hier nicht möglich'
+BLOCKED_NOPLAN = 'DASH-Stream erkannt – nicht speicherbar'
 OFFER = 'DASH-Stream mit Helper herunterladen …'
 helper_hits = lambda: [x for x in HITS if not x['browser']]
 
@@ -173,7 +173,7 @@ with sync_playwright() as p:
         dg = diag()
         labels = [x[0] for x in items]
         # P0-B NO-GO B4: HE-AAC und DRM haben keinen zulässigen Helper-Plan – keine Planfenster, kein Stücknachweis (E2/no-plan,
-        # „Zuordnung hier nicht möglich“); der Formatgrund bleibt unter E3 sichtbar (unten)
+        # nach 1.12.31 nennt die Meldung den Grund der Vorprüfung statt nur „Zuordnung hier nicht möglich“; Code und E3 unverändert (unten)
         blk = BLOCKED_NOPLAN if case in ('heaac', 'drm') else BLOCKED
         check(case + ': E1 erkannt, E2 blockiert, keine auswählbare DASH-Aktion', blk in labels and OFFER not in labels
               and 'DASH-Ebenen: E1 read · E2 ' + ('no-plan · ' if case in ('heaac', 'drm') else '') in dg and ' · Angebot nein' in dg, (items, dline(dg, 'DASH-Ebenen:')))

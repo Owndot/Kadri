@@ -343,6 +343,7 @@
         st.hdl.dash = !!(v && v.supported && v.dash);   // S3c: nur ein Helfer, der "dashdl" meldet
         st.hdl.dashAlt = !!(v && v.supported && v.dash && v.dashAlt);   // S4b-6: und Server-Alternativen prüft
         st.hdl.dashUrlq = !!(v && v.supported && v.dash && v.dashUrlq);   // S4b-8: und Annex-I-Adressparameter bildet
+        st.hdl.dashWebm = !!(v && v.supported && v.dash && v.dashWebm);   // VP9/Opus aus WebM und Rundungsfugen der Zeitleiste
         if (!(v && v.reachable)) { drop('unreachable'); return; }   // vorübergehend: ein späterer Anlass prüft erneut
         if (!st.hdl.ok) { st.hdl.checked = u; drop('unsupported'); return; }
         hdlMark('find');
@@ -545,7 +546,7 @@
       const j = hdlActive(st.hdl.job) && hdlJobHere() ? st.hdl.job : null;
       // P0-A: DASH-Kandidaten liefern eine Diagnose, aber keine Downloadaktion.
       let dashD = null;
-      try { if (st.hdl.ok && st.media && st.media.orig) dashD = dashOfferFor(dashList(), dashFromOf(orig), { reachable: true, dash: st.hdl.dash, dashAlt: st.hdl.dashAlt, dashUrlq: st.hdl.dashUrlq }); } catch (e) { dashD = null; }
+      try { if (st.hdl.ok && st.media && st.media.orig) dashD = dashOfferFor(dashList(), dashFromOf(orig), { reachable: true, dash: st.hdl.dash, dashAlt: st.hdl.dashAlt, dashUrlq: st.hdl.dashUrlq, dashWebm: st.hdl.dashWebm }); } catch (e) { dashD = null; }
       if (dashD && dashD.offer) dashOfferPin(dashD, orig);   // (für die Nachprüfung vor Plan, Auswahl und Start)
       const dashOk = dashD && dashD.offer ? dashD : null;
       // S4b: Warum kein DASH-Angebot? Dieselben Ebenen wie Webseiten-Knopf und Diagnose (src/046)

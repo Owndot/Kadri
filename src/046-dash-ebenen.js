@@ -106,6 +106,7 @@
     else if (!cp.dash) L.e4 = { ok: false, code: 'no-dash' };
     else if (inp.altCode === 'helper-no-alt') L.e4 = { ok: false, code: 'no-alt' };   // S4b-6: Helfer prüft keine Alternativen
     else if (inp.urlqCode === 'helper-no-urlq') L.e4 = { ok: false, code: 'no-urlq' };   // S4b-8: Helfer bildet keine Annex-I-Adressen
+    else if (inp.gate && inp.gate.ok && inp.gate.needs && !cp.webm) L.e4 = { ok: false, code: 'no-webm' };   // VP9/Opus (WebM) bzw. Rundungsfugen: erst neuere Helfer
     // E5 (nur Diagnose)
     const j = inp.job;
     if (j) {
@@ -122,7 +123,7 @@
       if (fmt.video.length) p.push(t('Video') + ' ' + fmt.video.join('/'));
       if (fmt.audio.length) p.push(t('Ton') + ' ' + fmt.audio.join('/'));
       if (fmt.container.length) p.push(fmt.container.join('/'));
-      return (p.length ? p.join(' · ') + ' – ' : '') + t('gespeichert wird bisher nur H.264 mit AAC-LC (MP4)');
+      return (p.length ? p.join(' · ') + ' – ' : '') + t('gespeichert wird bisher nur H.264 mit AAC-LC (MP4) oder VP9 mit Opus (WebM)');
     };
     const T = {
       'E1/unread': ['DASH vermutet – Manifest nicht lesbar', 'Manifest wurde nicht mitgelesen – Seite neu laden und das Video starten'],
@@ -177,17 +178,20 @@
       'E4/no-downloads': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kann keine direkten Downloads'],
       'E4/no-alt': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kennt keine Server-Alternativen (mehrere BaseURL)'],
       'E4/no-urlq': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kennt keine Adressparameter aus dem Manifest (UrlQueryInfo)'],
+      'E4/no-webm': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version speichert dieses Format noch nicht – App aktualisieren'],
       'E4/no-dash': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version speichert kein DASH'],
     };
-    const e = T[out.code] || T[first + '/' + 'unsupported'] || ['DASH-Stream – nicht speicherbar', ''];
-    out.main = t(e[0]);
+    // Kein Plan (E2) heißt: der Grund steht in der Vorprüfung (E3) – ihn sagen statt nur „keine Zuordnung“
+    const why = out.code === 'E2/no-plan' && !L.e3.ok && T['E3/' + L.e3.code] ? 'E3/' + L.e3.code : out.code;
+    const e = T[why] || T[first + '/' + 'unsupported'] || ['DASH-Stream – nicht speicherbar', ''];
+    out.main = t(why === out.code ? e[0] : 'DASH-Stream erkannt – nicht speicherbar');
     // E3/coverage: konkret, welche Spur welche Länge beschreibt (aus dem MPD, src/039) – z. B. „Tonspur 24 s statt 20 s“
     const cov = inp.gate && inp.gate.coverage;
-    out.sub = out.code === 'E3/coverage'
+    out.sub = why === 'E3/coverage'
       ? t('Manifest widersprüchlich') + ': ' + (cov ? t(cov.track === 'audio' ? 'Tonspur' : 'Videospur') + ' ' + cov.described + ' s ' + t('statt') + ' ' + cov.period + ' s'
         : t('Länge der Spuren passt nicht zur Dauer'))
       : e[1] === null ? fmtSub() : t(e[1] || '');
-    if (out.code === 'E3/audio-codec' && fmt.audio.length) out.sub = t('Ton') + ' ' + fmt.audio.join('/') + ' – ' + t('gespeichert wird bisher nur AAC-LC');
+    if (why === 'E3/audio-codec' && fmt.audio.length) out.sub = t('Ton') + ' ' + fmt.audio.join('/') + ' – ' + t('gespeichert wird bisher nur AAC-LC (MP4) oder Opus (WebM)');
     return out;
   }
   // Kurzform für die anonyme Diagnose (nur feste Codes)
@@ -244,4 +248,4 @@
     return lv;
   }
   // Fähigkeit der Helfer-App für dashLevels aus einer caps-Antwort ({ reachable, supported, dash, error }) bzw. null
-  const dashCapsOf = (c) => (c ? { known: true, reachable: !!c.reachable, supported: !!c.supported, dash: !!(c.supported && c.dash), alt: !!(c.supported && c.dash && c.dashAlt), urlq: !!(c.supported && c.dash && c.dashUrlq), error: c.error || '' } : { known: false });
+  const dashCapsOf = (c) => (c ? { known: true, reachable: !!c.reachable, supported: !!c.supported, dash: !!(c.supported && c.dash), alt: !!(c.supported && c.dash && c.dashAlt), urlq: !!(c.supported && c.dash && c.dashUrlq), webm: !!(c.supported && c.dash && c.dashWebm), error: c.error || '' } : { known: false });

@@ -468,9 +468,9 @@
     }
 
     // ---------------------------------------------------------------- S3c: DASH-Streams
-    const DASH_VIDEO = /^(avc1|avc3)\.[0-9a-f]{6}$/i;
+    const DASH_VIDEO = /^(avc1|avc3)\.[0-9a-f]{6}$/i, DASH_VP9 = /^(?:vp9|vp09(?:\.[0-9]{2}){3,8})$/i;
     // Antwort auf dashplan streng übernehmen: nur bekannte Felder, Zahlen begrenzt, Texte bereinigt; nie eine Adresse.
-    // Angeboten wird nur, was der Helfer speichert: fMP4/H.264 + AAC-LC (mp4a.40.2) – jede andere Option entfällt.
+    // Angeboten wird nur, was der Helfer speichert: fMP4/H.264 + AAC-LC (mp4a.40.2) oder WebM/VP9 + Opus – jede andere entfällt.
     function dashPlanOf(r) {
       if (!r || r.ok !== true || typeof r.planId !== 'string' || !HEX32.test(r.planId) || r.fp !== 'kadri-dash-fp/1' ||
           !Array.isArray(r.options) || !r.options.length || r.options.length > 256) return null;
@@ -478,16 +478,21 @@
       for (const o of r.options) {
         if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !HEX24.test(o.id)) return null;
         const n = (x) => (Number.isSafeInteger(x) && x >= 0 && x <= 1e9 ? x : 0);
-        if (typeof o.video !== 'string' || !DASH_VIDEO.test(o.video) || o.audio !== 'mp4a.40.2') continue;
+        const webm = o.container === 'webm', audio = typeof o.audio === 'string' ? o.audio.toLowerCase() : '';
+        if (typeof o.video !== 'string' || !(webm ? DASH_VP9 : DASH_VIDEO).test(o.video) || audio !== (webm ? 'opus' : 'mp4a.40.2')) continue;
         const lang = typeof o.lang === 'string' && /^[A-Za-z0-9-]{1,16}$/.test(o.lang) ? o.lang : '';
-        opts.push({ id: o.id, height: n(o.height), width: n(o.width), bandwidth: n(o.bandwidth), video: o.video.toLowerCase(), audio: 'mp4a.40.2', lang, played: o.played === true });
+        opts.push({ id: o.id, height: n(o.height), width: n(o.width), bandwidth: n(o.bandwidth), video: o.video.toLowerCase(), audio, lang, played: o.played === true });
+        if (webm) opts[opts.length - 1].container = 'webm';
+        // Nummern der Darstellungen (nur beide zusammen, src/105 dashOptionItems): eindeutig auch bei gleichen Tonspuren
+        const rn = (x) => Number.isSafeInteger(x) && x >= 0 && x < 4096;
+        if (rn(o.vr) && rn(o.ar)) Object.assign(opts[opts.length - 1], { vr: o.vr, ar: o.ar });
       }
       if (!opts.length) return null;
       const duration = typeof r.duration === 'number' && isFinite(r.duration) && r.duration >= 0 ? r.duration : 0;
       const expiresSec = Number.isSafeInteger(r.expiresSec) && r.expiresSec > 0 && r.expiresSec <= 3600 ? r.expiresSec : 600;
       return { planId: r.planId, duration, expiresSec, options: opts };
     }
-    const sameDashOption = (a, b) => a.height === b.height && a.width === b.width && a.bandwidth === b.bandwidth && a.lang === b.lang && a.video === b.video;
+    const sameDashOption = (a, b) => a.height === b.height && a.width === b.width && a.bandwidth === b.bandwidth && a.lang === b.lang && a.video === b.video && a.audio === b.audio && a.vr === b.vr && a.ar === b.ar;
 
     // dashplan: Optionen (Qualität × Ton) für einen vom Nutzer gewählten, an genau dieses Video gebundenen DASH-Stream.
     // fp: Kadris Fingerabdruck des gebundenen MPD (der Helfer lehnt ein abweichendes MPD ab); played: Hinweis.
@@ -586,6 +591,8 @@
               value.dash = !!(st && dashCapable(st));
               value.dashAlt = value.dash && st.dashdl.alt === 1;   // S4b-6: dashplan v2 (Auswahl unter mehreren BaseURL)
               value.dashUrlq = value.dash && st.dashdl.urlq === 1;   // S4b-8: Annex-I-Adressparameter (UrlQueryInfo)
+              // VP9 + Opus aus WebM und Rundungsfugen der Zeitleiste kamen zusammen – nur beides ist die neue Vorprüfung (gate.needs)
+              value.dashWebm = value.dash && st.dashdl.profiles.indexOf('webm-vp9-opus') >= 0 && st.dashdl.joint === 1;
               dashCtxCaps = { at: now(), ok: value.dash && st.dashdl.ctx === 1 };
             } catch (e) { value.hls = false; value.dash = false; }
           }
@@ -669,7 +676,7 @@
       dash_no_audio: 'Stream ohne Ton – nicht gespeichert', media_duration: 'Stücke passen nicht zur angegebenen Länge – nichts gespeichert',
       segment_timing: 'Stücke ohne Zeitangaben – nicht speicherbar', codec_mismatch: 'Format weicht von den Angaben ab – nicht speicherbar',
       remux_io: 'Zusammensetzen fehlgeschlagen – nichts gespeichert', init_size: 'Stream-Form nicht unterstützt', init_box: 'Stream-Form nicht unterstützt',
-      init_track: 'Stream-Form nicht unterstützt', mp4_structure: 'Stream-Form nicht unterstützt', mp4_boxes: 'Stream-Form nicht unterstützt', segment_box: 'Stream-Form nicht unterstützt',
+      init_track: 'Stream-Form nicht unterstützt', webm_structure: 'Stream-Form nicht unterstützt', mp4_structure: 'Stream-Form nicht unterstützt', mp4_boxes: 'Stream-Form nicht unterstützt', segment_box: 'Stream-Form nicht unterstützt',
       fingerprint: 'Manifest nicht lesbar – nicht speicherbar', mpd_size: 'Manifest zu groß', manifest_size: 'Manifest zu groß',
     };
     if (r.startsWith('verify_')) return 'Prüfung des Ergebnisses fehlgeschlagen – nichts gespeichert';
@@ -677,7 +684,7 @@
     // S3c: Profilgründe des Helfers (DashProfile, mit "_" statt "-")
     if (r === 'dash_live') return 'Live-Stream – nicht speicherbar';
     if (r === 'dash_protected') return 'Stream ist verschlüsselt (DRM) – nicht speicherbar';
-    if (r === 'dash_codec') return 'Kein unterstütztes Format (H.264/AAC)';
+    if (r === 'dash_codec') return 'Kein unterstütztes Format (H.264/AAC oder VP9/Opus)';
     if (r.startsWith('dash_')) return 'Stream-Form nicht unterstützt';
     if (r.startsWith('range_')) return 'Fortsetzen nicht möglich';
     return 'Download fehlgeschlagen';

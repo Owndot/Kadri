@@ -18,7 +18,7 @@ function body(f, name) {
   for (let k = j; k < s.length; k++) { if (s[k] === '{') d++; else if (s[k] === '}' && --d === 0) return s.slice(i, k + 1); }
   throw new Error('kein Ende: ' + name);
 }
-const DIAG = /dashDiagClassify|DASH_DIAG_RANK|\.dOrigin|\.dPath|\.dQuery|\.dList|\.dListPath|\.dInitOP|\.dInitPath|obsRes|obsNote/;
+const DIAG = /dashDiagClassify|DASH_DIAG_RANK|\.dOrigin|\.dPath|\.dQuery|\.dList|\.dListPath|\.dInitOP|\.dInitPath|obsRes|obsNote|dashDiagShape|dashDiagUnmatched|\.dShape/;
 const users = (re) => files.filter((f) => re.test(text[f]));
 
 // S4b: src/046 (Ebenen-Meldungen) nutzt die Diagnose-Stufe NUR, um den Text der Zuordnungs-Ebene zu wählen („anderer Server“,
@@ -46,4 +46,16 @@ check('Bindung (dashBindingFor) und Diagnose verwenden denselben Startzeitpunkt 
   /from: dashFromOf\(v\)/.test(body('060-quellen-zuordnung.js', 'dashBindingFor')) && /dashFromOf\(v\)/.test(body('280-diagnose.js', 'diagFrameSources')));
 // Auswahl/Angebote: keine Diagnose-Angabe in Quellenmodell, Registry, Auswahl, Menü, Hintergrund, Helfer-Kanal
 for (const f of files.filter((x) => /^(045|050|065|070|1\d\d)-/.test(x))) check('keine Diagnose-Stufe in ' + f, !DIAG.test(text[f]));
+check('dashDiagUnmatched nur in src/038 (Definition) und src/280 (Diagnose)', JSON.stringify(users(/dashDiagUnmatched/)) === JSON.stringify(['038-dash-manifest.js', '280-diagnose.js']) && !DIAG.test(body('038-dash-manifest.js', 'dashBindDecision')));
+{
+  // Form ohne Inhalt: kein Host, kein Name, keine Nummer, kein Token – auch bei ungewöhnlichen Zeichen
+  const f = new Function(body('038-dash-manifest.js', 'dashDiagShape') + body('038-dash-manifest.js', 'dashDiagUnmatched') + 'return { s: dashDiagShape, u: dashDiagUnmatched };')();
+  const secret = 'https://media7.example/geheim/9f8e7d6c5b4a39281706/Mein%20Film/chunk-3-4011.webm?token=abcXYZ&exp=1799999999';
+  const shape = f.s(secret);
+  check('Form einer Adresse: nur Zeichenart und Länge', shape === '/a6/h20/x11/a5-n1-n4.a4 ?2', shape);
+  const idx = { reps: [{ dOrigin: 'https://media7.example', dShape: '/a5-n1-n*.a4', times: new Map([['4011', 1]]) }] };
+  const u = f.u(idx, 'https://seite.example/m', [secret, secret.replace('4011', '7'), 'https://andere.example/x/' + 'k'.repeat(40), 'kaputt']);
+  check('Abrufe ohne Treffer: Zählung nach Server und Stückzeit, häufigste Form zuerst', u.n === 3 && u.tplHost === 2 && u.docHost === 0 && u.time === 1 && u.shapes.length === 3, u);
+  check('… darin weder Host noch Name, Nummer oder Token', !/media7|seite|andere|geheim|Mein|chunk|token|abcXYZ|4011|9f8e|1799|webm/.test(JSON.stringify(u) + shape), u);
+}
 console.log('ERGEBNIS: ' + passed + ' bestanden');

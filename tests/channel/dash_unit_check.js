@@ -70,7 +70,7 @@ function world(hooks) {
   const mem = { jobs: undefined };
   const sent = [];
   let n = 0, planNo = 0;
-  const helper = { jobs: new Map(), plans: new Map(), hooks: hooks || {}, dashCaps: true, ctx: false, alt: false, urlq: false, opts: OPTS };
+  const helper = { jobs: new Map(), plans: new Map(), hooks: hooks || {}, dashCaps: true, ctx: false, alt: false, urlq: false, webm: false, joint: false, opts: OPTS };
   const salted = (p, o) => crypto.createHash('sha256').update(p + o.id).digest('hex').slice(0, 24);
   const channel = {
     async download(op, a) {
@@ -100,7 +100,7 @@ function world(hooks) {
     },
     async status() {
       return Object.assign({ ok: true, v: 3, hls: { v: 1, profiles: ['ts-avc-aac'], opus: false, ctx: 1 } },
-        helper.dashCaps ? { dashdl: Object.assign({ v: 1, profiles: ['fmp4-avc-aac'], fp: 'kadri-dash-fp/1' }, helper.ctx ? { ctx: 1 } : {}, helper.alt ? { alt: 1 } : {}, helper.urlq ? { urlq: 1 } : {}) } : {});
+        helper.dashCaps ? { dashdl: Object.assign({ v: 1, profiles: ['fmp4-avc-aac'].concat(helper.webm ? ['webm-vp9-opus'] : []), fp: 'kadri-dash-fp/1' }, helper.joint ? { joint: 1 } : {}, helper.ctx ? { ctx: 1 } : {}, helper.alt ? { alt: 1 } : {}, helper.urlq ? { urlq: 1 } : {}) } : {});
     },
   };
   const storage = { get: async () => mem.jobs && JSON.parse(JSON.stringify(mem.jobs)), set: async (v) => { mem.jobs = JSON.parse(JSON.stringify(v)); } };
@@ -269,6 +269,20 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     check('Fähigkeit: dashUrlq true mit "urlq":1', (await w7.dl.capabilities()).dashUrlq === true);
     const w8 = world(); w8.helper.dashCaps = false; w8.helper.urlq = true;
     check('Fähigkeit: dashUrlq nie ohne dashdl', (await w8.dl.capabilities()).dashUrlq === false);
+    const webmCap = async (o) => { const x = world(); Object.assign(x.helper, o); return (await x.dl.capabilities()).dashWebm; };
+    check('Fähigkeit: dashWebm nur mit Profil webm-vp9-opus UND joint 1', await webmCap({ webm: true, joint: true }) === true && await webmCap({ webm: true }) === false
+      && await webmCap({ joint: true }) === false && await webmCap({ webm: true, joint: true, dashCaps: false }) === false);
+    // WebM-Optionen: nur VP9 + Opus mit container webm, Nummern nur beide zusammen; gemischte oder unbekannte Paare entfallen
+    const wx = world(), base = { height: 720, width: 1280, bandwidth: 900000, played: false };
+    wx.helper.opts = [
+      Object.assign({ id: 'a'.repeat(24), video: 'vp9', audio: 'opus', container: 'webm', vr: 0, ar: 3 }, base),
+      Object.assign({ id: 'b'.repeat(24), video: 'vp09.00.31.08', audio: 'opus', container: 'webm', vr: 0, ar: 4 }, base),
+      Object.assign({ id: 'c'.repeat(24), video: 'vp9', audio: 'opus' }, base), Object.assign({ id: 'd'.repeat(24), video: 'vp9', audio: 'mp4a.40.2', container: 'webm' }, base),
+      Object.assign({ id: 'e'.repeat(24), video: 'av01.0.05M.08', audio: 'opus', container: 'webm' }, base), Object.assign({ id: 'f'.repeat(24), video: 'avc1.4d401e', audio: 'opus' }, base),
+      Object.assign({ id: '9'.repeat(24), video: 'vp9', audio: 'opus', container: 'webm', vr: 1 }, base)];
+    const px = await wx.dl.dashPlan(URL1, FP, BIND);
+    check('Plan: WebM-Paare übernommen, gemischte/unbekannte entfallen, vr/ar nur zusammen', px.options.length === 3 && px.options.every((o) => o.container === 'webm' && o.audio === 'opus')
+      && px.options[1].vr === 0 && px.options[1].ar === 4 && px.options[2].vr === undefined, JSON.stringify(px.options));
     await w6.dl.dashPlan(URL1, FP, BIND, undefined, null, 'm:1');
     check('… dashplan mit alt gesendet (an den Helfer, der die Auswahl selbst prüft)', ops(w6, 'dashplan').length === 1 && ops(w6, 'dashplan')[0].a.alt === 'm:1', JSON.stringify(ops(w6, 'dashplan')));
     const w4 = world(); w4.helper.ctx = true;

@@ -349,6 +349,7 @@
               const ux = new URL(abs);
               if (ux.origin.indexOf(tok) < 0) { rep.dOrigin = ux.origin; rep.dPath = new RegExp('^' + dashEsc(ux.pathname).replace(tok, '(\\d{1,20})') + '$'); rep.dQuery = new RegExp('^' + dashEsc(ux.search).replace(tok, '(\\d{1,20})') + '$'); }
             } catch (e) {}
+            rep.dShape = dashDiagShape(abs, tok);
             rep.mode = hasNum ? 'number' : 'time';
             // (P0-B NO-GO B4: startNumber im Wertebereich des Helpers – bis 2^53−1; ungültig → nicht indiziert, nie stillschweigend 1)
             const sn = tplAttr(chain, 'startNumber');
@@ -456,6 +457,41 @@
       if (r.dList) { if (r.dList.has(o + p)) take('query'); else if (r.dListPath.has(p)) take('host'); }
     });
     return best;
+  }
+  // NUR DIAGNOSE: Form einer Adresse ohne ihren Inhalt – je Pfadteil Zeichenart und Länge (n Ziffern, h hexadezimal, a Buchstaben,
+  // x gemischt), getrennt wie in der Adresse; Query nur als Zahl der Parameter. mark: Ziffernmarke einer Vorlage (→ n*).
+  // Host, Namen, Nummern und Token kommen darin nicht vor. Beispiel: /a5/h32/a3-n5.a4 ?2
+  function dashDiagShape(href, mark) {
+    try {
+      const u = new URL(href);
+      const part = (s) => (s === '' ? '' : mark && s === mark ? 'n*' : (/^\d+$/.test(s) ? 'n' : /^(?=.*\d)[0-9a-f]+$/i.test(s) ? 'h' : /^[a-z]+$/i.test(s) ? 'a' : 'x') + Math.min(s.length, 999));
+      const path = u.pathname.split('/').slice(1, 13).map((seg) => { const p = seg.split(/([-_.~,;=!()])/).slice(0, 15); return p.map((s, i) => (i % 2 ? s : part(s))).join(''); }).join('/');
+      const n = u.search ? u.search.slice(1).split('&').filter((x) => x).length : 0;
+      return '/' + path + (n ? ' ?' + Math.min(n, 99) : '');
+    } catch (e) { return '?'; }
+  }
+  // NUR DIAGNOSE: Abrufe ohne strukturellen Treffer gegen ein MPD beschreiben – Formen (häufigste zuerst), Zahl der Abrufe vom
+  // Server der Vorlage bzw. des Manifests und solcher, die eine Stückzeit der Zeitleiste als Zahl enthalten (Hinweis auf
+  // umgeschriebene Adressen). Fließt nie in dashHit/dashBindDecision ein.
+  function dashDiagUnmatched(index, docUrl, keys) {
+    const reps = ((index && index.reps) || []), out = { n: 0, tplHost: 0, docHost: 0, time: 0, shapes: [], tpl: [] };
+    let doc = '';
+    try { doc = new URL(docUrl).origin; } catch (e) { doc = ''; }
+    const origins = new Set(reps.map((r) => r.dOrigin).filter(Boolean)), seen = new Map();
+    (keys || []).slice(0, 60).forEach((k) => {
+      let u;
+      try { u = new URL(k); } catch (e) { return; }
+      out.n++;
+      if (origins.has(u.origin)) out.tplHost++;
+      if (u.origin === doc) out.docHost++;
+      const nums = ((u.pathname + u.search).match(/\d{3,16}/g) || []).slice(0, 24).map((x) => String(Number(x)));
+      if (nums.some((x) => reps.some((r) => r.times && r.times.has(x)))) out.time++;
+      const s = dashDiagShape(k);
+      seen.set(s, (seen.get(s) || 0) + 1);
+    });
+    out.shapes = Array.from(seen).sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0] + ' ×' + x[1]);
+    out.tpl = Array.from(new Set(reps.map((r) => r.dShape).filter(Boolean))).slice(0, 2);
+    return out;
   }
   // Reine Entscheidung „ist dieses Manifest an das laufende Video gebunden?“ – nur aus beobachteten Stückabrufen.
   // c = { manifests: [{ key, hits: [{ rep, idx, t }], duration, checkable }], from, now, video: { duration, othersPlaying } }

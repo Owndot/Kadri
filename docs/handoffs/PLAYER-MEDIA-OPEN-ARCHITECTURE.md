@@ -394,3 +394,30 @@ wird so benutzt, wie sie ist; Kadri und die App geben sich nicht als etwas ander
 - **P4-Paket:** Erweiterung zweimal gebaut und bytegleich, Kanal 74/74, Download-Kette 44/44. Neue P4-APK 1.0.22 mit Wegwerfschlüssel, Paketprüfung bestanden,
   Installation und Start auf dem Emulator (Android 14).
 - **Nicht geprüft:** die gemeldete Seite, Facebook selbst, Vivaldi, Android 17, das S26 Ultra.
+
+## Dreizehnte Rückmeldung: DASH-Stream (VP9/Opus) lässt sich nicht speichern (Arbeitsstand nach 1.12.31)
+
+**Befund.** Diagnose aus einem eingebetteten Fenster: DASH-VOD, 3 × VP9 und 10 × Opus in WebM, `$Time$`-Zeitleiste, kein Schutz
+angegeben, Meldung „Kein speicherbarer Download-Plan“ (`E2/no-plan`, Vorprüfung `timeline-overlap`).
+
+| Hindernis | Art | Stand |
+|---|---|---|
+| Stückzeiten einzeln gerundet, Einträge überlappen sich minimal | eigene Prüfregel zu streng | Fugen bis 1/15 s angenommen, größere weiter abgelehnt |
+| VP9/Opus in WebM | Helfer-App speicherte DASH nur als H.264/AAC in MP4 | Helfer-App speichert WebM, gleiche Vorprüfung in Kadri |
+| Passen die Abrufe der Seite zu den Adressen im Manifest? | erst mit gültigem Plan prüfbar | offen, nur auf der echten Seite zu sehen |
+| **DASH-Download im Produkt** | **Freigabesperre P0-A (A1/A2), bewusst gesetzt** | **unverändert geschlossen** |
+
+Mit den ersten beiden Änderungen ist der Stream planbar. Ein Download wird trotzdem **nicht** angeboten: Auch eine passende
+Stückfolge belegt nur Abrufe im Fenster, nicht die Wiedergabe in genau diesem Video (`P0-SANIERUNGSPLAN-SOL.md`, P0-C).
+`channel/channel-service.js`, `src/045-media-source.js` und `src/065-media-registry.js` sind unverändert.
+
+**Anzeige und Diagnose.** Scheitert schon der Plan, nennt die Meldung jetzt den Grund der Vorprüfung (Format, Schutz,
+widersprüchliches Manifest) statt nur „keine Zuordnung“. Die Diagnose beschreibt Abrufe ohne Treffer mit ihrer Form
+(Zeichenart und Länge je Pfadteil), der Zahl vom Server der Vorlage bzw. des Manifests und der Zahl mit einer bekannten Stückzeit.
+Adresse, Host, Namen und Nummern erscheinen nicht. Die Angaben fließen in keine Entscheidung ein.
+
+**Verworfen.** Bindung nur über Zeiten, gelockerter Adressvergleich, Mitlesen von Antworten oder Code in fremden Workern.
+
+**Nachweis.** 126 gemeinsame Vektoren und alle Fingerabdrücke gleich in Kadri und Helfer-App (`test_dash_gate.py` 139/139).
+`test_dash_dl.py` 29/29, `test_dash_wrong_video.py` 25/25, `test_dash_bind.py` 32/32, `test_dash_msg.py` 23/23, S4a-Matrix
+für h1, h2, h3, e3 und a1 44/44. Fall h1 (VP9/Opus in WebM) ist jetzt Kandidat ohne Angebot. Keine neue Version, kein Testpaket.

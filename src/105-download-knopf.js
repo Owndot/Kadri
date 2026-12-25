@@ -36,7 +36,7 @@
   // ---------- S3c: DASH-Streams (gemeinsam für Webseitenknopf und Player) ----------
   // Ein Angebot verlangt eine bestätigte Elementzuordnung, die selectDashStreams unter P0-A nicht liefert.
   // Nach erfolgter Zuordnung wären Fingerabdruck und S3-Vorprüfung erforderlich (src/039: fMP4/H.264 mit
-  // AAC-LC, statisch, eine Periode, ohne ContentProtection) und der Helfer meldet die Fähigkeit "dashdl" (caps.dash).
+  // AAC-LC oder WebM/VP9 mit Opus, statisch, eine Periode, ohne ContentProtection) und der Helfer meldet die Fähigkeit "dashdl" (caps.dash).
   // Ergebnis: { x, offer } – sonst { reason } (fester Hinweistext) oder null (kein gebundenes DASH-Manifest).
   function dashOfferFor(list, from, caps) {
     // (S3g: je Grund zusätzlich ein fester Code für die anonyme Diagnose – die Entscheidung selbst ist unverändert)
@@ -58,6 +58,8 @@
     if (offer.urlq && caps && caps.reachable && caps.dash && !caps.dashUrlq) return { reason: 'diese Helfer-App-Version kennt keine Adressparameter aus dem Manifest', code: 'helper-no-urlq' };
     if (offer.error || !offer.fp) return { reason: 'Manifest nicht prüfbar', code: 'manifest-unchecked' };
     if (!offer.gate || !offer.gate.ok) return { reason: dashGateText(offer.gate && offer.gate.reason), code: dashGateCode(offer.gate && offer.gate.reason) };
+    // WebM (VP9/Opus) oder nur mit geglätteten Rundungsfugen speicherbar: ein älterer Helfer würde den Plan ablehnen
+    if (offer.gate.needs && caps && caps.reachable && caps.dash && !caps.dashWebm) return { reason: 'diese Helfer-App-Version speichert dieses Format noch nicht – App aktualisieren', code: 'helper-no-webm' };
     return { x: x, sel: sel, offer: offer };
   }
   const DASH_GATE_CODES = ['dash-live', 'dash-protected', 'dash-multiperiod', 'dash-codec', 'dash-audio-codec', 'dash-no-audio', 'dash-no-video',
@@ -65,8 +67,8 @@
   const dashGateCode = (r) => (DASH_GATE_CODES.indexOf(r) >= 0 ? r : 'dash-unsupported');
   function dashGateText(r) {
     return ({ 'dash-live': 'Live-Stream – nicht speicherbar', 'dash-protected': 'geschützt (DRM) – nicht speicherbar',
-      'dash-multiperiod': 'mehrere Abschnitte (Perioden) – nicht unterstützt', 'dash-codec': 'Format nicht unterstützt (nur H.264 mit AAC)',
-      'dash-audio-codec': 'Tonformat nicht unterstützt (nur AAC-LC)', 'dash-no-audio': 'ohne Ton – nicht speicherbar',
+      'dash-multiperiod': 'mehrere Abschnitte (Perioden) – nicht unterstützt', 'dash-codec': 'Format nicht unterstützt (nur H.264 mit AAC oder VP9 mit Opus)',
+      'dash-audio-codec': 'Tonformat nicht unterstützt (nur AAC-LC oder Opus)', 'dash-no-audio': 'ohne Ton – nicht speicherbar',
       'dash-no-video': 'kein Video', 'dash-addressing': 'Stream-Form nicht unterstützt', 'dash-duration-unknown': 'Länge unbekannt – nicht speicherbar',
       'dash-duration-limit': 'zu lang (über 48 h)', 'dash-coverage': 'Manifest widersprüchlich (Länge der Spuren)',
       'dash-timeline': 'Manifest widersprüchlich (Zeitleiste)', 'dash-limit': 'zu viele Stücke oder zu groß',
@@ -74,7 +76,8 @@
       'dash-urlparam': 'Adressparameter des Manifests (UrlQueryInfo) in dieser Form nicht unterstützt' })[r] || 'Stream-Form nicht unterstützt';
   }
   // Optionen des Helfers den Darstellungen des eigenen Modells zuordnen: Höhe, Breite, Sprache und Summe der Bandbreiten
-  // (Video + Ton) müssen GENAU ein Paar ergeben – sonst ist die Option nicht eindeutig zuordenbar und entfällt. Der Ton wird
+  // (Video + Ton) müssen GENAU ein Paar ergeben – sonst ist die Option nicht eindeutig zuordenbar und entfällt. Ein neuerer Helfer
+  // nennt dazu die Nummern der Darstellungen (vr/ar, derselbe Abdruck = dieselbe Zählung); die Angaben müssen trotzdem passen. Der Ton wird
   // immer sichtbar benannt (Sprache bzw. „Tonspur n“, wenn es mehrere gibt) – keine stillschweigende Wahl einer Spur.
   function dashOptionItems(plan, gate) {
     const audio = gate.audio;
@@ -84,15 +87,18 @@
       return n || a.lang || '';
     };
     const audioLabel = (a) => {
-      const k = audio.indexOf(a), same = audio.filter((b) => b.lang === a.lang).length;
+      const k = audio.indexOf(a), alike = audio.filter((b) => b.lang === a.lang), same = alike.length;
+      // gleich benannte Spuren mit verschiedener Bitrate: sie steht dabei (sonst nur die Nummer)
+      const rate = same > 1 && alike.some((b) => b.bandwidth !== a.bandwidth) ? ' · ' + Math.round(a.bandwidth / 1000) + ' kbit/s' : '';
       if (audio.length === 1) return tr('Ton') + ': ' + (name(a) || tr('Sprache nicht angegeben'));
-      return tr('Ton') + ': ' + (name(a) ? name(a) + (same > 1 ? ' · ' + tr('Tonspur') + ' ' + (k + 1) : '') : tr('Tonspur') + ' ' + (k + 1) + ' (' + tr('Sprache nicht angegeben') + ')');
+      return tr('Ton') + ': ' + (name(a) ? name(a) + (same > 1 ? ' · ' + tr('Tonspur') + ' ' + (k + 1) : '') : tr('Tonspur') + ' ' + (k + 1) + ' (' + tr('Sprache nicht angegeben') + ')') + rate;
     };
     const out = [];
     plan.options.forEach((o) => {
       const pairs = [];
       gate.video.forEach((v) => audio.forEach((a) => {
-        if (v.height === o.height && v.width === o.width && a.lang === o.lang && v.bandwidth + a.bandwidth === o.bandwidth) pairs.push({ v, a });
+        if (v.height === o.height && v.width === o.width && a.lang === o.lang && v.bandwidth + a.bandwidth === o.bandwidth
+          && (o.vr === undefined || (v.index === o.vr && a.index === o.ar))) pairs.push({ v, a });
       }));
       if (pairs.length !== 1) return;
       out.push({ o: o, v: pairs[0].v, a: pairs[0].a, label: (o.height ? o.height + 'p' : tr('Qualität unbekannt')) + ' · ' + audioLabel(pairs[0].a) });

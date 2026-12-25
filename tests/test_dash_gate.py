@@ -13,8 +13,8 @@ SRC = rd('src', '038-dash-manifest.js') + '\n' + rd('src', '039-dash-fingerprint
 DOC = 'https://media.example/s4b5/manifest.mpd'
 rows = [l.rstrip('\n').split('\t') for l in open(os.path.join(G, 'gate-v1-vectors.tsv'), encoding='utf-8') if l.strip() and not l.startswith('#')]
 head, rows = rows[0], [dict(zip(rows[0], r)) for r in rows[1:]]
-check('dash-gate/1: %d Vektoren über %d Fixtures, jede Fixture mindestens einmal' % (len(rows), len({r['datei'] for r in rows})), len(rows) == 109
-      and {r['datei'] for r in rows} == {f for f in os.listdir(G) if f.endswith('.mpd')} and len({r['datei'] for r in rows}) == 94, len(rows))
+check('dash-gate/1: %d Vektoren über %d Fixtures, jede Fixture mindestens einmal' % (len(rows), len({r['datei'] for r in rows})), len(rows) == 126
+      and {r['datei'] for r in rows} == {f for f in os.listdir(G) if f.endswith('.mpd')} and len({r['datei'] for r in rows}) == 111, len(rows))
 # S4b-8: Dokumentadresse je Vektor (Query der endgültigen MPD-Adresse, Spalte dok)
 docOf = lambda r: DOC + ('' if r['dok'] == '-' else r['dok'])
 bad = [r['datei'] for r in rows if hashlib.sha256(open(os.path.join(G, r['datei']), 'rb').read()).hexdigest() != r['sha256']]
