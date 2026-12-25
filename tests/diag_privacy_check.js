@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../src/280-diagnose.js'), 'utf8');
-const ctx = vm.createContext({ URL, addEventListener() {} });
+const ctx = vm.createContext({ URL, IS_KADRI: false, addEventListener() {} });
 vm.runInContext('(function () {\n' + source.replace(/\}\)\(\);\s*$/, `
   globalThis.t = { diag, diagUrl, urlTail, diagAnon, videoReport, typeShort };
 })();`), ctx);

@@ -81,6 +81,8 @@ def instrumented_source():
 
 SETUP = r'''({scenario, enabled, source}) => {
   const RealHls = Hls; window.probes=[];window.loads=[];
+  // Data saver: the player skips its idle preview pictures (their timing varies); all other requests must stay identical.
+  Object.defineProperty(navigator,'connection',{configurable:true,get:()=>({saveData:true})});
   window.Hls = class extends RealHls {
     constructor(config) {
       let capture;
