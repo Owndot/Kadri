@@ -5,6 +5,8 @@ L  Spulsperre: Der Server lehnt Kadri ab, der Browser darf laden (Direktmodus). 
 T  Tippen: Finger liegt auf, während Kadri die Bedienung umbaut; danach muss jeder Tipp die Leisten zeigen und ausblenden
 N  Längenanzeige: „Live“ nur bei echten Live-Streams, nie während des Ladens (Rückmeldung zu 1.12.21)
 V  Vorschaubilder an nie gesehenen Stellen; Bildinhalt geprüft (der Prüffilm trägt je Abschnitt eine eigene Farbe)
+S  Ziehen auf der Leiste: Das Video läuft überall einfach weiter (eigener Player, beim Laden, Direktmodus, gespiegelt), nur das
+   kleine Bild zeigt die Fingerstelle; ein einziger Sprung beim Loslassen, keiner beim Abbrechen (Rückmeldung zu 1.12.29)
 Testbau, echte Berührungen (CDP). Medienserver auf fremder Origin mit Laufzeit LAT."""
 import http.server, os, subprocess, tempfile, threading, time
 from pathlib import Path
@@ -17,7 +19,7 @@ SITE = 'http://www.kadri-a.test:%d' % PORT
 CDN = 'http://cdn.kadri-b.test:%d' % PORT
 LAT = float(os.environ.get('TOUCH_LAT', '0.15'))
 ONLY = set(x for x in os.environ.get('TOUCH_ONLY', '').split(',') if x)
-TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v3'
+TMP = Path(tempfile.gettempdir()) / 'kadri-touch-v4'
 LOG = []
 WORKER = [None]
 SINCE = [0]
@@ -50,6 +52,7 @@ def make():
     ff('-i', f, '-vf', 'noise=alls=22:allf=t', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '16', '-g', '48', '-c:a', 'copy', '-movflags', '+faststart', str(TMP / 'big.mp4'))
     ff('-i', str(TMP / 'big.mp4'), '-c', 'copy', str(TMP / 'tail.mp4'))
     ff('-i', f, '-c', 'copy', '-f', 'hls', '-hls_time', '4', '-hls_playlist_type', 'vod', '-hls_flags', 'single_file', '-hls_segment_filename', str(TMP / 'all.ts'), str(TMP / 'one.m3u8'))
+    ff('-i', f, '-c:v', 'copy', '-c:a', 'libmp3lame', '-movflags', '+faststart', str(TMP / 'mp3.mp4'))
     (TMP / 'fertig').touch()
 
 
@@ -75,6 +78,7 @@ CASES = {
     'redirhls': ('x.m3u8', True, '', ''), 'redirbyte': ('one.m3u8', True, '', ''), 'byteno': ('one.m3u8', True, '', ''), 'redirok': ('big.mp4', False, '', ''), 'redirtailok': ('tail.mp4', False, '', ''),
     'mp4': ('f.mp4', False, '', ''), 'frag': ('frag.mp4', False, '', ''), 'webm': ('f.webm', False, '', ''), 'hls': ('x.m3u8', False, '', ''),
     'taps': ('f.mp4', False, '', ''),
+    'mp3ton': ('mp3.mp4', False, '', ''),   # lesbar, aber der Ton (MP3) geht nur beim Browser selbst: Direktmodus
     # Kadri bekommt die ersten Antworten spät: Bedienung in der Ladephase
     'slowmp4': ('big.mp4', False, '', ''), 'slowhls': ('x.m3u8', False, '', ''), 'slowno': ('big.mp4', True, '', ''),
     # Seite spielt über MediaSource mit bekannter Länge: Kadri spiegelt sie (wie Facebook)
@@ -191,6 +195,16 @@ def begin(ctx, name):
 def color_ok(rgb, t):
     c = COLORS[min(11, int(t // 10))]; want = [int(c[i:i + 2], 16) for i in (0, 2, 4)]
     return isinstance(rgb, list) and all(abs(a - b) < 45 for a, b in zip(rgb, want))
+
+
+def shown_rgb(pg):   # Farbe des kleinen Bildes, wie sie wirklich zu sehen ist (die Bildfläche selbst ist nach fremden Bildern nicht lesbar)
+    from PIL import Image
+    import io
+    b = pg.evaluate("() => { const r = document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vprev canvas').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+    if b[2] < 20:
+        return None
+    im = Image.open(io.BytesIO(pg.screenshot())).convert('RGB'); k = im.size[0] / pg.evaluate('() => innerWidth'); x, y = (b[0] + b[2] / 2) * k, (b[1] + b[3] / 2) * k
+    return list(im.crop((int(x) - 4, int(y) - 4, int(x) + 4, int(y) + 4)).resize((1, 1), Image.BOX).getpixel((0, 0)))
 
 
 def diagnosis(ctx, pg, name):   # nach dem Schließen: Der Grund steht in der Diagnose, Adressen nicht
@@ -482,7 +496,9 @@ def waiting(ctx, name):   # N  Tipp auf Kadris Knopf, bevor die Seite selbst etw
             f.ev('touchStart', X(4), y)
             for i in range(1, 9):
                 f.ev('touchMove', X(4 + 81 * i / 8), y); time.sleep(0.03)
-            img = until(lambda: 'img' in st(pg)['prev']['cls'].split() and abs(st(pg)['prev']['t'] - 85) < 6, 6); s = st(pg)['prev']; f.ev('touchEnd')
+            img = until(lambda: 'img' in st(pg)['prev']['cls'].split() and abs(st(pg)['prev']['t'] - 85) < 6, 6 if not st(pg)['direct'] else 0.5); s = st(pg)['prev']; f.ev('touchEnd')
+            if st(pg)['direct']:   # der Server weist Kadri ab: nur die Zeit
+                img = not img and 'timeonly' in s['cls'].split()
             check(lab + 'Vorschau beim ersten Ziehen und Sprung', img and until(lambda: 83 < T() < 95, 5), (s, T()))
         if not limited:   # ganz an den Anfang: Dort muss es genauso weiterlaufen (Lader darf nicht hängen)
             show_ctl(pg); x0, x1, y = bar_box(pg); n = len(LOG); f.ev('touchStart', x0 + (x1 - x0) * .7, y)
@@ -497,28 +513,67 @@ def waiting(ctx, name):   # N  Tipp auf Kadris Knopf, bevor die Seite selbst etw
         pg.close()
 
 
-def resting(ctx, name):   # R  Finger ruht auf der Leiste: das mitspringende Bild steht, danach läuft es weiter · Tempo · Schließen
+COUNT = """() => { const k = document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vv'); window.kn = { v: [], k: [] };
+ v.addEventListener('seeking', () => kn.v.push(+v.currentTime.toFixed(1))); k.addEventListener('seeking', () => kn.k.push(+k.currentTime.toFixed(1))); v.addEventListener('pause', () => kn.v.push('pause')); }"""
+
+
+def scrub(ctx, name, how):   # S  Das Video läuft beim Ziehen weiter, gesprungen wird einmal beim Loslassen
+    SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); lab = 'S %s %s: ' % (name, how); early_ = name.startswith('slow'); S = lambda: pg.evaluate(STATE)
+    mode = lambda: st(pg)['direct'] or ('spiegel' if name == 'capmse' else 'eigen')
+    pic = lambda s: s['vt'] if s['direct'] or s['up'] or s['rs'] < 1 or name == 'capmse' else s['own']   # Stelle des sichtbaren Bildes
+    try:
+        if early_:
+            time.sleep(0.4)
+        else:
+            until(lambda: name == 'capmse' or st(pg)['direct'] or st(pg)['rs'] > 2 and not st(pg)['up'], 25); time.sleep(2)
+        show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
+        s0 = st(pg); pg.evaluate(COUNT); t0 = time.time(); a = pic(s0); seen = []
+        f.ev('touchStart', X(4), y)
+        for t in (20, 40, 60, 85):
+            f.ev('touchMove', X(t), y); time.sleep(0.25); s = st(pg); seen.append((t, round(pic(s), 1), s['prev']['cls'], s['prev']['t']))
+        rest = time.time() + (1.2 if name != 'slowmp4' else 6)   # (beim Laden: bis die eigene Kopie übernommen hat)
+        while time.time() < rest:
+            time.sleep(0.15); s = st(pg); seen.append((85, round(pic(s), 1), s['prev']['cls'], s['prev']['t']))
+        b = pic(st(pg)); dt = time.time() - t0; n = pg.evaluate('() => JSON.parse(JSON.stringify(kn))')
+        check(lab + 'Video läuft beim Ziehen weiter', dt * 0.75 - 0.4 < b - a < dt + 1.5 and max(x[1] for x in seen) < 30, dict(modus=mode(), von=a, bis=b, zeit=round(dt, 1), seen=seen[:6]))
+        far = [x for x in n['v'] + n['k'] if x == 'pause' or x > 30]
+        check(lab + 'kein Sprung zur Fingerstelle, keine Pause, solange der Finger liegt', not [x for x in far if x != 'pause' or not early_], n)   # (beim Übernehmen hält Kadri das Seitenbild an)
+        last = seen[-1]; img = 'img' in last[2].split() and 'noimg' not in last[2].split()
+        if name in ('plain', 'capmse', 'slowno'):   # hier kennt nur die Seite die Datei: ehrlich nur die Zeit, kein Bild von anderswo
+            waits = early_ and 'stale' in last[2].split() and not st(pg)['direct']   # (Kadri versucht es noch: das letzte Bild steht abgedunkelt)
+            check(lab + 'ohne lesbare Datei nur die Zeit, kein falsches Bild', (not img or waits) and pg.evaluate("() => document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vprev').classList.contains('on')"), last)
+        else:
+            check(lab + 'kleines Bild zeigt die Fingerstelle', img and abs(last[3] - 85) < 5.1 and color_ok(shown_rgb(pg), last[3]), (last, shown_rgb(pg)))
+        if how == 'ab':   # Abbrechen: Finger weit nach oben
+            for i in range(1, 8):
+                f.ev('touchMove', X(85), y - 30 * i); time.sleep(0.03)
+            c = pic(st(pg)); f.ev('touchEnd'); time.sleep(1); n = pg.evaluate('() => kn'); d = pic(st(pg))
+            check(lab + 'Abbrechen: läuft unberührt weiter, kein Sprung', 0.5 < d - c < 2 and not [x for x in n['v'] + n['k'] if x != 'pause' and x > 30], (c, d, n)); return
+        k = len(n['v']) + len(n['k']); f.ev('touchEnd')
+        ok = until(lambda: 84 < pic(st(pg)) < 95, 8); time.sleep(1.2); n = pg.evaluate('() => kn'); jumps = [x for x in n['v'] + n['k'] if x != 'pause' and x > 30]
+        check(lab + 'Loslassen: springt einmal und läuft weiter', ok and 85.3 < pic(st(pg)) < 97 and len(jumps) == 1, (pic(st(pg)), n))
+    finally:
+        pg.close()
+
+
+def resting(ctx, name):   # R  Wischen übers Video, Finger ruht: das mitspringende Bild steht, danach läuft es weiter · Tempo · Schließen
     SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); lab = 'R %s: ' % name; S = lambda: pg.evaluate(STATE)
     try:
-        if name in ('plain', 'capmse'):
-            time.sleep(1.5)
-        else:
-            time.sleep(0.4)
-        show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
-        f.ev('touchStart', X(4), y)
-        for i in range(1, 9):
-            f.ev('touchMove', X(4 + 81 * i / 8), y); time.sleep(0.03)
-        until(lambda: abs(S()['t'] - 85) < 1.5, 3); time.sleep(0.3); a = S(); time.sleep(0.6); b = S()
-        check(lab + 'Bild steht unter dem ruhenden Finger', a['vp'] and abs(b['t'] - a['t']) < 0.05 and 83 < a['t'] < 87, (a, b))
+        time.sleep(1.5 if name in ('plain', 'capmse') else 0.4)
+        vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); f.ev('touchStart', vw * .15, vh * .3); s0 = S()['t']
+        for i in range(1, 15):
+            f.ev('touchMove', vw * (.15 + .05 * i), vh * .3); time.sleep(0.03)
+        until(lambda: abs(S()['t'] - s0 - 63) < 3, 3); time.sleep(0.4); a = S(); time.sleep(0.6); b = S()
+        check(lab + 'Bild steht unter dem ruhenden Finger', a['vp'] and abs(b['t'] - a['t']) < 0.05 and abs(a['t'] - s0 - 63) < 4, (s0, a, b))
         f.ev('touchEnd'); pos = lambda: max(S()['t'], st(pg)['own'] if name != 'capmse' else 0); p0 = pos()
-        check(lab + 'läuft nach dem Loslassen von selbst weiter', until(lambda: pos() > max(p0, 85) + 0.8, 12) and pos() < 98, (p0, pos()))
+        check(lab + 'läuft nach dem Loslassen von selbst weiter', until(lambda: pos() > max(p0, a['t']) + 0.8, 12) and pos() < a['t'] + 13, (p0, pos()))
         if name in ('plain', 'capmse'):   # langes Drücken: schneller; Schließen gibt der Seite ihr Tempo zurück
-            vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S()['vr']
+            time.sleep(0.5); f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S()['vr']
             show_ctl(pg); pg.evaluate("() => document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vp button[aria-label=Schließen]').click()"); f.ev('touchEnd'); time.sleep(1); e = S()
             check(lab + 'Tempo wirkt und gilt nach dem Schließen nicht mehr auf der Seite', fast > 1 and e['vr'] == 1, (fast, e))
         else:
             pg.close(); SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); time.sleep(0.3)
-            vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); r0 = st(pg)['rs']; f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S(); r1 = st(pg)['rs']; f.ev('touchEnd'); time.sleep(0.2)
+            r0 = st(pg)['rs']; f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S(); r1 = st(pg)['rs']; f.ev('touchEnd'); time.sleep(0.2)
             check(lab + 'langes Drücken wirkt auch beim Laden', r1 == 0 and fast['vr'] > 1 and S()['vr'] == 1, (r0, r1, fast, S()))
     finally:
         pg.close()
@@ -530,7 +585,7 @@ KNOB = "() => +document.querySelector('[data-kadri-test]').shadowRoot.querySelec
 def thumbs(ctx, name):
     pg = begin(ctx, name); f = Finger(ctx, pg)
     try:
-        direct = CASES[name][1]
+        direct = name == 'mp3ton'
         until(lambda: (st(pg)['direct'] if direct else st(pg)['rs'] > 2 and not st(pg)['up']), 25); time.sleep(1.5)
         show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
         if name == 'mp4':   # kurzer Tipp in den geladenen Teil: höchstens das Raster im Hintergrund (ein Bild nach dem anderen, wenige KB)
@@ -540,20 +595,19 @@ def thumbs(ctx, name):
         for t in (25, 65, 105, 45):
             f.ev('touchMove', X(t), y); t0 = time.time()
             if direct:
-                ok = until(lambda: abs(st(pg)['vt'] - t) < 3, 4)
+                ok = until(lambda: abs(st(pg)['prev']['t'] - t) < 5.1 and 'noimg' not in st(pg)['prev']['cls'], 4); time.sleep(0.15); ok = ok and color_ok(shown_rgb(pg), st(pg)['prev']['t'])
             else:
                 ok = until(lambda: 'noimg' not in st(pg)['prev']['cls'] and st(pg)['prev']['rgb'] and color_ok(st(pg)['prev']['rgb'], st(pg)['prev']['t']) and abs(st(pg)['prev']['t'] - t) < 5.1, 4)
-            s = st(pg); res.append((t, ok, int((time.time() - t0) * 1000), s['prev'] if not direct else s['vt']))
+            s = st(pg); res.append((t, ok, int((time.time() - t0) * 1000), s['prev']))
         if os.environ.get('TOUCH_SHOT'):
             pg.screenshot(path=os.environ['TOUCH_SHOT'])
-        main = st(pg)['own']; f.ev('touchEnd')
+        pos = lambda: st(pg)['vt' if direct else 'own']; main = pos(); f.ev('touchEnd')
         reqs = [e for e in LOG[n0:] if e['name'] == name and not e['native']]
         size = sum(int(e['range'][6:].split('-')[1]) - int(e['range'][6:].split('-')[0]) + 1 for e in reqs if e['range'])
         print('MESSUNG %s: %s, Abrufe %d, %d KB' % (name, [(r[0], r[2]) for r in res], len(reqs), size // 1024))
         check('V %s: richtiges Bild an jeder nie gesehenen Stelle' % name, all(r[1] for r in res), res)
-        if not direct:
-            check('V %s: der Film selbst springt beim Ziehen nicht' % name, main < 40, main)
-            check('V %s: nach dem Loslassen spielt der Film an der neuen Stelle' % name, until(lambda: st(pg)['own'] > 46 and st(pg)['rs'] > 2, 8), st(pg)['own'])
+        check('V %s: der Film selbst springt beim Ziehen nicht' % name, main < 40, main)
+        check('V %s: nach dem Loslassen spielt der Film an der neuen Stelle' % name, until(lambda: 46 < pos() < 60, 8), pos())
         check('V %s: keine Cookies' % name, not any(e['cookie'] for e in reqs))
     finally:
         pg.close()
@@ -576,7 +630,7 @@ with sync_playwright() as p:
     for n, a in (('slowmp4', 'tipp'), ('slowmp4', 'zug'), ('slowmp4', 'halten'), ('slowmp4', 'vor'), ('slowmp4', 'pause'), ('slowmp4', 'wisch'), ('slowmp4', 'zu'), ('slowhls', 'zug'), ('slowhls', 'halten'), ('slowhls', 'zu'), ('slowno', 'zug'), ('slowno', 'halten')):
         if not ONLY or n in ONLY or n + a in ONLY:
             early(ctx, n, a)
-    for n in ('mp4', 'frag', 'webm', 'hls', 'slowmp4', 'slowhls', 'slowno', 'redirok', 'plain', 'capmse'):
+    for n in ('mp4', 'frag', 'webm', 'hls', 'slowmp4', 'slowhls', 'redirok', 'mp3ton'):
         if not ONLY or 'E' + n in ONLY:
             firstview(ctx, n)
     for n, hold in (('mp4', 0), ('hls', 0), ('slowmp4', 0), ('slowmp4', 1), ('slowno', 0), ('plain', 0), ('slowbyte', 0), ('capmse', 0)):
@@ -588,11 +642,14 @@ with sync_playwright() as p:
     for n in ('slowmp4', 'slowno', 'plain', 'capmse'):
         if not ONLY or 'R' + n in ONLY:
             resting(ctx, n)
+    for n, how in (('mp4', 'los'), ('mp4', 'ab'), ('hls', 'los'), ('slowmp4', 'los'), ('slowhls', 'los'), ('slowno', 'los'), ('plain', 'los'), ('plain', 'ab'), ('mp3ton', 'los'), ('capmse', 'los'), ('capmse', 'ab')):
+        if not ONLY or 'S' + n in ONLY or 'S' + n + how in ONLY:
+            scrub(ctx, n, how)
     for n in ('lenmp4', 'lenhls', 'lenlive', 'lenmse', 'lenmselive'):
         if not ONLY or n in ONLY:
             length(ctx, n)
-    for n in ('mp4', 'frag', 'webm', 'hls', 'redirok', 'redirtailok', 'direct'):
+    for n in ('mp4', 'frag', 'webm', 'hls', 'redirok', 'redirtailok', 'mp3ton'):
         if not ONLY or n in ONLY:
-            thumbs(ctx, 'plain' if n == 'direct' else n)
+            thumbs(ctx, n)
     ctx.close()
 done()

@@ -90,11 +90,8 @@ def run(pg):
         return { mirror: !!v.srcObject, src: v.currentSrc || "", dur: Math.round(v.duration), pip: b ? getComputedStyle(b).display !== "none" : false, vnopip: v.disablePictureInPicture }; }''' % R)
 
 # Spulen auf der Leiste: Leiste festhalten und ziehen, dann schauen, ob die Vorschau ein Bild hat (oder nur die Zeit).
-# Gespiegelt springt das Video der Seite selbst mit; die kleine Vorschau ist eine Kopie davon. Ein Bild gilt nur, wenn es
-# genau das des laufenden Videos ist (Pixelvergleich mit dem Element der Seite) und Kadri dafür keine Datei geholt hat.
-SAME = '''() => { const r = %s, c = r.querySelector(".vprev canvas"), v = document.getElementById("v");
-  const px = (s) => { const k = document.createElement("canvas"); k.width = 32; k.height = 18; const g = k.getContext("2d"); g.drawImage(s, 0, 0, 32, 18); return g.getImageData(0, 0, 32, 18).data; };
-  const a = px(c), b = px(v); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return [+(d / a.length).toFixed(1), v.currentTime, v.paused]; }''' % R
+# Das Video der Seite läuft dabei einfach weiter (seit 1.12.30 überall). Bilder kommen nur aus einer Datei desselben Videos
+# (test_fb_preview.py); gibt es keine, steht dort nur die Zeit – nie ein Bild von anderswo.
 POS = '() => { const v = document.getElementById("v"); return [v.currentTime, v.paused]; }'
 # Welche Stelle des Reels zeigt das Vorschaubild? Ein zweites Element mit denselben Daten der Testseite (nicht Kadri) spielt
 # jede halbe Sekunde ab; am ähnlichsten muss die Fingerstelle sein (Vorschau bis 1 s daneben erlaubt).
@@ -108,16 +105,16 @@ WHERE = '''async () => { const r = %s, c = r.querySelector(".vprev canvas");
 def scrub_img(pg, cmp=True):
     pg.evaluate('() => %s.querySelector(".vp").classList.add("ctl")' % R); time.sleep(0.3)
     x, y, w = pg.evaluate('() => { const r = %s.querySelector(".vbar").getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; }' % R)
-    t0 = pg.evaluate(POS)[0]; pg.mouse.move(x + 0.1 * w, y); pg.mouse.down(); pg.mouse.move(x + 0.5 * w, y, steps=4)
+    t0 = pg.evaluate(POS)[0]; w0 = time.time(); pg.mouse.move(x + 0.1 * w, y); pg.mouse.down(); pg.mouse.move(x + 0.5 * w, y, steps=4)
     img = False; same = None; n0 = len(state.get('files', []))
     for i in range(30):
         time.sleep(0.2); pg.mouse.move(x + (0.5 + 0.004 * (i % 2)) * w, y)
         img = pg.evaluate('() => { const p = %s.querySelector(".vprev"); return p.classList.contains("on") && p.classList.contains("img") && !p.classList.contains("stale"); }' % R)   # (abgedunkelt = noch das vorige Bild)
         if img: break
     noimg = pg.evaluate('() => %s.querySelector(".vprev").classList.contains("noimg")' % R)
-    if img and cmp: time.sleep(0.6); same = pg.evaluate(SAME); same[0] = pg.evaluate(WHERE)
+    if img and cmp: time.sleep(0.6); same = [pg.evaluate(WHERE), round(0.5 * pg.evaluate('() => document.getElementById("v").duration'), 1)]
     pg.mouse.move(x + 0.5 * w, y - 200, steps=4); pg.mouse.up(); time.sleep(0.8)   # nach oben weg = abbrechen
-    return img, noimg, same, t0, pg.evaluate(POS), len(state.get('files', [])) - n0
+    return img, noimg, same, t0, pg.evaluate(POS), len(state.get('files', [])) - n0, round(time.time() - w0, 1)
 
 with sync_playwright() as p:
     ctx, sw, udir = launch(p)
@@ -144,18 +141,17 @@ with sync_playwright() as p:
     check('… MP4 mit anderer Länge → spiegeln statt falsches Video', s2['mirror'], s2)
     check('… auch beim Spiegeln Bild-in-Bild (Schild)', s2['pip'], s2)
     i2 = scrub_img(pg)
-    # i[2] = [Stelle, die das Vorschaubild zeigt, Stelle des großen Bildes, angehalten]
-    right = lambda i: i[0] and not i[1] and abs(i[2][0] - i[2][1]) <= 1.3 and 13 < i[2][1] < 17 and i[2][2] and i[5] == 0
-    back = lambda i: abs(i[4][0] - i[3]) < 3
-    check('… Vorschau beim Spulen: Bild des laufenden Reels, nichts aus der falschen MP4, kein Abruf', right(i2), i2)
-    check('… Abbrechen führt zurück an die alte Stelle', back(i2), i2)
+    right = lambda i: not i[0] and i[1] and i[5] == 0
+    back = lambda i: not i[4][1] and -0.5 < i[4][0] - i[3] < i[6] + 0.7   # läuft weiter, kein Sprung (die Seite kann beim Laden stocken)
+    check('… Spulen: nur die Zeit, nichts aus der falschen MP4, kein weiterer Abruf', right(i2), i2)
+    check('… das Reel läuft beim Ziehen und nach dem Abbrechen einfach weiter', back(i2) and i2[4][0] > i2[3] + 3, i2)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 2b) MP4 unschärfer als das, was Facebook gerade zeigt (144p < 180p) → spiegeln (Qualität zuerst)
     Q['res'] = 144; state['clip'] = CLIP30   # (richtige Länge – gespiegelt wird nur wegen der Schärfe)
     s2b = run(pg)
     check('… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)', s2b['mirror'], s2b)
     i2b = scrub_img(pg)
-    check('… auch hier das Bild des laufenden Reels ohne Abruf', right(i2b) and back(i2b), i2b)
+    check('… auch hier nur die Zeit (Datei für Kadri nicht lesbar), das Reel läuft weiter', right(i2b) and back(i2b), i2b)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     Q['res'] = 720
     # 3) nur Vorgeladenes, unklar was läuft → spiegeln
@@ -163,7 +159,6 @@ with sync_playwright() as p:
     s3 = run(pg)
     check('… unklar, welches Video läuft → spiegeln', s3['mirror'], s3)
     i3 = scrub_img(pg)
-    # (diese Seite liefert ihrem Video die gesuchte Stelle nie: es bleibt beim abgedunkelten letzten Bild des laufenden Reels)
     check('… und kein Vorschaubild geraten (vier Reels rundherum)', not i3[0] and i3[5] == 0 and back(i3), i3)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4) Startseite: Beitrag mit genau einem Video, nichts mehr im Netz (schon vorher geladen) → gespiegelt, aber
@@ -187,7 +182,7 @@ with sync_playwright() as p:
         s5 = run(pg); d5 = pg.evaluate('() => %s.querySelector(".vp").dataset.direct' % R)
         check(lab + 'volle Bedienung statt nur ansehen', not s5['mirror'] and d5 == 'voll', [s5, d5])
         n5 = state['net']; i5 = scrub_img(pg, False)
-        check(lab + 'Vorschaubild beim ersten Ziehen, Abbrechen führt zurück', i5[0] and back(i5), [i5, state['net'] - n5])
+        check(lab + 'Vorschaubild beim ersten Ziehen, das Reel läuft weiter', i5[0] and back(i5), [i5, state['net'] - n5])
         pg.evaluate('() => { const r = %s; r.querySelector(".vp").classList.add("ctl"); r.querySelector("button[aria-label=Wiedergabe]").click(); }' % R); time.sleep(0.5)
         a5 = pg.evaluate(POS); time.sleep(0.5); b5 = pg.evaluate(POS)
         check(lab + 'Pause wirkt', a5[1] and a5 == b5, [a5, b5])

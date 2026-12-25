@@ -332,7 +332,7 @@
     return { trex: out, fragDur: fragDur };
   }
   // moov in d (ein Puffer genau dieser Box), Lage in der Datei: moovAt {start, end}
-  function m4moov(d, mv, P, total, moovAt) {
+  function m4moov(d, mv, P, total, moovAt, pics) {
     const top = m4kids(d, mv, P);
     for (const b of top) {
       if (b.type === 'cmov') throw m4no('komprimierter Filmkopf nicht unterstützt');
@@ -355,7 +355,8 @@
       const mdhd = m4get(md, 'mdhd', true), hdlr = m4get(md, 'hdlr', true), minf = m4get(md, 'minf', true);
       m4need(hdlr, 12);
       const handler = m4cc(d, hdlr.body + 8);
-      if (handler !== 'vide' && handler !== 'soun') { others++; continue; }
+      // (nur Vorschaubilder: die Tonspur bleibt ungelesen – ihr Format spielt dann keine Rolle)
+      if (handler !== 'vide' && (handler !== 'soun' || pics && !fragmented)) { others++; continue; }
       const tv = m4ver(d, tkhd, 1);
       m4need(tkhd, tv ? 24 : 16);
       const id = m4u32(d, tkhd.body + (tv ? 20 : 12));
@@ -1106,12 +1107,12 @@
         seen(moov.start, moov.end) ? win.slice(moov.start - winAt, moov.end - winAt) : await this.big(moov.start, moov.end, ep, MP4C.moov);
       const mv = m4box(md, 0, md.length);
       if (mv.type !== 'moov' || mv.end !== md.length) throw m4no('Filmkopf geändert', 'changed');
-      const info = this.info = m4moov(md, mv, this.P, this.total, moov);
+      const info = this.info = m4moov(md, mv, this.P, this.total, moov, this.h.picsOnly === true);
       const vt = info.sel.find((t) => t.handler === 'vide');
       if (vt) this.peek = { track: vt, type: 'video/mp4; codecs="' + vt.codec + '"', init: m4init(md, Object.assign({}, info, { sel: [vt] })) };   // (Vorschaubilder: nur die Bildspur)
       this.stats.codecs = info.sel.map((t) => t.codec).join(', ');
       this.type = (info.video ? 'video/mp4' : 'audio/mp4') + '; codecs="' + this.stats.codecs + '"';
-      if (!MediaSource.isTypeSupported(this.type)) throw m4no('Codec hier nicht abspielbar (' + this.stats.codecs + ')', 'codec');
+      if (!MediaSource.isTypeSupported(this.h.picsOnly && this.peek ? this.peek.type : this.type)) throw m4no('Codec hier nicht abspielbar (' + this.stats.codecs + ')', 'codec');
       if (info.fragmented) {
         this.stats.path = 'fragmentiert';
         this.tracks = new Map(info.sel.map((t) => [t.id, t]));

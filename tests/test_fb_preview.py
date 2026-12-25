@@ -40,7 +40,7 @@ with sync_playwright() as p:
     # gleiche Kennung, aber andere Länge: nach dem Inhaltsverzeichnis ist Schluss
     state['clip'] = vp9(CLIP60); hits.clear(); s = run(pg); pg.wait_for_timeout(4000); m = len(hits)
     i = scrub_img(pg)
-    check('Andere Länge → kein Bild aus der Datei', s['mirror'] and len(hits) == m and i[0] and abs(i[2][0] - i[2][1]) <= 1.3, [m, len(hits), i])
+    check('Andere Länge → kein Bild aus der Datei, nur die Zeit', s['mirror'] and len(hits) == m and not i[0] and i[1], [m, len(hits), i])
     shut(pg)
     # nur vorgeladene Nachbarn: keine Datei anfassen
     state.update(clip=vp9(CLIP30), order=PRELOAD_ONLY); hits.clear(); s = run(pg); pg.wait_for_timeout(3000); scrub_img(pg, False)

@@ -2,6 +2,8 @@
 
 Film 5 Minuten (je 10 s eine Farbe, Bildinhalt wird geprüft), gemeinsame Drossel für alle Medienabrufe (Bandbreite + Laufzeit).
 Je Fall: öffnen, WAIT s ansehen, erster Zug (Finger bleibt liegen), zweiter Zug, schnelles Hin und Her. Echte Berührungen (CDP).
+Fälle cap und direkt: Nur die Seite kennt bzw. liest die Datei. Dort läuft der Film beim Ziehen weiter und das Vorschaufeld zeigt nur die Zeit;
+mit der Einstellung „Spul-Vorschau: Im Bild“ (Zusatz +) springt dafür das große Bild mit.
   SPEED_ONLY=mp4:schlecht,hls:gut   einzelne Fälle   ·   SPEED_WAIT=3   ·   SPEED_MESS=1   nur messen, nichts werten"""
 import http.server, os, subprocess, tempfile, threading, time
 from pathlib import Path
@@ -127,11 +129,12 @@ class Finger:
         self.c.send('Input.dispatchTouchEvent', dict(type=kind, touchPoints=[] if kind == 'touchEnd' else [dict(x=x, y=y, id=1)]))
 
 
-def case(ctx, name, net):
+def case(ctx, name, net, sw):
+    live, name = name.endswith('+'), name.rstrip('+'); sw.evaluate('(p) => chrome.storage.local.set({ "gm:settings": { seekPreview: p } })', 'live' if live else 'thumb')
     NET[0] = 'gut'; pg = ctx.new_page()
     if os.environ.get('SPEED_CON'):   # Meldungen der Seite mitlesen
         pg.on('console', lambda m: print('  ', m.text[:160]))
-    pg.goto(SITE + '/page/' + name); lab = '%s/%s' % (name, net)
+    pg.goto(SITE + '/page/' + name); lab = '%s%s/%s' % (name, ' im Bild' if live else '', net)
     try:
         pg.wait_for_function('() => v.currentTime > 1 && !v.paused', timeout=20000); NET[0] = net; FREE[0] = 0; n0 = len(LOG)
         try: real_tap(pg)
@@ -141,6 +144,17 @@ def case(ctx, name, net):
         warm = sum(e.get('size', 0) for e in LOG[n0:] if not e['native']) // 1024
         film = pg.evaluate('() => { const w = window.__w, a = w[0], z = w[w.length - 1]; let still = 0; for (let i = 1; i < w.length; i++) if (w[i][5] === w[i - 1][5]) still += w[i][0] - w[i - 1][0]; return [Math.round((z[0] - a[0]) / 100) / 10, Math.round((z[5] - a[5]) * 10) / 10, Math.round(still)]; }')
         show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / D
+        if name in ('cap', 'direkt'):
+            a = pg.evaluate('() => window.__w[window.__w.length - 1]'); f.ev('touchStart', X(8), y)
+            for t in (60, 120, 185): f.ev('touchMove', X(t), y); time.sleep(0.3)
+            time.sleep(1.5 if net == 'gut' else 7 if live else 3); w = pg.evaluate('(t) => window.__w.filter((x) => x[0] > t)', a[0]); z = w[-1]; dt = (z[0] - a[0]) / 1000
+            if live:
+                check('%s: großes Bild steht an der Fingerstelle' % lab, abs(z[5] - 185) < 5, z)
+            else:
+                check('%s: Film läuft beim Ziehen weiter' % lab, dt * 0.7 - 0.4 < z[5] - a[5] < dt + 1 and max(x[5] for x in w) < 40, (a[5], z[5], round(dt, 1)))
+                check('%s: nur Zeit, kein Bild von anderswo' % lab, all(x[1] < 0 or right(x[2], x[1]) and abs(x[1] - 8) < 12 for x in w) and z[1] < 0 and '3:05' in z[3], z)
+            f.ev('touchEnd'); time.sleep(0.4 if net == 'gut' else 1.2); z = pg.evaluate('() => window.__w[window.__w.length - 1]')
+            check('%s: Loslassen springt genau dorthin' % lab, 183 < z[5] < 189, z); check('%s: ohne Cookies' % lab, not any(e['cookie'] for e in LOG[n0:])); return
         res = []; at = 8; tz = time.time()
         f.ev('touchStart', X(at), y)
         for t in (185, 65):
@@ -166,7 +180,6 @@ def case(ctx, name, net):
         print('MESSUNG %-14s erstes Bild %s ms, richtiges %s ms, beim schnellen Ziehen %d %% mit Bild, gemerkt %s, geladen bis dahin %d KB, danach %d KB' % (lab, [r[1] for r in res], [r[2] for r in res], see * 100, w[-1][6] if w else '?', warm, kb), flush=True)
         if not MESS:
             lim = {'gut': (150, 1200), 'schlecht': (150, 2500), 'mies': (150, 4000)}[net]
-            if name in ('cap', 'direkt'): lim = (150, {'gut': 1200}.get(net, 6500))   # (das Bild kommt vom Video der Seite: sie lädt, nicht Kadri)
             check('%s: sofort ein Bild' % lab, all(r[1] is not None and r[1] <= lim[0] for r in res), res)
             check('%s: richtiges Bild rechtzeitig' % lab, all(r[2] is not None and r[2] <= lim[1] for r in res), res)
             check('%s: nie ein Bild unter falscher Zeit' % lab, all(r[3] == 0 for r in res), res)
@@ -182,9 +195,9 @@ with sync_playwright() as p:
     ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
                                        '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN))])
     for net in ('gut', 'schlecht', 'mies'):
-        for name in ('mp4', 'frag', 'webm', 'hls', 'cap', 'direkt'):
+        for name in ('mp4', 'frag', 'webm', 'hls', 'cap', 'direkt', 'cap+', 'direkt+'):
             if (not ONLY and net != 'mies') or '%s:%s' % (name, net) in ONLY:
-                try: case(ctx, name, net)
+                try: case(ctx, name, net, sw)
                 except Exception as e: check('%s/%s Ablauf' % (name, net), False, str(e).split('\n')[0][:200])
     ctx.close()
 done()

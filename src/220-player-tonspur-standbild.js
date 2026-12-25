@@ -296,8 +296,8 @@
       if (!scr.moved) {
         if (Math.hypot(x - scr.x0, dy) < 8) return;
         scr.moved = true;
-        // Springt das große Bild selbst mit, hält es dabei an wie beim Wischen übers Video – sonst liefe es unter dem Finger
-        // weiter, mit Tonfetzen von jeder Stelle
+        // Springt das große Bild selbst mit (nur mit „Spul-Vorschau: Im Bild“), hält es dabei an wie beim Wischen übers Video – sonst
+        // liefe es unter dem Finger weiter, mit Tonfetzen von jeder Stelle. Mit kleinem Bild läuft das Video beim Ziehen weiter.
         if (liveMode() && !st.swipeHold) { const m = M(); scr.was = !m.paused; scr.held = true; st.swipeHold = true; if (scr.was) { try { m.pause(); } catch (e) {} } }
         wrap.classList.add('thick');
       }
@@ -323,7 +323,7 @@
       // Notbremse: kommt 15 s lang gar nichts vom Finger (Loslassen verloren), sauber abbrechen
       clearInterval(scr.wd);
       scr.wd = setInterval(() => { if (!scr.on) { clearInterval(scr.wd); scr.wd = 0; return; } if (Date.now() - scr.last > 15000) scrubEnd('cancel'); }, 1000);
-      if (!liveMode() && !r.live && !st.ctl && !hlsList(true)) { pv.preload = 'auto'; pvs.autoGrid = true; if (prevLoad() && pv.readyState >= 1) startGrid(); }
+      if (!liveMode() && !r.live && st.mode === 'own' && !st.ctl && !hlsList(true)) { pv.preload = 'auto'; pvs.autoGrid = true; if (prevLoad() && pv.readyState >= 1) startGrid(); }
     });
     barHit.addEventListener('pointermove', (e) => {
       if (!scr.on || e.pointerId !== scr.id) return;

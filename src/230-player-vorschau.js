@@ -226,7 +226,7 @@
     // ----- Einzelbilder (src/128): Fingerstelle zuerst, dann das Raster -----
     // src: Bildquelle (Mp4Peek/HlsPeek) · view: Anzeige-Element, nur solange gebraucht (Handys haben wenige Decoder)
     const pk = { src: null, of: null, no: false, v: null, view: null, views: 0, jobs: new Map(), ready: [], now: '', at: new Map(), want: -1, moved: 0, last: 0, busy: false,
-      tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', hold: null, holdTm: 0 };
+      tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', sideSrc: '', hold: null, holdTm: 0 };
     const netInfo = () => {
       try { const c = navigator.connection; if (c) return { save: !!c.saveData, slow: /2g$/.test(c.effectiveType || ''), wifi: c.type === 'wifi' || c.type === 'ethernet' }; } catch (e) {}
       return { save: false, slow: false, wifi: false };
@@ -267,24 +267,39 @@
       pvs.hls.attachMedia(pv);
       if (prev.classList.contains('on') && pvs.lastWant >= 0) prevSeek(pvs.lastWant);
     }
-    // Gespiegelt/direkt: Ist die fertige Datei genau dieses Videos bekannt (Facebook, gleiche Video-Kennung), werden daraus nur ihr
-    // Inhaltsverzeichnis und einzelne Bilder gelesen – immer anonym, über denselben geprüften Leser. Kein natives Laden (H2),
-    // kein zweites Video; die Wiedergabe bleibt ganz beim Element der Seite. Andere Länge = anderes Video: nie verwendet.
+    // Gespiegelt/direkt: Das Video der Seite läuft beim Ziehen einfach weiter – die Bilder kommen aus der Datei selbst: Kadri liest
+    // davon nur das Inhaltsverzeichnis und einzelne Bilder, immer anonym, über denselben geprüften Leser. Kein natives Laden (H2),
+    // kein zweites Video. Welche Datei?
+    //  · Direktmodus: genau die, die das Element der Seite nachweislich lädt (außer der Server hat Kadri schon abgewiesen)
+    //  · Facebook/Instagram: die fertige Datei mit derselben Video-Kennung (nie geraten)
+    // Andere Länge = anderes Video: nie verwendet.
+    function sideFile() {
+      const bad = st.fbBad || [], ok = (u) => bad.indexOf(u) < 0 && playbackAllowed(u);
+      if (st.mode === 'direct') {
+        const u = srcOf(orig);
+        if (/^https?:/i.test(u) && ok(u) && elemLoadsOneFile(orig) && !/^(?:Zugriff abgelehnt|Server liefert keine)/.test(st.ctlWhy || '')) return { u: u, tol: 1.5 };
+      }
+      if (!FB_TRY_OWN) return null;
+      const p = playingAsset(orig), L = p ? assetFiles(orig).filter((x) => ok(x.u)).sort((a, b) => (a.res || 1e4) - (b.res || 1e4)) : [];
+      return L.length ? { u: L[0].u, tol: p.strong ? 1.5 : 0.6 } : null;
+    }
+    let sideAt = 0;
     function sideOpen() {
-      if (st.mode === 'own' || !mp4cSupported() || FF_MOBILE || netInfo().save || !FB_TRY_OWN) return;
-      const p = playingAsset(orig), id = (p ? p.asset : '') + '|' + srcOf(orig);
-      if (!p || pk.sideFor === id) return;
-      const bad = st.fbBad || [], L = assetFiles(orig).filter((x) => bad.indexOf(x.u) < 0 && playbackAllowed(x.u)).sort((a, b) => (a.res || 1e4) - (b.res || 1e4));
-      if (!L.length) return;
-      pk.sideFor = id;
+      if (st.mode === 'own' || !mp4cSupported() || FF_MOBILE || netInfo().save || Date.now() - sideAt < 1500) return;
+      sideAt = Date.now();
+      const p = playingAsset(orig), src = srcOf(orig), id = (p ? p.asset : '') + '|' + src;
+      if (pk.side && !pk.side.dead && pk.sideFor === id) return;
+      const f = sideFile();
+      if (!f) return;
       if (pk.side) { pk.side.close(); pk.side = null; }
-      const u = L[0].u, want = orig.duration, tol = p.strong ? 1.5 : 0.6;
-      const same = () => vp === st && st.mode !== 'own' && pk.side === c && pk.sideFor === id;
-      const c = new Mp4Ctl(document.createElement('video'), u, { allowed: (x) => same() && playbackAllowed(u) && playbackAllowed(x), anonOnly: true, bg: bgFirst(u), noteBg: () => noteBgOrigin(u) });
+      const u = f.u, want = orig.duration;
+      pk.sideFor = id; pk.sideSrc = src;
+      const same = () => vp === st && st.mode !== 'own' && pk.side === c && srcOf(orig) === src;
+      const c = new Mp4Ctl(document.createElement('video'), u, { allowed: (x) => same() && playbackAllowed(u) && playbackAllowed(x), anonOnly: true, picsOnly: true, bg: bgFirst(u), noteBg: () => noteBgOrigin(u) });
       pk.side = c;
       c.openList().then((ok) => {
         if (!same()) return;
-        if (!ok || !isFinite(want) || Math.abs(c.duration - want) > tol) {
+        if (!ok || !isFinite(want) || Math.abs(c.duration - want) > f.tol) {
           st.prevWhy = ok ? 'nur gemerkte Bilder (Datei ' + Math.round(c.duration) + ' s, Video ' + Math.round(want) + ' s – anderes Video)' : 'nur gemerkte Bilder (' + c.stats.why + ')';
           (st.fbBad || (st.fbBad = [])).push(u); c.close(); pk.side = null;
         } else if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant);
@@ -296,7 +311,7 @@
       if (st.mode === 'own') {
         if (st.ctl) of = Mp4Peek.can(st.ctl) ? st.ctl : null;
         else if (st.hls && !pvs.full) { of = hlsList(); if (!of || of !== (pvs.hls && pvs.hls.levels[0] || {}).details && st.hls.levels.length > 1) prevLoad(); }
-      } else if (M() !== early) { sideOpen(); of = pk.side && Mp4Peek.can(pk.side) ? pk.side : null; }
+      } else if (M() !== early) { sideOpen(); of = pk.side && pk.sideSrc === srcOf(orig) && Mp4Peek.can(pk.side) ? pk.side : null; }
       if (!of) { if (pk.src) peekDrop(); return null; }
       if (pk.of !== of) {
         if (pk.src instanceof HlsPeek && !pk.src.dead && pk.jobs.size && st.hls) return pk.src;   // (kleinere Liste ist da: erst das Laufende zu Ende)
@@ -615,14 +630,12 @@
       }
     };
     // ----- Spulen „im Bild“ (wie Samsung Internet) -----
-    // Während du ziehst, springt das Video selbst an die Stelle – du siehst das echte Bild in voller Größe. Geht überall
-    // gleich, auch beim Spiegeln (dann springt das Video der Seite), ohne zweite Kopie des Videos. Sicher: immer nur EIN
-    // Sprung auf einmal; zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen.
-    // Direktmodus: immer so (ein zweites Video dürfte Kadri dort nicht laden). Mit begrenzter Bedienung springt das Bild nur
-    // innerhalb des geladenen Teils mit, außerhalb erscheint nur die Zeit.
-    // Gespiegelt (Facebook, Seiten mit eigener MediaSource): Kadri steuert das Video der Seite, eine zweite Datei lädt es nicht
-    // (H2). Darum springt auch dort das große Bild mit, und die kleine Vorschau ist eine Kopie davon.
-    const liveMode = () => (M() === early ? earlyLive() : st.mode === 'capture' && M() === orig ? true : st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
+    // Nur beim Wischen übers Video (src/240) – und auf der Leiste nur, wenn du „Spul-Vorschau: Im Bild“ gewählt hast. Dann springt
+    // das Video selbst an die Stelle: das echte Bild in voller Größe, ohne zweite Kopie. Sicher: immer nur EIN Sprung auf einmal;
+    // zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen. Mit begrenzter Bedienung nur im geladenen Teil.
+    // Sonst (Standard) gilt auf der Leiste überall dasselbe – eigener Player, beim Laden, Direktmodus, gespiegelt: Das Video läuft
+    // beim Ziehen einfach weiter, nur das kleine Bild zeigt, was an der Fingerstelle kommt. Gesprungen wird beim Loslassen.
+    const liveMode = () => CONFIG.seekPreview !== 'thumb' && (M() === early ? earlyLive() : st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : true);
     const live = { on: false, busy: false, want: -1, t0: 0, tm: 0, at: 0, moved: 0, took: -1 };
     // Bild-Ebene beim Spulen im Bild: Chrome auf Android zeichnet ein Video als eigene Ebene am Bildschirm vorbei.
     // Ändert sich darüber etwas (die großen Zahlen beim Wischen), erneuert es beim schnellen Springen manchmal nur das
@@ -712,32 +725,8 @@
       st.userSeekAt = Date.now();
       const done = (e) => { if (far) live.took = performance.now() - now + (e ? 0 : 1); m.removeEventListener('seeked', done); clearTimeout(live.tm); live.busy = false; if (live.want >= 0) livePump(); };
       m.addEventListener('seeked', done);
-      if (CONFIG.seekPreview === 'thumb') bigSnap(m === vid ? vid : orig, t);
       live.tm = setTimeout(() => done(), 1200);   // keine Meldung (kommt bei Streams vor)? trotzdem weiter
       try { m.currentTime = t; } catch (e) { done(); }
-    }
-    // Springt das große Bild selbst mit (beim Laden, im Direktmodus), kommt die kleine Vorschau daraus: eine Kopie des
-    // Bildes, das gerade erscheint – kein eigener Abruf, und nie eins von einer anderen Stelle.
-    function bigSnap(v, t) {
-      if (FF_MOBILE || !v.requestVideoFrameCallback || orig.mediaKeys) return;
-      let n = 0;
-      const cb = (now, md) => {
-        if (vp !== st || !prev.classList.contains('on')) return;
-        const at = Math.abs(md.mediaTime - t) < 1 ? md.mediaTime : calmFor(v) >= CALM && Math.abs(v.currentTime - t) < 1 ? v.currentTime : -1;
-        if (at < 0) { if (++n < 60) v.requestVideoFrameCallback(cb); return; }
-        const c = snap(v, at);
-        if (c && better(at)) { paint(c, at); prev.classList.remove('noimg', 'timeonly'); prevPlace(); }
-      };
-      v.requestVideoFrameCallback(cb);
-      // Verdecktes Video der Seite: Der Browser meldet Bilder dort nicht zuverlässig. Steht es schon eine Weile an der Stelle,
-      // ist es ihr Bild.
-      let k = 0;
-      const calm = () => {
-        if (vp !== st || !prev.classList.contains('on') || Math.abs(pvs.lastWant - t) > 1 || (pvs.shownT != null && prev.classList.contains('img') && Math.abs(pvs.shownT - t) < 1)) return;
-        if (calmFor(v) < CALM || Math.abs(v.currentTime - t) >= 1) { if (++k < 60) setTimeout(calm, 120); return; }
-        cb(0, { mediaTime: v.currentTime });
-      };
-      setTimeout(calm, 400);
     }
     // Ende: back = zurück an die Stelle vor dem Ziehen (Hochwischen über die Leiste war kein Spulen)
     function liveEnd(back) {
@@ -757,7 +746,7 @@
       if (fin && thumb && !prev.classList.contains('on')) { nowSnap(); pvs.t1st = Date.now(); pvs.got = false; }
       if (big && !wrap.classList.contains('scrubx')) liveTo(t);
       prev.classList.toggle('tonly', !fin);   // Live-Stream mit Zurückspulen: nur die Zeit (eigene Klasse – bleibt nicht hängen)
-      const own = st.mode === 'own' && !big, cached = fin && thumb && (big || own && (!!st.ctl || !!st.hls && !hlsOld()));
+      const own = st.mode === 'own', cached = fin && thumb && (!own || wasEarly || !!st.ctl || !!st.hls && !hlsOld());
       let img = false, dry = false;
       if (cached) {
         const peek = peekOf(), key = peek && peek.key(t);
@@ -766,10 +755,14 @@
         if (n && better(n[1])) paint(n[0], n[1]);   // sofort das nächstgelegene gemerkte Bild (abgedunkelt), dann das richtige
         staleCheck();
         if (key) { clearTimeout(pk.tm); peekWant(t); }
-        img = prev.classList.contains('img'); dry = !key && !big;
+        // Kein Bild an dieser Stelle zu bekommen (die Seite allein kennt die Datei): nur schon Gesehenes zeigen, sonst nur die Zeit –
+        // nicht dauerhaft ein Bild von anderswo. Lädt noch etwas, steht das nächstgelegene abgedunkelt da, bis das richtige kommt.
+        const none = !key && !own && !(pk.side && !pk.side.listed);
+        img = prev.classList.contains('img') && !(none && prev.classList.contains('stale')); dry = !key && !none;
         prev.classList.toggle('noimg', !img);
+        if (none && !img) st.prevWhy = st.prevWhy && /^nur /.test(st.prevWhy) ? st.prevWhy : 'nur Zeit und schon Gesehenes (Datei für Kadri nicht lesbar)';
         lineHold(true);
-      } else if (fin && !big && prevLoad() && !prev.classList.contains('noimg')) {
+      } else if (fin && thumb && own && prevLoad() && !prev.classList.contains('noimg')) {
         img = true;
         // Vorschau-Video lädt seit über 5 s nicht einmal sein Inhaltsverzeichnis? Einmal neu anstoßen
         if (pv.readyState === 0 && pvs.loadAt && Date.now() - pvs.loadAt > 5000) pvReload();
@@ -794,7 +787,7 @@
     }
     // Größe und Platz der Vorschau über der Fingerstelle
     function prevPlace() {
-      const p = pvs.p, img = !(liveMode() && CONFIG.seekPreview !== 'thumb') && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1';
+      const p = pvs.p, img = !liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1';
       const vw = PIC().videoWidth || 16, vh = PIC().videoHeight || 9;
       let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
       const maxH = innerWidth > innerHeight ? 110 : 150;
