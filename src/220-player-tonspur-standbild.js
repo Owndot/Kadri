@@ -280,6 +280,7 @@
         }
         tCur.textContent = r.live ? behind(r, to) : fmtTime(to);
       }
+      if (scr.held) { scr.held = false; st.swipeHold = false; if (scr.was) M().play().catch(() => {}); }
       st.barDrag = false;
       prevHide();
       scheduleHide();
@@ -295,6 +296,9 @@
       if (!scr.moved) {
         if (Math.hypot(x - scr.x0, dy) < 8) return;
         scr.moved = true;
+        // Springt das große Bild selbst mit, hält es dabei an wie beim Wischen übers Video – sonst liefe es unter dem Finger
+        // weiter, mit Tonfetzen von jeder Stelle
+        if (liveMode() && !st.swipeHold) { const m = M(); scr.was = !m.paused; scr.held = true; st.swipeHold = true; if (scr.was) { try { m.pause(); } catch (e) {} } }
         wrap.classList.add('thick');
       }
       if (dy < -Math.max(70, geom().br.height * 1.5)) { const was = scr.mode; scr.mode = 'cancel'; scrubShow(homeT()); if (was !== 'cancel') { cancelTick(); buzz(20); } return; }

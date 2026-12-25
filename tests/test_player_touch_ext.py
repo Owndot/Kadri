@@ -77,6 +77,10 @@ CASES = {
     'taps': ('f.mp4', False, '', ''),
     # Kadri bekommt die ersten Antworten spät: Bedienung in der Ladephase
     'slowmp4': ('big.mp4', False, '', ''), 'slowhls': ('x.m3u8', False, '', ''), 'slowno': ('big.mp4', True, '', ''),
+    # Seite spielt über MediaSource mit bekannter Länge: Kadri spiegelt sie (wie Facebook)
+    'capmse': ('f.mp4', False, 'data-mse', MSE.replace('window.fix=()=>{ms.duration=b.buffered.end(b.buffered.length-1)+0.1};', '').replace('ms.duration=Infinity', 'ms.duration=b.buffered.end(0)')),
+    # Der Server lässt auch die Seite warten: Der Knopf erscheint, während ihr Video noch gar nichts geladen hat
+    'wartmp4': ('f.mp4', False, '', ''), 'wartno': ('f.mp4', True, '', ''), 'warthls': ('x.m3u8', False, '', ''), 'warthlsno': ('x.m3u8', True, '', ''), 'wartsource': ('f.mp4', True, 'SOURCE', ''),
     'slowbyte': ('big.mp4', False, '', ''),   # gleiche Origin: Seitenbild als Spiegelbild
     'lenmp4': ('f.mp4', False, '', ''), 'lenhls': ('x.m3u8', False, '', ''), 'lenlive': ('live.m3u8', False, '', ''),
     'lenmse': ('f.mp4', False, 'data-mse muted', MSE), 'lenmselive': ('f.mp4', False, 'data-mse muted', MSE),
@@ -119,6 +123,8 @@ class Srv(http.server.BaseHTTPRequestHandler):
         slow = name.startswith('slow') and not native and leaf[0] != 's' and sum(1 for e in LOG if e['name'] == name and not e['native'] and e['t'] > SINCE[0]) <= 2
         if slow:
             time.sleep(2.2)
+        if name.startswith('wart') and leaf[0] != 's' and time.time() < SINCE[0] + 5:   # erste Antworten erst 5 s nach dem Aufruf
+            time.sleep(max(0, SINCE[0] + 5 - time.time()))
         time.sleep(LAT + (2 if name.startswith('len') and not native and leaf[0] != 's' else 0))   # Länge: Kadri bekommt sie spät
         if name == 'pic':
             return self.out(200, (TMP / leaf).read_bytes(), 'image/jpeg') if leaf == 'poster.jpg' else self.out(404)
@@ -455,6 +461,69 @@ def swipe(ctx, name, hold):   # G  Wischen über das Video: das große Bild ist 
         pg.close()
 
 
+STATE = "() => { const k = document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vv'); return { vp: v.paused, vr: v.playbackRate, vm: v.muted, kp: k ? k.paused : null, kr: k ? k.playbackRate : 0, t: v.currentTime }; }"
+
+
+def waiting(ctx, name):   # N  Tipp auf Kadris Knopf, bevor die Seite selbst etwas geladen hat: danach volle Bedienung
+    SINCE[0] = time.time(); pg = ctx.new_page(); f = Finger(ctx, pg); lab = 'N %s: ' % name; S = lambda: pg.evaluate(STATE)
+    try:
+        pg.goto(SITE + '/page/' + name, wait_until='domcontentloaded'); pg.evaluate('() => { v.play().catch(() => {}); }')
+        if not real_tap(pg) or pg.evaluate('() => v.readyState') != 0:
+            return invalid(lab + 'Tipp vor dem Laden')
+        opened = until(lambda: st(pg)['open'], 2); time.sleep(0.5); a = st(pg)
+        check(lab + 'Player geht auf und bleibt offen', opened and a['open'] and not a['toast'], a)
+        limited = name == 'warthlsno'
+        ok = until(lambda: max(st(pg)['own'], st(pg)['vt']) > 1 and (st(pg)['direct'] or st(pg)['own'] > 1), 12); a = st(pg)
+        mirror = pg.evaluate("() => !!document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vv')?.srcObject")
+        check(lab + 'spielt danach mit Bedienung, nicht nur gespiegelt', ok and not mirror and a['direct'] == ('' if name in ('wartmp4', 'warthls') else 'begrenzt' if limited else 'voll'), (mirror, a))
+        T = lambda: st(pg)['vt'] if st(pg)['direct'] else st(pg)['own']
+        if not limited:
+            show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
+            f.ev('touchStart', X(4), y)
+            for i in range(1, 9):
+                f.ev('touchMove', X(4 + 81 * i / 8), y); time.sleep(0.03)
+            img = until(lambda: 'img' in st(pg)['prev']['cls'].split() and abs(st(pg)['prev']['t'] - 85) < 6, 6); s = st(pg)['prev']; f.ev('touchEnd')
+            check(lab + 'Vorschau beim ersten Ziehen und Sprung', img and until(lambda: 83 < T() < 95, 5), (s, T()))
+        if not limited:   # ganz an den Anfang: Dort muss es genauso weiterlaufen (Lader darf nicht hängen)
+            show_ctl(pg); x0, x1, y = bar_box(pg); n = len(LOG); f.ev('touchStart', x0 + (x1 - x0) * .7, y)
+            for i in range(1, 9):
+                f.ev('touchMove', x0 + (x1 - x0) * .7 * (1 - i / 8), y); time.sleep(0.03)
+            f.ev('touchEnd'); ok = until(lambda: 0.5 < T() < 6, 6); time.sleep(1.5); own = [e['range'] for e in LOG[n:] if not e['native'] and e['range']]
+            check(lab + 'zurück an den Anfang spielt weiter, kein Stück mehr als zweimal geladen', ok and T() < 9 and max([own.count(x) for x in own] or [0]) <= 2, (T(), own[:12]))
+        show_ctl(pg); click(pg, 'Wiedergabe'); time.sleep(0.4); a = T(); time.sleep(0.6); b = T()
+        check(lab + 'Pause wirkt', abs(a - b) < 0.05, (a, b))
+        click(pg, 'Schließen'); time.sleep(0.8); check(lab + 'Schließen gibt das Video zurück', not st(pg)['open'] and not st(pg)['up'], st(pg))
+    finally:
+        pg.close()
+
+
+def resting(ctx, name):   # R  Finger ruht auf der Leiste: das mitspringende Bild steht, danach läuft es weiter · Tempo · Schließen
+    SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); lab = 'R %s: ' % name; S = lambda: pg.evaluate(STATE)
+    try:
+        if name in ('plain', 'capmse'):
+            time.sleep(1.5)
+        else:
+            time.sleep(0.4)
+        show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / 120
+        f.ev('touchStart', X(4), y)
+        for i in range(1, 9):
+            f.ev('touchMove', X(4 + 81 * i / 8), y); time.sleep(0.03)
+        until(lambda: abs(S()['t'] - 85) < 1.5, 3); time.sleep(0.3); a = S(); time.sleep(0.6); b = S()
+        check(lab + 'Bild steht unter dem ruhenden Finger', a['vp'] and abs(b['t'] - a['t']) < 0.05 and 83 < a['t'] < 87, (a, b))
+        f.ev('touchEnd'); pos = lambda: max(S()['t'], st(pg)['own'] if name != 'capmse' else 0); p0 = pos()
+        check(lab + 'läuft nach dem Loslassen von selbst weiter', until(lambda: pos() > max(p0, 85) + 0.8, 12) and pos() < 98, (p0, pos()))
+        if name in ('plain', 'capmse'):   # langes Drücken: schneller; Schließen gibt der Seite ihr Tempo zurück
+            vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S()['vr']
+            show_ctl(pg); pg.evaluate("() => document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vp button[aria-label=Schließen]').click()"); f.ev('touchEnd'); time.sleep(1); e = S()
+            check(lab + 'Tempo wirkt und gilt nach dem Schließen nicht mehr auf der Seite', fast > 1 and e['vr'] == 1, (fast, e))
+        else:
+            pg.close(); SINCE[0] = time.time(); pg = begin(ctx, name); f = Finger(ctx, pg); time.sleep(0.3)
+            vw, vh = pg.evaluate('() => [innerWidth, innerHeight]'); r0 = st(pg)['rs']; f.ev('touchStart', vw * .5, vh * .25); time.sleep(0.8); fast = S(); r1 = st(pg)['rs']; f.ev('touchEnd'); time.sleep(0.2)
+            check(lab + 'langes Drücken wirkt auch beim Laden', r1 == 0 and fast['vr'] > 1 and S()['vr'] == 1, (r0, r1, fast, S()))
+    finally:
+        pg.close()
+
+
 KNOB = "() => +document.querySelector('[data-kadri-test]').shadowRoot.querySelector('.vp input[type=range]').value / 1000"
 
 
@@ -507,12 +576,18 @@ with sync_playwright() as p:
     for n, a in (('slowmp4', 'tipp'), ('slowmp4', 'zug'), ('slowmp4', 'halten'), ('slowmp4', 'vor'), ('slowmp4', 'pause'), ('slowmp4', 'wisch'), ('slowmp4', 'zu'), ('slowhls', 'zug'), ('slowhls', 'halten'), ('slowhls', 'zu'), ('slowno', 'zug'), ('slowno', 'halten')):
         if not ONLY or n in ONLY or n + a in ONLY:
             early(ctx, n, a)
-    for n in ('mp4', 'frag', 'webm', 'hls', 'slowmp4', 'slowhls', 'slowno', 'redirok', 'plain'):
+    for n in ('mp4', 'frag', 'webm', 'hls', 'slowmp4', 'slowhls', 'slowno', 'redirok', 'plain', 'capmse'):
         if not ONLY or 'E' + n in ONLY:
             firstview(ctx, n)
-    for n, hold in (('mp4', 0), ('hls', 0), ('slowmp4', 0), ('slowmp4', 1), ('slowno', 0), ('plain', 0), ('slowbyte', 0)):
+    for n, hold in (('mp4', 0), ('hls', 0), ('slowmp4', 0), ('slowmp4', 1), ('slowno', 0), ('plain', 0), ('slowbyte', 0), ('capmse', 0)):
         if not ONLY or 'G' + n + str(hold) in ONLY:
             swipe(ctx, n, hold)
+    for n in ('wartmp4', 'wartno', 'warthls', 'warthlsno', 'wartsource'):
+        if not ONLY or 'N' + n in ONLY:
+            waiting(ctx, n)
+    for n in ('slowmp4', 'slowno', 'plain', 'capmse'):
+        if not ONLY or 'R' + n in ONLY:
+            resting(ctx, n)
     for n in ('lenmp4', 'lenhls', 'lenlive', 'lenmse', 'lenmselive'):
         if not ONLY or n in ONLY:
             length(ctx, n)

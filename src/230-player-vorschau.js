@@ -399,7 +399,9 @@
     // Sprung auf einmal; zieht der Finger weiter, wird danach nur die neueste Stelle angesprungen.
     // Direktmodus: immer so (ein zweites Video dürfte Kadri dort nicht laden). Mit begrenzter Bedienung springt das Bild nur
     // innerhalb des geladenen Teils mit, außerhalb erscheint nur die Zeit.
-    const liveMode = () => (M() === early ? earlyLive() : st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
+    // Gespiegelt (Facebook, Seiten mit eigener MediaSource): Kadri steuert das Video der Seite, eine zweite Datei lädt es nicht
+    // (H2). Darum springt auch dort das große Bild mit, und die kleine Vorschau ist eine Kopie davon.
+    const liveMode = () => (M() === early ? earlyLive() : st.mode === 'capture' && M() === orig ? true : st.mode === 'direct' ? origFullDrive() || !!loadedRange(orig.currentTime) : CONFIG.seekPreview !== 'thumb');
     const live = { on: false, busy: false, want: -1, t0: 0, tm: 0 };
     // Bild-Ebene beim Spulen im Bild: Chrome auf Android zeichnet ein Video als eigene Ebene am Bildschirm vorbei.
     // Ändert sich darüber etwas (die großen Zahlen beim Wischen), erneuert es beim schnellen Springen manchmal nur das
@@ -465,7 +467,8 @@
     vid.addEventListener('seeked', onLayerSeek); orig.addEventListener('seeked', onLayerSeek);
     st.cleanup.push(() => { orig.removeEventListener('seeked', onLayerSeek); clearTimeout(layer.hideTm); layer.id++; if (layer.cv) layer.cv.remove(); });
     function liveTo(t) {
-      const m = M();
+      const m = M(), d = m.duration;
+      if (isFinite(d) && d > 1) t = Math.min(t, d - 0.5);   // nicht ins Ende (Reels-Seiten springen dort weiter)
       if (st.mode === 'direct' && !(origFullDrive() ? reachable(t) : loadedRange(t))) return;
       if (m === early && !earlyLive(t)) return;   // Seitenbild nicht steuerbar: erst beim Loslassen springen
       if (!live.on) { live.on = true; live.t0 = m.currentTime; layerOn(); }
@@ -498,6 +501,15 @@
         if (c && better(at)) { paint(c, at); prev.classList.remove('noimg', 'timeonly'); prevPlace(); }
       };
       v.requestVideoFrameCallback(cb);
+      // Verdecktes Video der Seite: Der Browser meldet Bilder dort nicht zuverlässig. Steht es schon eine Weile an der Stelle,
+      // ist es ihr Bild.
+      let k = 0;
+      const calm = () => {
+        if (vp !== st || !prev.classList.contains('on') || Math.abs(pvs.lastWant - t) > 1 || (pvs.shownT != null && prev.classList.contains('img') && Math.abs(pvs.shownT - t) < 1)) return;
+        if (v.seeking || v.readyState < 2 || Math.abs(v.currentTime - t) >= 1) { if (++k < 40) setTimeout(calm, 250); return; }
+        cb(0, { mediaTime: v.currentTime });
+      };
+      setTimeout(calm, 400);
     }
     // Ende: back = zurück an die Stelle vor dem Ziehen (Hochwischen über die Leiste war kein Spulen)
     function liveEnd(back) {

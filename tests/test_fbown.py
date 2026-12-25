@@ -1,7 +1,7 @@
 # Facebook mit EIGENEM Player: Die fertige MP4 wird nur genommen, wenn sie sicher zum laufenden Video
 # gehört (gleiche Video-ID wie die gerade geladenen Stücke). Sonst – und wenn ihre Länge nicht passt – wird gespiegelt.
 # Nachgebaut wie der Reels-Feed: vier Reels werden vorgeladen, eines (A) läuft und lädt Stück für Stück nach.
-import time, json, base64, subprocess, tempfile
+import os, time, json, base64, subprocess, tempfile
 from common import *
 
 CLIP30 = open(WEB + '/clip_mse.webm', 'rb').read()   # gleich lang wie das laufende Video (30 s)
@@ -48,15 +48,22 @@ PLAYING = [[1, 6, 25, 0], [2, 6, 25, 0], [3, 7, 25, 0], ['wait', 1500],
            [0, 1, 10, 1], ['wait', 400], [3, 2, 30, 0], ['wait', 400], [0, 1, 10, 1], ['wait', 300], [1, 2, 30, 0], ['wait', 500], [0, 1, 10, 1], ['wait', 400],
            [0, 1, 10, 1], ['wait', 350], [2, 1, 30, 0], ['wait', 450], [0, 1, 10, 1], ['wait', 400]]
 PRELOAD_ONLY = [[1, 6, 25, 0], [2, 6, 25, 0], [3, 7, 25, 0], ['wait', 600]]   # nur vorgeladen – unklar, was läuft
+# Reel als gewöhnliche Datei im Element (ohne eigenen Datenstrom), mit und ohne Lesefreigabe
+def fileq(co): return '''<!doctype html><title>Reels</title><body style="margin:0"><video id=v playsinline muted autoplay loop %s style="width:100%%;display:block" src="https://scontent-ber1-1.xx.fbcdn.net/o1/v/t2/f2/m412/einzeln.mp4?efg=abc"></video><script>setTimeout(() => { window.__ready = true; }, 1500)</script>''' % co
+MP4 = open(os.path.join(os.environ['FIXTURE_MEDIA'], 'clip.mp4'), 'rb').read() if os.environ.get('FIXTURE_MEDIA') else None
 state = {'order': PLAYING, 'clip': CLIP30}
 def fb(route):
     u = route.request.url
-    if '/reel/' in u: route.fulfill(status=200, content_type='text/html', body=page(state['order']))
+    if '/reel/' in u and 'co' in state: route.fulfill(status=200, content_type='text/html', body=fileq(state['co']))
+    elif '/reel/' in u: route.fulfill(status=200, content_type='text/html', body=page(state['order']))
     elif '/data/mse_' in u: route.fulfill(status=200, content_type='video/webm', body=open(WEB + '/' + u.split('/data/')[1], 'rb').read())
     else: route.fulfill(status=404, body='')
 def cdn(route):
     u = route.request.url
     if '/m69/' in u: route.fulfill(status=200, content_type='video/mp4', body=b'x' * 4000); return
+    if '/m412/' in u:
+        a, _, z = route.request.headers.get('range', 'bytes=0-')[6:].partition('-'); a = int(a or 0); n = len(MP4); z = min(int(z) if z else n - 1, n - 1); state['net'] = state.get('net', 0) + 1
+        route.fulfill(status=206, content_type='video/mp4', body=MP4[a:z + 1], headers=dict({'Content-Range': 'bytes %d-%d/%d' % (a, z, n), 'Accept-Ranges': 'bytes'}, **({'Access-Control-Allow-Origin': '*'} if state['co'] else {}))); return
     state.setdefault('files', []).append(u.split('/')[-1].split('?')[0])
     data = state['clip']; rg = route.request.headers.get('range', ''); n = len(data)
     if rg.startswith('bytes='):
@@ -77,24 +84,33 @@ def run(pg):
     pg.evaluate('() => { document.getElementById("v").muted = false; }'); time.sleep(0.8)
     pg.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot.querySelector("button[aria-label=\'Im Videoplayer öffnen\']"); }', timeout=15000)
     pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
-    pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && (v.srcObject || (v.currentSrc && v.readyState >= 1)); }' % R, timeout=20000)
+    pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && (v.srcObject || v.closest(".direct") || (v.currentSrc && v.readyState >= 1)); }' % R, timeout=20000)
     time.sleep(1.5)
     return pg.evaluate('''() => { const r = %s, v = r.querySelector(".vv"), b = r.querySelector("button[aria-label='Bild-in-Bild']");
         return { mirror: !!v.srcObject, src: v.currentSrc || "", dur: Math.round(v.duration), pip: b ? getComputedStyle(b).display !== "none" : false, vnopip: v.disablePictureInPicture }; }''' % R)
 
-# Spulen auf der Leiste: Leiste festhalten und ziehen, dann schauen, ob die Vorschau ein Bild hat (oder nur die Zeit)
-def scrub_img(pg):
+# Spulen auf der Leiste: Leiste festhalten und ziehen, dann schauen, ob die Vorschau ein Bild hat (oder nur die Zeit).
+# Gespiegelt springt das Video der Seite selbst mit; die kleine Vorschau ist eine Kopie davon. Ein Bild gilt nur, wenn es
+# genau das des laufenden Videos ist (Pixelvergleich mit dem Element der Seite) und Kadri dafür keine Datei geholt hat.
+SAME = '''() => { const r = %s, c = r.querySelector(".vprev canvas"), v = document.getElementById("v");
+  const px = (s) => { const k = document.createElement("canvas"); k.width = 32; k.height = 18; const g = k.getContext("2d"); g.drawImage(s, 0, 0, 32, 18); return g.getImageData(0, 0, 32, 18).data; };
+  const a = px(c), b = px(v); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return [+(d / a.length).toFixed(1), v.currentTime, v.paused]; }''' % R
+POS = '() => { const v = document.getElementById("v"); return [v.currentTime, v.paused]; }'
+def scrub_img(pg, cmp=True):
     pg.evaluate('() => %s.querySelector(".vp").classList.add("ctl")' % R); time.sleep(0.3)
     x, y, w = pg.evaluate('() => { const r = %s.querySelector(".vbar").getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; }' % R)
-    pg.mouse.move(x + 0.1 * w, y); pg.mouse.down(); pg.mouse.move(x + 0.5 * w, y, steps=4)
-    img = False
+    t0 = pg.evaluate(POS)[0]; pg.mouse.move(x + 0.1 * w, y); pg.mouse.down(); pg.mouse.move(x + 0.5 * w, y, steps=4)
+    img = False; same = None; n0 = len(state.get('files', []))
     for i in range(30):
         time.sleep(0.2); pg.mouse.move(x + (0.5 + 0.004 * (i % 2)) * w, y)
         img = pg.evaluate('() => { const p = %s.querySelector(".vprev"); return p.classList.contains("on") && p.classList.contains("img"); }' % R)
         if img: break
     noimg = pg.evaluate('() => %s.querySelector(".vprev").classList.contains("noimg")' % R)
-    pg.mouse.move(x + 0.5 * w, y - 200, steps=4); pg.mouse.up(); time.sleep(0.4)   # nach oben weg = abbrechen
-    return img, noimg
+    if img and cmp: time.sleep(0.6); same = pg.evaluate(SAME)
+    pg.mouse.move(x + 0.5 * w, y - 200, steps=4); pg.mouse.up(); time.sleep(0.8)   # nach oben weg = abbrechen
+    # Gegenprobe: dasselbe Vorschaubild gegen das Video an seiner alten Stelle (muss deutlich anders sein)
+    if img and cmp: same.append(pg.evaluate(SAME)[0])
+    return img, noimg, same, t0, pg.evaluate(POS), len(state.get('files', [])) - n0
 
 with sync_playwright() as p:
     ctx, sw, udir = launch(p)
@@ -121,14 +137,18 @@ with sync_playwright() as p:
     check('… MP4 mit anderer Länge → spiegeln statt falsches Video', s2['mirror'], s2)
     check('… auch beim Spiegeln Bild-in-Bild (Schild)', s2['pip'], s2)
     i2 = scrub_img(pg)
-    check('… Vorschau beim Spulen: kein Bild aus der falschen MP4 (nur die Zeit)', not i2[0] and i2[1], i2)
+    # (die Vorschau darf bis 1 s neben der Fingerstelle liegen; im Testbild wandert dabei nur der Farbbalken)
+    right = lambda i: i[0] and not i[1] and i[2][0] < 10 and i[2][3] > 2 * i[2][0] and 13 < i[2][1] < 17 and i[2][2] and i[5] == 0
+    back = lambda i: abs(i[4][0] - i[3]) < 3
+    check('… Vorschau beim Spulen: Bild des laufenden Reels, nichts aus der falschen MP4, kein Abruf', right(i2), i2)
+    check('… Abbrechen führt zurück an die alte Stelle', back(i2), i2)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 2b) MP4 unschärfer als das, was Facebook gerade zeigt (144p < 180p) → spiegeln (Qualität zuerst)
     Q['res'] = 144; state['clip'] = CLIP30   # (richtige Länge – gespiegelt wird nur wegen der Schärfe)
     s2b = run(pg)
     check('… MP4 unschärfer als das laufende Video → spiegeln (Qualität zuerst)', s2b['mirror'], s2b)
     i2b = scrub_img(pg)
-    check('… beim Spiegeln ohne dekodiertes Vorschaubild nur Zeit', not i2b[0] and i2b[1], i2b)
+    check('… auch hier das Bild des laufenden Reels ohne Abruf', right(i2b) and back(i2b), i2b)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     Q['res'] = 720
     # 3) nur Vorgeladenes, unklar was läuft → spiegeln
@@ -136,7 +156,8 @@ with sync_playwright() as p:
     s3 = run(pg)
     check('… unklar, welches Video läuft → spiegeln', s3['mirror'], s3)
     i3 = scrub_img(pg)
-    check('… und kein Vorschaubild geraten (vier Reels rundherum)', not i3[0], i3)
+    # (diese Seite liefert ihrem Video die gesuchte Stelle nie: ohne echtes Bild bleibt es bei der Zeit)
+    check('… und kein Vorschaubild geraten (vier Reels rundherum)', not i3[0] and i3[5] == 0 and back(i3), i3)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4) Startseite: Beitrag mit genau einem Video, nichts mehr im Netz (schon vorher geladen) → gespiegelt, aber
     #    keine spekulative Vorschau aus der MP4 des Beitrags
@@ -144,13 +165,27 @@ with sync_playwright() as p:
     s4 = run(pg)
     check('Startseite: unsicher → spiegeln', s4['mirror'], s4)
     i4 = scrub_img(pg)
-    check('… keine spekulative Vorschau aus der Beitragsdatei', not i4[0] and i4[1], i4)
+    check('… keine spekulative Vorschau aus der Beitragsdatei', not i4[0] and i4[1] and i4[5] == 0 and back(i4), i4)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4b) dieselbe Lage, aber die MP4 ist ein anderes Video (andere Länge) → nur die Zeit
     state['clip'] = CLIP60
     s4b = run(pg)
     i4b = scrub_img(pg)
     check('… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit', s4b['mirror'] and not i4b[0] and i4b[1], [s4b, i4b])
+    pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
+    # 5) Das Reel ist eine einzelne Datei. Gespiegelt ließe es sich nur ansehen → Bedienung am Original, mit Vorschau, Pause
+    #    und Spulen; nach dem Schließen gehört das Video wieder der Seite.
+    for co in ('', 'crossorigin') if MP4 else ():
+        state['co'] = co; lab = 'Einzelne Datei %s Lesefreigabe: ' % ('mit' if co else 'ohne')
+        s5 = run(pg); d5 = pg.evaluate('() => %s.querySelector(".vp").dataset.direct' % R)
+        check(lab + 'volle Bedienung statt nur ansehen', not s5['mirror'] and d5 == 'voll', [s5, d5])
+        n5 = state['net']; i5 = scrub_img(pg, False)
+        check(lab + 'Vorschaubild beim ersten Ziehen, Abbrechen führt zurück', i5[0] and back(i5), [i5, state['net'] - n5])
+        pg.evaluate('() => { const r = %s; r.querySelector(".vp").classList.add("ctl"); r.querySelector("button[aria-label=Wiedergabe]").click(); }' % R); time.sleep(0.5)
+        a5 = pg.evaluate(POS); time.sleep(0.5); b5 = pg.evaluate(POS)
+        check(lab + 'Pause wirkt', a5[1] and a5 == b5, [a5, b5])
+        pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
+        check(lab + 'nach dem Schließen gehört das Video der Seite', pg.evaluate('() => { const v = document.getElementById("v"); return v.isConnected && !v.hasAttribute("popover") && v.loop; }'))
     check('keine Fehler der Seite', not errs, errs)
     ctx.close()
 shutdown()
