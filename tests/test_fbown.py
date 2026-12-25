@@ -102,7 +102,7 @@ WHERE = '''async () => { const r = %s, c = r.querySelector(".vprev canvas");
   const px = (s) => { const k = document.createElement("canvas"); k.width = 64; k.height = 36; const g = k.getContext("2d"); g.drawImage(s, 0, 0, 64, 36); return g.getImageData(0, 0, 64, 36).data; };
   const a = px(c), x = document.createElement("video"); x.muted = true; x.src = URL.createObjectURL(await (await fetch("/data/mse_v.webm")).blob());
   await new Promise((f) => { x.onloadeddata = f; }); let best = [1e9, -1];
-  for (let t = 0.25; t < x.duration - 0.3; t += 0.5) { x.currentTime = t; await new Promise((f) => { x.onseeked = f; });
+  for (let t = 0.25; t < x.duration - 0.3; t += 0.5) { x.currentTime = t; await new Promise((f) => { x.onseeked = f; }); await new Promise((f) => setTimeout(f, 60));
     const b = px(x); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); if (d < best[0]) best = [d, t]; }
   return best[1]; }''' % R
 def scrub_img(pg, cmp=True):
@@ -112,7 +112,7 @@ def scrub_img(pg, cmp=True):
     img = False; same = None; n0 = len(state.get('files', []))
     for i in range(30):
         time.sleep(0.2); pg.mouse.move(x + (0.5 + 0.004 * (i % 2)) * w, y)
-        img = pg.evaluate('() => { const p = %s.querySelector(".vprev"); return p.classList.contains("on") && p.classList.contains("img"); }' % R)
+        img = pg.evaluate('() => { const p = %s.querySelector(".vprev"); return p.classList.contains("on") && p.classList.contains("img") && !p.classList.contains("stale"); }' % R)   # (abgedunkelt = noch das vorige Bild)
         if img: break
     noimg = pg.evaluate('() => %s.querySelector(".vprev").classList.contains("noimg")' % R)
     if img and cmp: time.sleep(0.6); same = pg.evaluate(SAME); same[0] = pg.evaluate(WHERE)
@@ -163,7 +163,7 @@ with sync_playwright() as p:
     s3 = run(pg)
     check('… unklar, welches Video läuft → spiegeln', s3['mirror'], s3)
     i3 = scrub_img(pg)
-    # (diese Seite liefert ihrem Video die gesuchte Stelle nie: ohne echtes Bild bleibt es bei der Zeit)
+    # (diese Seite liefert ihrem Video die gesuchte Stelle nie: es bleibt beim abgedunkelten letzten Bild des laufenden Reels)
     check('… und kein Vorschaubild geraten (vier Reels rundherum)', not i3[0] and i3[5] == 0 and back(i3), i3)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 4) Startseite: Beitrag mit genau einem Video, nichts mehr im Netz (schon vorher geladen) → gespiegelt, aber
@@ -172,13 +172,13 @@ with sync_playwright() as p:
     s4 = run(pg)
     check('Startseite: unsicher → spiegeln', s4['mirror'], s4)
     i4 = scrub_img(pg)
-    check('… keine spekulative Vorschau aus der Beitragsdatei', not i4[0] and i4[1] and i4[5] == 0 and back(i4), i4)
+    check('… keine spekulative Vorschau aus der Beitragsdatei', not i4[0] and i4[5] == 0 and back(i4), i4)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
-    # 4b) dieselbe Lage, aber die MP4 ist ein anderes Video (andere Länge) → nur die Zeit
+    # 4b) dieselbe Lage, aber die MP4 ist ein anderes Video (andere Länge) → nichts daraus
     state['clip'] = CLIP60
     s4b = run(pg)
     i4b = scrub_img(pg)
-    check('… MP4 des Beitrags mit anderer Länge → kein Bild, nur die Zeit', s4b['mirror'] and not i4b[0] and i4b[1], [s4b, i4b])
+    check('… MP4 des Beitrags mit anderer Länge → kein Bild daraus', s4b['mirror'] and not i4b[0] and i4b[5] == 0, [s4b, i4b])
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.8)
     # 5) Das Reel ist eine einzelne Datei. Gespiegelt ließe es sich nur ansehen → Bedienung am Original, mit Vorschau, Pause
     #    und Spulen; nach dem Schließen gehört das Video wieder der Seite.

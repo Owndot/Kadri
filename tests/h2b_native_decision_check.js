@@ -58,7 +58,7 @@ const SITES = [
   ['170-player-laden.js', /try \{ orig\.play\(\)\.catch/, 'if (earlyLive())', 0, 'Weiter nach dem Ziehen beim Laden'],
   // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse
   ['127-player-mp4.js', /this\.v\.src = url;/, 'const url = this.blob = URL.createObjectURL(ms);', 16, 'kontrollierte MP4: blob: der eigenen MediaSource'],
-  ['127-player-mp4.js', /this\.v\.src = this\.blob;/, 'const ms = this.ms = new MediaSource();', 3, 'Vorschaubild: blob: der eigenen MediaSource'],
+  ['128-vorschaubilder.js', /this\.v\.src = this\.blob;/, 'const ms = this.ms = new MediaSource();', 3, 'Vorschaubild: blob: der eigenen MediaSource'],
   // Direktmodus: Start und Sprung am Original nur über den Griff drive – volle Bedienung nur mit Beleg (origFullDrive), sonst
   // ausschließlich im geladenen Teil bzw. Fortsetzen dessen, was die Seite schon gespielt hat
   ['165-player-original.js', /if \(reachable\(t\)\) orig\.currentTime = t; else limitNote/, 'if (origFullDrive()) {', 2, 'Direktmodus: Sprung bei belegter Einzeldatei'],

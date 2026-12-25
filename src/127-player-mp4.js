@@ -884,7 +884,7 @@
       this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
-      this.startedAt = 0; this.ownSeek = null; this.stuck = 0;
+      this.startedAt = 0; this.ownSeek = null; this.stuck = 0; this.hold = false; this.listed = false;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
@@ -1048,6 +1048,21 @@
         if (this.h.onReady) this.h.onReady();
         this.pump();
       } catch (e) { if (!(e && e.kind === 'abort')) this.fail(e); }
+    }
+    // Nur das Inhaltsverzeichnis lesen – für Vorschaubilder neben einem Video, das die Seite selbst abspielt (src/230).
+    // Dieselben Prüfungen wie open(); kein Element, keine MediaSource, kein Ton, kein Film.
+    async openList() {
+      const ep = this.epoch;
+      try {
+        const head = await this.range(0, MP4C.head, ep), sn = m4sniff(head);
+        if (sn === 'hls' || sn === 'dash') throw m4no('keine Datei', sn);
+        if (sn === 'webm') await this.prepareWebm(head, ep); else await this.prepareMp4(head, ep);
+        if (!this.live(ep)) return false;
+        return this.listed = true;
+      } catch (e) {
+        this.dead = true; this.epoch++; this.stats.why = e instanceof Mp4Reject ? e.why : 'Datei nicht auswertbar';
+        return false;
+      }
     }
     async prepareWebm(head, ep) {
       const info = this.info = wmHeader(head, this.total);
@@ -1293,8 +1308,15 @@
       this.cursor = k0 + 1;
       return c.bytes;
     }
+    // Finger auf der Leiste und der Film liegt weit genug voraus: Die Leitung gehört den Vorschaubildern (src/230). Ein
+    // laufender Filmabruf wird abgebrochen und danach an derselben Stelle neu begonnen; angehängt ist davon noch nichts.
+    pause(on) {
+      if (this.dead || !this.sb || on === this.hold) return;
+      this.hold = on;
+      if (on) { this.epoch++; try { if (this.ac) this.ac.abort(); } catch (e) {} } else this.pump();
+    }
     async pump() {
-      if (this.busy || this.dead || !this.sb) return;
+      if (this.busy || this.dead || !this.sb || this.hold) return;
       this.busy = true;
       const ep = this.epoch;
       try {
@@ -1382,168 +1404,5 @@
       this.sb = null; this.ms = null; this.segs = null; this.frags = null; this.init = null;
       if (this.info) for (const t of this.info.sel) t.s = null;
       this.stats.state = 'geschlossen';
-    }
-  }
-
-  // ---------- Vorschaubilder beim Spulen: je Stelle genau ein Schlüsselbild ----------
-  // Liest über den geprüften Weg des laufenden Controllers (dieselbe festgelegte Endadresse, Betriebsart, Prüfung jeder
-  // Antwort) nur die Bytes eines Schlüsselbilds und zeigt es in einem eigenen stummen Element (MediaSource, blob:). Endet mit
-  // dem Controller. Die Bilder liegen dort hintereinander auf einer eigenen Zeitachse (alle 2 s eins), nie überlappend.
-  const PEEK = Object.freeze({ head: 64 << 10, sample: 2 << 20, wait: 5000, far: 12 });
-  // erstes Bild der Spur in einem schon geprüften moof: Lage und Größe in der Datei (base = Dateistelle von d)
-  function m4firstSample(d, moof, track, base, P) {
-    for (const traf of m4kids(d, moof, P)) {
-      if (traf.type !== 'traf') continue;
-      const tk = m4kids(d, traf, P), tfhd = m4get(tk, 'tfhd', true), fl = m4u32(d, tfhd.body) & 0xffffff;
-      if (m4u32(d, tfhd.body + 4) !== track.id) continue;
-      let o = tfhd.body + 8 + (fl & 2 ? 4 : 0) + (fl & 8 ? 4 : 0), size = track.trex.size;
-      if (fl & 0x10) { if (o + 4 > tfhd.end) throw m4no('tfhd zu kurz'); size = m4u32(d, o); }
-      const run = tk.find((b) => b.type === 'trun' && m4u32(d, b.body + 4) > 0);
-      if (!run) return null;
-      const tf = m4u32(d, run.body) & 0xffffff;
-      o = run.body + 12 + (tf & 4 ? 4 : 0) + (tf & 0x100 ? 4 : 0);
-      if (tf & 0x200) { if (o + 4 > run.end) throw m4no('Probenfolge abgeschnitten'); size = m4u32(d, o); }
-      return { off: base + moof.start + m4i32(d, run.body + 8), size: size };
-    }
-    return null;
-  }
-  class Mp4Peek {
-    constructor(ctl, v) {
-      this.c = ctl; this.v = v; this.n = 0; this.dead = false; this.sb = null; this.ms = null; this.blob = ''; this.fails = 0; this.keys = null;
-      // Eigener Abrufzustand über demselben Controller: Endadresse, Prüfwerte und Betriebsart stehen fest und werden nur gelesen
-      const r = this.r = Object.create(ctl);
-      Object.assign(r, { ac: null, inflight: 0, epoch: 0, retryLeft: 2, stats: { requests: 0, read: 0, retries: 0, maxInflight: 0 } });
-    }
-    static can(ctl) { return !!(HTMLVideoElement.prototype.requestVideoFrameCallback && ctl && !ctl.dead && ctl.sb && ctl.final && ctl.peek); }
-    live() { return !this.dead && !this.c.dead; }
-    // Nächstgelegenes Schlüsselbild ohne Abruf: { t, … } oder null (Index reicht nicht bis dorthin)
-    key(t) {
-      const c = this.c, L = c.info.fragmented ? c.frags : c.segs;
-      if (!L || !L.length) return null;
-      if (c.info.fragmented || c.info.webm) {
-        let i = c.keyIndex(t);
-        if (i + 1 < L.length && Math.abs(L[i + 1].t - t) < Math.abs(L[i].t - t)) i++;
-        return Math.abs(L[i].t - t) <= PEEK.far ? { t: L[i].t, seg: L[i] } : null;
-      }
-      const T = c.peek.track, S = T.s;
-      if (!this.keys) { this.keys = []; for (let i = 0; i < S.count; i++) if (S.sync[i] && S.size[i]) this.keys.push(i); }
-      const K = this.keys, at = (i) => (S.dts[K[i]] + S.cto[K[i]] + T.shift) / T.scale;
-      if (!K.length) return null;
-      let lo = 0, hi = K.length - 1;
-      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (at(m) <= t) lo = m; else hi = m - 1; }
-      if (lo + 1 < K.length && Math.abs(at(lo + 1) - t) < Math.abs(at(lo) - t)) lo++;
-      return Math.abs(at(lo) - t) <= PEEK.far ? { t: Math.max(0, at(lo)), off: S.off[K[lo]], size: S.size[K[lo]] } : null;
-    }
-    read(lo, hi) { return this.r.range(lo, hi, this.r.epoch); }
-    // Finger weg: laufenden Bildabruf abbrechen, die Leitung gehört wieder dem Film
-    stop() { this.r.epoch++; try { if (this.r.ac) this.r.ac.abort(); } catch (e) {} }
-    async bytes(k) {   // Medienfragment mit genau diesem Bild an der Stelle 2·n
-      const c = this.c, at = 2 * this.n, P = { boxes: 0, samples: 0 };
-      if (c.info.webm) return this.webm(k.seg, at);
-      let off = k.off, size = k.size, d = null, d0 = 0;
-      if (k.seg) {   // fragmentiert: Kopf des Fragments lesen (enthält meist schon das Bild)
-        const f = k.seg;
-        d = await this.read(f.off, Math.min(f.off + PEEK.head, f.end)); d0 = f.off;
-        for (let o = 0, i = 0; ; i++) {
-          if (i > 8) throw m4no('Fragmentkopf fehlt');
-          const h = m4top(d, o, f.off, f.end);
-          if (M4_FRAG_TOP.indexOf(h.type) < 0 || h.type === 'mdat') throw m4no('unerwartete Box im Fragmentteil');
-          if (h.type !== 'moof') { o = h.end - f.off; if (o + 16 > d.length) throw m4no('Fragmentkopf zu weit', 'limit'); continue; }
-          if (h.end + 16 > f.off + d.length) {
-            if (h.end + 16 - h.start > MP4C.range) throw m4no('Fragmentkopf zu groß', 'limit');
-            d = await this.read(h.start, Math.min(h.end + 16, f.end)); d0 = h.start;
-          }
-          const moof = m4box(d, h.start - d0, d.length), mdat = m4top(d, moof.end, d0, f.end);
-          if (mdat.type !== 'mdat') throw m4no('mdat folgt nicht auf moof');
-          m4moof(d, moof, { body: mdat.body - d0, end: mdat.end - d0 }, c.tracks, P);
-          const s = m4firstSample(d, moof, c.peek.track, d0, P);
-          if (!s || s.off < mdat.body || s.off + s.size > mdat.end) throw m4no('Bild außerhalb von mdat');
-          off = s.off; size = s.size;
-          break;
-        }
-      }
-      if (!(size > 0 && size <= PEEK.sample)) throw m4no('Bild zu groß', 'limit');
-      const pic = d && off >= d0 && off + size <= d0 + d.length ? d.subarray(off - d0, off - d0 + size) : await this.read(off, off + size);
-      const T = c.peek.track;
-      const one = { id: T.id, dshift: 0, s: { dur: [T.scale], size: [size], sync: [1], cto: [0], dts: [at * T.scale], off: [off] } };
-      return m4frag(this.n + 1, { parts: [{ t: one, a: 0, b: 1 }] }, [{ lo: off, hi: off + size, d: pic }]);
-    }
-    async webm(seg, at) {   // erster Block der Clustergruppe: VP9-Schlüsselbild
-      const info = this.c.info, full = seg.hi - seg.lo;
-      let d = await this.read(seg.lo, Math.min(seg.lo + PEEK.head, seg.hi));
-      const cl = wmElement(d, 0, full);
-      if (cl.id !== 0x1f43b675) throw m4no('WebM: Cluster erwartet');
-      for (let p = cl.body, i = 0; p + 12 < d.length && i < 64; i++) {
-        const b = wmElement(d, p, cl.end);
-        if (b.id === 0xa3 && d[b.body] - 128 === info.video) {
-          if (b.end > PEEK.sample) throw m4no('Bild zu groß', 'limit');
-          if (b.end > d.length) d = await this.read(seg.lo, seg.lo + b.end);
-          const x = b.body;
-          if (b.end - x < 8 || !(d[x + 3] & 128) || d[x + 3] & 6 || (d[x + 4] & 0xcc) !== 0x80 || d[x + 5] !== 0x49 || d[x + 6] !== 0x83 || d[x + 7] !== 0x42) throw m4no('WebM: VP9-Schlüsselbild fehlt');
-          const raw = d.slice(b.start, b.end), rel = x - b.start, len = 6 + raw.length, ms = at * 1000;
-          raw[rel + 1] = 0; raw[rel + 2] = 0;   // Zeit steht im Cluster
-          return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255,
-            0xe7, 0x84, ms >>> 24 & 255, ms >>> 16 & 255, ms >>> 8 & 255, ms & 255]), raw]);
-        }
-        p = b.end;
-      }
-      throw m4no('WebM: kein Bild am Anfang der Gruppe');
-    }
-    wait(el, ev, go) {
-      return new Promise((res, rej) => {
-        const fin = (ok) => { clearTimeout(tm); el.removeEventListener(ev, end); this.v.removeEventListener('error', bad); if (ok) res(); else rej(m4no('Vorschaubild nicht darstellbar', 'mse')); };
-        const end = () => fin(true), bad = () => fin(false), tm = setTimeout(bad, PEEK.wait);
-        el.addEventListener(ev, end); this.v.addEventListener('error', bad);
-        try { go(); } catch (e) { bad(); }
-      });
-    }
-    frameAt(at) {
-      return new Promise((res) => {
-        const tm = setTimeout(() => res(false), PEEK.wait);
-        const cb = (now, m) => {
-          if (Math.abs(m.mediaTime - at) < 0.5) { clearTimeout(tm); res(true); } else if (this.live()) this.v.requestVideoFrameCallback(cb);
-        };
-        this.v.requestVideoFrameCallback(cb);
-      });
-    }
-    async attach() {
-      const ms = this.ms = new MediaSource();
-      this.blob = URL.createObjectURL(ms);
-      await this.wait(ms, 'sourceopen', () => { this.v.src = this.blob; });   // einzige Quellzuweisung: blob: der eigenen MediaSource
-      URL.revokeObjectURL(this.blob);
-      if (!this.live()) throw m4abort();
-      this.sb = ms.addSourceBuffer(this.c.peek.type);
-      await this.wait(this.sb, 'updateend', () => this.sb.appendBuffer(this.c.peek.init));
-    }
-    // Bild laden und im Element zeigen → true (dann steht es in this.v). Nie gleichzeitig aufrufen.
-    async show(k) {
-      try {
-        const buf = await this.bytes(k);
-        if (!this.live()) return false;
-        if (!this.sb) await this.attach();
-        if (this.n > 20 && this.n % 20 === 0) await this.wait(this.sb, 'updateend', () => this.sb.remove(0, 2 * this.n - 10));
-        await this.wait(this.sb, 'updateend', () => this.sb.appendBuffer(buf));
-        if (!this.live()) return false;
-        this.ms.endOfStream();   // (sonst wartet der Decoder auf weitere Bilder)
-        const at = 2 * this.n++;
-        // „seeked“ allein genügt nicht: das Element kann dann noch das vorige Bild halten. Maßgeblich ist die Bildmeldung mit
-        // genau dieser Stelle; ohne sie gibt es kein Bild (nie ein falsches)
-        const shown = this.frameAt(at);
-        await this.wait(this.v, 'seeked', () => { this.v.currentTime = at + 0.01; });
-        if (!(await shown)) { this.fails++; return false; }
-        this.fails = 0;
-        return this.live() && this.v.readyState >= 2 && this.v.videoWidth > 0;
-      } catch (e) {
-        if (e && e.kind === 'abort') return false;
-        if (++this.fails >= 3 || e && (e.kind === 'mse' || e.kind === 'changed')) this.close();
-        return false;
-      }
-    }
-    close() {
-      if (this.dead) return;
-      this.dead = true; this.r.dead = true;
-      try { if (this.r.ac) this.r.ac.abort(); } catch (e) {}
-      try { if (this.blob) { URL.revokeObjectURL(this.blob); this.v.removeAttribute('src'); this.v.load(); } } catch (e) {}
-      this.sb = null; this.ms = null; this.keys = null;
     }
   }

@@ -475,7 +475,7 @@
       refreshQual();
       layoutVideo();
       if (st.refreshDl) st.refreshDl();
-      if (st.prevWarm) setTimeout(() => { if (vp === st) st.prevWarm(); }, 1500);
+      if (st.prevWarm) setTimeout(() => { if (vp === st) st.prevWarm(); }, st.hls ? 250 : 1500);   // (Streams: gleich die kleine Stückliste)
       ownPlay();
     });
     vid.addEventListener('error', () => { if (vid.error && ownsMedia()) tryNext(); });

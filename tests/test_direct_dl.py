@@ -299,7 +299,7 @@ with sync_playwright() as p:
     goto_playing(pg, BASE + '/d/webm.html')
     tap_dl(pg)
     it = menu(pg)
-    check('WebM: klarer Grund („Keine speicherbare Videodatei …“), kein Start', any('Keine speicherbare Videodatei' in l for l, _ in it), it)
+    check('WebM: klarer Grund („Format nicht unterstützt …“), kein Start', any('Format nicht unterstützt' in l for l, _ in it), it)
     check('… keine Anfrage an den Helfer', len(helper_hits()) == n0)
     menu_close(pg)
 
