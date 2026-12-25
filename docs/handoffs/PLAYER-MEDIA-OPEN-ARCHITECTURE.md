@@ -119,3 +119,33 @@ Standbild, und bleibt, bis die großen Zahlen ausgeblendet sind. Geschütztes Vi
 **Nachweis.** `tests/test_player_touch_ext.py`, Gruppen E (erstes Ziehen) und G (Wischen). Der Darstellungsfehler selbst ist auf
 dem Prüfrechner nicht auslösbar; belegt ist, dass die Ebene in 1.12.24 beim Laden und im Direktmodus fehlte und jetzt durchgehend
 alles abdeckt. Nicht geprüft: echtes Gerät.
+
+## Siebte Rückmeldung: kein Vorschaubild auf Facebook, allgemeine Durchsicht (1.12.26)
+
+**Facebook, Ursache.** Dort wird das Video der Seite meist gespiegelt. Die Vorschau brauchte eine zweite Datei (MP4 des Beitrags),
+die ein eigenes Element nativ geladen hätte. Das ist seit `34f0d85` (H2) gesperrt; übrig blieb „nur Zeit“. Eine bekannte Folge der
+Schutzregel (`H2-SICHERE-WIEDERGABE.md`), kein gewolltes Verhalten.
+
+**Lösung.** Steuert Kadri das gespiegelte Video (`M() === orig`, Daten kommen aus dem Datenstrom der Seite), springt es beim Ziehen
+mit, und `bigSnap` kopiert die kleine Vorschau daraus. Kein Abruf durch Kadri, keine geratene Datei; ohne echtes Bild bleibt es bei
+der Zeit. Spielt die Seite nachweislich eine einzelne Datei, wird sie nicht mehr nur gespiegelt (ansehen), sondern im Direktmodus
+bedient. Es gilt dieselbe Wache `origFullDrive()` wie auf anderen Seiten. **Die Ausnahme für Facebook/Instagram entfällt damit
+nur für diesen Fall; die H2-Abschwächung selbst bleibt unverändert nicht freigegeben.**
+
+**Weitere gefundene Fehler**
+
+| Fehler | Ursache | Lösung |
+|---|---|---|
+| MP4 hängt am Anfang (Start bei 0:00 oder Zurückspulen dorthin), dasselbe Stück wird endlos geladen | Ausgleich der Schnittliste abgerundet: erstes Bild Mikrosekunden vor null, der Browser verwirft den Anfang (24, 30, 60 Bilder/s mit B-Bildern) | `m4timeline` rundet auf; nach fünf nicht angenommenen Versuchen folgt der nächste Weg |
+| Tipp auf den Knopf, bevor die Seite etwas geladen hat: nur Spiegelbild ohne Bedienung bis zum Schließen | `resolve` verwarf die Quelle bei `readyState 0`; die Entscheidung fiel vor den ersten Daten | `loadingOwn` (Adresse steht am Element, kein Fehler, kein Quellwechsel); `waitOrig` wartet auf die ersten Daten |
+| HLS vom Server verweigert: Player ging in dieser Lage zu | Seitenvideo wurde vor der ersten lesbaren Liste angehalten | erst nach `MANIFEST_PARSED` anhalten, wie bei Dateien |
+| Bild und Ton liefen unter dem ruhenden Finger weiter | nur beim Wischen übers Video angehalten | auch auf der Leiste, wenn das große Bild mitspringt |
+| Tempo blieb nach dem Schließen am Seitenvideo; Tempo beim Laden ohne Wirkung | nicht zurückgesetzt bzw. nur an der leeren Kopie gesetzt | beides behoben |
+
+`test_p1_handback_seek`, `test_p0a_capture_fallback` und `test_p0a_nocors_type` schlugen seit `ff99221` wegen `readyState 0` fehl und
+bestehen jetzt unverändert. Zwei Erwartungen wurden an frühere Entscheidungen angepasst: reine Adressänderung ist kein
+Dokumentwechsel (`ad08006`), zeitliche Nähe ist keine Bindung (`ff99221`).
+
+**Nachweis.** `tests/test_fbown.py` (Pixelvergleich mit dem laufenden Reel, kein Abruf, Abbrechen), `tests/test_player_touch_ext.py`
+Gruppen N (Seite lädt noch), R (ruhender Finger, Tempo), E/G `capmse`, `tests/h2c_mp4_ctl_check.js` (Bildraten). Nicht geprüft:
+echtes Facebook, echtes Gerät.

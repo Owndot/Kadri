@@ -98,3 +98,10 @@ Eine zweite Adresse ist kein Veto, wenn einer dieser Belege vorliegt (`src/040` 
 Fehlt eine Zeitangabe, bleibt die Bedienung begrenzt. Gegenproben bleiben begrenzt: HLS, getarntes HLS, weitergeleitetes HLS und HLS mit Bereichen einer einzigen Datei, auch hinter einer Weiterleitung. Kadri sendet dafür nichts zusätzlich und nutzt keine Anmeldung.
 
 **Restrisiko:** Eine Liste mit eingebettetem erstem Stück (`data:`) hätte ein Bild ohne fremden Abruf. Danach fiele sie erst mit der zweiten fremden Adresse auf. Der Beleg gehört zur offenen H2-Frage und ist **nicht freigegeben**.
+
+## 7. Vorschau beim Spiegeln und Öffnen vor dem ersten Laden (1.12.26)
+
+- **Gespiegeltes Video:** Beim Ziehen springt das Element der Seite nur, wenn `origDriveOk` gilt (Daten aus dem Datenstrom der Seite). Die kleine Vorschau ist eine Kopie des Bildes, Kadri lädt nichts. Sonst bleibt es bei der Zeit.
+- **Facebook/Instagram mit einzelner Datei:** jetzt Direktmodus statt nur ansehen, ausschließlich bei `origFullDrive()`. Damit gilt die geduldete, **nicht freigegebene** H2-Abschwächung auch dort, wo bisher trotz lesbarer Datei nur gespiegelt wurde. Ohne Lesefreigabe war das schon seit 1.12.19 so.
+- **Quelle vor dem ersten Laden:** `loadingOwn` nimmt nur die Adresse, die am Element selbst steht und gerade geladen wird. Fehler, `NETWORK_NO_SOURCE`, Quellwechsel und `srcObject` schließen sie aus. Kadri liest sie über dieselben geprüften Wege, anonym außerhalb der eigenen Origin.
+- **HLS:** Das Seitenvideo läuft weiter, bis Kadri die Liste gelesen hat. Kadri startet oder verstellt es dabei nicht.
