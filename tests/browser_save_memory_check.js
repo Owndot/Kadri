@@ -7,8 +7,8 @@ const hash = read('src/030-eingebettete-fenster.js'), h0 = hash.indexOf('  funct
 let ok = 0, n = 0;
 const check = (name, v, info) => { n++; if (v) ok++; console.log((v ? 'OK   ' : 'FAIL ') + name + (v || info === undefined ? '' : ' – ' + JSON.stringify(info))); };
 const store = {}; let writes = 0;
-function doc(priv, now) {
-  const ctx = { URL, crypto: require('crypto').webcrypto, TextEncoder, Uint8Array, Uint32Array, KADRI_HOOKS: { privateTab: priv }, Date: { now: () => now || Date.now() },
+function doc(priv, now, forms) {
+  const ctx = { hdlCapsSeen: forms === undefined ? null : { forms: forms }, URL, crypto: require('crypto').webcrypto, TextEncoder, Uint8Array, Uint32Array, KADRI_HOOKS: { privateTab: priv }, Date: { now: () => now || Date.now() },
     bgMediaHook: () => true, mediaUrlOk: (u) => /^https:/.test(u), baseDomain: (h) => h.split('.').slice(-2).join('.'),
     GM_getValue: (k, d) => (k in store ? JSON.parse(store[k]) : d), GM_setValue: (k, v) => { writes++; store[k] = JSON.stringify(v); } };
   vm.createContext(ctx); vm.runInContext(sha + part + '\nglobalThis.api = { bsKnown, bsRemember };', ctx);
@@ -32,5 +32,12 @@ d = doc(false, Date.now() + 99); d.bsRemember(u('n59.test'), false);
 check('vergessen gilt sofort und dauerhaft', !d.bsKnown(u('n59.test')) && !doc(false, Date.now() + 99).bsKnown(u('n59.test')));
 for (const bad of ['"x"', '{"s":"kurz","m":{}}', '{"s":1}', 'null', '{"s":"' + 'a'.repeat(32) + '","m":{"__proto__":5,"zz":1}}']) { store.saveSites = bad; doc(false).bsRemember(u('neu.test'), true); if (!doc(false).bsKnown(u('neu.test')) || Object.keys(book().m).length !== 1) { check('beschädigter Speicher: ' + bad, false, store.saveSites); } }
 check('beschädigter Speicher wird ersetzt, ohne Fehler', doc(false).bsKnown(u('neu.test')));
+// Neue Helfer-App (weitere Anfrageformen): darf einmal versuchen, was die alte nicht bekam; ihre eigene Abweisung gilt für beide
+delete store.saveSites; doc(false, 0, false).bsRemember(u('alt.test'), true);
+check('von einer älteren App gemerkt: die ältere fragt nicht mehr, die neue versucht es', doc(false, 0, false).bsKnown(u('alt.test')) && !doc(false, 0, true).bsKnown(u('alt.test')));
+doc(false, 0, true).bsRemember(u('alt.test'), true);
+check('auch die neue App abgewiesen: gilt für neue, ältere und unbekannte App', doc(false, 0, true).bsKnown(u('alt.test')) && doc(false, 0, false).bsKnown(u('alt.test')) && doc(false).bsKnown(u('alt.test')));
+doc(false, 0, true).bsRemember(u('alt.test'), false);
+check('vergessen löscht beide Merkmale', !Object.keys(book().m).length && !doc(false, 0, false).bsKnown(u('alt.test')), store.saveSites);
 check('nicht zulässige Adresse wird nie als bekannt geführt', !doc(false).bsKnown('http://cdn.neu.test/a.mp4') && !doc(false).bsKnown('quatsch'));
 console.log('ERGEBNIS: ' + ok + ' von ' + n); process.exit(ok === n ? 0 : 1);

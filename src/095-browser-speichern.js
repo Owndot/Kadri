@@ -10,6 +10,8 @@
   // Server, die die Helfer-App abwiesen und dem Browser die Datei ohne Anmeldung gaben: beim nächsten Mal gleich im Browser, ohne
   // vergeblichen Versuch und ohne Fehlermeldung der App. Gemerkt wird nur eine gesalzene Prüfsumme der Site, 14 Tage, höchstens 40,
   // im Speicher der Erweiterung; im privaten Fenster nur für dieses Dokument. Schlägt das Speichern hier fehl, wird sie vergessen.
+  // Neuere Helfer-Apps versuchen es nach einer Abweisung selbst in weiteren Formen (Fähigkeit „forms“). Was eine ältere App nicht
+  // bekam, dürfen sie deshalb noch einmal versuchen; erst ihre eigene Abweisung zählt für sie (Merkmal mit Zusatz BSFORMS).
   const bsRefused = new Set(), BSKNOW = { key: 'saveSites', days: 14, max: 40 };
   const bsPrivate = () => !!(typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && KADRI_HOOKS.privateTab);
   const bsSite = (u) => { try { return baseDomain(new URL(u).hostname); } catch (e) { return ''; } };
@@ -21,24 +23,28 @@
     for (const k in o.m) if (/^[0-9a-f]{24}$/.test(k) && o.m[k] <= now && now - o.m[k] < BSKNOW.days * 864e5) m[k] = o.m[k];
     return { s: o.s, m: m };
   }
+  const BSFORMS = '|2', bsForms = () => !!(typeof hdlCapsSeen !== 'undefined' && hdlCapsSeen && hdlCapsSeen.forms);
   const bsMark = (salt, site) => sha256hex(salt + '|' + site).slice(0, 24);
   function bsKnown(u) {
     const site = bsCan(u) ? bsSite(u) : '';
     if (!site) return false;
-    if (bsRefused.has(site)) return true;
+    const keys = bsForms() ? [site + BSFORMS] : [site, site + BSFORMS];
+    if (keys.some((k) => bsRefused.has(k))) return true;
     const b = bsBook();
-    return !!b.s && !!b.m[bsMark(b.s, site)];
+    return !!b.s && keys.some((k) => !!b.m[bsMark(b.s, k)]);
   }
   function bsRemember(u, yes) {
     const site = bsSite(u);
     if (!site) return;
-    if (yes) bsRefused.add(site); else bsRefused.delete(site);
+    const keys = yes ? [bsForms() ? site + BSFORMS : site] : [site, site + BSFORMS];
+    keys.forEach((k) => { if (yes) bsRefused.add(k); else bsRefused.delete(k); });
     if (bsPrivate() || typeof GM_setValue !== 'function') return;
     try {
       const b = bsBook();
       if (!b.s) { if (!yes) return; b.s = Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) => x.toString(16).padStart(2, '0')).join(''); }
-      const k = bsMark(b.s, site);
-      if (yes) b.m[k] = Date.now(); else if (b.m[k]) delete b.m[k]; else return;
+      let n = 0;
+      keys.forEach((x) => { const k = bsMark(b.s, x); if (yes) { b.m[k] = Date.now(); n++; } else if (b.m[k]) { delete b.m[k]; n++; } });
+      if (!n) return;
       const keep = Object.keys(b.m).sort((x, y) => b.m[y] - b.m[x]).slice(0, BSKNOW.max), m = {};
       keep.forEach((x) => { m[x] = b.m[x]; });
       GM_setValue(BSKNOW.key, { s: b.s, m: m });
@@ -260,8 +266,10 @@
     return j ? [{ label: 'Wird im Browser gespeichert', sub: bsProgress(j), info: true, stay: true, fn: () => {} },
       { label: 'Speichern abbrechen', sub: 'die Teile werden verworfen', fn: () => { if (bsJob === j) j.ac.abort(); } }] : [];
   }
-  // Eintrag statt „Mit Helper herunterladen“, wenn der Server die Helfer-App bekanntlich abweist
-  const bsKnownItem = (fn) => ({ label: 'Im Browser speichern', sub: 'Dieser Server lässt die Helfer-App nicht zu · Seite offen lassen', fn: fn });
+  // Weist der Server die Helfer-App bekanntlich ab: zuerst „Im Browser speichern“, dahinter der Versuch mit der App. fn(true) = wirklich
+  // die App fragen; wird sie wieder abgewiesen, geht es wie beim ersten Mal von selbst im Browser weiter (bsAfterHelper).
+  const bsKnownItems = (fn) => [{ label: 'Im Browser speichern', sub: 'Dieser Server lässt die Helfer-App nicht zu · Seite offen lassen', fn: () => fn(false) },
+    { label: 'Trotzdem mit Helper versuchen', sub: 'Wird sie wieder abgewiesen, speichert Kadri im Browser', fn: () => fn(true) }];
   // Helfer-App vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
   function bsAfterHelper(u, on, id) {
     if (!bsCan(u)) return false;

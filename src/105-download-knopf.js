@@ -370,14 +370,14 @@
       // Direkter Download über die Helfer-App: je MP4-Variante ein Eintrag (Qualität in der Unterzeile), Streams mit
       // Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
       const refused = (x) => { const r = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision); return r.ok && typeof bsKnown === 'function' && bsKnown(r.url); };
-      const items = o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: refused(x) ? bsKnownItem(() => pageDlStartMp4(x)) : { label: 'Mit Helper herunterladen', sub: (x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (x.height ? ' · ' + x.height + 'p' : '') + ' · ' +
+      const items = o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: refused(x) ? bsKnownItems((app) => pageDlStartMp4(x, app)) : { label: 'Mit Helper herunterladen', sub: (x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (x.height ? ' · ' + x.height + 'p' : '') + ' · ' +
         tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' + tr(hdlEvidenceText(x)), fn: () => pageDlStartMp4(x) } }))
         .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
           tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true } })))
         // S3c: DASH – erst Plan beim Helfer (er lädt und prüft das MPD selbst, Fingerabdruck), dann Qualität und Ton wählen
         .concat(dashOk ? [{ loaded: true, item: { label: 'DASH-Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
           tr('Stücke dieses Streams gerade geladen'), fn: () => pageDlDashPlan(dashOk), wait: true } }] : [])
-        .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).map((e) => e.item);
+        .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).reduce((l, e) => l.concat(e.item), []);
       if (o.dashLv && o.dashLv.code === 'E2/element-unproven') items.push({ label: o.dashLv.main, sub: o.dashLv.sub, info: true });
       pageDlMenu('Speichern', pageDlExternal(v, items));
     } finally {
@@ -402,11 +402,11 @@
     toast(r.value.existing ? tr('Läuft schon') + ': ' + pageDlText(r.value.job) : r.value.job.state === 'unconfirmed'
       ? 'Verbindung unterbrochen – Stand wird geprüft' : 'Helfer-App lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung');
   }
-  async function pageDlStartMp4(x) {
+  async function pageDlStartMp4(x, app) {   // app: ausdrücklich mit der Helfer-App, auch wenn der Server sie zuletzt abwies
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision);
     if (!sel.ok || !x.current()) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
-    if (typeof bsInstead === 'function' && bsInstead(sel.url, () => pageDlStartMp4(x))) return;
+    if (!app && typeof bsInstead === 'function' && bsInstead(sel.url, () => pageDlStartMp4(x, true))) return;
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
     toast('Helfer-App startet den Download …');

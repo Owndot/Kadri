@@ -1,6 +1,6 @@
 # Der Server weist die Helfer-App ab, gibt dem Browser dieselbe Datei aber ohne Anmeldung (Praxisfall HTTP 403): Kadri speichert
 # sie dann selbst im Browser – anonym, in Stücken, vollständig oder gar nicht, ohne Rückfrage nach Cookies.
-# Echter Helfer-Kern, echte Kopplung, lokaler Medienserver.   test_browser_save_ext.py [abweisung] [netz] [fehler] [bedienung] [karte] [merken] [wechsel]
+# Echter Helfer-Kern, echte Kopplung, lokaler Medienserver.   test_browser_save_ext.py [abweisung] [netz] [fehler] [bedienung] [karte] [merken] [wechsel] [formen]
 import http.server, threading, time, urllib.parse, sys, re, os, struct, random
 from common import *
 CLIP = open(WEB + '/clip.mp4', 'rb').read(); WEBM = open(WEB + '/clip.webm', 'rb').read()
@@ -32,7 +32,8 @@ class M(http.server.BaseHTTPRequestHandler):
         with LOCK:
             HITS.append(dict(who=who, path=self.path, range=rng, cookie=h.get('Cookie', ''), auth=h.get('Authorization', ''), ref=h.get('Referer', ''), ua=h.get('User-Agent', '')))
             c = COUNT.setdefault((self.path, who), [0]); c[0] += 1; n = c[0]
-        if who == 'helfer' and 'offen' not in q: return self.out(403, b'nein')
+        frei = 'offen' in q or 'nurbereich' in q and m or 'nureigen' in q and not h.get('User-Agent', '').startswith('Mozilla/')
+        if who == 'helfer' and not frei: return self.out(403, b'nein')
         if 'login' in q and 'sess=' not in h.get('Cookie', ''): return self.out(403, b'login')
         if 'umleitung' in q and 'ziel' not in q: return self.out(302, b'', hd={'Location': self.path + '&ziel=1'})
         b = WEBM if '.webm' in u.path else BIG; ct = 'video/webm' if '.webm' in u.path else 'video/mp4'; tag = '"a1"'
@@ -64,8 +65,8 @@ TOASTS = '() => { const h = document.querySelector("[data-kadri-test]"), t = h &
 ITEMS = '() => Array.from(%s.querySelectorAll(".dlm .dli")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R
 pick_ = lambda pg, l: pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, l)
 hits = lambda who, path='': [x for x in list(HITS) if x['who'] == who and path in x['path']]
-part = sys.argv[1:] or ['abweisung', 'netz', 'fehler', 'bedienung', 'karte', 'merken', 'wechsel']
-helper = ChannelHelper(); helper.cmd('downloads 8791')
+part = sys.argv[1:] or ['abweisung', 'netz', 'fehler', 'bedienung', 'karte', 'merken', 'wechsel', 'formen']
+helper = ChannelHelper(); helper.cmd('downloads 8791'); helper.cmd('hls on')   # wie die echte App (nimmt Seitenherkunft und Browser-Kennung an)
 with sync_playwright() as p:
     ctx, sw, udir = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
                                        '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN, OWN))]); pg = ctx.pages[0] if ctx.pages else ctx.new_page()
@@ -209,6 +210,40 @@ with sync_playwright() as p:
         check('Nach 14 Tagen: wieder zuerst die Helfer-App', any(i[0] == HELP for i in it), it)
         sw.evaluate('() => chrome.storage.local.set({ "gm:saveSites": "quatsch" })'); go('clip.mp4', 'merk=4'); it, ok = start(); watch(fin, 40)
         check('Beschädigter Merkzettel: verhält sich wie unbekannt, wird ersetzt', ok and got() == BIG and len((book() or {}).get('m', {})) == 1, [it, book()])
+    APP = 'Trotzdem mit Helper versuchen'
+    if 'formen' in part:
+        # Weist der Server die App ab, versucht sie es selbst in weiteren Formen (neue Helfer-App); erst dann speichert der Browser
+        saved = lambda: helper.cmd('dl-files')
+        for name, q, n in (('nur wie ein Videoplayer', 'nurbereich=1', 2), ('nur unter ihrem eigenen Namen', 'nureigen=1', 4)):
+            go('clip.mp4', q); before = saved(); it, ok = start(); until(lambda: saved() != before, 20); pg.wait_for_timeout(1500); k = hits('helfer')
+            check('Server lässt die App %s zu: die App lädt selbst, nichts im Browser' % name, ok and saved() != before and not files and len(k) == n and not (book() or {}).get('m'), [n, [(x['range'], x['ref'][:12], x['ua'][:7]) for x in k], len(files)])
+            check('… ohne Cookies und ohne Anmeldung', not any(x['cookie'] or x['auth'] for x in k))
+        go('clip.mp4', 'x=1'); start(); s = watch(fin, 40); b = book() or {}; k = hits('helfer')
+        check('In jeder Form abgewiesen: vier Anfragen der App, dann von selbst im Browser', got() == BIG and len(k) == 4 and len(set((x['range'], x['ref'], x['ua']) for x in k)) == 4 and len(b.get('m', {})) == 1, [len(k), len(files), s[-1:]])
+        go('clip.mp4', 'merk=1'); it = menu(); l = [i[0] for i in it]
+        check('Danach: zuerst „Im Browser speichern“, gleich dahinter der Versuch mit der App', l[:2] == [SAVE, APP] and l.count(SAVE) == 1 and HELP not in l, it)
+        pick_(pg, APP); s = watch(fin, 40)
+        check('„Trotzdem mit Helper versuchen“ fragt die App wirklich; abgewiesen: weiter im Browser', len(hits('helfer')) == 4 and got() == BIG, [len(hits('helfer')), len(files), s[-1:]])
+        go('clip.mp4', 'merk=2&offen=1'); before = saved(); start(APP); until(lambda: saved() != before, 20); pg.wait_for_timeout(800)
+        check('… lässt der Server sie jetzt zu: die App lädt, nichts im Browser', saved() != before and not files and len(hits('helfer')) == 1, [len(files), len(hits('helfer'))])
+        # aus dem Player: dieselben zwei Einträge
+        go('clip.mp4', 'merk=3'); pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
+        pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.readyState >= 2; }' % R, timeout=15000)
+        rows = lambda: pg.evaluate('() => Array.from(%s.querySelectorAll(".vmlist > *")).map(b => b.textContent)' % R)
+        def open_menu():
+            if not rows(): pg.evaluate('() => { const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R); pg.wait_for_timeout(250)
+            return any(x.startswith(APP) for x in rows())
+        until(open_menu, 15); l = rows(); i = [next((n for n, x in enumerate(l) if x.startswith(t)), -1) for t in (SAVE, APP)]
+        check('Player-Menü: dieselben zwei Einträge', 0 <= i[0] == i[1] - 1, l)
+        pg.evaluate('(l) => Array.from(%s.querySelectorAll(".vmlist > *")).find(b => b.textContent.startsWith(l)).click()' % R, APP); s = watch(fin, 40)
+        d = pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)
+        check('… der Versuch aus dem Player läuft über die App, die Diagnose nennt alle vier Antworten', len(hits('helfer')) == 4 and got() == BIG and 'Versuche der App 403 / 403 / 403 / 403' in d, [len(hits('helfer')), d[:260]])
+        # Was eine ältere App nicht bekam, darf die neue einmal versuchen
+        salt = b['s']; site = 'kadri-b.test'; import hashlib
+        alt = lambda z: hashlib.sha256((salt + '|' + site + z).encode()).hexdigest()[:24]
+        check('Merkzettel unterscheidet alte und neue App (nur Prüfsummen)', alt('|2') in b['m'] and alt('') not in b['m'], b)
+        sw.evaluate('(o) => chrome.storage.local.set({ "gm:saveSites": o })', dict(s=salt, m={alt(''): int(time.time() * 1000) - 5000})); go('clip.mp4', 'merk=4'); it = menu()
+        check('Von einer älteren App gemerkt: die neue darf es zuerst versuchen', it and it[0][0] == HELP and APP not in [i[0] for i in it], it)
     if 'wechsel' in part:
         # Tipp genau beim Weiterwischen: die neue Quelle steht erst 0,9 s später fest
         neu = 'v.src="%s/f/clip.mp4?neu=1"; v.play().then(() => { v.muted = false; })' % CDN

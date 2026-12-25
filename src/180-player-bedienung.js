@@ -358,7 +358,7 @@
       });
     }
     // Start nach Tipp. Doppelte Tipps: solange ein Start läuft, nichts; dieselbe Datei im Hintergrund → derselbe Auftrag.
-    function hdlStart(o) {
+    function hdlStart(o, app) {   // app: ausdrücklich mit der Helfer-App, auch wenn der Server sie zuletzt abwies
       if (!o || st.hdl.busy) return;
       // Nur die aktuell gebundene, unveränderte Quelle dieses Players (Revision/Epoche/Dokument geprüft)
       const sel = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision);
@@ -368,7 +368,7 @@
       }
       const u = sel.url;
       if (hdlActive(st.hdl.job) && st.hdl.url === u) { toast(hdlText(st.hdl.job)); return; }
-      if (bsInstead(u, () => hdlStart(o))) return;
+      if (!app && bsInstead(u, () => hdlStart(o, true))) return;
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
@@ -567,14 +567,14 @@
           // P4b: Streams – erst Plan (Qualität/Ton wählen), dann Start. Tatsächlich Geladenes (MP4 oder Stream) zuerst,
           // sonst bisherige Reihenfolge (stabile Sortierung).
           const refused = (o) => { const r = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision); return r.ok && bsKnown(r.url); };
-          can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: refused(o) ? bsKnownItem(() => hdlStart(o)) : { label: 'Mit Helper herunterladen',
+          can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: refused(o) ? bsKnownItems((app) => hdlStart(o, app)) : { label: 'Mit Helper herunterladen',
             sub: (o.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (o.height ? ' · ' + o.height + 'p' : '') + ' · ' + tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' +
               tr(hdlEvidenceText(o)), fn: () => hdlStart(o) } }))
             .concat(streams.slice(0, 2).map((o) => ({ loaded: o.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
               tr(hdlEvidenceText(o)), fn: () => hlsPlanMenu(o) } })))
             .concat(dashOk ? [{ loaded: true, item: { label: 'DASH-Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
               tr('Stücke dieses Streams gerade geladen'), fn: () => dashPlanMenu(dashOk) } }] : [])
-            .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).forEach((e) => items.push(e.item));
+            .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).forEach((e) => items.push(...[].concat(e.item)));
         }
         if (dashMatch) items.push(dashItem);
       } else if (st.hdl.ok) {

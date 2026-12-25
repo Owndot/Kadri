@@ -22,7 +22,7 @@
   function hdlCapsNote(r) {
     const v = r && r.ok && r.value;
     hdlCapsSeen = { at: Date.now(), reachable: !!(v && v.reachable), supported: !!(v && v.supported), hls: !!(v && v.supported && v.hls),
-      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
+      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), forms: !!(v && v.supported && v.forms), error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
   }
   // ---------- Diagnose der Helfer-Downloads (Seitenleben, NICHT an den Player gebunden; nie eine Adresse) ----------
   // Je gestartetem oder gefundenem Auftrag: Herkunft/Bindung/Art der Quelle (aus der Registry, ohne Adresse), Alter beim
@@ -120,6 +120,7 @@
     const previous = d.state + ':' + d.reason;
     d.state = ['starting', 'unconfirmed', 'running', 'cancelling', 'interrupted', 'done', 'failed', 'cancelled'].indexOf(job.state) >= 0 ? job.state : 'unknown';
     d.reason = hdlDiagCode(job.reason);
+    d.tries = typeof job.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,3}$/.test(job.tries) ? job.tries : d.tries || '';   // Antworten je Form (Helfer-App nach 403)
     d.check = hdlDiagCode(job.check);
     d.phase = ['fetch', 'mux', 'verify', 'save'].indexOf(job.phase) >= 0 ? job.phase : '';
     if (d.type === 'hls' || d.type === 'dash') {
@@ -378,6 +379,7 @@
     const type = d.type || (d.dash ? 'dash' : d.stream ? 'hls' : d.kind === 'mp4' ? 'mp4' : '?');
     const phase = d.state === 'rejected' && (d.stage === 'hlsplan' || d.stage === 'dashplan') ? d.stage : status && type === 'mp4' ? (d.reason.indexOf('range_') === 0 ? 'mp4-range' : 'mp4-get') : d.phase || 'unbekannt';
     return 'Typ ' + type + ' · Zustand ' + (d.state || '?') + (d.reason ? ' · Grund ' + d.reason + ' nach ' + d.failAfter + ' s' : '') +
+      (d.tries ? ' · Versuche der App ' + d.tries.split(',').map((x) => (x === '0' ? 'keine Antwort' : x)).join(' / ') : '') +
       (status ? ' · HTTP ' + status[1] : '') + ' · Phase ' + phase + (d.stage ? ' · Aufruf ' + d.stage : '') +
       (d.planPhase ? ' · Planungsschritt ' + d.planPhase + ' · Listen verarbeitet ' + d.playlists + ' · Medienabrufe noch nicht begonnen' : '') +
       (d.check ? ' · Statusabfrage ' + d.check : '') +

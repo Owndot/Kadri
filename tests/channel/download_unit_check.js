@@ -76,7 +76,7 @@ function world(script, now) {
   const digest = async (u) => crypto.createHash('sha256').update('salt\n' + u).digest('hex');
   const timers = [];   // P4c: Nachprüfungen des Hintergrunds (von Hand ausgelöst)
   const make = () => NS.createDownloads({ channel, storage, digest, setTimer: (f, ms) => timers.push({ f, ms }), random: () => (++n).toString(16).padStart(32, '0'), now: now || (() => Date.now()) });
-  return { mem, sent, helper, make, timers, dl: make() };
+  return { mem, sent, helper, channel, make, timers, dl: make() };
 }
 const err = (kind, notSent) => { const e = new Error(kind); e.kind = kind; if (notSent) e.notSent = true; return e; };
 const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
@@ -190,6 +190,20 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const before = w.sent.length;
     await w.dl.list();
     check('P4c: beendete Aufträge werden in der Liste nicht erneut abgefragt', w.sent.length === before);
+  }
+  {
+    // Antworten der weiteren Anfrageformen (Helfer nach 403): nur Statuscodes, bleiben bis zum Ende erhalten
+    const w = world(), r = await w.dl.start(URL1), j = w.helper.jobs.get(r.job.id);
+    for (const bad of ['403', '403,https://x', '403,403,403,403,403', 403, null, '4031,200']) { j.tries = bad; if ((await w.dl.status(r.job.id)).job.tries !== undefined) check('Versuche: ungültige Angabe übernommen', false, String(bad)); }
+    j.tries = '403,206'; let st = await w.dl.status(r.job.id);
+    check('Versuche der App: Codes übernommen, alles andere verworfen', st.job.tries === '403,206', JSON.stringify(st));
+    delete j.tries; j.state = 'done'; st = await w.dl.status(r.job.id);
+    check('Versuche der App: bleiben am beendeten Auftrag', st.job.state === 'done' && st.job.tries === '403,206', JSON.stringify(st));
+    for (const [st0, want] of [[undefined, false], [{ v: 1 }, false], [{ v: 2, forms: 1 }, false], [{ v: 1, forms: true }, false], [{ v: 1, forms: 1 }, true]]) {
+      const x = world(); x.channel.status = async () => ({ ok: true, mp4dl: st0 });
+      const c = await x.dl.capabilities(); if (c.forms !== want) check('Fähigkeit „forms“ ' + JSON.stringify(st0), false, JSON.stringify(c));
+    }
+    check('Fähigkeit „forms“: nur bei genau mp4dl v 1 mit forms 1', true);
   }
   {
     // Antwort verloren (Record kann angekommen sein): unbestätigt → dlstatus → unbekannt → dlstart mit DERSELBEN Kennung

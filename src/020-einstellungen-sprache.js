@@ -349,6 +349,7 @@
     'Seite bitte offen lassen, bis es fertig ist.': 'Please keep this page open until it is done.', 'Es wurde keine Datei gespeichert.': 'No file was saved.',
     'Zu finden in den Downloads des Browsers (Ordner „Download“).': 'You will find it in the browser’s downloads (folder “Download”).',
     'Dieser Server lässt die Helfer-App nicht zu · Seite offen lassen': 'This server refuses the helper app · keep the page open',
+    'Trotzdem mit Helper versuchen': 'Try the helper anyway', 'Wird sie wieder abgewiesen, speichert Kadri im Browser': 'If it is refused again, Kadri saves in the browser',
     'Server lässt die Helfer-App nicht zu': 'The server refuses the helper app',
     'Wird im Browser gespeichert': 'Saving in the browser', 'Speichern abbrechen': 'Cancel saving', 'die Teile werden verworfen': 'the parts are discarded',
     'Wird schon im Browser gespeichert': 'Already being saved in the browser', 'Es wird schon ein Video im Browser gespeichert': 'Another video is already being saved in the browser',
