@@ -162,3 +162,21 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
 - **HTTP/2** nur in diesen Versuchen, ohne Bündelung über Hostnamen; Adress-, DNS-, Gegenstellen-, Weiterleitungs- und Größenprüfung unverändert.
 - **Merkzettel:** zweites Merkmal je Server für Apps mit diesen Versuchen, ebenfalls nur als gesalzene Prüfsumme.
 - **Status der App:** zusätzlich nur eine Fähigkeit und die Antwortcodes je Versuch. Keine Adresse, kein Servertext.
+
+## 12. Browser-Download als Datei, Endadresse, Netzschicht von Android (1.12.31)
+
+- **Browser-Download (`fileLoad` in `chrome/background.js`):** nur für ein Inhaltsskript in einem aktiven Dokument dieses Tabs und nur nach einem Tipp in Kadri.
+  Die Sitzungsregel trifft allein die Adresszeile dieses Tabs mit genau dieser Adresse und wird spätestens nach 40 s entfernt. Andere Abrufe der Seite und
+  dieselbe Adresse in anderen Tabs bleiben unberührt.
+  - Adresse: dieselbe Zielprüfung wie bei allen Abrufen des Hintergrunds, keine Zugangsdaten, von HTTPS nie auf HTTP, von öffentlichen Seiten nicht ins eigene Netz.
+  - Ohne Anmeldung: `Cookie` und `Authorization` werden entfernt, `Set-Cookie` der Antwort verworfen. Referer höchstens die Herkunft der Seite.
+  - Keine Weiterleitung: `Location` und `Refresh` werden entfernt. Geladen wird nur die vorher anonym ermittelte und erneut geprüfte Endadresse.
+  - Dateiname: nur Titel und `.mp4`/`.webm`, ohne Pfad, Steuer- und Richtungszeichen. Vorher müssen die ersten Bytes MP4 oder WebM sein.
+  - Die Seite erfährt weder Adresse noch Ergebnis.
+  - **Restpunkt:** Hat der Nutzer sich bei diesem Server früher über das Anmeldefenster des Browsers (HTTP-Anmeldung) angemeldet, kann der Browser diese Angaben
+    selbst ergänzen; das lässt sich aus einer Erweiterung nicht abschalten. Setzt der Browser einen Download später selbst fort, gilt die Regel nicht mehr.
+- **Endadresse für die App:** Kadri gibt ihr nach einer Abweisung (401/403) genau einmal die anonym ermittelte Endadresse. Sie wird vorher wie jede
+  Medienadresse geprüft und von der App noch einmal. Gemerkt wird nur ein drittes Merkmal je Site als gesalzene Prüfsumme, im privaten Fenster nichts.
+- **Netzschicht von Android:** nur in der App, nur nach 403, nur HTTPS, nie über einen eingetragenen Proxy. Restrisiko N7 in `NETWORK-SECURITY-C1.md`
+  (Namenswechsel zwischen Prüfung und Verbindungsaufbau; ohne gültiges Zertifikat geht keine Anfrage hinaus).
+- **Vorschau:** nur Darstellung, keine neuen Abrufe. Die H2-Abschwächung bleibt **nicht freigegeben**.

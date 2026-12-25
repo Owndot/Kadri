@@ -336,3 +336,61 @@ annimmt, ist von hier aus nicht feststellbar. Streams (HLS, DASH) sind unveränd
   Paketprüfung bestanden, Installation und Start auf dem Emulator (Android 14). Die weiteren Anfrageformen sind nur in den JVM- und Browserprüfungen gelaufen,
   nicht auf einem Android-Gerät. Alle Freigabesperren unverändert.
 - **Nicht geprüft:** die gemeldete Seite, echtes Facebook, S26 Ultra, Android 17, Vivaldi.
+
+## Zwölfte Rückmeldung: Vorschau in falscher Form, altes Bild von weit weg, Downloads „wie im Browser“ (1.12.31)
+
+### Vorschaukasten
+
+**Befund vom Gerät.** Bei Hochkant-Videos erschien der Kasten am Anfang manchmal quer. Und ein Bild vom Filmanfang blieb stehen, wenn man schon bei
+Minute 20 war und dort noch geladen wurde.
+
+| Lage | 1.12.30 | 1.12.31 |
+|---|---|---|
+| Größe der eigenen Kopie noch unbekannt | geratenes Querformat 16:9 | Form des gezeigten Bildes, sonst des Videos, das man gerade sieht |
+| Größe überhaupt unbekannt | geratenes Querformat | kein Kasten, nur die Zeit |
+| Richtiges Bild lädt, ein gemerktes liegt in der Nähe | abgedunkelt | unverändert |
+| Richtiges Bild lädt, das gemerkte ist weit weg | abgedunkelt | graues Ladefeld in der Form des Videos, bis ein passendes Bild kommt |
+| An dieser Stelle kommt sicher kein Bild mehr | altes Bild oder leer | nur die Zeit |
+
+„Weit weg“ heißt mehr als 10 s, bei Filmen über 20 Minuten mehr als 1/120 der Länge (etwa eine Fingerspitze auf der Leiste).
+
+### Downloads bei Servern, die die Helfer-App abweisen
+
+**Befund vom Gerät.** Die App bekam auf alle vier Versuche HTTP 403, der Browser für dieselbe Adresse ohne Anmeldung 200. Die Adresse leitet weiter.
+Vorschlag des Product Owners: so laden, als öffne man das Video im Browser, oder es dort gleich als Datei herunterladen statt abzuspielen.
+
+1. **Zweiter Auftrag mit der Endadresse.** Kadri ermittelt anonym, wohin die Adresse führt, und gibt der App einmal genau diese. Oft prüft nur der erste
+   Server so streng. Klappt es, bekommt die App bei dieser Site künftig gleich die Endadresse (gesalzene Prüfsumme, 14 Tage).
+2. **App über die Netzschicht von Android (neue APK, ab Android 14).** Nach allen eigenen Formen fragt die App noch höchstens zweimal über
+   `android.net.http.HttpEngine`, dieselbe Grundlage wie Chrome. Einzelheiten: `DOWNLOADS-C2.md` und `NETWORK-SECURITY-C1.md` im Helfer-Repository.
+3. **„Im Browser herunterladen“ überall.** Der Browser lädt die Datei mit seinem eigenen Download-Manager, statt sie abzuspielen; die Seite darf danach zu
+   sein. Dafür setzt der Hintergrund für genau eine Adresse in diesem Tab für wenige Sekunden „Anhang“ (`Content-Disposition`). Der Eintrag steht in beiden
+   Menüs, und die Karte von „Im Browser speichern“ hat dafür einen zweiten Knopf. Lehnt der Server diesen Aufruf ab, geht es von selbst zurück zur Seite.
+4. **Reihenfolge nach einem Tipp auf „Mit Helper herunterladen“:** App, App mit Endadresse, dann wie bisher Speichern im Browser.
+
+**Verworfen.** Daten über den Kopplungskanal an die App geben, Cookies für die App, ein nachgebildeter Browser-Fingerabdruck. Die Netzschicht von Android
+wird so benutzt, wie sie ist; Kadri und die App geben sich nicht als etwas anderes aus.
+
+**Grenze.** Keine Zusage für den gemeldeten Server. Ob ein Browser-Download bis zum Ende gelingt, sieht nur der Browser; Kadri sagt deshalb „übergeben“, nicht
+„gespeichert“. Setzt der Browser einen abgebrochenen Download später selbst fort, gelten seine eigenen Regeln. Streams (HLS, DASH) sind unverändert.
+
+### Nachweis
+
+- **Vorschau:** `test_preview_shape_ext` 90/90 (hoch und quer; MP4 und HLS; eigener Player, Laden, Direktmodus), `test_preview_hls_ext` 47/47, `test_fb_preview` 10/10,
+  die Zieh-Gruppen von `test_player_touch_ext` und `test_preview_speed_ext` für gutes und schlechtes Netz. Bei 0,75 Mbit/s mit 0,6 s Laufzeit sind MP4 und WebM grün, HLS
+  nicht (3 von 6): Kadris Kopie des Streams wird dort nicht rechtzeitig fertig, Kadri bleibt beim Video der Seite, und das Feld zeigt nur die Zeit. Das war in 1.12.30 genauso.
+- **Downloads in Kadri:** `test_browser_save_ext` mit der neuen App: abweisung 23, netz 21, fehler 13, bedienung 8, karte 10, merken 7, wechsel 4, formen 13, ziel 9,
+  datei 28, uebernahme 2, alle grün. Mit einer älteren App (vor 1.0.21): ziel, karte, merken, datei und uebernahme grün. `browser_save_memory_check` 21/21,
+  `download_unit_check` 146/146, `download_diag_check` 137/137.
+- **App (JVM):** Download-Engine 51/51, Netzschicht 45/45, HLS 314, DASH 254. 43 Rückbauproben der Netzschicht erkannt; bei der Engine nur die neuen und
+  betroffenen wiederholt.
+- **App (Android 14, Emulator):** `tests/android_engine` mit der echten Netzschicht des Systems 11/11, mit eingetragenem Proxy 1/1. Nötig waren dafür längere
+  Zeitlimits des Testsystems, sonst beendet Android ohne Hardware-Beschleunigung seinen eigenen Netzdienst. Der ganze Weg App–Server über diese Schicht
+  lief nur auf der JVM mit einer nachgebildeten Schicht, nicht auf einem Gerät.
+- **Regression:** `test_mp4` 151/151 (zwei Erwartungen geändert: „Im Browser herunterladen“ gibt es jetzt auch für andere Server; zwei Prüfungen mit echter Datei neu), `test_direct_dl` 87/87,
+  `test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10, `test_dash_wrong_video` 25/25, `test_frame_ui` 61/61,
+  `test_player_menu_access` 18/18, `test_fbown` 23/23, `test_media_direct_ext` 27/27, `test_media_compat_ext` 217/217, `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` 15/15
+  und die Node-Prüfungen. Kein Gesamtlauf.
+- **P4-Paket:** Erweiterung zweimal gebaut und bytegleich, Kanal 74/74, Download-Kette 44/44. Neue P4-APK 1.0.22 mit Wegwerfschlüssel, Paketprüfung bestanden,
+  Installation und Start auf dem Emulator (Android 14).
+- **Nicht geprüft:** die gemeldete Seite, Facebook selbst, Vivaldi, Android 17, das S26 Ultra.

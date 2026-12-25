@@ -210,9 +210,9 @@ with sync_playwright() as p:
     player(pg, page('/videos/pub.mp4?sig=SECRET-A'))
     time.sleep(1.5)
     items = [l for l, _ in dl_menu(pg)]; close_menu(pg)
-    # Datei von einem anderen Server (127.0.0.1:8791, Seite :8790): kein irreführender Browser-Download, nur „Im Browser öffnen“
-    check('ohne Kopplung: kein Eintrag „%s“; fremder Server: nur „Im Browser öffnen“, kein „Im Browser herunterladen“' % ITEM,
-          ITEM not in items and 'Im Browser öffnen' in items and 'Im Browser herunterladen' not in items and 'Im Browser speichern' not in items, items)
+    # Datei von einem anderen Server (127.0.0.1:8791, Seite :8790): seit 1.12.31 lädt der Browser sie über den Hintergrund als Datei
+    check('ohne Kopplung: kein Eintrag „%s“; fremder Server: „Im Browser herunterladen“ und „Im Browser öffnen“' % ITEM,
+          ITEM not in items and 'Im Browser öffnen' in items and 'Im Browser herunterladen' in items and 'Im Browser speichern' not in items, items)
     check('ohne Kopplung: Grund im Menü statt stillem Weglassen („nicht gekoppelt“)', any('nicht gekoppelt' in l for l in items), items)
     check('… nichts beim Helfer angefragt', not [x for x in MHITS if not x['browser']] and files(helper) == [])
     # Kopplung bei offenem Player: beim nächsten Öffnen des Menüs wird die Helfer-App erneut gefragt (kein Neuöffnen nötig)
@@ -640,7 +640,7 @@ with sync_playwright() as p:
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
     check('Ohne Dateiendung: „%s“ aus der eigenen Wiedergabe (Typ prüft die Helfer-App, diese Wiedergabe)' % ITEM,
           any(l == ITEM and 'Typ prüft die Helfer-App' in s and 'diese Wiedergabe' in s for l, s in items), items)
-    check('… kein Browser-Download-Angebot für eine Datei eines anderen Servers', not any(l == 'Im Browser herunterladen' for l, _ in items), items)
+    check('… Browser-Download auch für eine Datei eines anderen Servers angeboten', any(l == 'Im Browser herunterladen' and 'als Datei' in s for l, s in items), items)
     url0 = pg.url
     dl_menu(pg); ok = pick(pg, ITEM)
     end = time.time() + 30
@@ -648,6 +648,12 @@ with sync_playwright() as p:
     check('… Tipp startet einen Helfer-Auftrag, Datei fertig', ok and any('Gespeichert in Download/Video-Assistent' in t for t in toasts(pg)[t0:]), toasts(pg)[t0:])
     nh = helper_hits('/videos/noext')[n0:]
     check('… genau ein Helfer-Abruf, kein neuer Tab, keine Navigation', len(nh) == 1 and len(ctx.pages) == pages0 and pg.url == url0, (len(nh), len(ctx.pages), pg.url == url0))
+    # Derselbe Film über „Im Browser herunterladen“ im Player: der Browser lädt die Datei selbst, der Player bleibt offen
+    got = []; pg.on('download', lambda d: got.append(d)); dl_menu(pg); ok = pick(pg, 'Im Browser herunterladen'); end = time.time() + 20
+    while time.time() < end and not got: pg.wait_for_timeout(200)
+    same = bool(got) and open(got[0].path(), 'rb').read() == CLIP
+    check('… „Im Browser herunterladen“ im Player: Datei bitgleich mit Endung .mp4, kein weiterer Helfer-Abruf', ok and same and len(got) == 1 and got[0].suggested_filename.endswith('.mp4') and len(helper_hits('/videos/noext')[n0:]) == 1, (ok, same, len(got)))
+    check('… Player läuft weiter, gleiche Seite, kein neuer Tab', playing(pg) and pg.url == url0 and len(ctx.pages) == pages0, (pg.url == url0, len(ctx.pages)))
     close_player(pg)
     # …/123.mp4/ (Schrägstrich am Ende, übliche Form von Video-Seiten): als MP4 erkannt
     player(pg, page('/videos/kvs/123.mp4/?rnd=1'))
