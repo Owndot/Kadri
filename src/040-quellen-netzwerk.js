@@ -572,7 +572,7 @@
   async function bgMedia(u, o, signal) {
     const hook = bgMediaHook();
     if (!hook) throw Object.assign(new Error('nicht verfügbar'), { code: 'protection' });
-    const ask = (url, pin) => hook({ url: url, a: o.a, b: o.b, whole: !!o.whole, pin: pin, noref: pageNoReferrer() }, signal);
+    const ask = (url, pin) => hook({ url: url, a: o.a, b: o.b, whole: !!o.whole, pin: pin, noref: o.noref === true || pageNoReferrer() }, signal);
     let r = await ask(u, !!o.pin);
     // Endadresse verlangt den Referer (der erste Schritt sendet ihn nur an die Startadresse): einmal direkt nachfragen
     if (!o.pin && r.redirected && (r.status === 401 || r.status === 403) && mediaUrlOk(r.url) && r.url !== u) r = Object.assign(await ask(r.url, true), { redirected: true });

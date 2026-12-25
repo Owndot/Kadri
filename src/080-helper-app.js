@@ -143,7 +143,8 @@
   //   B mit zulässigem Referer (mediaReferrer: dieselbe Herkunft voll, sonst nur die Herkunft der Seite), ohne Cookies
   //   C wie B plus Browsersitzung – nur wo die bestehende Regel Cookies erlaubt (gleiche Basisdomain wie die Seite)
   //     UND erst nach ausdrücklicher Bestätigung (nativer Dialog der Erweiterung, isolierte Welt: die Seite kann ihn weder
-  //     auslösen noch beantworten); ohne Bestätigung, bei Ablehnung oder bei Seite im Hintergrund nicht durchgeführt
+  //     auslösen noch beantworten); ohne Bestätigung, bei Ablehnung oder bei Seite im Hintergrund nicht durchgeführt.
+  //     Gelingt schon A oder B, wird gar nicht gefragt
   // Ergebnis ausschließlich Statuscodes bzw. feste Codes – nie Adresse, Kopfzeilen, Cookies oder Antwortinhalt; nichts
   // davon wird gespeichert oder protokolliert.
   // HLS: nur, wenn der Helfer die gewählte Liste selbst als Fehlerstelle meldet (hdlDiagFailure); sonst ist die fehlerhafte
@@ -314,11 +315,18 @@
     };
     (async () => {
       const a = await run('none', true);
+      // Nur die Helfer-App wird abgewiesen, der Browser bekommt die Datei ohne Anmeldung: Kadri speichert sie selbst (src/095, anonym)
+      const free = (r) => /^HTTP 20[06]$/.test(r.text);
+      let going = false;
+      const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && /^(range_)?http_40[13]$/.test(d.reason) && typeof bsAfterHelper === 'function') going = bsAfterHelper(u, (t) => { d.store = t; if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} } }); };
+      go(a);
       const b = await run('ref', true);
+      go(b);
       const ab = (walk ? 'Ressource ' + hdlLocText(d.loc) + ': ' : '') + 'A ohne Cookies/Referer ' + a.text + ' · B mit Referer, ohne Cookies ' + b.text;
       const target = a.target || b.target || '';
       let c = 'nicht zulässig (andere Seite)';
       if (!target) c = 'nicht nachbildbar';
+      else if (free(a) || free(b)) c = 'nicht nötig (ohne Anmeldung erreichbar)';   // keine Rückfrage nach Cookies, die niemand braucht
       else if (sameSite(target)) {
         d.probe = ab + ' · C mit Browsersitzung: wartet auf Bestätigung';
         if (typeof hdlDiagChanged === 'function') { try { hdlDiagChanged(); } catch (e) {} }
@@ -382,7 +390,7 @@
         ', gepuffert ' + d.play.buf + ' s, gespielt ' + d.play.played + ' s' + (d.play.err ? ', Medienfehler ' + d.play.err : '') : '') +
       ' · Alter beim Start ' + (d.ageSec >= 0 ? d.ageSec + ' s' : '?') + (d.existing ? ' · Auftrag bestand schon' : '') +
       ' · Auswahl noch aktuell ' + (d.current === true ? 'ja' : d.current === false ? 'nein' : '?') +
-      (d.probe ? ' · Browser-Vergleich (Browser-User-Agent): ' + d.probe : '') + (d.after ? ' · nach dem Fehler: ' + d.after : '');
+      (d.probe ? ' · Browser-Vergleich (Browser-User-Agent): ' + d.probe : '') + (d.store ? ' · danach im Browser gespeichert: ' + d.store : '') + (d.after ? ' · nach dem Fehler: ' + d.after : '');
   }
   // Einen früher gespeicherten Kopplungsschlüssel des alten Ports nicht weiter aufbewahren.
   try { if (typeof GM_getValue === 'function' && typeof GM_setValue === 'function' && GM_getValue('helperKey', '')) GM_setValue('helperKey', ''); } catch (e) {}

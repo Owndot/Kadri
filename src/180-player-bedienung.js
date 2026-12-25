@@ -367,6 +367,7 @@
       }
       const u = sel.url;
       if (hdlActive(st.hdl.job) && st.hdl.url === u) { toast(hdlText(st.hdl.job)); return; }
+      if (bsInstead(u)) return;
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
@@ -527,7 +528,7 @@
       const d = directUrl();
       let link = '';
       try { link = SHOW_DOWNLOAD ? postUrlFor(orig) : ''; } catch (e) {}
-      const items = [];
+      const items = bsItems();
       st.hdl.menu = false;
       // Prüfung noch nicht fertig oder vorübergehend gescheitert: beim Öffnen erneut fragen (nur den Helfer, kein Medienabruf)
       const channel = typeof KADRI_DOWNLOAD === 'function' && CONFIG.systemHelper !== false;

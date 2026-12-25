@@ -414,7 +414,7 @@ with sync_playwright() as p:
         check('HTTP %d: Datei nicht gefunden' % code, wait_toast(pg, 'Datei nicht gefunden', 15), toasts(pg))
         d = hdl_diag(pg, 'C mit Browsersitzung n')
         check('HTTP %d: Diagnose trennt Helfer- und Browserantwort (Helfer %d, Browser ohne Sitzung 200)' % (code, code),
-              ('Grund http_%d' % code) in d and 'A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt (nicht bestätigt)' in d
+              ('Grund http_%d' % code) in d and 'A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht nötig (ohne Anmeldung erreichbar)' in d
               and 'Bindung bound:own-player-loaded' in d, d)
         probe = [x for x in MHITS if x['path'] == '/videos/missing%d.mp4' % code and x['browser'] and not x['range']]
         # Seit b40e3f5 zwei Abrufe (A, B), C ohne Bestätigung nicht. Sicherheitsrelevant: nie Cookie/Authorization/Range, A ohne
@@ -462,7 +462,7 @@ with sync_playwright() as p:
         return full, anon
     full, anon = anon_diag()
     check('R3: Fehler nach Schließen des Players erscheint in der Diagnose (Helfer 404, Vergleich ohne Sitzung)',
-          'Grund http_404' in full and 'A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht ausgeführt' in full, re.findall(r'Helfer-Download:[^|]*', full))
+          'Grund http_404' in full and 'A ohne Cookies/Referer HTTP 200 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung nicht nötig' in full, re.findall(r'Helfer-Download:[^|]*', full))
     check('R3: Wiedergabe-Beleg vom Start bleibt; Nachbeobachtung bei geschlossenem Player: nicht prüfbar',
           'Wiedergabe beim Start: Bild 640x360 dekodiert' in full and 'nach dem Fehler: Player zu oder anderes Medium' in full, re.findall(r'Helfer-Download:[^|]*', full))
     check('Anonymisierte Diagnose: Zustand, Grundcode und Vergleich enthalten',

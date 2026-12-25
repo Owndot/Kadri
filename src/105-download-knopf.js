@@ -256,6 +256,9 @@
           : 'Die Seite sperrt den Download'));
       } });
     }
+    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob) {
+      items.push({ label: 'Im Browser speichern', sub: 'ohne Helfer-App und ohne Anmeldung · Seite offen lassen', allowed: fileAllowed, fn: () => { if (fileAllowed()) browserStore(d); } });
+    }
     if (d) {
       items.push({ label: 'Im Browser öffnen', sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
         frameConfirm: true, allowed: fileAllowed, fn: () => pageDlOpenTab(d, fileAllowed) });
@@ -309,6 +312,7 @@
       if (ext.length) pageDlMenu('Speichern', ext); else toast('Kein Link zu diesem Video gefunden – Beitrag öffnen und nochmal versuchen');
       return;
     }
+    if (typeof bsJob !== 'undefined' && bsJob) { pageDlMenu('Speichern', pageDlExternal(v, bsItems())); return; }
     if (pageDl.busy) { fuiLog(pageDl.rid, 'dl:laeuft-schon', 'kennung-uebernommen'); return; }
     pageDl.busy = true;
     try {
@@ -381,6 +385,7 @@
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision);
     if (!sel.ok || !x.current()) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
+    if (typeof bsInstead === 'function' && bsInstead(sel.url)) return;
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
     toast('Helfer-App startet den Download …');

@@ -23,7 +23,9 @@ function setup(kind = 'mp4', env = {}) {
       contextFor: () => ({ documentKey: 'doc', playerId: 'player', mediaEpoch: 1 }),
       playbackAllowed: (_, url) => !/\.mpd(?:[?#]|$)/i.test(url) },
     gmXhr: () => (o) => { probes.push(o); ctx.probeReply(o); return { abort() {} }; },
-    probeReply: (o) => o.onload({ status: 206 }),
+    // Normalfall dieser Datei: ohne Anmeldung verweigert, mit Browsersitzung geliefert – nur dann wird überhaupt nach C gefragt
+    probeReply: (o) => o.onload({ status: o.anonymous ? 403 : 206 }),
+    stored: [], bsAfterHelper: (u, on) => { ctx.stored.push({ u, on }); return true; }, bsInstead: () => false,
     // Browser-Vergleich: zulässiger Referer und Sitzungsregel wie im Inhaltsskript (synthetisch)
     mediaReferrer: () => (env.ref === undefined ? 'https://private.invalid/page' : env.ref),
     baseDomain: (h) => String(h).split('.').slice(-2).join('.'),
@@ -65,7 +67,7 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     a.probes[1].anonymous === true && JSON.stringify(a.probes[1].headers) === '{"Referer":"https://private.invalid/page"}' &&
     a.probes[2].anonymous === false && JSON.stringify(a.probes[2].headers) === '{"Referer":"https://private.invalid/page"}');
   check('comparison result differs explicitly from helper result',
-    /Browser-Vergleich \(Browser-User-Agent\): A ohne Cookies\/Referer HTTP 206 · B mit Referer, ohne Cookies HTTP 206 · C mit Browsersitzung HTTP 206/.test(text));
+    /Browser-Vergleich \(Browser-User-Agent\): A ohne Cookies\/Referer HTTP 403 · B mit Referer, ohne Cookies HTTP 403 · C mit Browsersitzung HTTP 206/.test(text));
   check('comparison is bounded: 15 s timeout, no body kept', a.probes.every((o) => o.timeout === 15000 && o.responseType === 'arraybuffer'));
   check('source/job/title/URL sentinels never appear in shareable diagnostic', !/private|PRIVATE|token=|https:|\.invalid/.test(a.ctx.scrub(text)));
   check('download request unchanged; no diagnostic data forwarded', a.requests[0].op === 'start' && Object.keys(a.requests[0].args).sort().join(',') === 'name,url');
@@ -115,7 +117,7 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     // Nur wenn der Helfer die gewählte Liste selbst als Fehlerstelle meldet, ist sie die richtige Vergleichsressource
     if (phase === 'source_fetch') check('HLS source_fetch: the selected playlist is compared (A, B; C only after confirmation)',
       h.probes.length === 2 && h.probes.every((o) => o.url === h.url && !o.headers.Range && o.anonymous === true) && /Browser-Vergleich/.test(text) &&
-      /A ohne Cookies\/Referer HTTP 206/.test(text) && /C mit Browsersitzung nicht ausgeführt \(nicht bestätigt\)/.test(text));
+      /A ohne Cookies\/Referer HTTP 403/.test(text) && /C mit Browsersitzung nicht ausgeführt \(nicht bestätigt\)/.test(text));
     else check('HLS ' + phase + ': failed resource unknown, no substitute probe', h.probes.length === 0 && !/Browser-Vergleich/.test(text));
   }
   for (const diag of [{ v: 1, phase: 'https://private.invalid/SECRET', playlists: 0 },
@@ -211,6 +213,26 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   }
   check('confirmation asked once, before the session request, with a fixed text without address',
     a.ctx.confirms.length === 1 && !/private|PRIVATE|token|https?:|\.invalid/.test(a.ctx.confirms[0]) && /Browsersitzung/.test(a.ctx.confirms[0]));
+  // Ohne Anmeldung erreichbar (wie im Praxisfall): nie eine Rückfrage nach Cookies, keine Anfrage mit Sitzung – und der
+  // Download geht im Browser weiter, aber nur bei einer Abweisung (401/403) einer MP4 aus einem eigenen Start
+  for (const [name, reason, reply, info, stored] of [
+    ['403, A and B fine', 'http_403', () => 200, {}, 1], ['401, only B fine', 'http_401', (o) => (o.headers.Referer ? 206 : 403), {}, 1],
+    ['403 in a range', 'range_http_403', (o) => (o.headers.Referer ? 403 : 200), {}, 1],
+    ['404', 'http_404', () => 200, {}, 0], ['429', 'http_429', () => 200, {}, 0], ['451', 'http_451', () => 200, {}, 0], ['503', 'http_503', () => 200, {}, 0],
+    ['403, job existed before', 'http_403', () => 200, { existing: true }, 0]]) {
+    const z = setup('mp4', { confirm: () => true });
+    z.ctx.probeReply = (o) => o.onload({ status: reply(o) });
+    const org = z.ctx.reply; z.ctx.reply = (op, args) => { const r = org(op, args); if (info.existing) r.value.existing = true; return r; };
+    await z.api.pageDlStartMp4(z.opt);
+    z.api.hdlDiagUpdate({ id: 'job-private-id', state: 'failed', reason });
+    await flush();
+    const t = z.api.hdlDiagText(z.api.diags[0]);
+    check('reachable without login (' + name + '): never asks for cookies', z.ctx.confirms.length === 0 && z.probes.length === 2 && z.probes.every((o) => o.anonymous === true) &&
+      /C mit Browsersitzung nicht nötig \(ohne Anmeldung erreichbar\)/.test(t));
+    check('reachable without login (' + name + '): ' + (stored ? 'saving continues in the browser, once' : 'no saving in the browser'), z.ctx.stored.length === stored && z.ctx.stored.every((x) => x.u === z.url));
+    if (stored) { z.ctx.stored[0].on('fertig (3 MB)'); check('result of saving appears in the diagnostic (' + name + ')', /danach im Browser gespeichert: fertig \(3 MB\)/.test(z.api.hdlDiagText(z.api.diags[0]))); }
+  }
+  check('refused for everybody: nothing is saved in the browser', [a, x1, x2, x3, x4].every((t) => t.ctx.stored.length === 0));
   check('no Cookie header is ever set by Kadri; no cookie text in the diagnostic',
     [a, x2, x3, x4].every((t) => t.probes.every((o) => !Object.keys(o.headers).some((k) => /cookie/i.test(k)))) &&
     !/cookie=|Cookie:|Set-Cookie/i.test(a.api.hdlDiagText(a.api.diags[0])));
@@ -236,14 +258,14 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     return { h, text: h.api.hdlDiagText(h.api.diags[0]) };
   };
   let w = await hlsWalk({ at: 'video_segment', index: 1, variant: 1, audio: 0 },
-    (o) => (/seg1\.m4s$/.test(o.url) ? (o.headers.Referer ? 200 : 403) : 200));
+    (o) => (/seg1\.m4s$/.test(o.url) ? (o.anonymous ? 403 : 200) : 200));
   const segReq = w.h.probes.filter((o) => /seg1\.m4s$/.test(o.url));
   check('HLS segment: exactly the reported segment of the reported variant is compared (A, B, C)',
     segReq.length === 3 && segReq.every((o) => o.url === 'https://www.private.invalid/v/vid/seg1.m4s') &&
     w.h.probes.some((o) => o.url === 'https://www.private.invalid/v/vid/high.m3u8') && !w.h.probes.some((o) => /low\.m3u8|seg0|init\.mp4/.test(o.url)));
   check('HLS segment: location and per-variant result shown',
     /Fehlerort Video-Segment 2 \(Variante 2\)/.test(w.text) &&
-    /Ressource Video-Segment 2 \(Variante 2\): A ohne Cookies\/Referer HTTP 403 · B mit Referer, ohne Cookies HTTP 200 · C mit Browsersitzung HTTP 200/.test(w.text));
+    /Ressource Video-Segment 2 \(Variante 2\): A ohne Cookies\/Referer HTTP 403 · B mit Referer, ohne Cookies HTTP 403 · C mit Browsersitzung HTTP 200/.test(w.text));
   check('HLS segment: list requests use the same request type as the variant',
     w.h.probes.filter((o) => /\.m3u8$/.test(o.url) && o.anonymous === false).length === 2 && w.h.probes.filter((o) => /\.m3u8$/.test(o.url) && o.headers.Referer).length === 4);
   check('HLS: no address, path, file name, token or Referer value in the shareable text',
@@ -265,9 +287,9 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   check('HLS: index outside the page list → not reproducible, nothing guessed',
     /A ohne Cookies\/Referer nicht nachbildbar · B mit Referer, ohne Cookies nicht nachbildbar · C mit Browsersitzung nicht nachbildbar/.test(w.text) &&
     !w.h.probes.some((o) => /\.m4s$/.test(o.url)) && w.h.ctx.confirms.length === 0);
-  w = await hlsWalk({ at: 'video_segment', index: 1, variant: 0, audio: 0 }, () => 200, {});
+  w = await hlsWalk({ at: 'video_segment', index: 1, variant: 0, audio: 0 }, (o) => (/seg1\.m4s$/.test(o.url) ? 403 : 200), {});
   check('HLS: C never without confirmation', w.h.probes.every((o) => o.anonymous === true) && /C mit Browsersitzung nicht ausgeführt \(nicht bestätigt\)/.test(w.text));
-  w = await hlsWalk({ at: 'video_segment', index: 1, variant: 0, audio: 0 }, () => 200, { confirm: () => true, page: 'www.other.example' });
+  w = await hlsWalk({ at: 'video_segment', index: 1, variant: 0, audio: 0 }, (o) => (/seg1\.m4s$/.test(o.url) ? 403 : 200), { confirm: () => true, page: 'www.other.example' });
   check('HLS: C not permitted for another site', w.h.ctx.confirms.length === 0 && /C mit Browsersitzung nicht zulässig \(andere Seite\)/.test(w.text));
   for (const bad of [{ at: 'https://x.invalid/seg', index: 1, variant: 0, audio: 0 }, { at: 'video_segment', index: 'x', variant: 0, audio: 0 },
     { at: 'video_segment', index: 1.5, variant: 0, audio: 0 }, { at: 'video_segment', index: 1, variant: 0 }, 'video_segment']) {
