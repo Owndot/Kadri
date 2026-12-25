@@ -82,10 +82,11 @@ def measure(pg):
     C.check('Nächste Probe bereits an der Seiten-Origin', len(rows) > 2 and
             (rows[2]['host'], rows[2]['path'], rows[2]['role']) == ('W', 'fallback.mp4', 'probe'))
     C.check('Hauptplayer und Vorschau dekodieren nach dem Fehler', colour == 'rot' and decoded)
-    C.check('Zwei vollständige HLS-Ladefolgen an der Seiten-Origin',
+    # (die Vorschau liest ihre Bilder aus der schon geladenen Liste, ohne sie ein zweites Mal zu holen)
+    C.check('Vollständige HLS-Ladefolge an der Seiten-Origin, Film und Vorschau lesen dort',
             all(sum(r['host'] == 'W' and r['role'] == role and r['path'] == path and r['status'] == 200
-                    for r in rows[2:]) >= 2 for role, path in
-                [('master', 'fallback.mp4'), ('hls', 'level.m3u8'), ('hls', 'part.ts')]))
+                    for r in rows[2:]) >= n for role, path, n in
+                [('master', 'fallback.mp4', 1), ('hls', 'level.m3u8', 1), ('hls', 'part.ts', 2)]))
     C.check('Keine Sitzungsaufwertung oder native Umgehung', bool(rows) and not any(r['cookie'] for r in H.rows_of(CASE, 0))
             and not any(r['role'] == 'native' for r in H.LOG))
 

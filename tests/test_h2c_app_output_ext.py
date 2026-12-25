@@ -87,9 +87,9 @@ def run(pg):
             or ('B', 'level.m3u8', False) not in seq):
         return C.invalid('Sitzungswechsel', 'angemeldeter Start oder Gastvariante fehlt')
     cut = seq.index(('B', 'level.m3u8', False))
-    C.check('Hauptbild rot und W-Segment auch nach erneutem Manifest anonym',
-            color == 'rot' and seq[cut:].count(('W', 'part.ts', False)) >= 2
-            and ('W', PLAYLIST, False) in seq[cut:])
+    # Die Vorschau liest ihre Bilder aus der schon geladenen Liste; ein zweites Manifest braucht sie nicht mehr
+    C.check('Hauptbild rot, W-Segment für Film und Vorschau anonym',
+            color == 'rot' and seq[cut:].count(('W', 'part.ts', False)) >= 2)
     C.check('Ab B keine Sitzung', not any(r['cookie'] for r in rows[cut:]))
     C.check('Kein Vorabauftrag, auch kein anonymer', not workers and
             all(r['role'] in ('probe', 'hls') for r in rows))

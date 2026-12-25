@@ -488,7 +488,7 @@ def waiting(ctx, name):   # N  Tipp auf Kadris Knopf, bevor die Seite selbst etw
             show_ctl(pg); x0, x1, y = bar_box(pg); n = len(LOG); f.ev('touchStart', x0 + (x1 - x0) * .7, y)
             for i in range(1, 9):
                 f.ev('touchMove', x0 + (x1 - x0) * .7 * (1 - i / 8), y); time.sleep(0.03)
-            f.ev('touchEnd'); ok = until(lambda: 0.5 < T() < 6, 6); time.sleep(1.5); own = [e['range'] for e in LOG[n:] if not e['native'] and e['range']]
+            f.ev('touchEnd'); ok = until(lambda: 0.5 < T() < 6, 6); time.sleep(1.5); own = [(e['leaf'], e['range']) for e in LOG[n:] if not e['native'] and e['range']]
             check(lab + 'zurück an den Anfang spielt weiter, kein Stück mehr als zweimal geladen', ok and T() < 9 and max([own.count(x) for x in own] or [0]) <= 2, (T(), own[:12]))
         show_ctl(pg); click(pg, 'Wiedergabe'); time.sleep(0.4); a = T(); time.sleep(0.6); b = T()
         check(lab + 'Pause wirkt', abs(a - b) < 0.05, (a, b))

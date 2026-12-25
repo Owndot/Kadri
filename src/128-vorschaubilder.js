@@ -278,6 +278,7 @@
           const cr = /^bytes (\d+)-(\d+)\/(\d+|\*)$/.exec((res.headers.get('Content-Range') || '').trim()), skip = res.status === 200 ? lo : 0;
           if (res.status === 206 && cr && +cr[1] !== lo) throw m4no('Content-Range passt nicht zur Anfrage', 'range');
           if (skip > PEEK.sample) throw m4no('Server liefert keine Teilbereiche', 'range');
+          if (res.status === 200) this.plain = true;   // ohne Teilbereiche kostet ein Bild aus der Mitte das halbe Stück: nicht im Hintergrund
           const total = cr && cr[3] !== '*' ? +cr[3] : res.status === 200 && +(res.headers.get('Content-Length') || 0) || 0;
           const rd = res.body.getReader(), parts = [];
           let n = 0;

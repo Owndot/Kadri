@@ -173,7 +173,8 @@ class Srv(http.server.BaseHTTPRequestHandler):
         if (r['role'] == 'ctl' and mode == 'ignore') or (r['role'] in ('ctl', 'probe') and mode == 'ignoreall'):
             r['status'] = 200
             return self.out(200, data, dict(cors, **{'Content-Type': 'video/mp4', 'ETag': etag, 'Cache-Control': 'no-store'}), r, slow=False)
-        if armed and c.get('after') == 'stall':
+        x, _, y = rg[6:].partition('-')
+        if armed and c.get('after') == 'stall' and int(y or 1 << 40) - int(x or 0) >= 1 << 17:   # Film; ein Vorschaubild (wenige KB) wäre mit den 64 KiB fertig
             # Auf Loopback können mehrere Bereiche innerhalb von 50 ms
             # eintreffen. Genau den tatsächlich angehaltenen Abruf markieren.
             with LOCK:

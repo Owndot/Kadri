@@ -419,7 +419,7 @@
       const L = near === undefined ? pk.grid : pk.grid.slice().sort((a, b) => Math.abs(a - near) - Math.abs(b - near));
       for (const g of L.slice()) {
         const k = src.key(g);
-        if (k && (keyHave(k) || keyBusy(k))) { pk.grid.splice(pk.grid.indexOf(g), 1); continue; }
+        if (k && (keyHave(k) || keyBusy(k) || k.j && src.plain)) { pk.grid.splice(pk.grid.indexOf(g), 1); continue; }
         if (k) { pk.grid.splice(pk.grid.indexOf(g), 1); return k; }
         if (near === undefined) return null;
       }
