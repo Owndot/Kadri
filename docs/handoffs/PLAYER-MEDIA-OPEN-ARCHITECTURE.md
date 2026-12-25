@@ -330,6 +330,9 @@ annimmt, ist von hier aus nicht feststellbar. Streams (HLS, DASH) sind unveränd
   weil sie gleichwertigen Code änderte.
 - **Regression:** `test_mp4` 149/149, `test_direct_dl` 87/87, `test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10,
   `test_dash_wrong_video` 25/25, `test_frame_ui` 61/61, `test_player_menu_access` 18/18, `test_media_direct_ext` 27/27, `test_media_compat_ext` 217/217, `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` 15/15
-  und die Node-Prüfungen. Kein Gesamtlauf. Drei Programme fielen unter Volllast in einzelnen Punkten auf (`test_mp4`, `test_dl_sheet`, `dash_integration_check`) und waren
-  einzeln wiederholt vollständig grün.
+  und die Node-Prüfungen. Kein Gesamtlauf. Vier Programme fielen im Parallellauf in einzelnen Punkten auf (`test_mp4`, `test_dl_sheet`, `dash_integration_check`,
+  `test_preview_speed_ext` 63/64) und waren einzeln wiederholt grün, beim letzten nur die betroffenen Fälle (10/10).
+- **P4-Paket:** Erweiterung zweimal gebaut und bytegleich, Kanal 74/74, Download-Kette 44/44 gegen die neue Gegenstelle. Neue P4-APK 1.0.21 mit Wegwerfschlüssel,
+  Paketprüfung bestanden, Installation und Start auf dem Emulator (Android 14). Die weiteren Anfrageformen sind nur in den JVM- und Browserprüfungen gelaufen,
+  nicht auf einem Android-Gerät. Alle Freigabesperren unverändert.
 - **Nicht geprüft:** die gemeldete Seite, echtes Facebook, S26 Ultra, Android 17, Vivaldi.
