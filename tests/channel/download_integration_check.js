@@ -144,7 +144,7 @@ async function main() {
     const r5 = await s.dl.start(m.url('/videos/login.mp4', 'auth=1&token=SECRET-TOKEN-2'));
     const f5 = await until(s.dl, r5.job.id, (j) => j.state === 'failed');
     check('Server verlangt Anmeldung: kontrolliert fehlgeschlagen (http_403), kein anderer Weg', f5.job.state === 'failed' && f5.job.reason === 'http_403', JSON.stringify(f5.job));
-    check('… Hinweis „Anmeldung“', NS.describeDownload(f5.job).label.includes('Anmeldung'));
+    check('… Hinweis nennt die Abweisung', NS.describeDownload(f5.job).label === 'Server lässt die Helfer-App nicht zu');
     check('… Anfragen an die geschützte Datei nur ohne Cookie', m.hits.filter((x) => x.path === '/videos/login.mp4').every((x) => !x.cookie));
 
     // ---------- private bzw. nicht erlaubte Adressen ----------
