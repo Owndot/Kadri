@@ -223,6 +223,21 @@ async function main() {
   check('P Codec-Zeichenketten aus vpcC/avcC/esds (unabhängig aus den Bytes gelesen: ' + wantVp + ' | ' + wantAvc + ')',
     codecs.vp_fs === wantVp && codecs.avc_fs === wantAvc && codecs.avc_frag === wantAvc, codecs);
 
+  // ---------- Zeitlage: erstes Bild nie vor null, für jede übliche Bildrate und Zeitskala (B-Bilder: 1–2 Bilder Vorlauf) ----------
+  {
+    const T = load({}), bad = [];
+    let n = 0;
+    for (const [scale, dur] of [[12288, 512], [24000, 1001], [12800, 512], [15360, 512], [30000, 1001], [25600, 512], [60000, 1001], [90000, 3000], [90000, 3003], [600, 20], [1000, 33], [48000, 1024], [44100, 1024]]) for (const lead of [0, 1, 2, 3]) {
+      const c = 40, s = { count: c, dts: [], dur: [], cto: [], sync: [], size: [] };
+      for (let i = 0; i < c; i++) { s.dts.push(i * dur); s.dur.push(dur); s.cto.push(lead * dur); s.sync.push(i ? 0 : 1); s.size.push(10); }
+      const t = { scale, shift: -lead * dur, handler: 'vide', s }, info = { sel: [t] };
+      T.m4timeline(info); n++;
+      const us = Math.floor((s.cto[0] + t.dshift) * 1e6 / scale) - Math.round(info.offset * 1e6);
+      if (us < 0 || us > 1e6 / scale + 1) bad.push([scale, lead, us]);
+    }
+    check('Zeitlage: erstes Bild liegt nach dem Ausgleich nie vor null (' + n + ' Kombinationen, Mikrosekunden)', !bad.length, bad);
+  }
+
   // ---------- P: beschädigte Strukturen (Parser direkt, auf dem echten moov) ----------
   const M = load({});
   // Unabhängig vom Browserprofil: jede Indexgruppe der echten Testdatei
@@ -359,6 +374,9 @@ async function main() {
     }
     check('R ' + k + ': jede Probe (' + n + ') mit derselben Präsentationszeit wie im Original (Schnittliste angewandt, Ausgleich ' + off + ' s), Abweichung < 1 ms',
       worst < 0.001, { worst, offset: off, segs: segs.length });
+    // Chrome verwirft ein Bild vor null samt allen abhängigen: Nach dem Ausgleich darf keins, das im Original ab null liegt, davor liegen
+    const before = info.sel.filter((t) => t.handler === 'vide').map((t) => { let m = Infinity; for (let i = 0; i < t.s.count; i++) if (t.s.dts[i] + t.s.cto[i] + t.shift >= 0) m = Math.min(m, (t.s.dts[i] + t.s.cto[i] + t.dshift) / t.scale); return Math.round(m * 1e6) - Math.round(off * 1e6); });
+    check('R ' + k + ': erstes Bild nicht vor null (µs)', before.every((x) => x >= 0), before);
     let dec = '';
     try { dec = cp.execFileSync('ffmpeg', ['-v', 'error', '-i', tmp, '-f', 'null', '-'], { stdio: ['ignore', 'pipe', 'pipe'] }).toString(); } catch (e) { dec = 'Fehler ' + (e.stderr || e.message); }
     check('R ' + k + ': ffmpeg dekodiert das Umgepackte fehlerfrei, Abschnitte ≤ Grenze, Sprungmarken an Schlüsselbildern', dec === '' && maxSeg <= M.MP4C.seg + 4096 &&

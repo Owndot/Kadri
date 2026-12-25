@@ -438,7 +438,9 @@
     off = Math.ceil(off * 1000) / 1000;
     let end = 0;
     for (const t of info.sel) {
-      t.dshift = Math.max(0, t.shift + Math.round(off * t.scale));
+      // aufrunden: Abgerundet läge das erste Bild Mikrosekunden vor null, und der Browser verwürfe den ganzen Anfang
+      // (24, 30 und 60 Bilder/s mit B-Bildern)
+      t.dshift = Math.max(0, t.shift + Math.ceil(off * t.scale));
       const n = t.s.count - 1;
       end = Math.max(end, (t.s.dts[n] + t.s.dur[n] + t.shift) / t.scale);
     }
@@ -882,7 +884,7 @@
       this.cred = this.sess ? 'same-origin' : 'omit';
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
-      this.startedAt = 0; this.ownSeek = null;
+      this.startedAt = 0; this.ownSeek = null; this.stuck = 0;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
@@ -1315,6 +1317,11 @@
           if (!this.live(ep)) break;
           if (!buf) { this.finish(); break; }
           await this.append(buf, ep);
+          // Angehängt, aber an der Wiedergabestelle ist weiter nichts: Beginnt das Bild etwas später, dorthin springen. Sonst
+          // nimmt der Browser dieses Stück nicht an – nicht endlos neu laden, sondern den nächsten Weg gehen.
+          if (this.ahead(t) || !this.live(ep) || this.v.currentTime !== t) this.stuck = 0;
+          else if (this.nudge()) this.stuck = 0;
+          else if (++this.stuck >= 5) throw m4no('MediaSource lehnt die Daten ab', 'mse');
         }
       } catch (e) {
         if (e && e.kind === 'quota' && this.behind > 2) { this.behind = 2; this.again = true; }
@@ -1345,11 +1352,14 @@
     // kleine Lücke am Anfang oder nach dem Spulen (Schnittliste, Tonvorlauf): überspringen; Puffer nachfüllen
     step() {
       if (this.dead || !this.sb) return;
-      const v = this.v, t = v.currentTime, b = v.buffered;
-      if (!v.seeking && v.readyState < 3 && this.ahead(t) === 0) {
-        for (let i = 0; i < b.length; i++) if (b.start(i) > t && b.start(i) - t < 0.6) { try { v.currentTime = b.start(i) + 0.01; } catch (e) {} break; }
-      }
+      const v = this.v, t = v.currentTime;
+      if (!v.seeking && v.readyState < 3 && this.ahead(t) === 0) this.nudge();
       this.pump();
+    }
+    nudge() {
+      const v = this.v, t = v.currentTime, b = v.buffered;
+      for (let i = 0; i < b.length; i++) if (b.start(i) > t && b.start(i) - t < 0.6) { try { v.currentTime = b.start(i) + 0.01; } catch (e) {} return true; }
+      return false;
     }
     fail(e) {
       if (this.dead) return;
