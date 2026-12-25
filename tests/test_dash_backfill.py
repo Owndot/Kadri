@@ -18,13 +18,14 @@ def cut(s, a, b, inclusive_b=False):
 S040, S060 = rd('src', '040-quellen-netzwerk.js'), rd('src', '060-quellen-zuordnung.js')
 PARTS = [
     rd('src', '038-dash-manifest.js'), rd('src', '039-dash-fingerprint.js'), rd('src', '046-dash-ebenen.js'),
+    cut(S040, '  // ---------- Laufzeitbeleg: lädt ein Videoelement', '  function seeUrl('),   # (seeUrl führt auch diesen Beleg)
     cut(S040, '  function seeUrl(', '  // Das Video, von dem'),
     cut(S040, '  const urlKey = ', '  function dashSummaryOf('),
-    cut(S040, '  try {\n    new PerformanceObserver(', "    }).observe({ type: 'resource', buffered: true });\n  } catch (e) {}", True),
+    cut(S040, '  try {\n    new PerformanceObserver(', "    }).observe({ type: 'resource', buffered: true });\n    elemWatch = true;\n  } catch (e) {}", True),
 ]
 # Epochen-Abschnitt aus src/060 (bis einschließlich der Zeile mit dashFromOf) und dashBindingFor
 a = S060.index('  // ---------- S4b-4: Medien-Epoche'); b = S060.index('\n', S060.index('const dashFromOf = (v) =>'))
-PARTS.append(S060[a:b] + '\n' + cut(S060, '  function dashBindingFor(', '  function timingMatch('))
+PARTS.append(S060[a:b] + '\n' + cut(S060, '  function dashBindingFor(', '  // Videos auch in gekapselten Bereichen'))
 STUBS = '''
   const IS_KADRI = false, META = false, navAt = 0, SPLIT_CDN_RE = /^\\b$/, SEGMENT_RE = /\\.m4s(\\?|#|$)/i, PLAYLIST_RE = /\\.(m3u8|mpd)(\\?|#|$)/i;
   let vp = null, bodiesRead = 0;

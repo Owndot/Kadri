@@ -83,7 +83,8 @@ def setup(page, src):
       v.play = function() { log.plays++; return play.call(this); };
       window.decoded = () => k.state()?.vid.videoWidth > 0 && k.state().vid.currentTime > 0.2;
       // Erneute Analyse derselben Quelle in derselben Playerinstanz (regulärer Fehlerpfad des eigenen Videos)
-      window.reparse = () => { const st = k.state(); st.idx = 0; st.vid.dispatchEvent(new Event('error')); };
+      // (Kadri beachtet nur echte Fehler: vid.error muss gesetzt sein)
+      window.reparse = () => { const st = k.state(); st.idx = 0; Object.defineProperty(st.vid, 'error', {value: {code: 3}, configurable: true}); st.vid.dispatchEvent(new Event('error')); delete st.vid.error; };
       v.src = src;
     }''', [MPD, src])
 

@@ -19,14 +19,14 @@ def mod(number):
 
 cut = scope['cut']
 player = mod('180')
-player_menu = cut(player, '    function dashList(', '    // Gehört der laufende') + cut(
+player_menu = cut(player, '    const hdlMenuKey = ', '\n', True) + cut(player, '    function dashList(', '    // Gehört der laufende') + cut(
     player, '    function dlMenu(', '    // Tipp: immer die Auswahl')
 # diagVideo (seit 4fb898d von diagFrameSources benutzt) gehört zum Ausschnitt – sonst endet der Prüfer vor jeder Aussage
 diagnose = cut(mod('280'), '  function diagVideo()', '  function videoReport()') + cut(mod('280'), '  const anonKind = ', '  function diagAnon()')
 # Die Annex-I-Fixture stellt anonExt bereits für den Ressourcenbeobachter bereit.
 diagnose = diagnose[:diagnose.index('  const anonExt = ')] + diagnose[diagnose.index('  const anonCount = '):]
 units = (cut(mod('040'), '  function dashSummaryOf(', '  try {\n    new PerformanceObserver(')
-         + mod('045') + mod('065') + mod('105') + diagnose)
+         + mod('045') + mod('065') + cut(mod('080'), '  function hdlElementOptions(', '  // Gemeinsame Quellenangaben') + mod('105') + diagnose)
 stubs = '''
   const PH = false, CONFIG = {}, SHOW_DOWNLOAD = false, IN_FRAME = self !== top,
     KADRI_DOWNLOAD = () => {}, playerSources = () => {}, shadowVids = [],

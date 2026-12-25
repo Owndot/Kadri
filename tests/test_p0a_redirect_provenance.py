@@ -147,7 +147,7 @@ def scenarios(page):
     for classified in ('/player-file.mp4', '/clip.mp4', ''):
         fresh(page)
         page.route('**/player-file.mp4', lambda r: r.fulfill(status=302, headers={'Location': '/clip.mp4'}))
-        page.evaluate("""() => { setVideo('/player-file.mp4'); k.openBrowserPlayer(v); }""")
+        page.evaluate("""async () => { setVideo('/player-file.mp4'); await new Promise(r => { v.onloadstart = () => setTimeout(r); }); k.openBrowserPlayer(v); }""")   # (erst ab Ladebeginn gilt das Medium als dasselbe)
         page.wait_for_function('k.state()?.vid.videoWidth > 0')
         assert page.evaluate('k.focusApp()')
         page.evaluate('p => { if (p) { mark(p); evict(); } }', classified)
@@ -163,8 +163,8 @@ def scenarios(page):
 
     for mode in ('close', 'revision', 'reopen', 'double'):
         fresh(page)
-        page.evaluate('''() => {
-          setVideo('/clip.mp4');
+        page.evaluate('''async () => {
+          setVideo('/clip.mp4'); await new Promise(r => { v.onloadstart = () => setTimeout(r); });
           window.resolveReply = new Promise(r => { window.finish = r; });
           k.openBrowserPlayer(v);
         }''')

@@ -9,6 +9,9 @@ hold_started = threading.Event()
 release_headers = threading.Event()
 request_order = []
 
+# Auflösungen verlangen Mediendaten (ein Text wie „ok“ gilt als Fehlerantwort)
+MEDIA = b'\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2'
+
 class SchedulingServer(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_GET(self):
@@ -18,7 +21,7 @@ class SchedulingServer(http.server.BaseHTTPRequestHandler):
             hold_started.set()
             if not release_headers.wait(10): self.send_error(504); return
         download = path.startswith('/download')
-        payload = b'x' * (1024 * 1024) if download else b'ok'
+        payload = b'x' * (1024 * 1024) if download else MEDIA
         self.send_response(200)
         self.send_header('Content-Length', str(len(payload)))
         self.end_headers()

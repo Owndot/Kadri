@@ -96,6 +96,15 @@ SAME = '''() => { const r = %s, c = r.querySelector(".vprev canvas"), v = docume
   const px = (s) => { const k = document.createElement("canvas"); k.width = 32; k.height = 18; const g = k.getContext("2d"); g.drawImage(s, 0, 0, 32, 18); return g.getImageData(0, 0, 32, 18).data; };
   const a = px(c), b = px(v); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return [+(d / a.length).toFixed(1), v.currentTime, v.paused]; }''' % R
 POS = '() => { const v = document.getElementById("v"); return [v.currentTime, v.paused]; }'
+# Welche Stelle des Reels zeigt das Vorschaubild? Ein zweites Element mit denselben Daten der Testseite (nicht Kadri) spielt
+# jede halbe Sekunde ab; am ähnlichsten muss die Fingerstelle sein (Vorschau bis 1 s daneben erlaubt).
+WHERE = '''async () => { const r = %s, c = r.querySelector(".vprev canvas");
+  const px = (s) => { const k = document.createElement("canvas"); k.width = 64; k.height = 36; const g = k.getContext("2d"); g.drawImage(s, 0, 0, 64, 36); return g.getImageData(0, 0, 64, 36).data; };
+  const a = px(c), x = document.createElement("video"); x.muted = true; x.src = URL.createObjectURL(await (await fetch("/data/mse_v.webm")).blob());
+  await new Promise((f) => { x.onloadeddata = f; }); let best = [1e9, -1];
+  for (let t = 0.25; t < x.duration - 0.3; t += 0.5) { x.currentTime = t; await new Promise((f) => { x.onseeked = f; });
+    const b = px(x); let d = 0; for (let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); if (d < best[0]) best = [d, t]; }
+  return best[1]; }''' % R
 def scrub_img(pg, cmp=True):
     pg.evaluate('() => %s.querySelector(".vp").classList.add("ctl")' % R); time.sleep(0.3)
     x, y, w = pg.evaluate('() => { const r = %s.querySelector(".vbar").getBoundingClientRect(); return [r.left, r.top + r.height / 2, r.width]; }' % R)
@@ -106,10 +115,8 @@ def scrub_img(pg, cmp=True):
         img = pg.evaluate('() => { const p = %s.querySelector(".vprev"); return p.classList.contains("on") && p.classList.contains("img"); }' % R)
         if img: break
     noimg = pg.evaluate('() => %s.querySelector(".vprev").classList.contains("noimg")' % R)
-    if img and cmp: time.sleep(0.6); same = pg.evaluate(SAME)
+    if img and cmp: time.sleep(0.6); same = pg.evaluate(SAME); same[0] = pg.evaluate(WHERE)
     pg.mouse.move(x + 0.5 * w, y - 200, steps=4); pg.mouse.up(); time.sleep(0.8)   # nach oben weg = abbrechen
-    # Gegenprobe: dasselbe Vorschaubild gegen das Video an seiner alten Stelle (muss deutlich anders sein)
-    if img and cmp: same.append(pg.evaluate(SAME)[0])
     return img, noimg, same, t0, pg.evaluate(POS), len(state.get('files', [])) - n0
 
 with sync_playwright() as p:
@@ -137,8 +144,8 @@ with sync_playwright() as p:
     check('… MP4 mit anderer Länge → spiegeln statt falsches Video', s2['mirror'], s2)
     check('… auch beim Spiegeln Bild-in-Bild (Schild)', s2['pip'], s2)
     i2 = scrub_img(pg)
-    # (die Vorschau darf bis 1 s neben der Fingerstelle liegen; im Testbild wandert dabei nur der Farbbalken)
-    right = lambda i: i[0] and not i[1] and i[2][0] < 10 and i[2][3] > 2 * i[2][0] and 13 < i[2][1] < 17 and i[2][2] and i[5] == 0
+    # i[2] = [Stelle, die das Vorschaubild zeigt, Stelle des großen Bildes, angehalten]
+    right = lambda i: i[0] and not i[1] and abs(i[2][0] - i[2][1]) <= 1.3 and 13 < i[2][1] < 17 and i[2][2] and i[5] == 0
     back = lambda i: abs(i[4][0] - i[3]) < 3
     check('… Vorschau beim Spulen: Bild des laufenden Reels, nichts aus der falschen MP4, kein Abruf', right(i2), i2)
     check('… Abbrechen führt zurück an die alte Stelle', back(i2), i2)

@@ -41,7 +41,8 @@ def setup(page):
         }
         return !k.dashSummaryOf(u) && k.mediaIsDashManifest(u);
       };
-      window.load = u => { v.src = u; k.openBrowserPlayer(v); };
+      // (erst öffnen, wenn der Browser zu laden beginnt – vorher gilt das Medium als gerade ausgewechselt)
+      window.load = async u => { v.src = u; await new Promise(r => { v.onloadstart = () => setTimeout(r); }); k.openBrowserPlayer(v); };
       window.decoded = () => k.state()?.vid.videoWidth > 0 && k.state().vid.currentTime > 0;
       window.option = label => [...k.state().wrap.querySelectorAll('[role=menuitemradio]')]
         .find(b => b.firstChild?.textContent === label);

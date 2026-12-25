@@ -279,7 +279,9 @@ def run(page, net):
     page.evaluate('k.closePlayer()')
     page.wait_for_timeout(600)
     s = snap(page)
-    check('Neue Medien-Epoche (MP4) während ausstehender HLS-Analyse: zulässiger Originalstart', s['plays'] == 1, s)
+    # Seit ff99221/ad08006 gehört die Rückgabe zu Element UND Quelle: Hat die Seite inzwischen ein anderes Video eingesetzt,
+    # fasst Kadri es beim Schließen nicht an (kein Start, kein Sprung) – die Seite bestimmt darüber.
+    check('Neue Medien-Epoche (MP4) während ausstehender HLS-Analyse: kein Eingriff am neuen Video der Seite', s['plays'] == 0 and s['seeks'] == 0, s)
     net.release()
 
     # Alter Callback: Typprobe bzw. Masterantwort trifft erst nach dem Schließen ein
