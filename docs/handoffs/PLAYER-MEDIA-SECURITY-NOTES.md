@@ -132,7 +132,7 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
   mit `anonymous: true`. Netzschutz, Schutz privater Adressen und Prüfung jeder Endadresse gelten unverändert. Nie Cookies, auch nicht auf der eigenen Site.
 - **Nur nach einem Tipp.** Die automatische Fortsetzung gehört zu einem Helfer-Download, den der Nutzer selbst gestartet hat. Ein vorgefundener
   Auftrag löst sie nicht aus.
-- **Keine Umgehung.** Kadri täuscht dem Server keine andere App vor. Lehnt er auch den Browser ohne Anmeldung ab, wird nichts gespeichert.
+- **Keine Umgehung.** Kadri ruft als Browser ab, der es ist. (Die Helfer-App schickt seit dem Anfragekontext Browser-Kennung und Seitenherkunft mit, siehe Abschnitt 11.) Lehnt er auch den Browser ohne Anmeldung ab, wird nichts gespeichert.
   Bei 429 und 451 geht es nicht im Browser weiter. Verschlüsselte Medien werden nicht entschlüsselt.
 - **Referer:** Origin der Seite. Lehnt der Server das ab, genau ein Versuch ganz ohne Referer, nie mit einem anderen.
 - **Die Seite erfährt nichts.** Die Daten bleiben in Kadris Bereich, der Verweis zum Speichern steht nie im Dokument.
@@ -150,3 +150,15 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
   Auftrags, keine Adresse, und kann nur abbrechen.
 - **Kennungen erledigter App-Aufträge** (höchstens 20, ohne Adresse) liegen im selben Speicher, damit das Menü sie nicht als Fehler führt.
 - **Unverändert:** Netzwege, Rechte im Manifest, anonyme Abrufe, Vollständigkeitsprüfung und die Helfer-App.
+
+## 11. Spulen ohne Mitspringen, weitere Versuche der Helfer-App (1.12.30)
+
+- **Direktmodus, Vorschaubild:** Kadri liest anonym nur Inhaltsverzeichnis und einzelne Schlüsselbilder der Datei, die das Element nachweislich lädt
+  (`elemLoadsOneFile`), über den geprüften Hintergrundleser. Hat der Server Kadri schon abgewiesen, fragt es nicht erneut. Bilder einer früheren Quelle werden
+  verworfen (`sideSrc`). Weniger Sprünge am Element der Seite bedeuten weniger native Folgeabrufe. Die H2-Abschwächung bleibt **nicht freigegeben**.
+- **Berichtigung:** Die App weist sich beim ersten Abruf mit der Browser-Kennung und der Herkunft der Seite aus (Anfragekontext), nicht als eigene App.
+- **Weitere Versuche der App:** nur nach HTTP 403 auf den ersten Abruf einer MP4, höchstens drei, jeder einmal, ohne Pause. Nie Cookies, Anmeldung,
+  `Sec-*`, `Origin` oder ein nachgebildeter TLS-Fingerabdruck. Bei 401, 404, 410, 429 und Serverfehlern gibt es keine weiteren. Bisher galt: nach 403 nie wieder.
+- **HTTP/2** nur in diesen Versuchen, ohne Bündelung über Hostnamen; Adress-, DNS-, Gegenstellen-, Weiterleitungs- und Größenprüfung unverändert.
+- **Merkzettel:** zweites Merkmal je Server für Apps mit diesen Versuchen, ebenfalls nur als gesalzene Prüfsumme.
+- **Status der App:** zusätzlich nur eine Fähigkeit und die Antwortcodes je Versuch. Keine Adresse, kein Servertext.

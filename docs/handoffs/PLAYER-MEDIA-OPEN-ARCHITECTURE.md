@@ -222,7 +222,8 @@ Prüfers nicht mehr zur neuen Vorschau oder zum neuen Start (`test_player_touch_
 aus dem Browser ergab HTTP 200 ohne Cookies und Referer, mit Referer und mit Sitzung. Eine Anmeldung fehlte also nicht: Der Server gibt die
 Datei dem Browser und lehnt die Verbindung der App ab. Woran er sie erkennt, ist von hier aus nicht feststellbar.
 
-**Entscheidung.** Die Helfer-App wird nicht als Browser getarnt und bekommt keine Cookies. Stattdessen speichert Kadri die Datei selbst
+**Entscheidung.** Die Helfer-App bekommt keine Cookies. (Berichtigt mit 1.12.30: Hier stand, sie werde „nicht als Browser getarnt“. Das war
+ungenau: Browser-Kennung und Seitenherkunft schickt sie seit dem Anfragekontext mit.) Stattdessen speichert Kadri die Datei selbst
 (`src/095-browser-speichern.js`), auf dem Weg, auf dem der Player sie ohnehin liest: Hintergrundzweck `media-range`, immer anonym.
 
 | Punkt | Verhalten |
@@ -279,3 +280,56 @@ Befund, `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` 15/15, `test_frame_ui
 Dabei gefunden und behoben: Das Menü im Player zeigte das Ende eines Downloads bis zu 1,5 s später als die Diagnose, und das Blatt wartete anfangs auch
 bei schon klarer Auskunft. `test_p0a_auth_type_probe_ext` bleibt auffällig wie vorher: Der mit 1.12.28 verglichene Teil hat dieselben Befunde; in beiden Fassungen
 lief das Programm in die Zeitgrenze.
+
+## Elfte Rückmeldung: Video soll beim Spulen weiterlaufen, Download auch mit der Helfer-App versuchen (1.12.30)
+
+### Spulen auf der Leiste
+
+**Befund vom Gerät.** Beim Ziehen auf der Leiste lief das große Bild mit. Das kam mit 1.12.21 bis 1.12.26 hinzu, damit auch ohne eigenen Leser ein
+Vorschaubild da ist (Laden, Direktmodus, Spiegelung). Der Product Owner will das frühere Verhalten: Der Film läuft weiter, nur das kleine Bild zeigt,
+was kommt, und gesprungen wird beim Loslassen.
+
+| Lage | 1.12.29 | 1.12.30 |
+|---|---|---|
+| Eigener Player lädt noch, Direktmodus, Spiegelung | großes Bild springt mit | Film läuft weiter, Sprung erst beim Loslassen |
+| Vorschaubild im Direktmodus | aus dem springenden großen Bild | Schlüsselbild aus genau der Datei, die das Element nachweislich lädt, anonym gelesen |
+| Server gibt Kadri die Datei nicht, oder Datenstrom ohne bekannte Datei | Bild aus dem springenden großen Bild | Zeit und schon gesehene Stellen |
+| MP4 mit einer Tonspur, die der Browser im eigenen Player nicht nimmt | keine eigene Vorschau | Vorschau aus der Bildspur |
+| Wischen direkt über das Video | großes Bild folgt | unverändert |
+| Einstellung „Spul-Vorschau: Im Bild“ | nur im eigenen Player nötig | stellt das Mitspringen überall wieder her |
+
+`bigSnap` entfällt. Die weiter oben beschriebenen Lösungen „großes Bild springt mit“ (Dritte und Siebte Rückmeldung) gelten nur noch mit dieser Einstellung.
+Es wird weiterhin keine Datei geraten.
+
+### Helfer-App bei abweisenden Servern
+
+**Befund vom Gerät.** Mit 1.12.29 speichert der Browser das Video. Der Product Owner möchte es trotzdem auch mit der Helfer-App versuchen können.
+
+1. **Kadri:** Bei gemerkten Servern steht hinter „Im Browser speichern“ jetzt „Trotzdem mit Helper versuchen“ (Webseiten-Knopf und Player). Wird die App
+   wieder abgewiesen, geht es wie bisher von selbst im Browser weiter.
+2. **App (neue APK):** Nach HTTP 403 auf den ersten Abruf folgt dieselbe Adresse höchstens dreimal in anderer Form, jede einmal: wie ein Videoplayer
+   (Bereich ab 0, HTTP/2), ebenso ohne Seitenherkunft, zuletzt unter dem eigenen Namen der App. Einzelheiten: `DOWNLOADS-C2.md` und
+   `NETWORK-SECURITY-C1.md` im Helfer-Repository.
+3. **Zusammenspiel:** Die App meldet die Fähigkeit `mp4dl.forms`. Was eine ältere App nicht bekam, darf die neue einmal zuerst versuchen. Erst ihre eigene
+   Abweisung wird für sie gemerkt. Die Diagnose nennt die Antworten („Versuche der App 403 / 206“).
+
+**Verworfen.** Die im Browser geladenen Daten über den Kopplungskanal an die App zu geben: Die Seite müsste genauso offen bleiben, und der Kanal ist
+bewusst nur für kurze Steuerbefehle gebaut. Ebenso Cookies für die App und ein nachgebildeter Browser-Fingerabdruck.
+
+**Grenze.** Keine Zusage. Erkennt ein Server Programme außerhalb des Browsers grundsätzlich, bleibt nur der Browser. Welche Form der gemeldete Server
+annimmt, ist von hier aus nicht feststellbar. Streams (HLS, DASH) sind unverändert.
+
+### Nachweis
+
+- **Spulen:** `test_player_touch_ext.py`, neue Gruppe S: acht Lagen (eigener Player, Laden, Direktmodus, Spiegelung), je Loslassen und Abbrechen. Gezählt
+  werden Sprünge und Pausen am Element der Seite. Gegenprobe: An 1.12.29 scheitert die Spiegelung in allen 8 Punkten. `test_fbown` 23/23, `test_fb_preview` 10/10,
+  `test_preview_hls_ext` 47/47, `test_preview_speed_ext` mit neuen Fällen für „nur die Seite kennt die Datei“ (Standard und „Im Bild“).
+- **Downloads in Kadri:** `test_browser_save_ext` 99/99 mit der neuen App, davon 13 in der neuen Gruppe `formen`; Abweisung, Merken, Karte und Wechsel zusätzlich
+  44/44 mit der bisherigen App. `browser_save_memory_check` 14/14, `download_unit_check` 146/146.
+- **App (JVM):** Download-Engine 50/50, Netzschicht 39/39, HLS 314, DASH 254. 70 Rückbauproben der Engine und 6 der Netzschicht erkannt; eine weitere Probe entfiel,
+  weil sie gleichwertigen Code änderte.
+- **Regression:** `test_mp4` 149/149, `test_direct_dl` 87/87, `test_download_forms` 51/51, `test_dl_sheet` 41/41, `test_dash_dl` 29/29, `test_fb_download` 10/10,
+  `test_dash_wrong_video` 25/25, `test_frame_ui` 61/61, `test_player_menu_access` 18/18, `test_media_direct_ext` 27/27, `test_media_compat_ext` 217/217, `test_h2c_mp4_ext` 39/39, `test_h2c_no_native_ext` 15/15
+  und die Node-Prüfungen. Kein Gesamtlauf. Drei Programme fielen unter Volllast in einzelnen Punkten auf (`test_mp4`, `test_dl_sheet`, `dash_integration_check`) und waren
+  einzeln wiederholt vollständig grün.
+- **Nicht geprüft:** die gemeldete Seite, echtes Facebook, S26 Ultra, Android 17, Vivaldi.
