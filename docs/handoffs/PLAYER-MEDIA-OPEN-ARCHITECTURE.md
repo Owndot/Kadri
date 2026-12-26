@@ -812,3 +812,65 @@ Vorweg: Der DASH-Download mit 1.12.36 und App 1.0.24 ist auf dem Handy des Nutze
   27/27, `test_helper` 18/18, `test_diag_privacy` 49/49, `test_diag_prod_ext` 13/13, Kanalprüfungen mit 53 Mutanten.
 - **Schon vorher rot, unverändert:** je zwei Aussagen in `s3d_dash_page_e2e` (11/13) und `s3d_dash_page_redirect_e2e` (17/19), die noch die alte, geschlossene DASH-Sperre erwarten oder vom Zeitpunkt abhängen.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.
+
+## Dreiundzwanzigste Rückmeldung: mehr Vorrat, damit das Video besser läuft (1.12.41, App unverändert 1.0.24)
+
+### Ursache
+
+- **Vorrat:** Bei MP4 und WebM lud Kadri nur 24 s voraus und behielt 12 s zurück. Wer 20 s zurückging, lud neu (rund 0,9 s, 1,3 bis 1,6 MB).
+- **Aussetzer, wichtiger als der Vorrat:** Nach einer unterbrochenen Verbindung versuchte es Kadri zweimal innerhalb von etwa 2 s und gab dann den eigenen Player auf, obwohl noch 20 s Film bereitlagen. Es folgte das Video der Seite; nach
+  40 s Ausfall blieb es dort angehalten. HLS hielt gut 30 s durch und sprang dann 7 s zurück und blieb ebenfalls angehalten.
+- **Zeitgrenze:** Ein Abruf durfte 15 s dauern, auch wenn er langsam, aber stetig lief.
+- **Schwankende Leitung:** Vorschaubilder nahmen dem Film auch dann Leitung weg, wenn sein Vorrat gerade zu Ende ging.
+
+### Behoben
+
+- **Vorrat nach Lage** (`src/170` `ctlRoom`): bis 120 s voraus und 45 s zurück, höchstens 48 MB und 16 MB. Mobilfunk (wenn der Browser es meldet): höchstens 60 s und 24 MB. Unter 4 GB Arbeitsspeicher die Hälfte.
+  Datensparmodus: Grundwerte. Der große Vorrat beginnt erst nach 8 s Wiedergabe und nach den ersten Vorschaubildern (höchstens 8 s Wartezeit); wer nur kurz hineinschaut, lädt kaum mehr als bisher.
+- **Schon Geladenes bleibt** (`src/127` `trim`): Solange alles zusammen in dieselbe Grenze passt, wird nichts verworfen. Hin- und Zurückspringen lädt dann nichts neu.
+- **Größere Stücke** (`src/127` `media`): Liegen 12 s bereit, holt ein Abruf mehrere aufeinanderfolgende Abschnitte (höchstens 1 MiB und etwa 2 s Leitung). Weiter läuft höchstens ein Filmabruf gleichzeitig. Ist der Vorrat voll, ruht die Leitung,
+  bis ein Viertel verbraucht ist. Liegen Bild und Ton in der Datei weit auseinander, bleibt es bei genau den nötigen Bereichen.
+- **Speicher voll:** Das Ziel sinkt auf vier Fünftel des Erreichten (nie unter 24 s). Erst danach wird hinten gekürzt.
+- **Netzaussetzer aussitzen** (`src/127` `patience`, `src/170` `netPatience`): Solange Vorrat da ist, läuft der Film weiter und derselbe Bereich wird in Abständen von 1 bis 10 s erneut angefragt. Ist der Vorrat verbraucht, noch
+  30 s, mindestens bis 75 s nach dem Ausfall (gerade gespult: 10 s; Gerät meldet offline: 5 Minuten) mit dem Hinweis „Keine Verbindung. Das Video geht von selbst weiter.“ Danach wie bisher die nächste Quelle. Kommt das Netz zurück, geht es sofort weiter.
+- **HLS:** dieselben Regeln nach dem endgültigen Fehler von hls.js, derselbe Stream über denselben bewachten Loader. Abstände der Wiederholungen höchstens 3 statt 8 s bei gleicher Gesamtdauer. Ohne Angabe der Bitrate 60 statt 30 s Vorrat.
+- **Zeitgrenze:** 15 s ohne ein neues Byte, insgesamt höchstens 60 s je Abruf.
+- **Film zuerst** (`src/230` `lineThin`): War der Vorrat beim Abspielen einmal fast leer, lädt Kadri eine Minute lang Vorschaubilder im Hintergrund erst ab 15 s Vorrat. Bilder unter dem Finger sind nicht betroffen.
+- **Diagnose:** nennt überbrückte Aussetzer und den längsten.
+
+### Unverändert
+
+- Jeder erneute Versuch geht an dieselbe Adresse, mit denselben Prüfungen (206, Bereich, Gesamtgröße, Endadresse, Prüfwerte) und demselben Sitzungsmodus. Klare Absagen (401, 403, 404), geänderte Dateien und unerlaubte Weiterleitungen
+  werden nie wiederholt. Beim Öffnen gilt weiter: drei Versuche, dann die nächste Quelle. Keine Cookies an fremde Server.
+
+### Nicht geändert, mit Grund
+
+- **Das angehaltene Video der Seite lädt weiter.** Chrome füllt den Vorrat des Seitenvideos, obwohl es steht. Gemessen: in den ersten 20 bis 30 s etwa die halbe Leitung, 3 bis 8 MB. Eine schonende Bremse gibt es nicht (`preload`, Tempo, Ausblenden
+  und Neusetzen der Stelle ohne Wirkung). Wirksam war nur, es kurz vor sein Ende zu spulen. Das unterbleibt: Seiten könnten „fertig gesehen“ speichern oder das nächste Video starten.
+- **Gespiegelte Seiten** (die Seite spielt selbst, etwa viele DASH-Seiten): Den Vorrat bestimmt die Seite.
+
+### Nachweis
+
+Messung (Film 5 Minuten, 800 kbit/s, Leitung 6 Mbit/s, vorher = 1.12.40):
+
+| | vorher | jetzt |
+|---|---|---|
+| Vorrat nach 60 s, MP4 | 23 s | 99 s (fragmentiert 103 s, WebM 95 bis 119 s; HLS unverändert 239 s) |
+| 20 bis 40 s zurück | 0,85 bis 0,9 s, 1,3 bis 1,6 MB neu | 0,15 bis 0,18 s, 0 Byte neu |
+| 3 oder 10 s ohne Netz, MP4 | eigener Player aufgegeben, Video der Seite | läuft ohne Pause weiter |
+| 40 s ohne Netz kurz nach dem Öffnen, MP4 | Video der Seite, bleibt angehalten | wartet mit Hinweis, geht von selbst weiter |
+| 45 s ohne Netz, HLS | 7 s zurück, angehalten | läuft ohne Pause weiter |
+| schwankende Leitung: Pausen | 5,8 bis 6,0 s, zwei Pausen | 5,25 s, eine Pause (die erste nach dem Öffnen bleibt) |
+
+Geladen nach 60 s: 12 MB vorher, 19,7 MB jetzt. Wer früh schließt, hat also mehr geladen.
+
+- **Neu:** `buffer_policy_check` 34/34 (Regeln für Vorrat, Geduld, HLS), `test_buffer_ext` 45/45 (Vorrat, leere Leitung, 45 s ohne Netz, dauerhafte Sperre; MP4, fragmentiert, WebM, HLS), Abschnitt V in `h2c_mp4_ctl_check` (148/148).
+  Elf Rückbauten in `src/127` werden alle erkannt.
+- **Im Test gefunden und behoben:** Kurz nach dem Öffnen ist der Vorrat klein. Mit festen 30 s Wartezeit endete ein Ausfall von 45 s dort noch beim Video der Seite. Deshalb die Mindestdauer von 75 s.
+- **Prüfer angepasst, mit Grund:** `test_h2c_guard_ext` (E2, E2b, E3, E5) nutzt den großen Film, weil der 40-s-Film jetzt vor dem gestellten Fehler ganz geladen ist; E5 erwartet zehn Sekunden Geduld, höchstens ein Versuch je Sekunde, immer derselbe Bereich.
+  `h2c_ui.seek_check`: Der Sprung zurück darf in Gepuffertes gehen, das gezeigte Bild muss weiter stimmen; `test_h2c_session_ext` verlangt zusätzlich mindestens einen Sprung an eine leere Stelle. `test_h2c_mp4_ext` G1: Obergrenzen an den größeren Vorrat angepasst.
+  `test_p1_hls_reparse`: `nextLevel` statt `nextLoadLevel`, weil der kurze Film schon ganz geladen sein kann (vorher einmal rot; mit der Änderung viermal grün).
+- **Regression im Browser:** `test_h2c_mp4_ext` 39/39, `test_h2c_guard_ext` 41/41, `test_h2c_session_ext` 94/94, `test_h2c_hls_session_ext` 26/26, `test_h2c_webm_ext` 13/13, `test_h2c_mp4_privacy_ext` 7/7, `test_h2c_no_native_ext` 15/15,
+  `test_mp4` 151/151, `test_media_compat_ext` 217/217, `test_direct_dl` 87/87, `test_hls` 24/24, Vorschau (Tempo, Ansicht, Lupe, Form) 316/316, Gesten 241/241, Menüs 52/52, Speichern im Browser (drei Teile) 57/57, DASH-Matrix (zehn Fälle) 104/104. 60 Einzelprüfungen ohne Browser.
+- **Schon vorher rot, unverändert:** eine Aussage in `test_p0a_native_hls_completeness` (29/30, auf 1.12.40 gleich) und je zwei in `s3d_dash_page_e2e` und `s3d_dash_page_redirect_e2e` (hier nicht erneut gelaufen).
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.

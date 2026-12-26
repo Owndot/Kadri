@@ -51,7 +51,7 @@ Eingebunden in `src/170` (`startCtl`/`ctlStop`, je Ladeschritt genau ein Control
 | Teilantworten | 206, `Content-Range` genau wie angefragt, gleiche Gesamtgröße, passende Länge, dieselbe Endadresse (nach dem ersten Abruf festgehalten, danach `redirect: 'error'`), gleicher Typ, gleiche Validatoren (ETag, Last-Modified). Gleiches Origin mit starkem ETag: `If-Range`. | E2, E2b, E3; Modell 86/86; Mutation M3, M4 |
 | Ignorierte Range | 200 auf den ersten Abruf → Körper sofort verworfen, Kadri liest 0 Bytes. Meldet schon die eigene Typprobe 200, folgt **kein** Controllerabruf. | E4, E4b; Mutation M5, M14 |
 | Fehlende Validatoren | Siehe §1.3. | E2b PASS, E2c MEAS |
-| Ressourcen | Bereich ≤ 2 MiB, Kopf 64 KiB, `moov` ≤ 16 MiB, ≤ 1 Mio. Proben, Probe ≤ 4 MiB, Fragment ≤ 16 MiB, ≤ 50 000 Boxen, ≤ 16 Spuren, Puffer 24 s voraus / 12 s zurück, 15 s je Abruf, 2 Wiederholungen je Bereich und 8 insgesamt (nur vorübergehende Fehler). | E5, E6; Mutation M7, M11 |
+| Ressourcen | Bereich ≤ 2 MiB, Kopf 64 KiB, `moov` ≤ 16 MiB, ≤ 1 Mio. Proben, Probe ≤ 4 MiB, Fragment ≤ 16 MiB, ≤ 50 000 Boxen, ≤ 16 Spuren, Puffer 24 s voraus / 12 s zurück, 15 s je Abruf, 2 Wiederholungen je Bereich und 8 insgesamt (nur vorübergehende Fehler). *Seit 1.12.41 gibt der Player mehr vor (bis 120 s / 45 s, höchstens 48 MB / 16 MB) und sitzt Netzaussetzer aus, siehe PLAYER-MEDIA-OPEN-ARCHITECTURE, dreiundzwanzigste Rückmeldung.* | E5, E6; Mutation M7, M11 |
 | HLS-Listen, MPDs, Unvollständiges | Inhaltserkennung vor jeder Übergabe; HLS/MPD → Ablehnung und dokumentweite Typnotiz. | E1, E1b; Mutation M8 |
 | Abbruch veralteter Arbeit | Epoche plus `AbortController`: Spulen, Schließen, Quellenwechsel und Navigation beenden laufende Abrufe sofort, verwerfen Anhänge und geben Puffer frei. | E7–E11; Mutation M6, M12 |
 | Sitzung | Gleiches Origin: `credentials: 'same-origin'`, also derselbe schon zulässige Sitzungspfad wie die eigene Probe. Fremde Origins: anonym (`omit`) und nur mit CORS und lesbarem `Content-Range`. Ein Fehlschlag ändert weder Rechte noch Sitzungsmodus. | L1, L2, X1, X2, B2; Mutation M10 |
@@ -114,7 +114,7 @@ In der Erweiterung konnte der Dateibeleg der angemeldeten Probe seit Variante B 
 Vergleichswerte `638ba06` (nativ): Start 0,72–0,81 s, Sprung 176–352 ms, Puffer ≈ 40 s. Das native Element teilt sich den Mediencache mit dem Seitenelement, daher keine eigenen Abrufe messbar.
 
 - **Start und Spulen:** vergleichbar. Start 0,75–0,85 s gegenüber 0,72–0,81 s. Sprung an eine ungepufferte Stelle 205–404 ms gegenüber 176–352 ms; fragmentiert (B3) und groß (G1) liegen am oberen Rand, weil zuerst der Index bzw. ein ganzer Abschnitt ab dem Schlüsselbild geladen wird. Werte des Endlaufs; frühere Läufe lagen im selben Bereich.
-- **Puffer:** bewusst begrenzt (24 s voraus, 12 s zurück).
+- **Puffer:** bewusst begrenzt (24 s voraus, 12 s zurück; seit 1.12.41 sind das die Mindestwerte).
 - **Netz:** Der kontrollierte Weg liest selbst. Kleine Dateien liest er ganz (+4–8 % durch Sprünge). Bei G1 liest er 41 % der Datei in der ersten Sitzung (Start, Bedienung, zwei Sprünge); die Datei wird **nicht** vorab ganz geladen. Wiederöffnen liest erneut (G1: 10,6 MB; kein Cache über Sitzungen hinweg).
 - **X1/X2 an `638ba06`:** spielten nativ, also ohne CORS-Prüfung. Neu werden sie sicher wie Variante B behandelt.
 
