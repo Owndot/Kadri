@@ -196,3 +196,14 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
   (auch auf angemeldeten Seiten), mit derselben Zielprüfung und denselben Größengrenzen wie der Film. Schreibt nichts auf das Gerät.
 - Unverändert: keine Codeeinspeisung in Seiten oder Worker, keine neuen Berechtigungen, keine Umgehung von Schutz. Die H2-Abschwächung bleibt
   **nicht freigegeben**.
+
+## 14. Vorschaubilder über den Dekodierer des Browsers (1.12.33)
+
+- **Keine neue Quelle:** dieselben Adressen, dieselben Prüfungen, weiter anonym bzw. im selben Modus wie der Film. Geändert ist nur, wer das gelesene
+  Bild dekodiert und wann ein kleiner Grundstock geholt wird (bis zu 28 Bilder, zusammen etwa 1 MB, nicht bei Datensparen).
+- **WebCodecs läuft im Inhaltsskript.** Die Seite sieht weder Bytes noch Bilder. An den Dekodierer gehen nur Schlüsselbilder, die der Leser vorher
+  geprüft hat (Lage, Größe bis 2 MB, Codec). Er ist auf H.264 und VP9 beschränkt und wird 8 s nach dem Spulen geschlossen.
+- **Nie ein fremdes Bild:** Jedes Bild wird an seiner eigenen Zeitmarke erkannt, sein Seitenverhältnis muss zum Film passen. Sonst übernimmt das Element.
+- **Diagnosezeile „DASH-Puffer“:** nur Zahlen, wird allein von der Diagnose aufgerufen (`dash_proof_check.js` prüft das). Die Zulassung für
+  DASH-Downloads ist unverändert.
+- Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung. Die H2-Abschwächung bleibt **nicht freigegeben**.

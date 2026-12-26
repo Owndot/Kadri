@@ -484,3 +484,61 @@ wird dafür bewusst nicht verwendet.
 - **P4-Paket:** Erweiterung zweimal gebaut und bytegleich, Kanal 74/74, Download-Kette 44/44. Neue P4-APK 1.0.23 mit Wegwerfschlüssel, Paketprüfung bestanden,
   Installation und Start auf dem Emulator (Android 14).
 - **Nicht geprüft:** die gemeldete Seite, Vivaldi, Android 17, das S26 Ultra. Keine unabhängige Abnahme der DASH-Zulassung.
+
+## Fünfzehnte Rückmeldung: Kasten wieder klein, Vorschau schneller, DASH ohne Treffer (1.12.33)
+
+**Auftrag des Nutzers.** Der Vorschaukasten soll wieder so groß sein wie vorher; es geht nur um das Tempo. Dazu kam eine Diagnose mit 1.12.32 aus
+einem eingebetteten Fenster mit DASH (VP9/Opus), dort weiter ohne Download-Angebot.
+
+### Vorschaubild (`src/128-vorschaubilder.js`, `src/230-player-vorschau.js`)
+
+- **Größe:** wieder 164 Punkte breit im Hochformat, 184 im Querformat, höchstens 150 bzw. 110 hoch (wie 1.12.31). Das Bild selbst ist 256 Punkte lang.
+- **Direkt dekodieren:** Ein Einzelbild geht durch den Dekodierer des Browsers (WebCodecs) statt durch ein unsichtbares Videoelement mit Anhängen,
+  Springen und Warten. Nur H.264 und VP9 und nur, wenn das Bild so gezeigt wird, wie es gespeichert ist. Gedrehte Filme, nicht quadratische
+  Bildpunkte, andere Codecs, Fehler oder keine Antwort in 1,5 s: dieselben Bytes zeigt wie bisher das Element.
+- **Früher Grundstock:** Bis zu 28 Bilder unter 40 KB kommen schon ab 2,5 s Vorlauf des Films, einzeln. Bisher war 6 s die Schwelle; auf einer
+  mittleren Leitung wurde sie oft nie erreicht, und das erste Spulen fand nichts vor.
+- **Kleinere Fassung genügt:** Für den kleinen Kasten reichen Stufen und Dateien ab 144 Zeilen statt 240.
+
+Messung mit fünffach gebremstem Prozessor, alt und neu gleichzeitig auf demselben Rechner. Anteil der Zeit mit passendem Bild beim ersten und zweiten
+Zug über die Leiste, dahinter die Zeit bis zum richtigen Bild nach dem Anhalten:
+
+| Fall | 1.12.32 | 1.12.33 |
+|---|---|---|
+| MP4, gute Leitung, 2 s nach dem Öffnen | 27 / 87 %, 349 / 227 ms | 41 / 100 %, 32 / 3 ms |
+| HLS, gute Leitung, 2 s nach dem Öffnen | 38 / 93 %, 259 / 0 ms | 74 / 98 %, 17 / 10 ms |
+| MP4 mit kleiner Fassung, 8 Mbit/s | 42 / 80 %, 314 / 35 ms | 64 / 97 %, 1 / 13 ms |
+| HLS, 8 Mbit/s | 12 / 64 %, 302 / 315 ms | 37 / 70 %, 37 / 1 ms |
+| nur eine große MP4, 8 Mbit/s | 2 / 52 %, 421 / 2 ms | 9 / 72 %, 570 / 649 ms |
+| MP4, 3,2 Mbit/s | 0 / 29 %, 1075 / 537 ms | 3 / 36 %, 705 / 550 ms |
+| HLS, 3,2 Mbit/s | 3 / 32 %, 841 / 529 ms | 7 / 37 %, 502 / 1192 ms |
+
+Einzelmessungen schwanken. Bei einer einzigen großen Datei und auf sehr langsamer Leitung bestimmt weiter die Leitung das Tempo.
+
+**Grenze.** Auf Seiten, deren Video Kadri nur spiegelt (Blob/MSE), gibt es weiter nur schon gesehene Bilder oder die Zeit.
+
+### DASH: warum dort kein Angebot kommt
+
+Vorprüfung bestanden, Zeitleiste lesbar, kein Schutz angegeben. Aber keiner der rund 20 Abrufe seit dem Start trägt eine Adresse aus dem Manifest: Der Player der
+Seite schreibt jede Stückadresse um. „Mehrere Stücke dieses Manifests in Folge“ ist damit nicht belegbar, der Download bleibt wie vereinbart
+gesperrt. Neu ist nur eine Diagnosezeile **„DASH-Puffer (nur Anzeige, entscheidet nichts)“**: Abweichung der Länge, Zahl der Pufferkanten, davon auf Enden
+von Bild- und Tonstücken, und welcher Anteil zufällig wäre.
+
+**Offen, Entscheidung des Nutzers nötig:** (1) Angebot auch ohne Adresstreffer, nur aus Länge und Pufferkanten; das senkt eine vereinbarte Prüfung.
+(2) Vorschaubilder auf solchen Seiten aus der kleinsten DASH-Stufe, anonym gelesen. Ob der Server die Adressen des Manifests überhaupt beantwortet,
+ist für beides unbekannt.
+
+### Nachweis
+
+- **Vorschau:** `test_preview_view_ext` alle Fälle und Netze (nie ein Bild unter falscher Zeit, Film stockt nicht, Kasten 164 breit, Bilder direkt dekodiert, angemeldete
+  Seite: kleine Fassung ohne Cookie). `test_preview_shape_ext` alle Formen samt gedrehtem Film, `test_preview_speed_ext` gut und schlecht,
+  `test_preview_hls_ext` 47/47, `test_fb_preview` 10/10. `preview_peek_check` 33/33, 13 von 13 Rückbauten erkannt.
+- **Angepasste Prüfungen:** Zwei Programme (`test_p0a_preview_alternative`, `test_p0a_hls_variant_guard`) suchten das Bild nur im alten Videoelement und zählen jetzt fertige
+  Bilder. Bei WebM in `test_preview_shape_ext` reichte die Wartezeit schon in 1.12.32 nicht zuverlässig; sie ist jetzt länger.
+- **DASH:** `dash_proof_check` 56/56. S4a-Matrix für a1, h1, e3, f2, d2 und d4: Bei umgeschriebenen Adressen (d2, d4) zeigt die Diagnose passende Länge und Kanten, angeboten wird
+  weiter nichts.
+- **Regression:** `test_player_touch_ext` 241/241, `test_media_compat_ext` 217/217, `test_media_return_ext` 55/55, `test_media_identity_ext` 48/48, `test_media_direct_ext` 27/27,
+  `test_h2c_mp4_ext` 39/39, `test_h2c_hls_session_ext` 26/26, `test_h2c_webm_ext` 13/13, `test_h2c_mp4_privacy_ext` 7/7, `test_diag_privacy` 49/49, `test_mp4` 151/151, `test_hls` 24/24,
+  `test_frame_ui` 61/61, `test_fbown` 23/23, `test_fb_download` 10/10, `test_position_ext` 12/12, `test_player_menu_access` 18/18 und die Node-Prüfungen. Kein Gesamtlauf.
+- **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, der Dekodierer des S26 Ultra, die gemeldete Seite.

@@ -128,7 +128,7 @@ def run_cases(page):
     known = page.evaluate('mark', LOW)
     before = requests.count(LOW)
     page.evaluate('k.state().prevWarm()')
-    page.wait_for_function("k.shadow().querySelector('.vpv').videoWidth > 0")
+    page.wait_for_function("k.state().prevStat && k.state().prevStat.code + k.state().prevStat.el > 0 || k.shadow().querySelector('.vpv').videoWidth > 0")
     preview = page.evaluate("(u) => levelEvents.filter(e => e[0] === 'preview' && e[1] === u).length", LOW)
     check('HLS-Vorschau dekodiert mit erlaubter Variante, MPD bleibt gesperrt',
           known and requests.count(LOW) == before and preview == 0,

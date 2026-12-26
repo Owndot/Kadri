@@ -465,6 +465,10 @@ with sync_playwright() as p:
         if sid in INVISIBLE:
             check('[%s] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)' % sid,
                   not any('DASH' in (x[0] + x[1]) for x in it) and not re.search(r'^\s*(DASH-Ebenen|DASH-Stückprüfung|DASH-Manifest):', allg, re.M), [it, [l for l in allg.split('\n') if 'DASH' in l][:4]])
+        if sid in ('d2', 'd4'):   # Player schreibt jede Stückadresse um: kein Treffer, kein Angebot – die Diagnose zeigt aber, ob Länge und Puffer passen
+            z = re.search(r'DASH-Puffer 1/1 \(nur Anzeige, entscheidet nichts\): Länge weicht (\d+\.\d\d) s ab · Pufferkanten (\d+) · auf Enden von Bildstücken (\d+) · von Tonstücken (\d+) · zufällig wären (\d+) %', allg)
+            check('[%s] Diagnose: Länge und Pufferkanten passen zum Manifest (nur Anzeige), weiter kein Angebot' % sid, bool(z) and float(z[1]) <= 0.5 and int(z[2]) >= 2 and int(z[3]) + int(z[4]) >= 2 and int(z[5]) < 50
+                  and not any('herunterladen' in x[0] and 'DASH' in x[0] for x in it), [z and z.groups(), it[:2]])
         check('[%s] Menü ohne „derzeit nicht unterstützt“' % sid, not any('derzeit nicht unterstützt' in (x[0] + x[1]) for x in it), it)
         if 'longpress' in r:
             lp = r['longpress']

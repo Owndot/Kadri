@@ -64,7 +64,8 @@ def run(page):
     page.evaluate('k.openBrowserPlayer(v)')
     ok = wait(page, 'decoded() && k.state().hls && k.state().hls.levels.length === 2')
     page.evaluate('k.state().prevWarm()')
-    pok = ok and wait(page, "k.state().wrap.querySelector('.vpv').videoWidth > 0", timeout=10000)
+    # (Einzelbilder gehen direkt durch den Dekodierer oder über das Vorschauelement – gezählt werden nur fertige Bilder)
+    pok = ok and wait(page, "k.state().prevStat && k.state().prevStat.code + k.state().prevStat.el > 0 || k.state().wrap.querySelector('.vpv').videoWidth > 0", timeout=10000)
     page.evaluate('() => k.state() && k.closePlayer()')
     check('Positiv: Vorschau eines erlaubten HLS-Masters dekodiert über hls.js', pok, dict(hls=ok, preview=pok))
 
