@@ -635,3 +635,37 @@ dieselben Werte.
   `test_position_ext` 12/12, `test_player_menu_access` 18/18, `test_fb_download` 10/10, `test_hls_identity_download_ext` 7/7, `test_menu`, `test_dl_sheet` und elf `test_dash_*`. Kein Gesamtlauf.
 - **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob einer ihrer Server die Adressen des Manifests ohne Anmeldung beantwortet, zeigt erst der Test dort.
+
+## Achtzehnte Rückmeldung: Bildvergleich passt, die App lehnt ab (1.12.36, App 1.0.24)
+
+### Ursache
+
+Die Diagnose aus 1.12.35 zeigte „DASH-Bildvergleich: passt“ und danach „plan-rejected/manifest_mismatch“. Die App lud das Manifest zur Kontrolle selbst und
+verglich den Fingerabdruck. Manche Server setzen aber bei jedem Abruf andere Adressen in das Manifest ein, zum Beispiel neue Unterschriften. Der Abdruck passte dann
+nie, obwohl es dasselbe Video war. Das betraf Seiten mit umgeschriebenen und mit unveränderten Adressen. Der Prüfstand lieferte bis dahin immer dasselbe Manifest;
+mit wechselndem zeigt er in 1.12.35 genau diesen Fehler (m11, a6).
+
+### Behoben
+
+- **Übergabe des Textes:** Kadri gibt der App den Text des Manifests mit, das es am laufenden Video belegt hat. Nach dem Bildvergleich plant die App gleich damit. Ist das
+  Video über die Abrufe belegt, lädt sie wie bisher zuerst selbst; nur bei `manifest_mismatch` folgt einmal der Text. Andere Gründe lösen nichts aus.
+- **Gleiche Prüfungen in der App:** Abdruck, strenger Leser, Kopierschutz, Grenzen und Netzregeln gelten für den Text wie für einen eigenen Abruf. Sie lädt das Manifest auch
+  beim Speichern und Fortsetzen nicht mehr. Protokoll: `dashmpd` in Teilen (eine Nachricht des Kanals fasst 16 KB), dann `dashplan` v3 (DASH-S3B.md im App-Repository).
+- **Kanal bricht ab:** Verliert der Kanal mitten in der Übergabe die Sitzung, beginnt Kadri genau einmal von vorn.
+- **Abweisung mit 403:** Die App versucht Manifest, Bild- und Tonspur je einmal in den weiteren Anfrageformen, die es für MP4 schon gibt.
+- **Ältere App:** Sie bekommt nie einen Text. Lehnt sie deshalb ab, nennt das Menü die nötige Aktualisierung.
+- **Diagnose:** woher das Manifest kam (`manifest=text`, `eigen`, `eigen-text`, …), Planungsschritt der App, Antworten je Anfrageform. „Angebot nein“ und der Hinweis „Keine
+  speicherbare Videodatei“ standen dort auch dann, wenn der Download angeboten war; beides stimmt jetzt.
+
+### Nachweis
+
+- **Nachgestellt:** Server mit neuem Manifest bei jedem Abruf. S4a-Matrix, alle 55 Fälle; neu m11 (wie die gemeldete Seite, 16/16) und a6 (unveränderte Adressen, 13/13), beide in
+  1.12.35 mit App 1.0.23 rot.
+- **Kanal und App zusammen:** `dash_integration_check` 40/40 mit dem echten Kern, darunter ein Text nahe der Obergrenze in 16 Teilen, ein Neustart des Kanals mitten in der Übergabe und ein
+  fremder Text (abgelehnt). `dash_unit_check` 188/188, `dash_mutation_check` 26 von 26 Rückbauten erkannt, `channel_mutation_check` 53 von 53.
+- **App:** `TestDashGiven` 47/47, `TestDashEngine` 275/275, 38 neue oder angepasste Rückbauten alle erkannt; Reihen `dash`, `hls`, `dl`, `net`, Kanal und Zusammenbau grün.
+- **Regression:** alle Node-Prüfungen, `test_player_touch_ext` 241/241, `test_media_return_ext` 55/55, `test_media_identity_ext` 48/48, `test_media_direct_ext` 27/27, `test_preview_hls_ext`
+  47/47, `test_preview_shape_ext` 90/90, `test_preview_view_ext` 92/92, `test_preview_zoom_ext` (zwei Fälle), `test_diag_privacy` 49/49, `test_download_forms` 51/51, `test_direct_dl` 87/87,
+  `test_frame_ui` 61/61, `test_hls` 24/24, `test_position_ext` 12/12, `test_player_menu_access` 18/18, `test_fb_download` 10/10, `test_hls_identity_download_ext` 7/7, `test_menu`,
+  `test_dl_sheet` und dreizehn `test_dash_*`. Kein Gesamtlauf.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob ihr Server die Stücke auch der App gibt, zeigt erst der Test dort.

@@ -227,3 +227,19 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
   wenn der vorige gar kein Stück herausgibt, höchstens vier. Belege verschiedener Server werden nie zusammengezählt. Zeigt einer andere Bilder, bleibt es gesperrt.
   Die Grenzen je Video bleiben gleich (10 Stücke, 16 MB). Der Vergleich setzt nach erneutem Tippen fort und liest kein Stück doppelt.
 - Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung, keine Cookies an die App. Die H2-Abschwächung bleibt **nicht freigegeben**.
+
+## 16. Manifesttext für die Helfer-App (1.12.36, App 1.0.24)
+
+- **Neu an die App:** der Text des Manifests, das am Video belegt ist, über den bestehenden verschlüsselten Kanal zur gekoppelten App. Bisher ging nur seine Adresse dorthin.
+  Cookies, `Authorization` und andere Kopfzeilen gehen weiterhin nie mit.
+- **Herkunft des Textes:** Kadri nimmt genau den Text, aus dem es Abdruck und Stückadressen bildet. Er kann aus dem Abruf der Seite selbst stammen. War der Nutzer dort
+  angemeldet, können darin persönliche Adressen mit Zugangsmerkmal stehen, wie schon bisher in der Adresse des Manifests. Die App hält den Text komprimiert im Arbeitsspeicher,
+  höchstens bis zum Ende des Auftrags, und schreibt ihn in keine Datei, kein Journal, keinen Status. Diagnose und Popup nennen nur feste Wörter.
+- **Keine Lockerung der Belege:** Angeboten wird unter denselben Bedingungen wie zuvor. Direkt vor jeder Nachricht mit Text oder Plan fragt der Hintergrund das Fenster, ob
+  der Beleg noch gilt.
+- **Der Text ist für die App nicht vertrauenswürdig:** Eine Seite könnte ihn fälschen, so wie sie jedes Manifest frei ausliefern kann. Deshalb gelten dieselben Prüfungen wie beim
+  eigenen Abruf. Verbotene Ziele (eigenes oder privates Netz), Kopierschutz und Livestream bleiben gesperrt. Grenzen: 180 KB komprimiert, 4 MB entpackt, nie mehr im Speicher.
+- **Was wegfällt:** Der zweite, unabhängige Abruf des Manifests durch die App. Er hat nie belegt, dass das Manifest zum Video gehört; das tun die Abruffolge oder der Bildvergleich
+  in Kadri. Wo er dasselbe Manifest bringt, bleibt er bei Seiten mit unveränderten Adressen der erste Weg.
+- **Weitere Anfrageformen nach 403:** je Manifest, Bild- und Tonspur einmal, dieselben Netzregeln, keine Cookies. Keine Umgehung einer Anmeldung: 401 löst nichts aus.
+- Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung. Die H2-Abschwächung bleibt **nicht freigegeben**.
