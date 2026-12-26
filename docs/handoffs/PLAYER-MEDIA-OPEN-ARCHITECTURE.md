@@ -606,3 +606,32 @@ Messung: Film mit einem Schlüsselbild alle 5 s, Finger 15 s Film hin und zurüc
   Kein Gesamtlauf.
 - **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob ihr Server die Adressen des Manifests beantwortet, zeigt erst der Test dort.
+
+## Siebzehnte Rückmeldung: Bildvergleich lief auf der gemeldeten Seite nicht an (1.12.35)
+
+### Ursache
+
+Die Diagnose aus 1.12.34 zeigte „prüfbare Darstellungen 26“ bei 13 Darstellungen, dazu zwei Adressvorlagen, und „nicht belegt: unbekannt · gemerkt 0“. Das Manifest
+nennt also zwei Server (BaseURL). Der Bildvergleich ließ solche Manifeste ganz aus, merkte sich kein Bild und nannte dafür keinen Grund. Das Menü riet deshalb
+fälschlich, das Video weiterlaufen zu lassen. Der Prüfstand hatte die Lage nicht enthalten. Mit zwei Servern, drei Bildstufen und zehn Tonspuren zeigt er in 1.12.34
+dieselben Werte.
+
+### Behoben (`src/129-dash-bildvergleich.js`, `src/040`, `src/046`, `src/060`, `src/105`, `src/230`)
+
+- **Mehrere Server:** Verglichen wird genau eine vollständige Auswahl, die auch die Helfer-App annähme, in der Reihenfolge des Manifests. Gibt ein Server gar nichts
+  heraus, kommt der nächste an die Reihe, höchstens vier. Belege verschiedener Server werden nie gemischt. Vorschau und Download benutzen nur den verglichenen Server; die
+  App bekommt ihn als `alt` (dashplan v2), und die Prüfung direkt vor dem Absenden verlangt dieselbe Auswahl. Alle übrigen Bedingungen aus 1.12.34 sind unverändert.
+- **Erneut tippen:** Jeder Lauf fing bisher von vorn an und verbrauchte dabei die Grenze von zehn Stücken je Video. Jetzt bleibt der Stand erhalten, kein Stück wird doppelt gelesen.
+- **Diagnose:** feste Gründe `abdruck`, `vorpruefung` und `server-auswahl` statt „unbekannt“, dazu die Zahl der Auswahlen und welche verglichen wurde.
+
+### Nachweis
+
+- **`dash_pictures_check`:** 59 Prüfungen, 22 von 22 Rückbauten erkannt (gemischte Belege, falscher Server im Ergebnis, Neubeginn bei jedem Lauf und andere).
+- **S4a-Matrix:** alle 53 Fälle. Neu m7 (wie die gemeldete Seite, fremder Server, bis zur fertigen Datei), m8 (erster Server verweigert, die App lädt genau vom zweiten),
+  m9 (beide verweigern: gesperrt mit Grund) und m10 (der Server gibt die Stücke für Seiten nur unter umgeschriebenen Adressen frei: Kadri liest über den Hintergrund).
+- **`test_preview_zoom_ext`:** neuer Fall `zwei`, 73 verschiedene Bilder auf 15 s, 100 % näher als 0,45 s.
+- **Regression:** alle Node-Prüfungen, `test_player_touch_ext` 241/241, `test_media_return_ext` 55/55, `test_media_identity_ext` 48/48, `test_media_direct_ext` 27/27, `test_preview_hls_ext`
+  47/47, `test_preview_shape_ext` 90/90, `test_preview_view_ext` 92/92, `test_diag_privacy` 49/49, `test_download_forms` 51/51, `test_direct_dl` 87/87, `test_frame_ui` 61/61, `test_hls` 24/24,
+  `test_position_ext` 12/12, `test_player_menu_access` 18/18, `test_fb_download` 10/10, `test_hls_identity_download_ext` 7/7, `test_menu`, `test_dl_sheet` und elf `test_dash_*`. Kein Gesamtlauf.
+- **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob einer ihrer Server die Adressen des Manifests ohne Anmeldung beantwortet, zeigt erst der Test dort.

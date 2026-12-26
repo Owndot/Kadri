@@ -183,7 +183,8 @@
           const pv = !(r.proof && r.proof.ok) && dashProofView(v, e.p);
           // Bildvergleich (src/129): fester Grund und Zählungen
           if (r.pics && r.pics.reason !== 'laenge') { const pr = dashPicRec.get(v); L.push('DASH-Bildvergleich ' + (i + 1) + '/' + b.list.length + ': ' + (r.pics.ok ? 'passt' : 'nicht belegt: ' + r.pics.reason) + ' · gleiche Bilder ' + (r.pics.hits || 0) +
-            ' · andere ' + (r.pics.bad || 0) + ' · ohne Aussage ' + (r.pics.calm || 0) + (pr ? ' · gemerkt ' + pr.notes.length + ' · gelesene Stücke ' + pr.segs + ' (' + Math.round(pr.read / 1024) + ' KB)' : '') + ' · Pufferkanten passend ' + r.pics.n + ' daneben ' + r.pics.off); }
+            ' · andere ' + (r.pics.bad || 0) + ' · ohne Aussage ' + (r.pics.calm || 0) + (pr ? ' · gemerkt ' + pr.notes.length + ' · gelesene Stücke ' + pr.segs + ' (' + Math.round(pr.read / 1024) + ' KB)' : '') + ' · Pufferkanten passend ' + r.pics.n + ' daneben ' + r.pics.off +
+            (e.p.dashFp && e.p.dashFp.multi ? ' · Server-Auswahlen im Manifest ' + dashPicAlts(e.p).length + ', verglichen Nr. ' + (dashPicAlts(e.p).indexOf(r.pics.alt || '-') + 1 || '-') : '')); }
           if (pv) L.push('DASH-Puffer ' + (i + 1) + '/' + b.list.length + ' (nur Anzeige): Länge weicht ' + Math.abs(pv.dur).toFixed(2) + ' s ab · Pufferkanten ' + pv.edges +
             ' · auf Enden von Bildstücken ' + pv.video + ' · von Tonstücken ' + pv.audio + ' · zufällig wären ' + pv.chance + ' %');
         });
@@ -284,7 +285,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.46');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.47');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -520,7 +521,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.46',
+      'Video-Assistent 19.47',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

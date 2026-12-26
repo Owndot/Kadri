@@ -222,4 +222,8 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
   ungesehenen Stellen verschieden sind, etwa eine gekürzte Szene mit gleich langem Ersatz. Dagegen steht nur die Rückfrage.
 - **Dekodierer:** Er bekommt jetzt auch Zwischenbilder, höchstens acht zugleich in der Warteschlange, mit Zeitgrenze. Die Stücke prüft vorher der eigene Leser
   (Lage, Größe bis 4 MB, Codec, keine verschlüsselten Blöcke).
+- **Mehrere Server im Manifest (1.12.35):** Der Bildvergleich gilt jetzt auch dort. Die Bedingungen sind dieselben. Verglichen wird genau eine vollständige
+  Auswahl, die auch die Helfer-App annähme; nur sie geht in Vorschau und Download, die App bekommt sie ausdrücklich genannt. Den nächsten Server probiert Kadri nur,
+  wenn der vorige gar kein Stück herausgibt, höchstens vier. Belege verschiedener Server werden nie zusammengezählt. Zeigt einer andere Bilder, bleibt es gesperrt.
+  Die Grenzen je Video bleiben gleich (10 Stücke, 16 MB). Der Vergleich setzt nach erneutem Tippen fort und liest kein Stück doppelt.
 - Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung, keine Cookies an die App. Die H2-Abschwächung bleibt **nicht freigegeben**.
