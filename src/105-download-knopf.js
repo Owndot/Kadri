@@ -323,6 +323,7 @@
   // „Im Browser herunterladen“: Der Hintergrund weist den Browser an, genau diese Datei zu speichern statt abzuspielen (bfItem in
   // src/095). Ohne diesen Weg (Userscript) nur, wenn der Browser sie sicher als Download behandelt: Datei derselben Herkunft wie
   // die Seite (dort gilt das download-Attribut); sonst bleibt das ausdrücklich so benannte „Im Browser öffnen“.
+  // more: hinter „Weitere Möglichkeiten …“ (src/080 dlTidy), solange oben schon ein besserer Weg steht
   function pageDlExternal(v, items) {
     let link = '';
     try { link = SHOW_DOWNLOAD ? postUrlFor(v) : ''; } catch (e) {}
@@ -331,7 +332,8 @@
     const current = mediaOutputContext(v, () => active === v);
     const fileAllowed = d && mediaOutputFor(d, current, v);
     const linkAllowed = link && mediaOutputFor(link, current, v);
-    if (link) items.push({ label: 'Mit YTDLnis', sub: 'Link an YTDLnis', frameConfirm: true,
+    const offer = items.some((x) => !x.info), n = items.length;   // oben steht schon etwas zum Antippen
+    if (link) items.push({ label: 'Mit YTDLnis', sub: 'Link an YTDLnis', frameConfirm: true, more: offer,
       allowed: linkAllowed, fn: () => toYtdlnis(link, linkAllowed) });
     if (d && typeof bfCan === 'function' && bfCan(d)) items.push(bfItem(d, fileAllowed));
     else if (d && sameOrigin(d) && !IS_ANDROID_UA()) {
@@ -342,15 +344,16 @@
           : 'Die Seite sperrt den Download'));
       } });
     }
-    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob && !items.some((x) => x.label === 'Im Browser speichern')) {
-      items.push({ label: 'Im Browser speichern', sub: 'ohne Helfer-App und ohne Anmeldung · Seite offen lassen', allowed: fileAllowed, fn: () => { if (fileAllowed()) browserStore(d); } });
+    const direct = items.some((x) => x.label === 'Im Browser herunterladen');
+    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob && !items.some((x) => x.label === tr('Im Browser speichern'))) {
+      items.push({ label: 'Im Browser speichern', more: direct, sub: 'ohne Helfer-App und ohne Anmeldung · Seite offen lassen', allowed: fileAllowed, fn: () => { if (fileAllowed()) browserStore(d); } });
     }
     if (d) {
       items.push({ label: 'Im Browser öffnen', sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
-        frameConfirm: true, allowed: fileAllowed, fn: () => pageDlOpenTab(d, fileAllowed) });
+        frameConfirm: true, more: direct, allowed: fileAllowed, fn: () => pageDlOpenTab(d, fileAllowed) });
     }
     const shareAllowed = link ? pageLinkOutputFor(link, current, v) : fileAllowed;
-    items.push({ label: 'Teilen …', sub: 'an eine andere App', frameConfirm: true, allowed: shareAllowed,
+    items.push({ label: 'Teilen …', sub: 'an eine andere App', frameConfirm: true, more: offer || items.length > n, allowed: shareAllowed,
       fn: () => link ? sharePageLink(link, shareAllowed) : shareUrl(d, shareAllowed) });
     return items;
   }
@@ -440,16 +443,13 @@
       if (!n) fuiLog(pageDl.rid, 'dl:nichts', 'bereit=' + v.readyState + ' t=' + Math.round(v.currentTime || 0) + ' quellen=' + (o.all.length + o.allS.length) + (v.srcObject ? ' strom' : ''));
       if (!n) { pageDlMenu('Speichern', pageDlExternal(v, [Object.assign({ label: pageDlReason(o, caps, v), info: true }, pageDlReasonSub(o) ? { sub: pageDlReasonSub(o) } : {})])); return; }
       // Immer zuerst die Auswahl, auch bei nur einer Option (kein Sofortstart). Tatsächlich Geladenes zuerst (MP4 oder Stream); sonst bisherige Reihenfolge (stabile Sortierung)
-      // Direkter Download über die Helfer-App: je MP4-Variante ein Eintrag (Qualität in der Unterzeile), Streams mit
-      // Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
-      const refused = (x) => { const r = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision); return r.ok && typeof bsKnown === 'function' && bsKnown(r.url); };
-      const items = o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: refused(x) ? bsKnownItems((app) => pageDlStartMp4(x, app)) : { label: 'Mit Helper herunterladen', sub: (x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (x.height ? ' · ' + x.height + 'p' : '') + ' · ' +
-        tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' + tr(hdlEvidenceText(x)), fn: () => pageDlStartMp4(x) } }))
-        .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-          tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true } })))
+      // Direkter Download über die Helfer-App: je MP4-Variante ein Eintrag (oben nur die laufende, src/080 dlOffers), Streams
+      // mit Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
+      const items = dlOffers(o.mp4.slice(0, 4).map((x, i) => ({ kind: 'mp4', loaded: x.loaded, item: (top) => dlMp4Item(x, i + 1, top, pageDlStartMp4) }))
+        .concat(o.hls.slice(0, 2).map((x) => ({ kind: 'hls', loaded: x.loaded, item: () => ({ label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
+          tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true }) })))
         // S3c: DASH – erst Plan beim Helfer (er lädt und prüft das MPD selbst, Fingerabdruck), dann Qualität und Ton wählen
-        .concat(dashOk ? [{ loaded: true, item: Object.assign(dashOfferItem(dashOk, () => pageDlDashPlan(dashOk)), { wait: true }) }] : [])
-        .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).reduce((l, e) => l.concat(e.item), []);
+        .concat(dashOk ? [{ kind: 'dash', loaded: true, item: () => Object.assign(dashOfferItem(dashOk, () => pageDlDashPlan(dashOk)), { wait: true }) }] : []));
       if (o.dashLv && o.dashLv.code === 'E2/element-unproven') items.push({ label: o.dashLv.main, sub: o.dashLv.sub, info: true });
       pageDlMenu('Speichern', pageDlExternal(v, items));
     } finally {
@@ -695,6 +695,18 @@
     if (pageDlEl && pageDlHist && tok !== pageDlHist) { pageDlHist = ''; pageDlClose(true, 'popstate'); }
     pageDlSRRestore();
   });
+  // „Weitere Möglichkeiten …“: zeigt den Rest im selben Blatt (kein neuer Ablauf, keine Aktion, nichts verlässt die Seite)
+  function pageDlMoreRow(list, view) {
+    const b = h('button', { class: 'dli dlmore', role: 'menuitem', 'aria-expanded': 'false' }, tr(DL_MORE.label));
+    b.appendChild(h('small', {}, tr(DL_MORE.sub(view.items.slice(view.top)))));
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const first = b.nextElementSibling;
+      list.classList.add('all');
+      if (first) { if (e.detail === 0) first.focus(); else first.scrollIntoView({ block: 'nearest' }); }   // (detail 0: Tastatur)
+    });
+    return b;
+  }
   // rid (nur eingebettetes Fenster): Kennung des Tipps, zu dem der aufrufende Ablauf gehört (src/035 fuiFrameMenu)
   function pageDlMenu(title, items, here, rid) {
     // eingebettetes Fenster, Knopf im Hauptfenster: die Auswahl erscheint dort (Aktionen bleiben hier, src/035)
@@ -713,8 +725,10 @@
     const list = h('div', { class: 'dll' });   // nur die Liste scrollt; Titel und „Schließen“ bleiben stehen
     box.appendChild(list);
     let used = false;   // genau eine Aktion je Blatt
-    items.forEach((it) => {
-      const b = h('button', { class: 'dli' + (it.info ? ' info' : ''), role: it.info ? 'note' : 'menuitem' }, tr(it.label));
+    const view = dlTidy(items);
+    view.items.forEach((it, i) => {
+      if (view.rest && i === view.top) list.appendChild(pageDlMoreRow(list, view));
+      const b = h('button', { class: 'dli' + (it.info ? ' info' : '') + (view.rest && i >= view.top ? ' more' : ''), role: it.info ? 'note' : 'menuitem' }, tr(it.label));
       if (it.sub) b.appendChild(h('small', {}, tr(it.sub)));
       if (!it.info) b.addEventListener('click', (e) => {
         e.stopPropagation();

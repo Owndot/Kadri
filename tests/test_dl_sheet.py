@@ -176,8 +176,16 @@ with sync_playwright() as p:
     check('Tipp auf ⬇ öffnet das Blatt', wait(lambda: bool(find(cdp, 'dli', 'Mit Helper herunterladen')), 15), [label(n) for n in find(cdp, 'dli')])
     sx0, sy0, sx1, sy1 = box(cdp, find(cdp, 'dlm')[0])
     check('Blatt am unteren Bildschirmrand, ganz sichtbar', abs(sy1 - vh) <= 2 and sy0 >= 0 and sx0 >= 0 and sx1 <= vw + 1, (sx0, sy0, sx1, sy1, vw, vh))
-    hs = [box(cdp, n)[3] - box(cdp, n)[1] for n in find(cdp, 'dli')]
-    check('alle Einträge mindestens 48 px hoch', hs and min(hs) >= 48, hs)
+    def shown():   # sichtbare Einträge: (Text, Höhe); eingeklappte haben keinen Kasten
+        out = []
+        for n in find(cdp, 'dli'):
+            try: b = box(cdp, n); out.append((label(n), b[3] - b[1]))
+            except Exception: pass
+        return out
+    hs = shown()
+    check('alle sichtbaren Einträge mindestens 48 px hoch', hs and min(h for _, h in hs) >= 48, hs)
+    check('aufgeräumt: laufende Datei, Browser, „Weitere Möglichkeiten …“, „Schließen“ – mehr nicht',
+          [l for l, _ in hs] == ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Weitere Möglichkeiten …', 'Schließen'], hs)
     ov = find(cdp, 'dlo')
     ob = box(cdp, ov[0]) if ov else None
     check('abgedunkelter Hintergrund über dem ganzen sichtbaren Bereich', bool(ob) and ob[0] <= 0 and ob[1] <= 0 and ob[2] >= vw - 1 and ob[3] >= vh - 1, ob)
@@ -190,6 +198,14 @@ with sync_playwright() as p:
     if c: swipe(cdp, c[0], c[1] + 20, c[1] - 40); time.sleep(0.6)
     check('Wischen/Scrollen im Blatt schließt nicht', bool(c) and sheet_open(cdp))
     check('… und startet nichts', not helper_clip())
+
+    # ---------- „Weitere Möglichkeiten …“: zeigt den Rest im selben Blatt ----------
+    tap(pg, center_of(cdp, 'dli', 'Weitere Möglichkeiten …')); time.sleep(0.5)
+    hs, bb = shown(), box(cdp, find(cdp, 'dlm')[0])
+    check('„Weitere Möglichkeiten …“ zeigt die übrigen Wege im selben Blatt, alle mindestens 48 px, Blatt ganz sichtbar',
+          [l for l, _ in hs] == ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Im Browser speichern', 'Im Browser öffnen', 'Teilen …', 'Schließen']
+          and min(h for _, h in hs) >= 48 and bb[1] >= 0 and abs(bb[3] - vh) <= 2, (hs, bb))
+    check('… startet nichts, kein weiterer Verlaufseintrag', not helper_clip() and len(ctx.pages) == pages0 and nav()[0] == base[0] + 1, (nav(), base))
 
     # ---------- Außentipp, Zurück, „Schließen“ ----------
     if not sheet_open(cdp): tap_dl(); wait(lambda: sheet_open(cdp), 10)

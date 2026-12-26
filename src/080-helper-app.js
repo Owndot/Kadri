@@ -89,6 +89,49 @@
   // von der Seite/dem Adapter behauptet.
   const hdlEvidenceText = (x) => (x && x.identity === 'played' ? 'diese Wiedergabe' : x && x.identity === 'asset' ? 'gleiche Video-Kennung wie die Wiedergabe'
     : x && x.loaded ? 'läuft gerade (Stücke geladen)' : 'laut Seite, Länge/Inhalt ungeprüft');
+  // ---------- Aufteilung beider Download-Menüs ----------
+  // Oben steht nur, was man fast immer will: die laufende Datei (bzw. der belegte Stream) und ein Weg über den Browser. Alles
+  // andere trägt more: true und liegt hinter „Weitere Möglichkeiten …“ (dlTidy), je Datei mit Qualität oder Nummer im Titel.
+  // Höhe aus dem Dateinamen (nur Anzeige, nie Beleg oder Reihenfolge): „720.mp4“, „film_720p.mp4“; bei mehreren Angaben keine
+  function dlNameRes(u) {
+    let s = '';
+    try { s = decodeURIComponent(new URL(u).pathname.split('/').pop()).replace(/\.[a-z0-9]{2,4}$/i, ''); } catch (e) { return 0; }
+    const all = new Set();
+    s.replace(/(?:^|[^0-9])(2160|1440|1080|720|576|540|480|360|240|144)p(?![a-z0-9])/gi, (m, n) => { all.add(n); return m; });
+    if (!all.size) { const m = /(?:^|[_.\-])(2160|1440|1080|720|576|540|480|360|240|144)$/.exec(s); if (m) all.add(m[1]); }
+    return all.size === 1 ? Number([...all][0]) : 0;
+  }
+  // Eintrag einer MP4-Datei. n: Platz in der Liste (1 = zuerst genannte), top: steht oben, start(x, app) startet
+  function dlMp4Item(x, n, top, start) {
+    const r = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision), u = r.ok ? r.url : '';
+    const kind = x.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4', named = x.height ? 0 : dlNameRes(u), q = x.height || named;
+    const known = !!u && typeof bsKnown === 'function' && bsKnown(u);
+    const which = top ? '' : ' · ' + (q ? q + 'p' : tr('andere Datei') + ' ' + n);
+    if (known) return bsKnownItems((app) => start(x, app)).map((it, i) => Object.assign(it, { label: tr(it.label) + which, file: !top }, top && !i ? {} : { more: true }));
+    if (top) return { label: 'Mit Helper herunterladen', sub: kind + (q ? ' · ' + q + 'p' : '') + (named ? ' (' + tr('laut Dateiname') + ')' : '') + ' · ' +
+      tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' + tr(hdlEvidenceText(x)), fn: () => start(x) };
+    return { label: tr('Mit Helper herunterladen') + which, sub: kind + (named ? ' · ' + tr('Qualität laut Dateiname') : '') + ' · ' + tr(hdlEvidenceText(x)), more: true, file: true, fn: () => start(x) };
+  }
+  // Angebote ordnen: tatsächlich Geladenes zuerst, sonst bisherige Reihenfolge (stabil). Oben bleibt je Art (MP4, HLS, DASH) das
+  // erste, sofern es läuft oder überhaupt nichts als laufend belegt ist. list: [{ kind, loaded, item(top) }]
+  function dlOffers(list) {
+    const any = list.some((e) => e.loaded), seen = new Set(), out = [], names = {};
+    list.sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).forEach((e) => {
+      const top = !seen.has(e.kind) && (!!e.loaded || !any);
+      seen.add(e.kind);
+      [].concat(e.item(top)).forEach((it) => out.push(top || it.more ? it : Object.assign(it, { more: true, file: true })));
+    });
+    // gleicher Titel (zwei Dateien mit derselben Qualität, zwei Streams): durchzählen, damit man sie auseinanderhält
+    out.forEach((it) => { const n = names[it.label] = (names[it.label] || 0) + 1; if (n > 1) it.label = tr(it.label) + ' (' + n + ')'; });
+    return out;
+  }
+  // Reihenfolge fürs Anzeigen: oben, dann der Rest. rest = 0: nichts einklappen (nur ein Eintrag übrig oder oben nichts zum Antippen)
+  function dlTidy(items) {
+    const top = items.filter((it) => !it.more), rest = items.filter((it) => it.more);
+    return rest.length > 1 && top.some((it) => !it.info && !it.stay) ? { items: top.concat(rest), top: top.length, rest: rest.length } : { items: items, top: items.length, rest: 0 };
+  }
+  const DL_MORE = { label: 'Weitere Möglichkeiten …', sub: (rest) => (rest.some((it) => it.file) ? 'andere Dateien, öffnen, teilen' : 'andere Wege, öffnen, teilen') };
+
   // Fehler vor einer Auftragskennung (z. B. hlsplan): ebenfalls behalten, ohne künstlichen Downloadauftrag.
   // url (optional, nur hlsplan): die gewählte Liste – nur für den Browser-Vergleich, wenn der Helfer genau sie als
   // Fehlerstelle meldet; sie verlässt die Seite nicht und wird nach dem Vergleich vergessen.

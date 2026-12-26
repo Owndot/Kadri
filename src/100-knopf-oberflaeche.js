@@ -45,6 +45,7 @@
 .dlm .dll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:2px;touch-action:pan-y}
 .dlm .dli{all:unset;box-sizing:border-box;min-height:48px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:7px 14px;border-radius:14px;cursor:pointer;color:#fff;flex-shrink:0;font:500 15px/1.25 var(--font)}
 .dlm .dli:active,.dlm .dli:focus-visible{background:rgba(255,255,255,.12)}
+.dlm .dll:not(.all) .more,.dlm .dll.all .dlmore{display:none}
 .dlm .dli small{font:400 12.5px/1.3 var(--font);color:rgba(255,255,255,.66)}
 .dlm .dli.info{cursor:default;color:rgba(255,255,255,.86);font-size:14px}
 .dlm .dlw{flex:none;padding:2px 14px 8px;font:500 13.5px/1.3 var(--font);color:rgba(255,255,255,.86)}

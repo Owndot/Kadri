@@ -586,14 +586,11 @@
           // Ist der Eintrag nachweislich das gesehene Video oder nur von der Seite zugeordnet? (siehe selectDownloads)
           // P4b: Streams – erst Plan (Qualität/Ton wählen), dann Start. Tatsächlich Geladenes (MP4 oder Stream) zuerst,
           // sonst bisherige Reihenfolge (stabile Sortierung).
-          const refused = (o) => { const r = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision); return r.ok && bsKnown(r.url); };
-          can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: refused(o) ? bsKnownItems((app) => hdlStart(o, app)) : { label: 'Mit Helper herunterladen',
-            sub: (o.typeChecked === false ? tr('Video (Typ prüft die Helfer-App)') : 'MP4') + (o.height ? ' · ' + o.height + 'p' : '') + ' · ' + tr('direkt in die Helfer-App · kein neuer Tab') + ' · ' +
-              tr(hdlEvidenceText(o)), fn: () => hdlStart(o) } }))
-            .concat(streams.slice(0, 2).map((o) => ({ loaded: o.loaded, item: { label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-              tr(hdlEvidenceText(o)), fn: () => hlsPlanMenu(o) } })))
-            .concat(dashOk ? [{ loaded: true, item: dashOfferItem(dashOk, () => dashPlanMenu(dashOk)) }] : [])
-            .sort((a, b) => Number(!!b.loaded) - Number(!!a.loaded)).forEach((e) => items.push(...[].concat(e.item)));
+          // Oben nur die laufende Datei, die anderen hinter „Weitere Möglichkeiten …“ (src/080 dlOffers)
+          dlOffers(can.slice(0, 4).map((o, i) => ({ kind: 'mp4', loaded: o.loaded, item: (top) => dlMp4Item(o, i + 1, top, hdlStart) }))
+            .concat(streams.slice(0, 2).map((o) => ({ kind: 'hls', loaded: o.loaded, item: () => ({ label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
+              tr(hdlEvidenceText(o)), fn: () => hlsPlanMenu(o) }) })))
+            .concat(dashOk ? [{ kind: 'dash', loaded: true, item: () => dashOfferItem(dashOk, () => dashPlanMenu(dashOk)) }] : [])).forEach((it) => items.push(it));
         }
         if (dashMatch) items.push(dashItem);
       } else if (st.hdl.ok) {
@@ -623,7 +620,8 @@
       const current = (link || d) && playerOutputContext();
       const linkAllowed = link && mediaOutputFor(link, current, orig);
       const fileAllowed = d && mediaOutputFor(d, () => current() && playbackAllowed(d), orig);
-      if (link) items.push({ label: 'Mit YTDLnis', sub: 'direkt öffnen',
+      const offer = items.some((x) => !x.info && !x.stay), n = items.length;   // oben steht schon etwas zum Antippen
+      if (link) items.push({ label: 'Mit YTDLnis', sub: 'direkt öffnen', more: offer,
         fn: () => { if (linkAllowed()) dlOut(() => toYtdlnis(link, linkAllowed)); } });
       // Browser-Download nur bei einer Datei derselben Herkunft (sonst öffnet der Browser sie als Seite, siehe 105) und nicht
       // auf Android: dort öffnen Browser die Datei auch dann oft als Seite (Weiterleitung auf einen anderen Server)
@@ -632,15 +630,17 @@
       else if (d && !browserFailed && sameOrigin(d) && !IS_ANDROID_UA()) items.push({ label: 'Im Browser herunterladen',
         sub: 'Download-Manager des Browsers · bleibt auf dieser Seite', fn: () => browserSave(d, fileAllowed) });
       if (d) {
-        items.push({ label: 'Im Browser öffnen', sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
+        const direct = items.some((x) => x.label === 'Im Browser herunterladen');
+        items.push({ label: 'Im Browser öffnen', more: direct, sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
           fn: () => pageDlOpenTab(d, fileAllowed) });
-        items.push({ label: 'Hier speichern', sub: 'Player bis zum Ende offen lassen',
+        items.push({ label: 'Hier speichern', sub: 'Player bis zum Ende offen lassen', more: direct,
           fn: () => directDownload(d, () => toast('Die Seite sperrt den Download'), fileAllowed) });
       }
       const shareAllowed = link ? pageLinkOutputFor(link, current, orig) : fileAllowed;
-      if (shareAllowed) items.push({ label: 'Teilen …', sub: 'an eine andere App',
+      if (shareAllowed) items.push({ label: 'Teilen …', sub: 'an eine andere App', more: offer || items.length > n,
         fn: () => { if (shareAllowed()) dlOut(() => link ? sharePageLink(link, shareAllowed) : shareUrl(d, shareAllowed)); } });
       if (!items.length) { toast('Für dieses Video gibt es keine Datei zum Herunterladen'); return; }
+      items.forEach((it) => { it.stack = true; });   // Erklärung unter dem Titel, wie im Blatt auf der Seite (nebeneinander brachen lange Titel mitten im Wort um)
       openMenu('Herunterladen', items, keep);
       st.hdl.menuList = menu.querySelector('.vmlist');
     }

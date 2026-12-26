@@ -98,7 +98,7 @@
     fui.menu = { seq: seq, items: items.slice(0, 24) };
     if (rid === undefined) rid = fui.rid;
     fuiLog(rid, 'frame:menu-send', 'seq=' + seq + ' n=' + fui.menu.items.length);
-    fuiSend('menu', { n: fui.n, seq: seq, rid: rid, title: String(title), items: fui.menu.items.map((it) => ({ label: String(it.label || ''), sub: it.sub ? String(it.sub) : '', info: !!it.info, wait: !!it.wait })) })
+    fuiSend('menu', { n: fui.n, seq: seq, rid: rid, title: String(title), items: fui.menu.items.map((it) => ({ label: String(it.label || ''), sub: it.sub ? String(it.sub) : '', info: !!it.info, wait: !!it.wait, more: !!it.more, file: !!it.file })) })
       .then((r) => {
         fuiLog(rid, 'frame:menu-reply', r ? (r.ok === true ? 'ok' : r.stale === true ? 'veraltet' : 'abgelehnt') : 'keine-antwort');
         // S4b-3: Antwort auf einen älteren oder schon beantworteten Tipp ({stale:true}): verwerfen – weder oben noch hier
@@ -363,7 +363,7 @@
       fuiTop.used.push(rid); if (fuiTop.used.length > 16) fuiTop.used.shift();
       pageDlMenu(String(m.title || ''), m.items.slice(0, 24).map((it, i) => (it.info
         ? { label: String(it.label || ''), sub: String(it.sub || ''), info: true }
-        : { label: String(it.label || ''), sub: String(it.sub || ''), wait: it.wait === true, relay: true, fn: () => fuiTopPick(g, m.seq, i) })));
+        : { label: String(it.label || ''), sub: String(it.sub || ''), wait: it.wait === true, more: it.more === true, file: it.file === true, relay: true, fn: () => fuiTopPick(g, m.seq, i) })));
       return { ok: true };
     }
     if (m.op === 'toast') {

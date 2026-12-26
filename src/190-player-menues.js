@@ -17,8 +17,15 @@
         menu.append(h('div', { class: 'vmh' + (back ? ' bk' : '') }, bk, head || ''));   // (h übersetzt die Texte)
       }
       menu.append(list);
-      items.forEach((it) => {
-        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : '') + (it.stack ? ' stack' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
+      const view = dlTidy(items);   // (nur das Download-Menü hat Einträge mit more, src/080)
+      if (old && old.classList.contains('all')) list.classList.add('all');
+      view.items.forEach((it, i) => {
+        if (view.rest && i === view.top) {
+          const m = h('button', { class: 'vmi stack dlmore', role: 'menuitem', 'aria-expanded': 'false' }, DL_MORE.label, h('small', null, DL_MORE.sub(view.items.slice(view.top))));
+          m.addEventListener('click', (e) => { stop(e); list.classList.add('all'); edges(); if (e.detail === 0) m.nextElementSibling.focus(); });
+          list.append(m);
+        }
+        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : '') + (it.stack ? ' stack' : '') + (view.rest && i >= view.top ? ' more' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
           String(it.label), it.sub ? h('small', null, String(it.sub)) : null);
         b.addEventListener('click', (e) => {
           stop(e);
@@ -71,7 +78,7 @@
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault(); stop(e);
-      const buttons = Array.from(menu.querySelectorAll('button:not(:disabled)'));
+      const buttons = Array.from(menu.querySelectorAll('button:not(:disabled)')).filter((b) => b.getClientRects().length);   // (ohne Eingeklapptes)
       const i = buttons.indexOf(root.activeElement);
       const n = buttons.length;
       if (!n) return;

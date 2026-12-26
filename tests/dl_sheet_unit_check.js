@@ -40,6 +40,9 @@ function world() {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
+  // Aufteilung „oben / Weitere Möglichkeiten …“ aus dem echten Quelltext (src/080)
+  const tidy = fs.readFileSync(path.join(root, 'src/080-helper-app.js'), 'utf8');
+  vm.runInContext(tidy.slice(tidy.indexOf('  function dlTidy(items)'), tidy.indexOf('  // Fehler vor einer Auftragskennung')), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'src/105-download-knopf.js'), 'utf8') +
     '\nglobalThis.api = { open: pageDlMenu, close: pageDlClose, isOpen: () => !!pageDlEl };', ctx);
   const pop = () => { if (L.popstate) L.popstate.forEach((f) => f({})); };

@@ -208,6 +208,11 @@
     [/^(Stream|Datei) \(Netzwerk\)/, 'network', 'recent', 'unbound', []],
   ];
   const mediaHeight = (x) => { const m = /(\d{3,4})\s*p?\b/i.exec(String(x || '')); const n = m ? parseInt(m[1], 10) : 0; return n >= 100 && n <= 8640 ? n : 0; };
+  // Qualität eines <source>, wie die Seite sie nennt; title zählt nur mit ausdrücklichem „720p“ am Anfang (sonst z. B. Jahreszahlen)
+  const mediaSourceRes = (s) => {
+    const a = (n) => s.getAttribute(n) || '', t = /^\s*(\d{3,4})\s*p\b/i.exec(a('title'));
+    return mediaHeight(a('size') || a('res') || a('data-res') || a('label') || a('data-quality')) || (t ? mediaHeight(t[1]) : 0);
+  };
   function mediaPut(ctx, u, prov, origin, state, evidence, extra) {
     if (!ctx || !mediaUrlOk(u)) return null;
     if (prov === 'network' && state === 'bound' && mediaIsDashManifest(u)) state = 'ambiguous';
@@ -256,7 +261,7 @@
       const extra = {};
       const type = (s.getAttribute('type') || '').split(';')[0].trim();
       if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(type) && type.length <= 100) extra.mime = { status: 'claimed', value: type, evidenceIds: ['source-type'] };
-      const h = mediaHeight(s.getAttribute('size') || s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label') || s.getAttribute('data-quality'));
+      const h = mediaSourceRes(s);
       if (h) extra.quality = { status: 'claimed', value: { height: h }, evidenceIds: ['source-attribute'] };
       mediaPut(ctx, s.src, 'element', 'element-source', 'bound', ['element-source'], extra);
     });

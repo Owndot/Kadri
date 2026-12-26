@@ -173,6 +173,10 @@ with sync_playwright() as p:
         return None
     book = lambda: sw.evaluate('() => chrome.storage.local.get("gm:saveSites").then((x) => x["gm:saveSites"] || null)')
     if 'karte' in part:
+        def refused():   # als gescheitert gelistete Aufträge im Erweiterungsmenü (Teile davor hinterlassen eigene)
+            po = ctx.new_page(); po.goto('chrome-extension://%s/popup.html' % sw.url.split('/')[2]); po.wait_for_timeout(900)
+            n = po.evaluate('() => document.getElementById("app").innerText').count('Fehlgeschlagen: Server lässt die Helfer-App nicht zu'); po.close(); pg.bring_to_front(); return n
+        fails0 = refused()
         go('clip.mp4', 'langsam=1'); start(); first = until(card) or ''; seen = [first]; gap = 0; end = time.time() + 40
         while time.time() < end and 'Video gespeichert' not in seen[-1]:
             t = card(); gap += not t
@@ -198,7 +202,7 @@ with sync_playwright() as p:
         po = ctx.new_page(); po.goto('chrome-extension://%s/popup.html?tab=%d' % (sw.url.split('/')[2], tab)); po.wait_for_selector('#saving .dl', timeout=5000); po.wait_for_timeout(600)
         t = po.evaluate('() => document.getElementById("app").innerText')
         # vorher: einmal gespeichert (Fehler der App erledigt), einmal abgebrochen, einmal gescheitert (beide bleiben ehrlich stehen)
-        check('Erweiterungsmenü: Speichern mit Stand; nur wirklich gescheiterte Aufträge gelten als Fehler', 'Speichern im Browser' in t and 'Seite offen lassen' in t and t.count('Fehlgeschlagen: Server lässt die Helfer-App nicht zu') == 2 and 'http' not in t, t)
+        check('Erweiterungsmenü: Speichern mit Stand; nur wirklich gescheiterte Aufträge gelten als Fehler', 'Speichern im Browser' in t and 'Seite offen lassen' in t and t.count('Fehlgeschlagen: Server lässt die Helfer-App nicht zu') == fails0 + 2 and 'http' not in t, t)
         po.evaluate('() => document.querySelector("#saving button").click()'); po.wait_for_timeout(500); po.close(); pg.bring_to_front(); pg.wait_for_timeout(1500)
         check('… Abbrechen von dort wirkt', not files and not card(), [len(files), card()])
     if 'merken' in part:
@@ -214,7 +218,7 @@ with sync_playwright() as p:
         check('Nach 14 Tagen: wieder zuerst die Helfer-App', any(i[0] == HELP for i in it), it)
         sw.evaluate('() => chrome.storage.local.set({ "gm:saveSites": "quatsch" })'); go('clip.mp4', 'merk=4'); it, ok = start(); watch(fin, 40)
         check('Beschädigter Merkzettel: verhält sich wie unbekannt, wird ersetzt', ok and got() == BIG and len((book() or {}).get('m', {})) == 1, [it, book()])
-    APP = 'Trotzdem mit Helper versuchen'
+    APP, MORE = 'Trotzdem mit Helper versuchen', 'Weitere Möglichkeiten …'
     if 'formen' in part:
         # Weist der Server die App ab, versucht sie es selbst in weiteren Formen (neue Helfer-App); erst dann speichert der Browser
         saved = lambda: helper.cmd('dl-files')
@@ -225,7 +229,7 @@ with sync_playwright() as p:
         go('clip.mp4', 'x=1'); start(); s = watch(fin, 40); b = book() or {}; k = hits('helfer')
         check('In jeder Form abgewiesen: vier Anfragen der App, dann von selbst im Browser', got() == BIG and len(k) == 4 and len(set((x['range'], x['ref'], x['ua']) for x in k)) == 4 and len(b.get('m', {})) == 1, [len(k), len(files), s[-1:]])
         go('clip.mp4', 'merk=1'); it = menu(); l = [i[0] for i in it]
-        check('Danach: zuerst „Im Browser speichern“, gleich dahinter der Versuch mit der App', l[:2] == [SAVE, APP] and l.count(SAVE) == 1 and HELP not in l, it)
+        check('Danach: zuerst „Im Browser speichern“, der Versuch mit der App als erstes unter „Weitere Möglichkeiten …“', l[:4] == [SAVE, 'Im Browser herunterladen', MORE, APP] and l.count(SAVE) == 1 and HELP not in l, it)
         pick_(pg, APP); s = watch(fin, 40)
         check('„Trotzdem mit Helper versuchen“ fragt die App wirklich; abgewiesen: weiter im Browser', len(hits('helfer')) == 4 and got() == BIG, [len(hits('helfer')), len(files), s[-1:]])
         go('clip.mp4', 'merk=2&offen=1'); before = saved(); start(APP); until(lambda: saved() != before, 20); pg.wait_for_timeout(800)
@@ -238,7 +242,7 @@ with sync_playwright() as p:
             if not rows(): pg.evaluate('() => { const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R); pg.wait_for_timeout(250)
             return any(x.startswith(APP) for x in rows())
         until(open_menu, 15); l = rows(); i = [next((n for n, x in enumerate(l) if x.startswith(t)), -1) for t in (SAVE, APP)]
-        check('Player-Menü: dieselben zwei Einträge', 0 <= i[0] == i[1] - 1, l)
+        check('Player-Menü: dieselbe Aufteilung', i[0] == 0 and l[2].startswith(MORE) and i[1] == 3, l)
         pg.evaluate('(l) => Array.from(%s.querySelectorAll(".vmlist > *")).find(b => b.textContent.startsWith(l)).click()' % R, APP); s = watch(fin, 40)
         d = pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)
         check('… der Versuch aus dem Player läuft über die App, die Diagnose nennt alle vier Antworten', len(hits('helfer')) == 4 and got() == BIG and 'Versuche der App 403 / 403 / 403 / 403' in d, [len(hits('helfer')), d[:260]])
@@ -269,6 +273,7 @@ with sync_playwright() as p:
             check('Server %s: kein Folgeabruf, keine Datei, zurück auf der Seite mit Grund' % name, any('Server lehnt ab' in x for x in s) and not files and pg.url == url and pg.title() == 'Mein Video' and len(k) == 1 and rules() == 0, [pg.url, s[-1:], [x['path'] for x in k], len(files)])
     if 'uebernahme' in part:
         # aus der Karte: der Browser übernimmt das laufende Speichern
+        del leave[:]
         go('clip.mp4', 'langsam=1'); start(); until(lambda: '%' in card()); press('.bsb:nth-of-type(2)'); t0 = time.time(); s = watch(lambda s: bool(files), 15); dt = round(time.time() - t0, 1); b = got(); pg.wait_for_timeout(1500); n = len(hits('kadri')); pg.wait_for_timeout(1500)
         check('Karte „Vom Browser laden lassen“: der Browser übernimmt, das Speichern in der Seite hört auf, keine Rückfrage', b == BIG and len(files) == 1 and len(hits('kadri')) == n and not card() and not dialogs and not leave, [dt, s, len(files), len(b), n, len(hits('kadri')), card(), dialogs, leave])
     if 'ziel' in part:

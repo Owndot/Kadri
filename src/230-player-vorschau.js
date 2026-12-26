@@ -388,7 +388,7 @@
       if (pic < 3e4 || c.duration * 450 > 15 * pic) return '';
       const L = st.sources.map((u) => ({ u: u, res: st.srcRes[u] || 0 }));
       if (srcOf(orig) && (st.sources.indexOf(srcOf(orig)) >= 0)) Array.from(orig.querySelectorAll('source[src]')).slice(0, 16).forEach((s) => {
-        L.push({ u: s.src, res: mediaHeight(s.getAttribute('size') || s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label') || s.getAttribute('data-quality')) || 0 });
+        L.push({ u: s.src, res: mediaSourceRes(s) });
       });
       if (META) { try { assetFiles(orig).forEach((x) => L.push({ u: x.u, res: x.res })); } catch (e) {} }
       return (L.filter((x) => x.u !== st.cur && /^https?:/i.test(x.u) && !PLAYLIST_RE.test(x.u) && x.res >= 144 && x.res <= cur * 0.75 && pk.smallBad.indexOf(x.u) < 0 && playbackAllowed(x.u))

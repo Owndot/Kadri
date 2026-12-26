@@ -369,6 +369,8 @@
     'der Browser hat ihn nicht übernommen': 'the browser did not take it over', 'Quelle hat sich geändert': 'the source has changed',
     'Der Server ließ die Helfer-App nicht zu – zweiter Versuch läuft …': 'The server refused the helper app – trying a second way …',
     'Helfer-App lädt – Fortschritt in der Benachrichtigung': 'The helper app is downloading – see its notification',
+    'Weitere Möglichkeiten …': 'More options …', 'andere Dateien, öffnen, teilen': 'other files, open, share', 'andere Wege, öffnen, teilen': 'other ways, open, share',
+    'andere Datei': 'other file', 'laut Dateiname': 'per file name', 'Qualität laut Dateiname': 'quality per file name',
     'Im Browser herunterladen': 'Download in the browser', 'Video (Typ prüft die Helfer-App)': 'Video (the helper app checks the type)',
     'Helfer-App wird geprüft …': 'Checking the helper app …', 'Eintrag erscheint gleich hier': 'the entry will appear here shortly',
     'App öffnen und ⬇ erneut tippen': 'open the app and tap ⬇ again',

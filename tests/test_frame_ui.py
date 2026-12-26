@@ -190,8 +190,8 @@ with sync_playwright() as p:
     check('… Auswahl im Hauptfenster: ganz sichtbar, unten am Bildschirm, höher als der Kasten des Fensters möglich wäre',
           inside(sr, VIEW) and abs(sr[3] - vh) <= 2 and (sr[3] - sr[1]) > 0 and not inside(sr, fr), (sr, fr, vh))
     check('… im Fenster keine Auswahl', not frame_ui_shown(vf))
-    hs = [r[3] - r[1] for r in pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });'))]
-    check('… Einträge ≥ 48 px, Griff oben', hs and min(hs) >= 48 and bool(ui_rect(pg, '.dlm .dlg')), hs)
+    hs = [r[3] - r[1] for r in pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).filter((e) => e.offsetHeight).map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; });'))]
+    check('… sichtbare Einträge ≥ 48 px, Griff oben', hs and min(hs) >= 48 and bool(ui_rect(pg, '.dlm .dlg')), hs)
     tap(pg, (vw / 2, 20))
     check('Außentipp schließt', wait(lambda: not sheet_open(pg), 5))
     tap_dl(); wait(lambda: sheet_open(pg), 10)

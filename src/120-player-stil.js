@@ -266,6 +266,7 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 .vmenu .vmb svg{width:24px;height:24px;fill:#fff}
 .vmi{all:unset;min-height:48px;overflow-wrap:anywhere;position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:18px;font:500 15px var(--font);cursor:pointer}
 .vmi:active{background:rgba(255,255,255,.12)}
+.vmlist:not(.all) .vmi.more,.vmlist.all .vmi.dlmore{display:none}
 .vmi small{margin-left:auto;color:var(--sub);font:500 12.5px var(--font)}
 .vmi.stack{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
 .vmi.stack small{margin-left:0}

@@ -957,7 +957,7 @@ function fuiUp(m) {
   if (m.op === 'menu') {
     if (!Number.isInteger(m.seq) || m.seq < 0 || !Array.isArray(m.items) || m.items.length > 24) return null;
     return Object.assign({ op: 'menu', n: m.n, seq: m.seq, title: fuiStr(m.title, 120),
-      items: m.items.map((it) => ({ label: fuiStr(it && it.label, 200), sub: fuiStr(it && it.sub, 300), info: !!(it && it.info === true), wait: !!(it && it.wait === true) })) }, fuiRid(m));
+      items: m.items.map((it) => ({ label: fuiStr(it && it.label, 200), sub: fuiStr(it && it.sub, 300), info: !!(it && it.info === true), wait: !!(it && it.wait === true), more: !!(it && it.more === true), file: !!(it && it.file === true) })) }, fuiRid(m));
   }
   return null;
 }

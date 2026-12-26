@@ -11,6 +11,7 @@ VIDEO = (Path(C.WEB) / 'h2c/avc_fs.mp4').read_bytes()
 URL = 'http://127.0.0.1:8791'
 FILE = '/media/unique-origin?sig=TEST-CANARY%2Fa+b&x=1&x=2'
 RELEASE = threading.Event()
+PHASE = ['zu']   # zu: jede Form der App abgewiesen · langsam: tröpfelt bis zum Abbruch · frei
 HITS = []
 
 
@@ -33,10 +34,9 @@ class Server(http.server.BaseHTTPRequestHandler):
         browser = bool(self.headers.get('Sec-Fetch-Mode'))
         HITS.append((browser, self.path == FILE, bool(self.headers.get('Cookie')),
                      bool(self.headers.get('Authorization')), bool(self.headers.get('Referer'))))
-        attempt = sum(not hit[0] for hit in HITS)
         # Beim ersten Versuch verlangt der Server eine Anmeldung: weder die App noch ein Abruf ohne Cookies bekommt die Datei
         # (bekäme der Browser sie ohne Anmeldung, speicherte Kadri sie dort weiter – test_browser_save_ext.py)
-        if attempt == 1 and (not browser or not self.headers.get('Cookie')):
+        if PHASE[0] == 'zu' and (not browser or not self.headers.get('Cookie')):
             self.send_response(403)
             self.send_header('Content-Length', '0')
             self.end_headers()
@@ -54,7 +54,7 @@ class Server(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(hi - lo + 1))
         self.end_headers()
         try:
-            if not browser and attempt == 2:
+            if not browser and PHASE[0] == 'langsam':
                 # Der Abbruchtipp ist asynchron. Bis zum bestätigten Abbruch
                 # kontinuierlich wenige Bytes liefern, nie die ganze Datei freigeben.
                 step = max(512, len(VIDEO) // 400)
@@ -134,12 +134,17 @@ def run(ctx, sw, helper):
         return [h for h in HITS if not h[0]] == [(False, True, False, False, False)] * n
 
     pg.mouse.click(*point)
-    C.check('403 bleibt sichtbar, keine Ausweichanfrage oder Datei',
-            wait_text('Server lässt die Helfer-App nicht zu') and exact(1) and helper.cmd('dl-files') == 'FILES')
+    # Nach 403 fragt die App dieselbe Datei je nach Angaben der Seite ein- bis dreimal in anderer Form an (seit App 1.0.21), nie mit Cookie oder Anmeldung
+    refused = wait_text('Server lässt die Helfer-App nicht zu')
+    k = [h for h in HITS if not h[0]]
+    C.check('403 bleibt sichtbar, nur die vorgesehenen Anfragen (hier zwei Formen) an genau diese Datei, ohne Cookie und Anmeldung, keine Datei',
+            refused and len(k) == 2 and all(h[1] and not h[2] and not h[3] for h in k) and helper.cmd('dl-files') == 'FILES', k)
+    HITS[:] = [h for h in HITS if h[0]]
+    PHASE[0] = 'langsam'
     if not choose('Mit Helper herunterladen'):
         return C.invalid('Auswahl nach 403')
     pg.wait_for_timeout(1700)
-    C.check('Zweite bewusste Auswahl erzeugt eine Teil-Datei', exact(2) and helper.cmd('dl-parts') == 'PARTS 1')
+    C.check('Zweite bewusste Auswahl erzeugt eine Teil-Datei', exact(1) and helper.cmd('dl-parts') == 'PARTS 1')
     try:
         if not choose('Download abbrechen'):
             return C.invalid('Abbruch')
@@ -147,6 +152,7 @@ def run(ctx, sw, helper):
                 wait_text('Abgebrochen') and helper.cmd('dl-parts') == 'PARTS 0' and helper.cmd('dl-files') == 'FILES')
     finally:
         RELEASE.set()
+    PHASE[0] = 'frei'
     if not choose('Mit Helper herunterladen'):
         return C.invalid('Auswahl nach Abbruch')
     for _ in range(50):
@@ -154,7 +160,7 @@ def run(ctx, sw, helper):
         if helper.cmd('dl-files') != 'FILES':
             break
     files = list((Path(helper.state) / 'downloads').iterdir())
-    C.check('Je Tipp genau die unveränderte Auswahl ohne Cookie, Authorization oder Referer', exact(3))
+    C.check('Je Tipp genau die unveränderte Auswahl ohne Cookie, Authorization oder Referer', exact(2))
     C.check('Nach erneuter Auswahl exakt eine bytegleiche Datei',
             len(files) == 1 and helper.cmd('dl-parts') == 'PARTS 0' and files[0].read_bytes() == VIDEO)
     C.check('Fremde Datei aus Seitendaten nie angefragt', bool(HITS) and all(h[1] for h in HITS))

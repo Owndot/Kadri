@@ -179,6 +179,8 @@ def player_stage(ctx, pg, label, mdest, sdest, mblocked, sblocked, cookies=N.ALL
     if not tap(pg, label_prefix('Herunterladen')):
         invalid('U %s: Knopf „Herunterladen“ nicht erreicht' % label, ''); return
     time.sleep(0.5)
+    tap(pg, menu_item('Weitere Möglichkeiten …'))   # („Hier speichern“ steht darunter, sobald es „Im Browser herunterladen“ gibt)
+    time.sleep(0.4)
     if not tap(pg, menu_item('Hier speichern')):
         invalid('U %s: Eintrag „Hier speichern“ nicht erreicht' % label, ''); return
     time.sleep(4)

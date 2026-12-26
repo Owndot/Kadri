@@ -354,10 +354,27 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   t = btn([mp4d], [hlsL]);
   await t.api.onPageDownload();
   check('loaded stream ranks before a claimed MP4 and says so', t.menus.length === 1 && t.menus[0][0].label === 'Stream mit Helper herunterladen …' &&
-    /läuft gerade \(Stücke geladen\)/.test(t.menus[0][0].sub) && t.menus[0][1].label === 'Mit Helper herunterladen' && /^MP4/.test(t.menus[0][1].sub));
+    /läuft gerade \(Stücke geladen\)/.test(t.menus[0][0].sub) && t.menus[0][1].label === 'Mit Helper herunterladen · 1080p' && /^MP4/.test(t.menus[0][1].sub) && !t.menus[0][0].more && t.menus[0][1].more === true);
   t = btn([mp4d], [hlsD]);
   await t.api.onPageDownload();
-  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][1].label === 'Stream mit Helper herunterladen …');
+  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][1].label === 'Stream mit Helper herunterladen …' && !t.menus[0].some((i) => i.more));
+  // Aufgeräumtes Menü: oben nur die laufende Datei, alle anderen hinter „Weitere Möglichkeiten …“ und unterscheidbar benannt
+  const other = (id, height) => ({ ...mp4d, current: () => true, sourceId: id, height });
+  t = btn([other('o1', 0), other('o2', 720), mp4p, other('o3', 720)], []);
+  await t.api.onPageDownload();
+  check('running MP4 on top without suffix, other files behind "more" with quality or number, equal ones counted', t.menus[0].map((i) => i.label + (i.more ? '*' : '')).join('|') ===
+    'Mit Helper herunterladen|Mit Helper herunterladen · andere Datei 1*|Mit Helper herunterladen · 720p*|Mit Helper herunterladen · 720p (2)*', t.menus[0].map((i) => i.label));
+  await t.menus[0][1].fn();
+  check('… tapping another file starts exactly that file', t.requests.filter((r) => r.op === 'start').length === 1);
+  t = btn([], [hlsL, { ...hlsD, sourceId: 's5' }]);
+  await t.api.onPageDownload();
+  check('second stream: behind "more" and distinguishable', t.menus[0].map((i) => i.label + (i.more ? '*' : '')).join('|') === 'Stream mit Helper herunterladen …|Stream mit Helper herunterladen … (2)*', t.menus[0].map((i) => i.label));
+  check('quality from the file name: only one unambiguous value counts, never years, IDs or parts of longer numbers',
+    [['film_720p.mp4', 720], ['720.mp4', 720], ['clip-480.mp4', 480], ['Film.1080p.x264.mp4', 1080], ['1080p-und-720p.mp4', 0], ['sommer_2023.mp4', 0], ['id12345720.mp4', 0], ['a%E0%A4%A.mp4', 0], ['breite1080px.mp4', 0]]
+      .every(([n, h]) => t.ctx.dlNameRes('https://cdn.example/360p/' + n + '?q=240p') === h));
+  t = btn([mp4d, other('o1', 720)], []);
+  await t.api.onPageDownload();
+  check('nothing proven as running: the best candidate stays on top, the rest behind "more"', !t.menus[0][0].more && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][1].more === true);
   // Alternativen am Seitenknopf: nur die nachweislich abgespielte Videodatei, nur auf ausdrücklichen Tipp
   const ext = (patch, env) => {
     const u = setup('mp4'), opened = [], saved = [];

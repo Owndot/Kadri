@@ -109,6 +109,8 @@ helper_hits = lambda p: [x for x in MHITS if x['path'] == p and not x['browser']
 page = lambda src, login=False: B + 'mp4.html?' + ('login=1&' if login else '') + 'src=' + urllib.parse.quote(src)
 
 ITEM = 'Mit Helper herunterladen'
+OFFER = lambda l: l == ITEM or l.startswith(ITEM + ' · ')   # weitere Dateien tragen ihre Qualität im Titel (unter „Weitere Möglichkeiten …“)
+OFFERS = lambda items: [l + ' · ' + sub for l, sub in items if OFFER(l)]
 def dl_menu(pg):
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % R); time.sleep(0.4)
     return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R)
@@ -133,8 +135,8 @@ def start_item(pg, path, what):
     check('%s: Startvoraussetzung – Tipp auf den Eintrag ausgeführt' % what, ok, '' if ok else player_diag(pg, path))
     return ok
 def pick_sub(pg, label, part):
-    """Eintrag mit genau diesem Namen, dessen Unterzeile part enthält (mehrere gleichnamige Einträge: Qualitäten)."""
-    return pg.evaluate('([l, p]) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((b) => b.firstChild.textContent === l && (b.querySelector("small") || {}).textContent.includes(p)); if (b) b.click(); return !!b; }' % R, [label, part])
+    """Eintrag, dessen Titel so beginnt und dessen Text part enthält (mehrere Qualitäten)."""
+    return pg.evaluate('([l, p]) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((b) => b.firstChild.textContent.startsWith(l) && b.textContent.includes(p)); if (b) b.click(); return !!b; }' % R, [label, part])
 # Survive page changes, iframes and browser restart. Keep counts only, before output masking.
 NOTICE = re.compile(r'(?i)https?:|127[.]0[.]0[.]1|SECRET|[.]mp4\b|sig=|token=|/videos/|abc123')
 notice_counts = [0, 0]
@@ -557,8 +559,8 @@ with sync_playwright() as p:
     player(pg, B + 'hlsalt.html')
     src0 = pg.evaluate('() => %s.querySelector(".vv").currentSrc.slice(0, 5)' % R)
     check('HLS-Seite: eigener Player spielt den Stream (hls.js), nicht eine der MP4', src0 == 'blob:' and playing(pg), src0)
-    items = wait_item(pg, lambda it: len([1 for l, _ in it if l == ITEM]) >= 2)
-    offers = [sub for l, sub in items if l == ITEM]
+    items = wait_item(pg, lambda it: len(OFFERS(it)) >= 2)
+    offers = OFFERS(items)
     check('Bei laufendem HLS: genau die zwei gebundenen MP4 angeboten (720p, 360p)', len(offers) == 2 and '720p' in offers[0] and '360p' in offers[1], items)
     check('… Init des Streams (als <source type=video/mp4>), JSON-LD-MP4 und Quelle eines anderen Videos nicht angeboten', not any('1080p' in x or '480p' in x for x in offers), offers)
     check('… beide als „laut Seite, Länge/Inhalt ungeprüft“ – nicht als die laufende Wiedergabe ausgegeben', all('laut Seite, Länge/Inhalt ungeprüft' in x and 'diese Wiedergabe' not in x for x in offers), offers)
@@ -577,18 +579,18 @@ with sync_playwright() as p:
     t1 = pg.evaluate('() => %s.querySelector(".vv").currentTime' % R)
     check('… Wiedergabe bleibt beim HLS-Stream und läuft weiter (keine Umschaltung, kein Sprung zurück)', src1 == 'blob:' and t1 >= t0 and playing(pg), [src1, t0, t1])
     # M06: Menü offen, dann wechselt die Seite das Medium desselben Elements – die alte Auswahl gilt nicht mehr
-    items = wait_item(pg, lambda it: any(l == ITEM and '360p' in sub for l, sub in it))
-    check('Medienwechsel: Auswahl vorher angeboten', any(l == ITEM and '360p' in sub for l, sub in items), items)
+    items = wait_item(pg, lambda it: any('360p' in x for x in OFFERS(it)))
+    check('Medienwechsel: Auswahl vorher angeboten', any('360p' in x for x in OFFERS(items)), items)
     pg.evaluate('''(label) => {
         window.previousItem = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b =>
-            b.firstChild.textContent === label && b.querySelector('small')?.textContent.includes('360p'));
+            b.firstChild.textContent.startsWith(label) && b.textContent.includes('360p'));
         const v = document.getElementById('v'); v.removeAttribute('src'); v.load();
     }''' % R, ITEM)
     pg.wait_for_timeout(300)
     ok = pg.evaluate('() => { const old = window.previousItem; if (!old || old.isConnected) return false; old.click(); return true; }')
     check('… Tipp auf den alten Eintrag: verweigert mit Hinweis, kein Start', ok and wait_toast(pg, 'Quelle hat sich geändert', 5) and not helper_hits('/videos/alt360.mp4'), toasts(pg))
     items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [b.firstChild.textContent, b.textContent])' % R)
-    check('… danach keine Geister-Einträge aus dem alten Medium', not any(l == ITEM and '360p' in sub for l, sub in items), items)
+    check('… danach keine Geister-Einträge aus dem alten Medium', not any('360p' in x for x in OFFERS(items)), items)
     check('Spieler nach Quellenverlust geschlossen', pg.evaluate('() => !%s.querySelector(".vp")' % R))
 
     # ---------- R2-Nachtest: öffentliche Gerätetestseite mit vollständigen 60-s-MP4 und dem echten Helfer ----------
@@ -596,8 +598,8 @@ with sync_playwright() as p:
     player(pg, 'http://127.0.0.1:8791/public/c3-hls-mp4.html')
     src0 = pg.evaluate('() => %s.querySelector(".vv").currentSrc.slice(0, 5)' % R)
     check('Testseite: eigener Player spielt den HLS-Stream', src0 == 'blob:' and playing(pg), src0)
-    items = wait_item(pg, lambda it: len([1 for l, _ in it if l == ITEM]) >= 2); close_menu(pg)
-    offers = [sub for l, sub in items if l == ITEM]
+    items = wait_item(pg, lambda it: len(OFFERS(it)) >= 2); close_menu(pg)
+    offers = OFFERS(items)
     check('Testseite: zwei Einträge 360p und 180p, beide „laut Seite“', len(offers) == 2 and '360p' in offers[0] and '180p' in offers[1] and
           all('laut Seite' in x for x in offers), items)
     for h in (360, 180):
@@ -627,8 +629,8 @@ with sync_playwright() as p:
     pg.touchscreen.tap(xy[0], xy[1])
     fr.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"); const v = h && h.shadowRoot && h.shadowRoot.querySelector(".vv"); return v && v.currentTime > 0.3; }', timeout=25000)   # (Oberfläche im Fenster entsteht erst mit dem Player)
     watch_toasts(fr)
-    items = wait_item(fr, lambda it: len([1 for l, _ in it if l == ITEM]) >= 2)
-    offers = [sub for l, sub in items if l == ITEM]
+    items = wait_item(fr, lambda it: len(OFFERS(it)) >= 2)
+    offers = OFFERS(items)
     check('Cross-Origin-iframe: dieselben zwei MP4 des Videos im Fenster angeboten, nichts aus dem Werbe-iframe', pg.locator('video').count() == 0 and len(offers) == 2 and not any('1080p' in x for x in offers), items)
     dl_menu(fr); ok = pick_sub(fr, ITEM, '360p')
     check('… Tipp startet genau diese Datei (360p)', ok and wait_toast(fr, 'Gespeichert in Download/Video-Assistent', 30) and len(helper_hits('/videos/alt360.mp4')) == 1, toasts(fr))
