@@ -38,7 +38,7 @@ function world() {
     hold: false,                                                // dashplan-Antwort zurückhalten (Wechsel während des Plans)
   };
   const OWN = 'https://cdn.example/a.mpd', FOREIGN = 'https://cdn.example/b.mpd';
-  const pOwn = { tag: 'own' }, pForeign = { tag: 'foreign' };
+  const pOwn = { tag: 'own', dashText: '<MPD/>', dashFp: { url: OWN, fp: 'f'.repeat(64) } }, pForeign = { tag: 'foreign' };
   const video = { tagName: 'VIDEO', duration: 10, isConnected: true, ownerDocument: document };
   const gate = { ok: true, video: [{ index: 0, height: 360, width: 640, bandwidth: 800, codecs: 'avc1', lang: '' }],
     audio: [{ index: 1, height: 0, width: 0, bandwidth: 128, codecs: 'mp4a.40.2', lang: 'de' }] };
@@ -46,7 +46,7 @@ function world() {
     console, Date, Math, Number, JSON, Promise, Object, Array, Set, Map, URL, Intl, String, isFinite, setTimeout,
     document, IN_FRAME: false, fui: { n: 0, local: true, rid: '' }, crypto: { getRandomValues: (a) => { for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 256) | 0; return a; } },
     tr: (x) => x, fmtTime: (x) => String(x), pageTitle: () => 'T', pageDlName: () => 'T',
-    fuiLog: () => {}, fuiTopCancel: () => {}, hdlSourceInfo: () => ({}), hdlDiagInfo: () => ({}), hdlDiagFailure: () => {}, hdlDiagNew: () => {}, hdlDiagCode: (x) => String(x || ''),
+    fuiLog: () => {}, fuiTopCancel: () => {}, hdlSourceInfo: () => ({}), hdlDiagInfo: () => ({}), hdlDiagFailure: () => {}, hdlDiagNew: () => {}, hdlDiagCode: (x) => String(x || ''), hdlVia: (r) => (r && r.value && r.value.via) || '', hdlViaText: () => '',
     pageDlToastR: (m) => W.toasts.push(m), pageDlMenuR: (t, items, rid) => { if (W.ctx.K.pageDlFlowOk(rid)) { W.titles.push(t); W.menus.push(items); } }, pageDlStarted: (r) => W.started.push(r),
     pageDl: { busy: false, job: null, url: '', rid: '' }, pageDlText: () => '',
     dashObserveFor: () => {},
@@ -80,7 +80,7 @@ function world() {
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(PART105 + '\nglobalThis.K = { dashOfferFor, dashOfferStill, pageDlDashPlan, pageDlDashGo, pageDlFlowStart, pageDlFlow, ' +
+  vm.runInContext(PART105 + '\nglobalThis.K = { dashPlanArgs: typeof dashPlanArgs === "function" ? dashPlanArgs : null, dashOfferFor, dashOfferStill, pageDlDashPlan, pageDlDashGo, pageDlFlowStart, pageDlFlow, ' +
     'pageDlFlowCancel, pageDlFlowOk, pageDlRid, pin: typeof dashOfferPin === "function" ? dashOfferPin : null };', ctx);
   // Player-Teil: in einer Funktion mit st/vp wie im Produkt (dort innerhalb des Players)
   vm.runInContext('globalThis.P = (function () { const st = { hdl: { busy: false, ok: true }, orig: null }; globalThis.vp = st;\n' + PART180 +
@@ -346,6 +346,19 @@ async function choose(W, items, change) {
       const now = H(g), other = H('0'.repeat(32));
       W.own = Object.assign({}, W.own, { proof: { ok: false } });
       ok(where + ': Wächter „ja“ nur für die eigene Kennung und nur solange alles gilt', now === true && other === false && H(g) === false, { now, other });
+    }
+  }
+  {
+    // Text des belegten Manifests für den Helfer (dashPlanArgs)
+    const args = async (mut) => { const W = world(); W.own = Object.assign({}, W.own); const d = W.offer(); if (mut) mut(W, d); const a = W.ctx.K.dashPlanArgs(d, W.reg.bind, () => true); return a; };
+    let a = await args();
+    ok('Über die Abrufe belegt: Text mit „abruf“, Adresse und Abdruck unverändert', a.mpd === '<MPD/>' && a.proof === 'abruf' && a.url === 'https://cdn.example/a.mpd' && a.fp === 'f'.repeat(64) && a.played === '0' && !('alt' in a) && /^[0-9a-f]{32}$/.test(a.guard), a);
+    a = await args((W) => { W.own.reason = 'bildvergleich'; });
+    ok('Nach dem Bildvergleich: „bild“', a.mpd === '<MPD/>' && a.proof === 'bild', a);
+    for (const [what, f] of [['anderer Abdruck', (p) => { p.dashFp = Object.assign({}, p.dashFp, { fp: 'e'.repeat(64) }); }], ['andere Adresse', (p) => { p.dashFp = Object.assign({}, p.dashFp, { url: 'https://cdn.example/x.mpd' }); }],
+      ['kein Text', (p) => { p.dashText = ''; }], ['kein Abdruck', (p) => { p.dashFp = null; }]]) {
+      a = await args((W) => f(W.ctx.dashInfo.get(W.OWN)));
+      ok('Gelesenes Manifest gehört nicht (mehr) zum Angebot (' + what + '): kein Text', !('mpd' in a) && !('proof' in a) && a.fp === 'f'.repeat(64), a);
     }
   }
   {

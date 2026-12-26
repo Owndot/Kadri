@@ -51,7 +51,7 @@ const NODE_MUTANTS = [
   // P4b: HLS (Stream speichern)
   ['HLS: Bindung mit Zusatzfeld angenommen', 'channel-session.js', "if (k.length !== 3 || !k.every((x) => x === 'player' || x === 'gen' || x === 'rev')) return null;", "if (!k.length) return null;"],
   ['HLS: hlsplan mit fremden Feldern (Cookie, Referer) angenommen', 'channel-session.js', "if (!keys.every((k) => k === 'url' || k === 'bind' || k === 'ref' || k === 'ua')) return null;", ''],
-  ['HLS: hlsstart nach Sitzungswechsel automatisch wiederholt', 'channel-session.js', "'dlstatus', 'dlcancel', 'hlsplan', 'dashplan']);", "'dlstatus', 'dlcancel', 'hlsplan', 'dashplan', 'hlsstart']);"],
+  ['HLS: hlsstart nach Sitzungswechsel automatisch wiederholt', 'channel-session.js', "'dlstatus', 'dlcancel', 'hlsplan', 'dashplan', 'dashmpd']);", "'dlstatus', 'dlcancel', 'hlsplan', 'dashplan', 'dashmpd', 'hlsstart']);"],
   ['HLS: Fortsetzen mit dem Plan einer fremden Quelle', 'channel-downloads.js', "(plan.key !== j.key && plan.skey !== j.skey)", 'false'],
   ['HLS: Fortsetzen eines abgebrochenen Auftrags', 'channel-downloads.js', "if (!j || j.kind !== 'hls' || j.state !== 'interrupted')", "if (!j || j.kind !== 'hls')"],
   ['HLS: Artwechsel in der Antwort übernommen', 'channel-downloads.js', "if (r.kind !== 'hls') { const e = new Error('protocol'); e.kind = 'protocol'; throw e; }", ''],

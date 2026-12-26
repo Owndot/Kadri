@@ -21,6 +21,7 @@
 
   const KEY = 'kadri-dl-jobs';
   const MAX_JOBS = 20;
+  const MPD_PACKED = 180000, MPD_PART = 11400;   // komprimierter Manifesttext: gesamt und je Nachricht (Bytes; GivenTexts, channel-session.js MPD_B64)
   const TERMINAL = new Set(['done', 'failed', 'cancelled', 'interrupted']);
   // P4c-3 (P2): endgültig. „interrupted“ ist es nicht mehr ganz – der Helfer kann einen unterbrochenen Auftrag aus der
   // verschlüsselten Quelle (≤ 6 h) selbst fortsetzen; deshalb wird er weiter abgefragt (keine neuen Starts von hier).
@@ -63,7 +64,7 @@
   const DASH_LOCS = ['mpd', 'video_init', 'audio_init', 'video_segment', 'audio_segment'];
   // Optional, additive helper diagnostic for dashplan: fixed phase only.
   function dashPlanDiagnostic(d) {
-    if (!d || d.v !== 1 || !['mpd_fetch', 'mpd_parse', 'fingerprint', 'profile', 'options'].includes(d.phase)) return null;
+    if (!d || d.v !== 1 || !['mpd_fetch', 'mpd_given', 'mpd_parse', 'fingerprint', 'profile', 'options', 'network'].includes(d.phase)) return null;
     return { v: 1, phase: d.phase };
   }
 
@@ -493,19 +494,46 @@
       return { planId: r.planId, duration, expiresSec, options: opts };
     }
 
+    // Manifesttext für dashplan v3: roh deflate-komprimiert, in Teilen als Base64, dazu seine SHA-256. null: zu groß oder hier nicht möglich
+    async function packMpd(text) {
+      if (typeof text !== 'string' || !text || typeof CompressionStream !== 'function') return null;
+      try {
+        const b = new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+        if (b.length > MPD_PACKED) return null;
+        const mpd = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', b)), (x) => x.toString(16).padStart(2, '0')).join(''), parts = [];
+        for (let i = 0; i < b.length; i += MPD_PART) parts.push(btoa(String.fromCharCode.apply(null, b.subarray(i, i + MPD_PART))));
+        return { mpd, parts };
+      } catch (e) { return null; }
+    }
+    // Text übergeben, dann planen. Ging dazwischen die Kanal-Sitzung verloren, hat der Helfer den Text nicht (vollständig): genau einmal von vorn.
+    async function planWithText(args, packed, still) {
+      for (let n = 0; ; n++) {
+        let r = { ok: false, reason: 'mpd_missing' }, k = 0;
+        for (; k < packed.parts.length; k++) {
+          const a = await channel.download('dashmpd', { mpd: packed.mpd, part: k, of: packed.parts.length, data: packed.parts[k] }, still);
+          if (!a || a.ok !== true) break;
+        }
+        if (k === packed.parts.length) r = await channel.download('dashplan', Object.assign({}, args, { mpd: packed.mpd }), still);
+        if (n || !(r && r.ok === false && r.reason === 'mpd_missing')) return r;
+      }
+    }
+
     // dashplan: Optionen (Qualität × Ton) für einen vom Nutzer gewählten, an genau dieses Video gebundenen DASH-Stream.
     // fp: Kadris Fingerabdruck des gebundenen MPD (der Helfer lehnt ein abweichendes MPD ab); played: Hinweis.
-    function dashPlan(rawUrl, fp, bind, played, rawCtx, alt, still) {
+    // mpd/proof: Text des am Video belegten Manifests. Nach dem Bildvergleich („bild“) nimmt ein Helfer, der das kann, gleich diesen Text;
+    // sonst lädt er wie bisher selbst und bekommt ihn nur, wenn seines anders ist (manifest_mismatch) – ein Server, der bei jedem Abruf
+    // andere Adressen einsetzt, ist kein anderes Video. Der Helfer prüft den Text in beiden Fällen wie einen eigenen Abruf.
+    function dashPlan(rawUrl, fp, bind, played, rawCtx, alt, still, mpd, proof) {
+      const choice = alt !== undefined && alt !== null;
+      if (!choice && !mpd) return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still, null, 'eigen');
       // S4b-6: Fähigkeit VOR dem Einreihen abfragen (capabilities() reiht sich selbst in serial ein – sonst Verklemmung)
-      if (alt !== undefined && alt !== null) {
-        return capabilities().then((c) => {
-          if (!c || !c.dashAlt) { const e = new Error('plan'); e.kind = 'plan'; e.reason = 'alt_unsupported'; throw e; }
-          return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still);
-        });
-      }
-      return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still);
+      return capabilities().then(async (c) => {
+        if (choice && (!c || !c.dashAlt)) { const e = new Error('plan'); e.kind = 'plan'; e.reason = 'alt_unsupported'; throw e; }
+        const able = !!(c && c.dashMpd), packed = able ? await packMpd(mpd) : null;
+        return dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still, packed, !mpd ? 'eigen' : !able ? 'eigen-alt' : !packed ? 'eigen-ohne' : proof === 'bild' ? 'text' : 'eigen');
+      });
     }
-    function dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still) {
+    function dashPlanSerial(rawUrl, fp, bind, played, rawCtx, alt, still, packed, via) {
       return serial(async () => {
         const url = normalizeUrl(rawUrl);
         if (!url || typeof fp !== 'string' || !/^[0-9a-f]{64}$/.test(fp)) { const e = new Error('input'); e.kind = 'input'; throw e; }
@@ -513,11 +541,12 @@
         const key = await digest('dash\n' + url);
         // (S4b-6: mit Auswahl nur an einen Helfer, der sie prüft – oben vor dem Einreihen geprüft)
         const args = Object.assign({ url, fp, bind }, played ? { played } : {}, ctx || {}, alt ? { alt } : {});
-        const r = await channel.download('dashplan', args, still);
+        let r = via === 'text' ? await planWithText(args, packed, still) : await channel.download('dashplan', args, still);
+        if (via === 'eigen' && packed && r && r.ok === false && r.reason === 'manifest_mismatch') { via = 'eigen-text'; r = await planWithText(args, packed, still); }
         if (r && r.ok === false) {
           const ok = typeof r.reason === 'string' && /^[a-z0-9_]{1,40}$/.test(r.reason);
-          const e = new Error(ok ? 'plan' : 'unsupported'); e.kind = ok ? 'plan' : 'unsupported'; if (ok) e.reason = r.reason;
-          if (ok) e.diag = dashPlanDiagnostic(r.diag);
+          const e = new Error(ok ? 'plan' : 'unsupported'); e.kind = ok ? 'plan' : 'unsupported'; if (ok) e.reason = r.reason === 'manifest_mismatch' && via === 'eigen-alt' ? 'manifest_app_old' : r.reason;
+          if (ok) { e.diag = dashPlanDiagnostic(r.diag); e.via = via; }
           throw e;
         }
         const p = dashPlanOf(r);
@@ -526,7 +555,7 @@
         const all = await load();
         for (const x of all) if (x.kind === 'dash' && x.key === key && !TERMINAL.has(x.state)) await stillActive(all, x);
         const job = all.find((x) => x.key === key && x.kind === 'dash' && !TERMINAL.has(x.state));
-        return { planId: p.planId, duration: p.duration, options: p.options, job: job ? view(job) : null };
+        return { planId: p.planId, duration: p.duration, options: p.options, via, job: job ? view(job) : null };
       });
     }
     // dashstart mit gespeicherter Kennung, genau EINMAL. Ist der Plan beim Helfer abgelaufen (plan_stale, z. B. neue Kanal-Sitzung
@@ -582,6 +611,7 @@
               // S3c: DASH nur, wenn der Helfer genau dieses Profil und diesen Fingerabdruck meldet (alte Helfer: kein Angebot)
               value.dash = !!(st && dashCapable(st));
               value.dashAlt = value.dash && st.dashdl.alt === 1;   // S4b-6: dashplan v2 (Auswahl unter mehreren BaseURL)
+              value.dashMpd = value.dash && st.dashdl.mpd === 1;   // dashplan v3 (Manifesttext von Kadri)
               value.dashUrlq = value.dash && st.dashdl.urlq === 1;   // S4b-8: Annex-I-Adressparameter (UrlQueryInfo)
               // VP9 + Opus aus WebM und Rundungsfugen der Zeitleiste kamen zusammen – nur beides ist die neue Vorprüfung (gate.needs)
               value.dashWebm = value.dash && st.dashdl.profiles.indexOf('webm-vp9-opus') >= 0 && st.dashdl.joint === 1;
@@ -664,6 +694,7 @@
       discontinuity: 'Stream mit Unterbrechungen – nicht unterstützt', byterange: 'Stream-Form nicht unterstützt', remux: 'Zusammensetzen fehlgeschlagen',
       internal: 'Interner Fehler der Helfer-App', expired: 'Unterbrochener Download abgelaufen', incomplete: 'Teile fehlen – bitte erneut starten',
       // S3c: DASH (feste Codes des Helfers, DashEngine/Fmp4Inspect)
+      manifest_app_old: 'Dieser Server liefert bei jedem Abruf ein anderes Manifest – dafür bitte die Helfer-App aktualisieren', mpd_given: 'Manifest nicht lesbar – nicht speicherbar', mpd_missing: 'Übergabe an die Helfer-App unterbrochen – bitte erneut versuchen', mpd_unsupported: 'Dafür bitte die Helfer-App aktualisieren',
       manifest_mismatch: 'Das Manifest beim Helfer weicht vom gespielten ab – nicht gespeichert', fingerprint_missing: 'Manifest nicht geprüft – bitte erneut versuchen',
       dash_no_audio: 'Stream ohne Ton – nicht gespeichert', media_duration: 'Stücke passen nicht zur angegebenen Länge – nichts gespeichert',
       segment_timing: 'Stücke ohne Zeitangaben – nicht speicherbar', codec_mismatch: 'Format weicht von den Angaben ab – nicht speicherbar',

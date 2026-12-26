@@ -199,6 +199,20 @@
   // played-Hinweis für den Helfer: Nummern der Darstellungen mit beobachteten Stücken (nur Zahlen, ≤ 8)
   const dashPlayedArg = (offer) => (offer.played.length ? offer.played.join(',') : undefined);
 
+  // Angaben für dashplan. mpd: der Text des Manifests, das am Video belegt ist – viele Server liefern bei jedem Abruf ein anderes, dann
+  // passt das selbst geladene der Helfer-App nicht. proof: „bild“ (die Stücke dieses Textes wurden ohne Anmeldung gelesen und mit dem
+  // Video verglichen) – die App nimmt ihn gleich; „abruf“ – sie lädt erst selbst und nimmt ihn nur, wenn ihres anders ist (channel-downloads.js).
+  function dashPlanArgs(d, bind, scopeOk) {
+    const a = { url: d.offer.url, fp: d.offer.fp, bind: bind, guard: dashGuard(d, bind, scopeOk) }, played = dashPlayedArg(d.offer);
+    if (played) a.played = played;
+    if (d.offer.alt) a.alt = d.offer.alt;
+    try {
+      const p = dashInfo.get(dashUrlKey(new URL(d.offer.url).href));
+      if (p && p.dashText && p.dashFp && p.dashFp.fp === d.offer.fp && p.dashFp.url === d.offer.url) { a.mpd = p.dashText; a.proof = dashByPics(d) ? 'bild' : 'abruf'; }
+    } catch (e) {}
+    return a;
+  }
+
   // Auswählbare MP4-Dateien und Streams genau dieses Videos (wie beim Öffnen des Players, ohne ihn zu öffnen)
   function pageDlOptions(v, caps) {
     try { playerSources(v, {}); } catch (e) {}
@@ -508,12 +522,12 @@
     const info = Object.assign(hdlSourceInfo(d.x), { stream: true, dash: true, stage: 'dashplan' });
     toast('Helfer-App prüft den Stream …');
     fuiLog(rid, 'plan:helfer-send', '');
-    const r = await helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind, guard: dashGuard(d, sel.bind, scope) }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
-      d.offer.alt ? { alt: d.offer.alt } : {}));
-    fuiLog(rid, 'plan:helfer-antwort', (!r ? 'keine' : r.ok && r.value && Array.isArray(r.value.options) ? 'ok:' + r.value.options.length : 'fehler:' + hdlDiagCode(r.error && (r.error.reason || r.error.kind))) + ' ms=' + (Date.now() - t0));
+    const r = await helperDl('dashplan', dashPlanArgs(d, sel.bind, scope));
+    fuiLog(rid, 'plan:helfer-antwort', (!r ? 'keine' : r.ok && r.value && Array.isArray(r.value.options) ? 'ok:' + r.value.options.length : 'fehler:' + hdlDiagCode(r.error && (r.error.reason || r.error.kind))) + hdlViaText(r) + ' ms=' + (Date.now() - t0));
     if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
     const p = r.value;
+    d.via = hdlVia(r);   // (nur Diagnose)
     // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines gemeldeten laufenden Auftrags
     if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
     if (p.job && pageDlActive(p.job)) { fuiLog(rid, 'plan:ende', 'laeuft-schon'); hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = d.offer.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
@@ -534,7 +548,7 @@
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     // unmittelbar vor dashstart erneut (P0-B B2: auch dieselbe Ablaufkennung wie beim Plan): sonst nichts senden
     if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind, () => pageDlFlowOk(planRid))) { toast(DASH_CHANGED); return; }
-    const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart' });
+    const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart', via: d.via });
     toast('Helfer-App startet den Download …');
     pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName(), guard: dashGuard(d, bind, () => pageDlFlowOk(planRid)) }), u, info, null, rid);
   }

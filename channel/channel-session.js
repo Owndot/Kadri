@@ -33,7 +33,7 @@
   // hlsplan (P4b) legt nur einen kurzlebigen Plan beim Helfer an (keine Wirkung auf dem Gerät): wiederholbar. hlsstart
   // NICHT – wie dlstart entscheidet die Download-Verwaltung (mit derselben Kennung).
   // S3c: dashplan wie hlsplan (nur ein kurzlebiger Plan beim Helfer); dashstart NICHT (wie hlsstart).
-  const IDEMPOTENT_OPS = new Set(['status', 'beat', 'end', 'vol', 'bright', 'dlstatus', 'dlcancel', 'hlsplan', 'dashplan']);
+  const IDEMPOTENT_OPS = new Set(['status', 'beat', 'end', 'vol', 'bright', 'dlstatus', 'dlcancel', 'hlsplan', 'dashplan', 'dashmpd']);
   const retryableAfterStaleSession = (op) => IDEMPOTENT_OPS.has(op);
 
   // Steuerbefehl → Record-Inhalt, genau in der Form, die der Helfer annimmt (ControlCommands.java): nur "op" und "v",
@@ -117,7 +117,7 @@
     }
     return m;
   }
-  // S3c: DASH. dashplan {op, v:1, url, fp, bind[, played][, ref][, ua]} · dashstart {op, v:1, id, planId, option, bind[, name]} –
+  // S3c: DASH. dashplan {op, v:1, url, fp, bind[, played][, ref][, ua]} (v:2 mit alt, v:3 mit mpd: SHA-256 des vorher übergebenen Manifesttexts) · dashmpd {op, v:1, mpd, part, of, data}: ein Teil dieses Texts (deflate, Base64) · dashstart {op, v:1, id, planId, option, bind[, name]} –
   // genau die Form, die der Helfer annimmt (ControlCommands.java). fp: Kadris Strukturfingerabdruck kadri-dash-fp/1 des
   // gebundenen MPD (64 Hex); played: Hinweis auf die gespielten Darstellungen (bis 8 Nummern 0…4095, ohne Wiederholung,
   // Komma-getrennt) – nie Sicherheitsevidenz. Keine Cookies, keine Header, keine anderen Felder.
@@ -129,18 +129,26 @@
   }
   const DASH_ALT = /^(m|[psr](0|[1-9][0-9]{0,3})):(0|[1-9])(;(m|[psr](0|[1-9][0-9]{0,3})):(0|[1-9])){0,63}$/;
   const dashAltValid = (x) => typeof x === 'string' && x.length <= 512 && DASH_ALT.test(x);
+  const MPD_PARTS = 16, MPD_B64 = 15200;   // GivenTexts.MAX_PARTS, ControlCommands.MAX_PART_BASE64 (eine Steuernachricht fasst 16384 Byte)
+  const mpdDataValid = (x) => typeof x === 'string' && x.length >= 4 && x.length <= MPD_B64 && x.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(x);
+  function mpdMessage(a) {
+    if (!a || typeof a !== 'object' || !Object.keys(a).every((k) => k === 'mpd' || k === 'part' || k === 'of' || k === 'data')) return null;
+    if (typeof a.mpd !== 'string' || !DASH_FP.test(a.mpd) || !Number.isInteger(a.of) || a.of < 1 || a.of > MPD_PARTS || !Number.isInteger(a.part) || a.part < 0 || a.part >= a.of || !mpdDataValid(a.data)) return null;
+    return { op: 'dashmpd', v: 1, mpd: a.mpd, part: a.part, of: a.of, data: a.data };
+  }
   function dashMessage(op, a) {
     if (!a || typeof a !== 'object') return null;
     const keys = Object.keys(a);
     const bind = hlsBind(a.bind);
     if (!bind) return null;
     if (op === 'dashplan') {
-      if (!keys.every((k) => k === 'url' || k === 'fp' || k === 'bind' || k === 'played' || k === 'ref' || k === 'ua' || k === 'alt')) return null;
+      if (!keys.every((k) => k === 'url' || k === 'fp' || k === 'bind' || k === 'played' || k === 'ref' || k === 'ua' || k === 'alt' || k === 'mpd')) return null;
       const url = typeof a.url === 'string' ? a.url : '';
       if (!url || url.length > 2048 || !DL_URL.test(url) || typeof a.fp !== 'string' || !DASH_FP.test(a.fp)) return null;
       // S4b-6: Auswahl unter mehreren BaseURL → dashplan v2 (Helfer prüft sie selbst am MPD); genau die Form BaseSelection
       if (a.alt !== undefined && !dashAltValid(a.alt)) return null;
-      const m = a.alt !== undefined ? { op, v: 2, url, fp: a.fp, bind, alt: a.alt } : { op, v: 1, url, fp: a.fp, bind };
+      if (a.mpd !== undefined && (typeof a.mpd !== 'string' || !DASH_FP.test(a.mpd))) return null;
+      const m = Object.assign({ op, v: a.mpd !== undefined ? 3 : a.alt !== undefined ? 2 : 1, url, fp: a.fp, bind }, a.alt !== undefined ? { alt: a.alt } : {}, a.mpd !== undefined ? { mpd: a.mpd } : {});
       if (a.played !== undefined) { if (!dashPlayedValid(a.played)) return null; m.played = a.played; }
       return withContext(m, a);
     }
@@ -150,6 +158,7 @@
   function downloadMessage(op, a) {
     if (op === 'hlsplan' || op === 'hlsstart') return hlsMessage(op, a);
     if (op === 'dashplan' || op === 'dashstart') return dashMessage(op, a);
+    if (op === 'dashmpd') return mpdMessage(a);
     if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !DL_ID.test(a.id)) return null;
     const keys = Object.keys(a);
     if (op === 'dlstatus' || op === 'dlcancel') return keys.every((k) => k === 'id') ? { op, id: a.id } : null;

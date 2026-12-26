@@ -458,14 +458,14 @@
       st.hdl.busy = true;
       toast('Helfer-App prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(d.x, d.offer.url), { stream: true, dash: true, stage: 'dashplan' });
-      helperDl('dashplan', Object.assign({ url: d.offer.url, fp: d.offer.fp, bind: sel.bind, guard: dashGuard(d, sel.bind, scope) }, dashPlayedArg(d.offer) ? { played: dashPlayedArg(d.offer) } : {},
-        d.offer.alt ? { alt: d.offer.alt } : {})).then((r) => {
+      helperDl('dashplan', dashPlanArgs(d, sel.bind, scope)).then((r) => {
         st.hdl.busy = false;
         if (!r || !r.ok || !r.value || !Array.isArray(r.value.options)) hdlDiagFailure(info, r);
         if (vp !== st) return;
         if (!r) { toast('Helfer-App nicht erreichbar'); return; }
         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
         const p = r.value;
+        d.via = hdlVia(r);   // (nur Diagnose)
         // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines laufenden Auftrags
         if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
         if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
@@ -485,7 +485,7 @@
       if (!dashOfferStill(d, bind, () => vp === st && st.orig === d.v)) { toast(DASH_CHANGED); return; }
       st.hdl.busy = true;
       toast('Helfer-App startet den Download …');
-      const info = Object.assign(hdlDiagInfo(o, u), { stream: true, dash: true, planned: true, stage: 'dashstart' });
+      const info = Object.assign(hdlDiagInfo(o, u), { stream: true, dash: true, planned: true, stage: 'dashstart', via: d.via });
       helperDl('dashstart', { planId, option: x.id, name: (pageTitle() || 'Video').slice(0, 100), guard: dashGuard(d, bind, () => vp === st && st.orig === d.v) }).then((r) => {
         st.hdl.busy = false;
         if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, null);

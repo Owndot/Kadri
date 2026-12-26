@@ -38,7 +38,7 @@
   function hdlCapsNote(r) {
     const v = r && r.ok && r.value;
     hdlCapsSeen = { at: Date.now(), reachable: !!(v && v.reachable), supported: !!(v && v.supported), hls: !!(v && v.supported && v.hls),
-      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), dashWebm: !!(v && v.supported && v.dash && v.dashWebm), forms: v && v.supported && Number(v.forms) || 0, error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
+      dash: !!(v && v.supported && v.dash), dashAlt: !!(v && v.supported && v.dash && v.dashAlt), dashUrlq: !!(v && v.supported && v.dash && v.dashUrlq), dashWebm: !!(v && v.supported && v.dash && v.dashWebm), dashMpd: !!(v && v.supported && v.dash && v.dashMpd), forms: v && v.supported && Number(v.forms) || 0, error: hdlDiagCode((v && v.error) || (r && r.error && r.error.kind)) };
   }
   // ---------- Diagnose der Helfer-Downloads (Seitenleben, NICHT an den Player gebunden; nie eine Adresse) ----------
   // Je gestartetem oder gefundenem Auftrag: Herkunft/Bindung/Art der Quelle (aus der Registry, ohne Adresse), Alter beim
@@ -92,6 +92,10 @@
   // Fehler vor einer Auftragskennung (z. B. hlsplan): ebenfalls behalten, ohne künstlichen Downloadauftrag.
   // url (optional, nur hlsplan): die gewählte Liste – nur für den Browser-Vergleich, wenn der Helfer genau sie als
   // Fehlerstelle meldet; sie verlässt die Seite nicht und wird nach dem Vergleich vergessen.
+  // Woher das Manifest für die Planung kam (channel-downloads.js, feste Codes)
+  const HDL_VIA = { eigen: 'App hat es selbst geladen', text: 'von Kadri mitgegeben', 'eigen-text': 'App hatte ein anderes, dann von Kadri mitgegeben', 'eigen-ohne': 'App hat es selbst geladen, Text nicht mitgegeben (zu groß)', 'eigen-alt': 'App hat es selbst geladen, sie nimmt noch keinen Text an' };
+  const hdlVia = (r) => { const v = r && (r.ok ? r.value : r.error), k = v && v.via; return typeof k === 'string' && Object.prototype.hasOwnProperty.call(HDL_VIA, k) ? k : ''; };
+  const hdlViaText = (r) => (hdlVia(r) ? ' manifest=' + hdlVia(r) : '');
   function hdlDiagFailure(info, r, url) {
     const d = Object.assign({ at: Date.now(), state: 'rejected', failAfter: 0 }, info,
       { reason: hdlDiagCode(r && r.error && (r.error.reason || r.error.kind)) || 'unreachable' });
@@ -102,6 +106,9 @@
         Number.isSafeInteger(diag.playlists) && diag.playlists >= 0 && diag.playlists <= 3) {
       d.planPhase = diag.phase; d.playlists = diag.playlists;
     }
+    if (d.stage === 'dashplan') d.via = hdlVia(r);
+    // Planungsschritt des Helfers bei DASH (feste Liste): woran die Planung scheiterte
+    if (d.stage === 'dashplan' && diag && diag.v === 1 && ['mpd_fetch', 'mpd_given', 'mpd_parse', 'fingerprint', 'profile', 'options', 'network'].indexOf(diag.phase) >= 0) d.dashPhase = diag.phase;
     d.failAfter = Math.max(0, Math.round((Date.now() - d.at) / 1000));
     hdlDiags.unshift(d);
     while (hdlDiags.length > 4) hdlDiags.pop();
@@ -445,6 +452,7 @@
       (d.first ? ' · zweiter Versuch mit der Endadresse' : '') + (d.second ? ' · zweiter Versuch der App mit der Endadresse: ' + d.second : '') +
       (status ? ' · HTTP ' + status[1] : '') + ' · Phase ' + phase + (d.stage ? ' · Aufruf ' + d.stage : '') +
       (d.planPhase ? ' · Planungsschritt ' + d.planPhase + ' · Listen verarbeitet ' + d.playlists + ' · Medienabrufe noch nicht begonnen' : '') +
+      (d.dashPhase ? ' · Planungsschritt ' + d.dashPhase : '') + (HDL_VIA[d.via] ? ' · Manifest: ' + HDL_VIA[d.via] : '') +
       (d.check ? ' · Statusabfrage ' + d.check : '') +
       (type === 'hls' ? ' · Planung ' + (d.planned ? 'erfolgreich (erste Option)' : 'unbekannt') +
         (d.planPhase ? ' · Ressourcen 0 (Planung)' : ' · Ressourcen ' + (Number.isSafeInteger(d.done) ? d.done + '/' + d.of + ' (inkl. Init)' : '?') +

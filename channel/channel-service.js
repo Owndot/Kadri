@@ -97,9 +97,10 @@
     hlsresume: { keys: ['id', 'planId', 'option'], ok: (s) => fromTab(s), run: (m) => downloads.hlsResume(m.id, m.planId, m.option) },
     // DASH-Streams: nur mit dem Beleg am Videoelement (src/062). Das prüft das Inhaltsskript beim Angebot und beim Tipp – und
     // hier unmittelbar vor dem Absenden noch einmal über den Wächter des Vorgangs (guard, src/105): ohne „ja“ geht nichts hinaus.
-    dashplan: { keys: ['url', 'fp', 'bind', 'played', 'alt', 'guard'], ok: (s) => fromTab(s), run: (m, s) => downloads.dashPlan(m.url, m.fp, m.bind, m.played, pageContext(s), m.alt, dashStill(s, m.guard)) },
+    dashplan: { keys: ['url', 'fp', 'bind', 'played', 'alt', 'guard', 'mpd', 'proof'], ok: (s) => fromTab(s), run: (m, s) => downloads.dashPlan(m.url, m.fp, m.bind, m.played, pageContext(s), m.alt, dashStill(s, m.guard), m.mpd, m.proof) },
     dashstart: { keys: ['planId', 'option', 'name', 'guard'], ok: (s) => fromTab(s), run: (m, s) => downloads.dashStart(m.planId, m.option, m.name, dashStill(s, m.guard)) },
   };
+  const DASH_VIA = ['eigen', 'text', 'eigen-text', 'eigen-ohne', 'eigen-alt'];   // woher das Manifest kam (channel-downloads.js dashPlan)
   const HEX = (n) => new RegExp('^[0-9a-f]{' + n + '}$');
   const dlValid = (m, d) => Object.keys(m).every((k) => k === 't' || k === 'op' || d.keys.includes(k)) &&
     (!d.keys.includes('id') || (typeof m.id === 'string' && ID.test(m.id))) &&
@@ -110,7 +111,9 @@
     (!d.keys.includes('bind') || NS.hlsBindValid(m.bind)) &&
     (!d.keys.includes('fp') || (typeof m.fp === 'string' && HEX(64).test(m.fp))) &&
     (!d.keys.includes('guard') || (typeof m.guard === 'string' && HEX(32).test(m.guard))) &&
-    (m.played === undefined || NS.dashPlayedValid(m.played));
+    (m.played === undefined || NS.dashPlayedValid(m.played)) &&
+    // Manifesttext nur zusammen mit der Art des Belegs; Grenze wie beim Lesen im Fenster (src/040)
+    (m.mpd === undefined ? m.proof === undefined : typeof m.mpd === 'string' && m.mpd.length > 0 && m.mpd.length <= 2e6 && (m.proof === 'bild' || m.proof === 'abruf'));
 
   const own = (sender) => !!sender && sender.id === api.runtime.id;
   const pageOf = (sender) => (sender && typeof sender.url === 'string' ? sender.url.split(/[?#]/)[0] : '');
@@ -140,7 +143,7 @@
         const kind = (e && e.kind) || 'error';
         const reason = e && typeof e.reason === 'string' && /^[a-z0-9_]{1,40}$/.test(e.reason) ? e.reason : '';
         const diag = kind !== 'plan' ? null : m.op === 'hlsplan' ? NS.planDiagnostic(e.diag) : m.op === 'dashplan' ? NS.dashPlanDiagnostic(e.diag) : null;
-        reply({ ok: false, error: Object.assign({ kind, message: reason ? NS.downloadReasonText(reason) : NS.downloadErrorText(kind) }, reason ? { reason } : {}, diag ? { diag } : {}) });
+        reply({ ok: false, error: Object.assign({ kind, message: reason ? NS.downloadReasonText(reason) : NS.downloadErrorText(kind) }, reason ? { reason } : {}, diag ? { diag } : {}, m.op === 'dashplan' && e && DASH_VIA.includes(e.via) ? { via: e.via } : {}) });
       });
       return true;
     }

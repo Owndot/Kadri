@@ -139,7 +139,7 @@
       const yn = (b) => (b ? 'ja' : 'nein');
       L.push('Helfer-Fähigkeiten: ' + (!hc ? 'noch nicht abgefragt (⬇ antippen fragt ab)'
         : (!hc.reachable ? 'nicht erreichbar' + (hc.error ? ' (' + hc.error + ')' : '') : !hc.supported ? 'keine direkten Downloads'
-          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + (hc.dash ? ' (WebM VP9/Opus ' + yn(hc.dashWebm) + ')' : '') + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
+          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + (hc.dash ? ' (WebM VP9/Opus ' + yn(hc.dashWebm) + ' · Manifest von Kadri ' + yn(hc.dashMpd) + ')' : '') + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
       let o = null;
       try { o = pageDlOptions(v, caps); } catch (e) {}
       let snap = [];
@@ -147,13 +147,14 @@
       L.push('Quellen am Video (' + snap.length + '):');
       anonSnapLines(L, snap);
       if (o) {
-        const hint = o.mp4.length + o.hls.length ? '' : pageDlReason(o, caps) + (pageDlReasonSub(o) ? ' – ' + pageDlReasonSub(o) : '');
+        const dashOk = !!(o.dashOffer && o.dashOffer.offer);
+        const hint = o.mp4.length + o.hls.length || dashOk ? '' : pageDlReason(o, caps) + (pageDlReasonSub(o) ? ' – ' + pageDlReasonSub(o) : '');
         L.push('Auswahl MP4: ' + anonPick(o.all) + ' · Auswahl Stream: ' + anonPick(o.allS) + (hint ? ' · Hinweis im Menü: ' + hint : ''));
         // E1 (Manifest), E2 (Elementbezug), E3 (Format) und E4 (Helfer) sind voneinander unabhängig.
         try {
           const lv = dashLevelsFor(v, [snap], dashCapsOf(hc), o.dashOffer);
           if (lv) {
-            L.push('Auswahl DASH: Manifest ' + (lv.e1.ok ? 'gelesen · Kandidat' : 'nicht gelesen') + ' · Angebot nein');
+            L.push('Auswahl DASH: Manifest ' + (lv.e1.ok ? 'gelesen · Kandidat' : 'nicht gelesen') + ' · Angebot ' + yn(dashOk));
             L.push(dashLevelsLine(lv));
           }
         } catch (e) {}
@@ -285,7 +286,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.47');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.48');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -521,7 +522,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.47',
+      'Video-Assistent 19.48',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

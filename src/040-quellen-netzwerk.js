@@ -920,6 +920,8 @@
           // S4b-6: mehrere BaseURL – für die Vorprüfung der später gebundenen Auswahl (dashGateFor) Text und Baum behalten
           info.dashTimes = f && f.fp && f.times ? f.times : null;   // Zeiten der Stücke für den Beleg am Videoelement (src/062)
           if (f && f.fp && f.multi) info.dashSrc = { text: text, parsed: parsed, doc: doc };
+          // Text für den Helfer (dashPlanArgs, src/105): genau das, woraus Abdruck und Stückadressen stammen
+          info.dashText = f && f.fp && text.length <= 2e6 ? text : '';
           // S4b-8: Annex-I-Query je Darstellung aus derselben Auswertung (Gleichlauf mit dem Helfer) – für den Index
           uq = f && f.fp ? (f.urlq || { reps: [] }) : { error: (f && f.error) || 'fp' };
           // P0-B B4: Planfenster aus derselben Expansion wie Abdruck und Vorprüfung (ohne Abdruck: keine → nicht prüfbar)
@@ -929,6 +931,8 @@
         info.dashHits = []; info.dashInit = 0;
         for (const key of keys) { dashInfo.delete(key); dashInfo.set(key, info); }
         while (dashInfo.size > 40) dashInfo.delete(dashInfo.keys().next().value);
+        let chars = 0;   // Manifesttexte zusammen höchstens 4 Mio. Zeichen, die neuesten bleiben
+        for (const p of new Set([...dashInfo.values()].reverse())) if ((chars += (p.dashText || '').length) > 4e6) p.dashText = '';
         // H3 (bc830c8): gelesenes MPD als beobachtet nachtragen (mit dem Zeitpunkt seiner Beobachtung, falls vorgemerkt)
         mpdPending.forEach((t, x) => { if (keys.has(mediaIdentityKey(x))) { mpdPending.delete(x); if (!sources.some((s) => s.u === x)) addSource(x, t); } });
         // schon geladene Stücke (Kadri startet in Fenstern oft erst nach den ersten Abrufen) nachträglich zuordnen

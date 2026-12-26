@@ -8,6 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const zlib = require('zlib');
 const { loadChannel, check, summary } = require('./lib');
 
 const { NS } = loadChannel();
@@ -28,7 +29,21 @@ check('dashplan mit alt → v:2 und alt', JSON.stringify(dm('dashplan', { url: U
 for (const bad of ['', 'm:1;', 'x:1', 'm:10', 'm:1 ', 'https://cdn.example/', 'm:1;'.repeat(70) + 'm:1', 1])
   check('abgelehnt: dashplan mit ungültigem alt ' + JSON.stringify(String(bad).slice(0, 20)), dm('dashplan', { url: URL1, fp: FP, bind: BIND, alt: bad }) === null);
 check('abgelehnt: alt bei dashstart', dm('dashstart', { id: ID, planId: PLAN, option: OPT, bind: BIND, alt: 'm:1' }) === null);
-check('dashplan wird nach Sitzungswechsel wiederholt, dashstart nicht', NS.retryableAfterStaleSession('dashplan') && !NS.retryableAfterStaleSession('dashstart'));
+// dashmpd: Manifesttext, den Kadri am Video belegt hat (roh deflate, Base64), in höchstens 16 Teilen zu 15200 Zeichen; dashplan v3 nennt seine SHA-256
+const SUM = '9'.repeat(64), PART = { mpd: SUM, part: 0, of: 2, data: 'q1YqSy0q' };
+check('dashplan mit mpd → v:3, mit und ohne alt', JSON.stringify(dm('dashplan', { url: URL1, fp: FP, bind: BIND, mpd: SUM })) === JSON.stringify({ op: 'dashplan', v: 3, url: URL1, fp: FP, bind: BIND, mpd: SUM })
+  && JSON.stringify(dm('dashplan', { url: URL1, fp: FP, bind: BIND, mpd: SUM, alt: 'm:1' })) === JSON.stringify({ op: 'dashplan', v: 3, url: URL1, fp: FP, bind: BIND, alt: 'm:1', mpd: SUM }));
+check('dashmpd: op, v:1, mpd, part, of, data', JSON.stringify(dm('dashmpd', PART)) === JSON.stringify({ op: 'dashmpd', v: 1, mpd: SUM, part: 0, of: 2, data: 'q1YqSy0q' }));
+check('… größter Teil ja, darüber nein; jede Nachricht bleibt unter 16384 Zeichen (Kanalkern)', JSON.stringify(dm('dashmpd', { mpd: SUM, part: 15, of: 16, data: 'A'.repeat(15200) })).length < 15500
+  && dm('dashmpd', { mpd: SUM, part: 0, of: 1, data: 'A'.repeat(15204) }) === null && JSON.stringify(dm('dashplan', { url: 'https://media.example/' + 'a'.repeat(2020), fp: FP, bind: BIND, played: '4095,4094,4093,4092,4091,4090,4089,4088',
+    alt: ('m:1;').repeat(63) + 'm:1', ref: 'https://site.example/', ua: 'M'.repeat(255), mpd: SUM })).length < 4096);
+for (const [k, bad] of [['data', ''], ['data', 'AAA'], ['data', 'AA=A'], ['data', 'A==='], ['data', 'AA\nA'], ['data', 'AA-_'], ['data', '<MPD'], ['data', 'AAAA"'], ['data', null], ['data', 1], ['data', ['AAAA']], ['part', -1], ['part', 2], ['part', 0.5], ['part', '0'],
+  ['of', 0], ['of', 17], ['of', '2'], ['mpd', SUM.slice(1)], ['mpd', 'G' + SUM.slice(1)], ['mpd', undefined], ['url', URL1], ['bind', BIND], ['cookie', 'a']])
+  check('abgelehnt: dashmpd mit ' + k + ' ' + JSON.stringify(bad), dm('dashmpd', Object.assign({}, PART, { [k]: bad })) === null);
+for (const bad of ['', SUM.slice(1), SUM.toUpperCase().replace(/9/g, 'A'), '<MPD/>', null, 1]) check('abgelehnt: dashplan mit ungültigem mpd ' + JSON.stringify(bad), dm('dashplan', { url: URL1, fp: FP, bind: BIND, mpd: bad }) === null);
+check('abgelehnt: mpd und data bei dashstart, hlsplan und dlstart', dm('dashstart', { id: ID, planId: PLAN, option: OPT, bind: BIND, mpd: SUM }) === null && dm('hlsplan', { url: URL1, bind: BIND, mpd: SUM }) === null && dm('dlstart', { id: ID, url: URL1, data: 'AAAA' }) === null
+  && dm('dashplan', { url: URL1, fp: FP, bind: BIND, mpd: SUM, data: 'AAAA' }) === null);
+check('dashplan und dashmpd werden nach Sitzungswechsel wiederholt, dashstart nicht', NS.retryableAfterStaleSession('dashplan') && NS.retryableAfterStaleSession('dashmpd') && !NS.retryableAfterStaleSession('dashstart'));
 for (const [what, op, a] of [
   ['dashplan ohne Fingerabdruck', 'dashplan', { url: URL1, bind: BIND }],
   ['dashplan Fingerabdruck groß geschrieben', 'dashplan', { url: URL1, fp: FP.toUpperCase(), bind: BIND }],
@@ -70,7 +85,7 @@ function world(hooks) {
   const mem = { jobs: undefined };
   const sent = [];
   let n = 0, planNo = 0;
-  const helper = { jobs: new Map(), plans: new Map(), hooks: hooks || {}, dashCaps: true, ctx: false, alt: false, urlq: false, webm: false, joint: false, opts: OPTS };
+  const helper = { jobs: new Map(), plans: new Map(), hooks: hooks || {}, dashCaps: true, ctx: false, alt: false, urlq: false, webm: false, joint: false, mpd: false, rotates: false, opts: OPTS };
   const salted = (p, o) => crypto.createHash('sha256').update(p + o.id).digest('hex').slice(0, 24);
   const channel = {
     async download(op, a) {
@@ -80,11 +95,24 @@ function world(hooks) {
       const hook = helper.hooks[op];
       if (hook) { const r = hook(m, helper); if (r !== undefined) { if (r instanceof Error) throw r; return r; } }
       if (op === 'dashplan') {
-        if (m.fp !== FP) return { ok: false, reason: 'manifest_mismatch', diag: { v: 1, phase: 'fingerprint' } };
+        if (m.mpd) {   // wie GivenTexts: vollständig, Prüfsumme stimmt, nur einmal
+          const g = helper.text; helper.text = null;
+          if (!g || g.mpd !== m.mpd || g.data.length !== g.of || crypto.createHash('sha256').update(Buffer.concat(g.data)).digest('hex') !== m.mpd) return { ok: false, reason: 'mpd_missing' };
+          helper.used = (helper.used || []).concat([Buffer.concat(g.data)]);
+        }
+        // rotates: der Server liefert bei jedem Abruf ein anderes Manifest – nur der mitgegebene Text passt
+        if (m.fp !== FP || (helper.rotates && !m.mpd)) return { ok: false, reason: 'manifest_mismatch', diag: { v: 1, phase: 'fingerprint' } };
         const planId = crypto.createHash('sha256').update('plan' + (++planNo)).digest('hex').slice(0, 32);
         const opts = helper.opts.map((o) => Object.assign({}, o, { id: salted(planId, o) }));
         helper.plans.set(planId, { bind: JSON.stringify(m.bind), opts });
         return { ok: true, planId, expiresSec: 600, duration: 20.0, fp: 'kadri-dash-fp/1', options: opts };
+      }
+      if (op === 'dashmpd') {
+        if (m.part === 0) helper.text = { mpd: m.mpd, of: m.of, data: [] };
+        const g = helper.text;
+        if (!g || g.mpd !== m.mpd || g.of !== m.of || g.data.length !== m.part) { helper.text = null; return { ok: false, reason: 'mpd_part' }; }
+        g.data.push(Buffer.from(m.data, 'base64'));
+        return { ok: true };
       }
       if (op === 'dashstart') {
         const p = helper.plans.get(m.planId);
@@ -100,7 +128,7 @@ function world(hooks) {
     },
     async status() {
       return Object.assign({ ok: true, v: 3, hls: { v: 1, profiles: ['ts-avc-aac'], opus: false, ctx: 1 } },
-        helper.dashCaps ? { dashdl: Object.assign({ v: 1, profiles: ['fmp4-avc-aac'].concat(helper.webm ? ['webm-vp9-opus'] : []), fp: 'kadri-dash-fp/1' }, helper.joint ? { joint: 1 } : {}, helper.ctx ? { ctx: 1 } : {}, helper.alt ? { alt: 1 } : {}, helper.urlq ? { urlq: 1 } : {}) } : {});
+        helper.dashCaps ? { dashdl: Object.assign({ v: 1, profiles: ['fmp4-avc-aac'].concat(helper.webm ? ['webm-vp9-opus'] : []), fp: 'kadri-dash-fp/1' }, helper.joint ? { joint: 1 } : {}, helper.mpd ? { mpd: 1 } : {}, helper.ctx ? { ctx: 1 } : {}, helper.alt ? { alt: 1 } : {}, helper.urlq ? { urlq: 1 } : {}) } : {});
     },
   };
   const storage = { get: async () => mem.jobs && JSON.parse(JSON.stringify(mem.jobs)), set: async (v) => { mem.jobs = JSON.parse(JSON.stringify(v)); } };
@@ -286,6 +314,72 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     check('… mit dashdl.ctx 1: ref (nur Herkunft) und ua gesendet', ops(w4, 'dashplan')[0].a.ref === 'https://site.example/' && ops(w4, 'dashplan')[0].a.ua === 'Mozilla/5.0 (X11)');
   }
   {
+    // dashplan v3: Text des am Video belegten Manifests, wenn der Server bei jedem Abruf ein anderes liefert
+    const TEXT = '<?xml version="1.0"?>\n<MPD title="Ünïcode ✓ 😀"><BaseURL>https://cdn.example/a/</BaseURL></MPD>\n';
+    // was der Helfer mit der k-ten Übergabe bekam (null: keine)
+    const text = (t, k) => { const b = (t.w.helper.used || [])[k || 0]; if (!b) return null; try { return zlib.inflateRawSync(b).toString('utf8'); } catch (e) { return 'unlesbar'; } };
+    const run = async (set, args, hooks) => {
+      const w = world(hooks); Object.assign(w.helper, { ctx: true, mpd: true }, set);
+      const seen = [], inner = w.channel.download;
+      w.channel.download = (op, a, before) => { if (op === 'dashplan' || op === 'dashmpd') seen.push(before); return inner(op, a); };
+      const still = () => true;
+      const a = Object.assign({ mpd: TEXT, proof: 'abruf' }, args);
+      let r = null, e = null;
+      try { r = await w.dl.dashPlan(URL1, FP, BIND, a.played, { ref: 'https://site.example/' }, a.alt, still, a.mpd, a.proof); } catch (x) { e = x; }
+      return { w, r, e, sent: ops(w, 'dashplan'), parts: ops(w, 'dashmpd'), order: w.sent.map((x) => x.op).filter((x) => x !== 'dlstatus').join(','), guarded: seen.length > 0 && seen.every((f) => f === still) };
+    };
+    check('Fähigkeit: dashMpd nur mit "mpd":1 im dashdl', await (async () => { const f = async (o) => { const x = world(); Object.assign(x.helper, o); return (await x.dl.capabilities()).dashMpd; };
+      return await f({ mpd: true }) === true && await f({}) === false && await f({ mpd: true, dashCaps: false }) === false; })());
+    let t = await run({ rotates: true }, { proof: 'bild' });
+    check('Nach dem Bildvergleich: Text, dann ein einziges dashplan; beim Helfer Zeichen für Zeichen gleich', t.r && t.r.options.length === 2 && t.order === 'dashmpd,dashplan' && text(t) === TEXT && t.r.via === 'text', t.e && t.e.reason);
+    check('… übrige Angaben unverändert, Wächter bei jeder Anfrage', t.sent[0].a.url === URL1 && t.sent[0].a.fp === FP && t.sent[0].a.ref === 'https://site.example/' && t.guarded);
+    check('… Text und Adressen weder in der Antwort noch gespeichert', !JSON.stringify([t.r, t.w.mem]).includes('cdn.example') && !JSON.stringify([t.r, t.w.mem]).includes(t.parts[0].a.data) && !JSON.stringify([t.r, t.w.mem]).includes(t.sent[0].a.mpd));
+    t = await run({ rotates: true }, {});
+    check('Über die Abrufe belegt: der Helfer lädt erst selbst, danach einmal mit Text', t.r && t.order === 'dashplan,dashmpd,dashplan' && !('mpd' in t.sent[0].a) && text(t) === TEXT && t.r.via === 'eigen-text' && t.guarded, t.e && t.e.reason);
+    t = await run({}, { played: '1,2' });
+    check('… passt sein eigenes Manifest: eine Anfrage, kein Text gesendet', t.r && t.order === 'dashplan' && !('mpd' in t.sent[0].a) && t.r.via === 'eigen' && t.sent[0].a.played === '1,2');
+    t = await run({ rotates: true, alt: true }, { alt: 'm:1', played: '3' });
+    check('… mit Server-Auswahl: alt und played in beiden Anfragen', t.r && t.sent.length === 2 && t.sent.every((s) => s.a.alt === 'm:1' && s.a.played === '3') && text(t) === TEXT);
+    for (const reason of ['http_403', 'http_404', 'dash_live', 'dash_protected', 'blocked_host', 'audio_codec', 'timeout', 'alt_invalid']) {
+      t = await run({}, {}, { dashplan: () => ({ ok: false, reason, diag: { v: 1, phase: 'mpd_fetch' } }) });
+      check('… anderer Grund (' + reason + '): keine zweite Anfrage', t.e && t.e.reason === reason && t.order === 'dashplan' && t.e.via === 'eigen', t.e && t.e.reason);
+    }
+    for (const proof of ['bild', 'abruf']) {
+      t = await run({}, { proof }, { dashplan: (m) => ({ ok: false, reason: 'manifest_mismatch', diag: { v: 1, phase: m.mpd ? 'mpd_given' : 'fingerprint' } }) });
+      check('Auch mit Text abgelehnt (' + proof + '): Grund manifest_mismatch, danach nichts mehr', t.e && t.e.reason === 'manifest_mismatch' && t.sent.length === (proof === 'bild' ? 1 : 2) && t.e.via === (proof === 'bild' ? 'text' : 'eigen-text')
+        && t.e.diag.phase === 'mpd_given', t.e && [t.e.reason, t.sent.length]);
+    }
+    t = await run({ mpd: false, rotates: true }, { proof: 'bild' });
+    check('Älterer Helfer: nie Text, eine Anfrage wie bisher; der Grund nennt die nötige App-Aktualisierung', t.e && t.e.reason === 'manifest_app_old' && t.order === 'dashplan' && !('mpd' in t.sent[0].a) && t.e.via === 'eigen-alt'
+      && /Helfer-App aktualisieren/.test(NS.downloadReasonText('manifest_app_old')), t.e && t.e.reason);
+    t = await run({ mpd: false }, { proof: 'bild' });
+    check('… liefert der Server ihm dasselbe Manifest: Plan wie bisher', t.r && t.order === 'dashplan' && t.r.via === 'eigen-alt');
+    t = await run({ rotates: true }, { proof: 'bild', mpd: '<MPD>' + crypto.randomBytes(181000).toString('base64') + '</MPD>' });
+    check('Text über der Obergrenze: nie gekürzt, der Helfer lädt selbst', t.e && t.e.reason === 'manifest_mismatch' && t.order === 'dashplan' && !('mpd' in t.sent[0].a) && t.e.via === 'eigen-ohne', t.e && t.e.reason);
+    // Größenordnung: 3 h, 6 Bild- und 5 Tonspuren mit eigener Zeitleiste (1-s-Stücke, schwankende Dauern) und langen signierten Adressen
+    let seed = 7; const rnd = (n) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+    const line = (n, d, spread) => { let s = ''; for (let i = 0; i < n; i++) s += '<S d="' + (d + (spread ? rnd(spread) : 0)) + '"/>'; return s; };
+    let big = '<MPD mediaPresentationDuration="PT3H">';
+    const video = line(2700, 48000), audio = line(2700, 192000, 3);
+    for (let i = 0; i < 11; i++) big += '<AdaptationSet><Representation id="' + i + '"><BaseURL>https://cdn.example/' + crypto.randomBytes(300).toString('hex') + '/</BaseURL><SegmentTemplate><SegmentTimeline>' + (i < 6 ? video : audio) + '</SegmentTimeline></SegmentTemplate></Representation></AdaptationSet>';
+    big += '</MPD>';
+    t = await run({ rotates: true }, { proof: 'bild', mpd: big });
+    check('Drei Stunden, 11 Spuren (' + Math.round(big.length / 1024) + ' KB Text): in ' + t.parts.length + ' Teilen, beim Helfer unverändert', t.r && t.parts.length === 2 && text(t) === big && t.guarded, t.e && t.e.reason);
+    const most = '<MPD>' + crypto.randomBytes(178000).toString('base64') + '</MPD>';
+    t = await run({ rotates: true }, { proof: 'bild', mpd: most });
+    check('Knapp unter der Obergrenze: ' + t.parts.length + ' von 16 Teilen, beim Helfer unverändert', t.r && t.parts.length === 16 && text(t) === most, t.e && t.e.reason);
+    // Kanal-Sitzung geht mitten in der Übergabe verloren (der Kanal verbindet neu und wiederholt nur die eine Nachricht)
+    const lose = (at, times) => { let n = 0; return (m, helper) => { if (m.part === at && n++ < times) helper.text = null; return undefined; }; };
+    t = await run({ rotates: true }, { proof: 'bild', mpd: big }, { dashmpd: lose(1, 1) });
+    check('Sitzung mitten in der Übergabe verloren: einmal von vorn, dann Plan', t.r && t.order === 'dashmpd,dashmpd,dashmpd,dashmpd,dashplan' && text(t) === big && t.guarded, t.order);
+    t = await run({ rotates: true }, { proof: 'bild' }, { dashplan: (() => { let n = 0; return (m, helper) => { if (!n++) helper.text = null; return undefined; }; })() });
+    check('Sitzung vor dem Plan verloren: Text noch einmal, dann Plan', t.r && t.order === 'dashmpd,dashplan,dashmpd,dashplan' && text(t) === TEXT, t.order);
+    t = await run({ rotates: true }, { proof: 'bild' }, { dashmpd: lose(0, 9), dashplan: (m, helper) => { helper.text = null; return undefined; } });
+    check('… klappt es wieder nicht: Schluss mit klarem Grund, nichts Endloses', t.e && t.e.reason === 'mpd_missing' && t.order === 'dashmpd,dashplan,dashmpd,dashplan' && /unterbrochen/.test(NS.downloadReasonText('mpd_missing')), t.order);
+    t = await run({}, { mpd: undefined, proof: undefined });
+    check('Ohne Text: wie bisher ohne vorherige Fähigkeitsabfrage', t.r && t.order === 'dashplan' && t.r.via === 'eigen' && t.w.sent.length === 1);
+  }
+  {
     // Route im Hintergrund: Felder streng, Antwort ohne Adresse/Fingerabdruck. Dazu der Wächter: unmittelbar vor dem Absenden
     // fragt der Hintergrund das Dokument des Tipps; der echte Kanalkern (channel-session.js request) setzt ihn um – hier der
     // Schein-Kanal mit derselben Regel.
@@ -294,7 +388,7 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const asked = [];
     const inner = w.channel.download;
     w.channel.download = async (op, a, before) => {
-      if ((op === 'dashplan' || op === 'dashstart') && gated) {
+      if ((op === 'dashplan' || op === 'dashmpd' || op === 'dashstart') && gated) {
         if (typeof before !== 'function') throw new Error('Wächter fehlt: ' + op);
         if ((await before()) !== true) { const e = new Error('plan-rejected'); e.kind = 'plan-rejected'; e.reason = 'source_changed'; e.notSent = true; throw e; }
       }
@@ -306,7 +400,7 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
       chrome: { tabs: { sendMessage: async (id, m, to) => { asked.push({ id, m, to }); return typeof still === 'function' ? still() : { ok: still }; } },
         runtime: { id: 'test-extension', getURL: (p) => 'chrome-extension://test-extension/' + p, onMessage: { addListener: (f) => { receive = f; } } }, storage: { local: {} } } };
     context.self = context;
-    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../channel/channel-service.js'), 'utf8'), context);
+    vm.runInNewContext(fs.readFileSync(path.join(process.env.CHANNEL_SRC_DIR || path.join(__dirname, '../../channel'), 'channel-service.js'), 'utf8'), context);
     const tab = { id: 'test-extension', tab: { id: 1 }, frameId: 3, documentId: 'DOC7', url: 'https://page.example/watch' };
     const call = (m, s) => new Promise((resolve) => receive(Object.assign({ t: 'kadri-download' }, m), s || tab, resolve));
     const popup = { id: 'test-extension', url: 'chrome-extension://test-extension/popup.html' };
@@ -361,9 +455,27 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
       ['Zusatzfeld cookie', Object.assign({ cookie: 'a' }, planRequest)],
       ['Fingerabdruck ungültig', Object.assign({}, planRequest, { fp: 'zz' })],
       ['played ungültig', Object.assign({}, planRequest, { played: '1,1' })],
+      ['mpd ohne Art des Belegs', Object.assign({ mpd: '<MPD/>' }, planRequest)],
+      ['Art des Belegs ohne mpd', Object.assign({ proof: 'bild' }, planRequest)],
+      ['unbekannte Art des Belegs', Object.assign({ mpd: '<MPD/>', proof: 'ja' }, planRequest)],
+      ['mpd leer', Object.assign({ mpd: '', proof: 'bild' }, planRequest)],
+      ['mpd kein Text', Object.assign({ mpd: { a: 1 }, proof: 'bild' }, planRequest)],
+      ['mpd über 2 Mio. Zeichen', Object.assign({ mpd: 'a'.repeat(2e6 + 1), proof: 'bild' }, planRequest)],
+      ['mpd bei hlsplan', { op: 'hlsplan', url: URL2, bind: BIND, mpd: '<MPD/>', proof: 'bild' }],
+      ['dashstart mit mpd', { op: 'dashstart', planId: PLAN, option: OPT, guard: GUARD, mpd: '<MPD/>', proof: 'bild' }],
       ['dashstart mit URL', { op: 'dashstart', planId: PLAN, option: OPT, guard: GUARD, url: URL1 }],
     ]) { const r = await call(m, s); check('Route abgelehnt: ' + what, r.ok === false && r.error.kind === 'refused'); }
-
+    w.helper.mpd = true; w.helper.rotates = true;
+    const n1 = ops(w, 'dashplan').length, given = await call(Object.assign({}, planRequest, { mpd: '<MPD/>', proof: 'abruf' }));
+    check('Route mit Text: zwei Anfragen, Antwort nennt nur den festen Weg, nie Text oder Adresse', given.ok && given.value.via === 'eigen-text' && ops(w, 'dashplan').length === n1 + 2 && !/MPD|media\.example/.test(JSON.stringify(given)), JSON.stringify(given));
+    asked.length = 0; let first = true;
+    still = () => { const r = { ok: first }; first = false; return r; };
+    const lost = await call(Object.assign({}, planRequest, { mpd: '<MPD/>', proof: 'abruf' }));
+    check('Quelle zwischen eigener Anfrage und Anfrage mit Text gewechselt: der Text geht nicht hinaus', lost.ok === false && lost.error.reason === 'source_changed' && ops(w, 'dashplan').length === n1 + 3 && ops(w, 'dashmpd').length === 1 && asked.length === 2, JSON.stringify(lost));
+    still = true;
+    w.helper.hooks.dashplan = () => ({ ok: false, reason: 'dash_live', diag: { v: 1, phase: 'mpd_given' } });
+    const no3 = await call(Object.assign({}, planRequest, { mpd: '<MPD/>', proof: 'bild' }));
+    check('Ablehnung: fester Weg und Planungsschritt für die Diagnose', no3.ok === false && no3.error.via === 'text' && no3.error.diag.phase === 'mpd_given' && no3.error.reason === 'dash_live', JSON.stringify(no3));
   }
   {
     // Quellen-Registry: Netzfolgen und alte Snapshots ohne Freigabe; nur der Beleg am Element macht auswählbar

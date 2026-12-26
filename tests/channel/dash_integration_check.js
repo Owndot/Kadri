@@ -19,18 +19,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SRC = fs.mkdtempSync(path.join(os.tmpdir(), 'kadri-dash-src-'));
 execFileSync('bash', [path.join(__dirname, '..', 'make_dash_source.sh'), SRC]);
 const MPD = fs.readFileSync(path.join(SRC, 'manifest.mpd'), 'utf8');
+// „rot“: bei jedem Abruf andere Stückadressen (Unterschrift in der Query), wie bei vielen echten Servern
+const signed = (n) => MPD.replace(/\b(media|initialization)="([^"]+)"/g, (x, a, v) => a + '="' + v + '?sig=' + n + '"');
 
 // ---------- Medienserver: /d/<name>/manifest.mpd und die Stücke; starker ETag, If-Range → 206 ----------
 function dashServer() {
-  const st = { hits: [], delay: 0, fault: null };
+  const st = { hits: [], delay: 0, fault: null, no: 100 };
   const srv = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     const m = /^\/d\/([a-z0-9]+)\/((?:init-\d|chunk-\d-\d{5})\.m4s|manifest\.mpd)$/.exec(u.pathname);
-    const hit = { path: u.pathname, cookie: req.headers.cookie || '', auth: req.headers.authorization || '', referer: req.headers.referer || '', range: req.headers.range || '' };
+    const hit = { path: u.pathname, cookie: req.headers.cookie || '', auth: req.headers.authorization || '', referer: req.headers.referer || '', range: req.headers.range || '', sig: u.searchParams.get('sig') };
     st.hits.push(hit);
     if (!m) { res.writeHead(404, { 'Content-Length': '0' }); res.end(); return; }
     if (st.fault && m[2] === st.fault.file && m[1] === st.fault.name) { hit.status = 404; res.writeHead(404, { 'Content-Length': '0' }); res.end(); return; }
-    if (m[2] === 'manifest.mpd') { const b = Buffer.from(MPD); res.writeHead(200, { 'Content-Type': 'application/dash+xml', 'Content-Length': String(b.length) }); res.end(b); return; }
+    if (m[2] === 'manifest.mpd') { const b = Buffer.from(m[1] === 'rot' ? signed(++st.no) : MPD); res.writeHead(200, { 'Content-Type': 'application/dash+xml', 'Content-Length': String(b.length) }); res.end(b); return; }
     if (st.delay && /^chunk/.test(m[2])) await sleep(st.delay);
     const b = fs.readFileSync(path.join(SRC, m[2]));
     const etag = '"' + crypto.createHash('sha256').update(b).digest('hex').slice(0, 16) + '"';
@@ -121,6 +123,41 @@ async function main() {
     check('Kadris Speicher: keine Adresse, kein Fingerabdruck', s.mem.writes.every((x) => !x.includes('127.0.0.1') && !x.includes('manifest') && !x.includes(fps[m.url('one')])), s.mem.writes.join('\n'));
     const again = await s.dl.dashPlan(m.url('one'), fps[m.url('one')], BIND);
     check('Fertige Quelle: neuer Plan nennt keinen laufenden Auftrag', !again.job || again.job.state !== 'running');
+
+    // ---------- Manifest bei jedem Abruf anders: Kadri gibt den am Video belegten Text mit (dashplan v3) ----------
+    {
+      const text = signed(7), file = path.join(SRC, 'rot.mpd'), url = m.url('rot'), mpds = (from) => m.hits.slice(from).filter((x) => x.path.endsWith('.mpd')).length;
+      fs.writeFileSync(file, text);
+      const fp = execFileSync('python3', [path.join(__dirname, 'dash_fp.py'), file, url], { encoding: 'utf8' }).trim().split('\t')[1];
+      check('Helfer meldet, dass er Manifesttext annimmt', caps.dashMpd === true, JSON.stringify(caps));
+      const refuse = async (...a) => { try { await s.dl.dashPlan(...a); return null; } catch (e) { return e; } };
+      let a = m.hits.length;
+      const old = await refuse(url, fp, BIND);
+      check('Nur mit eigenem Abruf: abgelehnt (der Fehler der gemeldeten Seite)', old && old.reason === 'manifest_mismatch' && mpds(a) === 1, old && old.reason);
+      a = m.hits.length;
+      const pr = await s.dl.dashPlan(url, fp, BIND, '1,2', undefined, undefined, undefined, text, 'abruf');
+      check('Über die Abrufe belegt: ein eigener Abruf, dann Plan aus dem Text', pr.options.length === 2 && pr.via === 'eigen-text' && mpds(a) === 1 && m.hits.length === a + 1, pr.via);
+      // nahe an der Obergrenze (Füllung: Kommentar aus Zufallszeichen)
+      const big = text.replace('</MPD>', '<!-- ' + crypto.randomBytes(174000).toString('base64') + ' --></MPD>');
+      a = m.hits.length; const from = s.sent.length;
+      const pg = await s.dl.dashPlan(url, fp, BIND, undefined, undefined, undefined, undefined, big, 'bild');
+      const parts = s.sent.slice(from).filter((x) => x.op === 'dashmpd');
+      check('Nach dem Bildvergleich gleich mit Text, auch mit einem sehr großen (' + parts.length + ' Teile über den verschlüsselten Kanal): kein Manifest-Abruf', pg.via === 'text' && parts.length === 16 && m.hits.length === a, parts.length);
+      const s9 = setup(); await s9.channel.pair(await h.code());
+      let n9 = 0;
+      const p9 = await s9.dl.dashPlan(url, fp, BIND, undefined, undefined, undefined, async () => { if (++n9 === 6) await h.cmd('restart'); return true; }, big, 'bild');
+      check('Kanal mitten in der Übergabe neu gestartet: einmal von vorn, dann derselbe Plan', p9.via === 'text' && p9.options.length === 2 && s9.sent.filter((x) => x.op === 'dashplan').length === 1 && s9.sent.filter((x) => x.op === 'dashmpd').length > 16, s9.sent.length);
+      const pn = await s.dl.dashPlan(url, fp, BIND, undefined, undefined, undefined, undefined, text, 'bild');
+      const rr = await s.dl.dashStart(pn.planId, pn.options.find((o) => o.height === 360).id, 'Rotiert');
+      const dr = await until(s.dl, rr.job.id, (j) => j.state === 'done' || j.state === 'failed');
+      const seen = m.hits.slice(a);
+      check('… gespeichert: alle Stücke mit den Adressen aus dem Text, das Manifest nie abgerufen', dr.job.state === 'done' && mpds(a) === 0 && seen.length === SEL360.length && seen.every((x) => x.sig === '7')
+        && (await files(h)).includes('Rotiert.mp4:' + bytes(SEL360)), JSON.stringify([dr.job, seen.length]));
+      check('… ohne Cookie, Authorization und Referer; Kadris Speicher ohne Adresse und Manifest', seen.every((x) => !x.cookie && !x.auth && !x.referer) && s.mem.writes.every((x) => !/127\.0\.0\.1|MPD|sig=/.test(x)));
+      a = m.hits.length;
+      const forged = await refuse(url, fp, BIND, undefined, undefined, undefined, undefined, signed(8), 'bild');
+      check('Anderer Text als der belegte: abgelehnt, nichts abgerufen', forged && forged.reason === 'manifest_mismatch' && forged.diag.phase === 'fingerprint' && forged.via === 'text' && m.hits.length === a, forged && forged.reason);
+    }
 
     // ---------- Bindung beim Helfer ----------
     const pb = await s.dl.dashPlan(m.url('two'), fps[m.url('two')], BIND);

@@ -21,7 +21,7 @@ function setup(reply) {
     KADRI_DOWNLOAD: async (op, args) => { requests.push({ op, args }); return reply(op, args); } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'src/080-helper-app.js'), 'utf8').split('  // Einen früher gespeicherten')[0] +
-    '\nglobalThis.api={helperDl,hdlDiagNew,hdlDiagUpdate,hdlDiagFailure,hdlDiagText,diags:hdlDiags,caps:()=>typeof hdlCapsSeen==="undefined"?undefined:hdlCapsSeen};', ctx);
+    '\nglobalThis.api={helperDl,hdlDiagNew,hdlDiagUpdate,hdlDiagFailure,hdlDiagText,hdlViaText,diags:hdlDiags,caps:()=>typeof hdlCapsSeen==="undefined"?undefined:hdlCapsSeen};', ctx);
   return { ctx, api: ctx.api, timers, requests, probes };
 }
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) => setImmediate(r)); };
@@ -85,6 +85,19 @@ const scrubbed = (t) => !/private|PRIVATE|token=|https?:|\.invalid|manifest\.mpd
   text = s.api.hdlDiagText(f);
   check('dashplan abgelehnt: Typ dash · Zustand rejected · Grund manifest_mismatch · Phase dashplan · Aufruf dashplan · Planung abgelehnt',
     /^Typ dash · Zustand rejected · Grund manifest_mismatch/.test(text) && /Phase dashplan/.test(text) && /Aufruf dashplan/.test(text) && /Planung abgelehnt/.test(text) && !/Ressourcen/.test(text), text);
+
+  const g = s.api.hdlDiagFailure({ at: Date.now(), stream: true, dash: true, stage: 'dashplan', kind: 'dash', role: 'manifest' },
+    { ok: false, error: { kind: 'plan', reason: 'manifest_mismatch', via: 'eigen-text', diag: { v: 1, phase: 'fingerprint' } } });
+  text = s.api.hdlDiagText(g);
+  check('… mit Planungsschritt und Herkunft des Manifests', /Planungsschritt fingerprint/.test(text) && /Manifest: App hatte ein anderes, dann von Kadri mitgegeben/.test(text) && scrubbed(text), text);
+  const x = s.api.hdlDiagFailure({ at: Date.now(), stream: true, dash: true, stage: 'dashplan', kind: 'dash', role: 'manifest' },
+    { ok: false, error: { kind: 'plan', reason: 'http_403', via: MPD, diag: { v: 1, phase: MPD } } });
+  text = s.api.hdlDiagText(x);
+  check('… unbekannte Angaben werden nie übernommen', !/Manifest:|Planungsschritt/.test(text) && scrubbed(text) && s.api.hdlViaText({ ok: true, value: { via: 'constructor' } }) === '' && s.api.hdlViaText({ ok: true, value: { via: 'text' } }) === ' manifest=text', text);
+  const y = s.api.hdlDiagNew(Object.assign({}, info, { via: 'text' }), MPD, { id: 'job-3', kind: 'dash', state: 'running', tries: '403,200' });
+  s.api.hdlDiagUpdate({ id: 'job-3', kind: 'dash', state: 'running', tries: '403,200' });
+  text = s.api.hdlDiagText(y);
+  check('DASH-Auftrag: Herkunft des Manifests und Antworten je Anfrageform', /Manifest: von Kadri mitgegeben/.test(text) && /Versuche der App 403 \/ 200/.test(text) && scrubbed(text), text);
 
   // ---------- HLS und MP4 unverändert ----------
   s = setup(() => ({ ok: true, value: { job: { id: 'h', kind: 'hls', state: 'running', done: 2, of: 9 } } }));

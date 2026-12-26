@@ -83,6 +83,10 @@ def mpd_many(t, k, first=FRONT, second=OTHER):
 if fx('wm'):
     for k in ('m8', 'm9'): mk(k, mpd_many(fx('wm'), k), d=os.path.join(FX, 'wm'))
     for k in ('m7', 'm10'): mk(k, mpd_many(fx('wm'), k, OTHER, FRONT), d=os.path.join(FX, 'wm'))   # erster Server ist ein fremder
+    mk('m11', mpd_many(fx('wm'), 'm11', OTHER, FRONT), d=os.path.join(FX, 'wm'), rot=True)
+# rot: jeder Abruf des Manifests bringt andere (gültige) Stückadressen, wie auf Seiten mit signierten Adressen – der Helfer kann es nicht
+# noch einmal laden und dasselbe erwarten. m11 umgeschrieben (Bildvergleich), a6 mit den Adressen des Manifests
+mk('a6', BASE_MPD.replace('$Number%05d$.m4s', '$Number%05d$.m4s?sig=s4a-token').replace('init-$RepresentationID$.m4s', 'init-$RepresentationID$.m4s?sig=s4a-token'), rot=True); ROT = {}
 if fx('wn'): mk('m2', fx('wm'), d=os.path.join(FX, 'wm')); mk('m2b', fx('wn'), d=os.path.join(FX, 'wn'))
 mk('m4', BASE_MPD)
 NOCORS = {'m10'}   # unter den Adressen des Manifests ohne Freigabe für Seiten (Access-Control-Allow-Origin) – umgeschrieben schon
@@ -143,6 +147,7 @@ PAGES = {
     'm6': iframe('http://%s/p/m6-inner.html' % FRONT), 'm6-inner': own(dict(mpd=mp('m6'), mode='main', vid='0', aid='1', token=True)),
     'm7': iframe('http://%s/p/m7-inner.html' % FRONT), 'm7-inner': own(dict(mpd=mp('m7'), mode='main', vid='v0', aid='a0', token=True)),
     'm10': iframe('http://%s/p/m10-inner.html' % FRONT), 'm10-inner': own(dict(mpd=mp('m10'), mode='main', vid='v0', aid='a0', token=True)),
+    'm11': iframe('http://%s/p/m11-inner.html' % FRONT), 'm11-inner': own(dict(mpd=mp('m11'), mode='main', vid='v0', aid='a0', token=True)), 'a6': dashjs(mp('a6')),
     'm8': own(dict(mpd=mp('m8'), mode='main', vid='v0', aid='a0', token=True)), 'm9': own(dict(mpd=mp('m9'), mode='main', vid='v0', aid='a0', token=True)),
     'm2': own(dict(mpd=mp('m2'), mode='main', vid='0', aid='1', token=True, **{'from': 'm2b'})), 'm3': own(dict(mpd=mp('m3'), mode='main', vid='0', aid='1', token=True)),
     'm4': own(dict(mpd=mp('m4'), mode='main', token=True)), 'm5': own(dict(mpd=mp('m5'), mode='main', vid='0', aid='1', token=True)),
@@ -199,6 +204,8 @@ SCN = [
     ('m7', 'M Bilder', 'wie m1, dazu zwei Server im Manifest, drei Bildstufen und zehn Tonspuren (wie in der zweiten Diagnose des Nutzers)'),
     ('m8', 'M Bilder', 'wie m7, aber der erste Server gibt nichts heraus: der zweite wird verglichen, und genau von dem lädt der Helfer'),
     ('m10', 'M Bilder', 'wie m7, aber der fremde Server gibt die Stücke für Seiten nur unter den umgeschriebenen Adressen frei'),
+    ('m11', 'M Bilder', 'wie m7, dazu liefert der Server bei jedem Abruf ein anderes Manifest (wie in der dritten Diagnose des Nutzers)'),
+    ('a6', 'A Player', 'dash.js · der Server liefert bei jedem Abruf ein anderes Manifest (signierte Stückadressen)'),
     ('m9', 'M Bilder', 'wie m7, aber keiner der beiden Server gibt etwas heraus'),
     ('h1', 'H Codec', 'dash.js · VP9 + Opus in WebM'),
     ('h2', 'H Codec', 'dash.js · VP9 + Opus in fMP4'),
@@ -210,10 +217,10 @@ SCN = [
 # e3 (Abdeckung), h2 (VP9/Opus in fMP4) und h3 (HE-AAC) haben keinen zulässigen Helper-Plan – keine Planfenster, kein
 # Stücknachweis; sie melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE) und steht in der Meldung.
 NOPLAN = {'e3', 'h2', 'h3'}
-PICS = {'m1', 'm4', 'm5', 'm7', 'm8', 'm10', 'd2', 'd4', 'u5'}   # Beleg durch den Bildvergleich statt durch Abrufe
-MATCH = PICS | {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
+PICS = {'m1', 'm4', 'm5', 'm7', 'm8', 'm10', 'm11', 'd2', 'd4', 'u5'}   # Beleg durch den Bildvergleich statt durch Abrufe
+MATCH = PICS | {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
          'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
-SAVE = {'m1', 'm4', 'm7', 'm8', 'm10', 'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
+SAVE = {'m1', 'm4', 'm7', 'm8', 'm10', 'm11', 'a6', 'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 M_NONE = 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen'
@@ -234,7 +241,7 @@ LV.update({
 # oder jeder andere MSE-Player). Vertrag: keine DASH-Aussage – keine DASH-Ebenen-Zeile, allgemeiner Hinweis, keine Bindung,
 # kein Angebot, kein Helfer-Plan (wie g1). Die frühere Erwartung E1/unread-invisible („DASH vermutet“) setzte ein Signal
 # voraus, das es hier nicht gibt; sie war schon an der Basis 085c79d nie erfüllt.
-WEBM = {'h1', 'm1', 'm5', 'm7', 'm8', 'm10'}
+WEBM = {'h1', 'm1', 'm5', 'm7', 'm8', 'm10', 'm11'}
 INVISIBLE = {'b1', 'b2', 'c2'}
 LV.update({k: (None, M_NONE, None) for k in INVISIBLE})
 LV.update({k: ('E2/no-plan', 'DASH-Stream erkannt – nicht speicherbar', x) for k, x in {'e3': r'Manifest widersprüchlich', 'h2': r'VP9.*nur H\.264 mit AAC-LC \(MP4\) oder VP9 mit Opus \(WebM\)', 'h3': r'HE-AAC'}.items()})
@@ -290,6 +297,12 @@ class H(http.server.BaseHTTPRequestHandler):
         if name == 'start.mpd' and key == 'u3':   # S4b-8: MPD-Weiterleitung mit anderem Token
             return self.out(302, extra={'Location': '/m/u3/manifest.mpd?tok=s4a-tokenB'})
         if NEEDQ.get(key) and name.endswith('.m4s') and u.query != NEEDQ[key]: return self.out(403)
+        if m.get('rot'):
+            if name == 'manifest.mpd':
+                ROT[key] = ROT.get(key, 0) + 1
+                return self.out(200, re.sub(r's4a-token', 's4a-token%d' % ROT[key], m['mpd']).encode(), 'application/dash+xml')
+            z = re.fullmatch(r'sig=s4a-token(\d+)', u.query if not opaque else 'sig=s4a-token1')
+            if name.startswith('chunk-') and not (z and 1 <= int(z[1]) <= ROT.get(key, 0)): return self.out(403)
         if name == 'manifest.mpd':
             return self.out(200, m['mpd'].encode(), 'application/dash+xml')
         # Laufzeit wie im echten Netz (0,12 s je Stück); a2w ohne (das ganze Video in Millisekunden geladen) – beides muss gehen
@@ -504,9 +517,12 @@ with sync_playwright() as p:
             fl = helper.cmd('dl-files').split(' ')[1:]; old = files_before.split(' ')[1:]
             new = [x for x in fl if x not in old]
             check('[%s] „Ja, speichern“: genau ein Auftrag, genau eine Datei (%s)' % (sid, kind), len(journal()) == len(jobs_before) + 1 and len(new) == 1 and ('.webm' in new[0]) == (sid in WEBM), [new, [x.get('state') for x in journal()][:3]])
-            if sid in ('m7', 'm8', 'm10'):
+            if sid in ('m7', 'm8', 'm10', 'm11'):
                 srvs = {x['host'] for x in HITS[n_save:] if x['path'].startswith('/m/%s/chunk-' % sid)}
                 check('[%s] Der Helfer lädt genau von dem verglichenen Server' % sid, srvs == {OTHER}, sorted(srvs))
+            if sid in ('m7', 'm11', 'a6', 'a1'):   # Manifest: nach dem Bildvergleich gibt es Kadri mit; sonst lädt der Helfer selbst und bekommt es nur, wenn seines anders ist
+                n = sum(x['path'].endswith('.mpd') for x in HITS[n_menu:])
+                check('[%s] Der Helfer lädt das Manifest %s' % (sid, {'a1': 'wie bisher selbst', 'a6': 'einmal selbst, dann nimmt er das von Kadri'}.get(sid, 'nicht noch einmal')), n >= 1 if sid == 'a1' else n == (1 if sid == 'a6' else 0), n)
             check('[%s] Der Helfer bekommt keine Cookies und keine Anmeldung' % sid, not [x for x in HITS[n_menu:] if x['cookie'] or x['auth']])
         if sid == 'u3':
             check('[u3] Kein Stückabruf mit der Query der Anfrageadresse', not any(
@@ -524,7 +540,7 @@ with sync_playwright() as p:
         if sid == 'm2': check('[m2] Anderes Video: kein Angebot, keine Bindung', not r['offer'] and not r['bound'], it)
         # ---- S4b: Ebenen und Meldungen (hart) ----
         if sid in PICS | {'m2', 'm3', 'm9'}:   # Stand nach dem Vergleich
-            allg = diag() + '\n' + (diag_press() if sid in ('m1', 'm7', 'm10') else ''); r['anon'] = r['anon'] and not re.search(r'://|127\.0\.0|example\.org|manifest\.mpd|chunk-|init-\d|/m/|/t/|s4a-token', allg)
+            allg = diag() + '\n' + (diag_press() if sid in ('m1', 'm7', 'm10', 'm11') else ''); r['anon'] = r['anon'] and not re.search(r'://|127\.0\.0|example\.org|manifest\.mpd|chunk-|init-\d|/m/|/t/|s4a-token', allg)
             pz = re.search(r'DASH-Bildvergleich 1/1: (passt|nicht belegt: \S+) · gleiche Bilder (\d+) · andere (\d+) · ohne Aussage (\d+) · gemerkt (\d+) · gelesene Stücke (\d+) \((\d+) KB\) · Pufferkanten passend (\d+) daneben (\d+)', allg)
             print('     ' + (pz.group(0) if pz else 'KEINE BILDZEILE'))
             check('[%s] Diagnose nennt das Ergebnis des Bildvergleichs, weiter anonym' % sid, bool(pz) and r['anon'] and pz[1] == {'m2': 'nicht belegt: bild-anders', 'm3': 'nicht belegt: server', 'm9': 'nicht belegt: server'}.get(sid, 'passt') and (sid not in PICS or int(pz[2]) >= 6 and int(pz[3]) <= int(pz[2]) // 6), pz and pz.groups())
