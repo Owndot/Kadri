@@ -9,7 +9,9 @@
   //    hls.js-Vorschau: hier wird kein Schlüssel beschafft.
   // Gezeigt wird ein Bild direkt über den Dekodierer des Browsers (PeekCode); kann der es nicht, über das Element (PeekView).
   // Die Bilder liegen im Element hintereinander auf einer eigenen Zeitachse (alle 2 s eins), nie überlappend.
-  const PEEK = Object.freeze({ head: 64 << 10, headMin: 24 << 10, headMax: 512 << 10, mid: 160 << 10, sample: 2 << 20, wait: 5000, far: 12, timeout: 15000, step: 4 });
+  // Für die Lupe (und den Bildvergleich, src/063) dazu group(t, cap)/pics(g, r): alle Bilder von einem Schlüsselbild bis zum nächsten,
+  // der Reihe nach dekodiert (PeekRun) – so gibt es auch zwischen zwei Schlüsselbildern Bilder.
+  const PEEK = Object.freeze({ head: 64 << 10, headMin: 24 << 10, headMax: 512 << 10, mid: 160 << 10, sample: 2 << 20, group: 4 << 20, wait: 5000, far: 12, timeout: 15000, step: 4 });
   const peekIn = (x, a, b) => Math.min(b, Math.max(a, x));
   // erstes Bild der Spur in einem schon geprüften moof: Lage und Größe in der Datei (base = Dateistelle von d)
   function m4firstSample(d, moof, track, base, P) {
@@ -64,6 +66,129 @@
     }
     throw m4no('Fragmentkopf fehlt');
   }
+  // Alle Bilder der Spur in einem schon geprüften moof (m4moof), in Dekodierreihenfolge: Lage in d, Größe, Anzeigezeit in s
+  function m4fragSamples(d, moof, track, P, out) {
+    for (const traf of m4kids(d, moof, P)) {
+      if (traf.type !== 'traf') continue;
+      const tk = m4kids(d, traf, P), tfhd = m4get(tk, 'tfhd', true), fl = m4u32(d, tfhd.body) & 0xffffff;
+      if (m4u32(d, tfhd.body + 4) !== track.id) continue;
+      let o = tfhd.body + 8 + (fl & 2 ? 4 : 0), dur = track.trex.dur, size = track.trex.size;
+      const take = () => { if (o + 4 > tfhd.end) throw m4no('tfhd zu kurz'); o += 4; return m4u32(d, o - 4); };
+      if (fl & 8) dur = take();
+      if (fl & 0x10) size = take();
+      const tfdt = m4get(tk, 'tfdt', true);
+      let dts = m4ver(d, tfdt, 1) ? m4u64(d, tfdt.body + 4) : m4u32(d, tfdt.body + 4);
+      for (const run of tk) {
+        if (run.type !== 'trun') continue;
+        const tf = m4u32(d, run.body) & 0xffffff, n = m4u32(d, run.body + 4);
+        let at = moof.start + m4i32(d, run.body + 8), p = run.body + 12 + (tf & 4 ? 4 : 0);
+        for (let i = 0; i < n; i++) {
+          let ds = dur, sz = size, cto = 0;
+          if (tf & 0x100) { ds = m4u32(d, p); p += 4; }
+          if (tf & 0x200) { sz = m4u32(d, p); p += 4; }
+          if (tf & 0x400) p += 4;
+          if (tf & 0x800) { cto = m4i32(d, p); p += 4; }
+          out.push({ off: at, size: sz, t: (dts + cto) / track.scale });
+          at += sz; dts += ds;
+        }
+      }
+    }
+    return out;
+  }
+  // Ganze Fragmente (moof + mdat) → [{ t, key, d }] der Bildspur; jedes Fragment vorher geprüft wie beim Abspielen
+  function m4groupPics(d, tracks, track) {
+    const P = { boxes: 0, samples: 0 }, list = [];
+    for (let o = 0; o + 8 <= d.length;) {
+      const b = m4box(d, o, d.length);
+      if (M4_FRAG_TOP.indexOf(b.type) < 0 || b.type === 'mdat') { if (b.type === 'mfra' && list.length) break; throw m4no('unerwartete Box im Fragmentteil'); }
+      if (b.type !== 'moof') { o = b.end; continue; }
+      const m = m4box(d, b.end, d.length);
+      if (m.type !== 'mdat') throw m4no('mdat folgt nicht auf moof');
+      m4moof(d, b, m, tracks, P);
+      m4fragSamples(d, b, track, P, []).forEach((x) => { if (x.size) list.push({ t: x.t, key: !list.length, d: d.subarray(x.off, x.off + x.size) }); });
+      o = m.end;
+    }
+    return list;
+  }
+  // Zeiten so verschieben, dass das früheste Bild bei a liegt (Beginn der Gruppe laut Verzeichnis)
+  function peekAlign(list, a) {
+    let min = Infinity;
+    for (const x of list) min = Math.min(min, x.t);
+    for (const x of list) x.t += a - min;
+    return list;
+  }
+  // ---------- WebM-Stücke (DASH): Blöcke der Bildspur ----------
+  // Kopf eines Elements: { id, body, end } – end −1: unbekannte Größe; null: hier fehlen noch Bytes
+  function wmHead(d, p) {
+    const n = p < d.length ? Math.clz32(d[p]) - 23 : 0;
+    if (!n) return null;
+    if (n > 4) throw m4no('WebM: ungültiger Elementkopf');
+    const q = p + n, m = q < d.length ? Math.clz32(d[q]) - 23 : 0;
+    if (!m || q + m > d.length) return null;
+    if (m > 8) throw m4no('WebM: ungültiger Elementkopf');
+    let id = 0, v = d[q] - (1 << (8 - m)), ones = v === (1 << (8 - m)) - 1;
+    for (let i = p; i < q; i++) id = id * 256 + d[i];
+    for (let i = q + 1; i < q + m; i++) { v = v * 256 + d[i]; ones = ones && d[i] === 255; }
+    if (!ones && !Number.isSafeInteger(v)) throw m4no('WebM: Zahlenbereich');
+    return { id: id, body: q + m, end: ones ? -1 : q + m + v };
+  }
+  const vp9Key = (x) => x.length > 4 && (x[0] & 0xcc) === 0x80 && x[1] === 0x49 && x[2] === 0x83 && x[3] === 0x42;
+  // Bilder der Spur video, der Reihe nach: each({ t (s), d, raw, rel, end }) – false beendet. Ergebnis: 0 = fertig, sonst so viele Bytes
+  // braucht das nächste Element von d. Verschlüsselte Blöcke und Lacing gibt es hier nicht (Ablehnung).
+  function wmPics(d, video, each) {
+    let stamp = 0;
+    for (let p = 0, n = 0; p < d.length;) {
+      const h = wmHead(d, p);
+      if (!h) return d.length + 16;
+      if (++n > 100000) throw m4no('WebM: zu viele Elemente', 'limit');
+      if (h.id === 0x1f43b675) { p = h.body; continue; }   // Cluster: seine Kinder folgen direkt
+      if (h.end < 0) throw m4no('WebM: unbestimmte Größe');
+      if (h.id === 0xaf) throw m4no('verschlüsselt', 'encrypted');
+      if (h.id === 0xe7 || h.id === 0xa3 || h.id === 0xa0) {
+        if (h.end > d.length) return h.end;
+        let b = h;
+        if (h.id === 0xe7) stamp = wmUInt(d, h);
+        else {
+          if (h.id === 0xa0) { b = null; for (let q = h.body; q < h.end && !b;) { const c = wmHead(d, q); if (!c || c.end < 0 || c.end > h.end) throw m4no('WebM: Blockgruppe'); if (c.id === 0xa1) b = c; q = c.end; } }
+          if (b && b.end - b.body > 4 && d[b.body] === 128 + video) {
+            if (d[b.body + 3] & 6) throw m4no('WebM: ungültiger Block');
+            const dt = m4u16(d, b.body + 1);
+            if (each({ t: (stamp + (dt >= 32768 ? dt - 65536 : dt)) / 1000, d: d.subarray(b.body + 4, b.end), end: h.end }) === false) return 0;
+          }
+        }
+      }
+      p = h.end;
+    }
+    return 0;
+  }
+  // Ein VP9-Bild als eigener Cluster an der Stelle 2·n (für das Anzeige-Element)
+  const wmPicAt = (video, pic) => (n) => {
+    const ms = 2000 * n, k = 4 + pic.length, len = 6 + 5 + k, u = (x) => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255];
+    return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255, 0xe7, 0x84].concat(u(ms), [0xa3, 0x10 | k >>> 24 & 15, k >>> 16 & 255, k >>> 8 & 255, k & 255, 128 + video, 0, 0, 0x80])), pic]);
+  };
+  // Init-Stück eines DASH-WebM: genau eine VP9-Bildspur, ohne Verschlüsselung oder Kompression → { video, init }
+  function wmDashInit(d) {
+    const e = wmHead(d, 0);
+    if (!e || e.id !== 0x1a45dfa3 || e.end < 0 || e.end > d.length) throw m4no('WebM: Kopf unvollständig', 'codec');
+    const s = wmHead(d, e.end);
+    if (!s || s.id !== 0x18538067) throw m4no('WebM: kein Segment', 'codec');
+    let info = null, tracks = null;
+    for (let p = s.body; p < d.length;) {
+      const h = wmHead(d, p);
+      if (!h || h.end < 0 || h.end > d.length || h.id === 0x1f43b675) break;
+      if (h.id === 0x1549a966) info = { start: p, body: h.body, end: h.end };
+      if (h.id === 0x1654ae6b) { if (tracks) throw m4no('WebM: doppelte Spurliste'); tracks = { start: p, body: h.body, end: h.end }; }
+      p = h.end;
+    }
+    if (!info || !tracks) throw m4no('WebM: Kopf unvollständig', 'codec');
+    const scale = wmOne(wmKids(d, info), 0x2ad7b1, false), T = wmKids(d, tracks, 4);
+    if (scale && wmUInt(d, scale) !== 1000000) throw m4no('WebM: Zeitbasis');
+    if (T.length !== 1 || T[0].id !== 0xae) throw m4no('WebM: genau eine Spur erwartet');
+    const t = wmKids(d, T[0]), num = wmUInt(d, wmOne(t, 0xd7));
+    if (t.some((b) => b.id === 0x6d80)) throw m4no('verschlüsselt', 'encrypted');
+    if (!num || num >= 127 || wmUInt(d, wmOne(t, 0x83)) !== 1 || wmText(d, wmOne(t, 0x86)) !== 'V_VP9') throw m4no('WebM: keine VP9-Bildspur', 'codec');
+    return { video: num, type: 'video/webm; codecs="vp9"', init: m4concat([d.subarray(0, e.end), new Uint8Array([0x18, 0x53, 0x80, 0x67, 0xff]), d.subarray(info.start, info.end), d.subarray(tracks.start, tracks.end)]) };
+  }
   // → Medienfragment mit genau diesem Bild an der Stelle 2·n
   const peekPic = (id, scale, pic) => (n) => m4frag(n + 1, { parts: [{ t: { id: id, dshift: 0, s: { dur: [scale], size: [pic.length], sync: [1], cto: [0], dts: [2 * n * scale], off: [0] } }, a: 0, b: 1 }] },
     [{ lo: 0, hi: pic.length, d: pic }]);
@@ -83,13 +208,52 @@
       }
       const T = c.peek.track, S = T.s;
       if (!S) return null;
-      if (!this.keys) { this.keys = []; for (let i = 0; i < S.count; i++) if (S.sync[i] && S.size[i]) this.keys.push(i); }
-      const K = this.keys, at = (i) => (S.dts[K[i]] + S.cto[K[i]] + T.shift) / T.scale;
+      const K = this.keyList(), at = (i) => (S.dts[K[i]] + S.cto[K[i]] + T.shift) / T.scale;
       if (!K.length) return null;
-      let lo = 0, hi = K.length - 1;
-      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (at(m) <= t) lo = m; else hi = m - 1; }
+      let lo = this.keyBefore(t);
       if (lo + 1 < K.length && Math.abs(at(lo + 1) - t) < Math.abs(at(lo) - t)) lo++;
       return Math.abs(at(lo) - t) <= PEEK.far ? { id: 'k' + K[lo], t: Math.max(0, at(lo)), off: S.off[K[lo]], size: S.size[K[lo]] } : null;
+    }
+    keyList() {
+      const S = this.c.peek.track.s;
+      if (!this.keys) { this.keys = []; for (let i = 0; i < S.count; i++) if (S.sync[i] && S.size[i]) this.keys.push(i); }
+      return this.keys;
+    }
+    keyBefore(t) {   // Platz des letzten Schlüsselbilds bis t (progressive MP4)
+      const T = this.c.peek.track, S = T.s, K = this.keyList();
+      let lo = 0, hi = K.length - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if ((S.dts[K[m]] + S.cto[K[m]] + T.shift) / T.scale <= t) lo = m; else hi = m - 1; }
+      return lo;
+    }
+    // Bildgruppe um t: vom Schlüsselbild davor bis zum nächsten – höchstens cap Bytes; passt sie nicht hinein, endet sie früher (b),
+    // reicht das nicht bis t: null. Ohne Abruf.
+    group(t, cap) {
+      const c = this.c, L = c.dead ? null : c.info.fragmented ? c.frags : c.segs;
+      if (!L || !L.length) return null;
+      if (c.info.fragmented || c.info.webm) {
+        const i = c.keyIndex(t), s = L[i], n = L[i + 1], lo = c.info.webm ? s.lo : s.off, hi = c.info.webm ? s.hi : s.end;
+        return hi - lo <= cap && t >= s.t - 0.1 && t - s.t < 30 ? { id: 'g' + lo, a: s.t, b: n ? n.t : c.duration, lo: lo, hi: hi } : null;
+      }
+      const T = c.peek.track, S = T.s, K = S ? this.keyList() : [];
+      if (!K.length) return null;
+      const k = this.keyBefore(t), i0 = K[k], i1 = k + 1 < K.length ? K[k + 1] : S.count, at = (i) => (S.dts[i] + S.cto[i] + T.shift) / T.scale;
+      let lo = S.off[i0], hi = lo + S.size[i0], e = i0 + 1;
+      for (; e < i1; e++) { const a = Math.min(lo, S.off[e]), z = Math.max(hi, S.off[e] + S.size[e]); if (z - a > cap) break; lo = a; hi = z; }
+      const b = e < i1 ? (S.dts[e] + T.shift) / T.scale : k + 1 < K.length ? at(i1) : c.duration;
+      return hi - lo <= cap && t < b + 0.1 ? { id: 'g' + i0 + '-' + e, a: Math.max(0, at(i0)), b: b, lo: lo, hi: hi, i0: i0, i1: e } : null;
+    }
+    // Bytes der Gruppe lesen → { cfg, list: [{ t, key, d }] in Dekodierreihenfolge }
+    async pics(g, r) {
+      const c = this.c, ep = r.epoch, T = c.peek.track, cfg = peekConfig({ type: c.peek.type, init: c.peek.init }), parts = [];
+      if (!cfg) throw m4no('Codec nicht direkt dekodierbar', 'codec');
+      for (let o = g.lo; o < g.hi; o += MP4C.range) parts.push(await r.range(o, Math.min(g.hi, o + MP4C.range), ep));
+      const d = parts.length === 1 ? parts[0] : m4concat(parts);
+      if (d.length !== g.hi - g.lo) throw m4no('Gruppe abgeschnitten');
+      if (c.info.webm) { const list = []; wmPics(d, c.info.video, (x) => { list.push({ t: x.t, key: !list.length, d: x.d }); }); if (!list.length || !vp9Key(list[0].d)) throw m4no('WebM: VP9-Schlüsselbild fehlt'); return { cfg: cfg, list: list }; }
+      if (g.i0 === undefined) return { cfg: cfg, list: peekAlign(m4groupPics(d, c.tracks, T), g.a) };
+      const S = T.s, list = [];
+      for (let i = g.i0; i < g.i1; i++) if (S.size[i]) list.push({ t: (S.dts[i] + S.cto[i] + T.shift) / T.scale, key: i === g.i0, d: d.subarray(S.off[i] - g.lo, S.off[i] - g.lo + S.size[i]) });
+      return { cfg: cfg, list: list };
     }
     // Eigener Abrufzustand über demselben Controller: Endadresse, Prüfwerte und Betriebsart stehen fest und werden nur gelesen
     reader() {
@@ -170,8 +334,8 @@
     if (!(W > 0 && W <= 8192 && H > 0 && H <= 8192)) throw m4no('Bildgröße ungültig');
     return [W, H];
   }
-  // Ein Bild (PES-Paket) → { pts, nals } wenn es ein Schlüsselbild ist; SPS/PPS werden in S gemerkt
-  function tsPicture(parts, S) {
+  // Ein Bild (PES-Paket) → { pts, nals } wenn es ein Schlüsselbild ist (all: jedes Bild, key sagt es dazu); SPS/PPS werden in S gemerkt
+  function tsPicture(parts, S, all) {
     const d = parts.length === 1 ? parts[0] : m4concat(parts);
     if (d.length < 14 || d[0] || d[1] || d[2] !== 1 || (d[3] & 0xf0) !== 0xe0) return null;
     const pts = d[7] & 0x80 ? (d[9] & 14) * 536870912 + d[10] * 4194304 + (d[11] & 254) * 16384 + d[12] * 128 + (d[13] & 254) / 2 : -1;
@@ -185,18 +349,21 @@
       if (t === 7) sps.push(n.slice()); else if (t === 8) pps.push(n.slice());
       else if (t === 5) { key = 1; nals.push(n); }
       else if (t === 1) {   // Bild ohne IDR-Kennung: nur, wenn es ganz aus I-Abschnitten besteht
-        try { const r = h264Bits(n.subarray(0, 24), 1); r.ue(); const s = r.ue() % 5; if (s !== 2 && s !== 4) return false; } catch (e) { return false; }
-        key = 1; nals.push(n);
+        let intra = false;
+        try { const r = h264Bits(n.subarray(0, 24), 1); r.ue(); const s = r.ue() % 5; intra = s === 2 || s === 4; } catch (e) {}
+        if (!intra && !all) return false;
+        key = intra && (key || !nals.length) ? 1 : 0; nals.push(n);
       }
       return true;
     };
     for (let i = 9 + d[8]; i + 3 < d.length; i++) if (d[i + 2] === 1 && !d[i] && !d[i + 1]) { if (!take(i)) return null; a = i + 3; i += 2; }
     if (!take(d.length)) return null;
     if (sps.length) S.sps = sps; if (pps.length) S.pps = pps;
-    return key && S.sps && S.pps ? { pts: pts, nals: nals } : null;
+    return (key || all && nals.length) && S.sps && S.pps ? { pts: pts, nals: nals, key: !!key } : null;
   }
   // S: { pmt, pid, sps, pps, first } – über mehrere Lesevorgänge desselben Stücks. whole: d reicht bis zum Ende des Stücks
-  function tsKeyPicture(d, S, whole) {
+  // each: statt des ersten Schlüsselbilds jedes Bild der Reihe nach (für die Lupe)
+  function tsKeyPicture(d, S, whole, each) {
     let o = tsSync(d), cur = null;
     if (o < 0) throw m4no('kein MPEG-TS', 'codec');
     for (; o + 188 <= d.length; o += 188) {
@@ -212,11 +379,12 @@
         if (S.pid === undefined) throw m4no('kein H.264 im Stück', 'codec');
       } else if (pid === S.pid) {
         if (d[o + 3] & 0xc0) throw m4no('verschlüsselt', 'encrypted');
-        if (start) { const k = cur && tsPicture(cur, S); if (k) return Object.assign(k, { end: o }); cur = []; }
+        if (start) { const k = cur && tsPicture(cur, S, !!each); if (k && each) each(k); else if (k) return Object.assign(k, { end: o }); cur = []; }
         if (cur) cur.push(d.subarray(b, end));
       }
     }
-    const k = whole && cur ? tsPicture(cur, S) : null;
+    const k = whole && cur ? tsPicture(cur, S, !!each) : null;
+    if (each) { if (k) each(k); return null; }
     return k && Object.assign(k, { end: d.length });
   }
   // Initialisierung für ein einzelnes H.264-Bild (Annex B → avcC, eine Bildspur, Zeitbasis 1000)
@@ -234,6 +402,9 @@
     return { type: 'video/mp4; codecs="avc1.' + m4hex(sp[1]) + m4hex(sp[2]) + m4hex(sp[3]) + '"',
       init: m4concat([W.box('ftyp', txt('iso6'), be([32, 0]), txt('iso6isomavc1')), W.box('moov', mvhd, trak, W.box('mvex', W.box('trex', be([32, 0], [32, 1], [32, 1], [32, 0], [32, 0], [32, 0]))))]) };
   }
+
+  // NAL-Einheiten eines Bildes als MP4-Probe (Länge + NAL)
+  const h264Sample = (nals) => m4concat(nals.map((n) => { const x = new Uint8Array(4 + n.length), l = n.length; x[0] = l >>> 24; x[1] = l >>> 16; x[2] = l >>> 8; x[3] = l; x.set(n, 4); return x; }));
 
   class HlsPeek {
     // o: { frags (hls.js-Stückliste einer abgeschlossenen Liste), rate (Bit/s, 0 = unbekannt), allowed(url), session }
@@ -270,20 +441,21 @@
         let late = false;
         const tm = setTimeout(() => { late = true; ac.abort(); }, PEEK.timeout);
         try {
-          const init = { method: 'GET', mode: 'cors', signal: ac.signal, headers: this.whole ? {} : { Range: 'bytes=' + lo + '-' + (hi - 1) } };
+          const all = lo === 0 && hi >= 2 ** 40;   // das ganze Stück: wie der Player der Seite, ohne Teilbereich
+          const init = { method: 'GET', mode: 'cors', signal: ac.signal, headers: this.whole || all ? {} : { Range: 'bytes=' + lo + '-' + (hi - 1) } };
           const q = hlsRequest(this.o.session, u, init, false, true), res = await (typeof q.then === 'function' ? q.then(f) : f(q));
           if (res.status === 416) return { d: new Uint8Array(0), total: lo };
           if (res.status !== 206 && res.status !== 200) throw m4no('HTTP ' + res.status, res.status >= 500 || res.status === 408 || res.status === 429 ? 'transient' : 'access');
           // Server ohne Teilbereiche hinter dem Hintergrundleser: der gibt dann nur den Kopf weiter – ganzes Stück lesen
-          if (res.status === 200 && res.type === 'default' && !this.whole) { this.whole = true; k--; continue; }
+          if (res.status === 200 && res.type === 'default' && !this.whole && !all) { this.whole = true; k--; continue; }
           const cr = /^bytes (\d+)-(\d+)\/(\d+|\*)$/.exec((res.headers.get('Content-Range') || '').trim()), skip = res.status === 200 ? lo : 0;
           if (res.status === 206 && cr && +cr[1] !== lo) throw m4no('Content-Range passt nicht zur Anfrage', 'range');
           if (skip > PEEK.sample) throw m4no('Server liefert keine Teilbereiche', 'range');
-          if (res.status === 200) this.plain = true;   // ohne Teilbereiche kostet ein Bild aus der Mitte das halbe Stück: nicht im Hintergrund
+          if (res.status === 200 && !all) this.plain = true;   // ohne Teilbereiche kostet ein Bild aus der Mitte das halbe Stück: nicht im Hintergrund
           const total = cr && cr[3] !== '*' ? +cr[3] : res.status === 200 && +(res.headers.get('Content-Length') || 0) || 0;
           const rd = res.body.getReader(), parts = [];
           let n = 0;
-          while (n < skip + hi - lo) { const x = await rd.read(); if (x.done) break; parts.push(x.value); n += x.value.length; r.read += x.value.length; }
+          while (n < skip + hi - lo) { const x = await rd.read(); if (x.done) break; parts.push(x.value); n += x.value.length; r.read += x.value.length; if (n > skip + (all ? PEEK.group : hi - lo) && all) { rd.cancel().catch(() => {}); throw m4no('Stück zu groß', 'limit'); } }
           rd.cancel().catch(() => {});
           if (r.dead || this.dead) throw m4abort();
           return { d: m4concat(parts).subarray(skip, skip + hi - lo), total: total };
@@ -297,15 +469,16 @@
     span(f) { const b = f.byteRange || []; return b.length === 2 ? [f.byteRangeStartOffset, f.byteRangeEndOffset] : [0, 2 ** 40]; }
     async load(k, r) {
       const f = this.L[k.i], b = this.span(f);
-      const out = f.initSegment ? await this.fmp4(f, b, r) : k.j ? await this.middle(k, f, b, r) : await this.start(k, f, b, r);
+      const out = f.webm ? await this.webm(f, b, r) : f.initSegment ? await this.fmp4(f, b, r) : k.j ? await this.middle(k, f, b, r) : await this.start(k, f, b, r);
       out.size = r.read; this.good++;
       return out;
     }
-    async fmp4(f, b, r) {
+    async initOf(f, r) {   // Initialisierung eines Stücks (einmal je Adresse gelesen)
       const s = f.initSegment, sb = this.span(s), id = s.url + '|' + sb[0];
       let I = this.inits.get(id);
       if (!I) {
         const x = await this.read(s.url, sb[0], Math.min(sb[1], sb[0] + (1 << 20)), r), d = x.d, P = { boxes: 0, samples: 0 };
+        if (f.webm) { this.inits.set(id, I = wmDashInit(d)); return I; }
         let mv = null;
         for (let o = 0; o + 8 <= d.length && !mv; ) { const h = m4top(d, o, 0, d.length); if (h.type === 'moov') mv = h; o = h.end; }
         if (!mv) throw m4no('Filmkopf (moov) fehlt');
@@ -314,11 +487,60 @@
         I = { T: T, tracks: new Map(info.sel.map((t) => [t.id, t])), type: 'video/mp4; codecs="' + T.codec + '"', init: m4init(md, Object.assign({}, info, { sel: [T] })) };
         this.inits.set(id, I);
       }
+      return I;
+    }
+    async webm(f, b, r) {   // Anfang des Stücks: der erste Block ist ein VP9-Schlüsselbild
+      const I = await this.initOf(f, r);
+      let d = new Uint8Array(0);
+      for (let hi = this.head.n; ;) {
+        const x = await this.read(f.url, b[0] + d.length, Math.min(b[1], b[0] + hi), r);
+        d = d.length ? m4concat([d, x.d]) : x.d;
+        let hit = null;
+        const need = wmPics(d, I.video, (y) => { hit = y; return false; });
+        if (hit) {
+          if (!vp9Key(hit.d)) throw m4no('WebM: VP9-Schlüsselbild fehlt');
+          this.head.saw(hit.end);
+          const raw = hit.d.slice();
+          return { type: I.type, init: I.init, pic: wmPicAt(I.video, raw), raw: raw, t: f.start };
+        }
+        if (need <= d.length || need > PEEK.sample || !x.d.length) throw m4no('WebM: kein Bild am Anfang des Stücks');
+        hi = need;
+      }
+    }
+    group(t, cap) {
+      const L = this.L;
+      if (this.dead || !L.length) return null;
+      let i = 0, hi = L.length - 1;
+      while (i < hi) { const m = (i + hi + 1) >> 1; if (L[m].start <= t + 0.001) i = m; else hi = m - 1; }
+      const f = L[i], b = this.span(f), x = this.info.get(i), n = b[1] < 2 ** 40 ? b[1] - b[0] : x && x.total || f.size || (this.o.rate || 1e6) * f.duration / 8;
+      return n <= cap && t <= f.start + f.duration + 0.1 ? { id: 'g' + i, a: f.start, b: f.start + f.duration, i: i } : null;
+    }
+    async pics(g, r) {   // das ganze Stück → alle Bilder (Dekodierreihenfolge)
+      const f = this.L[g.i], b = this.span(f), I = f.initSegment ? await this.initOf(f, r) : null, x = await this.read(f.url, b[0], b[1], r), list = [];
+      f.size = x.d.length;
+      if (I && f.webm) { wmPics(x.d, I.video, (y) => { if (list.length || vp9Key(y.d)) list.push({ t: y.t, key: !list.length, d: y.d }); }); }
+      else if (I) list.push(...m4groupPics(x.d, I.tracks, I.T));
+      else {
+        const S = {};
+        tsKeyPicture(x.d, S, true, (p) => { if (!list.length && !p.key) return; list.push({ t: p.pts >= 0 && S.first >= 0 ? (p.pts - S.first) / 90000 : list.length ? list[list.length - 1].t + 0.001 : 0, key: !list.length, d: h264Sample(p.nals) }); });
+        if (!list.length) throw m4no('kein Schlüsselbild im Stück', 'codec');
+        for (const y of list) y.t += f.start;
+        const it = h264Init(S), cfg = peekConfig(it);
+        if (!cfg) throw m4no('Codec nicht direkt dekodierbar', 'codec');
+        return { cfg: cfg, list: list };
+      }
+      const cfg = peekConfig({ type: I.type, init: I.init });
+      if (!cfg || !list.length) throw m4no('Codec nicht direkt dekodierbar', 'codec');
+      if (f.shift === undefined) peekAlign(list, f.start); else for (const y of list) y.t += f.shift;   // (DASH: genaue Zeitachse aus dem Manifest)
+      return { cfg: cfg, list: list };
+    }
+    async fmp4(f, b, r) {
+      const I = await this.initOf(f, r);
       const pic = await peekFragment(async (lo, hi) => (await this.read(f.url, lo, hi, r)).d, { off: b[0], end: b[1] }, I.tracks, I.T, this.head);
       return { type: I.type, init: I.init, pic: peekPic(I.T.id, I.T.scale, pic), raw: pic, t: f.start };
     }
     item(S, k, t) {   // S: SPS/PPS; ein Bild als MP4-Probe (Länge + NAL)
-      const pic = m4concat(k.nals.map((n) => { const x = new Uint8Array(4 + n.length), l = n.length; x[0] = l >>> 24; x[1] = l >>> 16; x[2] = l >>> 8; x[3] = l; x.set(n, 4); return x; }));
+      const pic = h264Sample(k.nals);
       const sig = S.sps.concat(S.pps).map((x) => x.join()).join('|');
       if (!this.last || this.last.sig !== sig) this.last = Object.assign({ sig: sig }, h264Init(S));   // (gleiche Kennwerte: dieselbe Initialisierung)
       return { type: this.last.type, init: this.last.init, pic: peekPic(1, 1000, pic), raw: pic, t: t };
@@ -409,6 +631,38 @@
       } catch (e) { this.close(); return null; } finally { clearTimeout(tm); }
     }
     close() { this.dead = true; this.fail(); try { if (this.d && this.d.state !== 'closed') this.d.close(); } catch (e) {} this.d = null; }
+  }
+
+  // ---------- Eine Bildgruppe der Reihe nach dekodieren (Lupe, Bildvergleich) ----------
+  class PeekRun {
+    constructor() { this.d = null; this.dead = false; }
+    static can() { return typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function'; }
+    // x: { cfg, list } aus pics() · see(bild, zeit) sieht jedes Bild in Anzeigereihenfolge (das Bild gilt nur während des Aufrufs);
+    // false: genug. → true, wenn die Gruppe ohne Fehler durchlief
+    async run(x, see) {
+      let bad = false, stop = false, tm = 0;
+      const n = x.list.length;
+      if (!n || this.dead) return false;
+      try {
+        // Kleine Bilder ohne Dekodier-Baustein (den braucht der Film), große zuerst mit
+        const soft = x.list.reduce((a, y) => a + y.d.length, 0) / n < 15000, L = soft ? ['prefer-software', 'no-preference'] : ['no-preference', 'prefer-software'];
+        let q = null;
+        for (const h of L) { const y = Object.assign({ hardwareAcceleration: h }, x.cfg); if ((await VideoDecoder.isConfigSupported(y)).supported) { q = y; break; } }
+        if (!q || this.dead) return false;
+        const lost = new Promise((res) => { this.quit = res; });
+        this.d = new VideoDecoder({ output: (f) => { try { if (!stop && !this.dead && see(f, f.timestamp / 1e6) === false) stop = true; } catch (e) { bad = true; } finally { f.close(); } }, error: () => { bad = true; this.quit(); } });
+        this.d.configure(q);
+        const end = performance.now() + 12000;
+        for (const y of x.list) {
+          while (this.d && !this.dead && !bad && !stop && this.d.decodeQueueSize > 8) { if (performance.now() > end) { bad = true; break; } await new Promise((r) => setTimeout(r, 4)); }
+          if (stop || bad || this.dead) break;
+          this.d.decode(new EncodedVideoChunk({ type: y.key ? 'key' : 'delta', timestamp: Math.round(y.t * 1e6), data: y.d }));
+        }
+        if (!stop && !bad && !this.dead) await Promise.race([this.d.flush().catch(() => { bad = !stop; }), lost, new Promise((r) => { tm = setTimeout(() => { bad = true; r(); }, 6000); })]);
+        return !bad && !this.dead;
+      } catch (e) { return false; } finally { clearTimeout(tm); this.close(true); }
+    }
+    close(done) { if (!done) this.dead = true; const d = this.d; this.d = null; try { if (d && d.state !== 'closed') d.close(); } catch (e) {} if (this.quit) this.quit(); }
   }
 
   // ---------- Anzeige: ein stummes Element, ein Bild nach dem anderen ----------

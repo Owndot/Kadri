@@ -876,7 +876,8 @@
         by.set(key, x);
       }
       // nominal: nur eine feste Stückdauer genannt – die wirklichen Schnitte dürfen davon etwas abweichen (Ton: ganze Rahmen)
-      return { kind: kind, first: r.first, count: r.count, starts: x.starts, ends: x.ends, nominal: r.tl === null };
+      // shift: Zeitstempel in der Datei + shift = Filmzeit
+      return { kind: kind, first: r.first, count: r.count, starts: x.starts, ends: x.ends, nominal: r.tl === null, shift: base - pto / ts };
     });
     return { reps: reps, duration: Number(m.periods[0].effDur) / Number(DFP_SCALE), from: base };
   }

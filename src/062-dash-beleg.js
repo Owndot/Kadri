@@ -11,8 +11,8 @@
   //     jetzigen Puffer
   //  5. kein anderes laufendes Video der Seite, kein DRM am Element
   // Nicht erkennbar bleibt ein fremdes Video mit gleicher Länge UND gleichem Raster, dessen Stücke im selben Takt laden; darum
-  // fragt Kadri vor dem Speichern nach. Keine Abrufe, keine Eingriffe in die Seite, nichts verlässt das Fenster.
-  const DASH_PROOF = Object.freeze({ EDGES: 3, RUN: 3, TOL: 0.07, TOL_NOMINAL: 0.15, TOL_LAST: 0.25, DUR: 0.5, SETTLE: 20, KEEP: 160, TICK: 25, FAST: 60000, ENOUGH: 24 });
+  // fragt Kadri vor dem Speichern nach. (Seiten, die jede Adresse umschreiben: statt 1 und 2 der Bildvergleich, src/129.) Keine Abrufe, keine Eingriffe in die Seite, nichts verlässt das Fenster.
+  const DASH_PROOF = Object.freeze({ EDGES: 3, RUN: 3, TOL: 0.07, TOL_NOMINAL: 0.15, TOL_LAST: 0.25, DUR: 0.5, SETTLE: 20, KEEP: 160, TICK: 25, FAST: 60000, ENOUGH: 24, CHANCE: 1e-3 });
   const dashProofRec = new WeakMap();   // Video → { gen, prev: [[Beginn, Ende, seit]], edges: [{ e, t }] }
   const dashProofEl = new WeakSet();
   const dashRanges = (v) => { const out = []; try { const b = v.buffered; for (let i = 0; i < b.length && i < 32; i++) out.push([b.start(i), b.end(i)]); } catch (e) {} return out; };
@@ -47,7 +47,7 @@
   function dashProofWatch(v) {
     if (!v || dashProofEl.has(v)) return;
     dashProofEl.add(v);
-    const see = () => { try { dashProofSample(v); } catch (e) {} };
+    const see = (e) => { try { dashProofSample(v); if (e && e.type === 'timeupdate' && typeof dashPicNote === 'function') dashPicNote(v); } catch (x) {} };   // (Bilder für den Vergleich: src/129)
     try { ['progress', 'timeupdate', 'durationchange', 'canplay', 'playing', 'pause'].forEach((ty) => v.addEventListener(ty, see, false)); } catch (e) {}
   }
   // Läuft neben diesem Video noch eines der Seite? (Kadris eigene Videos zählen nicht)
@@ -104,28 +104,52 @@
     if (!here) return no('zu-wenig', n, off);
     return { ok: true, reason: 'puffer-passt', n: n, off: off };
   }
-  // Nur für die Diagnose (src/280), entscheidet nichts: Passen Länge und Pufferkanten auch ohne wiedererkannte Abrufe zu diesem Manifest?
-  // Manche Player schreiben jede Stückadresse um – dann gibt es nie einen Treffer. chance: Anteil der Zeitachse, auf dem eine Kante
-  // rein zufällig läge (in Prozent). Nur Zahlen.
+  // Länge und Pufferkanten ganz ohne wiedererkannte Abrufe betrachtet: Manche Player schreiben jede Stückadresse um – dann gibt es nie
+  // einen Treffer. chance: Anteil der Zeitachse, auf dem eine Kante rein zufällig läge (0…1). Reine Rechnung.
+  function dashProofFit(edges, dur, ranges, T) {
+      const ends = { video: new Map(), audio: new Map() }, out = { dur: dur - (T.from + T.duration), edges: 0, video: 0, audio: 0, hit: 0, here: false, chance: 0 };
+      T.reps.forEach((x) => { if (x) for (let i = 0; i < x.count; i++) ends[x.kind].set(x.ends[i].toFixed(3), [x.ends[i], i === x.count - 1 ? DASH_PROOF.TOL_LAST : x.nominal ? DASH_PROOF.TOL_NOMINAL : DASH_PROOF.TOL]); });
+      const V = Array.from(ends.video.values()), A = Array.from(ends.audio.values()), on = (L, e) => L.some((x) => Math.abs(x[0] - e) <= x[1]), seen = new Set();
+      edges.forEach((g) => {
+        const k = g.e.toFixed(1), a = on(V, g.e), b = on(A, g.e);
+        if ((a || b) && ranges.some((q) => q[0] <= g.e && g.e <= q[1] + 0.002)) out.here = true;
+        if (seen.has(k)) return;
+        seen.add(k); out.edges++;
+        if (a) out.video++;
+        if (b) out.audio++;
+        if (a || b) out.hit++;
+      });
+      let sum = 0, to = -1;
+      V.concat(A).sort((a, b) => a[0] - b[0]).forEach((x) => { const s = Math.max(to, x[0] - x[1]), e = x[0] + x[1]; if (e > s) { sum += e - s; to = e; } });
+      out.chance = Math.min(1, sum / T.duration);
+      return out;
+  }
+  // Nur für die Diagnose (src/280): dieselben Zahlen, entscheidet selbst nichts. chance in Prozent
   function dashProofView(v, info) {
     try {
       const r = dashProofRec.get(v), T = info && info.dashTimes;
       if (!r || !T || !Array.isArray(T.reps) || !(v.duration > 0) || !isFinite(v.duration)) return null;
-      const ends = { video: new Map(), audio: new Map() }, out = { dur: v.duration - (T.from + T.duration), edges: 0, video: 0, audio: 0, chance: 0 };
-      T.reps.forEach((x) => { if (x) for (let i = 0; i < x.count; i++) ends[x.kind].set(x.ends[i].toFixed(3), [x.ends[i], i === x.count - 1 ? DASH_PROOF.TOL_LAST : x.nominal ? DASH_PROOF.TOL_NOMINAL : DASH_PROOF.TOL]); });
-      const V = Array.from(ends.video.values()), A = Array.from(ends.audio.values()), on = (L, e) => L.some((x) => Math.abs(x[0] - e) <= x[1]), seen = new Set();
-      r.edges.forEach((g) => {
-        const k = g.e.toFixed(1);
-        if (seen.has(k)) return;
-        seen.add(k); out.edges++;
-        if (on(V, g.e)) out.video++;
-        if (on(A, g.e)) out.audio++;
-      });
-      let sum = 0, to = -1;
-      V.concat(A).sort((a, b) => a[0] - b[0]).forEach((x) => { const s = Math.max(to, x[0] - x[1]), e = x[0] + x[1]; if (e > s) { sum += e - s; to = e; } });
-      out.chance = Math.min(100, Math.round(100 * sum / T.duration));
-      return out;
+      const f = dashProofFit(r.edges, v.duration, dashRanges(v), T);
+      return { dur: f.dur, edges: f.edges, video: f.video, audio: f.audio, chance: Math.round(100 * f.chance) };
     } catch (e) { return null; }
+  }
+  // Ein Teil des Belegs für Seiten, die jede Adresse umschreiben (src/129, dazu der Bildvergleich): Länge ± 0,5 s, mindestens drei
+  // verschiedene Kanten auf Stückenden, höchstens jede fünfte daneben, durch Zufall nicht erklärbar, eine davon noch im Puffer
+  function dashProofEdges(v, info) {
+    const no = (reason, f) => ({ ok: false, reason: reason, n: f ? f.hit : 0, off: f ? f.edges - f.hit : 0 });
+    try {
+      const T = info && info.dashTimes;
+      dashProofWatch(v);
+      const r = dashProofSample(v);
+      if (!r || !T || !Array.isArray(T.reps)) return no('unbekannt');
+      if (!(v.duration > 0) || !isFinite(v.duration) || !(Math.abs(v.duration - (T.from + T.duration)) <= DASH_PROOF.DUR)) return no('laenge');
+      const q = dashRanges(v), f = dashProofFit(r.edges, v.duration, q, T);
+      if (f.edges - f.hit > Math.floor(f.hit / 5)) return no('puffer', f);
+      if (f.hit < DASH_PROOF.EDGES) return no(q.some((x) => x[0] <= 0.5 && x[1] >= v.duration - 0.5) ? 'alles-geladen' : 'zu-wenig', f);
+      if (Math.pow(f.chance, f.hit - (f.edges - f.hit)) > DASH_PROOF.CHANCE) return no('raster', f);
+      if (!f.here) return no('zu-wenig', f);
+      return { ok: true, reason: 'puffer-passt', n: f.hit, off: f.edges - f.hit };
+    } catch (e) { return no('unbekannt'); }
   }
   // Beleg für ein gelesenes Manifest (dashInfo-Eintrag) an diesem Video, jetzt
   function dashProofFor(v, info) {

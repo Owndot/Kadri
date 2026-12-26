@@ -342,7 +342,7 @@
             const parts = abs.split(tok);
             try { if (new URL(abs).origin.indexOf(tok) >= 0) { out.single++; return null; } } catch (e) { out.single++; return null; }   // Marke im Host
             rep.width = ex.width;
-            rep.prefix = parts[0];
+            rep.prefix = parts[0]; rep.suffix = parts[1];
             rep.re = new RegExp('^' + dashEsc(parts[0]) + '(\\d{1,20})' + dashEsc(parts[1]) + '$');
             // nur für die Diagnose (dashDiagClassify): Herkunft, Pfad und Query getrennt – nie für die Bindung
             try {
@@ -391,6 +391,7 @@
           }
           if (rep.init) { try { const ux = new URL(rep.init); rep.dInitOP = ux.origin + ux.pathname; rep.dInitPath = ux.pathname; } catch (e) {} }
           const ct = String(a.getAttribute('contentType') || '').toLowerCase(), mime = String(r.getAttribute('mimeType') || a.getAttribute('mimeType') || '').toLowerCase();
+          rep.webm = /^(video|audio)\/webm/.test(mime);
           rep.kind = /^(video|audio|text|image)$/.test(ct) ? ct : /^video\//.test(mime) ? 'video' : /^audio\//.test(mime) ? 'audio' : 'other';
           return rep;
         }

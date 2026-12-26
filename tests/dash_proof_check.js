@@ -17,7 +17,7 @@ function world() {
     dashNow: () => W.now, dashEpochOf: () => W.ep, dashFromOf: () => 10, dashHitAdmit: (h, from, now) => h.s > from && h.s <= h.t && h.t <= now,
     allVideos: () => W.videos, vp: null, dashInfo: W.info = new Map(), setTimeout: (f, ms) => { W.timers.push({ f, ms }); return W.timers.length; } };
   vm.createContext(ctx);
-  vm.runInContext(src('062-dash-beleg.js') + '\nglobalThis.P = { dashProofView, dashProofDecide, dashProofSample, dashProofFor, DASH_PROOF, vpSet: (x) => { vp = x; } };', ctx);
+  vm.runInContext(src('062-dash-beleg.js') + '\nglobalThis.P = { dashProofView, dashProofEdges, dashProofDecide, dashProofSample, dashProofFor, DASH_PROOF, vpSet: (x) => { vp = x; } };', ctx);
   W.P = ctx.P; W.ctx = ctx;
   return W;
 }
@@ -151,6 +151,21 @@ const run = (W, v, steps) => { let r = null; steps.forEach(([dt, ranges]) => { W
   ok('… daraus folgt nie ein Beleg: ohne wiedererkannte Abrufe bleibt es bei nein', W.P.dashProofFor(v, info).ok === false && W.P.dashProofFor(v, info).reason === 'zu-wenig');
   const users = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js') && src(f).includes('dashProofView('));
   ok('… und nur die Diagnose ruft sie auf', users.filter((f) => f !== '062-dash-beleg.js').join() === '280-diagnose.js' && src('062-dash-beleg.js').split('dashProofView(').length === 2, users);
+}
+// ---------- Länge und Kanten ohne wiedererkannte Abrufe (nur zusammen mit dem Bildvergleich, src/129) ----------
+{
+  const see = (es, o) => { const W = world(), v = video(o), info = { dashTimes: (o && o.T) || T, dash: { type: 'static' }, dashHits: [] }; W.now = 900; W.videos = [v]; W.P.dashProofSample(v);
+    es.forEach((e, i) => { W.now = 1050 + i * 500; v.r = Array.isArray(e) ? e : [[0, e]]; W.P.dashProofSample(v); W.now += 250; W.P.dashProofSample(v); });
+    const r = W.P.dashProofEdges(v, info); return (r.ok ? 'JA/' : 'nein/') + r.reason; };
+  ok('Länge und Kanten allein: drei Kanten passen, zwei sind zu wenig', see(real.slice(0, 3)) === 'JA/puffer-passt' && see(real.slice(0, 2)) === 'nein/zu-wenig', [see(real.slice(0, 3)), see(real.slice(0, 2))]);
+  ok('… eine von sechs daneben noch zulässig, zwei nicht', see(real.concat([22.3])) === 'JA/puffer-passt' && see(real.concat([22.3, 25.9])) === 'nein/puffer', [see(real.concat([22.3])), see(real.concat([22.3, 25.9]))]);
+  ok('… Länge 0,51 s daneben: nein', see(real, { duration: 36.036 + 0.51 }) === 'nein/laenge' && see(real, { duration: 36.036 + 0.49 }) === 'JA/puffer-passt');
+  const F = Array.from({ length: 90 }, (_, i) => (i + 1) * 0.4), dense = { from: 0, duration: 36, reps: [track('video', F), track('audio', F)] };
+  ok('… sehr feines Raster (0,4 s): drei Treffer könnten Zufall sein – nein, viele genügen', see([4, 8, 12], { duration: 36, T: dense }) === 'nein/raster' && see([4, 8, 12, 16, 20, 24, 28, 32], { duration: 36, T: dense }) === 'JA/puffer-passt',
+    [see([4, 8, 12], { duration: 36, T: dense }), see([4, 8, 12, 16, 20, 24, 28, 32], { duration: 36, T: dense })]);
+  ok('… alles schon geladen, zu wenige Kanten gesehen: eigener Grund', see([3.988, 35.99]) === 'nein/alles-geladen', see([3.988, 35.99]));
+  const users = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js') && src(f).includes('dashProofEdges('));
+  ok('… und nur der Bildvergleich benutzt sie', users.sort().join() === '062-dash-beleg.js,129-dash-bildvergleich.js', users);
 }
 // ---------- Vermerk im Quellenbestand (src/065) ----------
 {
