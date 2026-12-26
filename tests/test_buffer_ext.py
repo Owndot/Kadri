@@ -161,8 +161,15 @@ def main():
             check(N + ': die Leiste zeigt genau den geladenen Teil', s['seg'] and abs(s['seg'][0][1] - end) < 2.5, dict(soll=end, s=s))
             mid, rest = at((s['seg'][0][0] + s['seg'][0][1]) / 2 + 2), at(min(98, s['seg'][-1][1] + 25))
             check(N + ': im Bild deutlich heller als der Rest', mid - rest > 45, dict(geladen=mid, rest=rest, gespielt=at(1)))
-            m = re.match(r'(\d+:\d\d) ', s['txt'])
-            check(N + ': dazu die Zahl', bool(m) and abs(sec(m[1]) - ahead(s)) < 3, dict(txt=s['txt'], soll=ahead(s)))
+            num = lambda s: (lambda m: bool(m) and abs(sec(m[1]) - ahead(s)) < 1.5)(re.match(r'(\d+:\d\d) ', s['txt']))
+            late, t2, seen = None, time.time(), []
+            while time.time() - t2 < 4:   # über 4 s: Nach jedem neuen Stück zieht die Zahl nach, sie hinkt nie länger als eine Sekunde hinterher
+                q = pg.evaluate(SHOWN)
+                if not q['ctl']: break   # Bedienung blendet sich aus, die unsichtbare Zahl ruht
+                seen.append((q['txt'], round(ahead(q), 1))); bad = not num(q); late = (late or time.time()) if bad else None
+                if late and time.time() - late > 1: break
+                time.sleep(0.1)
+            check(N + ': dazu die Zahl, auch nach jedem neuen Stück', len(seen) >= 5 and (late is None or time.time() - late <= 1), dict(anzahl=len(seen), letzte=seen[-3:]))
             pg.evaluate("() => %s.querySelector('.vv').pause()" % ROOT); time.sleep(0.4); a = show(); time.sleep(5); right = lambda s: bool(s['seg']) and abs(s['seg'][0][1] - (s['t'] + ahead(s)) / s['d'] * 100) < 1; b = pg.evaluate(SHOWN)
             for _ in range(20):   # (die Leiste zieht bis zu einer halben Sekunde nach)
                 if right(b): break

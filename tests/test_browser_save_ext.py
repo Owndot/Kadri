@@ -186,7 +186,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(50)
         pct = [int(m.group(1)) for m in (re.search(r'(\d+) %', x) for x in seen) if m]
         check('Karte steht ohne Lücke von der Abweisung bis zum Ergebnis, Prozent steigen', 'Video wird im Browser gespeichert' in first and not gap and 'Video gespeichert' in seen[-1] and pct == sorted(pct) and len(set(pct)) >= 3, [gap, pct, seen[-1]])
-        check('Karte erklärt die Meldung von Kadri Helper, nennt MB und danach Name und Ort', 'Fehlermeldung kannst du ignorieren' in first and any(' MB' in x for x in seen) and 'Mein Video.mp4' in seen[-1] and 'Downloads des Browsers' in seen[-1], [first, seen[-1]])
+        check('Karte erklärt die Meldung von Kadri Helper, nennt MB und danach Name und Ort', 'Fehlermeldung der App kannst du ignorieren' in first and any(' MB' in x for x in seen) and 'Mein Video.mp4' in seen[-1] and 'Downloads des Browsers' in seen[-1], [first, seen[-1]])
         rgb = pg.evaluate('() => { const s = getComputedStyle(%s.querySelector(".bsc")); return [s.backgroundColor, s.color]; }' % R)
         check('Karte ist auf weißer Seite lesbar (fester dunkler Grund, weiße Schrift)', '30, 32, 42, 0.96' in rgb[0] and rgb[1] == 'rgb(255, 255, 255)', rgb)
         press('.bsx'); check('Karte lässt sich schließen', until(lambda: not card(), 3))
