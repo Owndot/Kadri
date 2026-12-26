@@ -246,7 +246,7 @@
     if (s.role !== 'manifest' && s.role !== 'unknown') return { state: 'unavailable', reason: 'not-standalone' };
     if (['encrypted', 'drm'].indexOf(s.protection) >= 0) return { state: 'unavailable', reason: 'protected' };
     const ev = s.association.evidence || [];
-    if (ev.indexOf('dash-segments') >= 0 && ev.indexOf('element-buffer') >= 0) return { state: 'attemptable', reason: null };
+    if ((ev.indexOf('dash-segments') >= 0 || ev.indexOf('dash-pictures') >= 0) && ev.indexOf('element-buffer') >= 0) return { state: 'attemptable', reason: null };
     return { state: 'candidate', reason: s.association.state === 'unbound' ? 'not-bound' : 'ambiguous' };
   }
   function selectDashStreams(snapshot) {

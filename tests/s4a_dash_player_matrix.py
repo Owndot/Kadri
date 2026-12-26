@@ -6,7 +6,7 @@
 #   tests/make_s4a_fixtures.sh /tmp/s4a-fx
 #   S4A_FIXTURES=/tmp/s4a-fx S4A_PLAYERS=<Ordner mit dashjs-4.7.4/, dashjs-5.2.1/ (S4b-8) und shaka-player-4.11.7/ (npm pack, entpackt)> \
 #   HELPER_HOST_DIR=<Helper 3887569: tests/java/channel/build.sh OUT> xvfb-run -a python3 tests/s4a_dash_player_matrix.py [SZENARIO …]
-import os, re, sys, time, json, hashlib, threading, http.server, urllib.parse
+import os, re, sys, time, json, base64, hashlib, threading, http.server, urllib.parse
 KADRI = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); sys.path.insert(0, os.path.join(KADRI, 'tests'))
 from common import *   # noqa
 PORT = 8792
@@ -68,6 +68,12 @@ SEGDELAY = {'f1cad': 3.0}   # Stücke dieses Szenarios kommen 3 s verspätet an
 mk('g1', BASE_MPD); mk('h3', BASE_MPD.replace('mp4a.40.2', 'mp4a.40.5'))
 if fx('sb'): mk('e1', fx('sb'), d=os.path.join(FX, 'sb'))
 if fx('wm'): mk('h1', fx('wm'), d=os.path.join(FX, 'wm'))
+# Seite schreibt jede Stückadresse um (/t/<Kennung>): kein Abruf passt zum Manifest – es zählt der Bildvergleich (src/129)
+if fx('wm'):
+    for k in ('m1', 'm3', 'm5', 'm6'): mk(k, fx('wm'), d=os.path.join(FX, 'wm'))
+if fx('wn'): mk('m2', fx('wm'), d=os.path.join(FX, 'wm')); mk('m2b', fx('wn'), d=os.path.join(FX, 'wn'))
+mk('m4', BASE_MPD)
+DENY = {'m3'}   # der Server gibt die Stücke unter den Adressen des Manifests nicht heraus
 if fx('vm'): mk('h2', fx('vm'), d=os.path.join(FX, 'vm'))
 
 # ---------- Seiten ----------
@@ -120,6 +126,10 @@ PAGES = {
                'v.muted = true; v.playsInline = true; v.controls = true; v.style.cssText = "width:100%%;display:block;aspect-ratio:16/9;background:#000"; sr.appendChild(v); '
                'const p = dashjs.MediaPlayer().create(); p.updateSettings({ debug: { logLevel: 0 } }); p.initialize(v, %s, true);</script>' % json.dumps(mp('s1'))),
     'g1': own(dict(inline='/api/g1.json', mode='main')),
+    'm1': iframe('http://%s/p/m1-inner.html' % FRONT), 'm1-inner': own(dict(mpd=mp('m1'), mode='main', vid='0', aid='1', token=True)),
+    'm6': iframe('http://%s/p/m6-inner.html' % FRONT), 'm6-inner': own(dict(mpd=mp('m6'), mode='main', vid='0', aid='1', token=True)),
+    'm2': own(dict(mpd=mp('m2'), mode='main', vid='0', aid='1', token=True, **{'from': 'm2b'})), 'm3': own(dict(mpd=mp('m3'), mode='main', vid='0', aid='1', token=True)),
+    'm4': own(dict(mpd=mp('m4'), mode='main', token=True)), 'm5': own(dict(mpd=mp('m5'), mode='main', vid='0', aid='1', token=True)),
     'h1': dashjs(mp('h1')), 'h2': dashjs(mp('h2')), 'h3': own(dict(mpd=mp('h3'), mode='main')),
 }
 # Szenarien (Kennung, Gruppe, Beschreibung).
@@ -164,6 +174,12 @@ SCN = [
     ('s1', 'F Epoche', 'S4b-4: dash.js-Video in Shadow-DOM (loadstart für das Dokument unsichtbar)'),
     ('f2', 'F Mehrere', 'eigener Player · zwei Videos gleichzeitig, zwei MPDs'),
     ('g1', 'G Quelle', 'eigener Player · MPD-Text aus API-JSON (kein .mpd-Abruf)'),
+    ('m1', 'M Bilder', 'eingebettetes Fenster, eigener Player · VP9 + Opus in WebM, jede Stückadresse umgeschrieben (wie in der Diagnose des Nutzers)'),
+    ('m2', 'M Bilder', 'wie m1, aber gespielt wird ein ANDERES Video mit gleicher Länge und gleichem Raster als im Manifest'),
+    ('m3', 'M Bilder', 'wie m1, aber der Server gibt die Stücke unter den Adressen des Manifests nicht heraus'),
+    ('m4', 'M Bilder', 'wie m1 mit H.264 + AAC in fMP4'),
+    ('m5', 'M Bilder', 'wie m1, ⬇ schon nach zwei Sekunden: es darf erst nach dem Vergleich angeboten werden'),
+    ('m6', 'M Bilder', 'wie m1, aber alles im Videoplayer: ⬇ nach drei Sekunden, Vergleich, Angebot, Rückfrage, Datei'),
     ('h1', 'H Codec', 'dash.js · VP9 + Opus in WebM'),
     ('h2', 'H Codec', 'dash.js · VP9 + Opus in fMP4'),
     ('h3', 'H Codec', 'eigener Player · AAC als mp4a.40.5 (HE-AAC) gekennzeichnet'),
@@ -174,16 +190,17 @@ SCN = [
 # e3 (Abdeckung), h2 (VP9/Opus in fMP4) und h3 (HE-AAC) haben keinen zulässigen Helper-Plan – keine Planfenster, kein
 # Stücknachweis; sie melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE) und steht in der Meldung.
 NOPLAN = {'e3', 'h2', 'h3'}
-MATCH = {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
+PICS = {'m1', 'm4', 'm5', 'd2', 'd4', 'u5'}   # Beleg durch den Bildvergleich statt durch Abrufe
+MATCH = PICS | {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
          'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
-SAVE = {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
+SAVE = {'m1', 'm4', 'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 M_NONE = 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen'
 LV = {k: ('-', None, None) for k in MATCH}
 LV.update({
-    'd2': ('E2/host', M_E2, r'anderen Server'), 'd4': ('E2/query', M_E2, r'Zusatzparameter'),
-    'u5': ('E2/query', M_E2, r'Zusatzparameter'), 'u6': ('E2/urlparam', 'DASH-Stream erkannt – nicht speicherbar', r'Adressparameter \(UrlQueryInfo\)'),
+    'm2': ('E2/pic-other', 'DASH-Stream erkannt – gehört nicht zu diesem Video', r'andere Bilder'), 'm3': ('E2/pic-server', 'DASH-Stream erkannt – Server gibt ihn nicht heraus', r'Ohne deine Anmeldung'),
+    'u6': ('E2/urlparam', 'DASH-Stream erkannt – nicht speicherbar', r'Adressparameter \(UrlQueryInfo\)'),
     'd8': ('E2/alt-mixed', M_E2, r'verschiedenen Server-Alternativen \(CDN-Wechsel\)'),
     'e1': ('E2/uncheckable', 'DASH-Stream erkannt – Zuordnung hier nicht möglich', r'^Stream-Form \(Byte-Bereiche einer Datei\) erlaubt keinen sicheren Nachweis$'),
     'f2': ('E2/multi-video', M_E2, r'Mehrere Videos'),
@@ -197,6 +214,7 @@ LV.update({
 # oder jeder andere MSE-Player). Vertrag: keine DASH-Aussage – keine DASH-Ebenen-Zeile, allgemeiner Hinweis, keine Bindung,
 # kein Angebot, kein Helfer-Plan (wie g1). Die frühere Erwartung E1/unread-invisible („DASH vermutet“) setzte ein Signal
 # voraus, das es hier nicht gibt; sie war schon an der Basis 085c79d nie erfüllt.
+WEBM = {'h1', 'm1', 'm5'}
 INVISIBLE = {'b1', 'b2', 'c2'}
 LV.update({k: (None, M_NONE, None) for k in INVISIBLE})
 LV.update({k: ('E2/no-plan', 'DASH-Stream erkannt – nicht speicherbar', x) for k, x in {'e3': r'Manifest widersprüchlich', 'h2': r'VP9.*nur H\.264 mit AAC-LC \(MP4\) oder VP9 mit Opus \(WebM\)', 'h3': r'HE-AAC'}.items()})
@@ -235,7 +253,11 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.out(404)
         if parts[0] == 'api' and len(parts) == 2 and parts[1] == 'g1.json':
             return self.out(200, json.dumps({'mpd': M['g1']['mpd'], 'base': '/m/g1/'}).encode(), 'application/json')
+        opaque = parts[0] == 't' and len(parts) == 3
+        if opaque:   # umgeschriebene Adresse: dieselbe Datei
+            z = parts[1][::-1].replace('-', '+').replace('_', '/'); parts = base64.b64decode(z + '=' * (-len(z) % 4)).decode().strip('/').split('/')
         if parts[0] != 'm' or len(parts) != 3 or parts[1] not in M: return self.out(404)
+        if parts[1] in DENY and not opaque and not parts[2].endswith('.mpd'): return self.out(403)
         key, name = parts[1], parts[2]; m = M[key]
         if m.get('redir') == 'mpd' and host == FRONT and re.search(r'\.(mpd|m4s)$', name):
             return self.out(301, extra={'Location': 'http://%s%s' % (OTHER, self.path)})
@@ -332,7 +354,29 @@ with sync_playwright() as p:
             # P0-B B3: p1 lädt Init und Stück 1–2 VOR dem loadstart (Vorladen) – die zählen nicht mehr (keine Rückdatierung);
             # die Netzfolge entsteht aus den danach geladenen Stücken 3–5 (Vorlauf 8 s) – warten, bis diese geladen sind
             if sid == 'p1': return pg.evaluate('() => window.S4A && S4A.players.length === 1 && S4A.players[0].segs >= 5') and any(v[0] > 6 for v in vids())
-            return any(v[0] > 6 for v in vids())
+            return any(v[0] > (2 if sid == 'm5' else 6) for v in vids())
+        if sid == 'm6':
+            wait(lambda: any(v[0] > 1 for v in vids()), 45)
+            for f in pg.frames: f.evaluate('() => document.querySelectorAll("video").forEach((v) => { v.muted = false; })')
+            wait(lambda: pg.evaluate(js('return !!r.querySelector(".pill.on");')), 15)
+            pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Im Videoplayer öffnen\\"]").click(); return true;'))
+            pf = [None]; wait(lambda: pf.__setitem__(0, next((f for f in pg.frames if f.evaluate(js('return !!r.querySelector(".vp button[aria-label^=Herunterladen]");'))), None)) or pf[0], 15); pf = pf[0]
+            check('[m6] Videoplayer im eingebetteten Fenster offen', bool(pf) and pf != pg.main_frame)
+            plist = lambda: pf.evaluate(js('const m = r.querySelector(".vmenu.on"); return m ? Array.from(m.querySelectorAll(".vmlist button, .vmlist .vmi, .vmlist > *")).map((x) => x.innerText.replace(/\\n+/g, " | ").trim()) : [];')) or []
+            press = lambda t: pf.evaluate(js('const b = Array.from(r.querySelectorAll(".vmenu.on .vmlist *")).filter((x) => x.innerText && x.innerText.trim().indexOf(%s) === 0).pop(); if (!b) return false; (b.closest("button") || b).click(); return true;' % json.dumps(t)))
+            before = helper.cmd('dl-files'); pf.evaluate(js('r.querySelector(".vp button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true })); return true;'))
+            wait(lambda: any('DASH' in x for x in plist()), 8); l0 = plist()
+            check('[m6] ⬇ im Player nach drei Sekunden: noch kein Angebot, sondern der Hinweis auf den Vergleich', any('Bilder werden verglichen' in x or 'noch zu wenig gesehen' in x for x in l0) and not any(OFFER[:12] in x and 'herunterladen' in x for x in l0), l0)
+            off = lambda: next((x for x in plist() if 'herunterladen' in x and 'DASH' in x), '')
+            wait(off, 25); l1 = plist()
+            check('[m6] … dann von selbst das Angebot, mit den Bildern als Grund', 'Bilder, Länge und Puffer passen zu diesem Video' in ' '.join(l1), l1)
+            press(off().split(' | ')[0] or '-'); wait(lambda: any(re.search(r'\d+p · Ton', x) for x in plist()), 15); l2 = plist(); q = next((x for x in l2 if re.search(r'\d+p · Ton', x)), '-')
+            press(q.split(' | ')[0]); wait(lambda: any('Ja, speichern' in x for x in plist()), 6); l3 = plist()
+            check('[m6] Rückfrage im Player: Länge, Qualität, Hinweis; bis hierher keine Datei', any('Länge 0:20' in x for x in l3) and any('Bilder an mehreren Stellen' in x for x in l3) and helper.cmd('dl-files') == before, [l2, l3])
+            press('Ja, speichern'); wait(lambda: helper.cmd('dl-files') != before, 25); new = [x for x in helper.cmd('dl-files').split(' ')[1:] if x not in before.split(' ')[1:]]
+            check('[m6] „Ja, speichern“: genau eine WebM-Datei', len(new) == 1 and '.webm' in new[0], new)
+            check('[m6] alle Abrufe von Kadri und Helfer ohne Cookies und Anmeldung', not [x for x in HITS[n0:] if x['path'].startswith('/m/') and (x['cookie'] or x['auth'])])
+            pg.close(); continue
         r['plays'] = wait(playing, 45)
         for f in pg.frames:
             try: f.evaluate('() => { document.querySelectorAll("video").forEach((v) => { v.muted = false; }); document.querySelectorAll("#host").forEach((h) => h.shadowRoot && h.shadowRoot.querySelectorAll("video").forEach((v) => { v.muted = false; })); }')
@@ -395,7 +439,7 @@ with sync_playwright() as p:
         if wait(lambda: pg.evaluate(js('return !!r.querySelector(".pill.on");')), 12):
             time.sleep(0.3)
             pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Video speichern\\"]").click(); return true;'))
-            wait(lambda: any(x[0] != 'Schließen' for x in (pg.evaluate(js(ITEMS)) or [])), 15)
+            wait(lambda: any(x[0] != 'Schließen' for x in (pg.evaluate(js(ITEMS)) or [])), 24 if sid[0] == 'm' or sid in PICS else 15)
             it = [x for x in (pg.evaluate(js(ITEMS)) or []) if x[0] != 'Schließen']
         else: r['pill'] = False
         r['menu'] = it
@@ -411,8 +455,13 @@ with sync_playwright() as p:
             # (d8: vermischte Server-Alternativen, r2: zweites Manifest). Entscheidend: nie Bindung UND Beleg zusammen.
             check('[%s] In der Diagnose nie zugleich gebunden und belegt' % sid, not any(x[0] == 'Netzfolge passt' and 'am Video belegt' in x[2] for x in r['pruef']), r['pruef'])
         else:
-            kind = 'WebM' if sid == 'h1' else 'MP4'
-            check('[%s] Netzfolge und Beleg am Video passen, Angebot mit richtigem Format' % sid, any(x[0] == 'Netzfolge passt' and x[2].startswith('am Video belegt') for x in r['pruef'])
+            kind = 'WebM' if sid in WEBM else 'MP4'
+            if sid in PICS:
+                # nach dem ⬇-Tipp noch einmal lesen: die Diagnose oben war vor dem Vergleich
+                it2 = [x[1] for x in it if x[0] == OFFER]; pics = [x for x in HITS[n0:] if '/m/' in x['path'] and re.search(r'chunk-[01]-\d+\.(webm|m4s)$', x['path'])] if sid[0] == 'm' else [1]
+                check('[%s] Bildvergleich belegt das Video, Angebot mit richtigem Format' % sid, it2 == ['als %s · Qualität und Ton wählen · Bilder, Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
+                check('[%s] … dafür nur wenige Stücke gelesen, ohne Cookies und Anmeldung' % sid, 1 <= len(pics) <= 5 and not [x for x in pics if x != 1 and (x['cookie'] or x['auth'])], [x if x == 1 else x['path'] for x in pics])
+            else: check('[%s] Netzfolge und Beleg am Video passen, Angebot mit richtigem Format' % sid, any(x[0] == 'Netzfolge passt' and x[2].startswith('am Video belegt') for x in r['pruef'])
                   and [x[1] for x in it if x[0] == OFFER] == ['als %s · Qualität und Ton wählen · Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
         if sid in SAVE and r['offer']:
             tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf(%s) === 0); if (b) b.click(); return !!b;' % json.dumps(t)))
@@ -422,7 +471,7 @@ with sync_playwright() as p:
             wait(lambda: head() == 'DASH-Stream speichern', 20)
             opts = rows()
             check('[%s] Auswahl der Qualität: Optionen mit Format' % sid, head() == 'DASH-Stream speichern' and opts and all(re.match(r'\d+p · Ton: ', x[0]) for x in opts)
-                  and all(x[1].endswith('VP9 + Opus (WebM)' if sid == 'h1' else 'H.264 + AAC (MP4)') for x in opts), [head(), opts])
+                  and all(x[1].endswith('VP9 + Opus (WebM)' if sid in WEBM else 'H.264 + AAC (MP4)') for x in opts), [head(), opts])
             tap(opts[0][0] if opts else '-')
             wait(lambda: head() == 'Video speichern?', 5); time.sleep(0.4)
             ask = rows()
@@ -432,7 +481,7 @@ with sync_playwright() as p:
             wait(lambda: helper.cmd('dl-files') != files_before, 25)
             fl = helper.cmd('dl-files').split(' ')[1:]; old = files_before.split(' ')[1:]
             new = [x for x in fl if x not in old]
-            check('[%s] „Ja, speichern“: genau ein Auftrag, genau eine Datei (%s)' % (sid, kind), len(journal()) == len(jobs_before) + 1 and len(new) == 1 and ('.webm' in new[0]) == (sid == 'h1'), [new, [x.get('state') for x in journal()][:3]])
+            check('[%s] „Ja, speichern“: genau ein Auftrag, genau eine Datei (%s)' % (sid, kind), len(journal()) == len(jobs_before) + 1 and len(new) == 1 and ('.webm' in new[0]) == (sid in WEBM), [new, [x.get('state') for x in journal()][:3]])
             check('[%s] Der Helfer bekommt keine Cookies und keine Anmeldung' % sid, not [x for x in HITS[n_menu:] if x['cookie'] or x['auth']])
         if sid == 'u3':
             check('[u3] Kein Stückabruf mit der Query der Anfrageadresse', not any(
@@ -447,7 +496,13 @@ with sync_playwright() as p:
         print('[%s] spielt=%s Prüfung=%s Menü=%s' % (sid, r['plays'], r['pruef'][:2], it[:3]))
         for l in r['lines']: print('     ' + l.strip()[:260])
         check('[%s] Diagnose anonym' % sid, r['anon'])
+        if sid == 'm2': check('[m2] Anderes Video: kein Angebot, keine Bindung', not r['offer'] and not r['bound'], it)
         # ---- S4b: Ebenen und Meldungen (hart) ----
+        if sid in PICS | {'m2', 'm3'}:   # Stand nach dem Vergleich
+            allg = diag() + '\n' + (diag_press() if sid == 'm1' else ''); r['anon'] = r['anon'] and not re.search(r'://|127\.0\.0|example\.org|manifest\.mpd|chunk-|init-\d|/m/|/t/|s4a-token', allg)
+            pz = re.search(r'DASH-Bildvergleich 1/1: (passt|nicht belegt: \S+) · gleiche Bilder (\d+) · andere (\d+) · ohne Aussage (\d+) · gemerkt (\d+) · gelesene Stücke (\d+) \((\d+) KB\) · Pufferkanten passend (\d+) daneben (\d+)', allg)
+            print('     ' + (pz.group(0) if pz else 'KEINE BILDZEILE'))
+            check('[%s] Diagnose nennt das Ergebnis des Bildvergleichs, weiter anonym' % sid, bool(pz) and r['anon'] and pz[1] == {'m2': 'nicht belegt: bild-anders', 'm3': 'nicht belegt: server'}.get(sid, 'passt') and (sid not in PICS or int(pz[2]) >= 6 and int(pz[3]) <= int(pz[2]) // 6), pz and pz.groups())
         if sid in LV:
             want_lv, want_msg, want_sub = LV[sid]
             lvl = next((l.strip() for l in allg.split('\n') if l.strip().startswith('DASH-Ebenen:')), '')
@@ -465,10 +520,6 @@ with sync_playwright() as p:
         if sid in INVISIBLE:
             check('[%s] Diagnosevertrag verdeckter Player: keine DASH-Aussage in Menü und Diagnose (keine Ebenen-, Epochen-, Stückzeile)' % sid,
                   not any('DASH' in (x[0] + x[1]) for x in it) and not re.search(r'^\s*(DASH-Ebenen|DASH-Stückprüfung|DASH-Manifest):', allg, re.M), [it, [l for l in allg.split('\n') if 'DASH' in l][:4]])
-        if sid in ('d2', 'd4'):   # Player schreibt jede Stückadresse um: kein Treffer, kein Angebot – die Diagnose zeigt aber, ob Länge und Puffer passen
-            z = re.search(r'DASH-Puffer 1/1 \(nur Anzeige, entscheidet nichts\): Länge weicht (\d+\.\d\d) s ab · Pufferkanten (\d+) · auf Enden von Bildstücken (\d+) · von Tonstücken (\d+) · zufällig wären (\d+) %', allg)
-            check('[%s] Diagnose: Länge und Pufferkanten passen zum Manifest (nur Anzeige), weiter kein Angebot' % sid, bool(z) and float(z[1]) <= 0.5 and int(z[2]) >= 2 and int(z[3]) + int(z[4]) >= 2 and int(z[5]) < 50
-                  and not any('herunterladen' in x[0] and 'DASH' in x[0] for x in it), [z and z.groups(), it[:2]])
         check('[%s] Menü ohne „derzeit nicht unterstützt“' % sid, not any('derzeit nicht unterstützt' in (x[0] + x[1]) for x in it), it)
         if 'longpress' in r:
             lp = r['longpress']

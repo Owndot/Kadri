@@ -408,6 +408,7 @@
   // Grenze, ab der (streng danach angefragte) Abrufe zum aktuellen Medium dieses Videos zählen (Bindung, Angebot, Diagnose);
   // Infinity = keine sichere Epoche (nichts zählt)
   const dashFromOf = (v) => dashEpochOf(v).from;
+  const DASH_PIC_FROM = ['keine-treffer', 'zu-wenig-folge', 'nicht-aktiv', 'start-unknown'];
   function dashBindingFor(v) {
     const list = [], seen = new Set();
     dashInfo.forEach((p, key) => { if (p.dash && !p.dash.error && !seen.has(p)) { seen.add(p); list.push({ key: key, p: p }); } });
@@ -423,6 +424,17 @@
         noplan: !!(e.p.dashIdx && e.p.dashIdx.planNone), combos: e.p.dashIdx ? e.p.dashIdx.combos : null })),
       from: dashFromOf(v), video: { duration: v.duration, othersPlaying: others } });
     proof.forEach((x, k) => { if (res[k]) res[k].proof = x; });
+    // Kein Abruf passt zu einer Adresse im Manifest (die Seite schreibt sie um): dann kann der Bildvergleich belegen (src/129) – nur, wenn
+    // sonst keines gebunden ist oder in Konkurrenz steht, und nur genau eines
+    if (typeof dashPicFor === 'function' && !list.some((e) => { const r = res[e.key]; return r && (r.state === 'bound' || r.reason === 'konkurrenz'); })) {
+      const ok = list.filter((e) => {
+        const r = res[e.key];
+        if (!r || !DASH_PIC_FROM.includes(r.reason)) return false;
+        r.pics = dashPicFor(v, e.p);
+        return r.pics.ok === true;
+      });
+      if (ok.length === 1) Object.assign(res[ok[0].key], { state: 'bound', reason: 'bildvergleich', proof: res[ok[0].key].pics });
+    }
     return { list: list, res: res };
   }
   // Videos auch in gekapselten Bereichen (Shadow DOM) finden – viele moderne Player verstecken sie dort.

@@ -536,6 +536,15 @@
       if (!st.hdl.menuList || !menuOpen() || menu.querySelector('.vmlist') !== st.hdl.menuList) return;
       if (st.hdl.view !== hdlMenuKey(hdlOptions(false))) dlMenu(false, true);
     }
+    // Seite schreibt die Stückadressen um: Bilder vergleichen (src/129), solange das Menü offen ist; passt es, erscheint der Eintrag hier
+    function dashPics() {
+      if (!dashInfo.size || dashProvenUrl()) return;
+      dashPicRun(orig, 40000).then((r) => {
+        if (vp !== st || !r) return;
+        if (r.ok) hdlProbe();
+        if (st.hdl.menuList && menuOpen() && menu.querySelector('.vmlist') === st.hdl.menuList) dlMenu(false, true);
+      });
+    }
     function dlMenu(browserFailed, keep) {
       const d = directUrl();
       let link = '';
@@ -545,7 +554,7 @@
       // Prüfung noch nicht fertig oder vorübergehend gescheitert: beim Öffnen erneut fragen (nur den Helfer, kein Medienabruf)
       const channel = typeof KADRI_DOWNLOAD === 'function' && CONFIG.systemHelper !== false;
       if (META && st.media && st.media.orig && hdlCurrent()) mediaObserveLight(orig, st.media.orig);   // inzwischen erkannte Datei (src/060 assetFiles)
-      if (channel && !keep) hdlProbe();
+      if (channel && !keep) { hdlProbe(); dashPics(); }
       const sources = hdlOptions(!keep);
       st.hdl.view = hdlMenuKey(sources);
       const opts = st.hdl.ok ? sources : [];

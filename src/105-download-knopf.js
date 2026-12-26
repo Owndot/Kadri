@@ -185,13 +185,14 @@
   if (typeof KADRI_HOOKS !== 'undefined') {
     KADRI_HOOKS.dashStill = (k) => { const g = dashGuards.get(k); if (!g || Date.now() > g.until) { dashGuards.delete(k); return false; } try { return g.fn() === true; } catch (e) { return false; } };
   }
+  const dashByPics = (d) => { try { const b = dashBindingFor(d.v), p = dashInfo.get(dashUrlKey(new URL(d.offer.url).href)); return b.list.some((e) => e.p === p && (b.res[e.key] || {}).reason === 'bildvergleich'); } catch (e) { return false; } };
   const dashFormat = (o) => (o.container === 'webm' ? 'VP9 + Opus (WebM)' : 'H.264 + AAC (MP4)');
   const dashOfferItem = (d, fn) => ({ label: 'DASH-Stream mit Helper herunterladen …', sub: tr(d.offer.gate.needs === 'webm' ? 'als WebM · Qualität und Ton wählen' : 'als MP4 · Qualität und Ton wählen') + ' · ' +
-    tr('Länge und Puffer passen zu diesem Video'), fn: fn });
+    tr(dashByPics(d) ? 'Bilder, Länge und Puffer passen zu diesem Video' : 'Länge und Puffer passen zu diesem Video'), fn: fn });
   // Rückfrage vor dem Speichern: Titel, Länge, Qualität. Gestartet wird nur mit dem ausdrücklichen Ja.
   const dashAsk = (d, it, go) => [
     { label: pageDlName(), sub: [d.v && d.v.duration > 0 ? tr('Länge') + ' ' + fmtTime(d.v.duration) : '', it.label, dashFormat(it.o)].filter(Boolean).join(' · '), info: true, stay: true, fn: () => {} },
-    { label: 'Ist das dein Video?', sub: 'Länge und geladene Stücke passen. Ganz ausschließen lässt sich eine Verwechslung nicht.', info: true, stay: true, fn: () => {} },
+    { label: 'Ist das dein Video?', sub: dashByPics(d) ? 'Bilder an mehreren Stellen, Länge und Stückgrenzen passen. Ganz ausschließen lässt sich eine Verwechslung nicht.' : 'Länge und geladene Stücke passen. Ganz ausschließen lässt sich eine Verwechslung nicht.', info: true, stay: true, fn: () => {} },
     { label: 'Ja, speichern', sub: 'Helfer-App lädt das Video direkt · ohne deine Anmeldung', fn: go },
   ].map((x) => Object.assign(x, { stack: true }));
   // played-Hinweis für den Helfer: Nummern der Darstellungen mit beobachteten Stücken (nur Zahlen, ≤ 8)
@@ -250,6 +251,22 @@
       if (!told && Date.now() - t0 > 250) { told = true; say('Video wird erkannt …'); }
       await new Promise((r) => setTimeout(r, 120));
     }
+  }
+  // Seite schreibt die Stückadressen um: beim Tipp die Bilder vergleichen (src/129). Läuft das Video, darf es dafür kurz weiterlaufen;
+  // steht es, zählt nur, was schon gemerkt ist. true: es hat sich etwas ergeben, Angebot neu zusammenstellen
+  async function pageDlPics(v, o, caps, say) {
+    if (!(caps && caps.dash) || !dashInfo.size || o.mp4.length || o.hls.length || o.dashOffer && o.dashOffer.offer || typeof dashPicRun !== 'function') return false;
+    const t0 = Date.now(), ms = 18000;
+    let end = false, res = null, told = 0;
+    dashPicRun(v, ms).then((r) => { end = true; res = r; });
+    for (;;) {
+      await new Promise((r) => setTimeout(r, end ? 0 : 80));
+      if (end || active !== v || vp) break;
+      const now = Date.now(), x = dashPicRec.get(v);
+      if (now - t0 > 250 && now - told > 2000) { told = now; say('Video wird verglichen …'); }
+      if (now - t0 > ms || v.paused && now - t0 > 1500 && !(x && x.job && x.job.rd)) break;
+    }
+    return !!res || !end;
   }
   const HDL_FORMAT = /\.(webm|ogv|ogg|mkv|avi)(\?|#|$)/i;   // spielt der Browser, die Helfer-App nimmt nur MP4 und HLS an
   // Warum nichts angeboten wird (feste Texte, ohne Adresse)
@@ -346,7 +363,7 @@
     if (!IN_FRAME) fuiTopCancel(id);
   }
   // Folge-Auswahl bzw. Hinweis eines Ablaufs: nur, solange er gilt; ein Ergebnis-Hinweis schließt sein Warteblatt
-  const PAGE_DL_PROGRESS = ['Video wird erkannt …', 'Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App setzt den Download fort …'];
+  const PAGE_DL_PROGRESS = ['Video wird erkannt …', 'Video wird verglichen …', 'Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App setzt den Download fort …'];
   function pageDlToastR(msg, rid) {
     const prog = PAGE_DL_PROGRESS.indexOf(msg) >= 0;
     if (pageDlRelayed() && fuiRelay()) { toast(msg, { rid: rid, prog: prog }); return; }   // das Hauptfenster entscheidet
@@ -390,6 +407,7 @@
         if (!s.o) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
         v = s.v; o = s.o;
       }
+      if (await pageDlPics(v, o, caps, toast)) { if (active !== v || vp) return; o = pageDlOptions(v, caps); }
       // läuft schon (z. B. aus dem Player gestartet)? dieselbe zentrale Verwaltung findet ihn
       const known = o.mp4.map((x) => mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision))
         .concat(o.hls.map((x) => mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision)));

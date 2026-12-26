@@ -243,7 +243,7 @@
       if (!r || r.state !== 'bound') return;
       const s = sources.find((x) => { try { return dashUrlKey(new URL(x.u).href) === e.key; } catch (er) { return false; } });
       const u = s ? s.u : (PLAYLIST_RE.test(e.p.u) ? e.p.u : e.p.u.split('#')[0] + '#kadri.mpd');
-      mediaPut(ctx, u, 'network', 'dash-segments', 'ambiguous', r.proof && r.proof.ok ? ['dash-segments', 'element-buffer'] : ['dash-segments']);
+      mediaPut(ctx, u, 'network', 'dash-segments', 'ambiguous', [r.reason === 'bildvergleich' ? 'dash-pictures' : 'dash-segments'].concat(r.proof && r.proof.ok ? ['element-buffer'] : []));
     });
   }
   // Leichte Adapter (auch beim Öffnen des Download-Menüs): Element, <source>-Kinder, vorhandener Site-Adapter

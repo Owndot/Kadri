@@ -53,6 +53,8 @@
     urlparam: 'urlparam',
     // P0-B NO-GO B3: keine sichere Medienepoche (synthetisches Ereignis der Seite, gebrochene Zeitachse) – nicht prüfbar
     'epoche-unsicher': 'epoch-unsafe' };
+  const DASH_LV_PIC = { laeuft: 'pic-run', 'bild-wenig': 'pic-few', 'zu-wenig': 'pic-few', 'bild-ruhig': 'pic-still', 'bild-anders': 'pic-other', server: 'pic-server', dekoder: 'pic-codec',
+    'alles-geladen': 'pic-loaded', 'mehrere-videos': 'multi-video', konkurrenz: 'competing', drm: 'pic-drm' };
   const DASH_LV_E3 = { 'dash-live': 'live', 'dash-type': 'live', 'dash-protected': 'protected', 'dash-multiperiod': 'multiperiod',
     'dash-duration-unknown': 'duration-unknown', 'dash-duration-limit': 'duration-limit', 'dash-no-audio': 'no-audio', 'dash-no-video': 'no-video',
     'dash-addressing': 'addressing', 'dash-codec': 'format', 'dash-audio-codec': 'audio-codec', 'dash-unsupported': 'unsupported',
@@ -75,7 +77,7 @@
     // E2 (nur mit gelesenem MPD prüfbar)
     if (!L.e1.ok) L.e2 = { ok: false, code: 'n/a' };
     else if (inp.changed) L.e2 = { ok: false, code: 'changed' };
-    else if (inp.bindReason === 'stueckfolge' && inp.proof && inp.proof.ok === true) L.e2 = { ok: true, code: 'bound' };   // Beleg am Videoelement (src/062)
+    else if ((inp.bindReason === 'stueckfolge' || inp.bindReason === 'bildvergleich') && inp.proof && inp.proof.ok === true) L.e2 = { ok: true, code: 'bound' };   // Beleg am Videoelement (src/062)
     else if (!inp.bound || inp.bindReason === 'stueckfolge') {
       let c = DASH_LV_E2[inp.bindReason] || 'none';
       if (c === 'none') { const k = inp.cls || {}; c = k.host > 0 ? 'host' : k.query > 0 ? 'query' : k.number > 0 ? 'number' : inp.invisible ? 'invisible' : 'none'; }
@@ -85,6 +87,8 @@
       // mpd_baseurl_multiple); den Grund nennen statt „anderer Server“ oder „weiter abspielen“
       if (inp.fpCode === 'baseurl-multiple') c = 'baseurl-multiple';
       if (/^urlparam-/.test(inp.fpCode || '')) c = 'urlparam';   // S4b-8: Grund nennen statt „keine Treffer“
+      // Seite schreibt die Adressen um: woran der Bildvergleich (src/129) noch hängt
+      if (inp.pics && !inp.pics.ok && ['none', 'host', 'query', 'number', 'invisible', 'few', 'stale', 'start-unknown'].includes(c) && DASH_LV_PIC[inp.pics.reason]) c = DASH_LV_PIC[inp.pics.reason];
       L.e2 = { ok: false, code: c };
     }
     // E3 (unabhängig von E2, sobald ein MPD gelesen ist; Schutz laut Registry gilt immer)
@@ -138,6 +142,14 @@
       'E2/invisible': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Ladevorgänge der Seite sind nicht sichtbar (Hintergrund-Thread) – kein sicherer Nachweis möglich'],
       'E2/none': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Noch keine Stücke dieses Manifests gesehen – Video einige Sekunden abspielen und erneut tippen'],
       'E2/few': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Erst wenige Stücke gesehen – Video einige Sekunden weiterlaufen lassen und erneut tippen'],
+      'E2/pic-run': ['DASH-Stream erkannt – Bilder werden verglichen', 'Kadri vergleicht den Stream mit deinem Video – Video weiterlaufen lassen'],
+      'E2/pic-few': ['DASH-Stream erkannt – noch zu wenig gesehen', 'Video etwa 15 Sekunden laufen lassen und erneut tippen – Kadri vergleicht dabei die Bilder'],
+      'E2/pic-still': ['DASH-Stream erkannt – Bild zu ruhig zum Vergleichen', 'An einer Stelle mit mehr Bewegung kurz weiterlaufen lassen und erneut tippen'],
+      'E2/pic-other': ['DASH-Stream erkannt – gehört nicht zu diesem Video', 'Der Stream zeigt andere Bilder als dein Video – Download gesperrt'],
+      'E2/pic-server': ['DASH-Stream erkannt – Server gibt ihn nicht heraus', 'Ohne deine Anmeldung liefert der Server keine Stücke – Kadri kann ihn nicht prüfen und die App nicht laden'],
+      'E2/pic-codec': ['DASH-Stream erkannt – Zuordnung hier nicht möglich', 'Dieser Browser kann die Bilder des Streams hier nicht vergleichen'],
+      'E2/pic-loaded': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Das Video ist schon ganz geladen: Seite neu laden, Video starten und nach 15 Sekunden erneut tippen'],
+      'E2/pic-drm': ['DASH-Stream – nicht speicherbar', 'Geschützt (DRM)'],
       'E2/stale': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Stücke zuletzt vor über 20 s geladen – Video kurz abspielen und erneut tippen'],
       'E2/multi-video': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Videos spielen gleichzeitig – die anderen anhalten und erneut tippen'],
       'E2/competing': ['DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen', 'Mehrere Streams passen (z. B. Werbung) – nach der Werbung erneut tippen'],
@@ -214,7 +226,7 @@
     if (!ents.length && !b.list.length) return null;
     // Bevorzugt wird ein MPD mit passender Netzfolge, danach Trefferzahl und Länge der Folge.
     let cand = null, best = -1;
-    b.list.forEach((e) => { const r = b.res[e.key] || {}; const sc = (r.state === 'bound' ? 1e9 : 0) + (r.hits || 0) * 1000 + (r.run || 0); if (sc > best) { best = sc; cand = e; } });
+    b.list.forEach((e) => { const r = b.res[e.key] || {}; const sc = (r.state === 'bound' ? 1e9 : 0) + (r.pics && r.pics.reason !== 'laenge' ? 5e8 : 0) + (r.hits || 0) * 1000 + (r.run || 0); if (sc > best) { best = sc; cand = e; } });
     const r = cand ? (b.res[cand.key] || {}) : {};
     const cls = { host: 0, query: 0, number: 0 };
     let media = 0;
@@ -239,7 +251,7 @@
     const lv = dashLevels({
       read: b.list.length > 0, invalid: !b.list.length && Object.keys(dashRejected).length > 0, invisible: mse && media === 0,
       gone: oc === 'manifest-gone', changed: oc === 'source-changed',
-      bindReason: r.reason || '', proof: r.proof || null, cls: cls,
+      bindReason: r.reason || '', proof: r.proof || null, pics: r.pics || null, cls: cls,
       epochLate: (() => { try { const ep = v ? dashEpochOf(v) : null; return !!ep && (ep.by === 'beobachtet' || ep.by === 'quellwechsel' || ep.by === 'navigation') && dashNow() - ep.at < 30000; } catch (e) { return false; } })(),
       protectedSource: oc === 'protected' || ents.some((s) => s.protection === 'encrypted' || s.protection === 'drm'),
       // S4b-6: mehrere BaseURL – Vorprüfung der Projektion der gebundenen Auswahl (dashOfferOf), nicht die der ersten Alternative

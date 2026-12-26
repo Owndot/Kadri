@@ -5,6 +5,8 @@
 //   mode 'wmse'    MediaSource im Dedicated Worker (MediaSourceHandle), Worker lädt und hängt selbst an
 //   resolve 'final' (Response.url, wie dash.js/Shaka) | 'initial' (angefragte MPD-Adresse – früherer Fehler der S3d-Seite)
 //   addQuery       Query, die an jedes Init/Stück angehängt wird (Token-Weitergabe wie bei UrlQueryInfo)
+//   token          Seite schreibt jede Stückadresse in einen undurchsichtigen Pfad um (/t/<Kennung>) – das Manifest nennt sie nicht
+//   from           Stücke kommen unter dieser anderen Kennung (Manifest nennt Video A, gespielt wird B mit gleichem Raster)
 //   base           welches von mehreren BaseURL-Elementen benutzt wird (Ausweich-CDN)
 //   inline         MPD-Text aus einer JSON-Antwort (kein .mpd-Abruf), Basis aus derselben Antwort
 //   S4b-4: preload n  Init + die ersten n Stücke VOR dem Anlegen der MediaSource laden (Vorladen)
@@ -24,7 +26,11 @@
   function plan(text, mpdUrl, cfg) {
     const doc = new DOMParser().parseFromString(text, 'application/xml'), root = doc.documentElement;
     const pick = (el, base) => { const bs = kid(el, 'BaseURL'); if (!bs.length) return base; return new URL(bs[Math.min(cfg.base || 0, bs.length - 1)].textContent.trim(), base).href; };
-    const q = (u) => cfg.addQuery ? u + (u.indexOf('?') >= 0 ? '&' : '?') + cfg.addQuery : u;
+    const q = (u) => {
+      if (cfg.from) u = u.replace(/\/m\/[^/]+\//, '/m/' + cfg.from + '/');
+      if (cfg.token) { const x = new URL(u); u = x.origin + '/t/' + btoa(x.pathname).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').split('').reverse().join('') + '/p'; }
+      return cfg.addQuery ? u + (u.indexOf('?') >= 0 ? '&' : '?') + cfg.addQuery : u;
+    };
     const per = kid(root, 'Period')[0], pb = pick(per, pick(root, mpdUrl));
     const out = { dur: iso(root.getAttribute('mediaPresentationDuration')), reps: {} };
     kid(per, 'AdaptationSet').forEach((a) => {
