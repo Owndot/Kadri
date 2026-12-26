@@ -130,24 +130,25 @@
       }
       return true;
     }
-    // So scharf, wie der Kasten es auf einem Handy braucht (nie größer als das Video), so viele, wie das Gerät gut verträgt.
+    // So scharf, wie der Kasten es braucht (nie größer als das Video), so viele, wie das Gerät gut verträgt.
     // long: längste Seite · bytes: Obergrenze für alle gemerkten Bilder zusammen
     const THUMB = (() => {
       let m = 0;
       try { m = navigator.deviceMemory || 0; } catch (e) {}
-      return FF_MOBILE || m && m < 4 ? { long: 208, bytes: 16e6 } : m >= 8 ? { long: 400, bytes: 56e6 } : { long: 320, bytes: 32e6 };
+      return FF_MOBILE || m && m < 4 ? { long: 192, bytes: 14e6 } : { long: 256, bytes: 32e6 };
     })();
-    function thumbDims(v) {   // das Seitenverhältnis bleibt immer das des Videos
-      const w = v.videoWidth, hh = v.videoHeight, L = THUMB.long;
+    function thumbDims(z) {   // das Seitenverhältnis bleibt immer das des Videos
+      const w = z[0], hh = z[1], L = THUMB.long;
       const k = Math.min(1, L / Math.max(w, hh), Math.sqrt(L * L * 9 / 16 / (w * hh)));
       return [Math.max(16, Math.round(w * k)), Math.max(16, Math.round(hh * k))];
     }
-    // aktuelles Bild eines Videos merken (Vorschau-Video oder – kostenlos – das laufende Video selbst)
+    // aktuelles Bild eines Videos merken (Vorschau-Video oder – kostenlos – das laufende Video selbst) oder ein einzelnes dekodiertes Bild
     function snap(v, when) {
       v = v || pv;
-      if (!sizeOf(v)) return null;
+      const z = v.displayWidth ? [v.displayWidth, v.displayHeight] : sizeOf(v);
+      if (!z) return null;
       const tt = when != null ? when : v.currentTime;
-      const d = thumbDims(v);
+      const d = thumbDims(z);
       const c = document.createElement('canvas');
       c.width = d[0]; c.height = d[1];
       try { const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; g.drawImage(v, 0, 0, d[0], d[1]); } catch (e) { return null; }
@@ -257,13 +258,15 @@
     // src: Bildquelle (Mp4Peek/HlsPeek) · view: Anzeige-Element, nur solange gebraucht (Handys haben wenige Decoder)
     const pk = { src: null, of: null, no: false, v: null, view: null, views: 0, jobs: new Map(), ready: [], now: '', at: new Map(), want: -1, moved: 0, last: 0, busy: false,
       tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', sideSrc: '', hold: null, holdTm: 0,
-      vel: 0, wantAt: 0, size: 0, small: null, smallFor: '', smallBad: [] };
+      vel: 0, wantAt: 0, size: 0, small: null, smallFor: '', smallBad: [], code: null, codeBad: 0 };
     const netInfo = () => {
       try { const c = navigator.connection; if (c) return { save: !!c.saveData, slow: /2g$/.test(c.effectiveType || ''), wifi: c.type === 'wifi' || c.type === 'ethernet' }; } catch (e) {}
       return { save: false, slow: false, wifi: false };
     };
     function viewClose() {
       clearTimeout(pk.tm);
+      if (pk.code) pk.code.close();
+      pk.code = null;
       if (pk.view) pk.view.close();
       if (pk.v) pk.v.remove();
       pk.v = pk.view = null;
@@ -293,12 +296,12 @@
       return l && (!low || L.length === 1) ? l.details : null;
     }
     const hlsRate = (d) => { const l = ((st.hls && st.hls.levels) || []).concat((pvs.hls && pvs.hls.levels) || []).find((x) => x.details === d); return (l && l.bitrate) || 0; };
-    // Stufe für die Bilder: die kleinste, die für den Kasten reicht (ab 240 Zeilen, höchstens 900 kbit/s). Langsame Leitung oder
+    // Stufe für die Bilder: die kleinste, die für den Kasten reicht (ab 144 Zeilen, höchstens 900 kbit/s). Langsame Leitung oder
     // Datensparen: die kleinste überhaupt
     function hlsPicLevel(L) {
       const n = netInfo(), bw = (st.hls && st.hls.bandwidthEstimate) || 0;
       if (n.save || n.slow || bw && bw < 2e6) return 0;
-      const i = L.findIndex((l) => Math.min(l.width || 0, l.height || 0) >= 240);
+      const i = L.findIndex((l) => Math.min(l.width || 0, l.height || 0) >= 144);
       return i > 0 && L[i].bitrate <= 9e5 ? i : 0;
     }
     function hlsFull() {
@@ -362,7 +365,7 @@
         L.push({ u: s.src, res: mediaHeight(s.getAttribute('size') || s.getAttribute('res') || s.getAttribute('data-res') || s.getAttribute('label') || s.getAttribute('data-quality')) || 0 });
       });
       if (META) { try { assetFiles(orig).forEach((x) => L.push({ u: x.u, res: x.res })); } catch (e) {} }
-      return (L.filter((x) => x.u !== st.cur && /^https?:/i.test(x.u) && !PLAYLIST_RE.test(x.u) && x.res >= 240 && x.res <= cur * 0.75 && pk.smallBad.indexOf(x.u) < 0 && playbackAllowed(x.u))
+      return (L.filter((x) => x.u !== st.cur && /^https?:/i.test(x.u) && !PLAYLIST_RE.test(x.u) && x.res >= 144 && x.res <= cur * 0.75 && pk.smallBad.indexOf(x.u) < 0 && playbackAllowed(x.u))
         .sort((a, b) => a.res - b.res)[0] || {}).u || '';
     }
     function smallDrop(bad) {
@@ -486,6 +489,8 @@
       if (it) {
         pk.miss = 0; pk.got++; pk.spent += it.size || 0; pk.size = it.size || 1e6; pk.took = performance.now() - t0; pk.ended = performance.now();
         if (it.t !== undefined) pk.at.set(k.id, it.t);
+        const S = st.prevStat || (st.prevStat = { n: 0, ms: 0, b: 0, code: 0, el: 0 });   // (Diagnose: nur Zahlen)
+        S.n++; S.ms += pk.took; S.b += it.size || 0;
         pk.ready.push({ k: k, it: it });
         peekDraw();
       } else if (err.kind !== 'abort') {
@@ -507,6 +512,10 @@
       if (!hls) { pk.of = of; pk.src = { dead: true }; return; }
       prevReset(); prevLoad(); hlsFull();
     }
+    const own = () => st.mode === 'own';
+    function put(c, t) {
+      if (c && prev.classList.contains('on') && better(t)) { paint(c, t); if (prev.classList.contains('img')) { prev.classList.remove('noimg'); prev.dataset.box = '1'; prevPlace(); } }
+    }
     async function peekDraw() {   // geladene Bilder nacheinander zeigen und merken – das nächste am Finger zuerst
       if (pk.busy) return;
       pk.busy = true;
@@ -515,6 +524,19 @@
           const on = prev.classList.contains('on'), src = pk.src;
           if (on) pk.ready.sort((a, b) => Math.abs(a.k.t - pvs.lastWant) - Math.abs(b.k.t - pvs.lastWant));
           const x = pk.ready.shift();
+          // Schneller Weg: direkt dekodieren. Geht das nicht oder hat das Bild eine andere Form als der Film, nimmt dieselben Bytes das Element
+          if (pk.codeBad < 2 && pk.codeOff !== src && PeekCode.can(x.it)) {
+            clearTimeout(pk.tm); pk.now = x.k.id;
+            const code = pk.code || (pk.code = new PeekCode()), f = await code.show(x.it), z = sizeOf(own() ? vid : orig);
+            if (vp !== st || pk.src !== src) { if (f) f.close(); continue; }
+            if (f && (!z || Math.abs(f.displayWidth / f.displayHeight / (z[0] / z[1]) - 1) <= 0.05)) {
+              if (st.ctl && own() && !currentFrames()) { f.close(); return; }
+              const t = keyTime(x.k), c = snap(f, t);
+              f.close(); put(c, t); st.prevStat.code++;
+              continue;
+            }
+            if (f) { f.close(); pk.codeOff = src; } else if (code === pk.code) { pk.code = null; pk.codeBad++; }
+          }
           if (!pk.view || pk.view.dead) {
             if (pk.view) { viewClose(); if (++pk.views > 3) { peekFail(); return; } }
             pk.v = document.createElement('video');
@@ -529,8 +551,8 @@
           if (!ok) { if (x.again) pk.tries++; else if (!document.hidden) { x.again = true; pk.ready.push(x); } continue; }
           if (st.ctl && st.mode === 'own' && !currentFrames()) return;
           if (pk.small && pk.of === pk.small && sizeOf(vid) && Math.abs(pk.v.videoWidth / pk.v.videoHeight / (vid.videoWidth / vid.videoHeight) - 1) > 0.05) { peekFail(); return; }   // andere Form: anderes Video
-          const t = keyTime(x.k), c = snap(pk.v, t);
-          if (c && prev.classList.contains('on') && better(t)) { paint(c, t); if (prev.classList.contains('img')) { prev.classList.remove('noimg'); prev.dataset.box = '1'; prevPlace(); } }
+          const t = keyTime(x.k);
+          put(snap(pk.v, t), t); st.prevStat.el++;
         }
       } finally {
         pk.busy = false; pk.now = '';
@@ -563,7 +585,9 @@
     const aheadOf = (m) => { const b = m.buffered, t = m.currentTime; for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.1 && b.end(i) > t) return isFinite(m.duration) && b.end(i) >= m.duration - 1 ? 1e6 : b.end(i) - t; return 0; };
     // Erster Vorrat: Liegt der Film 5 s voraus, lädt er für höchstens 4 s nicht weiter vor als 6 s (nichts wird abgebrochen; unter
     // 5 s gehört die Leitung ihm allein). In dieser Zeit kommen die ersten Bilder über die ganze Länge – dann zeigt schon das erste Spulen überall etwas.
-    const FIRST = 28;
+    // Ein kleiner Grundstock (LEAST) kommt schon vorher, ab 2,5 s Vorlauf und einzeln – aber nur, wenn die Bilder winzig sind (unter 40 KB,
+    // zusammen unter 1 MB): Auf einer Leitung, die der Film fast allein braucht, fände das erste Spulen sonst nichts vor.
+    const FIRST = 48, LEAST = 28;
     const ease = { on: null, tm: 0, left: 4000, at: 0, old: null };
     function easeOff() {
       clearTimeout(ease.tm);
@@ -586,23 +610,24 @@
       if (vp !== st || CONFIG.seekPreview !== 'thumb') return;
       const own = st.mode === 'own', n = netInfo(), m = own ? vid : orig, ahead = m.readyState >= 2 ? aheadOf(m) : 0;
       let ms = 700;
-      if (!prev.classList.contains('on') && !document.hidden && ahead >= 3 && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }   // (erst das zweite Video, dann seine Bilder)
+      if (!prev.classList.contains('on') && !document.hidden && ahead >= 2.5 && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }   // (erst das zweite Video, dann seine Bilder)
       if (pk.src && ahead >= 5) easeOn();
       if (ease.on && (ahead < 2 || pk.got >= FIRST || ease.on !== (st.ctl || st.hls) || document.hidden)) easeOff();
-      // Die eigene Kopie holt seit über 4 s auf, zu sehen ist so lange das Bild der Seite: die Leitung ist knapp. Dann schon ein Vorrat aus
-      // der kleinen Fassung (ein Bild nach dem anderen, zusammen unter 1 MB) – sonst fände das erste Spulen nichts vor.
-      const early = own && st.bridge && !orig.paused && vid.readyState >= 1 && pk.got < FIRST;
+      // Die eigene Kopie holt seit über 3 s auf, zu sehen ist so lange das Bild der Seite: die Leitung ist knapp. Dann schon ein Vorrat aus
+      // der kleinen Fassung (höchstens zwei zugleich, zusammen unter 1 MB) – sonst fände das erste Spulen nichts vor.
+      const early = own && st.bridge && !orig.paused && vid.readyState >= 1 && pk.got < LEAST;
       if (!early) pk.slowAt = 0; else if (!pk.slowAt) pk.slowAt = performance.now();
-      const meager = early && performance.now() - pk.slowAt > 4000 && !n.save && !n.slow;
+      const meager = early && performance.now() - pk.slowAt > 3000 && !n.save && !n.slow;
       if (meager && !prev.classList.contains('on') && !document.hidden && peekOf() && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }
       const spare = meager && !!pk.src && (pk.of === pk.small || !!st.hls);
+      const tiny = pk.size < 4e4, least = tiny && pk.got < LEAST, brisk = tiny && pk.got > 0 && pk.took < 300;
       const quick = !!ease.on || swift() && ahead >= 15;
-      if (!n.save && !document.hidden && !prev.classList.contains('on') && pk.jobs.size < (ease.on && swift() ? 3 : quick ? 2 : 1) && pk.ready.length < (quick ? 3 : 1) && (spare || ahead >= (n.slow ? 1e6 : ease.on ? 5 : pk.got < 6 ? 6 : 10)) && peekOf()) {
-        const wait = quick ? 0 : pk.took - (performance.now() - pk.ended);
+      if (!n.save && !document.hidden && !prev.classList.contains('on') && pk.jobs.size < (ease.on && swift() ? 3 : quick || spare && brisk ? 2 : 1) && pk.ready.length < (quick ? 3 : 1) && (spare || ahead >= (n.slow ? 1e6 : ease.on ? 5 : least ? 2.5 : pk.got < 6 ? 6 : 10)) && peekOf()) {
+        const wait = quick || brisk && (least || spare) ? 0 : pk.took - (performance.now() - pk.ended);
         if (wait > 0) ms = wait;
         else {
           const k = gridNext();
-          if (k) { peekLoad(k, false).then(idleStart2); if (quick) idleStart2(); return; }
+          if (k) { peekLoad(k, false).then(idleStart2); if (quick || spare && brisk) idleStart2(); return; }
           if (pk.grid && !pk.grid.length || pk.spent > 4e6 && !n.wifi) { easeOff(); return; }   // fertig
         }
       }
@@ -949,9 +974,8 @@
       const f = prevForm(), p = pvs.p;
       const img = !!f && (!liveMode() && prev.classList.contains('img') && !prev.classList.contains('noimg') || prev.dataset.box === '1');
       const [vw, vh] = f || [1, 1];
-      // So groß, dass man die Szene erkennt: etwa das halbe Hochformat, quer gut ein Viertel der Breite (kleine Fenster: weniger)
-      const wide = innerWidth > innerHeight, maxH = wide ? clamp(innerHeight * 0.36, 90, 150) : clamp(innerHeight * 0.27, 130, 240);
-      let w = wide ? clamp(innerWidth * 0.28, 160, 264) : clamp(innerWidth * 0.54, 164, 240), hh = w * vh / vw;
+      let w = innerWidth > innerHeight ? 184 : 164, hh = w * vh / vw;
+      const maxH = innerWidth > innerHeight ? 110 : 150;
       if (hh > maxH) { hh = maxH; w = hh * vw / vh; }   // Hochkant-Videos nicht zu groß
       pvBox.style.width = Math.round(w) + 'px'; pvBox.style.height = Math.round(hh) + 'px';
       const br = bar.getBoundingClientRect(), wr = wrap.getBoundingClientRect();

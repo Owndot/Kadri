@@ -17,7 +17,7 @@ function world() {
     dashNow: () => W.now, dashEpochOf: () => W.ep, dashFromOf: () => 10, dashHitAdmit: (h, from, now) => h.s > from && h.s <= h.t && h.t <= now,
     allVideos: () => W.videos, vp: null, dashInfo: W.info = new Map(), setTimeout: (f, ms) => { W.timers.push({ f, ms }); return W.timers.length; } };
   vm.createContext(ctx);
-  vm.runInContext(src('062-dash-beleg.js') + '\nglobalThis.P = { dashProofDecide, dashProofSample, dashProofFor, DASH_PROOF, vpSet: (x) => { vp = x; } };', ctx);
+  vm.runInContext(src('062-dash-beleg.js') + '\nglobalThis.P = { dashProofView, dashProofDecide, dashProofSample, dashProofFor, DASH_PROOF, vpSet: (x) => { vp = x; } };', ctx);
   W.P = ctx.P; W.ctx = ctx;
   return W;
 }
@@ -140,6 +140,17 @@ const run = (W, v, steps) => { let r = null; steps.forEach(([dt, ranges]) => { W
   W.ep = { gen: 2, safe: false };
   ok('unsichere Epoche: nein', q() === 'unbekannt');
   ok('wirft das Element, dann nein statt Fehler', W.P.dashProofFor({ get currentSrc() { throw new Error('x'); }, addEventListener() {} }, info).ok === false && W.P.dashProofFor(null, info).ok === false);
+}
+// ---------- Nur Anzeige in der Diagnose: Länge und Kanten ohne Abrufe ----------
+{
+  const W = world(), v = video(), info = { dashTimes: T, dash: { type: 'static' }, dashHits: [] };
+  W.now = 900; W.videos = [v]; const none = W.P.dashProofView(v, info);
+  W.P.dashProofSample(v); real.concat([22.3]).forEach((e, i) => { W.now = 1050 + i * 500; v.r = [[0, e]]; W.P.dashProofSample(v); W.now += 250; W.P.dashProofSample(v); });
+  const x = W.P.dashProofView(v, info);
+  ok('Anzeige: zählt Kanten auf Bild- und Tonstück-Enden und nennt den Zufallsanteil, nur Zahlen', none === null && x && x.edges === 6 && x.audio === 5 && x.video < 5 && x.chance > 0 && x.chance < 15 && Object.values(x).every((y) => typeof y === 'number'), x);
+  ok('… daraus folgt nie ein Beleg: ohne wiedererkannte Abrufe bleibt es bei nein', W.P.dashProofFor(v, info).ok === false && W.P.dashProofFor(v, info).reason === 'zu-wenig');
+  const users = fs.readdirSync(path.join(root, 'src')).filter((f) => f.endsWith('.js') && src(f).includes('dashProofView('));
+  ok('… und nur die Diagnose ruft sie auf', users.filter((f) => f !== '062-dash-beleg.js').join() === '280-diagnose.js' && src('062-dash-beleg.js').split('dashProofView(').length === 2, users);
 }
 // ---------- Vermerk im Quellenbestand (src/065) ----------
 {

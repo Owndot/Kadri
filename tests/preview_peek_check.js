@@ -28,7 +28,7 @@ function make(code, srv) {
     const a = +m[1], z = Math.min(+m[2], b.length - 1);
     return a >= b.length ? resp(416, b.subarray(0, 0), {}) : resp(206, b.subarray(a, z + 1), { 'content-range': 'bytes ' + a + '-' + z + '/' + b.length });
   };
-  const api = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', SRC + code + '\nreturn { HlsPeek, Mp4Peek, PEEK, h264Size };')(() => '', fetch0,
+  const api = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', SRC + code + '\nreturn { HlsPeek, Mp4Peek, PEEK, h264Size, peekConfig, PeekCode };')(() => '', fetch0,
     (session, url, init, follow, bgOk) => { if (follow !== false || bgOk !== true) throw new Error('falscher Versand'); return { url, init, session }; }, { origin: 'https://seite' }, () => null);
   return { api, log, done };
 }
@@ -89,9 +89,35 @@ async function run(code) {
   ok('MP4: nächstes Schlüsselbild, genau seine Bytes', k && k.t === 1 && k.off === 50 && (await mp.load(k, rd)).size === 5, k);
   ok('MP4: eigener Abrufplatz je Bild (Abbruch trifft nur diesen)', (() => { const x = mp.reader(), y = mp.reader(); x.halt(); return x.epoch === 1 && y.epoch === 0 && C.epoch === undefined; })());
   ok('MP4: nach dem Ende des Controllers nichts mehr', (() => { C.dead = true; const v = mp.key(1) === null && mp.dead && !M.can(C); C.dead = false; return v; })());
+  // Schneller Weg (Dekodierer des Browsers): dieselben Bytes; nur, wenn das Bild gezeigt wird, wie es gespeichert ist
+  m = peek(TS); a = await get(m, 5); const cfg = m.api.peekConfig, KC = m.api.PeekCode, it = a.it, cf = it && cfg(it);
+  ok('Dekodierer: Kennung und avcC aus der Initialisierung, Bild als Probe', cf && /^avc1\.[0-9a-f]{6}$/.test(cf.codec) && cf.description[0] === 1 && Buffer.from(it.pic(0)).includes(Buffer.from(it.raw)), cf);
+  const turned = (tag, at, v) => { const i = Uint8Array.from(it.init), o = Buffer.from(i).indexOf(tag); Buffer.from(i.buffer).writeInt32BE(v, o + 4 + at); return cfg(Object.assign({}, it, { init: i })); };
+  ok('… gedreht gespeichert (Film oder Spur) → über das Element', turned('tkhd', 40, 0) === null && turned('mvhd', 36, 0) === null && turned('tkhd', 40, 65536) !== null);
+  const pasp = (h, v) => { const i = Buffer.from(it.init), o = i.indexOf('avcC') - 4, n = i.readUInt32BE(o), x = Buffer.alloc(16); x.writeUInt32BE(16, 0); x.write('pasp', 4); x.writeUInt32BE(h, 8); x.writeUInt32BE(v, 12);
+    const out = Buffer.concat([i.subarray(0, o + n), x, i.subarray(o + n)]); for (const t of ['avc1', 'stsd', 'stbl', 'minf', 'mdia', 'trak', 'moov']) { const p = out.indexOf(t, t === 'avc1' ? out.indexOf('stsd') : 0) - 4; out.writeUInt32BE(out.readUInt32BE(p) + 16, p); } return cfg(Object.assign({}, it, { init: Uint8Array.from(out) })); };
+  ok('… keine quadratischen Bildpunkte → über das Element', pasp(4, 3) === null && pasp(1, 1) !== null);
+  ok('… andere Codecs und zerstörte Köpfe → über das Element', cfg(Object.assign({}, it, { init: Uint8Array.from(it.init), type: 'video/mp4; codecs="av01.0.04M.08"' })) === null && cfg(Object.assign({}, it, { init: Uint8Array.from(it.init.subarray(0, 90)) })) === null);
+  const G = { mode: 'gut', made: 0, closed: 0, conf: [] }, frame = (t) => ({ timestamp: t, close() { G.closed++; } });
+  global.EncodedVideoChunk = class { constructor(x) { Object.assign(this, x); } };
+  global.VideoDecoder = class { constructor(o) { this.o = o; this.state = 'unconfigured'; G.made++; } static async isConfigSupported(c) { return { supported: G.mode !== 'nie' && !(G.mode === 'baustein' && c.hardwareAcceleration === 'prefer-software') }; }
+    configure(c) { this.state = 'configured'; G.conf.push(c.hardwareAcceleration); } decode(x) { this.x = x; } close() { this.state = 'closed'; }
+    async flush() { if (G.mode === 'fehler') { this.state = 'closed'; this.o.error(new Error('x')); throw new Error('x'); } if (G.mode === 'leer' || G.mode === 'stumm') { if (G.mode === 'stumm') await new Promise(() => {}); return; } if (G.mode === 'fremd') this.o.output(frame(1)); this.o.output(frame(this.x.timestamp)); } };
+  const c1 = new KC(), f1 = await c1.show(it), f2 = await c1.show(it);
+  ok('… zwei Bilder nacheinander mit einem Dekodierer, jedes an seiner Marke erkannt', KC.can(it) && f1 && f2 && f1.timestamp !== f2.timestamp && G.made === 1 && G.conf.join() === 'prefer-software', G);
+  G.mode = 'fremd'; const f3 = await c1.show(it); ok('… ein Bild mit anderer Marke wird nie gezeigt', f3 && f3.timestamp !== 1 && G.closed === 1, G);
+  const bad = []; for (const x of ['fehler', 'leer', 'nie', 'stumm']) { G.mode = x; const c = new KC(), t0 = Date.now(), f = await c.show(it); if (f !== null || !c.dead || Date.now() - t0 > 2000) bad.push(x); }
+  ok('… Fehler, kein Bild, nicht unterstützt, keine Antwort: null, dann übernimmt das Element', !bad.length, bad);
+  G.mode = 'baustein'; G.conf = []; const f4 = await new KC().show(it); ok('… nur mit Baustein möglich: dann damit', !!f4 && G.conf.join() === 'no-preference', G.conf);
+  G.mode = 'gut'; const c5 = new KC(), p5 = c5.show(it); c5.close(); ok('… während des Dekodierens geschlossen: kein Bild', await p5 === null);
+  delete global.VideoDecoder; ok('… Browser ohne diese Schnittstelle: über das Element', !KC.can(it));
   return res;
 }
 const MUT = [
+  ['Drehung der Spur', "&& plain(m4get(tk, 'tkhd', true), 40) ", ''],
+  ['Bildpunkte', "k.type === 'pasp' && m4u32(d, k.body) !== m4u32(d, k.body + 4)", 'false'],
+  ['Marke des Bildes', 'if (e && f.timestamp === e.at)', 'if (e)'],
+  ['Zeitgrenze des Dekodierers', 'tm = setTimeout(() => this.fail(at), 1500);', 'tm = setTimeout(() => this.fail(at), 3000);'],
   ['Zulässigkeit je Adresse', "if (!f || !this.o.allowed(u)) throw m4no('Quelle nicht mehr zulässig', 'stale');", "if (!f) throw m4no('Quelle nicht mehr zulässig', 'stale');"],
   ['verschlüsselte Pakete', "if (d[o + 3] & 0xc0) throw m4no('verschlüsselt', 'encrypted');", ''],
   ['verschlüsselte Liste', 'L.length && !L.some((f) => f.encrypted)', 'L.length'],

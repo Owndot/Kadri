@@ -104,6 +104,29 @@
     if (!here) return no('zu-wenig', n, off);
     return { ok: true, reason: 'puffer-passt', n: n, off: off };
   }
+  // Nur für die Diagnose (src/280), entscheidet nichts: Passen Länge und Pufferkanten auch ohne wiedererkannte Abrufe zu diesem Manifest?
+  // Manche Player schreiben jede Stückadresse um – dann gibt es nie einen Treffer. chance: Anteil der Zeitachse, auf dem eine Kante
+  // rein zufällig läge (in Prozent). Nur Zahlen.
+  function dashProofView(v, info) {
+    try {
+      const r = dashProofRec.get(v), T = info && info.dashTimes;
+      if (!r || !T || !Array.isArray(T.reps) || !(v.duration > 0) || !isFinite(v.duration)) return null;
+      const ends = { video: new Map(), audio: new Map() }, out = { dur: v.duration - (T.from + T.duration), edges: 0, video: 0, audio: 0, chance: 0 };
+      T.reps.forEach((x) => { if (x) for (let i = 0; i < x.count; i++) ends[x.kind].set(x.ends[i].toFixed(3), [x.ends[i], i === x.count - 1 ? DASH_PROOF.TOL_LAST : x.nominal ? DASH_PROOF.TOL_NOMINAL : DASH_PROOF.TOL]); });
+      const V = Array.from(ends.video.values()), A = Array.from(ends.audio.values()), on = (L, e) => L.some((x) => Math.abs(x[0] - e) <= x[1]), seen = new Set();
+      r.edges.forEach((g) => {
+        const k = g.e.toFixed(1);
+        if (seen.has(k)) return;
+        seen.add(k); out.edges++;
+        if (on(V, g.e)) out.video++;
+        if (on(A, g.e)) out.audio++;
+      });
+      let sum = 0, to = -1;
+      V.concat(A).sort((a, b) => a[0] - b[0]).forEach((x) => { const s = Math.max(to, x[0] - x[1]), e = x[0] + x[1]; if (e > s) { sum += e - s; to = e; } });
+      out.chance = Math.min(100, Math.round(100 * sum / T.duration));
+      return out;
+    } catch (e) { return null; }
+  }
   // Beleg für ein gelesenes Manifest (dashInfo-Eintrag) an diesem Video, jetzt
   function dashProofFor(v, info) {
     const no = { ok: false, reason: 'unbekannt', n: 0, off: 0 };

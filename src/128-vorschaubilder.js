@@ -7,6 +7,7 @@
   //  - HlsPeek: über denselben geprüften Versand wie hls.js (src/125 hlsRequest, Zulässigkeit je Adresse) – vom Stück nur der
   //    Anfang; MPEG-TS mit H.264 und fragmentierte MP4. Alles andere (verschlüsselte Stücke, andere Codecs, Live) bleibt bei der
   //    hls.js-Vorschau: hier wird kein Schlüssel beschafft.
+  // Gezeigt wird ein Bild direkt über den Dekodierer des Browsers (PeekCode); kann der es nicht, über das Element (PeekView).
   // Die Bilder liegen im Element hintereinander auf einer eigenen Zeitachse (alle 2 s eins), nie überlappend.
   const PEEK = Object.freeze({ head: 64 << 10, headMin: 24 << 10, headMax: 512 << 10, mid: 160 << 10, sample: 2 << 20, wait: 5000, far: 12, timeout: 15000, step: 4 });
   const peekIn = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -99,10 +100,10 @@
     }
     async load(k, r) {
       const c = this.c, ep = r.epoch, T = c.peek.track, read = (lo, hi) => r.range(lo, hi, ep);
-      if (c.info.webm) return { type: c.peek.type, init: c.peek.init, pic: await this.webm(k.seg, read), size: r.stats.read };
+      if (c.info.webm) { const w = await this.webm(k.seg, read); return { type: c.peek.type, init: c.peek.init, pic: w.pic, raw: w.raw, size: r.stats.read }; }
       if (!k.seg && !(k.size > 0 && k.size <= PEEK.sample)) throw m4no('Bild zu groß', 'limit');
       const pic = k.seg ? await peekFragment(read, k.seg, c.tracks, T, this.head) : await read(k.off, k.off + k.size);
-      return { type: c.peek.type, init: c.peek.init, pic: peekPic(T.id, T.scale, pic), size: r.stats.read };
+      return { type: c.peek.type, init: c.peek.init, pic: peekPic(T.id, T.scale, pic), raw: pic, size: r.stats.read };
     }
     async webm(seg, read) {   // erster Block der Clustergruppe: VP9-Schlüsselbild
       const info = this.c.info, full = seg.hi - seg.lo;
@@ -119,8 +120,8 @@
           if (b.end - x < 8 || !(d[x + 3] & 128) || d[x + 3] & 6 || (d[x + 4] & 0xcc) !== 0x80 || d[x + 5] !== 0x49 || d[x + 6] !== 0x83 || d[x + 7] !== 0x42) throw m4no('WebM: VP9-Schlüsselbild fehlt');
           const raw = d.slice(b.start, b.end), rel = x - b.start, len = 6 + raw.length;
           raw[rel + 1] = 0; raw[rel + 2] = 0;   // Zeit steht im Cluster
-          return (n) => { const ms = 2000 * n; return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255,
-            0xe7, 0x84, ms >>> 24 & 255, ms >>> 16 & 255, ms >>> 8 & 255, ms & 255]), raw]); };
+          return { raw: d.slice(x + 4, b.end), pic: (n) => { const ms = 2000 * n; return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255,
+            0xe7, 0x84, ms >>> 24 & 255, ms >>> 16 & 255, ms >>> 8 & 255, ms & 255]), raw]); } };
         }
         p = b.end;
       }
@@ -314,13 +315,13 @@
         this.inits.set(id, I);
       }
       const pic = await peekFragment(async (lo, hi) => (await this.read(f.url, lo, hi, r)).d, { off: b[0], end: b[1] }, I.tracks, I.T, this.head);
-      return { type: I.type, init: I.init, pic: peekPic(I.T.id, I.T.scale, pic), t: f.start };
+      return { type: I.type, init: I.init, pic: peekPic(I.T.id, I.T.scale, pic), raw: pic, t: f.start };
     }
     item(S, k, t) {   // S: SPS/PPS; ein Bild als MP4-Probe (Länge + NAL)
       const pic = m4concat(k.nals.map((n) => { const x = new Uint8Array(4 + n.length), l = n.length; x[0] = l >>> 24; x[1] = l >>> 16; x[2] = l >>> 8; x[3] = l; x.set(n, 4); return x; }));
       const sig = S.sps.concat(S.pps).map((x) => x.join()).join('|');
       if (!this.last || this.last.sig !== sig) this.last = Object.assign({ sig: sig }, h264Init(S));   // (gleiche Kennwerte: dieselbe Initialisierung)
-      return { type: this.last.type, init: this.last.init, pic: peekPic(1, 1000, pic), t: t };
+      return { type: this.last.type, init: this.last.init, pic: peekPic(1, 1000, pic), raw: pic, t: t };
     }
     async start(k, f, b, r) {   // vom Anfang des Stücks so viel, bis sein erstes Schlüsselbild ganz da ist
       const S = {};
@@ -349,6 +350,65 @@
         if (whole || d.length >= PEEK.sample) { x.total = 0; throw m4no('nur ein Schlüsselbild im Stück', 'none'); }   // dann genügt das Bild vom Anfang
       }
     }
+  }
+
+  // ---------- Anzeige, schneller Weg: ein Bild direkt durch den Dekodierer (WebCodecs) ----------
+  // Kein Anhängen, Springen und Warten auf die Bildausgabe eines Elements – auf Handys der langsamste Teil. Nur H.264 und VP9 und nur,
+  // wenn das Bild so gezeigt wird, wie es gespeichert ist (keine Drehung, quadratische Bildpunkte): alles andere macht das Element.
+  const peekCfgs = new WeakMap();
+  function peekConfig(it) {
+    if (peekCfgs.has(it.init)) return peekCfgs.get(it.init);
+    let c = null;
+    try {
+      if (/^video\/webm/.test(it.type)) c = { codec: 'vp09.00.10.08' };   // (gelesen werden nur VP9-Schlüsselbilder mit Profil 0)
+      else {
+        const d = it.init, P = { boxes: 0, samples: 0 }, codec = (/codecs="([^",]+)"/.exec(it.type) || [])[1] || '';
+        const top = m4kids(d, { type: '', body: 0, end: d.length }, P), mv = m4kids(d, m4get(top, 'moov', true), P), tk = m4kids(d, m4get(mv, 'trak', true), P);
+        const plain = (b, v0) => { const o = b.body + v0 + (d[b.body] === 1 ? 12 : 0); return o + 36 <= b.end && [65536, 0, 0, 0, 65536].every((x, i) => m4u32(d, o + 4 * i) === x); };   // Einheitsmatrix
+        const down = (b, L) => L.reduce((a, n) => m4get(m4kids(d, a, P), n, true), b), sd = down(m4get(tk, 'mdia', true), ['minf', 'stbl', 'stsd']);
+        const e = m4kids(d, { type: 'stsd', body: sd.body + 8, end: sd.end }, P)[0], K = m4kids(d, { type: e.type, body: e.body + 78, end: e.end }, P);
+        if (plain(m4get(mv, 'mvhd', true), 36) && plain(m4get(tk, 'tkhd', true), 40) && !K.some((k) => k.type === 'clap' || k.type === 'pasp' && m4u32(d, k.body) !== m4u32(d, k.body + 4))) {
+          if (/^avc[13]\./.test(codec)) { const a = m4get(K, 'avcC', true); c = { codec: codec, description: d.slice(a.body, a.end) }; } else if (/^vp09\./.test(codec)) c = { codec: codec };
+        }
+      }
+    } catch (e) { c = null; }
+    peekCfgs.set(it.init, c);
+    return c;
+  }
+  class PeekCode {
+    constructor() { this.d = null; this.c = null; this.n = 0; this.end = null; this.dead = false; }
+    static can(it) { return typeof VideoDecoder === 'function' && typeof EncodedVideoChunk === 'function' && !!it.raw && !!peekConfig(it); }
+    async open(c) {
+      if (this.d && this.c === c && this.d.state === 'configured') return;
+      // Zuerst ohne Dekodier-Baustein: Den braucht der Film, und Handys haben wenige davon
+      let q = null;
+      for (const h of ['prefer-software', 'no-preference']) {
+        const x = Object.assign({ hardwareAcceleration: h, optimizeForLatency: true }, c);
+        if ((await VideoDecoder.isConfigSupported(x)).supported) { q = x; break; }
+      }
+      if (!q || this.dead) throw m4no('Dekodierer nicht verfügbar', 'codec');
+      if (!this.d || this.d.state === 'closed') {
+        this.d = new VideoDecoder({ output: (f) => { const e = this.end; if (e && f.timestamp === e.at) { this.end = null; e.res(f); } else f.close(); }, error: () => this.fail() });
+      }
+      this.d.configure(q); this.c = c;
+    }
+    fail(at) { const e = this.end; if (!e || at && e.at !== at) return; this.end = null; e.res(null); }
+    // Ein Bild → VideoFrame (der Aufrufer schließt es) oder null; dann übernimmt das Element. Nie gleichzeitig aufrufen.
+    async show(it) {
+      let tm = 0;
+      try {
+        await this.open(peekConfig(it));
+        const at = ++this.n * 1e6;   // an der eigenen Zeitmarke erkannt: nie ein anderes Bild
+        const got = new Promise((res) => { this.end = { at: at, res: res }; tm = setTimeout(() => this.fail(at), 1500); });
+        this.d.decode(new EncodedVideoChunk({ type: 'key', timestamp: at, data: it.raw }));
+        const over = () => this.fail(at);
+        this.d.flush().then(over, over);   // (ausgegeben, bevor flush fertig ist – sonst kam kein Bild)
+        const f = await got;
+        if (!f || this.dead) { if (f) f.close(); this.close(); return null; }
+        return f;
+      } catch (e) { this.close(); return null; } finally { clearTimeout(tm); }
+    }
+    close() { this.dead = true; this.fail(); try { if (this.d && this.d.state !== 'closed') this.d.close(); } catch (e) {} this.d = null; }
   }
 
   // ---------- Anzeige: ein stummes Element, ein Bild nach dem anderen ----------

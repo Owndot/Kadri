@@ -116,7 +116,8 @@ def case(ctx, kind, form):
             pg.evaluate('() => { window.__w = []; }')
             f.ev('touchStart', X(0.05), y)
             for t in (0.2, 0.45, 0.6): f.ev('touchMove', X(t), y); time.sleep(0.12)
-            time.sleep(LAG + 2.4 if turn == 'sofort' else 0.9); w = pg.evaluate('() => window.__w'); f.ev('touchEnd')
+            time.sleep((LAG * (4 if kind == 'webm' else 1) + 2.4 if turn == 'sofort' else 0.9))   # (WebM: vier Abrufe nacheinander bis zum ersten Bild)
+            w = pg.evaluate('() => window.__w'); f.ev('touchEnd')
             on = [x for x in w if x[0]]; box = [x for x in on if x[1]]; wrong = [round(x[1], 2) for x in box if abs(x[1] / want - 1) > 0.06]
             print('   %s %s: %d Messungen, Kasten in %d, eigene Kopie noch ohne Größe in %d, Weg %s' % (lab, turn, len(on), len(box), sum(1 for x in on if not x[3]), w[-1][4] if w else '?'), flush=True)
             check('%s %s: Kasten nie in falscher Form' % (lab, turn), len(on) > 10 and not wrong, (len(wrong), wrong[:3], round(want, 2)))

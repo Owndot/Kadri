@@ -6,7 +6,7 @@ festgehalten, was unter dem Finger zu sehen ist: Stelle des Bildes, abgedunkelt 
   einzel nur die große Datei · fremd: die „kleine Fassung“ ist ein anderes Video (andere Länge) – wird nie gezeigt
   haus   beide Fassungen liegen bei der angemeldeten Seite selbst (Cookie gesetzt): die kleine wird trotzdem ohne Cookie gelesen
   hls    drei Stufen (144p/360p/1080p): Bilder aus der kleinsten Stufe, die für den Kasten reicht
-  VIEW_ONLY=mp4:gut,hls:mittel   einzelne Fälle   ·   VIEW_MESS=1   nur messen"""
+  VIEW_ONLY=mp4:gut,hls:mittel   einzelne Fälle   ·   VIEW_MESS=1   nur messen   ·   VIEW_CPU=5   Rechenleistung eines Handys"""
 import http.server, os, subprocess, tempfile, threading, time
 from pathlib import Path
 
@@ -20,6 +20,7 @@ ONLY = [x for x in os.environ.get('VIEW_ONLY', '').split(',') if x]
 MESS = bool(os.environ.get('VIEW_MESS'))
 WAIT = {n: float(os.environ.get('VIEW_WAIT', w)) for n, w in (('gut', 5), ('mittel', 12), ('schlecht', 8))}
 SHOT = os.environ.get('SHOT_DIR')
+CPU = float(os.environ.get('VIEW_CPU', '1'))
 TMP = Path(tempfile.gettempdir()) / 'kadri-sicht-v1'
 D = 360
 COLORS = ['c00000', '00c000', '0000c0', 'c0c000', 'c000c0', '00c0c0']
@@ -103,7 +104,7 @@ class Srv(http.server.BaseHTTPRequestHandler):
 WATCH = """() => { const r = document.querySelector('[data-kadri-test]').shadowRoot, pr = r.querySelector('.vprev'), cv = pr.querySelector('canvas'), bx = pr.querySelector('.vpbox'), k = r.querySelector('.vv'), v = document.getElementById('v');
  window.__w = []; clearInterval(window.__wi); window.__wi = setInterval(() => { const c = pr.classList, on = c.contains('on'), vis = on && c.contains('img') && !c.contains('noimg') && !c.contains('timeonly'); let rgb = null;
   if (vis) try { const d = cv.getContext('2d').getImageData(cv.width / 2 | 0, cv.height / 2 | 0, 1, 1).data; rgb = [d[0], d[1], d[2]]; } catch (e) { rgb = 'zu'; }
-  window.__w.push([performance.now(), vis ? +pr.dataset.t : -1, rgb, on ? pr.querySelector('b').textContent : '', c.contains('stale'), cv.width, bx.offsetWidth, bx.offsetHeight, pr.dataset.n || '0', bx.getBoundingClientRect().top, v.currentTime, k.currentTime]); }, 16); }"""
+  window.__w.push([performance.now(), vis ? +pr.dataset.t : -1, rgb, on ? pr.querySelector('b').textContent : '', c.contains('stale'), cv.width, bx.offsetWidth, bx.offsetHeight, pr.dataset.n || '0', bx.getBoundingClientRect().top, v.currentTime, k.currentTime, bx.querySelectorAll('video').length > 1]); }, 16); }"""
 sec = lambda s: sum(int(p) * 60 ** i for i, p in enumerate(reversed(s.split(' ')[0].split(':')))) if s[:1].isdigit() else -1
 right = lambda rgb, t: rgb == 'zu' or all(abs(a - int(COLORS[int(t // 10) % 6][i:i + 2], 16)) < 52 for a, i in zip(rgb, (0, 2, 4)))
 
@@ -115,7 +116,9 @@ def case(ctx, name, net):
         try: real_tap(pg)
         except Exception: pg.wait_for_timeout(500); real_tap(pg)
         pg.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"), w = h && h.shadowRoot && h.shadowRoot.querySelector(".vp"); return !!w && getComputedStyle(w).display !== "none"; }', timeout=8000)
-        pg.evaluate(WATCH); time.sleep(WAIT[net]); c = ctx.new_cdp_session(pg)
+        c = ctx.new_cdp_session(pg)
+        if CPU > 1: c.send('Emulation.setCPUThrottlingRate', dict(rate=CPU))   # Rechenleistung eines Handys
+        pg.evaluate(WATCH); time.sleep(WAIT[net])
         film = pg.evaluate('() => { const w = window.__w; let s = 0; for (let i = 1; i < w.length; i++) if (w[i][10] === w[i - 1][10] && w[i][11] === w[i - 1][11]) s += w[i][0] - w[i - 1][0]; return Math.round(s - w.length * 1.5); }')
         own = lambda: sum(e['size'] for e in LOG[n0:] if not e['native']) // 1024
         warm = own(); show_ctl(pg); x0, x1, y = bar_box(pg); X = lambda t: x0 + 7 + (x1 - x0 - 14) * t / D; dpr = pg.evaluate('devicePixelRatio')
@@ -151,10 +154,11 @@ def case(ctx, name, net):
         check(lab + ': Finger liegt – das richtige Bild ist da', all(r is not None and r <= lim[1] for r in rest), rest)
         if lim[0]: check(lab + ': beim Ziehen meist ein passendes Bild', min(move) >= lim[0], move)
         check(lab + ': Feinsuche zeigt meist sofort das passende Bild', fine >= lim[2], fine)
-        check(lab + ': Kasten groß, ganz im Bild', z[6] >= 200 and z[7] >= 110 and z[9] >= 0, z[6:])
-        check(lab + ': Bild scharf genug für den Kasten', z[5] >= 1.2 * z[6], (z[5], z[6]))
+        check(lab + ': Kasten so klein wie vorgesehen (164 breit), ganz im Bild', z[6] == 164 and 90 <= z[7] <= 94 and z[9] >= 0, z[6:])
+        check(lab + ': Bild scharf genug für den Kasten', z[5] >= 1.5 * z[6], (z[5], z[6]))
+        check(lab + ': Bilder direkt dekodiert, ohne zweites Videoelement', not any(x[12] for x in since(0)))
         if name in ('mp4', 'haus'): check(lab + ': Bilder aus der kleinen Fassung', leafs.get('klein', 0) > 100, leafs)
-        if name == 'hls': check(lab + ': Bilder aus der Stufe, die für den Kasten reicht', leafs.get('klein', 0) > 100, leafs)
+        if name == 'hls': check(lab + ': Bilder aus der Stufe, die für den Kasten reicht', leafs.get('mini', 0) > 100, leafs)
         if name == 'haus':   # (Gegenprobe: Der Browser schickt das Cookie hier wirklich mit – beim Film der Seite)
             check(lab + ': angemeldete Seite, die kleine Fassung trotzdem ohne Cookie', any(e['cookie'] and e['native'] for e in LOG) and not any(e['cookie'] for e in LOG if e['leaf'] == 'klein.mp4'),
                   [(e['leaf'], bool(e['cookie']), e['native']) for e in LOG][-12:])
