@@ -669,3 +669,37 @@ mit wechselndem zeigt er in 1.12.35 genau diesen Fehler (m11, a6).
   `test_frame_ui` 61/61, `test_hls` 24/24, `test_position_ext` 12/12, `test_player_menu_access` 18/18, `test_fb_download` 10/10, `test_hls_identity_download_ext` 7/7, `test_menu`,
   `test_dl_sheet` und dreizehn `test_dash_*`. Kein Gesamtlauf.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob ihr Server die Stücke auch der App gibt, zeigt erst der Test dort.
+
+## Neunzehnte Rückmeldung: zu viele Einträge beim Speichern einer MP4 (1.12.37, App unverändert 1.0.24)
+
+### Ursache
+
+Nennt eine Seite mehrere Dateien, zum Beispiel je Qualität eine, stand jede davon als „Mit Helper herunterladen“ im Menü. Unterscheiden konnte man sie nur an der kleinen Zeile,
+und auch dort nur, wenn die Seite die Qualität in einem der üblichen Merkmale nennt. Dazu kamen drei Browserwege und „Teilen …“, alles gleich wichtig dargestellt.
+
+### Behoben
+
+- **Oben nur das Nötige:** die laufende Datei mit ihrer Qualität (oder der belegte Stream) und „Im Browser herunterladen“. Alles andere öffnet „Weitere Möglichkeiten …“ im selben Blatt: kein
+  neuer Ablauf, kein Verlaufseintrag, keine Aktion.
+- **Unterscheidbar:** Andere Dateien tragen ihre Qualität im Titel, sonst eine Nummer („andere Datei 2“), gleiche Qualitäten werden durchgezählt. Neu gelesen werden `title="720p"` und der
+  Dateiname. Der Dateiname dient nur der Anzeige und ist so gekennzeichnet; Reihenfolge und Beleg ändert er nicht.
+- **Nichts fällt weg:** Ist keine Datei als laufend belegt, bleibt der beste Kandidat oben. Lässt der Server die App nicht zu, steht „Im Browser speichern“ oben und der Versuch mit der App als
+  erstes unter „Weitere Möglichkeiten …“. Bleibt nur ein Eintrag übrig, wird nichts eingeklappt.
+- **Überall gleich:** Blatt auf der Seite, eingebettetes Fenster und Player. Das Hauptfenster bekommt dafür nur zwei weitere Ja/Nein-Angaben je Eintrag, keine Adresse.
+- **Player-Menü:** Die Erklärung steht jetzt unter dem Titel. Nebeneinander brachen lange Titel auf dem Handy mitten im Wort um.
+
+Welche Dateien angeboten werden und welche Prüfungen vor dem Start gelten, ist unverändert.
+
+### Nachweis
+
+- **Neuer Test:** `test_menu_tidy_ext` 21/21 mit dem echten Helfer-Kern. Er prüft, was man wirklich sieht: Seite, eingebettetes Fenster, Player und Englisch, dazu dass ein Tipp auf eine andere
+  Datei genau diese lädt. Er fand auch, dass der Hintergrund die Aufteilung auf dem Weg ins Hauptfenster zuerst verwarf.
+- **Angepasst:** Prüfungen, die alle Einträge nebeneinander erwarteten (`download_diag_check` 142/142, `frame_ui_relay_check` 34/34, `test_dl_sheet` 44/44, `test_frame_ui` 61/61, `test_h1n_redirect_ui_ext`
+  31/31, `test_diag_privacy` 49/49, `test_dash_wrong_video` 25/25, `test_mp4`). Zwei waren unabhängig davon veraltet: `test_mp4_origin_ext` (9/9) kannte die weiteren Anfrageformen der App seit
+  1.0.21 nicht, `test_browser_save_ext` (alle Teile) hing an der Reihenfolge seiner Teile.
+- **Regression:** Node-Prüfungen, `channel_mutation_check` 53 von 53, `test_player_touch_ext` 241/241, `test_download_forms` 51/51, `test_direct_dl` 87/87, `test_hls` 24/24, `test_player_menu_access` 18/18,
+  `test_fb_download` 10/10, sieben Vorschau- und Wiedergabereihen, zwölf weitere `test_dash_*`, S4a-Matrix in Auswahl (a1, a6, b1, c1, c3, e1, g1, m1, m11, s1, u1, u5). Mit der ausgelieferten Erweiterung:
+  Kanal 74/74, Download 44/44, DASH 40/40. Kein Gesamtlauf.
+- **Schon in 1.12.36 rot, nicht angefasst:** `test_mp4` 150/151 („Hauptframe ohne Video …“) und `test_p0a_manifest_identity`, beide mit demselben Ergebnis in der Vorversion.
+  `test_p0a_auth_type_probe_ext` prüft angemeldete Typproben, die es seit H2-C absichtlich nicht mehr gibt, und ist dort ebenfalls rot.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.

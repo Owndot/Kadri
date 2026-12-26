@@ -26,7 +26,8 @@ diagnose = cut(mod('280'), '  function diagVideo()', '  function videoReport()')
 # Die Annex-I-Fixture stellt anonExt bereits für den Ressourcenbeobachter bereit.
 diagnose = diagnose[:diagnose.index('  const anonExt = ')] + diagnose[diagnose.index('  const anonCount = '):]
 units = (cut(mod('040'), '  function dashSummaryOf(', '  try {\n    new PerformanceObserver(')
-         + mod('045') + mod('065') + cut(mod('080'), '  function hdlElementOptions(', '  // Gemeinsame Quellenangaben') + mod('105') + diagnose)
+         + mod('045') + mod('065') + cut(mod('080'), '  function hdlElementOptions(', '  // Gemeinsame Quellenangaben')
+         + cut(mod('080'), '  function dlNameRes(', '  // Fehler vor einer Auftragskennung') + mod('105') + diagnose)
 stubs = '''
   const PH = false, CONFIG = {}, SHOW_DOWNLOAD = false, IN_FRAME = self !== top,
     KADRI_DOWNLOAD = () => {}, playerSources = () => {}, shadowVids = [],
@@ -57,7 +58,7 @@ export = '''
       hdlAttemptable = () => hdlOptions().filter(x => x.state === 'attemptable'),
       hlsOptions = () => [], hlsAttemptable = () => [], menu = {querySelector: () => null};
     let labels;
-    const bsItems = () => [], bsKnown = () => false;   // „Im Browser speichern“ (src/095) ist hier nicht Gegenstand
+    const bsItems = () => [], bsKnown = () => false, hdlStart = () => {};   // „Im Browser speichern“ (src/095) ist hier nicht Gegenstand
     const openMenu = (_, items) => { labels = items.map(x => x.label); };
     __PLAYER__
     dlMenu(false, true);

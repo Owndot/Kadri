@@ -151,7 +151,10 @@ def player_case():
 
 def share_from_sheet():
     pg.locator('.pill.on button[aria-label="Video speichern"]').click(timeout=6000)
-    pg.locator('.dli').filter(has_text='Teilen …').click(timeout=6000)
+    share = pg.locator('.dli').filter(has_text='Teilen …')
+    share.wait_for(state='attached', timeout=6000)
+    if not share.is_visible(): pg.locator('.dlmore').click(timeout=6000)   # steht unter „Weitere Möglichkeiten …“
+    share.click(timeout=6000)
 
 
 def link_cases():
