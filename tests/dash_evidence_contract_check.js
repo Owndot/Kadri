@@ -68,7 +68,7 @@ function offerOf(hits, from, multi) {
     dashUrlKey: (u) => u, dashInfo: new Map([['https://c/a.mpd', p]]), dashGateFor: () => ({ ok: true }),
   };
   vm.createContext(ctx);
-  vm.runInContext(CONTRACT + '\nconst resAt = (x) => (x && typeof x.s === "number" && isFinite(x.s) && x.s > 0 ? x.s : null);\n' + body(s040, 'dashOfferOf') +
+  vm.runInContext(CONTRACT + '\nconst resAt = (x) => (x && typeof x.s === "number" && isFinite(x.s) && x.s > 0 ? x.s : null);\n' + body(s040, 'dashOfferOf') + body(s040, 'dashAltGate') +
     '\nglobalThis.R = dashOfferOf;', ctx);
   return ctx.R('https://c/a.mpd', from);
 }

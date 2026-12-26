@@ -245,7 +245,7 @@
     const fp = cand ? cand.p.dashFp : null, oc = offer && offer.code ? offer.code : '';
     // S4b-6: mehrere BaseURL – Auswahl und Vorprüfung aus der Bindung, auch wenn (noch) kein Angebot besteht (Helfer unbekannt)
     let multiOffer = null;
-    try { if (fp && fp.multi && !fp.error) multiOffer = dashOfferOf(fp.url, v ? dashFromOf(v) : Infinity); } catch (e) { multiOffer = null; }
+    try { if (fp && fp.multi && !fp.error) multiOffer = dashOfferOf(fp.url, v ? dashFromOf(v) : Infinity, r.state === 'bound' && r.reason === 'bildvergleich' ? r.alt : ''); } catch (e) { multiOffer = null; }
     let job = null;
     try { job = hdlDiags.find((d) => d.dash === true || d.type === 'dash') || null; } catch (e) {}
     const lv = dashLevels({

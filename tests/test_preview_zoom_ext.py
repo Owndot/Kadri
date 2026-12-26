@@ -5,6 +5,7 @@ gemessen, welches Bild des Films wirklich im Vorschaukasten steht – nicht nur,
   mp4   eine Datei                            hls   Stream (TS, Stücke 5 s)
   dash  die Seite spielt VP9/WebM selbst und schreibt jede Stückadresse um: Bilder kommen aus der kleinen Stufe des Manifests,
         erst wenn der Bildvergleich passt     falsch  Manifest eines anderen Films gleicher Länge: nie ein Bild daraus
+  zwei  wie dash, das Manifest nennt zwei Server, der erste gibt nichts heraus: Bilder vom zweiten
   zu    wie dash, der Server gibt die Stücke unter den Adressen des Manifests nicht heraus: nur schon Gesehenes
   ZOOM_ONLY=mp4:gut,dash:mittel   ·   ZOOM_MESS=1 nur messen   ·   ZOOM_CPU=5   Rechenleistung eines Handys"""
 import base64, http.server, os, shutil, subprocess, tempfile, threading, time
@@ -69,7 +70,7 @@ LOG, NET, LOCK, FREE = [], ['gut'], threading.Lock(), [0.0]
 OWN = lambda mpd, frm: ("<video id=v autoplay muted playsinline style='width:360px;height:202px'></video><script src='/lib/own.js'></script><script>S4A.start({ video: document.getElementById('v'), mpd: '%s/m/%s/manifest.mpd', mode: 'main', vid: '0', aid: '2', token: true%s });</script>"
                         % (CDN, mpd, ", from: '%s'" % frm if frm else ''))
 PAGE = {'mp4': '<video id=v src="%s/m/a/a.mp4" autoplay muted playsinline style="width:360px;height:202px"></video>' % CDN, 'hls': '<video id=v src="%s/m/a/x.m3u8" autoplay muted playsinline style="width:360px;height:202px"></video>' % CDN,
-        'dash': OWN('a', ''), 'falsch': OWN('b', 'a'), 'zu': OWN('zu', '')}
+        'dash': OWN('a', ''), 'zwei': OWN('zwei', ''), 'falsch': OWN('b', 'a'), 'zu': OWN('zu', '')}
 CT = {'.ts': 'video/mp2t', '.m3u8': 'application/vnd.apple.mpegurl', '.mpd': 'application/dash+xml', '.webm': 'video/webm', '.mp4': 'video/mp4'}
 
 
@@ -98,6 +99,9 @@ class Srv(http.server.BaseHTTPRequestHandler):
         opaque = p[0] == 't'
         if opaque: z = p[1][::-1].replace('-', '+').replace('_', '/'); p = base64.b64decode(z + '=' * (-len(z) % 4)).decode().strip('/').split('/')
         if p[0] != 'm' or len(p) != 3: return self.out(404)
+        if p[1:] == ['zwei', 'manifest.mpd']:
+            t = (TMP / 'a' / p[2]).read_text(encoding='utf-8'); i = t.index('<Period')
+            return self.out(200, (t[:i] + ''.join('<BaseURL>%s/m/%s/</BaseURL>' % (CDN, k) for k in ('zu', 'a')) + t[i:]).encode(), CT['.mpd'])
         f = TMP / ('a' if p[1] == 'zu' else p[1]) / p[2]; plain = not opaque and f.suffix == '.webm'
         if not f.exists(): return self.out(404)
         native = self.headers.get('Sec-Fetch-Dest', '') in ('video', 'audio'); rg = self.headers.get('Range', ''); n = f.stat().st_size
@@ -120,7 +124,7 @@ WATCH = """() => { const r = document.querySelector('[data-kadri-test]').shadowR
 
 
 def case(ctx, name, net):
-    NET[0] = 'gut'; pg = ctx.new_page(); lab = name + '/' + net; mir = name in ('dash', 'falsch', 'zu')
+    NET[0] = 'gut'; pg = ctx.new_page(); lab = name + '/' + net; mir = name in ('dash', 'zwei', 'falsch', 'zu')
     try:
         pg.goto(SITE + '/page/' + name); pg.wait_for_function('() => v.currentTime > 0.8 && !v.paused', timeout=20000); pg.evaluate('() => { v.muted = false; }'); FREE[0] = 0; n0 = len(LOG)
         try: real_tap(pg)
@@ -186,7 +190,7 @@ with sync_playwright() as p:
     sw.evaluate('() => chrome.storage.local.set({ "gm:settings": { seekPreview: "thumb" } })')
     for net in NETS:
         for name in PAGE:
-            if not ONLY and not (name in ('falsch', 'zu') and net != 'gut') or '%s:%s' % (name, net) in ONLY:
+            if not ONLY and not (name in ('zwei', 'falsch', 'zu') and net != 'gut') or '%s:%s' % (name, net) in ONLY:
                 try: case(ctx, name, net)
                 except Exception as e:
                     import traceback; print(traceback.format_exc()[-900:]) if MESS else None

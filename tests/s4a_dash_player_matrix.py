@@ -71,9 +71,22 @@ if fx('wm'): mk('h1', fx('wm'), d=os.path.join(FX, 'wm'))
 # Seite schreibt jede Stückadresse um (/t/<Kennung>): kein Abruf passt zum Manifest – es zählt der Bildvergleich (src/129)
 if fx('wm'):
     for k in ('m1', 'm3', 'm5', 'm6'): mk(k, fx('wm'), d=os.path.join(FX, 'wm'))
+# m7–m9 wie die Seite der zweiten Diagnose: zwei Server (BaseURL), Query an jeder Vorlage, drei Bildstufen, zehn Tonspuren ohne Sprache
+def mpd_many(t, k, first=FRONT, second=OTHER):
+    t = mpd_base(t, 'http://%s/m/%s/' % (first, k), 'http://%s/m/%s/' % (second, k)).replace('$RepresentationID$.webm', '#.webm').replace('$RepresentationID$-$Number%05d$.webm', '#-$Number%05d$.webm?sig=s4a-token')
+    def many(rx, f):
+        nonlocal t
+        a = re.search(rx, t, re.S).group(0); t = t.replace(a, f(a))
+    many(r'\t\t\t<Representation id="0".*?</Representation>\n', lambda a: ''.join(a.replace('id="0"', 'id="v%d"' % i, 1).replace('bandwidth="400000" width="640" height="360"', 'bandwidth="%d" width="%d" height="%d"' % x).replace('#', '0v%d' % i) for i, x in enumerate([(900000, 960, 540), (400000, 640, 360), (1600000, 1422, 800)])))
+    many(r'\t\t<AdaptationSet id="1".*?</AdaptationSet>\n', lambda a: ''.join(a.replace('AdaptationSet id="1"', 'AdaptationSet id="%d"' % (i + 1), 1).replace('Representation id="1"', 'Representation id="a%d"' % i).replace('bandwidth="64000"', 'bandwidth="%d"' % (64000 + 8000 * (i // 2))).replace('#', '1a%d' % i) for i in range(10)))
+    return t
+if fx('wm'):
+    for k in ('m8', 'm9'): mk(k, mpd_many(fx('wm'), k), d=os.path.join(FX, 'wm'))
+    for k in ('m7', 'm10'): mk(k, mpd_many(fx('wm'), k, OTHER, FRONT), d=os.path.join(FX, 'wm'))   # erster Server ist ein fremder
 if fx('wn'): mk('m2', fx('wm'), d=os.path.join(FX, 'wm')); mk('m2b', fx('wn'), d=os.path.join(FX, 'wn'))
 mk('m4', BASE_MPD)
-DENY = {'m3'}   # der Server gibt die Stücke unter den Adressen des Manifests nicht heraus
+NOCORS = {'m10'}   # unter den Adressen des Manifests ohne Freigabe für Seiten (Access-Control-Allow-Origin) – umgeschrieben schon
+DENY = {'m3': (FRONT, OTHER), 'm8': (FRONT,), 'm9': (FRONT, OTHER)}   # diese Server geben die Stücke unter den Adressen des Manifests nicht heraus
 if fx('vm'): mk('h2', fx('vm'), d=os.path.join(FX, 'vm'))
 
 # ---------- Seiten ----------
@@ -128,6 +141,9 @@ PAGES = {
     'g1': own(dict(inline='/api/g1.json', mode='main')),
     'm1': iframe('http://%s/p/m1-inner.html' % FRONT), 'm1-inner': own(dict(mpd=mp('m1'), mode='main', vid='0', aid='1', token=True)),
     'm6': iframe('http://%s/p/m6-inner.html' % FRONT), 'm6-inner': own(dict(mpd=mp('m6'), mode='main', vid='0', aid='1', token=True)),
+    'm7': iframe('http://%s/p/m7-inner.html' % FRONT), 'm7-inner': own(dict(mpd=mp('m7'), mode='main', vid='v0', aid='a0', token=True)),
+    'm10': iframe('http://%s/p/m10-inner.html' % FRONT), 'm10-inner': own(dict(mpd=mp('m10'), mode='main', vid='v0', aid='a0', token=True)),
+    'm8': own(dict(mpd=mp('m8'), mode='main', vid='v0', aid='a0', token=True)), 'm9': own(dict(mpd=mp('m9'), mode='main', vid='v0', aid='a0', token=True)),
     'm2': own(dict(mpd=mp('m2'), mode='main', vid='0', aid='1', token=True, **{'from': 'm2b'})), 'm3': own(dict(mpd=mp('m3'), mode='main', vid='0', aid='1', token=True)),
     'm4': own(dict(mpd=mp('m4'), mode='main', token=True)), 'm5': own(dict(mpd=mp('m5'), mode='main', vid='0', aid='1', token=True)),
     'h1': dashjs(mp('h1')), 'h2': dashjs(mp('h2')), 'h3': own(dict(mpd=mp('h3'), mode='main')),
@@ -180,6 +196,10 @@ SCN = [
     ('m4', 'M Bilder', 'wie m1 mit H.264 + AAC in fMP4'),
     ('m5', 'M Bilder', 'wie m1, ⬇ schon nach zwei Sekunden: es darf erst nach dem Vergleich angeboten werden'),
     ('m6', 'M Bilder', 'wie m1, aber alles im Videoplayer: ⬇ nach drei Sekunden, Vergleich, Angebot, Rückfrage, Datei'),
+    ('m7', 'M Bilder', 'wie m1, dazu zwei Server im Manifest, drei Bildstufen und zehn Tonspuren (wie in der zweiten Diagnose des Nutzers)'),
+    ('m8', 'M Bilder', 'wie m7, aber der erste Server gibt nichts heraus: der zweite wird verglichen, und genau von dem lädt der Helfer'),
+    ('m10', 'M Bilder', 'wie m7, aber der fremde Server gibt die Stücke für Seiten nur unter den umgeschriebenen Adressen frei'),
+    ('m9', 'M Bilder', 'wie m7, aber keiner der beiden Server gibt etwas heraus'),
     ('h1', 'H Codec', 'dash.js · VP9 + Opus in WebM'),
     ('h2', 'H Codec', 'dash.js · VP9 + Opus in fMP4'),
     ('h3', 'H Codec', 'eigener Player · AAC als mp4a.40.5 (HE-AAC) gekennzeichnet'),
@@ -190,16 +210,16 @@ SCN = [
 # e3 (Abdeckung), h2 (VP9/Opus in fMP4) und h3 (HE-AAC) haben keinen zulässigen Helper-Plan – keine Planfenster, kein
 # Stücknachweis; sie melden E2/no-plan, der Formatgrund bleibt unter E3 sichtbar (PROFILE) und steht in der Meldung.
 NOPLAN = {'e3', 'h2', 'h3'}
-PICS = {'m1', 'm4', 'm5', 'd2', 'd4', 'u5'}   # Beleg durch den Bildvergleich statt durch Abrufe
+PICS = {'m1', 'm4', 'm5', 'm7', 'm8', 'm10', 'd2', 'd4', 'u5'}   # Beleg durch den Bildvergleich statt durch Abrufe
 MATCH = PICS | {'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'd1', 'd3', 'd5', 'd6', 'e2', 'f1', 'f1b', 'f1c', 'p1', 'r1',
          'c1', 'c3', 'c1n', 'c1w', 'c1t', 'c1x', 'a2w', 'u1', 'u2', 'u3', 'u4'}
-SAVE = {'m1', 'm4', 'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
+SAVE = {'m1', 'm4', 'm7', 'm8', 'm10', 'h1', 'a1', 'a2', 'a3', 'a4', 'a5', 'e2', 'f1', 'p1', 'r1', 'a2w', 'c1n', 'c3'}
 M_E1 = 'DASH vermutet – Manifest nicht lesbar'
 M_E2 = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 M_NONE = 'Keine speicherbare Videodatei erkannt – Video abspielen und erneut tippen'
 LV = {k: ('-', None, None) for k in MATCH}
 LV.update({
-    'm2': ('E2/pic-other', 'DASH-Stream erkannt – gehört nicht zu diesem Video', r'andere Bilder'), 'm3': ('E2/pic-server', 'DASH-Stream erkannt – Server gibt ihn nicht heraus', r'Ohne deine Anmeldung'),
+    'm2': ('E2/pic-other', 'DASH-Stream erkannt – gehört nicht zu diesem Video', r'andere Bilder'), 'm3': ('E2/pic-server', 'DASH-Stream erkannt – Server gibt ihn nicht heraus', r'Ohne deine Anmeldung'), 'm9': ('E2/pic-server', 'DASH-Stream erkannt – Server gibt ihn nicht heraus', r'Ohne deine Anmeldung'),
     'u6': ('E2/urlparam', 'DASH-Stream erkannt – nicht speicherbar', r'Adressparameter \(UrlQueryInfo\)'),
     'd8': ('E2/alt-mixed', M_E2, r'verschiedenen Server-Alternativen \(CDN-Wechsel\)'),
     'e1': ('E2/uncheckable', 'DASH-Stream erkannt – Zuordnung hier nicht möglich', r'^Stream-Form \(Byte-Bereiche einer Datei\) erlaubt keinen sicheren Nachweis$'),
@@ -214,7 +234,7 @@ LV.update({
 # oder jeder andere MSE-Player). Vertrag: keine DASH-Aussage – keine DASH-Ebenen-Zeile, allgemeiner Hinweis, keine Bindung,
 # kein Angebot, kein Helfer-Plan (wie g1). Die frühere Erwartung E1/unread-invisible („DASH vermutet“) setzte ein Signal
 # voraus, das es hier nicht gibt; sie war schon an der Basis 085c79d nie erfüllt.
-WEBM = {'h1', 'm1', 'm5'}
+WEBM = {'h1', 'm1', 'm5', 'm7', 'm8', 'm10'}
 INVISIBLE = {'b1', 'b2', 'c2'}
 LV.update({k: (None, M_NONE, None) for k in INVISIBLE})
 LV.update({k: ('E2/no-plan', 'DASH-Stream erkannt – nicht speicherbar', x) for k, x in {'e3': r'Manifest widersprüchlich', 'h2': r'VP9.*nur H\.264 mit AAC-LC \(MP4\) oder VP9 mit Opus \(WebM\)', 'h3': r'HE-AAC'}.items()})
@@ -225,12 +245,12 @@ def time_to_num(rid, t):
     if rid in ('0', '1'): return t // 51200 + 1 if t % 51200 == 0 else None
     return AUDIO_T.index(t) + 1 if t in AUDIO_T else None
 class H(http.server.BaseHTTPRequestHandler):
-    protocol_version = 'HTTP/1.1'
+    protocol_version = 'HTTP/1.1'; closed = False
     def log_message(self, *a): pass
     def out(self, code, body=b'', ct='application/octet-stream', extra=None):
         self.send_response(code)
         for k, v in (extra or {}).items(): self.send_header(k, v)
-        self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(body))); self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(body))); self.send_header('X-S4a', '1') if self.closed else self.send_header('Access-Control-Allow-Origin', '*')
         self.send_header('Access-Control-Expose-Headers', 'Content-Range, Content-Length'); self.send_header('Cache-Control', 'no-store'); self.end_headers()
         if self.command != 'HEAD':
             try: self.wfile.write(body)
@@ -239,7 +259,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(204); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Access-Control-Allow-Headers', 'Range'); self.send_header('Content-Length', '0'); self.end_headers()
     def do_HEAD(self): self.do_GET()
     def do_GET(self):
-        u = urllib.parse.urlparse(self.path); host = self.headers.get('Host') or ''; q = urllib.parse.parse_qs(u.query)
+        self.closed = False; u = urllib.parse.urlparse(self.path); host = self.headers.get('Host') or ''; q = urllib.parse.parse_qs(u.query)
         HITS.append({'t': time.time(), 'host': host, 'path': u.path, 'q': u.query, 'range': self.headers.get('Range') or '', 'cookie': self.headers.get('Cookie') or '', 'auth': self.headers.get('Authorization') or ''})
         parts = u.path.strip('/').split('/')
         if parts[0] == 'p' and len(parts) == 2 and parts[1].endswith('.html') and parts[1][:-5] in PAGES:
@@ -257,7 +277,8 @@ class H(http.server.BaseHTTPRequestHandler):
         if opaque:   # umgeschriebene Adresse: dieselbe Datei
             z = parts[1][::-1].replace('-', '+').replace('_', '/'); parts = base64.b64decode(z + '=' * (-len(z) % 4)).decode().strip('/').split('/')
         if parts[0] != 'm' or len(parts) != 3 or parts[1] not in M: return self.out(404)
-        if parts[1] in DENY and not opaque and not parts[2].endswith('.mpd'): return self.out(403)
+        self.closed = parts[1] in NOCORS and not opaque and not parts[2].endswith('.mpd')
+        if host in DENY.get(parts[1], ()) and not opaque and not parts[2].endswith('.mpd'): return self.out(403)
         key, name = parts[1], parts[2]; m = M[key]
         if m.get('redir') == 'mpd' and host == FRONT and re.search(r'\.(mpd|m4s)$', name):
             return self.out(301, extra={'Location': 'http://%s%s' % (OTHER, self.path)})
@@ -279,6 +300,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 n = time_to_num(mm.group(1), int(mm.group(2)))
                 if not n: return self.out(404)
                 name = 'chunk-%s-%05d.m4s' % (mm.group(1), n)
+        name = re.sub(r'^(init|chunk)-([01])[va]\d', r'\1-\2', name)   # m7–m9: jede Stufe hat eigene Adressen, dieselbe Datei
         f = os.path.normpath(os.path.join(m['dir'], name))
         if not f.startswith(m['dir']) or not os.path.isfile(f): return self.out(404)
         body = open(f, 'rb').read(); ct = 'video/webm' if f.endswith('.webm') else 'video/mp4'
@@ -458,9 +480,9 @@ with sync_playwright() as p:
             kind = 'WebM' if sid in WEBM else 'MP4'
             if sid in PICS:
                 # nach dem ⬇-Tipp noch einmal lesen: die Diagnose oben war vor dem Vergleich
-                it2 = [x[1] for x in it if x[0] == OFFER]; pics = [x for x in HITS[n0:] if '/m/' in x['path'] and re.search(r'chunk-[01]-\d+\.(webm|m4s)$', x['path'])] if sid[0] == 'm' else [1]
+                it2 = [x[1] for x in it if x[0] == OFFER]; pics = [x for x in HITS[n0:] if '/m/' in x['path'] and re.search(r'chunk-[01](?:[va]\d)?-\d+\.(webm|m4s)$', x['path'])] if sid[0] == 'm' else [1]
                 check('[%s] Bildvergleich belegt das Video, Angebot mit richtigem Format' % sid, it2 == ['als %s · Qualität und Ton wählen · Bilder, Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
-                check('[%s] … dafür nur wenige Stücke gelesen, ohne Cookies und Anmeldung' % sid, 1 <= len(pics) <= 5 and not [x for x in pics if x != 1 and (x['cookie'] or x['auth'])], [x if x == 1 else x['path'] for x in pics])
+                check('[%s] … dafür nur wenige Stücke gelesen, ohne Cookies und Anmeldung' % sid, 1 <= len(pics) <= (6 if sid == 'm8' else 5) and not [x for x in pics if x != 1 and (x['cookie'] or x['auth'])], [x if x == 1 else x['path'] for x in pics])
             else: check('[%s] Netzfolge und Beleg am Video passen, Angebot mit richtigem Format' % sid, any(x[0] == 'Netzfolge passt' and x[2].startswith('am Video belegt') for x in r['pruef'])
                   and [x[1] for x in it if x[0] == OFFER] == ['als %s · Qualität und Ton wählen · Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
         if sid in SAVE and r['offer']:
@@ -477,11 +499,14 @@ with sync_playwright() as p:
             ask = rows()
             check('[%s] Rückfrage mit Titel, Länge und Qualität – bis hierher kein Auftrag' % sid, head() == 'Video speichern?' and len(ask) == 3 and ask[0][0] == 'S4a' and re.match(r'Länge 0:20 · \d+p · ', ask[0][1])
                   and ask[2][0] == 'Ja, speichern' and journal() == jobs_before and helper.cmd('dl-files') == files_before, [head(), ask])
-            tap('Ja, speichern')
+            n_save = len(HITS); tap('Ja, speichern')
             wait(lambda: helper.cmd('dl-files') != files_before, 25)
             fl = helper.cmd('dl-files').split(' ')[1:]; old = files_before.split(' ')[1:]
             new = [x for x in fl if x not in old]
             check('[%s] „Ja, speichern“: genau ein Auftrag, genau eine Datei (%s)' % (sid, kind), len(journal()) == len(jobs_before) + 1 and len(new) == 1 and ('.webm' in new[0]) == (sid in WEBM), [new, [x.get('state') for x in journal()][:3]])
+            if sid in ('m7', 'm8', 'm10'):
+                srvs = {x['host'] for x in HITS[n_save:] if x['path'].startswith('/m/%s/chunk-' % sid)}
+                check('[%s] Der Helfer lädt genau von dem verglichenen Server' % sid, srvs == {OTHER}, sorted(srvs))
             check('[%s] Der Helfer bekommt keine Cookies und keine Anmeldung' % sid, not [x for x in HITS[n_menu:] if x['cookie'] or x['auth']])
         if sid == 'u3':
             check('[u3] Kein Stückabruf mit der Query der Anfrageadresse', not any(
@@ -498,11 +523,11 @@ with sync_playwright() as p:
         check('[%s] Diagnose anonym' % sid, r['anon'])
         if sid == 'm2': check('[m2] Anderes Video: kein Angebot, keine Bindung', not r['offer'] and not r['bound'], it)
         # ---- S4b: Ebenen und Meldungen (hart) ----
-        if sid in PICS | {'m2', 'm3'}:   # Stand nach dem Vergleich
-            allg = diag() + '\n' + (diag_press() if sid == 'm1' else ''); r['anon'] = r['anon'] and not re.search(r'://|127\.0\.0|example\.org|manifest\.mpd|chunk-|init-\d|/m/|/t/|s4a-token', allg)
+        if sid in PICS | {'m2', 'm3', 'm9'}:   # Stand nach dem Vergleich
+            allg = diag() + '\n' + (diag_press() if sid in ('m1', 'm7', 'm10') else ''); r['anon'] = r['anon'] and not re.search(r'://|127\.0\.0|example\.org|manifest\.mpd|chunk-|init-\d|/m/|/t/|s4a-token', allg)
             pz = re.search(r'DASH-Bildvergleich 1/1: (passt|nicht belegt: \S+) · gleiche Bilder (\d+) · andere (\d+) · ohne Aussage (\d+) · gemerkt (\d+) · gelesene Stücke (\d+) \((\d+) KB\) · Pufferkanten passend (\d+) daneben (\d+)', allg)
             print('     ' + (pz.group(0) if pz else 'KEINE BILDZEILE'))
-            check('[%s] Diagnose nennt das Ergebnis des Bildvergleichs, weiter anonym' % sid, bool(pz) and r['anon'] and pz[1] == {'m2': 'nicht belegt: bild-anders', 'm3': 'nicht belegt: server'}.get(sid, 'passt') and (sid not in PICS or int(pz[2]) >= 6 and int(pz[3]) <= int(pz[2]) // 6), pz and pz.groups())
+            check('[%s] Diagnose nennt das Ergebnis des Bildvergleichs, weiter anonym' % sid, bool(pz) and r['anon'] and pz[1] == {'m2': 'nicht belegt: bild-anders', 'm3': 'nicht belegt: server', 'm9': 'nicht belegt: server'}.get(sid, 'passt') and (sid not in PICS or int(pz[2]) >= 6 and int(pz[3]) <= int(pz[2]) // 6), pz and pz.groups())
         if sid in LV:
             want_lv, want_msg, want_sub = LV[sid]
             lvl = next((l.strip() for l in allg.split('\n') if l.strip().startswith('DASH-Ebenen:')), '')

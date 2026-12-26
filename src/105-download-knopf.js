@@ -38,14 +38,14 @@
   // der Registry vermerkt UND jetzt gültig. Dazu Fingerabdruck und S3-Vorprüfung (src/039: fMP4/H.264 mit AAC-LC oder WebM/VP9
   // mit Opus, statisch, eine Periode, ohne ContentProtection) und ein Helfer mit der Fähigkeit "dashdl" (caps.dash).
   // Ergebnis: { x, offer } – sonst { reason } (fester Hinweistext) oder null (kein belegtes DASH-Manifest).
-  // Genau das Manifest unter dieser Adresse an diesem Video belegt? (jedes Mal neu gerechnet)
+  // Genau das Manifest unter dieser Adresse an diesem Video belegt? (jedes Mal neu gerechnet) → die Bindung oder null
   function dashProvenNow(v, url) {
     try {
       const mine = dashInfo.get(dashUrlKey(new URL(url).href)), b = v ? dashBindingFor(v) : null;
       const own = mine && b ? b.list.filter((e) => e.p === mine) : [];
       const r = own.length === 1 ? b.res[own[0].key] : null;
-      return !!(r && r.state === 'bound' && r.proof && r.proof.ok === true);
-    } catch (e) { return false; }
+      return r && r.state === 'bound' && r.proof && r.proof.ok === true ? r : null;
+    } catch (e) { return null; }
   }
   function dashOfferFor(list, from, caps, v) {
     // (S3g: je Grund zusätzlich ein fester Code für die anonyme Diagnose – die Entscheidung selbst ist unverändert)
@@ -55,8 +55,9 @@
     if (x.reason === 'helper-unavailable') return { reason: 'diese Helfer-App-Version speichert kein DASH', code: 'helper-no-dash' };
     const sel = mediaRegistry.resolveDash(x.ctx, x.sourceId, x.revision);
     if (!sel.ok) return { reason: 'Quelle hat sich geändert – erneut tippen', code: 'source-changed' };
-    if (!dashProvenNow(v, sel.url)) return null;   // (der Grund steht in den Ebenen, src/046 E2)
-    const offer = dashOfferOf(sel.url, from);
+    const pr = dashProvenNow(v, sel.url);
+    if (!pr) return null;   // (der Grund steht in den Ebenen, src/046 E2)
+    const offer = dashOfferOf(sel.url, from, pr.reason === 'bildvergleich' ? pr.alt : '');
     if (!offer) return { reason: 'Manifest nicht mehr verfügbar – Video kurz abspielen und erneut tippen', code: 'manifest-gone' };
     if (offer.error === 'baseurl-multiple') return { reason: 'mehrere Server-Alternativen (BaseURL) – noch nicht unterstützt', code: 'baseurl-multiple' };
     // S4b-8: Annex-I-Adressparameter (UrlQueryInfo) in nicht unterstützter Form – fester Grund statt „nicht prüfbar“

@@ -10,19 +10,23 @@
   //  3. die Bilder stimmen an mindestens sechs Stellen aus mindestens zwei Stücken und zehn Filmsekunden, drei davon außerhalb der
   //     ersten und letzten zehn Sekunden (gleicher Vor- oder Abspann genügt nicht). Gezählt wird nur, was sich deutlich vom
   //     Durchschnitt aller Stellen abhebt – gleiches Studio oder stehendes Bild belegt nichts
+  // Nennt das Manifest mehrere Server (BaseURL, S4b-6), wird immer nur EINE vollständige Auswahl verglichen, und nur sie gilt danach für
+  // Vorschau und Download (Feld alt). Die nächste kommt erst an die Reihe, wenn die vorige gar nichts herausgibt; Belege werden nie gemischt.
   // Gelesen wird ohne Cookies und Anmeldung, jede Adresse muss zulässig sein wie beim Abspielen, höchstens zehn Stücke/16 MB je
   // Medium. Antwortet der Server nicht oder geht das Dekodieren nicht, bleibt der Download gesperrt. Die Bilder verlassen das
   // Fenster nie und werden mit der Medienepoche vergessen.
   const DASH_PIC = Object.freeze({ W: 64, H: 36, GAP: 1, WIDE: 4, FIRST: 20, KEEP: 48, EDGE: 10, SPAN: 10, HITS: 6, CORE: 3, SEGS: 2, LOOK: 7, MOVE: 0.12, NCC: 0.88, REST: 0.7,
-    WIN: 0.12, SEGB: 3 << 20, BYTES: 16e6, READS: 10 });
+    WIN: 0.12, SEGB: 3 << 20, BYTES: 16e6, READS: 10, ALTS: 4 });
   // Vorschau und Bildvergleich lesen die Stücke des Manifests mit demselben Leser wie die HLS-Stufen (src/128)
   class DashPeek extends HlsPeek {}
 
   // Stückliste einer Bild-Darstellung, wie das gelesene Manifest sie beschreibt: [{ url, start, duration, initSegment, webm, shift }].
   // Jede Adresse muss umgekehrt wieder genau als dieses Stück erkannt werden (src/038 dashMatchOne). null: hier nicht möglich
-  function dashPicFrags(info, index) {
-    const T = info && info.dashTimes, r = T && Array.isArray(T.reps) && T.reps[index], L = info && info.dashIdx && info.dashIdx.reps.filter((x) => x.i === index) || [];
-    if (!r || r.kind !== 'video' || L.length !== 1 || L[0].alt || !L[0].init || r.count > 20000) return null;
+  // alt: Auswahl unter mehreren Servern (dashPicAlts), '' = das Manifest nennt nur einen
+  function dashPicFrags(info, index, alt) {
+    const of = (alt || '').split(';'), T = info && info.dashTimes, r = T && Array.isArray(T.reps) && T.reps[index];
+    const L = info && info.dashIdx && info.dashIdx.reps.filter((x) => x.i === index && (x.alt ? x.alt.split(';').every((k) => of.includes(k)) : !alt)) || [];
+    if (!r || r.kind !== 'video' || L.length !== 1 || !L[0].init || r.count > 20000) return null;
     const x = L[0], url = new Array(r.count);
     if (x.mode === 'list') x.list.forEach((n, u) => { url[n - r.first] = u; });
     else {
@@ -39,29 +43,39 @@
     return out.length ? out : null;
   }
   // Leser für die Bilder dieses Manifests: smallest – kleinste Stufe; sonst die kleinste ab 144 Zeilen bis 900 kbit/s
-  function dashPicSource(info, allowed, smallest, skip) {
-    const V = info.dashFp.gate.video.filter((x) => !(skip || []).includes(x.index)).sort((a, b) => a.bandwidth - b.bandwidth);
+  function dashPicSource(info, allowed, smallest, skip, alt) {
+    const g = alt ? dashAltGate(info, alt) : info.dashFp.multi ? null : info.dashFp.gate;
+    if (!g || !g.ok) return null;
+    const V = g.video.filter((x) => !(skip || []).includes(x.index)).sort((a, b) => a.bandwidth - b.bandwidth);
     const fit = smallest ? null : V.find((x) => Math.min(x.width, x.height) >= 144 && x.bandwidth <= 9e5);
     for (const x of fit ? [fit].concat(V) : V) {
-      const f = dashPicFrags(info, x.index);
+      const f = dashPicFrags(info, x.index, alt);
       if (f) return Object.assign(new DashPeek({ frags: f, rate: x.bandwidth, session: null, allowed: allowed }), { index: x.index });
     }
     return null;
   }
+  // Auswahlen unter mehreren Servern, die der Helfer annähme (src/039 dfpPlanAdmit), in der Reihenfolge des Manifests; [''] = nur ein Server
+  function dashPicAlts(info) {
+    const F = info.dashFp, C = info.dashIdx && info.dashIdx.combos;
+    if (!F.multi) return F.gate && F.gate.ok ? [''] : [];
+    return info.dashSrc && Array.isArray(C) ? C.filter((c) => c.pick.size && c.reps.size).slice(0, DASH_PIC.ALTS).map((c) => Array.from(c.pick, (x) => x.join(':')).join(';')) : [];
+  }
+  // Warum dieses Manifest nicht verglichen werden kann ('' = es kann)
+  const dashPicBar = (p) => (!p.dashFp || p.dashFp.error ? 'abdruck' : dashPicAlts(p).length ? '' : p.dashFp.multi ? 'server-auswahl' : 'vorpruefung');
   // Manifeste der Seite, die nach Länge zu diesem Video passen. readable: und die Kadri lesen und die App speichern könnte
   function dashPicCands(v, readable) {
     const out = new Map();
     dashInfo.forEach((p) => {
       const T = p.dashTimes, F = p.dashFp;
       if (!p.dash || p.dash.error || p.dash.type !== 'static' || !T || !(Math.abs(v.duration - (T.from + T.duration)) <= DASH_PROOF.DUR)) return;
-      if (readable && (!F || F.error || F.multi || !F.gate || !F.gate.ok)) return;
+      if (readable && dashPicBar(p)) return;
       out.set((F && F.fp) || p, p);   // (dasselbe Manifest zweimal geladen: das jüngere)
     });
     return Array.from(out.values());
   }
 
   // ----- Bilder des laufenden Videos merken -----
-  const dashPicRec = new WeakMap(), dashPicWait = new WeakSet();   // Video → { gen, notes: [{ t, y }], res: Map(Manifest → Ergebnis), job, on }
+  const dashPicRec = new WeakMap(), dashPicWait = new WeakSet();   // Video → { gen, notes: [{ t, y }], res: Map(Manifest → Ergebnis), work: Map(Manifest → Stand), job, on }
   let dashPicCtx = null;
   function dashPicGray(src) {   // Bild → Helligkeit 64 × 36
     if (!dashPicCtx) { const c = document.createElement('canvas'); c.width = DASH_PIC.W; c.height = DASH_PIC.H; dashPicCtx = c.getContext('2d', { willReadFrequently: true }); dashPicCtx.imageSmoothingQuality = 'medium'; }
@@ -74,7 +88,7 @@
     const ep = dashEpochOf(v);
     if (!ep.safe) { dashPicRec.delete(v); return null; }
     let r = dashPicRec.get(v);
-    if (!r || r.gen !== ep.gen) { if (r && r.job) r.job.stop(); dashPicRec.set(v, r = { gen: ep.gen, notes: [], res: new Map(), job: null, on: new Set(), read: 0, segs: 0, made: 0 }); }
+    if (!r || r.gen !== ep.gen) { if (r && r.job) r.job.stop(); dashPicRec.set(v, r = { gen: ep.gen, notes: [], res: new Map(), work: new Map(), job: null, on: new Set(), read: 0, segs: 0, made: 0 }); }
     return r;
   }
   function dashPicNote(v) {
@@ -143,13 +157,14 @@
       const C = dashPicCands(v, false), r = dashPicOf(v);
       if (!r) return no('unbekannt');
       if (!C.includes(info)) return no('laenge');
+      if (dashPicBar(info)) return no(dashPicBar(info));
       if (!dashPicCands(v, true).includes(info)) return no('unbekannt');
       const e = dashProofEdges(v, info);
       if (!e.ok) return no(e.reason, e.n, e.off);
       if (C.some((p) => p !== info && dashProofEdges(v, p).ok)) return no('konkurrenz', e.n, e.off);
       if (dashProofOthers(v)) return no('mehrere-videos', e.n, e.off);
       const x = r.res.get(info);
-      return Object.assign(no(x ? x.reason : 'bild-wenig', e.n, e.off), x ? { ok: x.ok === true, hits: x.hits, bad: x.bad, calm: x.calm } : {}, r.job && !(x && x.ok) && !(x && x.reason === 'bild-wenig') ? { reason: 'laeuft' } : {});
+      return Object.assign(no(x ? x.reason : 'bild-wenig', e.n, e.off), x ? { ok: x.ok === true, hits: x.hits, bad: x.bad, calm: x.calm, alt: x.alt } : {}, r.job && !(x && x.ok) && !(x && x.reason === 'bild-wenig') ? { reason: 'laeuft' } : {});
     } catch (e) { return no('unbekannt'); }
   }
 
@@ -170,15 +185,20 @@
   }
   async function dashPicWork(v, r, info, job, tries) {
     const live = () => !job.dead && dashPicRec.get(v) === r && dashEpochOf(v).gen === r.gen && v.isConnected && !v.mediaKeys;
-    const ctx = mediaRegistry.contextFor(v), allowed = (u) => live() && !!ctx && mediaRegistry.playbackAllowed(ctx, u), skip = [];
-    let src = dashPicSource(info, allowed, true, skip), list = [], done = new Set();
-    const say = (reason, more) => r.res.set(info, Object.assign({ ok: false, reason: reason, hits: 0, bad: 0, calm: 0, tries: tries, at: performance.now() }, more));
-    if (!src) { say('dekoder', { tries: 3 }); return; }
+    const ctx = mediaRegistry.contextFor(v), allowed = (u) => live() && !!ctx && mediaRegistry.playbackAllowed(ctx, u);
+    // Der Stand bleibt über mehrere Läufe (erneutes Tippen): nichts wird zweimal gelesen. list: Vergleiche, done: gelesene Stücke – beides nur zu
+    // der Auswahl alts[at]
+    let w = r.work.get(info), src = null;
+    if (!w) r.work.set(info, w = { alts: dashPicAlts(info), at: 0, skip: [], list: [], done: new Set() });
+    const take = (at, skip) => { w.at = at; w.skip = skip; w.list = []; w.done = new Set(); return open(); };
+    const open = () => (src = dashPicSource(info, allowed, true, w.skip, w.alts[w.at]));
+    const say = (reason, more) => r.res.set(info, Object.assign({ ok: false, reason: reason, hits: 0, bad: 0, calm: 0, tries: tries, at: performance.now(), alt: w.alts[w.at] || '' }, more));
+    if (!open()) { say('dekoder', { tries: 3 }); return; }
     while (live() && performance.now() < job.until) {
       // Gemerkte Bilder je Stück; gelesen wird erst, wenn genug davon da sind oder der Film das Stück verlassen hat
       const by = new Map();
-      r.notes.forEach((n) => { const g = src.group(n.t, DASH_PIC.SEGB); if (g && !done.has(g.i)) { if (!by.has(g.i)) by.set(g.i, { g: g, n: [] }); by.get(g.i).n.push(n); } });
-      const t = v.currentTime, have = list.map((x) => x.t), near = (x) => (have.length ? Math.min(...have.map((y) => Math.abs(y - x.g.a))) : -Math.abs(x.g.a - t));
+      r.notes.forEach((n) => { const g = src.group(n.t, DASH_PIC.SEGB); if (g && !w.done.has(g.i)) { if (!by.has(g.i)) by.set(g.i, { g: g, n: [] }); by.get(g.i).n.push(n); } });
+      const t = v.currentTime, have = w.list.map((x) => x.t), near = (x) => (have.length ? Math.min(...have.map((y) => Math.abs(y - x.g.a))) : -Math.abs(x.g.a - t));
       const L = Array.from(by.values()).filter((x) => x.n.length >= 4 || t < x.g.a || t > x.g.b).sort((a, b) => Math.min(4, b.n.length) - Math.min(4, a.n.length) || near(b) - near(a));
       if (!L.length || r.segs >= DASH_PIC.READS || r.read >= DASH_PIC.BYTES) {
         if (r.segs >= DASH_PIC.READS || r.read >= DASH_PIC.BYTES || r.notes.length >= DASH_PIC.KEEP) break;
@@ -186,7 +206,7 @@
         continue;
       }
       const x = L[0], rd = job.rd = src.reader(), got = new Map(x.n.map((n) => [n, []]));
-      done.add(x.g.i); r.segs++;
+      w.done.add(x.g.i); r.segs++;
       let ok = false, kind = '';
       try {
         const p = await src.pics(x.g, rd);
@@ -195,14 +215,15 @@
       } catch (e) { kind = (e && e.kind) || 'x'; }
       r.read += rd.read; job.rd = job.run = null;
       if (!live() || kind === 'abort') return;
-      if (!ok) {   // Server gibt das Stück nicht her bzw. diese Stufe lässt sich nicht dekodieren (dann einmal die nächstgrößere)
+      if (!ok) {   // Server gibt das Stück nicht her (dann der nächste) bzw. diese Stufe lässt sich nicht dekodieren (dann einmal die nächstgrößere)
         const net = /^(access|transient|range|stale)$/.test(kind);
-        if (!net && !skip.length) { skip.push(src.index); const s = dashPicSource(info, allowed, true, skip); if (s) { src = s; done = new Set(); list = []; continue; } }
+        if (net ? !w.list.length && w.at + 1 < w.alts.length && take(w.at + 1, []) : !w.skip.length && take(w.at, [src.index])) continue;
         say(net ? 'server' : 'dekoder', { tries: tries + 1 });
+        if (!w.list.length) r.work.delete(info);   // der nächste Versuch beginnt wieder beim ersten Server
         return;
       }
-      got.forEach((b, n) => list.push({ t: n.t, seg: x.g.i, a: n.y, b: b }));
-      const d = dashPicDecide(list, v.duration);
+      got.forEach((b, n) => w.list.push({ t: n.t, seg: x.g.i, a: n.y, b: b }));
+      const d = dashPicDecide(w.list, v.duration);
       say(d.reason, d);
       if (d.ok || d.reason === 'bild-anders') return;
     }

@@ -1046,7 +1046,8 @@
   // S3c: was der Plan beim Helfer braucht – nur für ein an GENAU dieses Video gebundenes MPD (Aufrufer prüft die Bindung):
   // finale Adresse, Fingerabdruck, Vorprüfung und die gespielten Darstellungen seit from (Nummern in Dokumentreihenfolge,
   // häufigste zuerst, höchstens 8). null, wenn das MPD nicht (mehr) gelesen vorliegt.
-  function dashOfferOf(u, from) {
+  // alt: Auswahl unter mehreren Servern, die der Bildvergleich belegt hat (src/129) – sonst ergibt sie sich aus den Abrufen
+  function dashOfferOf(u, from, alt) {
     let k = '';
     try { k = dashUrlKey(new URL(u, location.href).href); } catch (e) { return null; }
     const p = k && dashInfo.get(k);
@@ -1062,16 +1063,21 @@
     if (!p.dashFp.multi) return { url: p.dashFp.url, fp: p.dashFp.fp, gate: p.dashFp.gate, played: played, urlq: urlq };
     // S4b-6: mehrere BaseURL – die Auswahl genau aus der Bindung (dieselbe Entscheidung wie dashBindDecision: nur Treffer mit
     // bekanntem Anfragebeginn ab der Epoche, je Darstellung eine Alternative, widerspruchsfrei); Vorprüfung dieser Projektion
-    let alt = '', why = '';
-    try {
+    let why = '';
+    alt = alt || '';
+    if (!alt) try {
       const r = dashBindDecision({ manifests: [{ key: 'x', hits: p.dashHits || [], duration: 0, checkable: true }], from: from, video: {} }).x;
       if (r.reason === 'alt-mixed' || r.reason === 'alt-competing') why = r.reason; else alt = r.alt || '';
     } catch (e) { why = 'alt-unknown'; }
     if (!alt) return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, altError: why || 'baseurl-undetermined', gate: null, played: played, urlq: urlq };
-    // (je Auswahl einmal gerechnet: das MPD ändert sich unter derselben Adresse nicht, ein neuer Text ergibt ein neues info)
+    return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, alt: alt, gate: dashAltGate(p, alt), played: played, urlq: urlq };
+  }
+  // Vorprüfung einer Auswahl unter mehreren Servern – je Auswahl einmal gerechnet: das MPD ändert sich unter derselben Adresse nicht, ein neuer
+  // Text ergibt ein neues info
+  function dashAltGate(p, alt) {
     let gate = p.dashGateAlt && p.dashGateAlt.alt === alt ? p.dashGateAlt.gate : null;
     if (!gate) { try { gate = dashWithBudget(DASH_BUDGET.gate, () => dashGateFor(p.dashSrc.text, p.dashSrc.parsed, p.dashSrc.doc, alt)).v; } catch (e) { gate = null; } p.dashGateAlt = { alt: alt, gate: gate }; }
-    return { url: p.dashFp.url, fp: p.dashFp.fp, multi: true, alt: alt, gate: gate, played: played, urlq: urlq };
+    return gate;
   }
   function dashSummaryOf(u) { const p = dashInfo.get(mediaIdentityKey(u)); return p && p.dash ? p.dash : null; }
   const lenTol = (d) => Math.max(4, d * 0.015);

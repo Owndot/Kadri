@@ -4,7 +4,8 @@
 //    gleichem Vorspann, stehendem oder schwarzem Bild
 //  - Adressen (dashPicFrags): nur, was das Manifest nennt und Kadri umgekehrt als genau dieses Stück erkennt
 //  - Umfeld (dashPicFor): Länge, Pufferkanten, zweites Video, zweites Manifest, DRM, neue Medienepoche
-//  - Ablauf (dashPicRun): liest wenige Stücke, nie bei unzulässiger Adresse, endet bei Ablehnung
+//  - Ablauf (dashPicRun): liest wenige Stücke, nie bei unzulässiger Adresse, endet bei Ablehnung; mehrere Läufe setzen fort
+//  - Mehrere Server im Manifest: immer genau einer verglichen, Belege nie gemischt, das Ergebnis nennt ihn
 //   node tests/dash_pictures_check.js [ROOT]
 const fs = require('fs'), os = require('os'), path = require('path'), vm = require('vm'), cp = require('child_process');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), T = fs.mkdtempSync(path.join(os.tmpdir(), 'kadri-pics-'));
@@ -38,10 +39,10 @@ function world(code) {
     constructor(o) { this.o = o; this.L = o.frags; }
     group(t, cap) { const i = this.L.findIndex((f) => t >= f.start && t < f.start + f.duration); return i < 0 ? null : { id: 'g' + i, a: this.L[i].start, b: this.L[i].start + this.L[i].duration, i: i }; }
     reader() { return { read: 0, dead: false, halt() { this.dead = true; } }; }
-    async pics(g, r) { const f = this.L[g.i]; if (!this.o.allowed(f.url)) { W.log.push('GESPERRT'); throw Object.assign(new Error('x'), { kind: 'stale' }); } W.log.push(f.url); await new Promise((x) => setTimeout(x, 2)); if (W.fail) throw Object.assign(new Error('x'), { kind: W.fail }); r.read += 1000; return { cfg: {}, g: g }; }
+    async pics(g, r) { const f = this.L[g.i]; if (!this.o.allowed(f.url)) { W.log.push('GESPERRT'); throw Object.assign(new Error('x'), { kind: 'stale' }); } W.log.push(f.url); await new Promise((x) => setTimeout(x, 2)); if (typeof W.fail === 'function' ? W.fail(f.url) : W.fail) throw Object.assign(new Error('x'), { kind: typeof W.fail === 'function' ? 'access' : W.fail }); r.read += 1000; return { cfg: {}, g: g }; }
   }
   const ctx = { console, Math, Number, Array, Object, Map, Set, WeakMap, WeakSet, JSON, isFinite, Float32Array, Float64Array, Uint8Array, Promise, URL, setTimeout, clearTimeout, performance: { now: () => performance.now() },
-    FF_MOBILE: false, dashNow: () => W.now, dashEpochOf: () => W.ep, dashFromOf: () => W.ep.from, dashHitAdmit: () => true, allVideos: () => W.videos, vp: null, dashInfo: W.info = new Map(), HlsPeek,
+    dashAltGate: (p, alt) => (p.gates || {})[alt] || null, FF_MOBILE: false, dashNow: () => W.now, dashEpochOf: () => W.ep, dashFromOf: () => W.ep.from, dashHitAdmit: () => true, allVideos: () => W.videos, vp: null, dashInfo: W.info = new Map(), HlsPeek,
     PeekRun: class { static can() { return true; } async run(p, see) { if (!W.decode) return false; for (let i = 0; i < p.g.b * 25 - p.g.a * 25; i++) if (see({ film: W.stream, t: p.g.a + i / 25 }, p.g.a + i / 25) === false) break; return true; } close() {} },
     mediaRegistry: { contextFor: () => ({}), playbackAllowed: (c, u) => W.allow(u) },
     document: { hidden: false, createElement: () => ({ getContext: () => ({ drawImage(s) { this.y = (s.film === undefined ? HQ : LQ)[s.film === undefined ? W.film : s.film](s.film === undefined ? s.currentTime : s.t); }, getImageData() { const d = new Uint8Array(N * 4); this.y.forEach((v, i) => { d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = v; }); return { data: d }; } }) }) } };
@@ -123,6 +124,24 @@ async function run(code) {
   W = mk('a', 'a'); W.inf.dashFp.gate.ok = false; W.play(0, 22); ok('Vorprüfung nicht bestanden (Schutz, Format): nichts gemerkt, nichts gelesen', !(W.P.dashPicRec.get(W.v) || { notes: [] }).notes.length && await W.P.dashPicRun(W.v, 300) === null);
   W = mk('a', 'a'); W.v.currentSrc = 'https://x/a.mp4'; W.play(0, 22); ok('gewöhnliche Datei: nichts gemerkt', !(W.P.dashPicRec.get(W.v) || { notes: [] }).notes.length);
   W = mk('a', 'a'); W.edges(E); W.play(0, 40); ok('gemerkte Bilder begrenzt, erst dichter, dann weiter', (() => { const L = W.P.dashPicRec.get(W.v).notes; return L.length <= 48 && L.length >= 22 && L.length <= 27; })(), W.P.dashPicRec.get(W.v).notes.length);
+  // ---------- Erneutes Tippen: weitermachen statt von vorn ----------
+  W = mk('a', 'a'); W.edges(E); W.play(0, 8); r = await W.P.dashPicRun(W.v, 250); { const n = W.log.length; W.play(8, 22); const q = await W.P.dashPicRun(W.v, 1500);
+    ok('erneut getippt: der Vergleich geht weiter, kein Stück zweimal gelesen, passt', !r.ok && n >= 1 && q.ok && new Set(W.log).size === W.log.length, [r, n, q, W.log.length]); }
+  // ---------- Mehrere Server im Manifest ----------
+  const at = (s) => (u) => u.indexOf('https://' + s + '/') === 0, rx = (h) => new RegExp('^https:\\/\\/' + h + '\\/v-(\\d{1,20})\\.webm$');
+  const two = (film, stream, o) => { const w = mk(film, stream), of = (h, alt) => idx({ alt: alt, prefix: 'https://' + h + '/v-', suffix: '.webm', re: rx(h), init: 'https://' + h + '/v-init.webm' }), g = w.inf.dashFp.gate;
+    w.inf.dashFp.multi = true; w.inf.dashSrc = {}; w.inf.gates = { 'm:0': g, 'm:1': g }; w.inf.dashIdx = Object.assign({ reps: [of('eins', 'm:0'), of('zwei', 'm:1')], combos: ['0', '1'].map((i) => ({ pick: new Map([['m', i]]), reps: new Set([0, 1]) })) }, o); w.edges(E); w.play(0, 22); return w; };
+  W = two('a', 'a'); r = await W.P.dashPicRun(W.v, 1500); ok('zwei Server: der erste wird verglichen, nur er gelesen, das Ergebnis nennt ihn', r && r.ok && r.alt === 'm:0' && W.q().alt === 'm:0' && W.log.length >= 2 && W.log.every(at('eins')), [r, W.log]);
+  { const f = W.P.dashPicSource(W.inf, () => true, true, [], 'm:1'), f0 = W.P.dashPicSource(W.inf, () => true, true, []); ok('… Leser nur mit genannter Auswahl, dann nur von dort', f && f.L.every((x) => at('zwei')(x.url) && at('zwei')(x.initSegment.url)) && f0 === null, [f && f.L[0], !!f0]); }
+  W = two('a', 'a'); W.fail = at('eins'); r = await W.P.dashPicRun(W.v, 1500); ok('der erste gibt nichts heraus: ein Versuch, dann alles vom zweiten, auch das abgelehnte Stück', W.log.slice(1).some((u) => u.split('/v-')[1] === W.log[0].split('/v-')[1]) && r && r.ok && r.alt === 'm:1' && W.log.filter(at('eins')).length === 1 && W.log.slice(1).every(at('zwei')), [r, W.log]);
+  W = two('a', 'a'); W.fail = () => true; r = await W.P.dashPicRun(W.v, 1500); { const n = W.log.length; await W.P.dashPicRun(W.v, 1500); ok('keiner gibt etwas heraus: gesperrt nach je einem Versuch', r && !r.ok && r.reason === 'server' && n === 2 && W.log.length === 2, [r, n, W.log]); }
+  { W = two('a', 'a'); let k = 0; W.fail = (u) => at('eins')(u) && ++k > 1; r = await W.P.dashPicRun(W.v, 1500); ok('der erste bricht mittendrin ab: Belege nie mit dem zweiten gemischt', r && !r.ok && r.reason === 'server' && !W.log.some(at('zwei')), [r, W.log]);
+    const w0 = W.P.dashPicRec.get(W.v).work.get(W.inf); ok('… das Gelesene bleibt für den nächsten Versuch', w0 && w0.at === 0 && w0.list.length > 0, w0 && w0.list.length); }
+  W = two('a', 'b'); r = await W.P.dashPicRun(W.v, 1500); ok('anderes Video auf dem ersten Server: gesperrt, der zweite wird nicht mehr probiert', r && !r.ok && r.reason === 'bild-anders' && W.log.every(at('eins')), [r, W.log]);
+  W = two('a', 'a', { combos: [{ pick: new Map([['m', '1']]), reps: new Set([0, 1]) }] }); r = await W.P.dashPicRun(W.v, 1500); ok('nur der zweite ist für den Helfer zulässig: nur er', r && r.ok && r.alt === 'm:1' && W.log.every(at('zwei')), [r, W.log]);
+  W = two('a', 'a', { combos: [] }); ok('keine zulässige Auswahl: nichts gemerkt, nichts gelesen, Grund genannt', !(W.P.dashPicRec.get(W.v) || { notes: [] }).notes.length && await W.P.dashPicRun(W.v, 300) === null && W.q().reason === 'server-auswahl', W.q());
+  W = two('a', 'a'); W.inf.gates = { 'm:0': { ok: false, video: [] }, 'm:1': { ok: false, video: [] } }; r = await W.P.dashPicRun(W.v, 600); ok('Vorprüfung der Auswahl nicht bestanden: kein Abruf, gesperrt', r && !r.ok && !W.log.length, [r, W.log]);
+  W = mk('a', 'a'); W.inf.dashFp.error = 'limits'; ok('Manifest ohne Abdruck: Grund genannt', W.q().reason === 'abdruck' && !W.q().ok, W.q());
   return out;
 }
 const MUT = [
@@ -140,7 +159,14 @@ const MUT = [
   ['neue Medienepoche', 'if (!r || r.gen !== ep.gen) {', 'if (!r) {'],
   ['Zulässigkeit', '!!ctx && mediaRegistry.playbackAllowed(ctx, u)', '!!ctx'],
   ['Rückprobe der Adresse', 'if (!m || m.idx !== r.first + j || m.init) return null;', ''],
-  ['Vorprüfung', '|| !F.gate.ok)) return;', ')) return;'],
+  ['Vorprüfung', "if (!F.multi) return F.gate && F.gate.ok ? [''] : [];", "if (!F.multi) return [''];"],
+  ['Vorprüfung der Auswahl', 'if (!g || !g.ok) return null;', 'if (!g) return null; g.video = info.dashFp.gate.video;'],
+  ['Server gemischt', '!w.list.length && w.at + 1 < w.alts.length', 'w.at + 1 < w.alts.length'],
+  ['Belege beim Wechsel behalten', 'w.at = at; w.skip = skip; w.list = []; w.done = new Set();', 'w.at = at; w.skip = skip;'],
+  ['nächster Server nie', 'w.at + 1 < w.alts.length && take(w.at + 1, [])', 'false'],
+  ['Auswahl der Adressen', "x.alt.split(';').every((k) => of.includes(k))", 'true'],
+  ['Ergebnis ohne Server', "alt: w.alts[w.at] || '' }, more", "alt: '' }, more"],
+  ['jeder Lauf von vorn', 'let w = r.work.get(info), src = null;', 'let w = null, src = null;'],
 ];
 (async () => {
   let bad = 0;

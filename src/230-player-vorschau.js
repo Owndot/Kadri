@@ -360,14 +360,14 @@
       if (s && now - ds.at < 1000) return s.dead ? null : s;
       if (!s && now - ds.at < 300 || !dashInfo.size || st.mode === 'own') return s && !s.dead ? s : null;
       ds.at = now;
-      let info = null, gen = 0;
-      try { gen = dashEpochOf(orig).gen; info = dashPicCands(orig, true).find((p) => dashPicFor(orig, p).ok) || null; } catch (e) {}
+      let info = null, gen = 0, alt = '';   // (alt: bei mehreren Servern genau der verglichene)
+      try { gen = dashEpochOf(orig).gen; info = dashPicCands(orig, true).find((p) => { const x = dashPicFor(orig, p); alt = x.alt || ''; return x.ok; }) || null; } catch (e) {}
       if (s && !s.dead && ds.info === info && ds.gen === gen) return s;
       if (s) { s.dead = true; ds.src = null; }
       if (!info) { dashWarm(); return null; }
       if (ds.bad === info) return null;
       ds.info = info; ds.gen = gen;
-      const same = () => vp === st && st.mode !== 'own' && ds.src === n && dashEpochOf(orig).gen === gen, n = dashPicSource(info, (x) => same() && playbackAllowed(x), netInfo().save || netInfo().slow);
+      const same = () => vp === st && st.mode !== 'own' && ds.src === n && dashEpochOf(orig).gen === gen, n = dashPicSource(info, (x) => same() && playbackAllowed(x), netInfo().save || netInfo().slow, [], alt);
       return ds.src = n;
     }
     function dashWarm() {   // Bildvergleich nebenher (nicht im Datensparmodus)

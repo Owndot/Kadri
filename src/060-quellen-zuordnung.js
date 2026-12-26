@@ -433,7 +433,7 @@
         r.pics = dashPicFor(v, e.p);
         return r.pics.ok === true;
       });
-      if (ok.length === 1) Object.assign(res[ok[0].key], { state: 'bound', reason: 'bildvergleich', proof: res[ok[0].key].pics });
+      if (ok.length === 1) Object.assign(res[ok[0].key], { state: 'bound', reason: 'bildvergleich', proof: res[ok[0].key].pics, alt: res[ok[0].key].pics.alt || '' });   // (genau der verglichene Server)
     }
     return { list: list, res: res };
   }
