@@ -469,14 +469,11 @@
         // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines laufenden Auftrags
         if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
         if (p.job && hdlActive(p.job)) { st.hdl.url = d.offer.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
-        const its = dashOptionItems(p, d.offer.gate);
+        const its = dashOptionItems(p, d.offer.gate, dashSounds(d.v, d.offer.gate, d.offer.played));
         if (!its.length) { toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }
-        const dur = p.duration > 0 ? fmtTime(p.duration) + ' · ' : '';
-        openMenu('DASH-Stream speichern', its.slice(0, 12).map((it) => ({
-          label: it.label,
-          sub: (it.o.played ? tr('läuft gerade') + ' · ' : '') + dur + (it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s · ' : '') + dashFormat(it.o),
-          stay: true,
-          fn: () => openMenu('Video speichern?', dashAsk(d, it, () => dashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind))) })));
+        let again = null;   // zuletzt gezeigte Liste: dorthin führt der Pfeil aus der Rückfrage zurück
+        dashChoose(its, d.v, d.offer.played, p.duration, (title, rows, back) => { again = () => openMenu(title, rows.map((x) => Object.assign({ stay: true }, x)), false, back); again(); },
+          (it) => openMenu('Video speichern?', dashAsk(d, it, () => dashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind)), false, again));
       });
     }
     function dashGo(u, planId, x, o, d, bind) {

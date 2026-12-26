@@ -9,6 +9,7 @@
       if (pts.size === 2) {
         const a = Array.from(pts.values());
         if (g) clearTimeout(g.holdTimer);
+        if (g) slideEnd(g);
         if (g && g.seekOn) seekAbort(g);   // zweiter Finger mitten im Wischen: Wischen abbrechen, alles wie vorher
         pinch = { d0: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, d: 0, z0: st.zoom,
           mx: (a[0].x + a[1].x) / 2, my: (a[0].y + a[1].y) / 2, px: st.panX, py: st.panY };
@@ -34,7 +35,34 @@
         showInd(String(CONFIG.holdSpeed).replace('.', UI_EN() ? '.' : ',') + '× schneller', null, true);
       }, 450);
     });
+    // Lautstärke/Helligkeit: höchstens einmal je Bild, immer mit der neuesten Fingerstelle
+    const slide = (cur) => {
+      cur.raf = 0;
+      if (vp !== st) return;
+      // gut ein Drittel der Bildschirmhöhe = 0 → 100 % (im Querformat mindestens 180 Pixel)
+      const step = (cur.ly - cur.cy) / Math.max(cur.H * 0.36, 180);
+      cur.ly = cur.cy;
+      if (cur.mode === 'vol') {
+        cur.v = clamp(cur.v + step, 0, 1);
+        showSide('vol', applyLevel(cur.v), 1);
+        return;
+      }
+      const canAuto = !!(st.sys && st.sys.bright);
+      cur.v = clamp(cur.v + step, canAuto ? -AUTO_OVER - 0.04 : 0.15, 1);   // ohne Helfer: höchstens auf 15 % abdunkeln
+      if (canAuto && cur.v < -AUTO_OVER) {
+        setAutoBright();
+        showSide('bright', 0, 1, 'Auto');
+      } else if (canAuto && st.autoB && cur.v < 0) {
+        showSide('bright', 0, 1, 'Auto');   // aus Auto wieder hoch: erst ab 0 % wird es wieder fest
+      } else {
+        applyBright(Math.max(0, cur.v));
+        showSide('bright', st.bright, 1);
+      }
+    };
+    // Ende der Bewegung: die letzte Stelle noch übernehmen
+    const slideEnd = (cur) => { if (cur.raf) { cancelAnimationFrame(cur.raf); slide(cur); } st.sliding = false; };
     gest.addEventListener('pointermove', (e) => {
+      e.stopPropagation();   // (die Seite braucht unsere Wischbewegung nicht – ihr eigener Player würde sonst mitrechnen)
       if (!pts.has(e.pointerId)) return;
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (st.locked) return;
@@ -50,6 +78,11 @@
       }
       if (!g) return;
       if (g.mode === 'hold') return;
+      if (g.mode === 'vol' || g.mode === 'bright') {
+        g.cy = e.clientY;
+        if (!g.raf) { const cur = g; cur.raf = requestAnimationFrame(() => slide(cur)); }
+        return;
+      }
       const W = wrap.clientWidth || innerWidth, H = wrap.clientHeight || innerHeight;
       const dx = e.clientX - g.x, dy = e.clientY - g.y;
       if (!g.mode) {
@@ -67,6 +100,7 @@
         // ab hier zählt jede Bewegung gleich (kein Sprung um die Anfangsstrecke); an den Enden sofort umkehrbar
         g.ly = e.clientY;
         g.v = g.mode === 'vol' ? st.level : st.bright;   // aus "Auto" heraus: von der aktuellen Helligkeit weiter
+        if (g.mode === 'vol' || g.mode === 'bright') { st.sliding = true; g.H = H; g.cy = g.ly; slide(g); return; }
       }
       if (g.mode === 'pan') {
         const lim = panLimits(st.zoom);
@@ -99,27 +133,6 @@
         g.to = to;
         showSeek(to, d, to - g.time);
         if (st.liveTo) st.liveTo(to);   // das große Bild springt mit (das Video steht ja)
-      } else if (g.mode === 'vol' || g.mode === 'bright') {
-        // gut ein Drittel der Bildschirmhöhe = 0 → 100 % (im Querformat mindestens 180 Pixel)
-        const range = Math.max(H * 0.36, 180);
-        const step = -(e.clientY - g.ly) / range;
-        g.ly = e.clientY;
-        if (g.mode === 'vol') {
-          g.v = clamp(g.v + step, 0, 1);
-          showSide('vol', applyLevel(g.v), 1);
-        } else {
-          const canAuto = !!(st.sys && st.sys.bright);
-          g.v = clamp(g.v + step, canAuto ? -AUTO_OVER - 0.04 : 0.15, 1);   // ohne Helfer: höchstens auf 15 % abdunkeln
-          if (canAuto && g.v < -AUTO_OVER) {
-            setAutoBright();
-            showSide('bright', 0, 1, 'Auto');
-          } else if (canAuto && st.autoB && g.v < 0) {
-            showSide('bright', 0, 1, 'Auto');   // aus Auto wieder hoch: erst ab 0 % wird es wieder fest
-          } else {
-            applyBright(Math.max(0, g.v));
-            showSide('bright', st.bright, 1);
-          }
-        }
       }
     });
     // Wischen übers Video abbrechen (zweiter Finger …): zurück an den Ausgangspunkt, weiterlaufen wie vorher
@@ -145,6 +158,7 @@
       const cur = g;
       g = null;
       clearTimeout(cur.holdTimer);
+      slideEnd(cur);
       if (cur.mode === 'hold') { M().playbackRate = st.speed; hideInd(); return; }
       if (cur.mode === 'pan') {
         // Schwung: in Wischrichtung weiter gleiten (aus den letzten ~100 ms), dann sanft an der Kante halten

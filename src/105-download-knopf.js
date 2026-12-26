@@ -89,20 +89,13 @@
   // Optionen des Helfers den Darstellungen des eigenen Modells zuordnen: Höhe, Breite, Sprache und Summe der Bandbreiten
   // (Video + Ton) müssen GENAU ein Paar ergeben – sonst ist die Option nicht eindeutig zuordenbar und entfällt. Ein neuerer Helfer
   // nennt dazu die Nummern der Darstellungen (vr/ar, derselbe Abdruck = dieselbe Zählung); die Angaben müssen trotzdem passen. Der Ton wird
-  // immer sichtbar benannt (Sprache bzw. „Tonspur n“, wenn es mehrere gibt) – keine stillschweigende Wahl einer Spur.
-  function dashOptionItems(plan, gate) {
-    const audio = gate.audio;
-    const name = (a) => {
-      let n = '';
-      try { n = a.lang && typeof Intl !== 'undefined' && Intl.DisplayNames ? new Intl.DisplayNames([UI_EN() ? 'en' : 'de'], { type: 'language' }).of(a.lang) : ''; } catch (e) { n = ''; }
-      return n || a.lang || '';
-    };
-    const audioLabel = (a) => {
-      const k = audio.indexOf(a), alike = audio.filter((b) => b.lang === a.lang), same = alike.length;
-      // gleich benannte Spuren mit verschiedener Bitrate: sie steht dabei (sonst nur die Nummer)
-      const rate = same > 1 && alike.some((b) => b.bandwidth !== a.bandwidth) ? ' · ' + Math.round(a.bandwidth / 1000) + ' kbit/s' : '';
-      if (audio.length === 1) return tr('Ton') + ': ' + (name(a) || tr('Sprache nicht angegeben'));
-      return tr('Ton') + ': ' + (name(a) ? name(a) + (same > 1 ? ' · ' + tr('Tonspur') + ' ' + (k + 1) : '') : tr('Tonspur') + ' ' + (k + 1) + ' (' + tr('Sprache nicht angegeben') + ')') + rate;
+  // immer sichtbar benannt (src/104 dashSounds) – keine stillschweigende Wahl einer Spur.
+  function dashOptionItems(plan, gate, named) {
+    const audio = gate.audio, snd = named || dashSounds(null, gate, []);
+    const say = (a) => {
+      const s = snd[audio.indexOf(a)], twin = snd.some((x) => x.name === s.name && x.n !== s.n);
+      if (s.name) return s.name + (twin ? ' · ' + tr('Tonspur') + ' ' + s.n : '');
+      return snd.length === 1 ? tr('Sprache nicht angegeben') : tr('Tonspur') + ' ' + s.n + (a.lang ? ' · ' + a.lang : '');
     };
     const out = [];
     plan.options.forEach((o) => {
@@ -112,7 +105,9 @@
           && (o.vr === undefined || (v.index === o.vr && a.index === o.ar))) pairs.push({ v, a });
       }));
       if (pairs.length !== 1) return;
-      out.push({ o: o, v: pairs[0].v, a: pairs[0].a, label: (o.height ? o.height + 'p' : tr('Qualität unbekannt')) + ' · ' + audioLabel(pairs[0].a) });
+      const v = pairs[0].v, a = pairs[0].a, q = dashQ(v), s = snd[audio.indexOf(a)];
+      // label: vollständig für die Rückfrage
+      out.push({ o: o, v: v, a: a, snd: s, say: say(a), label: q.q + (q.px ? ' (' + q.px + ')' : '') + ' · ' + tr('Ton') + ': ' + say(a) + (s.page ? ' (' + tr('laut Seite') + ', ' + tr('Tonspur') + ' ' + s.n + ')' : '') });
     });
     out.sort((p, q) => Number(q.o.played) - Number(p.o.played) || q.o.height - p.o.height || audio.indexOf(p.a) - audio.indexOf(q.a));
     return out;
@@ -518,18 +513,14 @@
     // P0-B B2: nach der asynchronen Planantwort VOR jeder Nutzung – auch vor der Übernahme eines gemeldeten laufenden Auftrags
     if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }   // Quelle während des Plans gewechselt: keine Auswahl
     if (p.job && pageDlActive(p.job)) { fuiLog(rid, 'plan:ende', 'laeuft-schon'); hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = d.offer.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
-    const items = dashOptionItems(p, d.offer.gate);
+    const items = dashOptionItems(p, d.offer.gate, dashSounds(d.v, d.offer.gate, d.offer.played));
     fuiLog(rid, 'plan:optionen', 'n=' + items.length);
     if (!items.length) { hdlDiagFailure(info, { ok: false, error: { kind: 'plan', reason: 'ambiguous' } }); toast('Auswahl nicht eindeutig zuordenbar – nicht angeboten'); return; }
-    const dur = p.duration > 0 ? fmtTime(p.duration) : '';
-    pageDlMenu('DASH-Stream speichern', items.slice(0, 12).map((it) => ({
-      label: it.label,
-      sub: [it.o.played ? tr('läuft gerade') : '', dur, it.o.bandwidth ? Math.round(it.o.bandwidth / 1000) + ' kbit/s' : '', dashFormat(it.o)].filter(Boolean).join(' · '),
-      flow: flow, wait: true,
-      fn: () => {
-        if (pageDlRid() !== flow.rid || !dashOfferStill(d, sel.bind, () => pageDlFlowOk(flow.rid))) { pageDlToastR(DASH_CHANGED, pageDlRid()); return; }
-        pageDlMenuR('Video speichern?', dashAsk(d, it, () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind, flow.rid)).map((x) => (x.info ? x : Object.assign(x, { flow: flow }))), flow.rid);
-      } })));
+    // jeder Schritt gehört zu demselben Ablauf und prüft vorher, ob die Quelle noch dieselbe ist (höchstens 24 Zeilen je Blatt, src/035)
+    const step = (fn) => () => { if (pageDlRid() !== flow.rid || !dashOfferStill(d, sel.bind, () => pageDlFlowOk(flow.rid))) { pageDlToastR(DASH_CHANGED, pageDlRid()); return; } fn(); };
+    dashChoose(items, d.v, d.offer.played, p.duration, (title, rows, back) => pageDlMenuR(title, rows.slice(0, back ? 23 : 24).concat(back ? [{ label: 'Andere Qualität wählen', fn: back }] : [])
+      .map((r) => ({ label: r.label, sub: r.sub, flow: flow, wait: true, fn: step(r.fn) })), flow.rid),
+    (it) => pageDlMenuR('Video speichern?', dashAsk(d, it, () => pageDlDashGo(d.offer.url, p.planId, it.o, d.x, d, sel.bind, flow.rid)).map((x) => (x.info ? x : Object.assign(x, { flow: flow }))), flow.rid));
   }
   async function pageDlDashGo(u, planId, o, x, d, bind, planRid) {
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);

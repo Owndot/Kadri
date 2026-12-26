@@ -97,7 +97,7 @@
     };
     const sfxL = mkSfx(-1), sfxR = mkSfx(1);
     const miniFill = h('i'), mini = h('div', { class: 'vmini', 'aria-hidden': 'true' }, miniFill);
-    const sideMark = h('u'), sideTxt = h('b', null, ''), sideIco = icon(P.vol);
+    const sideMark = h('u'), sideTxt = h('b', { 'aria-hidden': 'true' }, ''), sideIco = icon(P.vol);
     const side = h('div', { class: 'vside g r', 'aria-live': 'polite' }, indFill, sideMark, sideTxt, sideIco);
     const spin = h('div', { class: 'vspin on' });
     const ib = (ic, label, cls) => { const b = h('button', { class: 'vb' + (cls ? ' ' + cls : ''), 'aria-label': label }); b.append(icon(ic)); return b; };

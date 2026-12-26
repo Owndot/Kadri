@@ -18,7 +18,8 @@ function cut(s, a, b) {
 }
 const s105 = fs.readFileSync(path.join(root, 'src/105-download-knopf.js'), 'utf8');
 const s180 = fs.readFileSync(path.join(root, 'src/180-player-bedienung.js'), 'utf8');
-const PART105 = cut(s105, '  const pageDlActive = ', '\n', 0) + '\n' +
+const read = (f) => fs.readFileSync(path.join(root, 'src/' + f), 'utf8');
+const PART105 = read('096-speichern-blatt.js') + '\n' + read('104-dash-auswahl.js') + '\n' + cut(s105, '  const pageDlActive = ', '\n', 0) + '\n' +
   cut(s105, '  function dashProvenNow(', '  // Auswählbare MP4') +
   cut(s105, '  const pageDlFlow = ', '  // Folge-Auswahl bzw. Hinweis') +
   cut(s105, '  async function pageDlDashPlan(d) {', '  async function pageDlGo(');
@@ -45,7 +46,7 @@ function world() {
   const ctx = {
     console, Date, Math, Number, JSON, Promise, Object, Array, Set, Map, URL, Intl, String, isFinite, setTimeout,
     document, IN_FRAME: false, fui: { n: 0, local: true, rid: '' }, crypto: { getRandomValues: (a) => { for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 256) | 0; return a; } },
-    tr: (x) => x, fmtTime: (x) => String(x), pageTitle: () => 'T', pageDlName: () => 'T',
+    tr: (x) => x, UI_EN: () => false, fmtTime: (x) => String(x), pageTitle: () => 'T', pageDlName: () => 'T',
     fuiLog: () => {}, fuiTopCancel: () => {}, hdlSourceInfo: () => ({}), hdlDiagInfo: () => ({}), hdlDiagFailure: () => {}, hdlDiagNew: () => {}, hdlDiagCode: (x) => String(x || ''), hdlVia: (r) => (r && r.value && r.value.via) || '', hdlViaText: () => '',
     pageDlToastR: (m) => W.toasts.push(m), pageDlMenuR: (t, items, rid) => { if (W.ctx.K.pageDlFlowOk(rid)) { W.titles.push(t); W.menus.push(items); } }, pageDlStarted: (r) => W.started.push(r),
     pageDl: { busy: false, job: null, url: '', rid: '' }, pageDlText: () => '',

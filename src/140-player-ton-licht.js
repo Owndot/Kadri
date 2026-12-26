@@ -17,7 +17,7 @@
         if (k <= 0) page = 0;
         else if (k === 1) page = pos;   // zwischen Stille und der leisesten Stufe: einfach linear
         else page = Math.pow(10, (volDb(pos, mx) - volDb(k, mx)) / 20);
-        try { m.volume = clamp(page, 0, 1); m.muted = lv === 0; if ((st.mode === 'capture' && !FF_CAP) || st.bridge) vid.muted = true; } catch (e) {}
+        try { if (Math.abs(m.volume - page) > 0.0005) m.volume = clamp(page, 0, 1); m.muted = lv === 0; if ((st.mode === 'capture' && !FF_CAP) || st.bridge) vid.muted = true; } catch (e) {}
         if (st.gain) st.gain.gain.value = 1;
         st.level = lv;
         if (k !== st.sysK) { st.sysK = k; helperSend('vol', k / mx); }
@@ -107,7 +107,7 @@
       const beat = setInterval(() => {
         if (vp !== st || document.hidden) return;
         helper('/beat').then((r) => {
-          if (!r || !r.ok || vp !== st || helperBusy('vol') || typeof r.vol !== 'number') return;
+          if (!r || !r.ok || vp !== st || st.sliding || helperBusy('vol') || typeof r.vol !== 'number') return;
           // Lautstärketasten gedrückt? Dann gilt die neue Stufe des Handys, das Video wieder voll
           const k = typeof r.volStep === 'number' ? r.volStep : Math.round(r.vol * st.sys.max);
           if (k !== st.sysK) { st.sysK = k; st.level = clamp(r.vol, 0, 1); try { VOL().volume = 1; VOL().muted = false; } catch (e) {} }
@@ -207,19 +207,22 @@
       sfxTimer = setTimeout(() => el.classList.remove('on'), 650);
     };
     // Senkrechte Anzeige: kind 'vol' (rechts) oder 'bright' (links); max > 1 = Bereich über 100 % (Strich bei 100 %)
-    let sideTimer = 0;
+    // Läuft bei jedem Bild der Bewegung: Die Füllung wird nur verschoben (transform, keine neue Anordnung), alles andere nur bei Änderung gesetzt
+    // (ohne Übergang: er läuft dem Finger nach und machte die Bewegung in der Messung unruhiger)
+    let sideTimer = 0, sideSay = 0, sideIcon = '';
     const showSide = (kind, lvl, max, txt) => {
-      hideInd();
-      const f = Math.min(1, Math.max(0, lvl / max));
-      side.className = 'vside g on ' + (kind === 'vol' ? 'r' : 'l') + (max > 1.001 ? ' ext' : '') + (f > 0.18 ? ' lit' : '') + (f > 0.87 ? ' top' : '');
-      indFill.style.height = (f * 100).toFixed(1) + '%';
-      indFill.classList.toggle('over', lvl > 1.001);
-      sideMark.style.bottom = (100 / max).toFixed(1) + '%';
-      sideTxt.textContent = txt != null ? txt : Math.round(lvl * 100) + '%';
-      setIcon(sideIco, kind === 'vol' ? (lvl < 0.005 ? P.mute : P.vol) : P.sun);
-      side.setAttribute('aria-label', tr((kind === 'vol' ? 'Lautstärke ' : 'Helligkeit ') + Math.round(lvl * 100) + ' %'));
-      clearTimeout(sideTimer);
+      if (ind.classList.contains('on')) hideInd();
+      const f = Math.min(1, Math.max(0, lvl / max)), pct = txt != null ? txt : Math.round(lvl * 100) + '%';
+      const cls = 'vside g on ' + (kind === 'vol' ? 'r' : 'l') + (max > 1.001 ? ' ext' : '') + (f > 0.18 ? ' lit' : '') + (f > 0.87 ? ' top' : '');
+      const ic = kind === 'vol' ? (lvl < 0.005 ? P.mute : P.vol) : P.sun;
+      if (side.className !== cls) side.className = cls;
+      indFill.style.transform = 'translate3d(0,' + ((1 - f) * 100).toFixed(2) + '%,0)';
+      if (max > 1.001) sideMark.style.bottom = (100 / max).toFixed(1) + '%';
+      if (sideTxt.textContent !== pct) sideTxt.textContent = pct;
+      if (sideIcon !== ic) { sideIcon = ic; setIcon(sideIco, ic); }
+      clearTimeout(sideTimer); clearTimeout(sideSay);
       sideTimer = setTimeout(() => side.classList.remove('on'), 900);
+      sideSay = setTimeout(() => side.setAttribute('aria-label', tr((kind === 'vol' ? 'Lautstärke ' : 'Helligkeit ') + Math.round(lvl * 100) + ' %')), 250);   // vorgelesen wird der Endwert
     };
     const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 

@@ -235,7 +235,7 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 .vside.l{left:calc(20px + var(--evp-sl,env(safe-area-inset-left,0px)))}
 .vside.on{opacity:1;transform:translateY(-50%) scale(1)}
 .vside::before{z-index:2}
-.vside i{position:absolute;left:0;right:0;bottom:0;height:0;filter:invert(1);background:linear-gradient(180deg,rgba(0,0,0,.97),rgba(0,0,0,.99) 60%,rgba(0,0,0,.95));box-shadow:inset 0 1px 0 rgba(0,0,0,.06),0 -1px 8px rgba(0,0,0,.30);transition:height .06s linear}
+.vside i{position:absolute;inset:0;transform:translate3d(0,100%,0);will-change:transform;filter:invert(1);background:linear-gradient(180deg,rgba(0,0,0,.97),rgba(0,0,0,.99) 60%,rgba(0,0,0,.95));box-shadow:inset 0 1px 0 rgba(0,0,0,.06),0 -1px 8px rgba(0,0,0,.30)}
 
 .vside u{position:absolute;left:9px;right:9px;height:1.5px;border-radius:1px;background:rgba(255,255,255,.7);box-shadow:0 0 0 .5px rgba(0,0,0,.18);display:none;z-index:1}
 .vside.ext u{display:block}

@@ -11,9 +11,10 @@ const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 let passed = 0;
 function check(name, value, info) { assert.ok(value, name + (info === undefined ? '' : ' – ' + JSON.stringify(info))); passed++; console.log('PASS ' + name); }
 
-const ctx = { console, tr: x => x, IN_FRAME: false, META: false, addEventListener() {}, removeEventListener() {}, setTimeout, clearTimeout, history: {}, location: { href: 'https://site.example/' } };
+const ctx = { console, tr: x => x, UI_EN: () => false, IN_FRAME: false, META: false, addEventListener() {}, removeEventListener() {}, setTimeout, clearTimeout, history: {}, location: { href: 'https://site.example/' } };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root, 'src/045-media-source.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/046-dash-ebenen.js'), 'utf8') + '\n' +
+  fs.readFileSync(path.join(root, 'src/096-speichern-blatt.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/104-dash-auswahl.js'), 'utf8') + '\n' +
   fs.readFileSync(path.join(root, 'src/105-download-knopf.js'), 'utf8') +
   '\nglobalThis.T = { selectDownloads, selectStreams, mediaDashState, pageDlReason, pageDlReasonSub, dashLevels, dashOptionItems };', ctx);
 const T = ctx.T;

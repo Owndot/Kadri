@@ -124,8 +124,8 @@ with sync_playwright() as p:
     tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent).indexOf("' + t + '") === 0); if (b) b.click(); return !!b;'))
     close(); wait(lambda: pg.evaluate('() => document.getElementById("v").currentTime') > 8, 20); it = [x[0] for x in menu()]
     check('Später: DASH-Angebot', OFFER in it, it)
-    tap(OFFER); wait(lambda: head() == 'DASH-Stream speichern', 15); it = pg.evaluate(js(ITEMS))
-    check('Plan des Helfers über die Umleitung: Qualitäten, noch keine Datei', head() == 'DASH-Stream speichern' and it and it[0][0].startswith('360p') and helper.cmd('dl-files') == files, [head(), it])
+    tap(OFFER); wait(lambda: head() == 'Qualität wählen', 15); it = pg.evaluate(js(ITEMS))
+    check('Plan des Helfers über die Umleitung: Qualitäten, noch keine Datei', head() == 'Qualität wählen' and it and it[0][0].startswith('360p') and helper.cmd('dl-files') == files, [head(), it])
     check('keine Seitenfehler', not errs, errs)
     ctx.close()
 helper.stop()

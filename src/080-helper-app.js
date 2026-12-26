@@ -716,7 +716,7 @@
     const v = q.want;
     q.want = null;
     q.busy = true;
-    helper('/' + kind + '?v=' + v.toFixed(3)).then(() => setTimeout(() => helperPump(kind), 25));
+    helper('/' + kind + '?v=' + v.toFixed(3)).then(() => setTimeout(() => helperPump(kind), 4));
   }
   const helperBusy = (kind) => !!(helperQ[kind] && helperQ[kind].busy);
 

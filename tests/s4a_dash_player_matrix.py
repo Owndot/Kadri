@@ -111,6 +111,9 @@ def shaka(mpd): return page(VID % 0 + '<script src="/lib/shaka.js"></script><scr
 def iframe(src): return page('<div style="padding:6px">Seite mit eingebettetem Player</div><iframe src="%s" allow="autoplay; fullscreen" style="width:100%%;aspect-ratio:16/9;border:0"></iframe>' % src)
 def srcdoc(inner): return page('<div style="padding:6px">Seite mit srcdoc-Fenster</div><iframe srcdoc="%s" allow="autoplay; fullscreen" style="width:100%%;aspect-ratio:16/9;border:0"></iframe>' % inner.replace('&', '&amp;').replace('"', '&quot;'))
 mp = lambda k, host=FRONT: 'http://%s/m/%s/manifest.mpd' % (host, k)
+# Tonmenü der Seite wie auf der Seite des Nutzers: ein Auswahlfeld über dem Video, ein Eintrag je Tonspur (alle Namen erfunden), der fünfte gewählt
+SOUNDS = ['Studio Nordlicht', 'Studio Hafen', 'Tonwerk [18+]', 'Mehrstimmig', 'Verleih Süd', 'Studio Kiesel', 'Einzelstimme', 'Studio Birke', 'Studio Farn (ukr)', 'Original']
+def with_sounds(html): return html.replace('</body>', '<select style="position:absolute;left:6px;top:6px;max-width:150px">%s</select></body>' % ''.join('<option value="%d"%s>%s</option>' % (i, ' selected' if i == 4 else '', x) for i, x in enumerate(SOUNDS)))
 PAGES = {
     'a1': own(dict(mpd=mp('a1'), mode='main')), 'a2': dashjs(mp('a2')), 'a3': shaka(mp('a3')), 'a4': dashjs(mp('a4')), 'a5': dashjs(mp('a5')),
     'b1': own(dict(mpd=mp('b1'), mode='worker')), 'b2': own(dict(mpd=mp('b2'), mode='wmse')),
@@ -145,7 +148,7 @@ PAGES = {
     'g1': own(dict(inline='/api/g1.json', mode='main')),
     'm1': iframe('http://%s/p/m1-inner.html' % FRONT), 'm1-inner': own(dict(mpd=mp('m1'), mode='main', vid='0', aid='1', token=True)),
     'm6': iframe('http://%s/p/m6-inner.html' % FRONT), 'm6-inner': own(dict(mpd=mp('m6'), mode='main', vid='0', aid='1', token=True)),
-    'm7': iframe('http://%s/p/m7-inner.html' % FRONT), 'm7-inner': own(dict(mpd=mp('m7'), mode='main', vid='v0', aid='a0', token=True)),
+    'm7': iframe('http://%s/p/m7-inner.html' % FRONT), 'm7-inner': with_sounds(own(dict(mpd=mp('m7'), mode='main', vid='v0', aid='a0', token=True))),
     'm10': iframe('http://%s/p/m10-inner.html' % FRONT), 'm10-inner': own(dict(mpd=mp('m10'), mode='main', vid='v0', aid='a0', token=True)),
     'm11': iframe('http://%s/p/m11-inner.html' % FRONT), 'm11-inner': own(dict(mpd=mp('m11'), mode='main', vid='v0', aid='a0', token=True)), 'a6': dashjs(mp('a6')),
     'm8': own(dict(mpd=mp('m8'), mode='main', vid='v0', aid='a0', token=True)), 'm9': own(dict(mpd=mp('m9'), mode='main', vid='v0', aid='a0', token=True)),
@@ -503,14 +506,21 @@ with sync_playwright() as p:
             head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
             rows = lambda: [x for x in (pg.evaluate(js(ITEMS)) or []) if x[0] != 'Schließen']
             tap(OFFER)
-            wait(lambda: head() == 'DASH-Stream speichern', 20)
-            opts = rows()
-            check('[%s] Auswahl der Qualität: Optionen mit Format' % sid, head() == 'DASH-Stream speichern' and opts and all(re.match(r'\d+p · Ton: ', x[0]) for x in opts)
-                  and all(x[1].endswith('VP9 + Opus (WebM)' if sid in WEBM else 'H.264 + AAC (MP4)') for x in opts), [head(), opts])
+            wait(lambda: head() == 'Qualität wählen', 20)
+            opts = rows(); many = sid in ('m7', 'm8', 'm10', 'm11')   # zehn Tonspuren: zweiter Schritt
+            check('[%s] Auswahl der Qualität: Optionen mit Format' % sid, head() == 'Qualität wählen' and opts and all(re.match(r'(\d+p|\d+ × \d+)$', x[0]) for x in opts)
+                  and all(x[1].endswith('VP9 + Opus (WebM)' if sid in WEBM else 'H.264 + AAC (MP4)') and ('Ton: ' in x[1]) != many for x in opts), [head(), opts])
             tap(opts[0][0] if opts else '-')
-            wait(lambda: head() == 'Video speichern?', 5); time.sleep(0.4)
+            if many:
+                wait(lambda: head() == 'Ton wählen', 8); snd = rows(); r['ton'] = snd
+                want = [SOUNDS[4]] + SOUNDS[:4] + SOUNDS[5:] if sid == 'm7' else ['Tonspur %d' % i for i in range(1, 11)]
+                check('[%s] Auswahl des Tons: %s' % (sid, 'Namen aus dem Menü der Seite, der dort gewählte zuerst' if sid == 'm7' else 'zehn nummerierte Spuren'), head() == 'Ton wählen' and [x[0] for x in snd] == want + ['Andere Qualität wählen']
+                      and (sid != 'm7' or (snd[0][1] == 'auf der Seite gewählt · Tonspur 5' and all('laut Seite' in x[1] for x in snd[1:-1]))), [head(), snd])
+                tap('Andere Qualität wählen'); check('[%s] … zurück zur Qualität und wieder zum Ton' % sid, wait(lambda: head() == 'Qualität wählen', 8) and not tap(opts[0][0]) is None and wait(lambda: head() == 'Ton wählen', 8), head())
+                tap(want[3])
+            wait(lambda: head() == 'Video speichern?', 8); time.sleep(0.4)
             ask = rows()
-            check('[%s] Rückfrage mit Titel, Länge und Qualität – bis hierher kein Auftrag' % sid, head() == 'Video speichern?' and len(ask) == 3 and ask[0][0] == 'S4a' and re.match(r'Länge 0:20 · \d+p · ', ask[0][1])
+            check('[%s] Rückfrage mit Titel, Länge und Qualität – bis hierher kein Auftrag' % sid, head() == 'Video speichern?' and len(ask) == 3 and ask[0][0] == 'S4a' and re.match(r'Länge 0:20 · (\d+p( \(\d+ × \d+\))?|\d+ × \d+) · Ton: ', ask[0][1]) and (not many or (SOUNDS[2] + ' (laut Seite, Tonspur 3)' if sid == 'm7' else 'Tonspur 4') in ask[0][1])
                   and ask[2][0] == 'Ja, speichern' and journal() == jobs_before and helper.cmd('dl-files') == files_before, [head(), ask])
             n_save = len(HITS); tap('Ja, speichern')
             wait(lambda: helper.cmd('dl-files') != files_before, 25)

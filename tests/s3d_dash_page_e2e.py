@@ -82,7 +82,7 @@ with sync_playwright() as p:
         wait(lambda: any(x[0] != 'Schließen' for x in (pg.evaluate(js(ITEMS)) or [])), 15)
         return [x[0] for x in (pg.evaluate(js(ITEMS)) or [])]
     it = menu(); check('Später: DASH-Angebot', OFFER in it, it)
-    n1 = len(HITS); tap(OFFER); wait(lambda: head() == 'DASH-Stream speichern', 15); tap('360p')
+    n1 = len(HITS); tap(OFFER); wait(lambda: head() == 'Qualität wählen', 15); tap('360p')
     check('Rückfrage vor dem Speichern, noch keine Datei', wait(lambda: head() == 'Video speichern?', 5) and helper.cmd('dl-files') == files, pg.evaluate(js(ITEMS)))
     tap('Ja, speichern'); wait(lambda: helper.cmd('dl-files') != files, 20)
     new = [x for x in helper.cmd('dl-files').split(' ')[1:] if x not in files.split(' ')[1:]]

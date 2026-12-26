@@ -1034,12 +1034,13 @@
     if (pd > BigInt(DFP.MAX_TOTAL_SECONDS) * DFP_SCALE) return no('dash-duration-limit', 'dash-duration-limit');
     const video = [], audio = [], vWhy = [], aWhy = [], vEx = [], aEx = [];
     let anyVideo = false, anyAudio = false;
+    const sounds = [];   // alle Tonspuren (AdaptationSets) in der Reihenfolge des Manifests, auch nicht speicherbare – für die Namen (src/104)
     m.reps.forEach((r) => {
       const a = m.sets[r.set], kind = dfpKind(a, r.mimeType);
       if (kind !== 'video' && kind !== 'audio' && kind !== 'conflict') return;
       const why = dfpWhy(a, r, kind);
       if (kind === 'video') anyVideo = true;
-      if (kind === 'audio') anyAudio = true;
+      if (kind === 'audio') { anyAudio = true; if (sounds.indexOf(r.set) < 0) sounds.push(r.set); }
       if (why) { (kind === 'audio' ? aWhy : vWhy).push(why); (kind === 'audio' ? aEx : vEx).push(r); return; }
       (kind === 'video' ? video : audio).push(r);
     });
@@ -1087,12 +1088,13 @@
     // (für die Zuordnung der Helfer-Optionen: Höhe/Breite wie beim Helfer gelesen, Sprache des Sets, Bandbreite)
     const dim = (x) => (x !== null && /^[0-9]{1,6}$/.test(x.trim()) && Number(x.trim()) <= 100000 ? Number(x.trim()) : 0);
     const out = (r) => ({ index: r.index, height: dim(r.height), width: dim(r.width), bandwidth: r.bandwidth, codecs: r.codecs.trim(),
-      lang: m.sets[r.set].lang !== null && /^[A-Za-z0-9-]{1,16}$/.test(m.sets[r.set].lang) ? m.sets[r.set].lang : '' });
+      lang: m.sets[r.set].lang !== null && /^[A-Za-z0-9-]{1,16}$/.test(m.sets[r.set].lang) ? m.sets[r.set].lang : '',
+      set: r.set, label: String(m.sets[r.set].label || '').slice(0, 200) });
     const uv = video.filter((v) => usable.some((o) => o[0] === v)), ua = audio.filter((a) => usable.some((o) => o[1] === a));
     // needs: was ein Helfer dafür zusätzlich können muss ('webm' bzw. 'joint' – Fähigkeiten "webm-vp9-opus" und joint); '' = jeder
     // DASH-Helfer kann mindestens ein Paar (H.264/AAC mit exakter Zeitleiste) speichern
     const mp4 = usable.filter(([v]) => !dfpWebm(v)), needs = !mp4.length ? 'webm' : mp4.some(([v, a]) => !v.joints && !a.joints) ? '' : 'joint';
-    return res('ok', '', { reps: reps, video: uv.map(out), audio: ua.map(out), needs: needs });
+    return res('ok', '', { reps: reps, video: uv.map(out), audio: ua.map(out), sounds: sounds, needs: needs });
   }
 
   // Öffentlich: Abdruck und Vorprüfung aus dem gelesenen Text, dem DOMParser-Ergebnis (src/038 dashParse) und der finalen
