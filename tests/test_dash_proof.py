@@ -85,8 +85,8 @@ with sync_playwright() as p:
     journal = lambda: sw.evaluate('async () => (await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []')
     app = lambda: [x for x in HITS if not x['browser']]
     head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
-    rows = lambda s='.dlm .dli': [x for x in (pg.evaluate(js('return Array.from(r.querySelectorAll("%s")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""]);' % s)) or []) if x[0] != 'Schließen']
-    def tap(t, s='.dlm .dli'): return pg.evaluate(js('const b = Array.from(r.querySelectorAll("%s")).find((x) => x.firstChild.textContent.indexOf(%s) === 0); if (b) b.click(); return !!b;' % (s, json.dumps(t))))
+    rows = lambda s='.dlm .dli': [x for x in (pg.evaluate(js('return Array.from(r.querySelectorAll("%s")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);' % s)) or []) if x[0] != 'Schließen']
+    def tap(t, s='.dlm .dli'): return pg.evaluate(js('const b = Array.from(r.querySelectorAll("%s")).find((x) => (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent).indexOf(%s) === 0); if (b) b.click(); return !!b;' % (s, json.dumps(t))))
     def close(): pg.evaluate(js('const b = r.querySelector(".dlm .dlx"); if (b) b.click(); return true;')); time.sleep(0.3)
     def sheet():
         wait(lambda: pg.evaluate(js('return !!r.querySelector(".pill.on");')), 12); time.sleep(0.3)
@@ -129,7 +129,7 @@ with sync_playwright() as p:
         V = '.vmenu.on .vmi'
         def menu(): pg.evaluate(js('r.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", {bubbles: true})); return true;'))
         menu(); wait(lambda: OFFER in [x[0] for x in rows(V)], 10)
-        check('gut: Angebot im Menü des Kadri-Players', truth and any(x[0] == OFFER and x[1].startswith('als WebM') for x in rows(V)), rows(V))
+        check('gut: Angebot im Menü des Kadri-Players', truth and [x[1] for x in rows(V) if x[0] == OFFER] == ['mit der Helfer-App · Qualität wählbar'], rows(V))
         n, j, f = len(app()), journal(), helper.cmd('dl-files')
         tap(OFFER, V); wait(lambda: any(re.match(r'180p', x[0]) for x in rows(V)), 15)
         opts = rows(V); tap('180p', V); wait(lambda: 'Ja, speichern' in [x[0] for x in rows(V)], 5); ask = rows(V)

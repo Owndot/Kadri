@@ -35,7 +35,7 @@ class M(http.server.BaseHTTPRequestHandler):
             body = ('<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>Blatt MP4</title></head>'
                     '<body style="margin:0;height:2000px"><video id=v muted autoplay playsinline loop src="/d/clip.mp4?sig=SECRET" '
                     'style="width:100%;display:block"></video></body></html>').encode(); ctype = 'text/html; charset=utf-8'
-        elif u.path == '/d/clip.mp4':
+        elif u.path in ('/d/clip.mp4', '/d/andere_720p.mp4'):
             body, ctype = CLIP, 'video/mp4'
         elif u.path == '/d/other.html':   # vorherige Seite im Verlauf: ein ungewolltes Zurück fiele hier sofort auf
             body = b'<!doctype html><title>Vorher</title><p>vorherige Seite'; ctype = 'text/html; charset=utf-8'
@@ -87,8 +87,9 @@ def shadow_nodes(cdp):
 def attrs(n): a = n.get('attributes', []); return dict(zip(a[::2], a[1::2]))
 def klass(n): return attrs(n).get('class', '').split()
 def label(n):
-    t = [c.get('nodeValue', '') for c in n.get('children', []) if c.get('nodeType') == 3]
-    return t[0] if t else ''
+    # voller Name des Eintrags: aria-label (Knopf und kleine Ziele), sonst der erste Text (Zeilen unter „Mehr“, Listen)
+    def words(x): return [c.get('nodeValue', '') for c in x.get('children', []) if c.get('nodeType') == 3] + [w for c in x.get('children', []) for w in words(c)]
+    return attrs(n).get('aria-label') or next(iter(words(n)), '')
 def find(cdp, cls, text=None):
     return [n for n in shadow_nodes(cdp) if cls in klass(n) and (text is None or label(n) == text)]
 def box(cdp, n):
@@ -184,27 +185,31 @@ with sync_playwright() as p:
         return out
     hs = shown()
     check('alle sichtbaren Einträge mindestens 48 px hoch', hs and min(h for _, h in hs) >= 48, hs)
-    check('aufgeräumt: laufende Datei, Browser, „Weitere Möglichkeiten …“, „Schließen“ – mehr nicht',
-          [l for l, _ in hs] == ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Weitere Möglichkeiten …', 'Schließen'], hs)
+    check('aufgeräumt: ein Knopf, darunter Browser, Teilen, Öffnen, dazu „Schließen“ – mehr nicht',
+          sorted(l for l, _ in hs) == sorted(['Mit Helper herunterladen', 'Im Browser herunterladen', 'Teilen …', 'In neuem Tab öffnen', 'Schließen']) and not find(cdp, 'dlmore'), hs)
     ov = find(cdp, 'dlo')
     ob = box(cdp, ov[0]) if ov else None
     check('abgedunkelter Hintergrund über dem ganzen sichtbaren Bereich', bool(ob) and ob[0] <= 0 and ob[1] <= 0 and ob[2] >= vw - 1 and ob[3] >= vh - 1, ob)
 
     # ---------- im Blatt tippen und wischen: bleibt offen, startet nichts ----------
-    tap(pg, center_of(cdp, 'dlh')); time.sleep(0.6)
-    check('Tipp auf die Überschrift im Blatt schließt nicht', sheet_open(cdp))
+    tap(pg, center_of(cdp, 'dht')); time.sleep(0.6)
+    check('Tipp auf den Kopf im Blatt (Titel, Qualität, Länge) schließt nicht', sheet_open(cdp))
     if not sheet_open(cdp): tap_dl(); wait(lambda: sheet_open(cdp), 10)
     c = center_of(cdp, 'dlm')
     if c: swipe(cdp, c[0], c[1] + 20, c[1] - 40); time.sleep(0.6)
     check('Wischen/Scrollen im Blatt schließt nicht', bool(c) and sheet_open(cdp))
     check('… und startet nichts', not helper_clip())
 
-    # ---------- „Weitere Möglichkeiten …“: zeigt den Rest im selben Blatt ----------
-    tap(pg, center_of(cdp, 'dli', 'Weitere Möglichkeiten …')); time.sleep(0.5)
+    # ---------- eine zweite Datei am selben Video: „Mehr“ als eigene Ansicht im selben Blatt, mit Weg zurück ----------
+    if sheet_open(cdp): tap(pg, (vw / 2, 20)); wait(lambda: not sheet_open(cdp), 5); time.sleep(0.8)
+    pg.evaluate('() => { const s = document.createElement("source"); s.type = "video/mp4"; s.src = "/d/andere_720p.mp4"; document.getElementById("v").append(s); }'); time.sleep(0.6)
+    tap_dl(); wait(lambda: bool(find(cdp, 'dlmore')), 15)
+    tap(pg, center_of(cdp, 'dlmore')); time.sleep(0.5)
     hs, bb = shown(), box(cdp, find(cdp, 'dlm')[0])
-    check('„Weitere Möglichkeiten …“ zeigt die übrigen Wege im selben Blatt, alle mindestens 48 px, Blatt ganz sichtbar',
-          [l for l, _ in hs] == ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Im Browser speichern', 'Im Browser öffnen', 'Teilen …', 'Schließen']
-          and min(h for _, h in hs) >= 48 and bb[1] >= 0 and abs(bb[3] - vh) <= 2, (hs, bb))
+    check('„Mehr“ zeigt nur noch die andere Datei und „In neuem Tab öffnen“, alle mindestens 48 px, Blatt ganz sichtbar',
+          sorted(l for l, _ in hs) == sorted(['Zurück', '720p', 'In neuem Tab öffnen', 'Schließen']) and min(h for _, h in hs) >= 48 and bb[1] >= 0 and abs(bb[3] - vh) <= 2, (hs, bb))
+    tap(pg, center_of(cdp, 'dbk')); time.sleep(0.4); hs = shown()
+    check('… der Pfeil führt zurück zum ersten Blatt', sheet_open(cdp) and any(l == 'Mit Helper herunterladen' for l, _ in hs) and not any(l == '720p' for l, _ in hs), hs)
     check('… startet nichts, kein weiterer Verlaufseintrag', not helper_clip() and len(ctx.pages) == pages0 and nav()[0] == base[0] + 1, (nav(), base))
 
     # ---------- Außentipp, Zurück, „Schließen“ ----------

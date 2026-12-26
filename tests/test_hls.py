@@ -56,7 +56,7 @@ def dl_menu(pg):
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % R); time.sleep(0.4)
     return menu_items(pg)
 def menu_items(pg):
-    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R)
+    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R)
 def menu_head(pg):
     return pg.evaluate('() => { const h = %s.querySelector(".vmenu.on .vmhead, .vmenu.on h3, .vmenu.on .vmh"); return h ? h.textContent : ""; }' % R)
 def wait_menu(pg, pred, secs=15):
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     open_player(pg, PAGE); watch_toasts(pg)
     items = wait_menu(pg, lambda it: any(l == ITEM for l, _ in it), 20)
     check('Eintrag „%s“ im Download-Menü (gespielter Stream)' % ITEM, any(l == ITEM for l, _ in items), items)
-    check('… Unterzeile: als MP4, Qualität und Ton wählen, diese Wiedergabe', any(l == ITEM and 'Qualität und Ton' in s and 'diese Wiedergabe' in s for l, s in items), items)
+    check('… Zeile darunter: Qualität wählbar, nicht als bloße Angabe der Seite gekennzeichnet', any(l == ITEM and s == 'mit der Helfer-App · Qualität wählbar' for l, s in items), items)
     check('Menü öffnen fragt den Helfer noch nicht nach einem Plan', not helper_hits(), helper_hits())
     ok = pick(pg, ITEM)
     check('Tipp auf „%s“ ausgeführt' % ITEM, ok)

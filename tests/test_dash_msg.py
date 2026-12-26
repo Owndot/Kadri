@@ -76,8 +76,8 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-def sheet_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => b.firstChild.textContent);')) or []
-def player_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map((b) => b.firstChild.textContent);')) or []
+def sheet_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or []
+def player_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or []
 # S4b: Ebenen (src/046) – Fixture VP9: gebunden → Format-Ebene; nur vermutet mit gelesenem MPD → Zuordnungs-Ebene
 DS = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 OFFERS = ('Mit Helper herunterladen', 'Stream mit Helper herunterladen …', 'DASH-Stream mit Helper herunterladen …')

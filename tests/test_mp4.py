@@ -109,11 +109,12 @@ helper_hits = lambda p: [x for x in MHITS if x['path'] == p and not x['browser']
 page = lambda src, login=False: B + 'mp4.html?' + ('login=1&' if login else '') + 'src=' + urllib.parse.quote(src)
 
 ITEM = 'Mit Helper herunterladen'
-OFFER = lambda l: l == ITEM or l.startswith(ITEM + ' · ')   # weitere Dateien tragen ihre Qualität im Titel (unter „Weitere Möglichkeiten …“)
+QUAL = re.compile(r'^(\d{3,4}p|Datei \d+)( \(\d+\))?$')   # weitere Dateien stehen unter „Mehr“ mit Qualität oder Nummer
+OFFER = lambda l: l == ITEM or bool(QUAL.match(l))
 OFFERS = lambda items: [l + ' · ' + sub for l, sub in items if OFFER(l)]
 def dl_menu(pg):
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % R); time.sleep(0.4)
-    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R)
+    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R)
 def wait_item(pg, pred, secs=12):
     end = time.time() + secs; items = []
     while time.time() < end:
@@ -134,9 +135,10 @@ def start_item(pg, path, what):
     dl_menu(pg); ok = pick(pg, ITEM)
     check('%s: Startvoraussetzung – Tipp auf den Eintrag ausgeführt' % what, ok, '' if ok else player_diag(pg, path))
     return ok
-def pick_sub(pg, label, part):
-    """Eintrag, dessen Titel so beginnt und dessen Text part enthält (mehrere Qualitäten)."""
-    return pg.evaluate('([l, p]) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((b) => b.firstChild.textContent.startsWith(l) && b.textContent.includes(p)); if (b) b.click(); return !!b; }' % R, [label, part])
+HEAD = '() => { const x = %s.querySelector(".vmenu.on .dht span"); return x ? x.textContent : ""; }' % R   # Kopf des Blatts: Qualität · Länge
+def pick_res(pg, res):
+    """Datei dieser Qualität: der Knopf, wenn der Kopf sie nennt, sonst ihre Zeile unter „Mehr“."""
+    return pick(pg, ITEM if pg.evaluate(HEAD).startswith(res) else res)
 # Survive page changes, iframes and browser restart. Keep counts only, before output masking.
 NOTICE = re.compile(r'(?i)https?:|127[.]0[.]0[.]1|SECRET|[.]mp4\b|sig=|token=|/videos/|abc123')
 notice_counts = [0, 0]
@@ -213,8 +215,8 @@ with sync_playwright() as p:
     time.sleep(1.5)
     items = [l for l, _ in dl_menu(pg)]; close_menu(pg)
     # Datei von einem anderen Server (127.0.0.1:8791, Seite :8790): seit 1.12.31 lädt der Browser sie über den Hintergrund als Datei
-    check('ohne Kopplung: kein Eintrag „%s“; fremder Server: „Im Browser herunterladen“ und „Im Browser öffnen“' % ITEM,
-          ITEM not in items and 'Im Browser öffnen' in items and 'Im Browser herunterladen' in items and 'Im Browser speichern' not in items, items)
+    check('ohne Kopplung: kein Eintrag „%s“; fremder Server: „Im Browser herunterladen“ und „In neuem Tab öffnen“' % ITEM,
+          ITEM not in items and 'In neuem Tab öffnen' in items and items.count('Im Browser herunterladen') == 1, items)
     check('ohne Kopplung: Grund im Menü statt stillem Weglassen („nicht gekoppelt“)', any('nicht gekoppelt' in l for l in items), items)
     check('… nichts beim Helfer angefragt', not [x for x in MHITS if not x['browser']] and files(helper) == [])
     # Kopplung bei offenem Player: beim nächsten Öffnen des Menüs wird die Helfer-App erneut gefragt (kein Neuöffnen nötig)
@@ -228,9 +230,9 @@ with sync_playwright() as p:
     player(pg, page('/videos/pub.mp4?sig=SECRET-A'))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
     check('gekoppelt: Eintrag „%s“ im Download-Menü' % ITEM, any(l == ITEM for l, _ in items), items)
-    check('… Unterzeile „diese Wiedergabe“ (genau diese Datei hat der Browser im Player geladen)', any(l == ITEM and 'diese Wiedergabe' in sub for l, sub in items), items)
+    check('… nicht als bloße Angabe der Seite gekennzeichnet (genau diese Datei hat der Browser im Player geladen)', any(l == ITEM and sub == 'mit der Helfer-App' for l, sub in items), items)
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").click()' % R); time.sleep(0.5)
-    menu_items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent)' % R)
+    menu_items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
     check('Tipp auf ⬇ öffnet nur die Auswahl – kein automatischer Download', ITEM in menu_items and not helper_hits('/videos/pub.mp4'), menu_items)
     ok = pick(pg, ITEM)
     check('öffentliche MP4: Startvoraussetzung – Tipp auf den Eintrag ausgeführt', ok, '' if ok else player_diag(pg, '/videos/pub.mp4'))
@@ -278,13 +280,13 @@ with sync_playwright() as p:
         pg.wait_for_function('() => %s.querySelector(".vv").readyState >= 2' % R, timeout=15000)
         # Nur lesen. wait_item würde das Menü immer wieder öffnen und eine fehlende Aktualisierung verdecken.
         for _ in range(60):
-            items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => b.firstChild.textContent)' % R)
+            items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
             if ITEM in items: break
             time.sleep(0.2)
         check('Nach geladenem Videobild: Helfer-Eintrag erscheint ohne erneutes Öffnen', ITEM in items, items)
         check('… auch dann nur Angebot, kein Download ohne Tipp', not helper_hits('/videos/pending.mp4'))
         retained = pg.evaluate("""(label) => {
-          const selected = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b => b.firstChild.textContent === label);
+          const selected = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === label);
           if (!selected) return false;
           window.previousItem = selected;
           document.getElementById('v').src = '/videos/replacement.mp4';
@@ -292,7 +294,7 @@ with sync_playwright() as p:
         }""" % R, ITEM)
         pg.wait_for_timeout(650)
         check('Medienwechsel entfernt das Angebot aus dem offenen Menü', retained and pg.evaluate(
-            """(label) => !Array.from(%s.querySelectorAll('.vmenu.on .vmi')).some(b => b.firstChild.textContent === label)""" % R, ITEM))
+            """(label) => !Array.from(%s.querySelectorAll('.vmenu.on .vmi')).some(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === label)""" % R, ITEM))
         pg.evaluate('() => { if (window.previousItem) window.previousItem.click(); }')
         pg.wait_for_timeout(900)
         check('Zurückbehaltener alter Eintrag startet weder altes noch fremdes Video',
@@ -305,7 +307,7 @@ with sync_playwright() as p:
     player(pg, page('/videos/slow.mp4?rate=30000&sig=SECRET-B'))
     wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
     dl_menu(pg)
-    pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === l); b.click(); b.click(); b.click(); }' % R, ITEM)
+    pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); b.click(); b.click(); b.click(); }' % R, ITEM)
     time.sleep(3)
     check('Dreifachtipp: genau ein Download beim Helfer', len(helper_hits('/videos/slow.mp4')) == 1, len(helper_hits('/videos/slow.mp4')))
     it = wait_item(pg, lambda it: any(l.startswith('Helfer-App: Lädt') and '%' in s for l, s in it))
@@ -528,7 +530,7 @@ with sync_playwright() as p:
     check('Eigener Player spielt die direkte MP4',
           actual.startswith('blob:') and frame.evaluate('() => %s.querySelector(".vv").videoWidth > 0' % R)
           and any(x['path'] == '/videos/frame.mp4' and x['range'] and x['dest'] == 'empty' for x in MHITS)
-          and any(l == ITEM and 'diese Wiedergabe' in sub for l, sub in items))
+          and any(l == ITEM and sub == 'mit der Helfer-App' for l, sub in items))
     check('C3-Angebot auch im iframe; noch kein Download gestartet', any(l == ITEM for l, _ in items) and not helper_hits('/videos/frame.mp4'), items)
     dl_menu(frame); ok = pick(frame, ITEM)
     check('iframe: Startvoraussetzung – Tipp auf den Eintrag ausgeführt', ok, '' if ok else player_diag(frame, '/videos/frame.mp4'))
@@ -560,15 +562,15 @@ with sync_playwright() as p:
     src0 = pg.evaluate('() => %s.querySelector(".vv").currentSrc.slice(0, 5)' % R)
     check('HLS-Seite: eigener Player spielt den Stream (hls.js), nicht eine der MP4', src0 == 'blob:' and playing(pg), src0)
     items = wait_item(pg, lambda it: len(OFFERS(it)) >= 2)
-    offers = OFFERS(items)
-    check('Bei laufendem HLS: genau die zwei gebundenen MP4 angeboten (720p, 360p)', len(offers) == 2 and '720p' in offers[0] and '360p' in offers[1], items)
+    offers = OFFERS(items); head = pg.evaluate(HEAD)
+    check('Bei laufendem HLS: genau die zwei gebundenen MP4 angeboten (720p am Knopf, 360p unter „Mehr“)', len(offers) == 2 and head.startswith('720p') and offers[0].startswith(ITEM) and offers[1].startswith('360p'), [head, items])
     check('… Init des Streams (als <source type=video/mp4>), JSON-LD-MP4 und Quelle eines anderen Videos nicht angeboten', not any('1080p' in x or '480p' in x for x in offers), offers)
-    check('… beide als „laut Seite, Länge/Inhalt ungeprüft“ – nicht als die laufende Wiedergabe ausgegeben', all('laut Seite, Länge/Inhalt ungeprüft' in x and 'diese Wiedergabe' not in x for x in offers), offers)
+    check('… der Knopf nennt „laut Seite, nicht geprüft“, die andere Datei gilt nicht als dieses Video', 'laut Seite, nicht geprüft' in offers[0] and 'dasselbe Video' not in offers[1] and 'läuft gerade' not in offers[1], offers)
     check('… Menü öffnen lädt nichts (kein Helfer- oder Browserabruf der MP4)', not [x for x in MHITS if x['path'] in alt], [x['path'] for x in MHITS if x['path'] in alt])
     close_menu(pg)
     t0 = pg.evaluate('() => %s.querySelector(".vv").currentTime' % R)
-    dl_menu(pg); ok = pick_sub(pg, ITEM, '720p')
-    check('HLS-Seite: Startvoraussetzung – Tipp auf „%s · 720p“ ausgeführt' % ITEM, ok, '' if ok else player_diag(pg))
+    dl_menu(pg); ok = pick_res(pg, '720p')
+    check('HLS-Seite: Startvoraussetzung – Tipp auf die Datei mit 720p ausgeführt', ok, '' if ok else player_diag(pg))
     check('… gespeichert (Hinweis)', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     hh = helper_hits('/videos/alt720.mp4')
     check('… genau ein Abruf der gewählten MP4, ohne Cookie, Authorization, Referer', len(hh) == 1 and not hh[0]['cookie'] and not hh[0]['auth'] and not hh[0]['ref'], len(hh))
@@ -581,15 +583,14 @@ with sync_playwright() as p:
     # M06: Menü offen, dann wechselt die Seite das Medium desselben Elements – die alte Auswahl gilt nicht mehr
     items = wait_item(pg, lambda it: any('360p' in x for x in OFFERS(it)))
     check('Medienwechsel: Auswahl vorher angeboten', any('360p' in x for x in OFFERS(items)), items)
-    pg.evaluate('''(label) => {
-        window.previousItem = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b =>
-            b.firstChild.textContent.startsWith(label) && b.textContent.includes('360p'));
+    pg.evaluate('''() => {
+        window.previousItem = Array.from(%s.querySelectorAll('.vmenu.on .vmi')).find(b => b.textContent.startsWith('360p'));
         const v = document.getElementById('v'); v.removeAttribute('src'); v.load();
-    }''' % R, ITEM)
+    }''' % R)
     pg.wait_for_timeout(300)
     ok = pg.evaluate('() => { const old = window.previousItem; if (!old || old.isConnected) return false; old.click(); return true; }')
     check('… Tipp auf den alten Eintrag: verweigert mit Hinweis, kein Start', ok and wait_toast(pg, 'Quelle hat sich geändert', 5) and not helper_hits('/videos/alt360.mp4'), toasts(pg))
-    items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [b.firstChild.textContent, b.textContent])' % R)
+    items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi"), b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), b.textContent])' % R)
     check('… danach keine Geister-Einträge aus dem alten Medium', not any('360p' in x for x in OFFERS(items)), items)
     check('Spieler nach Quellenverlust geschlossen', pg.evaluate('() => !%s.querySelector(".vp")' % R))
 
@@ -600,10 +601,9 @@ with sync_playwright() as p:
     check('Testseite: eigener Player spielt den HLS-Stream', src0 == 'blob:' and playing(pg), src0)
     items = wait_item(pg, lambda it: len(OFFERS(it)) >= 2); close_menu(pg)
     offers = OFFERS(items)
-    check('Testseite: zwei Einträge 360p und 180p, beide „laut Seite“', len(offers) == 2 and '360p' in offers[0] and '180p' in offers[1] and
-          all('laut Seite' in x for x in offers), items)
+    check('Testseite: Knopf (360p, „laut Seite, nicht geprüft“) und 180p unter „Mehr“', len(offers) == 2 and offers[0].startswith(ITEM) and 'laut Seite, nicht geprüft' in offers[0] and offers[1].startswith('180p'), items)
     for h in (360, 180):
-        dl_menu(pg); ok = pick_sub(pg, ITEM, '%dp' % h)
+        dl_menu(pg); ok = pick_res(pg, '%dp' % h)
         check('Testseite: Tipp auf %dp ausgeführt' % h, ok, '' if ok else player_diag(pg))
         end = time.time() + 40
         while time.time() < end and not any(f.endswith(':%d' % pub_sizes[h]) for f in files(helper)): time.sleep(0.5)
@@ -632,7 +632,7 @@ with sync_playwright() as p:
     items = wait_item(fr, lambda it: len(OFFERS(it)) >= 2)
     offers = OFFERS(items)
     check('Cross-Origin-iframe: dieselben zwei MP4 des Videos im Fenster angeboten, nichts aus dem Werbe-iframe', pg.locator('video').count() == 0 and len(offers) == 2 and not any('1080p' in x for x in offers), items)
-    dl_menu(fr); ok = pick_sub(fr, ITEM, '360p')
+    dl_menu(fr); ok = pick_res(fr, '360p')
     check('… Tipp startet genau diese Datei (360p)', ok and wait_toast(fr, 'Gespeichert in Download/Video-Assistent', 30) and len(helper_hits('/videos/alt360.mp4')) == 1, toasts(fr))
     check('… Werbung nie an den Helfer', len([x for x in MHITS if x['path'] == '/videos/ad.mp4' and not x['browser']]) == n_ad == 0)
     close_player(fr)
@@ -642,9 +642,9 @@ with sync_playwright() as p:
     n0 = len(helper_hits('/videos/noext')); pages0 = len(ctx.pages)
     player(pg, page('/videos/noext?id=42')); t0 = len(toasts(pg))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
-    check('Ohne Dateiendung: „%s“ aus der eigenen Wiedergabe (Typ prüft die Helfer-App, diese Wiedergabe)' % ITEM,
-          any(l == ITEM and 'Typ prüft die Helfer-App' in s and 'diese Wiedergabe' in s for l, s in items), items)
-    check('… Browser-Download auch für eine Datei eines anderen Servers angeboten', any(l == 'Im Browser herunterladen' and 'als Datei' in s for l, s in items), items)
+    check('Ohne Dateiendung: „%s“ aus der eigenen Wiedergabe ' % ITEM,
+          any(l == ITEM and s == 'mit der Helfer-App' for l, s in items), items)
+    check('… Browser-Download auch für eine Datei eines anderen Servers angeboten', any(l == 'Im Browser herunterladen' for l, s in items), items)
     url0 = pg.url
     dl_menu(pg); ok = pick(pg, ITEM)
     end = time.time() + 30
@@ -662,7 +662,7 @@ with sync_playwright() as p:
     # …/123.mp4/ (Schrägstrich am Ende, übliche Form von Video-Seiten): als MP4 erkannt
     player(pg, page('/videos/kvs/123.mp4/?rnd=1'))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
-    check('Pfad …/123.mp4/: „%s“ mit MP4' % ITEM, any(l == ITEM and s.startswith('MP4') for l, s in items), items)
+    check('Pfad …/123.mp4/: „%s“ angeboten, belegt durch die Wiedergabe' % ITEM, any(l == ITEM and s == 'mit der Helfer-App' for l, s in items), items)
     close_player(pg)
     # ---------- nichts Sensibles gespeichert oder angezeigt ----------
     stored = json.dumps(sw.evaluate('async () => await chrome.storage.local.get(null)'))

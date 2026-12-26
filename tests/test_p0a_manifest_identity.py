@@ -24,7 +24,7 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
     external: v => { active = v; onPillMain(); },
     pick: v => {
       active = v;
-      const item = pageDlExternal(v, []).find(it => it.label === 'Im Browser öffnen');
+      const item = pageDlExternal(v, []).find(it => it.slot === 'open');
       if (!item) return false;
       fui.menu = {seq: 1, items: [item]};
       return !!fuiFramePick(1, 0).ok;

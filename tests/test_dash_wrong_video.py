@@ -27,11 +27,11 @@ diagnose = cut(mod('280'), '  function diagVideo()', '  function videoReport()')
 diagnose = diagnose[:diagnose.index('  const anonExt = ')] + diagnose[diagnose.index('  const anonCount = '):]
 units = (cut(mod('040'), '  function dashSummaryOf(', '  try {\n    new PerformanceObserver(')
          + mod('045') + mod('065') + cut(mod('080'), '  function hdlElementOptions(', '  // Gemeinsame Quellenangaben')
-         + cut(mod('080'), '  function dlNameRes(', '  // Fehler vor einer Auftragskennung') + mod('105') + diagnose)
+         + cut(mod('080'), '  function dlNameRes(', '  // Fehler vor einer Auftragskennung') + mod('096') + mod('105') + diagnose)
 stubs = '''
   const PH = false, CONFIG = {}, SHOW_DOWNLOAD = false, IN_FRAME = self !== top,
     KADRI_DOWNLOAD = () => {}, playerSources = () => {}, shadowVids = [],
-    hdlEvidenceText = x => x.identity, sameOrigin = u => new URL(u).origin === location.origin,
+    dlWebItem = () => null, pageTitle = () => 'Seite', fmtTime = String, sameOrigin = u => new URL(u).origin === location.origin,
     IS_ANDROID_UA = () => false, hdlSourceInfo = () => ({}), hdlDiagFailure = () => {},
     hdlDiagCode = () => '', toast = () => {};
   const caps = { reachable: true, supported: true, hls: true, dash: true };
@@ -58,7 +58,7 @@ export = '''
       hdlAttemptable = () => hdlOptions().filter(x => x.state === 'attemptable'),
       hlsOptions = () => [], hlsAttemptable = () => [], menu = {querySelector: () => null};
     let labels;
-    const bsItems = () => [], bsKnown = () => false, hdlStart = () => {};   // „Im Browser speichern“ (src/095) ist hier nicht Gegenstand
+    const bsItems = () => [], bsKnown = () => false, hdlStart = () => {};   // „Im Browser“ (src/095) ist hier nicht Gegenstand
     const openMenu = (_, items) => { labels = items.map(x => x.label); };
     __PLAYER__
     dlMenu(false, true);

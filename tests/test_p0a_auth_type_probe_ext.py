@@ -132,7 +132,7 @@ def run(ctx, sw, helper):
             hs = len(S.LOG)
             pg.evaluate('() => %s.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % q('button[aria-label^=Herunterladen]'))
             time.sleep(0.6)
-            picked = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, ITEM)
+            picked = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, ITEM)
             end, ctrl = time.time() + 20, False
             while time.time() < end and not ctrl:
                 ctrl = any('Server lässt die Helfer-App nicht zu' in t for t in pg.evaluate('() => window.__toasts || []'))

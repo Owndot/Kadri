@@ -58,9 +58,13 @@ def menu(pg):
     root = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
     items = {}
     for node in C._find(root, lambda x: x.get('nodeName') == 'BUTTON', []):
-        if 'menuitemradio' not in node.get('attributes', []):
+        at = node.get('attributes', [])
+        if 'menuitemradio' in at:
+            key = (node.get('children') or [{}])[0].get('nodeValue')
+        elif 'menuitem' in at and 'aria-label' in at:   # Knopf und kleine Ziele des Download-Blatts
+            key = at[at.index('aria-label') + 1]
+        else:
             continue
-        key = (node.get('children') or [{}])[0].get('nodeValue')
         if key:
             items[key] = node['nodeId']
     return items

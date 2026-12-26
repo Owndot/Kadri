@@ -61,12 +61,14 @@ class M(http.server.BaseHTTPRequestHandler):
         self.out(206, b[a:z + 1], ct, {'Content-Range': 'bytes %d-%d/%d' % (a, z, len(b)), 'ETag': tag, 'Accept-Ranges': 'bytes'})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8791), M); srv.daemon_threads = True; srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
 DLB = "button[aria-label='Video speichern']"
-HELP, SAVE = 'Mit Helper herunterladen', 'Im Browser speichern'
+HELP, SAVE = 'Mit Helper herunterladen', 'Im Browser herunterladen'
 # Karte „Video wird im Browser gespeichert“ (Text und Zustand), sonst der letzte Hinweis
 CARD = '() => { const h = document.querySelector("[data-kadri-test]"), c = h && h.shadowRoot && h.shadowRoot.querySelector(".bsc"); return c && c.classList.contains("on") && c.getBoundingClientRect().height > 40 ? c.innerText.replace(/\\n+/g, " | ") : ""; }'
 TOASTS = '() => { const h = document.querySelector("[data-kadri-test]"), t = h && h.shadowRoot && h.shadowRoot.querySelector(".toast"); return (%s)() || (t ? t.textContent : ""); }' % CARD
-ITEMS = '() => Array.from(%s.querySelectorAll(".dlm .dli")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R
-pick_ = lambda pg, l: pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, l)
+ITEMS = '() => Array.from(%s.querySelectorAll(".dlm .dli")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R
+PNAMES = '() => Array.from(%s.querySelectorAll(".vmlist .vmi")).map(b => b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent)' % R   # Download-Blatt im Player
+ppick = lambda pg, l: pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmlist .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, l)
+pick_ = lambda pg, l: pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, l)
 hits = lambda who, path='': [x for x in list(HITS) if x['who'] == who and path in x['path']]
 part = sys.argv[1:] or ['abweisung', 'netz', 'fehler', 'bedienung', 'karte', 'merken', 'wechsel', 'formen', 'ziel', 'datei', 'uebernahme']
 helper = ChannelHelper(); helper.cmd('downloads 8791'); helper.cmd('hls on')   # wie die echte App (nimmt Seitenherkunft und Browser-Kennung an)
@@ -101,7 +103,7 @@ with sync_playwright() as p:
             if until(seen): break
             pg.wait_for_timeout(60)
         return seen
-    fin = lambda s: any('Gespeichert in den Downloads' in x or 'Video gespeichert' in x or 'Speichern im Browser fehlgeschlagen' in x or 'abgebrochen' in x for x in s)
+    fin = lambda s: any('Der Browser lädt die Datei' in x or 'Gespeichert in den Downloads' in x or 'Video gespeichert' in x or 'Speichern im Browser fehlgeschlagen' in x or 'abgebrochen' in x for x in s)
     shut = lambda: pg.evaluate('() => { const b = %s.querySelector(".dlm .dlx"); if (b) b.click(); }' % R)
     def start(label=HELP):
         it = menu(); ok = pick_(pg, label); return it, ok
@@ -142,10 +144,10 @@ with sync_playwright() as p:
         check('Helfer-App darf: sie lädt wie bisher, Kadri ruft selbst nichts ab', len(hits('helfer')) >= 1 and not files and not [x for x in hits('kadri') if x['range'].startswith('bytes=0-524287')] and len(helper.cmd('dl-files').split(' ')) == 2, helper.cmd('dl-files'))
     if 'bedienung' in part:
         go('clip.mp4', 'x=1'); it, ok = start(SAVE); s = watch(fin, 40)
-        check('Eintrag „Im Browser speichern“: lädt ohne Helfer-App', ok and got() == BIG and not hits('helfer'), [len(files), s[-1:]]); anon('Eintrag')
+        check('Eintrag „Im Browser“: lädt ohne Helfer-App', ok and got() == BIG and not hits('helfer'), [len(files), s[-1:]]); anon('Eintrag')
         go('clip.webm', 'x=1'); it, ok = start(SAVE); s = watch(fin, 40)
         check('WebM (die Helfer-App kann es nicht): im Browser gespeichert, richtige Endung', ok and got() == WEBM and files[0].suggested_filename == 'Mein Video.webm', [len(files), s[-1:], [i[0] for i in it]])
-        go('clip.mp4', 'langsam=1'); start(SAVE); watch(lambda s: len(hits('kadri')) >= 3, 10); it = menu()
+        go('clip.mp4', 'langsam=1'); start(); watch(lambda s: any('%' in x for x in s), 15); it = menu()
         check('Während des Speicherns: Stand und Abbruch im Menü', it and it[0][0] == 'Wird im Browser gespeichert' and '%' in it[0][1] and any(i[0] == 'Speichern abbrechen' for i in it) and not any(i[0] == SAVE for i in it), it)
         pick_(pg, 'Speichern abbrechen'); s = watch(fin, 8); pg.wait_for_timeout(1500); n = len(hits('kadri')); pg.wait_for_timeout(2500)
         check('Abgebrochen: keine Datei, keine weiteren Abrufe', not files and len(hits('kadri')) == n and any('abgebrochen' in x for x in s), [len(files), n, len(hits('kadri')), s])
@@ -156,7 +158,7 @@ with sync_playwright() as p:
         ok = False
         for _ in range(40):
             pg.evaluate('() => { const l = %s.querySelector(".vmlist"); if (l && l.children.length) return; const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % (R, R)); pg.wait_for_timeout(200)
-            ok = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmlist > *")).find(b => b.textContent.startsWith(l)); if (b) b.click(); return !!b; }' % R, HELP)
+            ok = ppick(pg, HELP)
             if ok: break
         s = watch(fin, 40)
         check('Aus dem Player: im Browser gespeichert, Player bleibt offen, keine Rückfrage', ok and got() == BIG and not dialogs and pg.evaluate('() => !!%s.querySelector(".vp .vv")' % R), [ok, len(files), s[-2:]])
@@ -209,7 +211,7 @@ with sync_playwright() as p:
         go('clip.mp4', 'x=1'); start(); watch(fin, 40); got(); b = book() or {}
         check('Gemerkt: genau ein Eintrag, weder Server noch Seite im Klartext', len(b.get('m', {})) == 1 and not re.search('kadri|test|http', str(b)), b)
         go('clip.mp4', 'merk=1'); it, ok = start(SAVE); watch(fin, 40)
-        check('Nach dem Neuladen: „Im Browser speichern“ statt der Helfer-App, kein vergeblicher Versuch', got() == BIG and ok and not any(i[0] == HELP for i in it) and [i[0] for i in it].count(SAVE) == 1 and not hits('helfer'), [it, len(hits('helfer'))])
+        check('Nach dem Neuladen: der Knopf lädt über den Browser statt über die Helfer-App, kein vergeblicher Versuch', got() == BIG and ok and not any(i[0] == HELP for i in it) and [i[0] for i in it].count(SAVE) == 1 and not hits('helfer'), [it, len(hits('helfer'))])
         go('clip.mp4', 'merk=2&zu=1'); start(SAVE); t = until(lambda: 'fehlgeschlagen' in card() and card()) or ''
         check('Gibt der Server auch dem Browser nichts mehr: Grund, vergessen, Rückweg zur Helfer-App', 'HTTP 403' in t and HELP in t and not (book() or {}).get('m') and not hits('helfer'), [t, book()])
         press('.bsb'); check('… der Knopf fragt wieder die Helfer-App', until(lambda: hits('helfer'), 8) is not None, len(hits('helfer'))); pg.wait_for_timeout(1500)
@@ -218,7 +220,8 @@ with sync_playwright() as p:
         check('Nach 14 Tagen: wieder zuerst die Helfer-App', any(i[0] == HELP for i in it), it)
         sw.evaluate('() => chrome.storage.local.set({ "gm:saveSites": "quatsch" })'); go('clip.mp4', 'merk=4'); it, ok = start(); watch(fin, 40)
         check('Beschädigter Merkzettel: verhält sich wie unbekannt, wird ersetzt', ok and got() == BIG and len((book() or {}).get('m', {})) == 1, [it, book()])
-    APP, MORE = 'Trotzdem mit Helper versuchen', 'Weitere Möglichkeiten …'
+    APP = 'Trotzdem mit Helper versuchen'
+    MORE = lambda sel: pg.evaluate('(s) => Array.from(%s.querySelectorAll(s + " .dsr .dro")).map((b) => b.querySelector("span > span").textContent)' % R, sel)   # Zeilen unter „Mehr“
     if 'formen' in part:
         # Weist der Server die App ab, versucht sie es selbst in weiteren Formen (neue Helfer-App); erst dann speichert der Browser
         saved = lambda: helper.cmd('dl-files')
@@ -229,7 +232,7 @@ with sync_playwright() as p:
         go('clip.mp4', 'x=1'); start(); s = watch(fin, 40); b = book() or {}; k = hits('helfer')
         check('In jeder Form abgewiesen: vier Anfragen der App, dann von selbst im Browser', got() == BIG and len(k) == 4 and len(set((x['range'], x['ref'], x['ua']) for x in k)) == 4 and len(b.get('m', {})) == 1, [len(k), len(files), s[-1:]])
         go('clip.mp4', 'merk=1'); it = menu(); l = [i[0] for i in it]
-        check('Danach: zuerst „Im Browser speichern“, der Versuch mit der App als erstes unter „Weitere Möglichkeiten …“', l[:4] == [SAVE, 'Im Browser herunterladen', MORE, APP] and l.count(SAVE) == 1 and HELP not in l, it)
+        check('Danach: der Knopf lädt über den Browser (nur ein solcher Eintrag, mit Grund), der Versuch mit der App steht unter „Mehr“', l[0] == SAVE and 'die App lässt dieser Server nicht zu' in it[0][1] and l.count(SAVE) == 1 and HELP not in l and APP in MORE('.dlm'), [it, MORE('.dlm')])
         pick_(pg, APP); s = watch(fin, 40)
         check('„Trotzdem mit Helper versuchen“ fragt die App wirklich; abgewiesen: weiter im Browser', len(hits('helfer')) == 4 and got() == BIG, [len(hits('helfer')), len(files), s[-1:]])
         go('clip.mp4', 'merk=2&offen=1'); before = saved(); start(APP); until(lambda: saved() != before, 20); pg.wait_for_timeout(800)
@@ -237,13 +240,13 @@ with sync_playwright() as p:
         # aus dem Player: dieselben zwei Einträge
         go('clip.mp4', 'merk=3'); pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
         pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.readyState >= 2; }' % R, timeout=15000)
-        rows = lambda: pg.evaluate('() => Array.from(%s.querySelectorAll(".vmlist > *")).map(b => b.textContent)' % R)
+        rows = lambda: pg.evaluate(PNAMES)
         def open_menu():
             if not rows(): pg.evaluate('() => { const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R); pg.wait_for_timeout(250)
-            return any(x.startswith(APP) for x in rows())
-        until(open_menu, 15); l = rows(); i = [next((n for n, x in enumerate(l) if x.startswith(t)), -1) for t in (SAVE, APP)]
-        check('Player-Menü: dieselbe Aufteilung', i[0] == 0 and l[2].startswith(MORE) and i[1] == 3, l)
-        pg.evaluate('(l) => Array.from(%s.querySelectorAll(".vmlist > *")).find(b => b.textContent.startsWith(l)).click()' % R, APP); s = watch(fin, 40)
+            return APP in rows()
+        until(open_menu, 15); l = rows()
+        check('Player: dasselbe Blatt', l[0] == SAVE and l.count(SAVE) == 1 and HELP not in l and APP in MORE('.vmlist'), [l, MORE('.vmlist')])
+        ppick(pg, APP); s = watch(fin, 40)
         d = pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)
         check('… der Versuch aus dem Player läuft über die App, die Diagnose nennt alle vier Antworten', len(hits('helfer')) == 4 and got() == BIG and 'Versuche der App 403 / 403 / 403 / 403' in d, [len(hits('helfer')), d[:260]])
         # Was eine ältere App nicht bekam, darf die neue einmal versuchen
@@ -253,7 +256,7 @@ with sync_playwright() as p:
         sw.evaluate('(o) => chrome.storage.local.set({ "gm:saveSites": o })', dict(s=salt, m={alt('|a0'): int(time.time() * 1000) - 5000})); go('clip.mp4', 'merk=4'); it = menu()
         check('Von einer älteren App gemerkt: die neue darf es zuerst versuchen', it and it[0][0] == HELP and APP not in [i[0] for i in it], it)
     if 'datei' in part:
-        FILE, rules = 'Im Browser herunterladen', lambda: sw.evaluate('() => chrome.declarativeNetRequest.getSessionRules().then((l) => l.filter((r) => r.id >= 1000).length)')
+        FILE, rules = SAVE, lambda: sw.evaluate('() => chrome.declarativeNetRequest.getSessionRules().then((l) => l.filter((r) => r.id >= 1000).length)')
         for name, q in (('fremder Medienserver', 'x=1'), ('Weiterleitung auf die Endadresse', 'umleitung=1'), ('Medienserver derselben Seite (Cookies vorhanden)', 'eigen=1'), ('nur mit Referer der Seite', 'ref=1'),
                         ('nur ohne Referer', 'ohneref=1'), ('nur ohne Referer, mit Weiterleitung', 'ohneref=1&umleitung=1'), ('in einem eingebetteten Fenster', 'rahmen=1')):
             go('clip.mp4', q); url = pg.url; it, ok = start(FILE); s = watch(lambda s: any('Browser lädt die Datei' in x or 'nicht möglich' in x for x in s), 20); b = got(); k = hits('seite')
@@ -266,11 +269,13 @@ with sync_playwright() as p:
         check('WebM: richtige Endung', b == WEBM and files[0].suggested_filename == 'Mein Video.webm', [f.suggested_filename for f in files])
         go('clip.mp4', 'x=1'); pg.evaluate('() => { document.title = "Käse „50 %“ / ../Test: 日本 😀\u202egpj.exe"; }'); start(FILE); b = got()
         check('Sonderzeichen im Titel: brauchbarer Name, Endung bleibt .mp4, kein Pfad', b == BIG and files[0].suggested_filename.endswith('.mp4') and 'Käse' in files[0].suggested_filename and not re.search('[/\u202e]', files[0].suggested_filename), [f.suggested_filename for f in files])
-        go('clip.mp4', 'html=1'); url = pg.url; start(FILE); s = watch(lambda s: any('nicht möglich' in x for x in s), 15); pg.wait_for_timeout(500)
+        go('clip.mp4', 'html=1'); url = pg.url; start(FILE); s = watch(lambda s: any('fehlgeschlagen' in x for x in s), 15); pg.wait_for_timeout(500)
         check('Keine Videodatei: kein Aufruf, ehrlicher Grund', not hits('seite') and not files and pg.url == url and any('keine Videodatei' in x for x in s), s)
         for name, q in (('leitet ihn weiter', 'dokument=weiter'), ('lehnt ihn ab', 'dokument=403')):
-            go('clip.mp4', q); url = pg.url; start(FILE); s = watch(lambda s: any('Server lehnt ab' in x for x in s), 20); k = hits('seite')
-            check('Server %s: kein Folgeabruf, keine Datei, zurück auf der Seite mit Grund' % name, any('Server lehnt ab' in x for x in s) and not files and pg.url == url and pg.title() == 'Mein Video' and len(k) == 1 and rules() == 0, [pg.url, s[-1:], [x['path'] for x in k], len(files)])
+            go('clip.mp4', q); url = pg.url; start(FILE); s = watch(fin, 40); k = hits('seite'); b = got()
+            check('Server %s: kein Folgeabruf, zurück auf der Seite, dort speichert Kadri die Datei von selbst' % name, b == BIG and len(files) == 1 and pg.url == url and pg.title() == 'Mein Video' and len(k) == 1 and rules() == 0 and not hits('helfer'), [pg.url, s[-2:], [x['path'] for x in k], len(files)])
+            anon('Server %s' % name); go('clip.mp4', q + '&merk=1'); it, ok = start(FILE); s = watch(lambda s: bool(files), 25)
+            check('… beim nächsten Mal gleich so, ohne den vergeblichen Versuch', got() == BIG and not hits('seite'), [len(files), len(hits('seite')), ok, [i[0] for i in it], s[-3:]])
     if 'uebernahme' in part:
         # aus der Karte: der Browser übernimmt das laufende Speichern
         del leave[:]
@@ -294,13 +299,13 @@ with sync_playwright() as p:
         # aus dem Player: Menü und Diagnose folgen dem zweiten Auftrag
         go('clip.mp4', 'umleitung=1&zielfrei=1'); pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
         pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.readyState >= 2; }' % R, timeout=15000)
-        rows = lambda: pg.evaluate('() => Array.from(%s.querySelectorAll(".vmlist > *")).map(b => b.textContent)' % R)
+        rows = lambda: pg.evaluate(PNAMES)
         def open_menu():
             if not rows(): pg.evaluate('() => { const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R); pg.wait_for_timeout(250)
-            return any(x.startswith(HELP) for x in rows())
-        until(open_menu, 15); l = rows(); before = saved(); pg.evaluate('(l) => Array.from(%s.querySelectorAll(".vmlist > *")).find(b => b.textContent.startsWith(l)).click()' % R, HELP); until(lambda: saved() != before, 25); pg.wait_for_timeout(2500)
+            return HELP in rows()
+        until(open_menu, 15); l = rows(); before = saved(); ppick(pg, HELP); until(lambda: saved() != before, 25); pg.wait_for_timeout(2500)
         d = pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)
-        check('Aus dem Player: ebenso, die Diagnose nennt den zweiten Versuch', saved() != before and not files and 'zweiter Versuch mit der Endadresse' in d and 'Zustand done' in d and any('Im Browser herunterladen' in x for x in l), [d[:200], l])
+        check('Aus dem Player: ebenso, die Diagnose nennt den zweiten Versuch', saved() != before and not files and 'zweiter Versuch mit der Endadresse' in d and 'Zustand done' in d and SAVE in l, [d[:200], l])
     if 'wechsel' in part:
         # Tipp genau beim Weiterwischen: die neue Quelle steht erst 0,9 s später fest
         neu = 'v.src="%s/f/clip.mp4?neu=1"; v.play().then(() => { v.muted = false; })' % CDN
@@ -309,7 +314,7 @@ with sync_playwright() as p:
         for name, js in (('Quelle neu gesetzt', clear + 'setTimeout(() => { ' + neu + ' }, 900)'), ('Video-Element ersetzt', swap + 'setTimeout(() => { ' + neu + ' }, 900)')):
             go('clip.mp4', 'x=1'); pg.evaluate('() => { ' + js + ' }'); pg.wait_for_timeout(60); it, t0 = menu(), time.time()
             ok = pick_(pg, SAVE); watch(fin, 20)
-            check(name + ' während des Tipps: das neue Video wird angeboten und gespeichert, nicht das alte', ok and got() == BIG and hits('kadri') and all('neu=1' in x['path'] for x in hits('kadri') if x['range'].startswith('bytes=0-524287')), [it, [x['path'] for x in hits('kadri')][:3]])
+            check(name + ' während des Tipps: das neue Video wird angeboten und gespeichert, nicht das alte', ok and got() == BIG and hits('kadri') and hits('seite') and all('neu=1' in x['path'] for x in hits('seite') + [x for x in hits('kadri') if x['range'] in ('bytes=0-524287', 'bytes=0-4095')]), [it, [x['path'] for x in hits('kadri')][:3]])
         go('clip.mp4', 'x=1'); pg.evaluate('() => { ' + clear + ' }'); pg.wait_for_timeout(60); t0 = time.time(); it = menu(); dt = time.time() - t0
         check('Kommt keine neue Quelle: nach gut 2 s ehrliche Auskunft, keine Datei angeboten', it and 'Keine speicherbare Videodatei' in it[0][0] and dt < 4 and not any(i[0] in (HELP, SAVE) for i in it), [round(dt, 2), it])
     ctx.close()

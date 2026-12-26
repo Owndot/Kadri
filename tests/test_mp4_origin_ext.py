@@ -73,15 +73,22 @@ def menu(pg, label="Mit Helper herunterladen"):
     doc = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
     texts, point = [], None
     for n in C._find(doc, lambda x: x.get('nodeName') == 'BUTTON', []):
-        attrs = n.get('attributes', [])
-        if 'vmi' not in dict(zip(attrs[::2], attrs[1::2])).get('class', '').split():
+        attrs = n.get('attributes', []); a = dict(zip(attrs[::2], attrs[1::2]))
+        if 'vmi' not in a.get('class', '').split():
             continue
-        text = ''.join(d.get('nodeValue', '') for d in C._find(n, lambda x: x.get('nodeType') == 3, []))
+        text = a.get('aria-label') or ''.join(d.get('nodeValue', '') for d in C._find(n, lambda x: x.get('nodeType') == 3, []))
         texts.append(text)
         if text.startswith(label):
             q = cdp.send('DOM.getBoxModel', {'nodeId': n['nodeId']})['model']['border']
             point = (sum(q[::2]) / 4, sum(q[1::2]) / 4)
     return texts, point
+
+
+def how(pg):
+    """Zeile unter dem Knopf „Herunterladen“."""
+    doc = C._cdp(pg).send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+    hit = lambda x: 'dhow' in dict(zip(x.get('attributes', [])[::2], x.get('attributes', [])[1::2])).get('class', '').split()
+    return ' '.join(d.get('nodeValue', '') for n in C._find(doc, hit, []) for d in C._find(n, lambda x: x.get('nodeType') == 3, []))
 
 
 def run(ctx, sw, helper):
@@ -108,7 +115,7 @@ def run(ctx, sw, helper):
     items, point = menu(pg)
     entries = [t for t in items if t.startswith('Mit Helper herunterladen')]
     C.check('Genau ein Angebot, eigene MSE-Wiedergabe, Typprüfung bleibt beim Helper',
-            len(entries) == 1 and 'diese Wiedergabe' in entries[0] and 'Typ prüft' in entries[0])
+            len(entries) == 1 and how(pg) == 'mit der Helfer-App', [entries, how(pg)])   # (ohne Beleg stünde „laut Seite, nicht geprüft“ dabei)
     C.check('Angebot einer endungslosen MP4, kein automatischer Helper-Abruf', bool(point) and all(h[0] for h in HITS))
     if not point:
         return C.invalid('kein Eintrag')

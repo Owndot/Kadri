@@ -49,7 +49,8 @@ function world(inFrame, answer, now) {
     toYtdlnis() {}, pageDlOpenTab() {}, shareUrl() {}, copyText() {}, pageDlWaitDone: (id) => waitDone.push(id),
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, 'src/035-fenster-oberflaeche.js'), 'utf8') +
+  const slots = /const DLS_SLOTS = \[[^\]]*\];/.exec(fs.readFileSync(path.join(root, 'src/096-speichern-blatt.js'), 'utf8'))[0];
+  vm.runInContext(slots + '\n' + fs.readFileSync(path.join(root, 'src/035-fenster-oberflaeche.js'), 'utf8') +
     '\nglobalThis.T = { fui, fuiTop, fuiFrameMenu, fuiTopAct, fuiTopPick, fuiTopMsg, fuiFrameMsg, fuiTopCancel, FUI_MENU_WAIT, fuiTrace };', ctx);
   return { T: ctx.T, sent, toasts, shown, local, clock, waitDone };
 }

@@ -52,8 +52,8 @@ def menu_item(text):
     def pred(n):
         if n.get('nodeName') != 'BUTTON' or 'vmi' not in (attrs(n).get('class') or '').split():
             return False
-        kids = n.get('children') or []
-        return bool(kids) and kids[0].get('nodeName') == '#text' and kids[0].get('nodeValue') == text
+        def words(x): return [c.get('nodeValue') for c in x.get('children') or [] if c.get('nodeName') == '#text'] + [w for c in x.get('children') or [] for w in words(c)]
+        return attrs(n).get('aria-label') == text or words(n)[:1] == [text]
     return pred
 
 
@@ -173,16 +173,16 @@ def player_stage(ctx, pg, label, mdest, sdest, mblocked, sblocked, cookies=N.ALL
                       s2 and all(e['cookies'] == cookies and e['auth'] for e in s2), steps(s2))
         pg.keyboard.press('Escape')
         time.sleep(0.5)
-    # „Hier speichern“ (browser-download)
+    # „Mit deiner Anmeldung speichern“ (Zweck browser-download, unter „Mehr“)
     n1 = len([e for e in kadri(S.by_tag(tv)) if not e['range']])
     show_controls(pg)
     if not tap(pg, label_prefix('Herunterladen')):
         invalid('U %s: Knopf „Herunterladen“ nicht erreicht' % label, ''); return
     time.sleep(0.5)
-    tap(pg, menu_item('Weitere Möglichkeiten …'))   # („Hier speichern“ steht darunter, sobald es „Im Browser herunterladen“ gibt)
+    tap(pg, menu_item('Mehr'))
     time.sleep(0.4)
-    if not tap(pg, menu_item('Hier speichern')):
-        invalid('U %s: Eintrag „Hier speichern“ nicht erreicht' % label, ''); return
+    if not tap(pg, menu_item('Mit deiner Anmeldung speichern')):
+        invalid('U %s: Eintrag „Mit deiner Anmeldung speichern“ nicht erreicht' % label, ''); return
     time.sleep(4)
     d1 = [e for e in kadri(S.by_tag(tv)) if not e['range']][n1:]
     d2 = [e for e in kadri(S.by_tag(tv2)) if not e['range']]

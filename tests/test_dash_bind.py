@@ -160,8 +160,8 @@ with sync_playwright() as p:
     def hint():
         wait(lambda: pg.evaluate(js('return !!r.querySelector(".pill.on");')), 15); time.sleep(0.3)
         pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Video speichern\\"]").click(); return true;'))
-        wait(lambda: any(x != 'Schließen' for x in (pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => b.firstChild.textContent);')) or [])), 15)
-        it = pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => b.firstChild.textContent);')) or []
+        wait(lambda: any(x != 'Schließen' for x in (pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or [])), 15)
+        it = pg.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or []
         pg.evaluate(js('const b = r.querySelector(".dlm .dlx"); if (b) b.click(); return true;')); time.sleep(0.3)
         return it
     def diag():

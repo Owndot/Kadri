@@ -6,7 +6,7 @@
 #  - HLS (Seite spielt mit hls.js/MSE): ⬇ erkennt den gerade laufenden Stream (Stücke geladen = gebunden), ohne den
 #    Kadri-Player zu öffnen; ein Tipp zeigt immer zuerst die Auswahl (auch bei einer Option), gestartet wird erst per
 #    Eintrag; Datei fertig; das Video der Seite läuft weiter
-#  - MP4 (<video src>): ein Tipp zeigt die Auswahl („Mit Helper herunterladen“ zuerst, „Im Browser herunterladen/öffnen“, Teilen als
+#  - MP4 (<video src>): ein Tipp zeigt die Auswahl (der Knopf nimmt die Helfer-App; „Im Browser“, „Teilen“, „Öffnen“ als
 #    Alternativen), keine Navigation, kein neuer Tab; Start per Eintrag; während des Laufs zeigt ⬇ Stand und „Abbrechen“
 #  - kein sicher zugeordnetes Format (WebM): klarer Grund, keine Anfrage beim Helfer
 #  - Seite sofort nach dem Tipp verlassen (0 ms), Tab-Wechsel: der Download läuft weiter und wird fertig
@@ -123,18 +123,18 @@ def wait_toast(pg, text, secs=30):
 def menu(pg, secs=10):
     end = time.time() + secs
     while time.time() < end:
-        it = pg.evaluate('() => Array.from(%s.querySelectorAll(".dlm .dli")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R)
+        it = pg.evaluate('() => Array.from(%s.querySelectorAll(".dlm .dli")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R)
         if it: return it
         time.sleep(0.2)
     return []
 def menu_pick(pg, label):
-    return pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, label)
+    return pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, label)
 def menu_close(pg): pg.evaluate('() => { const b = %s.querySelector(".dlm .dlx"); if (b) b.click(); }' % R)
 ORIGIN = BASE + '/'
 def ref_ok(x): return x.get('down') or x['ref'] == ORIGIN   # Referer nur die Seitenherkunft (ohne Pfad/Query)
 def menu_first(pg):
     # erster wählbarer Eintrag (kein Hinweis, nicht „Schließen“)
-    return pg.evaluate('() => { const b = %s.querySelector(".dlm .dli:not(.info):not(.dlx)"); if (!b) return ""; const l = b.firstChild.textContent; b.click(); return l; }' % R)
+    return pg.evaluate('() => { const b = %s.querySelector(".dlm .dli:not(.info):not(.dlx)"); if (!b) return ""; const l = (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent); b.click(); return l; }' % R)
 def tap_save(pg, kind):
     # ⬇ → Auswahl → Helfer-Eintrag; bei HLS danach Qualität/Ton → erste Option. Liefert die gezeigte erste Auswahl.
     tap_dl(pg)
@@ -220,10 +220,10 @@ with sync_playwright() as p:
     tap_dl(pg)
     it = menu(pg)
     labels = [l for l, _ in it]
-    check('MP4: Tipp zeigt die Auswahl, „Mit Helper herunterladen“ zuerst (MP4 · Qualität), Browser (gleiche Herkunft)/Öffnen/Teilen als Alternativen, nichts gestartet',
-          labels and labels[0] == 'Mit Helper herunterladen' and it[0][1].startswith('MP4 · ') and 'Im Browser herunterladen' in labels and 'Im Browser öffnen' in labels
+    check('MP4: Tipp zeigt die Auswahl, „Mit Helper herunterladen“ zuerst, Browser (gleiche Herkunft)/Öffnen/Teilen als Alternativen, nichts gestartet',
+          labels and labels[0] == 'Mit Helper herunterladen' and it[0][1] == 'mit der Helfer-App' and 'Im Browser herunterladen' in labels and 'In neuem Tab öffnen' in labels
           and 'Teilen …' in labels and len(helper_hits()) == n0, it)
-    check('MP4: Einträge unterscheiden Herunterladen und bloßes Öffnen', any(l == 'Im Browser öffnen' and 'kein Download' in s for l, s in it), it)
+    check('MP4: Einträge unterscheiden Herunterladen und bloßes Öffnen', pg.evaluate('() => Array.from(%s.querySelectorAll(".dlm .dti")).map((b) => b.textContent)' % R) == ['Im Browser', 'Teilen', 'Öffnen'], it)
     pg.wait_for_timeout(1500)
     check('MP4: keine Navigation zur Videodatei, kein neuer Tab', pg.url == url0 and len(ctx.pages) == pages0, (pg.url, len(ctx.pages)))
     menu_pick(pg, labels[0])

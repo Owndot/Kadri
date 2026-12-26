@@ -334,7 +334,7 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""]);'
+ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);'
 OFFER = 'DASH-Stream mit Helper herunterladen …'
 KEEP = ('Quellen am Video', 'Auswahl', 'DASH', 'Helfer-Fähigkeiten', 'Rahmen', 'Fenster-Ebene', 'Beobachter', 'Download')
 want = [a for a in sys.argv[1:] if not a.startswith('-')]
@@ -494,12 +494,12 @@ with sync_playwright() as p:
             if sid in PICS:
                 # nach dem ⬇-Tipp noch einmal lesen: die Diagnose oben war vor dem Vergleich
                 it2 = [x[1] for x in it if x[0] == OFFER]; pics = [x for x in HITS[n0:] if '/m/' in x['path'] and re.search(r'chunk-[01](?:[va]\d)?-\d+\.(webm|m4s)$', x['path'])] if sid[0] == 'm' else [1]
-                check('[%s] Bildvergleich belegt das Video, Angebot mit richtigem Format' % sid, it2 == ['als %s · Qualität und Ton wählen · Bilder, Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
+                check('[%s] Bildvergleich belegt das Video, Angebot mit richtigem Format' % sid, it2 == ['mit der Helfer-App · Qualität wählbar'], [r['pruef'], it])
                 check('[%s] … dafür nur wenige Stücke gelesen, ohne Cookies und Anmeldung' % sid, 1 <= len(pics) <= (6 if sid == 'm8' else 5) and not [x for x in pics if x != 1 and (x['cookie'] or x['auth'])], [x if x == 1 else x['path'] for x in pics])
             else: check('[%s] Netzfolge und Beleg am Video passen, Angebot mit richtigem Format' % sid, any(x[0] == 'Netzfolge passt' and x[2].startswith('am Video belegt') for x in r['pruef'])
-                  and [x[1] for x in it if x[0] == OFFER] == ['als %s · Qualität und Ton wählen · Länge und Puffer passen zu diesem Video' % kind], [r['pruef'], it])
+                  and [x[1] for x in it if x[0] == OFFER] == ['mit der Helfer-App · Qualität wählbar'], [r['pruef'], it])
         if sid in SAVE and r['offer']:
-            tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf(%s) === 0); if (b) b.click(); return !!b;' % json.dumps(t)))
+            tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent).indexOf(%s) === 0); if (b) b.click(); return !!b;' % json.dumps(t)))
             head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
             rows = lambda: [x for x in (pg.evaluate(js(ITEMS)) or []) if x[0] != 'Schließen']
             tap(OFFER)

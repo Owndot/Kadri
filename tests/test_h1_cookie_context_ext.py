@@ -340,7 +340,7 @@ def ui(pg):
         picked = False
         t = time.time()
         while time.time() - t < 10 and not picked:
-            picked = fr.evaluate('() => { const r = document.querySelector("[data-kadri-test]").shadowRoot; const b = Array.from(r.querySelectorAll(".vmenu.on .vmi")).find((x) => x.firstChild && x.firstChild.textContent === "Hier speichern"); if (b) b.click(); return !!b; }')
+            picked = fr.evaluate('() => { const r = document.querySelector("[data-kadri-test]").shadowRoot; const b = Array.from(r.querySelectorAll(".vmenu.on .vmi")).find((x) => x.firstChild && (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent) === "Mit deiner Anmeldung speichern"); if (b) b.click(); return !!b; }')
             if not picked:
                 time.sleep(0.4)
         toasted = shadow_text(pg, 'Download nicht zulässig (in diesem Kontext – kein Abruf)') if refused else False

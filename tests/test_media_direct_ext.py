@@ -113,9 +113,9 @@ def functions(ctx, sw):
     check('F Berührungen gehen an Kadri, nicht an das Video der Seite', hit != 'v', hit)
     # Tempo über das Menü
     f.evaluate('() => { const r = %s; r.querySelector("button[aria-label=Mehr]").click(); }' % R); time.sleep(0.4)
-    items = f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent)' % R)
-    f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === "Geschwindigkeit").click()' % R); time.sleep(0.4)
-    f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => /^1[.,]5/.test(b.firstChild.textContent)).click()' % R)
+    items = f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
+    f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === "Geschwindigkeit").click()' % R); time.sleep(0.4)
+    f.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => /^1[.,]5/.test((b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))).click()' % R)
     check('F Tempo 1,5× wirkt am Original', until(lambda: st(f)['o']['rate'] == 1.5, 3), dict(rate=st(f)['o']['rate'], menue=items))
     f.evaluate('() => { const m = %s.querySelector(".vmenu"); m.classList.remove("on"); %s.querySelector(".vp").classList.remove("menu", "ctl"); }' % (R, R)); time.sleep(0.3)
     cdp = _cdp(pg)

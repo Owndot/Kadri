@@ -120,9 +120,9 @@ RECT = 'const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.b
 def ui_rect(fr, css): return fr.evaluate(js('const e = r.querySelector(%r); if (!e) return null; %s' % (css, RECT)))
 def pill_on(fr): return bool(fr.evaluate(js('return !!r.querySelector(".pill.on");')))
 def sheet_open(fr): return bool(fr.evaluate(js('return !!r.querySelector(".dlo");')))
-def items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : "", b.className]);')) or []
+def items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : ""), b.className]);')) or []
 def item_rect(fr, text):
-    return fr.evaluate(js('const e = Array.from(r.querySelectorAll(".dlm .dli")).find((b) => b.firstChild.textContent === %s); if (!e) return null; %s' % (repr(text).replace("'", '"'), RECT)))
+    return fr.evaluate(js('const e = Array.from(r.querySelectorAll(".dlm .dli")).find((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === %s); if (!e) return null; %s' % (repr(text).replace("'", '"'), RECT)))
 def center(rc): return ((rc[0] + rc[2]) / 2, (rc[1] + rc[3]) / 2)
 def beside(p, v, tol=2):   # Knopf am Video: Standard „unter dem Video“ (rechts), sonst am unteren Rand im Video
     return p and v and p[0] >= v[0] - tol and p[2] <= v[2] + tol and v[3] - 70 <= p[1] <= v[3] + 8 + tol

@@ -69,7 +69,7 @@ for art in ('mse', 'datei'):
       ctx.grant_permissions(['clipboard-read', 'clipboard-write'], origin='https://www.facebook.com')
       has_share = pg.evaluate('() => typeof navigator.share === "function"')
       pg.evaluate('() => { const r = %s; r.querySelector(".vp").classList.add("ctl"); r.querySelector("button[aria-label=Mehr]").click(); }' % R); time.sleep(0.4)
-      pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === "Link teilen").click()' % R); time.sleep(0.6)
+      pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === "Link teilen").click()' % R); time.sleep(0.6)
       # (die Erweiterung läuft abgetrennt – ein nachgebautes Teilen-Menü der Seite sähe sie nicht; ohne Teilen-Menü
       #  kopiert sie den Link: der steht dann in der Zwischenablage)
       sh = pg.evaluate('() => navigator.clipboard.readText().catch(e => "Fehler: " + e)') if not has_share else ''

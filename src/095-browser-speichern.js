@@ -250,19 +250,23 @@
   const bfCan = (u) => !!bfHook() && bsCan(u);
   const bfDiagText = () => (bfLast ? bfLast.text + ' · vor ' + Math.round((Date.now() - bfLast.at) / 1000) + ' s' : '-');
   // allowed(): gilt der Tipp noch (Quelle, Ablauf)?  say: Hinweise zeigen   → true, wenn der Browser den Download übernommen hat
-  async function browserFile(u, allowed, say) {
+  // quiet: den Grund nicht zeigen, es geht auf dem anderen Weg weiter (browserGet)
+  async function browserFile(u, allowed, say, quiet) {
     const show = say || toast, note = (t) => { bfLast = { text: t, at: Date.now() }; };
     if (!bfCan(u) || bfBusy) return false;
     bfBusy = true;
+    const mark = [bsSite(u) + '|f'];   // gilt, bis der Browser übernommen hat: Lehnt der Server ab, lädt die Seite neu (chrome/background.js fileBack)
     show('Browser-Download wird vorbereitet …');
     const run = bsJob && bsJob.url === u ? bsJob : null;   // läuft das Speichern in der Seite schon: der Browser übernimmt
     try {
       const x = await bsLocate(u);
       if (allowed && !allowed()) throw bsNo('Quelle hat sich geändert');
       if (run) removeEventListener('beforeunload', bsLeave);
+      bsNote(mark, true);
       const r = await bfHook()({ url: x.at, name: fileNameFor('x.mp4').replace(/mp4$/, x.kind.ext), noref: x.noref });
       if (!r.ok) throw bsNo('nicht möglich');
       if (!r.taken) throw bsNo('der Browser hat ihn nicht übernommen');
+      bsNote(mark, false);
       if (run && bsJob === run) { run.moved = true; run.ac.abort(); bsSettle(run.o.job); }
       note('an den Browser übergeben' + (x.at !== u ? ' (Endadresse)' : '') + (x.noref ? ' · ohne Referer' : ''));
       show('Der Browser lädt die Datei – Stand in seinen Downloads, diese Seite darf zu');
@@ -271,13 +275,31 @@
       if (run && bsJob === run && !IN_FRAME) addEventListener('beforeunload', bsLeave);
       const why = (e && e.bs) || 'Fehler';
       note('nicht möglich (' + why + ')');
-      show(tr('Browser-Download nicht möglich') + ': ' + tr(why));
+      if (!quiet || (allowed && !allowed())) show(tr('Browser-Download nicht möglich') + ': ' + tr(why));
       return false;
     } finally { bfBusy = false; }
   }
-  const bfNo = () => toast(tr('Browser-Download nicht möglich') + ': ' + tr('Server lehnt ab') + ' – ' + tr('bitte „Im Browser speichern“ wählen'));
+  // Ein Eintrag „Im Browser“, Kadri nimmt den Weg, der klappt: erst der Download-Manager (die Seite darf danach zu sein), sonst lädt Kadri
+  // die Datei selbst. Beides ohne Anmeldung und nur nach dem Tipp. Hat der Server den Download-Manager zuletzt abgelehnt: gleich hier.
+  const bfRefused = (u) => bsNoted([bsSite(u) + '|f']);
+  async function browserGet(u, allowed, o) {
+    if (bfBusy) return;
+    if (bfCan(u) && !bfRefused(u) && await browserFile(u, allowed, null, bsCan(u))) return;
+    if (bsCan(u) && (!allowed || allowed())) browserStore(u, o);
+  }
+  // Der Server gab dem Download-Manager eine Fehlerseite, der Browser ist zurück auf dieser Seite. u: die Adresse, nur für das
+  // Hauptfenster, das sie selbst abgegeben hat – dann geht es hier weiter
+  const bfNo = (u) => {
+    if (u && bsCan(u)) { browserStore(u, { say: 'Der Browser bekam die Datei nicht – Kadri speichert sie hier, Seite bitte offen lassen' }); return; }
+    toast(tr('Browser-Download nicht möglich') + ': ' + tr('Server lehnt ab') + ' – ' + tr('bitte noch einmal „Im Browser“ wählen'));
+  };
   if (typeof KADRI_HOOKS !== 'undefined' && KADRI_HOOKS && !IN_FRAME) KADRI_HOOKS.fileNo = bfNo;
-  const bfItem = (u, allowed) => ({ label: 'Im Browser herunterladen', sub: 'als Datei in die Downloads · Seite darf danach zu sein', allowed: allowed, fn: () => { if (!allowed || allowed()) browserFile(u, allowed); } });
+  // d: die Datei, die das Video v gerade abspielt. other(): Weg ohne die Kadri-Wege (Userscript), sonst null
+  const dlWebItem = (d, v, allowed, other) => {
+    if (bsJob && bsJob.url === d) return null;   // läuft schon im Browser: Stand und Abbruch stehen oben (bsItems), die Übernahme in der Karte
+    const go = bfCan(d) || bsCan(d) ? () => browserGet(d, allowed) : other;
+    return go ? { slot: 'web', label: 'Im Browser herunterladen', sub: 'über den Browser', q: dlSeen(v), allowed: allowed, fn: () => { if (allowed()) go(); } } : null;
+  };
   // Kennung des abgewiesenen Helfer-Auftrags, dessen Datei hier ankam: das Erweiterungsmenü führt ihn dann nicht mehr als Fehler
   function bsSettle(id) {
     if (!id || !id.length || bsPrivate() || typeof GM_setValue !== 'function') return;
@@ -324,13 +346,9 @@
   // Einträge für beide Download-Menüs: laufendes Speichern mit Stand und Abbruch
   function bsItems() {
     const j = bsJob;
-    return j ? [{ label: 'Wird im Browser gespeichert', sub: bsProgress(j), info: true, stay: true, fn: () => {} },
-      { label: 'Speichern abbrechen', sub: 'die Teile werden verworfen', fn: () => { if (bsJob === j) j.ac.abort(); } }] : [];
+    return j ? [{ label: 'Wird im Browser gespeichert', sub: bsProgress(j), info: true },
+      { slot: 'stop', label: 'Speichern abbrechen', sub: 'die Teile werden verworfen', fn: () => { if (bsJob === j) j.ac.abort(); } }] : [];
   }
-  // Weist der Server die Helfer-App bekanntlich ab: zuerst „Im Browser speichern“, dahinter der Versuch mit der App. fn(true) = wirklich
-  // die App fragen; wird sie wieder abgewiesen, geht es wie beim ersten Mal von selbst im Browser weiter (bsAfterHelper).
-  const bsKnownItems = (fn) => [{ label: 'Im Browser speichern', sub: 'Dieser Server lässt die Helfer-App nicht zu · Seite offen lassen', fn: () => fn(false) },
-    { label: 'Trotzdem mit Helper versuchen', sub: 'Wird sie wieder abgewiesen, speichert Kadri im Browser', fn: () => fn(true) }];
   // Helfer-App vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
   function bsAfterHelper(u, on, id) {
     if (!bsCan(u)) return false;
@@ -341,7 +359,7 @@
   // Schon bekannt, dass dieser Server die Helfer-App abweist: gleich im Browser
   function bsInstead(u, back) {
     if (!bsKnown(u)) return false;
-    browserStore(u, { known: true, back: back, say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
+    browserGet(u, null, { known: true, back: back, say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
     return true;
   }
   // Erweiterungsmenü (chrome/popup.js über prelude.js): Stand dieser Seite, Abbrechen

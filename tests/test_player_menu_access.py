@@ -29,7 +29,7 @@ with sync_playwright() as p:
         menu.wait_for(timeout=3000)
         check('Enter auf Mehr setzt Fokus ins Menü', focus() == 'Link teilen')
         keys.press('ArrowDown')
-        check('Pfeil ab fokussiert zweite Zeile', focus() == menu.locator('.vmi').nth(1).evaluate('b => b.firstChild.textContent'))
+        check('Pfeil ab fokussiert zweite Zeile', focus() == menu.locator('.vmi').nth(1).evaluate('b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent)'))
         keys.press('Home')
         check('Pos1 erreicht erste Zeile', focus() == 'Link teilen')
         keys.press('End')

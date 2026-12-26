@@ -948,6 +948,10 @@ function inject(sender, files) {
 //    (Herkunft für die Helfer-App wie bisher aus dessen sender.url).
 const FUI_N = /^[0-9a-f]{32}$/;
 const fuiStr = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
+// Speichern-Blatt (src/096): Platz eines Eintrags nur aus dieser Liste, Kopf nur Name, Länge (s) und Höhe
+const FUI_SLOTS = ['go', 'wait', 'stop', 'web', 'share', 'open', 'try', 'here', 'ytdl', 'file'];
+const fuiNum = (x, max) => (typeof x === 'number' && x > 0 && x <= max ? x : 0);
+const fuiHead = (x) => (x && typeof x === 'object' ? { head: { t: fuiStr(x.t, 120), d: fuiNum(x.d, 864000), q: Math.round(fuiNum(x.q, 20000)), named: x.named === true } } : {});
 // S4b-3: Kennung der Relay-Spur (nur Diagnose): genau 8 Hex-Zeichen, sonst weggelassen
 const fuiRid = (m) => (typeof m.rid === 'string' && /^[0-9a-f]{8}$/.test(m.rid) ? { rid: m.rid } : {});
 function fuiUp(m) {
@@ -957,7 +961,7 @@ function fuiUp(m) {
   if (m.op === 'menu') {
     if (!Number.isInteger(m.seq) || m.seq < 0 || !Array.isArray(m.items) || m.items.length > 24) return null;
     return Object.assign({ op: 'menu', n: m.n, seq: m.seq, title: fuiStr(m.title, 120),
-      items: m.items.map((it) => ({ label: fuiStr(it && it.label, 200), sub: fuiStr(it && it.sub, 300), info: !!(it && it.info === true), wait: !!(it && it.wait === true), more: !!(it && it.more === true), file: !!(it && it.file === true) })) }, fuiRid(m));
+      items: m.items.map((it) => ({ label: fuiStr(it && it.label, 200), sub: fuiStr(it && it.sub, 300), info: !!(it && it.info === true), wait: !!(it && it.wait === true), slot: it && FUI_SLOTS.includes(it.slot) ? it.slot : '' })) }, fuiHead(m.head), fuiRid(m));
   }
   return null;
 }
@@ -1029,13 +1033,17 @@ const fileHeader = (name) => {
   const star = encodeURIComponent(n.replace(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g, '_')).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
   return 'attachment; filename="' + n.replace(/[^\x20-\x7e]/g, '_').replace(/%/g, '_') + '"; filename*=UTF-8\'\'' + star;
 };
-async function fileBack(tab) {
+// Die Seite ist danach oft neu geladen und weiß nichts mehr von dem Tipp: Hat das Hauptfenster die Adresse selbst abgegeben und ist es
+// wieder dieselbe Herkunft, bekommt es sie zurück und lädt die Datei auf dem anderen Weg (src/095 bfNo). Eingebettete Fenster: nur der Hinweis
+async function fileBack(tab, own) {
   try {
     await api.tabs.goBack(tab);
     for (let i = 0; i < 60; i++) {
       await new Promise((res) => setTimeout(res, 200));
-      if ((await api.tabs.get(tab)).status !== 'complete') continue;
-      await api.tabs.sendMessage(tab, { t: 'kadri-file-no' }, { frameId: 0 });
+      const t = await api.tabs.get(tab);
+      if (t.status !== 'complete') continue;
+      const same = own && typeof t.url === 'string' && t.url.startsWith(own.origin + '/');
+      await api.tabs.sendMessage(tab, same ? { t: 'kadri-file-no', url: own.url } : { t: 'kadri-file-no' }, { frameId: 0 });
       return;
     }
   } catch (e) {}
@@ -1064,7 +1072,7 @@ async function fileLoad(m, sender) {
       const t = await api.tabs.get(tab);
       if (t.pendingUrl) continue;
       if (t.url !== sent) return { ok: true, taken: true };
-      fileBack(tab);
+      fileBack(tab, sender.frameId === 0 ? { url: m.url, origin: d.origin } : null);
       return { ok: true, taken: false };
     }
     try { await api.scripting.executeScript({ target: { tabId: tab }, func: () => window.stop() }); } catch (e) {}   // antwortet nicht: aufhören

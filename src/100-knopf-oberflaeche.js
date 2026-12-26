@@ -45,13 +45,50 @@
 .dlm .dll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:2px;touch-action:pan-y}
 .dlm .dli{all:unset;box-sizing:border-box;min-height:48px;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:7px 14px;border-radius:14px;cursor:pointer;color:#fff;flex-shrink:0;font:500 15px/1.25 var(--font)}
 .dlm .dli:active,.dlm .dli:focus-visible{background:rgba(255,255,255,.12)}
-.dlm .dll:not(.all) .more,.dlm .dll.all .dlmore{display:none}
 .dlm .dli small{font:400 12.5px/1.3 var(--font);color:rgba(255,255,255,.66)}
 .dlm .dli.info{cursor:default;color:rgba(255,255,255,.86);font-size:14px}
 .dlm .dlw{flex:none;padding:2px 14px 8px;font:500 13.5px/1.3 var(--font);color:rgba(255,255,255,.86)}
 .dlm.wait .dli:not(.dlx){opacity:.45;pointer-events:none}
 .dlm.wait .dlx{pointer-events:auto}
 .dlm .dlx{flex:none;align-items:center;margin-top:4px;color:rgba(255,255,255,.74);font-size:14px}
+/* Speichern-Blatt (src/096), gleich auf der Seite und im Player: Video, ein Knopf, höchstens drei Ziele; „Mehr“ als eigene Ansicht */
+.dls{position:relative;z-index:1;padding:4px 10px 8px;color:#fff;font:400 14px/1.35 var(--font);text-align:left}
+.dls .dsr,.dls.m .dsm{display:none}
+.dls.m .dsr{display:block}
+.dls .dsb{all:unset;box-sizing:border-box;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;overflow-wrap:anywhere}
+.dls .dsb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dls .dsb svg{flex:none;width:24px;height:24px;fill:currentColor;display:block}
+.dls .dhd{display:flex;align-items:center;gap:14px;min-height:48px;margin:0 0 14px;padding-right:40px}
+.vmenu .dls .dhd{padding-right:0}
+.dls .dpic{flex:none;height:60px;width:auto;border-radius:10px;background:#000}
+.dls .dht{min-width:0;display:flex;flex-direction:column;gap:3px}
+.dls .dht b{font:600 16px/1.3 var(--font);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.dls .dht span{font-size:13.5px;color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
+.dls .dnote{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;margin:0 0 14px;font:500 14px/1.35 var(--font);color:#fff}
+.dls .dnote small{margin:0;font:400 13px/1.35 var(--font);color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
+.dls .dgo,.dls .dstop{width:100%;justify-content:center;gap:10px;min-height:54px;padding:8px 20px;border-radius:27px;font:600 17px/1.2 var(--font)}
+.dls .dsb.dgo{background:#fff;color:#1b1d22;text-shadow:none}
+.dls .dsb.dgo:active,.dls .dsb.dgo:focus-visible{background:#dfe2e8}
+.dls .dsb.dgo:disabled{opacity:.5;cursor:default}
+.dls .dsb.dstop{background:rgba(255,255,255,.16)}
+.dls .dsb.dstop:active{background:rgba(255,255,255,.28)}
+.dls .dhow{margin:8px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.76)}
+.dls .dhow.dlw{padding:0;color:#fff;font:500 13.5px/1.35 var(--font)}
+.dls .dts{display:flex;justify-content:space-evenly;gap:8px;margin-top:18px}
+.dls .dti{flex:0 1 104px;min-width:0;flex-direction:column;justify-content:flex-start;gap:7px;font:400 13px/1.25 var(--font);text-align:center;border-radius:14px}
+.dls .dti i{flex:none;width:52px;height:52px;border-radius:26px;background:rgba(255,255,255,.14);display:grid;place-items:center}
+.dls .dti:active i{background:rgba(255,255,255,.28)}
+.dls .dsb.dti:active{background:transparent}
+.dls .dbk{gap:12px;min-height:48px;padding:0 14px 0 0;border-radius:14px;font:600 17px/1.2 var(--font)}
+.dls .dgr{margin:16px 0 4px;display:flex;flex-direction:column;gap:1px}
+.dls .dbk+.dgr{margin-top:8px}
+.dls .dgr b{font:600 13px/1.35 var(--font);color:rgba(255,255,255,.76)}
+.dls .dgr small{font:400 13px/1.35 var(--font);color:rgba(255,255,255,.76)}
+.dls .dro{width:100%;gap:16px;min-height:54px;padding:7px 0;border-radius:14px;font:500 16px/1.25 var(--font)}
+.dls .dro>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dls .dro small{margin:0;font:400 13px/1.35 var(--font);color:rgba(255,255,255,.76)}
+.dls .dro svg:last-child:not(:first-child){width:22px;height:22px;opacity:.8}
+.dls .dlx{position:absolute;right:0;top:0;margin:0;padding:0;width:48px;height:48px;justify-content:center;border-radius:24px;opacity:.8}
 .diag{position:fixed;overflow:auto;left:10px;right:10px;top:10%;bottom:10%;display:flex;flex-direction:column;gap:8px;background:#161616;color:#eee;border-radius:18px;padding:12px;font:13px/1.35 var(--font);box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:2147483647;pointer-events:auto}
 .vp .diag{top:max(10%,calc(76px + var(--evp-st,env(safe-area-inset-top,0px))))}
 .vp:not(.locked):has(> .diag) .vtop > .vb:first-child{visibility:visible;opacity:1;pointer-events:auto}
@@ -98,11 +135,13 @@
 :host(.flat) .vmid .g{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(2.5px) saturate(1.1)!important;backdrop-filter:blur(2.5px) saturate(1.1)!important;box-shadow:0 1px 6px rgba(0,0,0,.08)!important}
 :host(.flat) .vmid .g svg{filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
 :host(.flat) .vmenu{background:rgba(72,74,84,.46)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6) brightness(1.04)!important;backdrop-filter:blur(30px) saturate(1.6) brightness(1.04)!important}
+:host(.flat) .vmenu:has(.dls){background:rgba(44,46,54,.72)!important}   /* kleine Texte des Blatts auch über hellen Bildern lesbar */
 :host(.flat) .vmi,:host(.flat) .vmh,:host(.flat) .toast{text-shadow:0 1px 2px rgba(0,0,0,.4)}
 :host(.flat) .vside{background:rgba(255,255,255,.17)!important}
 /* Download-Auswahl im Design „Schlicht“: wie das Player-Menü, aber dichter (Text über der Seite gut lesbar) */
 :host(.flat) .dlm{background:rgba(72,74,84,.78)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important;box-shadow:0 -2px 14px rgba(0,0,0,.18)!important}
-:host(.flat) .dlm .dli,:host(.flat) .dlm .dlh{text-shadow:0 1px 2px rgba(0,0,0,.35)}`;
+:host(.flat) .dlm .dli,:host(.flat) .dlm .dlh,:host(.flat) .dls{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+:host(.flat) .dls .dsb.dgo{text-shadow:none}`;
 
   function h(tag, props) {
     const el = document.createElement(tag);

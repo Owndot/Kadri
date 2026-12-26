@@ -285,7 +285,7 @@
     // Der Browser konnte die Datei nicht laden (src/095 browserFile) und ist zu dieser Seite zurückgekehrt
     try {
       api.runtime.onMessage.addListener((m, sender) => {
-        if (m && m.t === 'kadri-file-no' && window.top === window && sender && sender.id === api.runtime.id && typeof KADRI_HOOKS.fileNo === 'function') { try { KADRI_HOOKS.fileNo(); } catch (e) {} }
+        if (m && m.t === 'kadri-file-no' && window.top === window && sender && sender.id === api.runtime.id && typeof KADRI_HOOKS.fileNo === 'function') { try { KADRI_HOOKS.fileNo(typeof m.url === 'string' ? m.url : ''); } catch (e) {} }
       });
     } catch (e) {}
     // DASH: unmittelbar vor dem Versand fragt der Hintergrund, ob das Video noch dasselbe ist (src/105 dashGuard)

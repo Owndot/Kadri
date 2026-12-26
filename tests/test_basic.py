@@ -33,7 +33,7 @@ with sync_playwright() as p:
     open_player(pg, B + 'direct.html')
     s0 = dict(settings(pg))
     pick(pg, 'Sprungweite'); time.sleep(0.3)
-    s1 = dict(pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R))
+    s1 = dict(pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R))
     stored = sw.evaluate('async () => (await chrome.storage.local.get("gm:settings"))["gm:settings"]')
     pg.reload(); time.sleep(0.5)
     open_player(pg, B + 'direct.html')

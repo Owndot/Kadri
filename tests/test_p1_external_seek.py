@@ -26,7 +26,7 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
     state: () => vp,
     focusApp: () => {
       root.querySelector('[aria-label="Mehr"], [aria-label="More"]').click();
-      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes(b.firstChild.textContent));
+      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes((b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent)));
       item.focus();
       return root.activeElement === item;
     },

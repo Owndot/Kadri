@@ -1,6 +1,6 @@
   // ---------- P4c: Download-Knopf direkt am Video, neben „▶ Player“ ----------
   // Ein Tipp auf ⬇ öffnet immer zuerst die Auswahl (auch bei nur einer Option); erst ein Tipp auf einen Eintrag handelt.
-  // Die Helfer-App steht oben; „Im Browser speichern/öffnen“, YTDLnis und Teilen bleiben ausdrücklich wählbare
+  // Die Helfer-App steht oben; Browser, YTDLnis, Öffnen und Teilen bleiben ausdrücklich wählbare
   // Alternativen. Nie navigiert ein einfacher Tipp zur Videodatei oder startet einen Browser-Download. Der Kadri-Player
   // öffnet sich dabei nicht; das Video der Seite läuft unverändert weiter. Derselbe Weg wie im Player:
   //  - Quellen aus der gemeinsamen Registry (mediaRegistry) mit denselben Belegen: Adresse am Element, Stücke GENAU dieses
@@ -188,8 +188,9 @@
   }
   const dashByPics = (d) => { try { const b = dashBindingFor(d.v), p = dashInfo.get(dashUrlKey(new URL(d.offer.url).href)); return b.list.some((e) => e.p === p && (b.res[e.key] || {}).reason === 'bildvergleich'); } catch (e) { return false; } };
   const dashFormat = (o) => (o.container === 'webm' ? 'VP9 + Opus (WebM)' : 'H.264 + AAC (MP4)');
-  const dashOfferItem = (d, fn) => ({ label: 'DASH-Stream mit Helper herunterladen …', sub: tr(d.offer.gate.needs === 'webm' ? 'als WebM · Qualität und Ton wählen' : 'als MP4 · Qualität und Ton wählen') + ' · ' +
-    tr(dashByPics(d) ? 'Bilder, Länge und Puffer passen zu diesem Video' : 'Länge und Puffer passen zu diesem Video'), fn: fn });
+  // (womit er belegt ist, steht in der Rückfrage dashAsk)
+  const dashOfferItem = (d, top, fn) => (top ? { slot: 'go', label: 'DASH-Stream mit Helper herunterladen …', sub: dlWith({ loaded: true }, 'Qualität wählbar'), fn: fn }
+    : dlRow({ loaded: true }, 'DASH-Stream', fn));
   // Rückfrage vor dem Speichern: Titel, Länge, Qualität. Gestartet wird nur mit dem ausdrücklichen Ja.
   const dashAsk = (d, it, go) => [
     { label: pageDlName(), sub: [d.v && d.v.duration > 0 ? tr('Länge') + ' ' + fmtTime(d.v.duration) : '', it.label, dashFormat(it.o)].filter(Boolean).join(' · '), info: true, stay: true, fn: () => {} },
@@ -319,42 +320,29 @@
     if (!/^https?:/i.test(u) || v.srcObject || v.readyState < 2 || v.error) return '';
     return /\.m3u8(\?|#|$)/i.test(u) || !mediaSourceAllowed(u) ? '' : u;
   }
-  // Alternativen, nur auf ausdrücklichen Tipp (wie im Player): YTDLnis, Browser-Download, im Browser öffnen, Teilen.
-  // „Im Browser herunterladen“: Der Hintergrund weist den Browser an, genau diese Datei zu speichern statt abzuspielen (bfItem in
-  // src/095). Ohne diesen Weg (Userscript) nur, wenn der Browser sie sicher als Download behandelt: Datei derselben Herkunft wie
-  // die Seite (dort gilt das download-Attribut); sonst bleibt das ausdrücklich so benannte „Im Browser öffnen“.
-  // more: hinter „Weitere Möglichkeiten …“ (src/080 dlTidy), solange oben schon ein besserer Weg steht
+  // Andere Wege, nur auf ausdrücklichen Tipp (wie im Player): über den Browser (dlWebItem in src/095), YTDLnis, öffnen, teilen.
+  // Ohne die Kadri-Wege (Userscript) lädt der Browser nur, was er sicher als Download behandelt: eine Datei derselben Herkunft wie
+  // die Seite (dort gilt das download-Attribut); sonst bleibt „In neuem Tab öffnen“. Die Plätze verteilt src/096 dlArrange.
   function pageDlExternal(v, items) {
     let link = '';
     try { link = SHOW_DOWNLOAD ? postUrlFor(v) : ''; } catch (e) {}
     const d = pageDlDirect(v);
-    if (!link && !d) return items;
-    const current = mediaOutputContext(v, () => active === v);
-    const fileAllowed = d && mediaOutputFor(d, current, v);
-    const linkAllowed = link && mediaOutputFor(link, current, v);
-    const offer = items.some((x) => !x.info), n = items.length;   // oben steht schon etwas zum Antippen
-    if (link) items.push({ label: 'Mit YTDLnis', sub: 'Link an YTDLnis', frameConfirm: true, more: offer,
-      allowed: linkAllowed, fn: () => toYtdlnis(link, linkAllowed) });
-    if (d && typeof bfCan === 'function' && bfCan(d)) items.push(bfItem(d, fileAllowed));
-    else if (d && sameOrigin(d) && !IS_ANDROID_UA()) {
-      items.push({ label: 'Im Browser herunterladen', sub: 'Download-Manager des Browsers · bleibt auf dieser Seite', allowed: fileAllowed, fn: () => {
-        if (!fileAllowed()) return;
+    if (link || d) {
+      const current = mediaOutputContext(v, () => active === v);
+      const fileAllowed = d && mediaOutputFor(d, current, v);
+      const linkAllowed = link && mediaOutputFor(link, current, v);
+      if (link) items.push({ slot: 'ytdl', label: 'Mit YTDLnis', sub: 'mit YTDLnis', frameConfirm: true, allowed: linkAllowed, fn: () => toYtdlnis(link, linkAllowed) });
+      const web = d && dlWebItem(d, v, fileAllowed, sameOrigin(d) && !IS_ANDROID_UA() ? () => {
         toast('Download wird vorbereitet …');
-        browserDownload(d, fileAllowed).then((ok) => toast(ok ? 'Download an Browser übergeben'
-          : 'Die Seite sperrt den Download'));
-      } });
+        browserDownload(d, fileAllowed).then((ok) => toast(ok ? 'Download an Browser übergeben' : 'Die Seite sperrt den Download'));
+      } : null);
+      if (web) items.push(web);
+      if (d) items.push({ slot: 'open', label: 'In neuem Tab öffnen', sub: 'nur ansehen, kein Download', frameConfirm: true, allowed: fileAllowed, fn: () => pageDlOpenTab(d, fileAllowed) });
+      const shareAllowed = link ? pageLinkOutputFor(link, current, v) : fileAllowed;
+      items.push({ slot: 'share', label: 'Teilen …', sub: 'an eine andere App', frameConfirm: true, allowed: shareAllowed,
+        fn: () => link ? sharePageLink(link, shareAllowed) : shareUrl(d, shareAllowed) });
     }
-    const direct = items.some((x) => x.label === 'Im Browser herunterladen');
-    if (d && typeof bsCan === 'function' && bsCan(d) && !bsJob && !items.some((x) => x.label === tr('Im Browser speichern'))) {
-      items.push({ label: 'Im Browser speichern', more: direct, sub: 'ohne Helfer-App und ohne Anmeldung · Seite offen lassen', allowed: fileAllowed, fn: () => { if (fileAllowed()) browserStore(d); } });
-    }
-    if (d) {
-      items.push({ label: 'Im Browser öffnen', sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
-        frameConfirm: true, more: direct, allowed: fileAllowed, fn: () => pageDlOpenTab(d, fileAllowed) });
-    }
-    const shareAllowed = link ? pageLinkOutputFor(link, current, v) : fileAllowed;
-    items.push({ label: 'Teilen …', sub: 'an eine andere App', frameConfirm: true, more: offer || items.length > n, allowed: shareAllowed,
-      fn: () => link ? sharePageLink(link, shareAllowed) : shareUrl(d, shareAllowed) });
+    items.head = dlHead(v, items);
     return items;
   }
   function pageDlOpenTab(d, allowed = mediaOutputFor(d)) {
@@ -443,13 +431,12 @@
       if (!n) fuiLog(pageDl.rid, 'dl:nichts', 'bereit=' + v.readyState + ' t=' + Math.round(v.currentTime || 0) + ' quellen=' + (o.all.length + o.allS.length) + (v.srcObject ? ' strom' : ''));
       if (!n) { pageDlMenu('Speichern', pageDlExternal(v, [Object.assign({ label: pageDlReason(o, caps, v), info: true }, pageDlReasonSub(o) ? { sub: pageDlReasonSub(o) } : {})])); return; }
       // Immer zuerst die Auswahl, auch bei nur einer Option (kein Sofortstart). Tatsächlich Geladenes zuerst (MP4 oder Stream); sonst bisherige Reihenfolge (stabile Sortierung)
-      // Direkter Download über die Helfer-App: je MP4-Variante ein Eintrag (oben nur die laufende, src/080 dlOffers), Streams
-      // mit Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
-      const items = dlOffers(o.mp4.slice(0, 4).map((x, i) => ({ kind: 'mp4', loaded: x.loaded, item: (top) => dlMp4Item(x, i + 1, top, pageDlStartMp4) }))
-        .concat(o.hls.slice(0, 2).map((x) => ({ kind: 'hls', loaded: x.loaded, item: () => ({ label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-          tr(hdlEvidenceText(x)), fn: () => pageDlPlan(x), wait: true }) })))
+      // Direkter Download über die Helfer-App: der Knopf nimmt die laufende Datei bzw. den belegten Stream, jede andere MP4 wird eine
+      // Zeile unter „Mehr“ (src/080 dlOffers). Streams mit Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
+      const items = dlOffers(o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: (top) => dlMp4Item(x, top, v, pageDlStartMp4) }))
+        .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: (top) => Object.assign(dlHlsItem(x, top, () => pageDlPlan(x)), { wait: true }) })))
         // S3c: DASH – erst Plan beim Helfer (er lädt und prüft das MPD selbst, Fingerabdruck), dann Qualität und Ton wählen
-        .concat(dashOk ? [{ kind: 'dash', loaded: true, item: () => Object.assign(dashOfferItem(dashOk, () => pageDlDashPlan(dashOk)), { wait: true }) }] : []));
+        .concat(dashOk ? [{ loaded: true, item: (top) => Object.assign(dashOfferItem(dashOk, top, () => pageDlDashPlan(dashOk)), { wait: true }) }] : []));
       if (o.dashLv && o.dashLv.code === 'E2/element-unproven') items.push({ label: o.dashLv.main, sub: o.dashLv.sub, info: true });
       pageDlMenu('Speichern', pageDlExternal(v, items));
     } finally {
@@ -563,7 +550,7 @@
   function pageDlStatusMenu(v, rid) {
     const j = pageDl.job;
     const items = [{ label: 'Helfer-App: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', info: true }];
-    if (j.state !== 'cancelling') items.push({ label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: async () => {
+    if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: async () => {
       const crid = pageDlRid(), toast = (m) => pageDlToastR(m, crid);
       const r = await helperDl('cancel', { id: j.id });
       if (!r || !r.ok) { toast((r && r.error && r.error.message) || 'Helfer-App nicht erreichbar'); return; }
@@ -650,9 +637,12 @@
     ov.waitId = id;
     box.classList.add('wait');
     box.querySelectorAll('.dli:not(.dlx)').forEach((b) => { b.disabled = true; });
-    const w = h('div', { class: 'dlw', role: 'status' }, tr('Helfer-App prüft … – Auswahl erscheint gleich hier'));
-    const list = box.querySelector('.dll');
-    if (list) box.insertBefore(w, list); else box.appendChild(w);
+    const text = tr('Helfer-App prüft … – Auswahl erscheint gleich hier'), how = box.querySelector('.dls:not(.m) .dhow');
+    if (how) { how.textContent = text; how.classList.add('dlw'); how.setAttribute('role', 'status'); }   // (unter dem Knopf)
+    else {
+      const w = h('div', { class: 'dlw', role: 'status' }, text), list = box.querySelector('.dll');
+      if (list) box.insertBefore(w, list); else box.appendChild(w);
+    }
     fuiLog(id, 'blatt:wartet', '');
     ov.waitT = setTimeout(() => {
       if (pageDlEl !== ov || ov.waitId !== id) return;
@@ -680,7 +670,8 @@
       pageDlBackTimer = setTimeout(pageDlBackCheck, 500);
     }
   }
-  function pageDlKey(e) { if (e.key === 'Escape' && pageDlEl) { e.preventDefault(); pageDlClose(false, 'escape'); } }
+  // Escape: aus „Mehr“ zuerst zurück zur ersten Ansicht (nicht, solange die Helfer-App prüft)
+  function pageDlKey(e) { if (e.key === 'Escape' && pageDlEl) { e.preventDefault(); if (pageDlEl.waitId || !pageDlEl.back || !pageDlEl.back(true)) pageDlClose(false, 'escape'); } }
   // Für die Linkauswahl bleibt genau dieses interne Zurück identifizierbar,
   // auch nachdem pageDlBackSettled die Kennung im selben Ereignis geleert hat.
   const pageDlReturns = new WeakMap();
@@ -695,19 +686,8 @@
     if (pageDlEl && pageDlHist && tok !== pageDlHist) { pageDlHist = ''; pageDlClose(true, 'popstate'); }
     pageDlSRRestore();
   });
-  // „Weitere Möglichkeiten …“: zeigt den Rest im selben Blatt (kein neuer Ablauf, keine Aktion, nichts verlässt die Seite)
-  function pageDlMoreRow(list, view) {
-    const b = h('button', { class: 'dli dlmore', role: 'menuitem', 'aria-expanded': 'false' }, tr(DL_MORE.label));
-    b.appendChild(h('small', {}, tr(DL_MORE.sub(view.items.slice(view.top)))));
-    b.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const first = b.nextElementSibling;
-      list.classList.add('all');
-      if (first) { if (e.detail === 0) first.focus(); else first.scrollIntoView({ block: 'nearest' }); }   // (detail 0: Tastatur)
-    });
-    return b;
-  }
   // rid (nur eingebettetes Fenster): Kennung des Tipps, zu dem der aufrufende Ablauf gehört (src/035 fuiFrameMenu)
+  // items.head: das Speichern-Blatt (src/096); sonst eine Liste (Qualität, Rückfrage, Bestätigung im Fenster)
   function pageDlMenu(title, items, here, rid) {
     // eingebettetes Fenster, Knopf im Hauptfenster: die Auswahl erscheint dort (Aktionen bleiben hier, src/035)
     if (!here && IN_FRAME && fuiRelay()) { fuiFrameMenu(title, items, rid); return; }
@@ -720,39 +700,42 @@
     const ov = h('div', { class: 'dlo' });
     const box = h('div', { class: 'dlm', role: 'menu', 'aria-label': tr(title) });
     box.appendChild(h('div', { class: 'dlg', 'aria-hidden': 'true' }));   // Griff (nur Anzeige)
-    const head = h('div', { class: 'dlh' }, tr(title));
-    box.appendChild(head);
+    if (!items.head) box.appendChild(h('div', { class: 'dlh' }, tr(title)));
     const list = h('div', { class: 'dll' });   // nur die Liste scrollt; Titel und „Schließen“ bleiben stehen
     box.appendChild(list);
     let used = false;   // genau eine Aktion je Blatt
-    const view = dlTidy(items);
-    view.items.forEach((it, i) => {
-      if (view.rest && i === view.top) list.appendChild(pageDlMoreRow(list, view));
-      const b = h('button', { class: 'dli' + (it.info ? ' info' : '') + (view.rest && i >= view.top ? ' more' : ''), role: it.info ? 'note' : 'menuitem' }, tr(it.label));
+    const hit = (b, it) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (used || pageDlEl !== ov) return;
+      used = true;
+      box.classList.add('used');
+      // eigener Eintrag: neuer Ablauf mit eigener Kennung; Eintrag aus dem Fenster-Relay: dessen Kennung (fuiTopPick)
+      // (it.flow: Folgeschritt desselben Ablaufs, z. B. Qualität → Rückfrage – die Kennung bleibt, solange der Ablauf gilt)
+      const fid = it.relay ? '' : it.flow && it.flow.rid && it.flow.rid === pageDlFlow.id && pageDlFlowOk(it.flow.rid) ? it.flow.rid : pageDlFlowStart();
+      let ret;
+      pageDlFlow.told = '';
+      try { ret = it.fn(); } catch (err) {}
+      if (pageDlEl !== ov) return;   // die Aktion hat schon ein neues Blatt geöffnet
+      const wid = it.relay ? (typeof ret === 'string' ? ret : '') : fid;
+      // (Ergebnis schon da, z. B. „Quelle hat sich geändert“: nicht noch auf eine Antwort warten)
+      if (it.wait && wid && pageDlFlow.told !== wid) pageDlWaitOn(ov, box, wid);
+      else pageDlClose(false, 'nach-aktion');   // keine Folge-Auswahl: jetzt schließen
+    });
+    const shut = () => { if (pageDlEl === ov) pageDlClose(false, 'schliessen'); };
+    if (items.head) {
+      const view = dlSheet(items, items.head, { cls: 'dli', hit: hit, close: shut, moved: () => { list.scrollTop = 0; } });
+      list.appendChild(view); ov.back = view.back;
+    } else items.forEach((it) => {
+      const b = h('button', { class: 'dli' + (it.info ? ' info' : ''), role: it.info ? 'note' : 'menuitem' }, tr(it.label));
       if (it.sub) b.appendChild(h('small', {}, tr(it.sub)));
-      if (!it.info) b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (used || pageDlEl !== ov) return;
-        used = true;
-        box.classList.add('used');
-        // eigener Eintrag: neuer Ablauf mit eigener Kennung; Eintrag aus dem Fenster-Relay: dessen Kennung (fuiTopPick)
-        // (it.flow: Folgeschritt desselben Ablaufs, z. B. Qualität → Rückfrage – die Kennung bleibt, solange der Ablauf gilt)
-        const fid = it.relay ? '' : it.flow && it.flow.rid && it.flow.rid === pageDlFlow.id && pageDlFlowOk(it.flow.rid) ? it.flow.rid : pageDlFlowStart();
-        let ret;
-        pageDlFlow.told = '';
-        try { ret = it.fn(); } catch (err) {}
-        if (pageDlEl !== ov) return;   // die Aktion hat schon ein neues Blatt geöffnet
-        const wid = it.relay ? (typeof ret === 'string' ? ret : '') : fid;
-        // (Ergebnis schon da, z. B. „Quelle hat sich geändert“: nicht noch auf eine Antwort warten)
-        if (it.wait && wid && pageDlFlow.told !== wid) pageDlWaitOn(ov, box, wid);
-        else pageDlClose(false, 'nach-aktion');   // keine Folge-Auswahl: jetzt schließen
-      });
-      else b.disabled = true;
+      if (!it.info) hit(b, it); else b.disabled = true;
       list.appendChild(b);
     });
-    const close = h('button', { class: 'dli dlx', 'aria-label': 'Schließen' }, tr('Schließen'));
-    close.addEventListener('click', (e) => { e.stopPropagation(); if (pageDlEl === ov) pageDlClose(false, 'schliessen'); });
-    box.appendChild(close);
+    if (!items.head) {
+      const close = h('button', { class: 'dli dlx', 'aria-label': 'Schließen' }, tr('Schließen'));
+      close.addEventListener('click', (e) => { e.stopPropagation(); shut(); });
+      box.appendChild(close);
+    }
     ov.appendChild(box);
     // Tipp auf den Hintergrund (nicht ins Blatt) schließt; click statt pointerdown – ein Wisch zum Scrollen ist kein Tipp
     ov.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === ov && pageDlEl === ov) pageDlClose(false, 'hintergrund'); });

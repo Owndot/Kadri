@@ -580,17 +580,14 @@
         st.hdl.menu = true;
         if (j) {
           items.push({ label: 'Helfer-App: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', stay: true, fn: () => {} });
-          if (j.state !== 'cancelling') items.push({ label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: hdlCancel });
+          if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: hdlCancel });
         } else {
-          // je auswählbare MP4 ein Eintrag (beste bekannte Qualität zuerst); keine Qualitätsangabe = unbekannt
-          // Ist der Eintrag nachweislich das gesehene Video oder nur von der Seite zugeordnet? (siehe selectDownloads)
-          // P4b: Streams – erst Plan (Qualität/Ton wählen), dann Start. Tatsächlich Geladenes (MP4 oder Stream) zuerst,
-          // sonst bisherige Reihenfolge (stabile Sortierung).
-          // Oben nur die laufende Datei, die anderen hinter „Weitere Möglichkeiten …“ (src/080 dlOffers)
-          dlOffers(can.slice(0, 4).map((o, i) => ({ kind: 'mp4', loaded: o.loaded, item: (top) => dlMp4Item(o, i + 1, top, hdlStart) }))
-            .concat(streams.slice(0, 2).map((o) => ({ kind: 'hls', loaded: o.loaded, item: () => ({ label: 'Stream mit Helper herunterladen …', sub: tr('als MP4 · Qualität und Ton wählen') + ' · ' +
-              tr(hdlEvidenceText(o)), fn: () => hlsPlanMenu(o) }) })))
-            .concat(dashOk ? [{ kind: 'dash', loaded: true, item: () => dashOfferItem(dashOk, () => dashPlanMenu(dashOk)) }] : [])).forEach((it) => items.push(it));
+          // Knopf: die laufende Datei bzw. der belegte Stream, jede andere eine Zeile unter „Mehr“ (src/080 dlOffers). Nachweislich
+          // das gesehene Video oder nur von der Seite zugeordnet? (siehe selectDownloads)
+          // P4b: Streams – erst Plan (Qualität/Ton wählen), dann Start.
+          dlOffers(can.slice(0, 4).map((o) => ({ loaded: o.loaded, item: (top) => dlMp4Item(o, top, orig, hdlStart) }))
+            .concat(streams.slice(0, 2).map((o) => ({ loaded: o.loaded, item: (top) => dlHlsItem(o, top, () => hlsPlanMenu(o)) })))
+            .concat(dashOk ? [{ loaded: true, item: (top) => dashOfferItem(dashOk, top, () => dashPlanMenu(dashOk)) }] : [])).forEach((it) => items.push(it));
         }
         if (dashMatch) items.push(dashItem);
       } else if (st.hdl.ok) {
@@ -609,7 +606,7 @@
       } else if (channel) {
         // Helfer-Kanal vorhanden, Fähigkeit (noch) nicht bestätigt: Stand nennen statt den Helfer-Weg stillschweigend wegzulassen
         const s = st.hdl.state;
-        if (s === 'pending' || s === 'find') items.push({ label: 'Helfer-App wird geprüft …', sub: 'Eintrag erscheint gleich hier', stay: true, fn: () => {} });
+        if (s === 'pending' || s === 'find') items.push({ slot: 'wait', label: 'Helfer-App wird geprüft …', stay: true, fn: () => {} });
         else if (s === 'unreachable') items.push(st.hdl.err === 'unpaired' || st.hdl.err === 'rejected' ? { label: pageDlHelperText(st.hdl.err), stay: true, fn: () => {} }
           : { label: 'Helfer-App nicht erreichbar', sub: 'App öffnen und ⬇ erneut tippen', stay: true, fn: () => {} });
         else if (s === 'unsupported') items.push({ label: 'Helfer-App: diese Version kann keine direkten Downloads', sub: 'Helfer-App aktualisieren', stay: true, fn: () => {} });
@@ -620,28 +617,24 @@
       const current = (link || d) && playerOutputContext();
       const linkAllowed = link && mediaOutputFor(link, current, orig);
       const fileAllowed = d && mediaOutputFor(d, () => current() && playbackAllowed(d), orig);
-      const offer = items.some((x) => !x.info && !x.stay), n = items.length;   // oben steht schon etwas zum Antippen
-      if (link) items.push({ label: 'Mit YTDLnis', sub: 'direkt öffnen', more: offer,
+      if (link) items.push({ slot: 'ytdl', label: 'Mit YTDLnis', sub: 'mit YTDLnis',
         fn: () => { if (linkAllowed()) dlOut(() => toYtdlnis(link, linkAllowed)); } });
-      // Browser-Download nur bei einer Datei derselben Herkunft (sonst öffnet der Browser sie als Seite, siehe 105) und nicht
-      // auf Android: dort öffnen Browser die Datei auch dann oft als Seite (Weiterleitung auf einen anderen Server)
-      // Kadri für Chrome: der Browser lädt jede direkt erreichbare Datei als Datei (src/095 browserFile), auch auf Android.
-      if (d && bfCan(d)) items.push(bfItem(d, fileAllowed));
-      else if (d && !browserFailed && sameOrigin(d) && !IS_ANDROID_UA()) items.push({ label: 'Im Browser herunterladen',
-        sub: 'Download-Manager des Browsers · bleibt auf dieser Seite', fn: () => browserSave(d, fileAllowed) });
+      // Über den Browser: in Kadri für Chrome jede direkt erreichbare Datei, auch auf Android (src/095 dlWebItem). Sonst nur eine Datei
+      // derselben Herkunft (alles andere öffnet der Browser als Seite, siehe 105) und nicht auf Android
+      const web = d && dlWebItem(d, (st.mode === 'own' && vid) || orig, fileAllowed, !browserFailed && sameOrigin(d) && !IS_ANDROID_UA() ? () => browserSave(d, fileAllowed) : null);
+      if (web) items.push(web);
       if (d) {
-        const direct = items.some((x) => x.label === 'Im Browser herunterladen');
-        items.push({ label: 'Im Browser öffnen', more: direct, sub: 'nur öffnen: neuer Tab, kein Download – dort ⋮ → Herunterladen',
-          fn: () => pageDlOpenTab(d, fileAllowed) });
-        items.push({ label: 'Hier speichern', sub: 'Player bis zum Ende offen lassen', more: direct,
+        items.push({ slot: 'open', label: 'In neuem Tab öffnen', sub: 'nur ansehen, kein Download', fn: () => pageDlOpenTab(d, fileAllowed) });
+        // Mit der Anmeldung nur Dateien der eigenen Site (src/090 directDownload); jede andere lädt der Eintrag oben ebenso ohne sie
+        if (ownSite(d) || !bsCan(d)) items.push({ slot: 'here', label: ownSite(d) ? 'Mit deiner Anmeldung speichern' : 'Hier speichern', sub: 'Player bis zum Ende offen lassen',
           fn: () => directDownload(d, () => toast('Die Seite sperrt den Download'), fileAllowed) });
       }
       const shareAllowed = link ? pageLinkOutputFor(link, current, orig) : fileAllowed;
-      if (shareAllowed) items.push({ label: 'Teilen …', sub: 'an eine andere App', more: offer || items.length > n,
+      if (shareAllowed) items.push({ slot: 'share', label: 'Teilen …', sub: 'an eine andere App',
         fn: () => { if (shareAllowed()) dlOut(() => link ? sharePageLink(link, shareAllowed) : shareUrl(d, shareAllowed)); } });
       if (!items.length) { toast('Für dieses Video gibt es keine Datei zum Herunterladen'); return; }
-      items.forEach((it) => { it.stack = true; });   // Erklärung unter dem Titel, wie im Blatt auf der Seite (nebeneinander brachen lange Titel mitten im Wort um)
-      openMenu('Herunterladen', items, keep);
+      items.head = dlHead((st.mode === 'own' && vid) || orig, items);
+      openMenu('', items, keep);
       st.hdl.menuList = menu.querySelector('.vmlist');
     }
     // Tipp: immer die Auswahl (Helfer-App zuerst, dann YTDLnis, Browser, Teilen) – nie von selbst zur Videodatei

@@ -112,11 +112,11 @@ def player_frame(pg, secs=20):
     return None
 
 
-def hier_speichern(fr, secs=12):
+def hier_speichern(fr, secs=12, entry='Mit deiner Anmeldung speichern'):
     fr.evaluate('() => { const r = %s; r.querySelector(".vp").classList.add("ctl"); const b = r.querySelector("button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R)
     t = time.time()
     while time.time() - t < secs:
-        if fr.evaluate('() => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((x) => x.firstChild && x.firstChild.textContent === "Hier speichern"); if (b) b.click(); return !!b; }' % R):
+        if fr.evaluate('() => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find((x) => x.firstChild && (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent) === "%s"); if (b) b.click(); return !!b; }' % (R, entry)):
             return True
         time.sleep(0.4)
     return False
@@ -129,7 +129,7 @@ def toasts(fr):
         return []
 
 
-def run_case(ctx, pg, sw, name, doc, start, target=None, frame_needle=None, inject=None, settle=6.0):
+def run_case(ctx, pg, sw, name, doc, start, target=None, frame_needle=None, inject=None, settle=6.0, entry='Mit deiner Anmeldung speichern', names=None):
     """Ein Fall über die echte Oberfläche. Liefert Messwerte oder None (Startvoraussetzung nicht erreicht → UNGÜLTIG)."""
     downloads = []
     on_dl = lambda d: downloads.append(d.suggested_filename)
@@ -159,7 +159,9 @@ def run_case(ctx, pg, sw, name, doc, start, target=None, frame_needle=None, inje
             sw.evaluate(INJECT, inject)
         sp, tp = urllib.parse.urlsplit(start).path, urllib.parse.urlsplit(target).path if target else None
         i = len(S.LOG)
-        picked = hier_speichern(pf)
+        picked = hier_speichern(pf, entry=entry)
+        if names is not None:   # Namen aller Einträge des Blatts (nach dem Tipp ist es zu, die Einträge stehen noch da)
+            names += pf.evaluate('() => Array.from(%s.querySelectorAll(".vmenu .vmi")).map((x) => x.getAttribute("aria-label") || (x.querySelector("span > span") || x).textContent)' % R)
         time.sleep(settle)
         hits = sw.evaluate(UNINJECT) if inject else 0
         srecs = [r for r in S.since(i, path=sp) if not r['range']]
@@ -176,7 +178,7 @@ def run_case(ctx, pg, sw, name, doc, start, target=None, frame_needle=None, inje
         time.sleep(0.8)
         if not picked:
             invalid('%s – Eintrag „Hier speichern“ nicht erreicht' % name, m); return None
-        if not obs:
+        if not obs and names is None:
             invalid('%s – Auftrag browser-download erreichte die Brücke nicht (Aufrufpfad nicht belegt)' % name, m); return None
         return m
     finally:
@@ -218,22 +220,23 @@ def main():
 
                 # 2 Anonym erlaubt (fremde Site)
                 v = HCB + 'videos/%s.mp4' % nid('h1c-anon')
-                m = run_case(ctx, pg, sw, '2 anonym (Hauptfenster A, Datei cdn.B)', page(HA, v), v)
+                # Seit 1.12.38 bietet das Blatt „Mit deiner Anmeldung“ nur noch für die eigene Site an; eine fremde lädt „Im Browser“, immer anonym
+                names = []; m = run_case(ctx, pg, sw, '2 anonym (Hauptfenster A, Datei cdn.B)', page(HA, v), v, entry='Im Browser herunterladen', names=names)
                 if m:
-                    check('2 Hier speichern fremde Site: anonym ausgeführt ohne Ablehnung (effAnon true, head/done) – Aufrufer verlangte ausdrücklich anonym',
-                          all(o['effAnon'] is True and 'done' in o['reply'] for o in m['bridge']), m['bridge'])
-                    check('2 Hier speichern fremde Site: Start genau 1 Anfrage OHNE Cookies (auch nicht bck von B), kein Abruf über die Seite',
-                          m['start'] == 1 and not m['start_cookies'] and m['page'] == 0, m)
-                    check('2 Hier speichern fremde Site: Datei gespeichert', m['downloads'] == 1 and any(t.startswith('Gespeichert in Downloads') for t in m['toasts']), m)
+                    check('2 fremde Site: „Mit deiner Anmeldung speichern“ nicht angeboten, kein Auftrag mit Sitzung über die Brücke',
+                          'Im Browser herunterladen' in names and not any('Anmeldung' in x or x == 'Hier speichern' for x in names) and not m['bridge'], [names, m['bridge']])
+                    check('2 fremde Site, „Im Browser“: alle Anfragen OHNE Cookies (auch nicht bck von B), kein Abruf über die Seite',
+                          m['start'] >= 1 and not m['start_cookies'] and m['page'] == 0, m)
+                    check('2 fremde Site, „Im Browser“: genau eine Datei', m['downloads'] == 1, m)
 
                 # 3 eu.org: Heuristik „gleiche Site“, PSL „fremd“ → Aufrufer entscheidet wie der Hintergrund (anonym)
                 v = EUB + 'videos/%s.mp4' % nid('h1c-eu')
-                m = run_case(ctx, pg, sw, '3 a.eu.org → b.eu.org', page(EUA, v), v)
+                names = []; m = run_case(ctx, pg, sw, '3 a.eu.org → b.eu.org', page(EUA, v), v, entry='Im Browser herunterladen', names=names)
                 if m:
-                    check('3 Hier speichern a.eu.org → b.eu.org: Aufrufer verlangt anonym (PSL im Inhaltsskript, wie der Hintergrund)',
-                          all(o['effAnon'] is True and 'done' in o['reply'] for o in m['bridge']) and not any('error:' in x for o in m['bridge'] for x in o['reply']), m['bridge'])
-                    check('3 Hier speichern a.eu.org → b.eu.org: genau 1 Anfrage ohne Cookies (euck nicht gesendet), Datei gespeichert',
-                          m['start'] == 1 and not m['start_cookies'] and m['page'] == 0 and m['downloads'] == 1, m)
+                    check('3 a.eu.org → b.eu.org: gilt als fremd (PSL im Inhaltsskript, wie der Hintergrund) – „Mit deiner Anmeldung speichern“ nicht angeboten',
+                          'Im Browser herunterladen' in names and not any('Anmeldung' in x or x == 'Hier speichern' for x in names) and not m['bridge'], [names, m['bridge']])
+                    check('3 a.eu.org → b.eu.org, „Im Browser“: ohne Cookies (euck nicht gesendet), genau eine Datei',
+                          m['start'] >= 1 and not m['start_cookies'] and m['page'] == 0 and m['downloads'] == 1, m)
 
                 # 4 Sitzungswunsch abgelehnt (Player im iframe A unter fremder Hauptseite B)
                 v = HCA + 'videos/%s.mp4' % nid('h1c-ifr')

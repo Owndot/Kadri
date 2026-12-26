@@ -49,7 +49,7 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""]);'
+ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);'
 OFFER = 'DASH-Stream mit Helper herunterladen …'
 check('Gegenprobe vorbereitet: genau die beiden Auflösungen ersetzt', PAGE.count("n++), mpdBase).href") == 1 and PAGE.count("0), mpdBase).href") == 1 and OLD.count('new URL(MPD, location.href)).href') == 2 and 'mpdBase).href' not in OLD.replace("new URL('x', mpdBase).href", ''))
 helper = ChannelHelper()
@@ -121,7 +121,7 @@ with sync_playwright() as p:
           sw.evaluate('async () => !((await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []).length'))
     # Einige Sekunden später ist der Beleg am Video da (P0-A eng geöffnet): Angebot → Qualität → Rückfrage → genau eine Datei
     head = lambda: pg.evaluate(js('const h = r.querySelector(".dlm .dlh"); return h ? h.textContent : "";')) or ''
-    tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => x.firstChild.textContent.indexOf("' + t + '") === 0); if (b) b.click(); return !!b;'))
+    tap = lambda t: pg.evaluate(js('const b = Array.from(r.querySelectorAll(".dlm .dli")).find((x) => (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent).indexOf("' + t + '") === 0); if (b) b.click(); return !!b;'))
     close(); wait(lambda: pg.evaluate('() => document.getElementById("v").currentTime') > 8, 20); it = [x[0] for x in menu()]
     check('Später: DASH-Angebot', OFFER in it, it)
     tap(OFFER); wait(lambda: head() == 'DASH-Stream speichern', 15); it = pg.evaluate(js(ITEMS))

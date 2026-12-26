@@ -4,7 +4,8 @@
     function openMenu(head, items, keepScroll, back) {
       const focused = root.activeElement;
       const keyboard = focused && wrap.contains(focused) && focused.matches(':focus-visible');
-      const previousLabel = keyboard && menu.contains(focused) && focused.firstChild && focused.firstChild.textContent;
+      const named = (b) => b.getAttribute('aria-label') || (b.firstChild && b.firstChild.textContent);
+      const previousLabel = keyboard && menu.contains(focused) && named(focused);
       if (!menuOpen()) menuTrigger = focused && focused.closest('.vchrome') ? focused : null;
       const old = keepScroll && menu.classList.contains('on') ? menu.querySelector('.vmlist') : null;
       const oldTop = old ? old.scrollTop : 0;
@@ -17,23 +18,23 @@
         menu.append(h('div', { class: 'vmh' + (back ? ' bk' : '') }, bk, head || ''));   // (h übersetzt die Texte)
       }
       menu.append(list);
-      const view = dlTidy(items);   // (nur das Download-Menü hat Einträge mit more, src/080)
-      if (old && old.classList.contains('all')) list.classList.add('all');
-      view.items.forEach((it, i) => {
-        if (view.rest && i === view.top) {
-          const m = h('button', { class: 'vmi stack dlmore', role: 'menuitem', 'aria-expanded': 'false' }, DL_MORE.label, h('small', null, DL_MORE.sub(view.items.slice(view.top))));
-          m.addEventListener('click', (e) => { stop(e); list.classList.add('all'); edges(); if (e.detail === 0) m.nextElementSibling.focus(); });
-          list.append(m);
-        }
-        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : '') + (it.stack ? ' stack' : '') + (view.rest && i >= view.top ? ' more' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
+      const hit = (b, it) => b.addEventListener('click', (e) => {
+        stop(e);
+        if (it.trusted && !e.isTrusted) return;
+        regainFs();
+        if (!it.stay) closeMenu();
+        it.fn();
+      });
+      if (items.head) {
+        // Speichern (src/096): „Mehr“ bleibt bei einer Aktualisierung offen; die Zurück-Taste führt daraus zur ersten Ansicht
+        const step = (on) => { st.menuBack = on ? () => { view.back(true); } : null; };
+        const view = dlSheet(items, items.head, { cls: 'vmi', hit: hit, more: !!(old && old.querySelector('.dls.m')), moved: (on) => { step(on); list.scrollTop = 0; edges(); } });
+        if (view.classList.contains('m')) step(true);
+        list.append(view);
+      } else items.forEach((it) => {
+        const b = h('button', { class: 'vmi' + (it.cur ? ' cur' : '') + (it.stack ? ' stack' : ''), role: 'menuitemradio', 'aria-checked': it.cur ? 'true' : 'false' },
           String(it.label), it.sub ? h('small', null, String(it.sub)) : null);
-        b.addEventListener('click', (e) => {
-          stop(e);
-          if (it.trusted && !e.isTrusted) return;
-          regainFs();
-          if (!it.stay) closeMenu();
-          it.fn();
-        });
+        hit(b, it);
         list.append(b);
       });
       wrap.classList.add('menu');
@@ -46,8 +47,8 @@
       if (oldTop) list.scrollTop = oldTop;
       if (keyboard) {
         // Bei Live-Aktualisierungen und geänderten Einstellungen möglichst auf derselben Zeile bleiben.
-        const same = previousLabel && Array.from(list.children).find(b => b.firstChild.textContent === previousLabel);
-        const target = same || list.querySelector('.cur') || list.firstElementChild;
+        const all = Array.from(list.querySelectorAll('button:not(:disabled)')).filter((b) => b.getClientRects().length);
+        const target = (previousLabel && all.find((b) => named(b) === previousLabel)) || list.querySelector('.cur') || all[0];
         if (target) target.focus();
       }
       requestAnimationFrame(edges);

@@ -115,7 +115,7 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""]);'
+ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);'
 BLOCKED = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 BLOCKED_NOPLAN = 'DASH-Stream erkannt – nicht speicherbar'
 OFFER = 'DASH-Stream mit Helper herunterladen …'
@@ -162,7 +162,7 @@ with sync_playwright() as p:
         pg.evaluate(js('r.querySelector(".pill.on button[aria-label=\\"Im Videoplayer öffnen\\"]").click(); return true;'))
         pg.wait_for_function(js('return !!r.querySelector("button[aria-label^=Herunterladen]");'))
         pg.evaluate(js('r.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", {bubbles: true})); return true;'))
-        return pg.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent);')) or []
+        return pg.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or []
 
     journal = lambda: sw.evaluate('async () => (await chrome.storage.local.get("kadri-dl-jobs"))["kadri-dl-jobs"] || []')
     old_files, old_jobs, old_hits = helper.cmd('dl-files'), journal(), len(helper_hits())

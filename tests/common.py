@@ -366,11 +366,11 @@ def settings(pg):
     """Einstellungen öffnen und die Einträge liefern: [(Name, Wert)]"""
     pg.evaluate('() => { const r = %s; r.querySelector(".vp").classList.add("ctl"); if (r.querySelector(".vmenu.on")) { r.querySelector(".vmenu").classList.remove("on"); r.querySelector(".vp").classList.remove("menu"); } r.querySelector("button[aria-label=Mehr]").click(); }' % R)
     time.sleep(0.35)
-    pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === "Einstellungen").click()' % R)
+    pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === "Einstellungen").click()' % R)
     time.sleep(0.35)
-    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [b.firstChild.textContent, b.querySelector("small") ? b.querySelector("small").textContent : ""])' % R)
+    return pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")])' % R)
 def pick(pg, label):
-    return pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => b.firstChild.textContent === l); if (b) b.click(); return !!b; }' % R, label)
+    return pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, label)
 def player_diag(pg, path=None):
     """Redigierter Zustand des eigenen Players für Fehlermeldungen: keine Adressen, Cookies oder Serverantworten.
     path: erwarteter Pfad der Quelle – ausgegeben wird nur, ob currentSrc dazu passt (Boolean)."""
@@ -378,7 +378,7 @@ def player_diag(pg, path=None):
       let match = null; if (v && p) { try { match = v.currentSrc !== "" && new URL(v.currentSrc).pathname === p; } catch (e) { match = false; } }
       return { readyState: v ? v.readyState : null, paused: v ? v.paused : null, ended: v ? v.ended : null,
         error: v && v.error ? v.error.code : null, srcObject: !!(v && v.srcObject), sourceMatch: match,
-        bridge: !!r.querySelector(".vbridge"), menu: Array.from(r.querySelectorAll(".vmenu.on .vmi")).map((x) => x.firstChild.textContent),
+        bridge: !!r.querySelector(".vbridge"), menu: Array.from(r.querySelectorAll(".vmenu.on .vmi")).map((x) => (x.getAttribute("aria-label") || (x.querySelector("span > span") || x.firstChild).textContent)),
         hdl: b ? (b.dataset.hdl || "none") : null, hdlGen: b ? Number(b.dataset.hdlGen || 0) : null }; }''' % R, path)
     d['bridgeEndedAtOpen'] = LAST_OPEN.get('bridge_ended')
     return d

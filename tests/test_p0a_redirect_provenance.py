@@ -27,7 +27,7 @@ SOURCE = SOURCE[:SOURCE.rindex('})();')] + '''
     confirmFrame: () => root.querySelector('[role="menuitem"]')?.click(),
     focusApp: () => {
       root.querySelector('[aria-label="Mehr"], [aria-label="More"]').click();
-      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes(b.firstChild.textContent));
+      const item = [...root.querySelectorAll('.vmi')].find(b => ['In App öffnen','Open in app'].includes((b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent)));
       item.focus();
       return root.activeElement === item;
     },
@@ -307,7 +307,7 @@ def scenarios(page):
     frame.evaluate("setVideo('/clip.mp4')")
     frame.wait_for_function('v.readyState >= 2')
     outcome = frame.evaluate('''() => {
-      const entry = k.actions(v).find(it => it.label === 'Im Browser öffnen');
+      const entry = k.actions(v).find(it => it.slot === 'open');
       if (!entry) throw Error('Relay-Auswahl fehlt');
       mark('/clip.mp4');
       evict();
@@ -324,7 +324,7 @@ def scenarios(page):
     frame.evaluate("setVideo('/clip.mp4')")
     frame.wait_for_function('v.readyState >= 2')
     outcome = frame.evaluate('''() => {
-      const entry = k.actions(v).find(it => it.label === 'Im Browser öffnen');
+      const entry = k.actions(v).find(it => it.slot === 'open');
       const reply = k.framePick(entry);
       if (reply.ext) window.open(reply.ext.u);
       else k.confirmFrame();

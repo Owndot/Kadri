@@ -27,7 +27,7 @@ with sync_playwright() as p:
     try: pg.wait_for_function('() => !Array.from(%s.querySelectorAll(".vmenu.on .vmi")).some(b => /Suche Untertitel/.test(b.textContent))' % R, timeout=12000)
     except Exception: pass
     time.sleep(0.3)
-    m = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent)' % R)
+    m = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
     check('Seite im eigenen Netz: deren Untertitel lädt Kadri trotzdem (Ausnahme nur für diese Adresse)', 'English' in m, m)
     ctx.close()
 shutdown()

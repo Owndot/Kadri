@@ -27,7 +27,7 @@ function setup(kind = 'mp4', env = {}) {
     probeReply: (o) => o.onload({ status: o.anonymous ? 403 : 206 }),
     stored: [], bsAfterHelper: (u, on, ids) => { ctx.stored.push({ u, on, ids }); return true; }, bsInstead: () => false,
     // Endadresse nach den Weiterleitungen (src/095 bsLocate); ohne env.end keine Weiterleitung
-    ends: [], bsJob: null, bsCan: () => true, bsSettle: () => {}, bsEndKnown: () => false, bsEndRemember: (u, yes) => { ctx.ends.push([u, yes]); },
+    ends: [], bsJob: null, bsCan: () => true, bfCan: () => false, browserGet: (u) => { ctx.gets.push(u); }, gets: [], bsSettle: () => {}, bsEndKnown: () => false, bsEndRemember: (u, yes) => { ctx.ends.push([u, yes]); },
     bsLocate: async (u) => { if (env.end === 'weg') throw Object.assign(new Error('x'), { bs: 'Netz' }); return { at: env.end || u, kind: { ext: env.ext || 'mp4' } }; },
     // Browser-Vergleich: zulässiger Referer und Sitzungsregel wie im Inhaltsskript (synthetisch)
     mediaReferrer: () => (env.ref === undefined ? 'https://private.invalid/page' : env.ref),
@@ -46,8 +46,10 @@ function setup(kind = 'mp4', env = {}) {
   const linkContext = links.slice(links.indexOf('  function pageLinkAllowed('), links.indexOf('  // Link mit Titel teilen'));
   // H1-Vertragsabschluss: echte ownSite-Funktion aus src/070 (nutzt die obige baseDomain/location des Modells)
   const ext = read('src/070-extern-ytdlnis.js'), own = ext.slice(ext.indexOf('  function ownSite('), ext.indexOf('  function needsResolve('));
-  vm.runInContext(own + '\n' + read('src/045-media-source.js') + '\n' + read('src/080-helper-app.js').split('  // Einen früher gespeicherten')[0] + '\n' + read('src/105-download-knopf.js') + '\n' + linkContext +
-    '\nglobalThis.api={pageDlStartMp4,pageDlPlan,onPageDownload,hdlDiagUpdate,hdlDiagText,diags:hdlDiags};', ctx);
+  // echter Eintrag „Im Browser“ aus src/095 (dlWebItem); Laden und Übergeben sind hier Attrappen
+  const save = read('src/095-browser-speichern.js'), web = save.slice(save.indexOf('  const dlWebItem = '), save.indexOf('  // Kennung des abgewiesenen Helfer-Auftrags')) + '\n';
+  vm.runInContext(own + '\n' + read('src/045-media-source.js') + '\n' + read('src/080-helper-app.js').split('  // Einen früher gespeicherten')[0] + '\n' + web + read('src/096-speichern-blatt.js') + '\n' + read('src/105-download-knopf.js') + '\n' + linkContext +
+    '\nglobalThis.api={pageDlStartMp4,pageDlPlan,onPageDownload,hdlDiagUpdate,hdlDiagText,diags:hdlDiags};globalThis.arrange=dlArrange;globalThis.seen=dlSeen;', ctx);
   const anon = read('src/280-diagnose.js');
   vm.runInContext(anon.slice(anon.indexOf('  function anonScrub'), anon.indexOf('  function diagAnon')) + '\nglobalThis.scrub=anonScrub;', ctx);
   return { ctx, api: ctx.api, opt, url, timers, requests, probes, source };
@@ -339,42 +341,48 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   const hlsD = { ctx: {}, sourceId: 's4', revision: 1, state: 'attemptable', role: 'master', identity: 'declared', loaded: false };
   let t = btn([mp4d], []);
   await t.api.onPageDownload();
-  check('single claimed adapter MP4: no immediate start, menu with "laut Seite"', !t.requests.some((r) => r.op === 'start') && t.menus.length === 1 &&
-    t.menus[0].length === 1 && /laut Seite, Länge\/Inhalt ungeprüft/.test(t.menus[0][0].sub));
+  check('single claimed adapter MP4: no immediate start, says "laut Seite, nicht geprüft"', !t.requests.some((r) => r.op === 'start') && t.menus.length === 1 &&
+    t.menus[0].length === 1 && t.menus[0][0].sub === 'mit der Helfer-App · laut Seite, nicht geprüft');
   t = btn([mp4p], []);
   await t.api.onPageDownload();
   check('single actually loaded MP4: selection first, no immediate start', !t.requests.some((r) => r.op === 'start') && t.menus.length === 1 &&
-    t.menus[0].length === 1 && t.menus[0][0].label === 'Mit Helper herunterladen' && /^MP4 · 360p · direkt in die Helfer-App · kein neuer Tab/.test(t.menus[0][0].sub));
+    t.menus[0].length === 1 && t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][0].sub === 'mit der Helfer-App' && t.menus[0][0].q === 360 && !t.menus[0][0].named);
   await t.menus[0][0].fn();
   check('… helper download starts only after tapping the entry', t.requests.filter((r) => r.op === 'start').length === 1);
   t = btn([], [hlsL]);
   await t.api.onPageDownload();
   check('single stream: selection first, no plan request by the tap alone', t.menus.length === 1 && t.menus[0].length === 1 &&
-    t.menus[0][0].label === 'Stream mit Helper herunterladen …' && /als MP4 · Qualität und Ton wählen/.test(t.menus[0][0].sub) && !t.requests.some((r) => r.op === 'plan-menu' || r.op === 'hlsplan'));
+    t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Stream mit Helper herunterladen …' && t.menus[0][0].sub === 'mit der Helfer-App · Qualität wählbar' && !t.menus[0][0].q && !t.requests.some((r) => r.op === 'plan-menu' || r.op === 'hlsplan'));
   t = btn([mp4d], [hlsL]);
   await t.api.onPageDownload();
-  check('loaded stream ranks before a claimed MP4 and says so', t.menus.length === 1 && t.menus[0][0].label === 'Stream mit Helper herunterladen …' &&
-    /läuft gerade \(Stücke geladen\)/.test(t.menus[0][0].sub) && t.menus[0][1].label === 'Mit Helper herunterladen · 1080p' && /^MP4/.test(t.menus[0][1].sub) && !t.menus[0][0].more && t.menus[0][1].more === true);
+  check('loaded stream gets the button, a claimed MP4 only a row among the other files, without any claim to be this video', t.menus.length === 1 && t.menus[0].length === 2 && !/laut Seite/.test(t.menus[0][0].sub) &&
+    t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Helper herunterladen …|file 1080p' && t.menus[0][1].sub === '');
   t = btn([mp4d], [hlsD]);
   await t.api.onPageDownload();
-  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][1].label === 'Stream mit Helper herunterladen …' && !t.menus[0].some((i) => i.more));
-  // Aufgeräumtes Menü: oben nur die laufende Datei, alle anderen hinter „Weitere Möglichkeiten …“ und unterscheidbar benannt
+  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file Stream' && /laut Seite/.test(t.menus[0][0].sub));
+  // Der Knopf nimmt die laufende Datei, alle anderen sind unterscheidbar benannte Zeilen unter „Mehr“
   const other = (id, height) => ({ ...mp4d, current: () => true, sourceId: id, height });
   t = btn([other('o1', 0), other('o2', 720), mp4p, other('o3', 720)], []);
   await t.api.onPageDownload();
-  check('running MP4 on top without suffix, other files behind "more" with quality or number, equal ones counted', t.menus[0].map((i) => i.label + (i.more ? '*' : '')).join('|') ===
-    'Mit Helper herunterladen|Mit Helper herunterladen · andere Datei 1*|Mit Helper herunterladen · 720p*|Mit Helper herunterladen · 720p (2)*', t.menus[0].map((i) => i.label));
+  check('running MP4 gets the button, other files are rows with quality or number, equal ones counted', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file Datei 2|file 720p|file 720p (2)', t.menus[0].map((i) => i.label));
   await t.menus[0][1].fn();
   check('… tapping another file starts exactly that file', t.requests.filter((r) => r.op === 'start').length === 1);
   t = btn([], [hlsL, { ...hlsD, sourceId: 's5' }]);
   await t.api.onPageDownload();
-  check('second stream: behind "more" and distinguishable', t.menus[0].map((i) => i.label + (i.more ? '*' : '')).join('|') === 'Stream mit Helper herunterladen …|Stream mit Helper herunterladen … (2)*', t.menus[0].map((i) => i.label));
+  check('second stream: a row among the other files', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Helper herunterladen …|file Stream', t.menus[0].map((i) => i.label));
   check('quality from the file name: only one unambiguous value counts, never years, IDs or parts of longer numbers',
     [['film_720p.mp4', 720], ['720.mp4', 720], ['clip-480.mp4', 480], ['Film.1080p.x264.mp4', 1080], ['1080p-und-720p.mp4', 0], ['sommer_2023.mp4', 0], ['id12345720.mp4', 0], ['a%E0%A4%A.mp4', 0], ['breite1080px.mp4', 0]]
       .every(([n, h]) => t.ctx.dlNameRes('https://cdn.example/360p/' + n + '?q=240p') === h));
   t = btn([mp4d, other('o1', 720)], []);
   await t.api.onPageDownload();
-  check('nothing proven as running: the best candidate stays on top, the rest behind "more"', !t.menus[0][0].more && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][1].more === true);
+  check('nothing proven as running: the best candidate gets the button, the rest are rows', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file 720p');
+  // Verteilung auf die Plätze des Blatts (src/096)
+  const plan = (slots) => { const a = t.ctx.arrange(slots.split(' ').map((s) => (s === '-' ? { label: s } : { slot: s, label: s }))), n = (l) => l.map((i) => i.slot || 'hinweis').join(','); return [a.go ? a.go.slot : '', a.stop ? 'stop' : '', n(a.tiles), n(a.files), n(a.ways), n(a.notes)].join(' / '); };
+  for (const [slots, want] of [['go web share open', 'go /  / web,share,open /  /  / '], ['go web share ytdl', 'go /  / web,share,ytdl /  /  / '], ['go share here', 'go /  / share /  / here / '], ['go file web share open here ytdl', 'go /  / web,share / file / open,here,ytdl / '],
+    ['- web share open', 'web /  / share,open /  /  / hinweis'], ['- ytdl share', 'ytdl /  / share /  /  / hinweis'], ['go try web share open', 'go /  / share /  / open,try / '], ['wait web share open', 'wait /  / web,share,open /  /  / '],
+    ['- stop web share open', ' / stop / web,share,open /  /  / hinweis'], ['here open share', 'here /  / share,open /  /  / '], ['-', ' /  /  /  /  / hinweis'], ['open share', ' /  / share,open /  /  / ']])
+    check('sheet places: ' + slots, plan(slots) === want, plan(slots));
+  check('quality shown by an element: usual names, landscape, portrait and cinema formats', [[1920, 1080, 1080], [1080, 1920, 1080], [1920, 800, 1080], [1280, 720, 720], [640, 480, 480], [0, 0, 0]].every(([w, h, q]) => t.ctx.seen({ videoWidth: w, videoHeight: h }) === q));
   // Alternativen am Seitenknopf: nur die nachweislich abgespielte Videodatei, nur auf ausdrücklichen Tipp
   const ext = (patch, env) => {
     const u = setup('mp4'), opened = [], saved = [];
@@ -385,15 +393,14 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     u.ctx.sameOrigin = () => true;   // Datei derselben Herkunft wie die Seite
     u.ctx.IS_ANDROID_UA = () => false;
     u.toasts = []; u.ctx.toast = (m) => u.toasts.push(m);
-    delete u.ctx.bsCan;   // ohne Erweiterung: nur die Wege der Seite
+    u.ctx.bsCan = () => false;   // ohne Erweiterung: nur die Wege der Seite
     Object.assign(u.ctx, env || {});
     return Object.assign(u, { items: u.ctx.pageDlExternal(u.ctx.active, []), opened, saved });
   };
   let x = ext();
   check('alternatives (same origin): browser download, open and share offered for the played file, nothing done before a tap',
-    x.items.map((i) => i.label).join('|') === 'Im Browser herunterladen|Im Browser öffnen|Teilen …' && !x.opened.length && !x.saved.length && !x.requests.length);
-  check('… entries say clearly: download vs. only open (new tab, no download)', /Download-Manager des Browsers/.test(x.items[0].sub) &&
-    /^nur öffnen: neuer Tab, kein Download/.test(x.items[1].sub));
+    x.items.map((i) => i.label).join('|') === 'Im Browser herunterladen|In neuem Tab öffnen|Teilen …' && !x.opened.length && !x.saved.length && !x.requests.length);
+  check('… entries say clearly: download vs. only open', x.items[0].slot === 'web' && x.items[1].slot === 'open' && x.items[1].sub === 'nur ansehen, kein Download');
   x.items[0].fn(); x.items[1].fn(); await flush();
   check('… browser actions only on their own entry', x.saved.length === 1 && x.opened.length === 1 && x.saved[0] === x.url && x.opened[0] === x.url);
   check('… browser download only claims the hand-over, not a running download', x.toasts.includes('Download an Browser übergeben') &&
@@ -402,19 +409,21 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     ['MSE/blob', { currentSrc: 'blob:https://private.invalid/1' }], ['no frame yet', { readyState: 1 }], ['media error', { error: { code: 4 } }],
     ['srcObject', { srcObject: {} }]]) {
     x = ext(patch);
-    check('alternatives: no browser file for ' + why, !x.items.some((i) => /Im Browser/.test(i.label)));
+    check('alternatives: no browser file for ' + why, !x.items.some((i) => /Im Browser|öffnen/.test(i.label)));
   }
   x = ext({}, { IS_ANDROID_UA: () => true });
-  check('alternatives on Android: no browser download even for the same origin – only "Im Browser öffnen" and share',
-    x.items.map((i) => i.label).join('|') === 'Im Browser öffnen|Teilen …');
+  check('alternatives on Android: no browser download even for the same origin – only opening and share',
+    x.items.map((i) => i.label).join('|') === 'In neuem Tab öffnen|Teilen …');
   x = ext({}, { sameOrigin: () => false });
-  check('alternatives (other server): no misleading browser download – only "Im Browser öffnen" and share',
-    x.items.map((i) => i.label).join('|') === 'Im Browser öffnen|Teilen …');
-  // Mit der Erweiterung lässt der Hintergrund den Browser laden (src/095 bfItem): auch auf Android und von anderen Servern, genau ein Eintrag
+  check('alternatives (other server): no misleading browser download – only opening and share',
+    x.items.map((i) => i.label).join('|') === 'In neuem Tab öffnen|Teilen …');
+  // Mit der Erweiterung lässt der Hintergrund den Browser laden (src/095 dlWebItem): auch auf Android und von anderen Servern, genau ein Eintrag
   for (const patch of [{ sameOrigin: () => false, IS_ANDROID_UA: () => true }, {}]) {
-    x = ext({}, { ...patch, bfCan: () => true, bfItem: (u, allowed) => ({ label: 'Im Browser herunterladen', sub: 'als Datei', allowed, fn: () => x.saved.push('datei ' + u) }) });
+    x = ext({}, { ...patch, bfCan: () => true });
     check('alternatives in the extension: one browser download entry, through the browser itself, only for the played source',
-      x.items.map((i) => i.label).join('|') === 'Im Browser herunterladen|Im Browser öffnen|Teilen …' && x.items[0].sub === 'als Datei' && x.items[0].allowed() === true && !x.saved.length);
+      x.items.map((i) => i.label).join('|') === 'Im Browser herunterladen|In neuem Tab öffnen|Teilen …' && x.items[0].allowed() === true && !x.ctx.gets.length);
+    x.items[0].fn();
+    check('… the tap hands exactly this file to the browser way, never to the page', x.ctx.gets.join() === x.url && !x.saved.length);
   }
   // Helfer-Download: kein neuer Tab, keine Navigation
   t = btn([mp4p], []);

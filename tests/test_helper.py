@@ -21,7 +21,7 @@ with sync_playwright() as p:
         t = m.text_content('#helper'); m.close(); return t
     def dl_menu():
         pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % R); time.sleep(0.4)
-        d = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => b.firstChild.textContent)' % R)
+        d = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
         close_menu(pg); return d
     # ---------- ohne Kopplung ----------
     open_player(pg, B + 'direct.html')
