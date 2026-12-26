@@ -703,3 +703,49 @@ Welche Dateien angeboten werden und welche Prüfungen vor dem Start gelten, ist 
 - **Schon in 1.12.36 rot, nicht angefasst:** `test_mp4` 150/151 („Hauptframe ohne Video …“) und `test_p0a_manifest_identity`, beide mit demselben Ergebnis in der Vorversion.
   `test_p0a_auth_type_probe_ext` prüft angemeldete Typproben, die es seit H2-C absichtlich nicht mehr gibt, und ist dort ebenfalls rot.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.
+
+## Zwanzigste Rückmeldung: ein Knopf statt einer Liste (1.12.38, App unverändert 1.0.24)
+
+### Ursache
+
+Auch aufgeräumt blieb das Menü eine Liste gleich aussehender Zeilen. Man musste die Wege kennen, um den richtigen zu wählen: Drei Einträge führten über den Browser, und welcher davon klappt,
+hängt vom Server ab. Welches Video gespeichert wird, stand nirgends.
+
+### Behoben
+
+Der Nutzer hat aus drei Entwürfen „ein Knopf“ gewählt, mit einem aufgeräumten „Mehr“. Das Blatt (`src/096-speichern-blatt.js`) ist für Seite, eingebettete Fenster und Player dasselbe.
+
+- **Oben das Video:** Bild, Titel, Qualität und Länge. Die Qualität ist die gezeigte oder von der Seite genannte Höhe; stammt sie nur aus dem Dateinamen, steht das dabei. Die Größe fehlt: Ohne
+  zusätzlichen Abruf ist sie nicht bekannt.
+- **Ein Knopf „Herunterladen“:** Er nimmt die Helfer-App. Ist sie nicht verbunden oder lässt der Server sie bekanntermaßen nicht zu, lädt er über den Browser. Darunter steht, welcher Weg es ist.
+- **Höchstens drei kleine Ziele:** „Im Browser“, „Teilen“ und „Mehr“. Bleibt nur ein weiterer Weg übrig, steht er selbst dort („Öffnen“), statt sich hinter „Mehr“ zu verstecken.
+- **„Mehr“ ist eine eigene Ansicht** mit Pfeil zurück und zwei Gruppen: „Andere Dateien dieser Seite – Kann ein anderes Video sein“ und „Andere Wege für dieses Video“. Pfeil und Escape
+  führen erst zur ersten Ansicht, im Player auch die Zurück-Taste. Auf der Seite schließt die Zurück-Taste wie bisher das ganze Blatt. Frischt der Player seinen Stand auf, bleibt „Mehr“ offen.
+- **Ein Browserweg statt drei:** Kadri gibt die Datei zuerst dem Download-Manager. Geht das nicht, lädt es sie selbst. Lehnt der Server erst den Aufruf des Download-Managers ab, geht es nach der
+  Rückkehr auf die Seite von selbst weiter; bei diesem Server nimmt Kadri danach gleich den zweiten Weg. Beide Wege bleiben ohne Cookies und ohne Anmeldung.
+- **Anmeldung nur ausdrücklich:** „Mit deiner Anmeldung speichern“ steht nur unter „Mehr“ im Player und nur für Dateien der eigenen Site. Kadri wählt es nie von selbst.
+
+### Grenzen, die gleich bleiben
+
+- Welche Dateien angeboten werden, die Belege und die Prüfungen vor dem Start sind unverändert, ebenso die Rückfrage bei DASH mit Titel, Länge und Qualität.
+- Ist die Datei am Knopf nicht als die laufende belegt, steht „laut Seite, nicht geprüft“ darunter. Andere Dateien bekommen nur mit Beleg den Zusatz „dasselbe Video“ oder „läuft gerade“.
+- Das Hauptfenster bekommt aus einem eingebetteten Fenster nur Texte: je Eintrag einen Platz aus einer festen Liste und im Kopf Titel (höchstens 120 Zeichen), Länge und Höhe. Keine Adresse, kein
+  Bild; deshalb fehlt das Bild dort.
+- Der Hintergrund nennt die Adresse einer vom Server abgelehnten Datei nur dem Hauptfenster, das sie selbst abgegeben hat, und nur auf derselben Herkunft. Sonst kommt wie bisher nur der Hinweis.
+- Das Bild wird nur gezeichnet und nie ausgelesen.
+
+### Nachweis
+
+- **Das Blatt selbst:** `test_menu_tidy_ext` 45/45 mit dem echten Helfer-Kern. Er prüft, was man wirklich sieht: Seite, eingebettetes Fenster, Player, Englisch, nur eine Datei, nicht gekoppelt, laufender
+  Auftrag mit „Abbrechen“ und der Browserweg, wenn der Server den Download-Manager annimmt oder ablehnt. Ein Tipp auf eine andere Datei lädt genau diese.
+- **Speichern im Browser:** `test_browser_save_ext` in allen Teilen, auch dass Kadri nach einer Ablehnung von selbst weitermacht und sich den Server merkt.
+  `test_h1c_download_contract_ext` 19/19: Bei fremder Site gibt es kein Speichern mit Anmeldung, und „Im Browser“ läuft dort ohne Cookies.
+- **Angepasst:** Prüfungen, die Einträge an der alten Beschriftung oder Anordnung erkannten (`download_diag_check` 157/157, `frame_ui_relay_check` 36/36, `test_dl_sheet` 45/45, `test_direct_dl` 87/87, `test_mp4`
+  151/151, `test_hls` 24/24, `test_h1_cookie_context_ext` 130/130, `test_dash_wrong_video` 25/25, `test_dash_proof` 19/19 und weitere). Erwartungen an Freigabe, Bindung und Anmeldung sind unverändert.
+- **Regression:** 59 Node-Prüfungen, `channel_mutation_check` 53 von 53, `channel_browser_check` 34/34, `h1_artifact_guard_check` 26/26, `test_player_touch_ext` 241/241, `test_download_forms` 53/53, `test_frame_ui` 61/61,
+  `test_player_menu_access` 18/18, `test_media_identity_ext` 48/48, neun Vorschau- und Wiedergabereihen, alle `test_dash_*`, S4a-Matrix in Auswahl (a1, a6, b1, c1, c3, e1, g1, m1, m11, s1, u1, u5). Mit der ausgelieferten Erweiterung:
+  Kanal 74/74, Download 44/44, DASH 40/40. Kein Gesamtlauf.
+- **Schon vorher rot, nicht angefasst:** `test_p0a_manifest_identity` und `test_p0a_auth_type_probe_ext` (siehe 1.12.37). Dazu je ein bis zwei Aussagen in `s3d_dash_page_e2e` und `s3d_dash_page_redirect_e2e`: Sie erwarten,
+  dass das DASH-Angebot in den ersten Sekunden noch gesperrt ist und nichts nachgeladen wird. Seit dem Bildvergleich (1.12.34) kann der Beleg früher da sein. Beide fallen auch in 1.12.37; welche
+  Aussage fällt, hängt vom Zeitpunkt ab. Speichern mit Rückfrage und genau einer Datei ist dort grün.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.
