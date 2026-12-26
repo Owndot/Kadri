@@ -874,3 +874,44 @@ Geladen nach 60 s: 12 MB vorher, 19,7 MB jetzt. Wer früh schließt, hat also me
   `test_mp4` 151/151, `test_media_compat_ext` 217/217, `test_direct_dl` 87/87, `test_hls` 24/24, Vorschau (Tempo, Ansicht, Lupe, Form) 316/316, Gesten 241/241, Menüs 52/52, Speichern im Browser (drei Teile) 57/57, DASH-Matrix (zehn Fälle) 104/104. 60 Einzelprüfungen ohne Browser.
 - **Schon vorher rot, unverändert:** eine Aussage in `test_p0a_native_hls_completeness` (29/30, auf 1.12.40 gleich) und je zwei in `s3d_dash_page_e2e` und `s3d_dash_page_redirect_e2e` (hier nicht erneut gelaufen).
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.
+
+## Vierundzwanzigste Rückmeldung: sehen, wie viel geladen ist; App „Kadri Helper“ im Design der Erweiterung (1.12.42, App 1.0.25)
+
+Zwei Wünsche: Der geladene Teil soll sichtbar sein wie bei anderen Playern. Die App „Video-Assistent Helper“ soll „Kadri Helper“ heißen und aussehen wie die Erweiterung.
+
+### Warum man den geladenen Teil nicht sah
+
+Die Leiste zeigte ihn schon, aber mit 42 % gegen 18 % Deckkraft, nur einen Abschnitt und nur bei `timeupdate`. Angehalten blieb er stehen. Bei einem Film von zwei Stunden sind 100 s Vorrat auf der Leiste schmaler als der Punkt.
+
+### Geändert (`src/160`, `130`, `120`, `220`, `210`)
+
+- **Abschnitte:** alle geladenen Bereiche vor der Stelle, 56 % gegen 20 % Deckkraft. Lücken unter 0,5 s zählen nicht. Die Farben laufen wie der Punkt von 9 px bis 9 px vor dem Ende, sonst verdeckt er am Anfang bis zu 9 px Geladenes.
+- **Zahl** rechts über der Leiste: „1:39 geladen“ ab der jetzigen Stelle, „Ganz geladen“ bis zum Ende. Beim Ziehen ausgeblendet, ohne Länge (Live) leer.
+- **Angehalten:** wächst weiter. `progress` allein reicht nicht, weil der Browser es vor dem letzten Stück meldet. Darum sieht Kadri zweimal je Sekunde nach, nur bei sichtbarer Bedienung, Pause und sichtbarer Seite.
+- **Schmale Linie** ohne Bedienung und **Lupe** (Ausschnitt) zeigen den geladenen Teil ebenso.
+- Geschrieben wird nur bei Änderung. Kein zusätzlicher Abruf: Die Anzeige liest nur `buffered`.
+- Untertitel im Querformat sitzen 6 px höher, damit sie die Zahl nicht berühren.
+
+### App 1.0.25
+
+- **Name** „Kadri Helper“, die Testapp „Kadri Helper TEST“. In der Erweiterung ersetzt der Name einheitlich „Helfer-App“, „Helper-App“ und „Helper“, deutsch und englisch.
+- **Symbol** und Farben wie in der Erweiterung, hell und dunkel. Aufbau: Kopf mit Zustand, Start/Stopp und offenen Schritten, drei Kacheln (Helligkeit, Lautstärke, Downloads), Einrichtung, verbundene Browser, Speicherort, Einstellungen.
+  Eine Kachel zeigt „Bereit“ nur, wenn die App läuft, ein Browser gekoppelt ist und die nötige Erlaubnis vorliegt.
+- **Behoben:** Die Fenster waren immer dunkel. Im hellen Design stand dort dunkler Text auf dunklem Grund.
+- **Zurücksetzen** aller Kopplungen ist jetzt ein sichtbarer Eintrag mit Rückfrage. Vorher ging es nur durch langes Drücken einer Karte.
+- **Unverändert:** Paketnamen, Berechtigungen, Kanal, Kopplung, Downloads, Schutz des Code-Fensters (`FLAG_SECURE`), Einstellungsformat, Ordner `Download/Video-Assistent`, alle Freigabesperren. Der Ordner behält seinen Namen, damit alte und neue Videos zusammenbleiben.
+- Erweiterung 1.12.42 und App 1.0.24 arbeiten weiter zusammen, das Protokoll ist dasselbe. Die neue App mit einer älteren Erweiterung wurde nicht eigens geprüft.
+
+### Nachweis
+
+- **Neu:** `test_buffer_ext anzeige` je 8/8 für MP4, fragmentiert, WebM und HLS: Abschnitt gegen `buffered` gemessen, Helligkeit am Bildschirmfoto (geladen 168, Rest 64, gespielt 255), Zahl, Wachsen im Stillstand, mehrere Abschnitte nach Sprüngen, „Ganz geladen“, kein Abruf mit Cookies.
+- **Im Test gefunden und behoben:** Angehalten blieb die Leiste ein Stück zurück (`progress` vor dem letzten Stück). Am Anfang verdeckte der Punkt den geladenen Teil.
+- **Prüfer angepasst, mit Grund:** `test_browser_save_ext` erwartet „Die Fehlermeldung der App kannst du ignorieren“, weil der Satz zur Umbenennung gehört. Sonst nur Namen in erwarteten Texten.
+- **Erweiterung gepackt:** zweimal gebaut, bytegleich. Mit dem fertigen Paket: Kennung, Kanal 74/74, Downloads 44/44, DASH 40/40.
+- **App:** Kernprüfungen grün. Oberfläche in sechs Zuständen gerendert (hell, dunkel, Englisch, große Schrift, Fenster), Code-Fenster weiter mit `FLAG_SECURE`. APK 1.0.25 gebaut, signiert, Berechtigungen und Manifest gegen die feste Liste geprüft.
+  Im Emulator (Android 14, x86_64): installiert, Dienst läuft, Kanal nur auf 127.0.0.1, sauber entfernt. Bedient: Schritte, „Mit Kadri koppeln“ und Code (Fenster mit `SECURE`), dunkles Design, Rückfrage beim Zurücksetzen, „Gespeicherte Videos“ (dort ohne Downloads-App, also der Hinweis auf den Ordner). Kein Absturz der App. Bildschirmfotos gab dieser Emulator nur schwarz aus, das Aussehen ist deshalb nur gerendert geprüft.
+- **Regression im Browser:** `test_h2c_mp4_ext` 39/39, `test_h2c_guard_ext` 41/41, `test_h2c_session_ext` 94/94, `test_h2c_hls_session_ext` 26/26, `test_h2c_webm_ext` 13/13, `test_h2c_mp4_privacy_ext` 7/7, `test_h2c_no_native_ext` 15/15, `test_mp4` 151/151, `test_media_compat_ext` 217/217,
+  `test_media_identity_ext` 48/48, `test_direct_dl` 87/87, `test_hls` 24/24, `test_buffer_ext` (Vorrat) 45/45, Vorschau (Tempo, Ansicht, Lupe, Form) 316/316, Gesten 241/241, Menüs 52/52, Speichern im Browser (drei Teile) 57/57, DASH-Matrix (zehn Fälle) 104/104. 60 Einzelprüfungen ohne Browser.
+  Ein Teil der Browser-Läufe lief vor der letzten kleinen Änderung (Untertitel 6 px höher); sie betrifft nur deren Lage im Querformat.
+- **Schon vorher rot, unverändert:** eine Aussage in `test_p0a_native_hls_completeness` (29/30) und je zwei in `s3d_dash_page_e2e` und `s3d_dash_page_redirect_e2e` (hier nicht erneut gelaufen). In der App `run_download_lifecycle.sh` und `check_lifecycle_android_api.sh`: veraltete Dateilisten, auf dem Stand davor mit denselben Fehlern.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.
