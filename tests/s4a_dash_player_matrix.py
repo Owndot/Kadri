@@ -510,6 +510,7 @@ with sync_playwright() as p:
             opts = rows(); many = sid in ('m7', 'm8', 'm10', 'm11')   # zehn Tonspuren: zweiter Schritt
             check('[%s] Auswahl der Qualität: Optionen mit Format' % sid, head() == 'Qualität wählen' and opts and all(re.match(r'(\d+p|\d+ × \d+)$', x[0]) for x in opts)
                   and all(x[1].endswith('VP9 + Opus (WebM)' if sid in WEBM else 'H.264 + AAC (MP4)') and ('Ton: ' in x[1]) != many for x in opts), [head(), opts])
+            check('[%s] Kein Hinweis von eben schimmert hinter der Auswahl durch' % sid, not pg.evaluate(js('return !!r.querySelector(".toast.on");')))
             tap(opts[0][0] if opts else '-')
             if many:
                 wait(lambda: head() == 'Ton wählen', 8); snd = rows(); r['ton'] = snd

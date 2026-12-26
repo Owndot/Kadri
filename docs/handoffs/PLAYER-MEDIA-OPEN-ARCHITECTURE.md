@@ -796,6 +796,7 @@ Vorweg: Der DASH-Download mit 1.12.36 und App 1.0.24 ist auf dem Handy des Nutze
 - **Grenze:** Die Reihenfolge im Seitenmenü ist kein Beleg für die Reihenfolge im Manifest. Darum steht „laut Seite“ und die Nummer der Spur dabei, auch in der Rückfrage. Widerspricht die nachweislich laufende Spur dem
   gewählten Eintrag der Seite, verwirft Kadri alle Namen der Seite.
 - **Qualität:** übliche Namen auch im Kinoformat (1920 × 800 ist 1080p, 1280 × 530 ist 720p), Pixel und höchstens zu erwartende Größe darunter.
+- **Hinweis hinter der Auswahl:** Der Hinweis „Helfer-App prüft den Stream …“ schimmerte als dunkler Fleck durch. Er geht jetzt vor jedem Blatt aus, nicht nur vor dem ersten.
 - **Unverändert:** Sperre, Beleg, Rückfrage „Video speichern?“ und das, was an die App geht. Die Namen dienen nur der Anzeige.
 - **Regler** (`src/140`, `src/240`): höchstens eine Anpassung je Bild. Die Füllung wird nur verschoben. Text, Symbol und Klasse ändern sich nur bei Bedarf, vorgelesen wird der Endwert. Beim Loslassen gilt die letzte Fingerstelle.
   Der Regler hat mattes Glas statt des Lupen-Effekts. Die Pause zwischen zwei Nachrichten an die App ist 4 ms, weiter ist nur eine zugleich unterwegs.

@@ -692,7 +692,7 @@
     const box = h('div', { class: 'dlm', role: 'menu', 'aria-label': tr(title) });
     box.appendChild(h('div', { class: 'dlg', 'aria-hidden': 'true' }));   // Griff (nur Anzeige)
     if (!items.head) box.appendChild(h('div', { class: 'dlh' }, tr(title)));
-    else if (toastEl) toastEl.classList.remove('on');   // ein Hinweis von eben läge unlesbar als dunkler Fleck hinter dem Glas; den Stand zeigt das Blatt
+    if (toastEl) toastEl.classList.remove('on');   // ein Hinweis von eben läge unlesbar als dunkler Fleck hinter dem Glas; den Stand zeigt das Blatt
     const list = h('div', { class: 'dll' });   // nur die Liste scrollt; Titel und „Schließen“ bleiben stehen
     box.appendChild(list);
     let used = false;   // genau eine Aktion je Blatt
