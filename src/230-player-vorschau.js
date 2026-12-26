@@ -261,10 +261,10 @@
     const pk = { src: null, of: null, no: false, v: null, view: null, views: 0, jobs: new Map(), ready: [], now: '', at: new Map(), want: -1, moved: 0, last: 0, busy: false,
       tm: 0, feed: 0, idle: 0, tries: 0, miss: 0, got: 0, grid: null, gridN: 0, spent: 0, took: 0, ended: 0, side: null, sideFor: '', sideSrc: '', hold: null, holdTm: 0,
       vel: 0, wantAt: 0, size: 0, small: null, smallFor: '', smallBad: [], code: null, codeBad: 0 };
-    const netInfo = () => {
-      try { const c = navigator.connection; if (c) return { save: !!c.saveData, slow: /2g$/.test(c.effectiveType || ''), wifi: c.type === 'wifi' || c.type === 'ethernet' }; } catch (e) {}
-      return { save: false, slow: false, wifi: false };
-    };
+    function netInfo() {
+      try { const c = navigator.connection; if (c) return { save: !!c.saveData, slow: /2g$/.test(c.effectiveType || ''), wifi: c.type === 'wifi' || c.type === 'ethernet', cell: c.type === 'cellular' }; } catch (e) {}
+      return { save: false, slow: false, wifi: false, cell: false };
+    }
     function viewClose() {
       clearTimeout(pk.tm);
       if (pk.code) pk.code.close();
@@ -631,14 +631,32 @@
       else { ease.old = { maxBufferLength: w.config.maxBufferLength, maxMaxBufferLength: w.config.maxMaxBufferLength }; w.config.maxBufferLength = w.config.maxMaxBufferLength = MP4C.ease; }
     }
     st.cleanup.push(easeOff);
+    // Der große Filmvorrat (src/170 ctlRoom) wartet höchstens 8 s auf den ersten Vorrat an Bildern
+    st.picsFirst = () => {
+      if (CONFIG.seekPreview !== 'thumb' || !pk.src || pk.got >= FIRST || pk.grid && !pk.grid.length || document.hidden || netInfo().save || thin.at) return false;
+      if (!pk.firstAt) pk.firstAt = performance.now();
+      return performance.now() - pk.firstAt < 8000;
+    };
+    // Ist der Vorrat des Films beim Abspielen (nicht nach einem Sprung) schon einmal fast ausgegangen, gehört die Leitung für eine Minute
+    // zuerst dem Film: Bilder im Hintergrund erst wieder ab 15 s Vorrat. Bilder unter dem Finger bleiben davon unberührt.
+    const thin = { t: -1, had: false, at: 0 };
+    function lineThin(own, ahead) {
+      const t = vid.currentTime, now = performance.now();
+      if (!own || st.bridge || vid.paused || Math.abs(t - thin.t) > 2) thin.had = false;
+      else if (ahead >= 5) thin.had = true;
+      else if (thin.had && ahead < 2) { thin.had = false; thin.at = now; }
+      thin.t = t;
+      return !!thin.at && now - thin.at < 60000;
+    }
     function idleStart() { clearTimeout(pk.idle); pk.idle = setTimeout(idleRun, 300); }
     function idleRun() {
       clearTimeout(pk.idle);
       if (vp !== st || CONFIG.seekPreview !== 'thumb') return;
       const own = st.mode === 'own', n = netInfo(), m = own ? vid : orig, ahead = m.readyState >= 2 ? aheadOf(m) : 0;
+      const scarce = lineThin(own, ahead);
       let ms = 700;
       if (!prev.classList.contains('on') && !document.hidden && ahead >= 2.5 && smallOpen()) { pk.idle = setTimeout(idleRun, 120); return; }   // (erst das zweite Video, dann seine Bilder)
-      if (pk.src && ahead >= 5) easeOn();
+      if (pk.src && ahead >= 5 && !scarce) easeOn();
       if (ease.on && (ahead < 2 || pk.got >= FIRST || ease.on !== (st.ctl || st.hls) || document.hidden)) easeOff();
       // Die eigene Kopie holt seit über 3 s auf, zu sehen ist so lange das Bild der Seite: die Leitung ist knapp. Dann schon ein Vorrat aus
       // der kleinen Fassung (höchstens zwei zugleich, zusammen unter 1 MB) – sonst fände das erste Spulen nichts vor.
@@ -649,7 +667,7 @@
       const spare = meager && !!pk.src && (pk.of === pk.small || !!st.hls);
       const tiny = pk.size < 4e4, least = tiny && pk.got < LEAST, brisk = tiny && pk.got > 0 && pk.took < 300;
       const quick = !!ease.on || swift() && ahead >= 15;
-      if (!n.save && !document.hidden && !prev.classList.contains('on') && pk.jobs.size < (ease.on && swift() ? 3 : quick || spare && brisk ? 2 : 1) && pk.ready.length < (quick ? 3 : 1) && (spare || ahead >= (n.slow ? 1e6 : ease.on ? 5 : least ? 2.5 : pk.got < 6 ? 6 : 10)) && peekOf()) {
+      if (!n.save && !document.hidden && !prev.classList.contains('on') && pk.jobs.size < (ease.on && swift() ? 3 : quick || spare && brisk ? 2 : 1) && pk.ready.length < (quick ? 3 : 1) && (spare || ahead >= (n.slow ? 1e6 : scarce ? 15 : ease.on ? 5 : least ? 2.5 : pk.got < 6 ? 6 : 10)) && peekOf()) {
         const wait = quick || brisk && (least || spare) ? 0 : pk.took - (performance.now() - pk.ended);
         if (wait > 0) ms = wait;
         else {

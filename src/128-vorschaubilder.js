@@ -258,7 +258,7 @@
     // Eigener Abrufzustand über demselben Controller: Endadresse, Prüfwerte und Betriebsart stehen fest und werden nur gelesen
     reader() {
       const r = Object.create(this.c);
-      Object.assign(r, { ac: null, inflight: 0, epoch: 0, retryLeft: 2, stats: { requests: 0, read: 0, retries: 0, maxInflight: 0 } });
+      Object.assign(r, { ac: null, inflight: 0, epoch: 0, retryLeft: 2, wake: null, stats: { requests: 0, read: 0, retries: 0, maxInflight: 0 } });
       r.halt = () => { r.epoch++; try { if (r.ac) r.ac.abort(); } catch (e) {} };
       return r;
     }

@@ -294,6 +294,7 @@
     'Server liefert die Datei nur komprimiert': 'The server only sends the file compressed',
     'Die Videoquelle hat sich geändert. Bitte öffne das Video erneut.': 'The video source changed. Please reopen the video.',
     'Das Video wurde von der Seite entfernt.': 'The page removed this video.',
+    'Keine Verbindung. Das Video geht von selbst weiter.': 'No connection. The video will continue by itself.',
     'Zu wenig Speicher auf dem Handy': 'Not enough storage on the phone',
     'Helfer-App: Speicherzugriff fehlt – in der App erlauben': 'Helper app: storage access missing – allow it in the app',
     'Speichern auf dem Handy fehlgeschlagen': 'Saving on the phone failed',

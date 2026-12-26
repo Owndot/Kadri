@@ -194,15 +194,16 @@ def case(ctx, name, net, sw):
         pg.close(); NET[0] = 'gut'
 
 
-srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv); srv.daemon_threads = True
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-with sync_playwright() as p:
-    ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
-                                       '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN))])
-    for net in ('gut', 'schlecht', 'mies'):
-        for name in ('mp4', 'frag', 'webm', 'hls', 'cap', 'direkt', 'cap+', 'direkt+'):
-            if (not ONLY and net != 'mies') or '%s:%s' % (name, net) in ONLY:
-                try: case(ctx, name, net, sw)
-                except Exception as e: check('%s/%s Ablauf' % (name, net), False, str(e).split('\n')[0][:200])
-    ctx.close()
-done()
+if __name__ == '__main__':   # (Film und Server nutzt auch tests/test_buffer_ext.py)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv); srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        ctx, sw, _ = launch(p, extra_args=['--host-resolver-rules=MAP *.kadri-a.test 127.0.0.1,MAP *.kadri-b.test 127.0.0.1', '--no-proxy-server',
+                                           '--unsafely-treat-insecure-origin-as-secure=' + ','.join((SITE, CDN))])
+        for net in ('gut', 'schlecht', 'mies'):
+            for name in ('mp4', 'frag', 'webm', 'hls', 'cap', 'direkt', 'cap+', 'direkt+'):
+                if (not ONLY and net != 'mies') or '%s:%s' % (name, net) in ONLY:
+                    try: case(ctx, name, net, sw)
+                    except Exception as e: check('%s/%s Ablauf' % (name, net), False, str(e).split('\n')[0][:200])
+        ctx.close()
+    done()

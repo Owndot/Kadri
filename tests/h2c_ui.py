@@ -118,7 +118,7 @@ def functions(pg, k0, ref=None):
         for label, fracs in (('vor', (0.9, 0.85, 0.8, 0.7, 0.6)), ('zurück', (0.05, 0.1, 0.15, 0.2, 0.3))):
             m = kadri(pg).get('main') or {}
             frac = next((x for x in fracs if (lambda p: p and not buffered_at(m, p['target']) and not buffered_at(m, p['target'] + 1.0))(seek_plan(pg, x, dur))), fracs[0])
-            sc = seek_check(pg, frac, dur, tc=(ref or {}).get('tc', False), label=label)
+            sc = seek_check(pg, frac, dur, tc=(ref or {}).get('tc', False), label=label, kept=label == 'zurück')
             dt, b = wait_play(pg, time.time() + 12, near=sc.get('soll'))
             sc['laeuft'] = dt is not None
             sc['bufBefore'] = m.get('buf')
@@ -239,11 +239,12 @@ def seek_plan(pg, frac, dur):
     return dict(x=x, y=y, target=round(target, 3), width=round(w, 1))
 
 
-def seek_check(pg, frac, dur, tc=False, fps=25.0, tol=0.5, label='Sprung'):
+def seek_check(pg, frac, dur, tc=False, fps=25.0, tol=0.5, label='Sprung', kept=False):
     """Sprung über die Positionsleiste an frac der Länge. Soll vorab berechnet; Ist = erstes gezeigtes Bild nach dem Sprung.
     Ergebnis: dict mit soll, bild (Zeitmarke bzw. Präsentationszeit), abweichung, vorher gepuffert, Urteil:
       'ok' | 'FAIL' (Bild klar gelesen, liegt daneben – Playerfehler) | 'INVALID' (kein Bild/keine Zeitmarke lesbar oder
-      Ziel war schon gepuffert – Messung trägt nicht; schwacher Prüfer ≠ Playerfehler)."""
+      Ziel war schon gepuffert – Messung trägt nicht; schwacher Prüfer ≠ Playerfehler).
+    kept: Das Ziel darf noch gepuffert sein (seit 1.12.41 behält Kadri schon Geladenes) – das gezeigte Bild muss trotzdem stimmen."""
     plan = seek_plan(pg, frac, dur)
     if not plan:
         return dict(label=label, verdict='INVALID', why='Regler/Referenzdauer fehlt')
@@ -268,7 +269,7 @@ def seek_check(pg, frac, dur, tc=False, fps=25.0, tol=0.5, label='Sprung'):
     if tc and f.get('n') is not None:
         out['zeitmarkeVsPraesentation'] = round(ist - f['mt'], 3)
     slack = tol + max(0.0, f.get('lag') or 0)   # verstrichene Wiedergabezeit zwischen 'seeked' und gezeigtem Bild
-    if pre:
+    if pre and not kept:
         out.update(verdict='INVALID', why='Ziel war vorher gepuffert')
     elif tc and (f.get('n') is None or f['n'] <= 0 or f['n'] > 1e5):
         out.update(verdict='INVALID', why='Zeitmarke nicht lesbar')

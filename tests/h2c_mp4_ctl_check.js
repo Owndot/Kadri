@@ -37,12 +37,12 @@ class FakeURL extends URL {
 }
 FakeURL.n = 0; FakeURL.map = new Map(); FakeURL.revoked = new Set();
 
-function load(env) {
+function load(env, join) {   // join: Prüfdateien sind klein – kürzere Stücke, damit sie mitten in Abschnitten enden
   const ctx = Object.assign({ IS_KADRI: true, GECKO: false, rawFetch: null, bgMediaHook: () => null, location: { origin: 'https://site.test', href: 'https://site.test/p' },
     URL: FakeURL, TextEncoder, AbortController, performance, setTimeout, clearTimeout, setInterval, clearInterval, console, Uint8Array, DataView,
     Promise, Map, Set, Math, JSON, Error, Object, Array, String, Number, isFinite }, env || {});
   vm.createContext(ctx);
-  vm.runInContext(helpers + MOD + '\nthis.__x = {' + EXPORTS.join(',') + '};', ctx);
+  vm.runInContext(helpers + (join ? MOD.replace('join: 1 << 20', 'join: ' + join) : MOD) + '\nthis.__x = {' + EXPORTS.join(',') + '};', ctx);
   return Object.assign(ctx.__x, { ctx });
 }
 
@@ -163,7 +163,7 @@ function server(opt) {
       const body = r.body;
       let pos = 0;
       const stream = new ReadableStream({
-        pull(c) { if (r.errAfter !== undefined && pos >= r.errAfter) { c.error(new TypeError('network error')); return; } if (pos >= body.length) { c.close(); return; } const n = Math.min(16384, body.length - pos); c.enqueue(body.slice(pos, pos + n)); pos += n; S.sent += n; },
+        async pull(c) { if (r.drip && pos) { await Promise.race([r.drip(pos), new Promise((z) => init.signal && init.signal.addEventListener('abort', z))]); if (init.signal && init.signal.aborted) { const e = Error('aborted'); e.name = 'AbortError'; c.error(e); return; } } if (r.errAfter !== undefined && pos >= r.errAfter) { c.error(new TypeError('network error')); return; } if (pos >= body.length) { c.close(); return; } const n = Math.min(16384, body.length - pos); c.enqueue(body.slice(pos, pos + n)); pos += n; S.sent += n; },
         cancel() { S.cancelled = (S.cancelled || 0) + 1; },
       }, { highWaterMark: 0 });
       const hd = new Map(Object.entries(r.hd).map(([k, v]) => [k.toLowerCase(), v]));
@@ -182,12 +182,12 @@ async function until(fn, ms) { const t = Date.now() + (ms || 4000); while (Date.
 // ---------- Ablauf ----------
 async function openWith(file, opt) {
   const S = server(Object.assign({ data: file }, opt || {}));
-  const M = load({ rawFetch: S.fetch, MediaSource: FakeMS });
+  const M = load({ rawFetch: S.fetch, MediaSource: FakeMS }, opt && opt.join);
   const v = new FakeVideo(), ev = { ready: 0, fail: null, types: [], modes: [] };
   const url = (opt && opt.url) || 'https://site.test/v.mp4';
   let ok = true;
   const c = new M.Mp4Ctl(v, url, { allowed: (x) => ok && /^https:\/\//.test(x), onReady: () => ev.ready++, onFail: (why, kind) => { ev.fail = { why, kind }; }, noteType: (k) => ev.types.push(k),
-    anonOnly: !!(opt && opt.anonOnly), onMode: (fin, cred) => ev.modes.push([fin, cred]), session: (opt && opt.session) || undefined });
+    room: opt && opt.room, patience: opt && opt.patience, anonOnly: !!(opt && opt.anonOnly), onMode: (fin, cred) => ev.modes.push([fin, cred]), session: (opt && opt.session) || undefined });
   c.open();
   return { S, M, v, ev, c, deny: () => { ok = false; } };
 }
@@ -566,6 +566,117 @@ async function main() {
     const rg = per.S.log.slice(2).map((x) => x.range);
     check('N17b dauerhafter Abbruch im Körper: abgelehnt (transient, „Verbindung abgebrochen“) nach genau 3 Versuchen desselben Bereichs',
       per.ev.fail && per.ev.fail.kind === 'transient' && /Verbindung abgebrochen/.test(per.ev.fail.why) && rg.length === 3 && rg.every((x) => x === rg[0]), { fail: per.ev.fail, rg });
+  }
+  // ---------- V: Vorrat und Netzaussetzer ----------
+  {
+    const span = (r) => /=(\d+)-(\d+)/.exec(r).slice(1).map(Number), end = (t) => { const b = t.v.buffered; return b.length ? b.end(b.length - 1) : 0; };
+    for (const [k, f] of Object.entries(files)) {
+      // V1 großer Vorrat: Ziel des Players gilt, nichts doppelt gelesen, weiter ein Abruf nach dem anderen
+      const t = await openWith(f, { join: 150000, room: () => ({ ahead: 38, behind: 30 }) });
+      await until(() => end(t) >= 38 || t.ev.fail, 5000);
+      await sleep(60);
+      const R = t.S.log.map((r) => span(r.range)), got = R.reduce((a, r) => a + r[1] - r[0] + 1, 0);
+      check('V1 ' + k + ': Vorrat nach Vorgabe des Players (≥ 38 s, ≤ 38 + 4), höchstens ein Abruf gleichzeitig, kein Bereich über 2 MiB',
+        !t.ev.fail && end(t) >= 38 && end(t) <= 42 && t.S.maxInflight === 1 && R.every((r) => r[1] - r[0] < 2 << 20), { end: end(t), fail: t.ev.fail, max: t.S.maxInflight });
+      check('V1 ' + k + ': größere Stücke lesen nichts doppelt (gelesen ≤ Datei + Kopfsuche)', got <= f.length + 65536 * 2 + 8192 * 4, { got, file: f.length, R });
+      t.c.close();
+      // dieselben Bytes am SourceBuffer wie ohne Vorgabe: größere Abrufe ändern nichts am Inhalt
+      const a = await openWith(f, { join: 150000, room: () => ({ ahead: 38, behind: 30 }) }), b = await openWith(f);
+      await until(() => end(a) >= 38 && end(b) >= 22, 5000);
+      const A = a.v.ms.sb.appends, B = b.v.ms.sb.appends;
+      check('V2 ' + k + ': angehängte Daten bytegleich mit dem Weg ohne Vorgabe', B.length > 5 && B.every((x, i) => A[i] && Buffer.compare(Buffer.from(x), Buffer.from(A[i])) === 0), { a: A.length, b: B.length });
+      a.c.close(); b.c.close();
+    }
+    // V3 weit auseinander liegende Teile (Bild und Ton getrennt): kein Weiterlesen auf Verdacht
+    const far = await openWith(V, { room: () => ({ ahead: 38, behind: 30 }) });
+    await until(() => far.v.buffered.length && end(far) >= 20, 4000); far.c.pause(true); await sleep(60); far.c.pause(false);
+    far.c.epoch++; far.c.hold = true; await sleep(60);
+    far.c.near = null; far.c.speed = 1e7; const n3 = far.S.log.length;
+    const d3 = await far.c.media(1000, 60000, far.c.epoch, 1 << 20, false);
+    check('V3 Abschnitt aus mehreren Teilen: genau der Bereich, nichts darüber hinaus', d3.length === 59000 && far.S.log.length === n3 + 1 && far.S.log[n3].range === 'bytes=1000-59999' && !far.c.near, far.S.log.slice(n3));
+    far.c.close();
+  }
+  {
+    // V4 Aussetzer mitten im Film: solange der Player warten will, derselbe Bereich mit denselben Vorgaben; danach geht es weiter
+    let down = false; const asked = [];
+    const t = await openWith(V, { etag: '"abc"', url: 'https://cdn.other.test/v.mp4', room: () => ({ ahead: 38, behind: 30 }), patience: (ms, why) => { asked.push([ms, why]); return 15; }, mutate: (q, r) => { if (q.n === 5) down = true; if (down) r.throw = true; } });
+    await until(() => asked.length >= 6 || t.ev.fail, 12000);
+    const L = t.S.log.slice(5); down = false;
+    await until(() => t.v.buffered.end(0) >= 38 || t.ev.fail, 6000);
+    check('V4 Netz weg mitten im Film: gleiche Adresse, gleicher Bereich, gleicher (anonymer) Modus, einer nach dem anderen; danach weiter ohne Quellenwechsel',
+      !t.ev.fail && L.length >= 8 && t.v.buffered.end(0) >= 38 && L.every((r) => r.range === L[0].range && r.url === 'https://cdn.other.test/v.mp4' && r.cred === 'omit' && r.redirect === 'error') && t.S.maxInflight === 1 && t.c.stats.gaps === 1 && asked[0][0] === 0 && asked[5][0] > 0,
+      { fail: t.ev.fail, L, gaps: t.c.stats.gaps, asked: asked.slice(0, 3) });
+    t.c.close();
+    // V5 der Player will nicht (mehr) warten → abgelehnt wie bisher
+    down = false; let n5 = 0;
+    const g = await openWith(V, { patience: () => (++n5 > 3 ? 0 : 10), mutate: (q, r) => { if (q.n >= 3) r.throw = true; } });
+    await until(() => g.ev.fail, 6000);
+    check('V5 Geduld zu Ende: abgelehnt (transient), kein weiterer Abruf', g.ev.fail && g.ev.fail.kind === 'transient' && n5 === 4 && g.S.log.length === 3 + 3 + 3, { fail: g.ev.fail, n5, n: g.S.log.length });
+    // V6 klare Absage des Servers und geänderte Datei: nie Geduld
+    for (const [name, mut, kind] of [['403', (q, r) => { if (q.n >= 3) { r.status = 403; delete r.hd['Content-Range']; } }, 'access'], ['404', (q, r) => { if (q.n >= 3) { r.status = 404; delete r.hd['Content-Range']; } }, null],
+      ['andere Gesamtgröße', (q, r) => { if (q.n >= 3) r.hd['Content-Range'] = r.hd['Content-Range'].replace(/\d+$/, (x) => String(+x + 1)); }, null], ['Weiterleitung', (q, r) => { if (q.n >= 3) r.url = 'https://evil.test/x.mp4'; }, null]]) {
+      let ask = 0;
+      const x = await openWith(V, { patience: () => { ask++; return 10; }, mutate: mut });
+      await until(() => x.ev.fail, 4000); await sleep(40);
+      check('V6 ' + name + ' mitten im Film: sofort abgelehnt, keine Wiederholung', x.ev.fail && x.ev.fail.kind !== 'transient' && (!kind || x.ev.fail.kind === kind) && ask === 0 && x.S.log.length === 4, { fail: x.ev.fail, ask, n: x.S.log.length });
+      x.c.close();
+    }
+    // V7 noch beim Öffnen: ohne Geduld (die nächste Quelle ist dann schneller)
+    let a7 = 0;
+    const o = await openWith(V, { patience: () => { a7++; return 10; }, mutate: (q, r) => { if (q.n >= 1) r.throw = true; } });
+    await until(() => o.ev.fail, 6000);
+    check('V7 Netzfehler beim Öffnen: wie bisher nach 3 Versuchen abgelehnt', o.ev.fail && a7 === 0 && o.S.log.length <= 1 + 3 + 3, { fail: o.ev.fail, a7, n: o.S.log.length });
+    // V8 Spulen und Schließen während der Wartezeit: sofort, der alte Bereich wird nicht noch einmal geholt
+    let d8 = false;
+    const s = await openWith(V, { patience: () => 60000, mutate: (q, r) => { if (d8) r.throw = true; } });
+    await until(() => s.v.buffered.length && s.v.buffered.end(0) > 10, 4000);
+    s.v.currentTime = s.v.buffered.end(0) - 3; d8 = true; s.c.pump();
+    await until(() => s.c.stats.gaps === 1, 6000); d8 = false;
+    const n8 = s.S.log.length, old = s.S.log[n8 - 1].range; s.v.seek(33.3);
+    const ok8 = await until(() => { const b = s.v.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= 33.3 && b.end(i) > 35) return true; return false; }, 3000);
+    check('V8 Spulen während der Wartezeit: sofort an der neuen Stelle geladen', ok8 && !s.ev.fail && s.S.log[n8].range !== old, { ok8, fail: s.ev.fail, old, neu: s.S.log.slice(n8, n8 + 2).map((r) => r.range) });
+    // Schließen, während auf den nächsten Versuch gewartet wird
+    let d9 = false;
+    const z = await openWith(V, { patience: () => 40, mutate: (q, r) => { if (q.n >= 4) d9 = r.throw = true; } });
+    await until(() => z.c.stats.gaps === 1, 6000); await sleep(5);
+    const n9 = z.S.log.length; z.c.close(); s.c.close(); await sleep(150);
+    check('V8b Schließen während der Wartezeit: kein Abruf mehr', d9 && z.S.log.length === n9 && !z.ev.fail, { n9, n: z.S.log.length });
+  }
+  {
+    // V9 Speicher voll bei großem Vorrat: Ziel sinkt (nie unter 24 s), hinten bleibt der Vorrat, kein Abbruch
+    const t = await openWith(V, { room: () => ({ ahead: 38, behind: 30 }) });
+    await until(() => t.v.ms && t.v.ms.sb && t.v.ms.sb.sc);
+    let hits = 0;
+    t.v.ms.quota = () => { const b = t.v.buffered, x = b.length && b.end(b.length - 1) > 32; if (x) hits++; return x; };
+    await until(() => t.c.most < 1e9 || t.ev.fail, 5000); await sleep(150);
+    const n = t.S.log.length; hits = 0; await sleep(700);
+    check('V9 Puffer voll: Ziel sinkt auf 24–32 s, hinten unverändert, kein Abbruch, danach Ruhe (keine Abrufe im Kreis)',
+      !t.ev.fail && t.c.most >= 24 && t.c.most < 32 && t.c.behind === 12 && t.S.log.length === n && hits === 0, { hits, fail: t.ev.fail, most: t.c.most, behind: t.c.behind, dn: t.S.log.length - n });
+    t.c.close();
+    // V11 hin und zurück springen: solange alles in die Grenze passt, bleibt Geladenes liegen (kein neuer Abruf), sonst wie bisher begrenzt
+    for (const [name, room, keep] of [['Platz vorhanden', { ahead: 24, behind: 20 }, true], ['zu wenig Platz', { ahead: 24, behind: 0 }, false]]) {
+      const x = await openWith(V, { room: () => room });
+      if (!keep) x.c.behind = 2;   // (wie nach „Puffer voll“: die Grenze ist dann 26 s)
+      const at = (a, b) => { const r = x.v.buffered; for (let i = 0; i < r.length; i++) if (r.start(i) <= a && r.end(i) >= b) return true; return false; };
+      await until(() => at(0, 24), 4000); await sleep(40);
+      x.v.seek(33.3); await until(() => at(33.3, 39.5), 4000); await sleep(40);
+      const n = x.S.log.length, b = x.v.buffered, tot = [...Array(b.length).keys()].reduce((a, i) => a + b.end(i) - b.start(i), 0);
+      const kept = at(5, 15); x.v.seek(5); await until(() => at(5, 15), 4000);
+      const back = x.S.log.slice(n).some((r) => span2(r.range) && +/=(\d+)/.exec(r.range)[1] < V.length / 3);
+      check('V11 Sprung und zurück, ' + name + ': ' + (keep ? 'nichts neu geladen' : 'hinten begrenzt') + ', gesamt in der Grenze', !x.ev.fail && kept === keep && (keep ? !back : back) && tot <= Math.max(48, room.ahead + room.behind) + 6, { kept, back, tot, fail: x.ev.fail });
+      x.c.close();
+    }
+    // V10 langsame, aber laufende Übertragung ist kein Fehler; steht sie, wird sie nach der Zeitgrenze abgebrochen
+    for (const [name, drip, ok] of [['langsam, aber stetig (länger als die Zeitgrenze)', () => sleep(30), true], ['bleibt mitten im Körper stehen', (pos) => sleep(pos > 40000 ? 100000 : 0), false]]) {
+      const T = 15000, S0 = server({ data: V, mutate: (q, r) => { if (q.n === 2) r.drip = drip; } });
+      const M = load({ rawFetch: S0.fetch, MediaSource: FakeMS, setTimeout: (f, ms, ...x) => setTimeout(f, ms > 14000 && ms <= T ? 90 : ms, ...x) });
+      const v = new FakeVideo(); let fl = null; const c = new M.Mp4Ctl(v, 'https://site.test/v.mp4', { allowed: () => true, onFail: (w, k) => { fl = { w, k }; } });
+      c.open(); await until(() => S0.log.length >= 5 || fl, 5000);
+      const size = span2(S0.log[2].range);
+      check('V10 ' + name + ': ' + (ok ? 'kein Abbruch, keine Wiederholung' : 'nach der Zeitgrenze abgebrochen und wiederholt'), !fl && size > 49152 && (ok ? c.stats.retries === 0 : c.stats.retries === 1 && S0.log[3].range === S0.log[2].range), { fl, size, retries: c.stats.retries });
+      c.close();
+    }
+    function span2(r) { const m = /=(\d+)-(\d+)/.exec(r); return m[2] - m[1] + 1; }
   }
   // ---------- S: Sitzungsmodus (R1) ----------
   {

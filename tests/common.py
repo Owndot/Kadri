@@ -35,6 +35,16 @@ def guarded(name, ok, precondition, info='', why=''):
         return None
     check(name, ok, info)
     return bool(ok)
+def online():
+    """Im abgeschotteten Prüfnetz (nur lo) meldet der Browser „offline“, und dann wartet Kadri absichtlich viel länger. Ein Netzgerät ohne
+    Gegenstelle genügt für „online“; außerhalb eines eigenen Netzes fehlt das Recht dazu – dort ist es auch nicht nötig."""
+    import fcntl, socket, struct
+    try:
+        f = os.open('/dev/net/tun', os.O_RDWR); fcntl.ioctl(f, 0x400454ca, struct.pack('16sH', b'kadri0', 0x1002)); s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        fcntl.ioctl(s, 0x8916, struct.pack('16sHH4s8x', b'kadri0', socket.AF_INET, 0, socket.inet_aton('10.9.9.1')))
+        fcntl.ioctl(s, 0x8914, struct.pack('16sH', b'kadri0', 0x1043)); return f
+    except OSError:
+        return None
 def done():
     _RUN['done'] = True
     print('ERGEBNIS: %d von %d' % (sum(results), len(results)), flush=True)

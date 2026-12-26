@@ -31,6 +31,11 @@
   //  - MP4-Struktur ist nicht vertrauenswürdig: Größen, Offsets, Tabellen, Zeitachsen, Schachtelung, Anzahlen, externe
   //    Datenverweise (dref, esds-URL), Verschlüsselung und Codecs werden geprüft, bevor etwas genutzt wird. HLS-Listen,
   //    MPDs werden erkannt und nie übergeben. WebM erhält einen eigenen begrenzten Struktur- und Sprungmarkenprüfer.
+  //  - Vorrat: ohne weitere Angaben MP4C.ahead Sekunden voraus und MP4C.behind zurück. Der Player nennt über room() mehr, je nach Netz,
+  //    Bitrate und Speicher (src/170); nimmt der Browser weniger an, sinkt das Ziel. Liegt genug voraus, holt ein Abruf gleich mehrere
+  //    aufeinanderfolgende Abschnitte (höchstens MP4C.join, höchstens etwa zwei Sekunden Leitung) – weiter einer nach dem anderen.
+  //  - Netzaussetzer: Nach den schnellen Wiederholungen entscheidet patience() des Players, ob derselbe Bereich später erneut
+  //    versucht wird – gleiche Adresse, gleiche Prüfungen, gleicher Sitzungsmodus. Ohne patience() bleibt es bei der Ablehnung.
   //  - Grenzen (MP4C): Bereichsgröße, Kopf-, moov-, Fragment- und Abschnittsgröße, Probenzahl, Boxanzahl, Byte-Läufe,
   //    Puffer (Sekunden voraus/zurück), Zeit je Abruf, Wiederholungen (je Abruf und gesamt), Suchschritte je Durchlauf.
   //  - Abbruch: Schließen, Quellenwechsel, Navigation (der Player schließt), Spulen – veraltete Abrufe und Anhänge verfallen
@@ -41,6 +46,7 @@
     head: 64 << 10, range: 2 << 20, moov: 16 << 20, samples: 1000000, sample: 4 << 20, frag: 16 << 20, seg: 8 << 20,
     tail: 256 << 10, tops: 12, kids: 4096, boxes: 50000, tracks: 16, runs: 64, gap: 32 << 10, total: 2 ** 40, duration: 864000,
     ahead: 24, ease: 6, behind: 12, timeout: 15000, retries: 2, retryBudget: 8, scanStep: 32, segSec: 2, edit: 60,
+    join: 1 << 20, whole: 60000,
   });
   const M4_TOP = ['ftyp', 'moov', 'mdat', 'free', 'skip', 'wide', 'uuid', 'moof', 'sidx', 'mfra', 'styp', 'emsg', 'prft', 'meta', 'pdin'];
   const M4_FRAG_TOP = ['styp', 'sidx', 'emsg', 'prft', 'free', 'skip', 'moof', 'mdat'];
@@ -865,13 +871,14 @@
   // bg – gleich über den Hintergrund lesen (Dokument darf nicht, src/040 bgMedia); noteBg() – erst hier festgestellt;
   // firstRead(url, b) – schon gelesene Antwort auf den ersten Bereich 0–b oder null (src/040 mediaProbeFirst);
   // startAt(stats) – Anfangsstelle in Sekunden (0: Anfang): spart das Laden des Filmanfangs, das sofort verworfen würde;
-  // noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
+  // room() – Pufferziel { ahead, behind } in Sekunden; patience(seit, grund) – ms bis zum nächsten Versuch nach einem
+  // Netzaussetzer mitten im Film, 0: aufgeben; noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
   // registriert den Controller zuerst als gültigen Ladeschritt – allowed() ist schon beim ersten Abruf maßgeblich.
   class Mp4Ctl {
     constructor(v, url, hooks) {
       this.v = v; this.url = url; this.h = hooks || {};
       this.stats = { state: 'prüft', path: '', why: '', kind: '', requests: 0, read: 0, appended: 0, retries: 0, seeks: 0,
-        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '', via: '' };
+        maxInflight: 0, maxAhead: 0, maxBuffered: 0, firstMs: 0, codecs: '', cred: '', via: '', gaps: 0, gapMs: 0 };
       this.dead = false; this.epoch = 0; this.ac = null; this.inflight = 0; this.final = ''; this.total = 0; this.val = null;
       // R1: höchstens zulässige Betriebsart aus der Auswahl – unveränderlich für diesen Controller. anonOnly: der Aufrufer
       // kennt diese Adresse in diesem Öffnungsvorgang schon als anonym erreichte Endadresse (kein Rechtegewinn durch Wiederverwendung)
@@ -886,14 +893,17 @@
       this.retryLeft = MP4C.retryBudget; this.cursor = 0; this.seq = 1; this.seekTo = null; this.busy = false; this.again = false;
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
       this.startedAt = 0; this.ownSeek = null; this.stuck = 0; this.hold = false; this.soft = false; this.listed = false;
+      this.most = 1e9; this.full = false; this.near = null; this.speed = 0; this.wake = null; this.began = false;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
     // Ein Bereich [lo, hi) – mit begrenzten Wiederholungen nur bei vorübergehenden Fehlern
     async range(lo, hi, ep) {
       if (!(hi > lo) || hi - lo > MP4C.range) throw m4no('Bereich ungültig', 'limit');
+      let lost = 0;   // Beginn eines Aussetzers, den der Player aussitzt
+      const back = () => { if (lost) { this.stats.gapMs = Math.max(this.stats.gapMs, Math.round(performance.now() - lost)); lost = 0; } };
       for (let k = 0; ; k++) {
-        try { return await this.range1(lo, hi, ep); } catch (e) {
+        try { const d = await this.range1(lo, hi, ep); back(); return d; } catch (e) {
           // Dokument darf die Antwort nicht lesen (keine CORS-Freigabe, Content-Range nicht freigegeben, Ablehnung der
           // Anfrage mit Origin-Kopfzeile): denselben Bereich über den Hintergrund lesen
           if (e instanceof Mp4Reject && e.bgMay && !this.bg && bgMediaHook() && this.live(ep)) {
@@ -902,12 +912,28 @@
             if (this.h.noteBg) this.h.noteBg(e.bgMay);
             k--; continue;
           }
-          if (!(e instanceof Mp4Reject) || e.kind !== 'transient' || k >= MP4C.retries || this.retryLeft <= 0 || !this.live(ep)) throw e;
-          this.retryLeft--; this.stats.retries++;
-          await new Promise((r) => setTimeout(r, 400 * (k + 1) * (k + 1)));
+          if (!(e instanceof Mp4Reject) || e.kind !== 'transient' || !this.live(ep)) { back(); throw e; }
+          let ms = 400 * (k + 1) * (k + 1);
+          if (k >= MP4C.retries || this.retryLeft <= 0) {
+            // Der Film läuft aus dem Vorrat weiter: später erneut versuchen, solange der Player das will (nie vor dem ersten Stück Film
+            // und nie für Vorschaubilder)
+            ms = this.began && this.stats.appended && this.h.patience ? this.h.patience(lost ? performance.now() - lost : 0, e.why) : 0;
+            if (!(ms > 0)) { back(); throw e; }
+            if (!lost) { lost = performance.now(); this.stats.gaps++; }
+          } else this.retryLeft--;
+          this.stats.retries++;
+          await this.rest(ms);
           if (!this.live(ep)) throw m4abort();
         }
       }
+    }
+    // Pause bis zum nächsten Versuch – endet sofort, wenn das Netz wieder da ist, gespult oder geschlossen wird
+    rest(ms) {
+      return new Promise((r) => {
+        const w = () => { if (this.wake !== w) return; this.wake = null; clearTimeout(tm); r(); };
+        const tm = setTimeout(w, ms);
+        this.wake = w;
+      });
     }
     async range1(lo, hi, ep) {
       const f = rawFetch || (typeof fetch === 'function' ? fetch : null), first = !this.final, target = this.final || this.url;
@@ -926,7 +952,9 @@
       if (!first && m4sameOrigin(target) && this.val && this.val.strong) headers['If-Range'] = this.val.etag;
       const ac = new AbortController();
       let timedOut = false, r = null;
-      const tm = setTimeout(() => { timedOut = true; try { ac.abort(); } catch (e) {} }, MP4C.timeout);
+      // Zeitgrenze: so lange ohne ein einziges neues Byte; ein langsamer, aber laufender Abruf darf insgesamt MP4C.whole dauern
+      const late = () => { timedOut = true; try { ac.abort(); } catch (e) {} }, began = performance.now();
+      let tm = setTimeout(late, MP4C.timeout);
       this.ac = ac; this.inflight++; this.stats.requests++;
       this.stats.maxInflight = Math.max(this.stats.maxInflight, this.inflight);
       const drop = () => { try { if (r && r.body && !r.bodyUsed) r.body.cancel(); } catch (e) {} };
@@ -1005,9 +1033,11 @@
           this.stats.read += x.value.length;
           if (got + x.value.length > n) { try { rd.cancel(); } catch (e) {} throw m4no('Antwort länger als angegeben', 'range'); }
           out.set(x.value, got); got += x.value.length;
+          clearTimeout(tm); tm = setTimeout(late, Math.max(0, Math.min(MP4C.timeout, MP4C.whole - (performance.now() - began))));
           if (!this.live(ep)) { try { rd.cancel(); } catch (e) {} throw m4abort(); }
         }
         if (got !== n) throw m4no('Antwort unvollständig', 'transient');
+        if (n >= 65536) { const v = n / Math.max(1, performance.now() - began) * 1000; this.speed = this.speed ? this.speed * 0.6 + v * 0.4 : v; }   // Bytes je Sekunde
         return out;
       } catch (e) {
         if (e && e.name === 'AbortError') throw timedOut ? m4no('Zeitüberschreitung', 'transient') : m4abort();
@@ -1024,6 +1054,21 @@
       const parts = [];
       for (let a = lo; a < hi; a += MP4C.range) parts.push(await this.range(a, Math.min(hi, a + MP4C.range), ep));
       return parts.length === 1 ? parts[0] : m4concat(parts);
+    }
+    // Filmdaten [lo, hi): aus dem schon Mitgelesenen, sonst abrufen – bei gutem Vorrat gleich etwas weiter (alone: nur wenn der
+    // Abschnitt am Stück liegt; bei weit auseinander liegendem Bild und Ton würde sonst doppelt gelesen)
+    held(lo, hi) { const n = this.near; return n && lo >= n.lo && hi <= n.hi ? n.d.slice(lo - n.lo, hi - n.lo) : null; }
+    async media(lo, hi, ep, cap, alone) {
+      if (hi - lo > cap) throw m4no('Bereich zu groß', 'limit');
+      const got = this.held(lo, hi), n = this.near;
+      if (got) return got;
+      const part = n && lo >= n.lo && lo < n.hi ? n.d.subarray(lo - n.lo) : null, from = part ? n.hi : lo;
+      const far = Math.min(this.total, from + Math.min(MP4C.join, Math.round(this.speed * 2)));
+      const more = !!this.h.room && alone && far - hi > 32768 && this.ahead(this.v.currentTime) >= MP4C.ahead / 2;
+      const d = more ? await this.range(from, far, ep) : await this.big(from, hi, ep, cap), all = part ? m4concat([part, d]) : d;
+      if (!more) return all;
+      this.near = { lo: lo, hi: far, d: all };
+      return all.slice(0, hi - lo);
     }
     async open() {
       const ep = this.epoch;
@@ -1174,13 +1219,13 @@
     // nächstes Fragment ohne Index: Kopf (und meist der ganze moof) mit einem Abruf
     async scan(ep) {
       for (let k = 0; k < 8 && this.scanAt < this.fragEnd; k++) {
-        const o = this.scanAt, d = await this.range(o, Math.min(o + 8192, this.fragEnd), ep);
+        const o = this.scanAt, z = Math.min(o + 8192, this.fragEnd), d = this.held(o, z) || await this.range(o, z, ep);
         const h = m4top(d, 0, o, this.fragEnd);
         if (h.type === 'mfra') { this.fragEnd = this.scanAt = o; return null; }
         if (M4_FRAG_TOP.indexOf(h.type) < 0 || h.type === 'mdat') throw m4no('unerwartete Box im Fragmentteil');
         if (h.type !== 'moof') { this.scanAt = h.end; continue; }
         if (h.end - h.start > MP4C.range - 16) throw m4no('Fragmentkopf zu groß', 'limit');
-        const mb = h.end + 16 <= o + d.length ? d : await this.range(o, Math.min(h.end + 16, this.fragEnd), ep);
+        const mb = h.end + 16 <= o + d.length ? d : this.held(o, Math.min(h.end + 16, this.fragEnd)) || await this.range(o, Math.min(h.end + 16, this.fragEnd), ep);
         const moof = m4box(mb, 0, mb.length), mdat = m4top(mb, moof.end, o, this.fragEnd);
         if (mdat.type !== 'mdat') throw m4no('mdat folgt nicht auf moof');
         if (mdat.end - h.start > MP4C.frag) throw m4no('Fragment zu groß', 'limit');
@@ -1244,13 +1289,21 @@
       for (let i = 0; i < b.length; i++) if (b.start(i) <= a + 0.05 && b.end(i) >= z - 0.05) return true;
       return false;
     }
-    // Puffer begrenzen: hinter der Position höchstens behind, vor ihr höchstens 2 × ahead Sekunden
-    async trim(ep) {
-      const t = this.v.currentTime, b = this.v.buffered, cut = [];
+    // Pufferziel in Sekunden: vom Player (room), mindestens die Grundwerte; nach „Puffer voll“ entsprechend weniger
+    goal() {
+      const w = this.h.room ? this.h.room() : null;
+      return { ahead: Math.max(MP4C.ahead, Math.min(this.most, w && w.ahead || 0)), behind: this.behind < MP4C.behind ? this.behind : Math.max(MP4C.behind, w && w.behind || 0) };
+    }
+    // Puffer begrenzen: hinter der Position höchstens behind, vor ihr höchstens ahead + behind (nach dem Zurückspringen liegt
+    // dort noch der bisherige Vorrat), wenigstens 2 × Grundwert. Mit Vorgabe des Players bleibt schon Geladenes an anderer Stelle liegen,
+    // solange alles zusammen in dieselbe Grenze passt – hin und zurück zu springen lädt dann nichts neu.
+    async trim(ep, z) {
+      if (this.h.room && this.bufferedTotal() <= z.ahead + z.behind) return;
+      const t = this.v.currentTime, b = this.v.buffered, cut = [], most = Math.max(2 * MP4C.ahead, z.ahead + z.behind);
       for (let i = 0; i < b.length; i++) {
         const s = b.start(i), e = b.end(i);
-        if (s < t - this.behind - 1) cut.push([s, Math.min(e, t - this.behind)]);
-        if (e > t + 2 * MP4C.ahead + 2) cut.push([Math.max(s, t + 2 * MP4C.ahead), e]);
+        if (s < t - z.behind - 1) cut.push([s, Math.min(e, t - z.behind)]);
+        if (e > t + most + 2) cut.push([Math.max(s, t + most), e]);
       }
       for (const [a, z] of cut) await this.remove(a, z, ep);
     }
@@ -1285,14 +1338,14 @@
         if (k >= this.segs.length) { this.cursor = k; return null; }
         const seg = this.segs[k];
         if (this.info.webm) {
-          const d = await this.big(seg.lo, seg.hi, ep, MP4C.seg);
+          const d = await this.media(seg.lo, seg.hi, ep, MP4C.seg, true);
           if (!this.live(ep)) throw m4abort();
           const clusters = wmClusters(d, seg, this.info);
           this.cursor = k + 1;
           return clusters;
         }
         const runs = m4runs(seg);
-        for (const r of runs) r.d = await this.big(r.lo, r.hi, ep, MP4C.seg + MP4C.gap);
+        for (const r of runs) r.d = await this.media(r.lo, r.hi, ep, MP4C.seg + MP4C.gap, runs.length === 1);
         if (!this.live(ep)) throw m4abort();
         const out = m4frag(this.seq++, seg, runs);
         this.cursor = k + 1;
@@ -1302,7 +1355,7 @@
       if (!f) { f = await this.scan(ep); if (!f || !this.live(ep)) return null; }
       const nx = this.frags[k0 + 1];
       if (nx && this.covered(f.t, nx.t)) { this.cursor = k0 + 1; return this.next(ep); }
-      const d = await this.big(f.off, f.end, ep, MP4C.frag);
+      const d = await this.media(f.off, f.end, ep, MP4C.frag, true);
       if (!this.live(ep)) throw m4abort();
       const c = m4chunk(d, this.tracks, this.P);
       if (Math.abs(c.t - f.t) > 0.5) throw m4no('Fragment passt nicht zum Index', 'changed');
@@ -1314,7 +1367,7 @@
     pause(on) {
       if (this.dead || !this.sb || on === this.hold) return;
       this.hold = on;
-      if (on) { this.epoch++; try { if (this.ac) this.ac.abort(); } catch (e) {} } else this.pump();
+      if (on) { this.epoch++; try { if (this.ac) this.ac.abort(); } catch (e) {} if (this.wake) this.wake(); } else this.pump();
     }
     // Erster Vorrat an Vorschaubildern (src/230): kurz nicht so weit vorausladen. Nichts wird abgebrochen, und unter MP4C.ease
     // Sekunden Vorrat lädt der Film immer weiter.
@@ -1332,17 +1385,21 @@
             this.seekTo = null; this.cursor = k;
             continue;
           }
-          await this.trim(ep);
+          const z = this.goal();
+          await this.trim(ep, z);
           const t = this.v.currentTime, ahead = this.ahead(t), bt = this.bufferedTotal();
           this.stats.maxAhead = Math.max(this.stats.maxAhead, Math.round(ahead * 10) / 10);
           this.stats.maxBuffered = Math.max(this.stats.maxBuffered, Math.round(bt * 10) / 10);
-          if (ahead >= (this.soft ? MP4C.ease : MP4C.ahead)) break;
+          // Großer Vorrat: voll laden, dann Ruhe, bis ein Viertel verbraucht ist (statt alle zwei Sekunden ein kleiner Abruf)
+          if (ahead >= (this.soft ? MP4C.ease : this.full && z.ahead > MP4C.ahead ? Math.max(MP4C.ahead, z.ahead * 0.75) : z.ahead)) { if (!this.soft && ahead >= z.ahead) this.full = true; break; }
+          this.full = false;
           const p = ahead ? t + ahead : t;
           if (this.misplaced(p)) { this.seekTo = p; continue; }
           const buf = await this.next(ep);
           if (!this.live(ep)) break;
           if (!buf) { this.finish(); break; }
           await this.append(buf, ep);
+          this.began = true;
           // Angehängt, aber an der Wiedergabestelle ist weiter nichts: Beginnt das Bild etwas später, dorthin springen. Sonst
           // nimmt der Browser dieses Stück nicht an – nicht endlos neu laden, sondern den nächsten Weg gehen.
           if (this.ahead(t) || !this.live(ep) || this.v.currentTime !== t) this.stuck = 0;
@@ -1350,7 +1407,10 @@
           else if (++this.stuck >= 5) throw m4no('MediaSource lehnt die Daten ab', 'mse');
         }
       } catch (e) {
-        if (e && e.kind === 'quota' && this.behind > 2) { this.behind = 2; this.again = true; }
+        // Puffer voll: erst weniger voraus als bisher (nie unter den Grundwert), dann auch dahinter weniger
+        const had = e && e.kind === 'quota' ? this.ahead(this.v.currentTime) : 0;
+        if (had > MP4C.ahead + 4 && this.most > MP4C.ahead) { this.most = Math.max(MP4C.ahead, had * 0.8); this.again = true; }
+        else if (e && e.kind === 'quota' && this.behind > 2) { this.behind = 2; this.again = true; }
         else if (!(e && e.kind === 'abort') && this.live(ep)) this.fail(e);
       } finally {
         this.busy = false;
@@ -1370,8 +1430,9 @@
       if (own !== null && Math.abs(t - own) < 0.01) return;   // Sprung an die Anfangsstelle: wird schon geladen
       if (!this.sb) { this.seekTo = t; return; }   // noch beim Öffnen: gilt ab dem ersten Pumpen
       if (this.ahead(t) > 0.5) return;
-      this.epoch++; this.stats.seeks++;
+      this.epoch++; this.stats.seeks++; this.full = false;
       try { if (this.ac) this.ac.abort(); } catch (e) {}
+      if (this.wake) this.wake();
       this.seekTo = t;
       this.pump();
     }
@@ -1402,6 +1463,8 @@
       this.dead = true; this.epoch++;
       clearInterval(this.tick);
       try { if (this.ac) this.ac.abort(); } catch (e) {}
+      if (this.wake) this.wake();
+      this.near = null;
       this.v.removeEventListener('seeking', this.onSeeking);
       try { if (this.blob && this.v.getAttribute('src') === this.blob) { this.v.removeAttribute('src'); this.v.load(); } } catch (e) {}
       try { URL.revokeObjectURL(this.blob); } catch (e) {}

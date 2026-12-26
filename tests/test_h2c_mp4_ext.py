@@ -225,8 +225,8 @@ def verdict(res):
     # Sprünge: Soll vorab aus Referenzdauer und Klicklage, Ist aus dem gezeigten Bild – je Sprung ein benannter Befund
     for case, r in res.items():
         for sc in ((r.get('fn') or {}).get('seeks') or []):
-            name = '%s Sprung %s an ungepufferte Stelle: gezeigtes Bild trifft das vorab berechnete Soll %.2f s (Ist %s, %s)' % (
-                case, sc['label'], sc.get('soll') or -1, sc.get('ist'), 'Zeitmarke' if REF.get(CASES[case]['file'], {}).get('tc') else 'Präsentationszeit')
+            name = '%s Sprung %s an %s Stelle: gezeigtes Bild trifft das vorab berechnete Soll %.2f s (Ist %s, %s)' % (
+                case, sc['label'], 'noch gepufferte' if sc.get('vorherGepuffert') else 'ungepufferte', sc.get('soll') or -1, sc.get('ist'), 'Zeitmarke' if REF.get(CASES[case]['file'], {}).get('tc') else 'Präsentationszeit')
             if sc.get('verdict') == 'INVALID':
                 invalid(name, sc.get('why'))
             else:
@@ -234,11 +234,11 @@ def verdict(res):
     g = res.get('G1')
     if g and 'error' not in g:
         ctlsent = (g['net'].get('ctl') or {}).get('sent', 0) + (g['net'].get('probe') or {}).get('sent', 0)
-        # Kriterium: abgedeckte Bereiche (Vereinigung) < 50 %; gesendete Bytes insgesamt (mit erneutem Lesen nach dem
-        # Rücksprung) als Messwert
-        check('G1 große Datei: ohne vollständiges Laden – von Kadri angefragte Bytebereiche (Vereinigung, samt Sprung ans Ende und zurück) %d von %d Bytes < 50 %%; gesendet insgesamt %d'
-              % (g.get('coverage', 0), g['fileBytes'], ctlsent),
-              g['cls'] == 'eigener Player (blob/MediaSource)' and 0 < g.get('coverage', 0) < g['fileBytes'] * 0.5 and ctlsent > 0, g['net'])
+        # Kriterium: kurz nach dem Start (ctl0) ist erst ein kleiner Teil gelesen. Der Clip ist 120 s lang, der Vorrat darf seit 1.12.41 bis
+        # 120 s bzw. 48 MB reichen – am Ende ist er also fast ganz geladen, aber nach Sprung ans Ende und zurück nichts doppelt
+        check('G1 große Datei: spielt, bevor sie geladen ist (nach dem Start %d von %d Bytes gelesen, < 40 %%); samt Sprung ans Ende und zurück höchstens 15 %% doppelt (gesendet %d, verschieden %d)'
+              % (g['ctl0']['read'], g['fileBytes'], ctlsent, g.get('coverage', 0)),
+              g['cls'] == 'eigener Player (blob/MediaSource)' and 0 < g['ctl0']['read'] < g['fileBytes'] * 0.4 and 0 < ctlsent < g.get('coverage', 0) * 1.15, g['net'])
     for case in ('X1', 'X2'):
         r = res.get(case)
         if not r or 'error' in r:

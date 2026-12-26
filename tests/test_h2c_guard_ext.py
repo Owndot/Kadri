@@ -21,11 +21,11 @@ Fälle (jeweils nach echtem Tipp; „nach Start“ = erst wenn Kadri kontrollier
   L2 angemeldete MP4 gleicher Origin: kontrollierte Wiedergabe im belegten Sitzungspfad (Cookie der Seite)
 Erwartung überall: kein Elementabruf durch Kadri, Kadris Hauptelement nie mit Netzadresse, kein ungeschützter Rückfall
 (abgelehnt → Spiegelung der weiterlaufenden Seite mit Grund oder Hinweis), keine Abrufe nach Schließen/Navigation."""
-import collections, hashlib, http.server, json, os, select, socket, threading, time
+import collections, hashlib, http.server, json, os, re, select, socket, threading, time
 from pathlib import Path
 
 import h2c_media
-from common import WEB, button_center, check, done, exit_code, guarded, invalid, launch, real_tap, shutdown, sync_playwright
+from common import WEB, button_center, check, done, exit_code, guarded, invalid, launch, online, real_tap, shutdown, sync_playwright
 from h2c_ui import bar_box, click, ctlstats, kadri, meas, show_ctl, wait_play
 
 PORT = 8799
@@ -40,8 +40,9 @@ LM = 'Mon, 01 Jan 2024 00:00:00 GMT'
 DATA = {k: (W / p).read_bytes() for k, p in (('fs', 'h2c/avc_fs.mp4'), ('tail', 'h2c/avc_tail.mp4'), ('vp', 'h2b/prog_fs.mp4'))}
 CASES = {
     'E1': dict(mode='hls'), 'E1b': dict(mode='mpd'),
-    'E2': dict(after='switch', v2='tail'), 'E2b': dict(after='switch', v2='vp', noval=True), 'E2c': dict(after='switch', v2='tail', noval=True, measure=True),
-    'E3': dict(after='badrange'), 'E4': dict(mode='ignore', file='large'), 'E4b': dict(mode='ignoreall', file='large'), 'E5': dict(after='abort'), 'E6': dict(file='limit'),
+    'E2': dict(file='large', after='switch', v2='tail'), 'E2b': dict(file='large', after='switch', v2='vp', noval=True),   # (large: länger als der Vorrat)
+    'E2c': dict(after='switch', v2='tail', noval=True, measure=True),
+    'E3': dict(file='large', after='badrange'), 'E4': dict(mode='ignore', file='large'), 'E4b': dict(mode='ignoreall', file='large'), 'E5': dict(file='large', after='abort', watch=16), 'E6': dict(file='limit'),
     'E7': dict(reopen=3), 'E8': dict(file='large', slow=True, nav=True), 'E9': dict(file='large', storm=5, slow=True),
     'E10': dict(file='large', after='stall', stallSeek=True), 'E11': dict(file='large', after='stall', stallClose=True),
     'E12': dict(mismatch=True),  # bisherige Seitenliste (60 s) gegen eine abweichende 40-s-Datei
@@ -345,7 +346,7 @@ def run(ctx):
             r['jump'] = bool(box)
             if box:
                 pg.mouse.click(box[0] + 0.9 * (box[1] - box[0]), box[2])
-            watch(pg, 10, seen)
+            watch(pg, c.get('watch', 10), seen)
             r['afterArm'] = roles(cid, t_arm)
         elif c.get('nav'):
             time.sleep(1.5)
@@ -480,8 +481,11 @@ def verdict(res):
     e5 = res.get('E5')
     if e5:
         rg = collections.Counter(e['range'] for e in LOG if e['cid'].startswith('E5-') and e['role'] == 'ctl' and e['armed'])
-        check('E5: Verbindungsabbrüche – begrenzt wiederholt (je Bereich höchstens 1 + 2 Versuche, Wiederholungen gesamt ≤ Budget 8, danach Schluss: %s)' % dict(rg),
-              bool(rg) and max(rg.values()) <= 3 and sum(n - 1 for n in rg.values()) <= 8, dict(rg))
+        # Seit 1.12.41 sitzt Kadri Netzaussetzer aus: nach 1 + 2 schnellen Versuchen je Sekunde einer; ohne Vorrat (gerade gespult) zehn Sekunden
+        film = [e for e in LOG if e['cid'].startswith('E5-') and e['role'] == 'ctl' and e['armed'] and (lambda m: m and int(m[2]) - int(m[1]) > 60000)(re.match(r'bytes=(\d+)-(\d+)$', e['range']))]
+        gaps = [round(b['t'] - a['t'], 2) for a, b in zip(film, film[1:])]
+        check('E5: Verbindungsabbrüche – begrenzt wiederholt (derselbe Bereich, nach drei Versuchen höchstens einer je Sekunde, höchstens 16, danach Schluss)',
+              3 <= len(film) <= 16 and len({e['range'] for e in film}) == 1 and all(g >= 0.95 for g in gaps[2:]) and film[-1]['t'] - film[0]['t'] < 14, dict(film=[(e['range'], round(e['t'], 1)) for e in film], alle=dict(rg)))
     e6 = res.get('E6')
     if e6:
         s = (e6['net'].get('ctl') or {}).get('sent', 0)
@@ -553,6 +557,7 @@ def build_media():
 
 
 build_media()
+ONLINE = online()   # (E5: Browser meldet sonst „offline“, dann wartet Kadri absichtlich länger)
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Srv)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 try:

@@ -214,6 +214,53 @@
     // Entscheidung (ausdrückliche Auswahl); automatischer Quellenwechsel, Wiederholung und Qualitätswahl gehören dazu.
     function openingSession() { return st.sess || (st.sess = m4session()); }
     st.cleanup.push(() => { st.nativeOn = false; ctlStop(); });
+    // Vorrat des eigenen Players bei Dateien: mehr als die Grundwerte aus src/127, begrenzt durch Bitrate, Speicher und Netz. Die ersten
+    // Sekunden und die ersten Vorschaubilder gehen vor – wer nur kurz hineinschaut, lädt nicht viel umsonst. Datensparmodus: Grundwerte.
+    const ROOM = { ahead: 120, behind: 45, bytes: 48e6, back: 16e6 };
+    function ctlRoom(c) {
+      const n = netInfo(), bps = c.duration > 0 ? c.total / c.duration : 0;
+      if (!bps || n.save) return null;
+      const k = (navigator.deviceMemory || 8) < 4 ? 0.5 : 1, m = k * (n.cell ? 0.5 : 1);
+      const early = !st.ctlAt || performance.now() - st.ctlAt < 8000 || !!(st.picsFirst && st.picsFirst());
+      return { ahead: early ? 0 : Math.min(ROOM.ahead * (n.cell ? 0.5 : 1), ROOM.bytes * m / bps), behind: Math.min(ROOM.behind, ROOM.back * k / bps) };
+    }
+    // Netz weg mitten im Film (src/127 patience): Solange Vorrat da ist, läuft der Film weiter und Kadri versucht es in Ruhe erneut. Ist der
+    // Vorrat verbraucht, noch eine halbe Minute, mindestens aber bis 75 s nach dem Ausfall (kurz nach dem Öffnen ist der Vorrat klein); war
+    // gar keiner da (gerade gespult), zehn Sekunden; meldet das Gerät „offline“, fünf Minuten. Antwortet der Server mit einem Fehler, nur bis zum Ende des Vorrats. Erst danach die nächste Quelle bzw. das Video der Seite.
+    function ctlPatience(c, ms, why) { return vp === st && st.ctl === c ? netPatience(c.ahead(vid.currentTime), ms, /HTTP/.test(why)) : 0; }
+    function netPatience(left, ms, server) {
+      if (st.bridge) return ms < 8000 ? 1000 : 0;   // noch läuft das Bild der Seite – niemand wartet
+      const now = performance.now();
+      if (!ms) st.ctlBare = left <= 1;
+      if (left > 1) { st.ctlDry = 0; return ms > 18e5 ? 0 : server || ms > 12e4 ? 10000 : left < 6 ? 1000 : Math.min(5000, 1000 + ms / 4); }
+      if (!st.ctlDry) st.ctlDry = now;
+      const dry = now - st.ctlDry;
+      if (dry > (server ? 0 : navigator.onLine === false ? 3e5 : st.ctlBare ? 1e4 : ms > 75e3 ? 3e4 : 1e9)) return 0;
+      if (dry > 1500 && st.ctlTold !== st.ctlDry) { st.ctlTold = st.ctlDry; toast('Keine Verbindung. Das Video geht von selbst weiter.'); }
+      return 1000;
+    }
+    // HLS: hls.js wiederholt selbst rund eine halbe Minute und meldet dann endgültig. Danach dieselben Regeln: derselbe Stream über denselben
+    // bewachten Loader noch einmal, solange Vorrat da ist. Klare Absagen (403, 404 …) und alles außer Netzfehlern: wie bisher sofort weiter.
+    function hlsPatience(h, data) {
+      const code = data.response && data.response.code || 0, now = performance.now();
+      if (data.type !== 'networkError' || !/^(frag|level|audioTrack|key)Load(Error|TimeOut)$/.test(data.details || '') || code && code < 500 && code !== 408 && code !== 429 || !vid.buffered.length) return 0;
+      if (!st.hlsLost) st.hlsLost = now;
+      return netPatience(aheadOf(vid), now - st.hlsLost, code > 0);
+    }
+    // Abstände höchstens 3 statt 8 s, dafür entsprechend mehr Versuche: gleich lang geduldig, aber nach der Rückkehr des Netzes schneller da
+    function hlsRetry() {
+      const D = Hls.DefaultConfig && Hls.DefaultConfig.fragLoadPolicy && Hls.DefaultConfig.fragLoadPolicy.default;
+      if (!D || !D.errorRetry) return {};
+      return { fragLoadPolicy: { default: Object.assign({}, D, { errorRetry: Object.assign({}, D.errorRetry, { maxNumRetry: 10, maxRetryDelayMs: 3000 }) }) } };
+    }
+    function hlsAgain(live, h, ms) {
+      clearTimeout(st.hlsTm);
+      st.hlsGo = () => { clearTimeout(st.hlsTm); st.hlsGo = null; if (live()) { try { h.startLoad(vid.currentTime || -1); } catch (e) {} } };
+      st.hlsTm = setTimeout(() => { if (st.hlsGo) st.hlsGo(); }, ms);
+    }
+    const netBack = () => { if (vp !== st) return; if (st.ctl && st.ctl.wake) st.ctl.wake(); if (st.hlsGo) st.hlsGo(); };
+    addEventListener('online', netBack);
+    st.cleanup.push(() => { removeEventListener('online', netBack); clearTimeout(st.hlsTm); st.hlsGo = null; });
     function startCtl(u) {
       if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte Dateiwiedergabe hier nicht verfügbar'; tryNext(); return; }
       // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
@@ -225,8 +272,10 @@
       let ctl = null;
       const current = () => vp === st && st.sourceRevision === rev && st.cur === u && st.mode === 'own' && !!ctl && st.ctl === ctl &&
         st.playbackCurrent() && (!ctl.blob || !vid.hasAttribute('src') || vid.src === ctl.blob);
-      st.ctlWhy = '';
+      st.ctlWhy = ''; st.ctlAt = 0; st.ctlDry = 0;
       ctl = new Mp4Ctl(vid, u, {
+        room: () => ctlRoom(ctl),
+        patience: (ms, why) => ctlPatience(ctl, ms, why),
         allowed: (x) => current() && playbackAllowed(u) && playbackAllowed(x),
         // R1: Eine in diesem Öffnungsvorgang anonym erreichte Endadresse der Seiten-Origin bleibt anonym, auch wenn sie später
         // als eigene Quelle drankommt (automatischer Quellenwechsel nach Ablehnung, Qualitätswechsel): kein zweiter Versuch
@@ -249,7 +298,7 @@
           if (!b) return st.startTime;
           return (b.to = orig.currentTime + (0.6 + Math.min(1.8, 1.5 * (performance.now() - ctl.t0) / 1000 / Math.max(1, s.requests))) * (orig.playbackRate || 1));
         },
-        onReady: () => { if (current()) commitOwnLoad(); },   // erst jetzt das Original anhalten (vorher läuft es weiter)
+        onReady: () => { if (current()) { st.ctlAt = performance.now(); commitOwnLoad(); } },   // erst jetzt das Original anhalten (vorher läuft es weiter)
         noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
         onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why, s.via].join('|'); },
         onFail: (why) => {
@@ -389,7 +438,7 @@
           const startPosition = from();
           // Masteranalyse für einen späteren nativen Originalstart: beginnt vor dem ersten Abruf (src/125)
           const masterRun = hlsMasterBegin(st, u);
-          const hls = new Hls(hlsSafeConfig({ enableWorker: false, subtitleDisplay: false, autoStartLoad: false, startPosition }, guardedHlsLoader(allowed, (context) => {
+          const hls = new Hls(hlsSafeConfig(Object.assign({ enableWorker: false, subtitleDisplay: false, autoStartLoad: false, startPosition, maxBufferLength: netInfo().save ? 30 : 60 }, hlsRetry()), guardedHlsLoader(allowed, (context) => {
               if (!activeHls()) return true;
               noteHlsDenial(st, u);
               if (!recoverHlsLevel(hls, context, allowed, vid)) return false;
@@ -399,9 +448,12 @@
             }, (response, context) => {
               if (activeHls()) hlsMasterText(st, u, masterRun, (response && response.url) || context.url, response && response.data);
             }, openingSession(), true)));
-          st.hls = hls;
+          st.hls = hls; st.hlsLost = st.ctlDry = 0; st.hlsGo = null;
           hls.on(Hls.Events.ERROR, (ev, data) => {
-            if (!activeHls() || !data || !data.fatal) return;
+            if (!activeHls() || !data) return;
+            const ms = hlsPatience(hls, data);
+            if (!data.fatal) return;
+            if (ms) { hlsAgain(activeHls, hls, ms); return; }
             hlsMasterFailed(st, u, masterRun);
             tryNext();
           });
@@ -416,6 +468,7 @@
             ownPlay();
             refreshQual();
           });
+          hls.on(Hls.Events.FRAG_LOADED, () => { if (activeHls()) st.hlsLost = st.ctlDry = 0; });
           hls.on(Hls.Events.LEVEL_SWITCHED, () => refreshQual());
           if (!playbackAllowed(u)) { tryNext(); return; }
           hls.loadSource(u);

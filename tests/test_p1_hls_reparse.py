@@ -119,7 +119,7 @@ def run(page, net):
     page.evaluate('k.openBrowserPlayer(v)')
     page.wait_for_function('decoded() && k.state().hls.levels.length === 2')
     page.evaluate('mark', Bv); net.mpd.add(Bv)
-    page.evaluate('''u => { const h = k.state().hls; const i = h.levels.findIndex(l => l.uri === u); h.nextLoadLevel = i; }''', Bv)
+    page.evaluate('''u => { const h = k.state().hls; const i = h.levels.findIndex(l => l.uri === u); h.nextLevel = i; }''', Bv)   # (nextLevel verwirft den Vorrat ab hier: Der kurze Prüffilm kann schon ganz geladen sein)
     page.wait_for_function('k.state().hls.levels.length === 1')
     page.evaluate('reparse()')
     page.wait_for_function('decoded() && k.state().hls.levels.length === 1')

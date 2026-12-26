@@ -265,7 +265,7 @@ def play_once(pg, case, step, expect, dur):
         r['startFrame'] = f
         r['seeks'] = []
         for frac, label in ((0.78, 'vor'), (0.13, 'zurück')):
-            s = seek_check(pg, frac, dur, label=label)
+            s = seek_check(pg, frac, dur, label=label, kept=label == 'zurück')   # (zurück: darf noch gepuffert sein, das Bild muss trotzdem stimmen)
             s['farbe'] = color(((s.get('bild') or {}).get('rgb')))
             r['seeks'].append(s)
             time.sleep(1.0)
@@ -409,6 +409,7 @@ def verdict(res):
             inval = [x for x in seeks if x.get('verdict') == 'INVALID']
             if inval:
                 invalid('%s: Sprung nicht aussagekräftig' % name, [(x['label'], x.get('why')) for x in inval])
+            check('%s: mindestens ein Sprung ging an eine ungepufferte Stelle (mit Abrufen)' % name, any(x.get('vorherGepuffert') is False for x in seeks), [(x['label'], x.get('vorherGepuffert')) for x in seeks])
             # Farbe = welche Fassung tatsächlich gezeigt wird (vor und nach ungepufferten Sprüngen)
             check('%s: eigener Player, gezeigtes Bild %s beim Start und nach Sprung vor/zurück (%s)' % (name, exp.upper(), '/'.join(map(str, colors_))),
                   s['own'] and len(seeks) == 2 and all(x == exp for x in colors_), dict(colors=colors_, chain=s['chain']))
