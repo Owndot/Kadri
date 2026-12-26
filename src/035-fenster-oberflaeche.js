@@ -99,7 +99,7 @@
     if (rid === undefined) rid = fui.rid;
     fuiLog(rid, 'frame:menu-send', 'seq=' + seq + ' n=' + fui.menu.items.length);
     fuiSend('menu', { n: fui.n, seq: seq, rid: rid, title: String(title), items: fui.menu.items.map((it) => ({ label: String(it.label || ''), sub: it.sub ? String(it.sub) : '', info: !!it.info, wait: !!it.wait, slot: it.slot || '' })),
-      head: items.head ? { t: items.head.t, d: items.head.d, q: items.head.q, named: items.head.named } : null })   // (das Bild bleibt hier)
+      head: items.head ? { t: items.head.t, d: items.head.d, q: items.head.q, named: items.head.named, w: items.head.w, h: items.head.h } : null })   // (das Bild bleibt hier)
       .then((r) => {
         fuiLog(rid, 'frame:menu-reply', r ? (r.ok === true ? 'ok' : r.stale === true ? 'veraltet' : 'abgelehnt') : 'keine-antwort');
         // S4b-3: Antwort auf einen älteren oder schon beantworteten Tipp ({stale:true}): verwerfen – weder oben noch hier
@@ -366,8 +366,8 @@
         ? { label: String(it.label || ''), sub: String(it.sub || ''), info: true }
         : { label: String(it.label || ''), sub: String(it.sub || ''), wait: it.wait === true, slot: DLS_SLOTS.indexOf(it.slot) >= 0 ? it.slot : '', relay: true, fn: () => fuiTopPick(g, m.seq, i) }));
       // Speichern-Blatt (src/096) nur, wenn jeder antippbare Eintrag seinen Platz nennt – sonst als Liste, damit keiner fehlt
-      const hd = m.head;
-      if (hd && typeof hd === 'object' && items.every((it) => it.info || it.slot)) items.head = { v: null, t: String(hd.t || ''), d: hd.d > 0 && isFinite(hd.d) ? +hd.d : 0, q: Number.isInteger(hd.q) && hd.q > 0 ? hd.q : 0, named: hd.named === true };
+      const hd = m.head, px = (n) => (Number.isInteger(n) && n > 0 ? n : 0);
+      if (hd && typeof hd === 'object' && items.every((it) => it.info || it.slot)) items.head = { v: null, t: String(hd.t || ''), d: hd.d > 0 && isFinite(hd.d) ? +hd.d : 0, q: px(hd.q), named: hd.named === true, w: px(hd.w), h: px(hd.h) };
       pageDlMenu(String(m.title || ''), items);
       return { ok: true };
     }

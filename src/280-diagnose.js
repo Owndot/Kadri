@@ -129,7 +129,7 @@
       let buf = 0;
       try { for (let i = 0; i < v.buffered.length; i++) buf += v.buffered.end(i) - v.buffered.start(i); } catch (e) {}
       L.push('Video-Element: Quelle ' + (v.srcObject ? 'srcObject' : cs ? anonKind(cs) : 'keine') + ' · ' + (v.paused ? 'pausiert' : 'läuft') +
-        ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p' +
+        ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p (' + (v.videoWidth || 0) + '×' + (v.videoHeight || 0) + ')' +
         ' · gepuffert ' + Math.round(buf) + ' s · DRM ' + (v.mediaKeys ? 'ja' : 'nein') + (shadowVids.indexOf(v) >= 0 ? ' · im Shadow-DOM' : '') +
         (v.ownerDocument !== document ? ' · in leerem Unterfenster' : ''));
       // dieselbe Auswertung wie beim Tipp auf ⬇ (ohne Abruf). S3g: mit den zuletzt tatsächlich gemeldeten Fähigkeiten der
@@ -260,7 +260,7 @@
   function anonPlayer(L, p) {
     const v = p.vid;
     L.push('Player: offen · Modus ' + modeText(p) + ' · Wiedergabe ' + (p.hls ? 'hls' : anonKind(p.cur || '')) +
-      (v ? ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p' : '') +
+      (v ? ' · Bereitschaft ' + v.readyState + (v.error ? ' · Fehler ' + v.error.code : '') + ' · Auflösung ' + Math.min(v.videoWidth || 0, v.videoHeight || 0) + 'p (' + (v.videoWidth || 0) + '×' + (v.videoHeight || 0) + ')' : '') +
       ' · Helfer-Downloads ' + (p.hdl ? (p.hdl.ok ? 'unterstützt (HLS ' + (p.hdl.hls ? 'ja' : 'nein') + ', DASH ' + (p.hdl.dash ? 'ja' : 'nein') + ')' : p.hdl.pending ? 'wird geprüft' : 'nicht bestätigt') : '-'));
     // H2-C: kontrollierte MP4 – nur Zustand, Weg und Zählwerte; Gründe sind feste Texte, trotzdem geschrubbt
     if (p.ctl || p.ctlWhy) {
@@ -286,7 +286,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.50');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.51');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -522,7 +522,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.50',
+      'Video-Assistent 19.51',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

@@ -30,10 +30,13 @@
   }
   // Übliche Bezeichnung der Bildgröße, die das Element zeigt: 1920×800 und 1080×1920 sind beide „1080p“
   const dlSeen = (v) => { const a = (v && v.videoWidth) || 0, b = (v && v.videoHeight) || 0; return Math.max(Math.min(a, b), Math.round(Math.max(a, b) * 9 / 16)); };
-  // Kopf des Blatts: v nur für das Bild (bleibt in diesem Fenster), der Rest sind Name der Datei, Länge in s und Höhe
+  // Kopf des Blatts: v nur für das Bild (bleibt in diesem Fenster), der Rest sind Name der Datei, Länge in s und Qualität. Manche Seiten nennen
+  // die lange Kante („1440p“ für 1440×810). Hat das gezeigte Bild keine übliche Größe, stehen deshalb seine Pixel da (w, h) statt „810p“.
+  const DLS_USUAL = [144, 240, 360, 480, 540, 576, 720, 1080, 1440, 2160, 4320];
   function dlHead(v, items) {
-    const go = dlArrange(items).go, dur = v ? v.duration : 0;
-    return { v: v || null, t: pageDlName(), d: dur > 0 && isFinite(dur) ? dur : 0, q: (go && go.q) || 0, named: !!(go && go.q && go.named) };
+    const go = dlArrange(items).go, dur = v ? v.duration : 0, w = (v && v.videoWidth) || 0, hh = (v && v.videoHeight) || 0, q = (go && go.q) || 0;
+    const shown = q > 0 && !go.named && (q === Math.min(w, hh) || q === dlSeen(v)), px = shown && DLS_USUAL.indexOf(dlSeen(v)) < 0;   // Angabe stammt vom gezeigten Bild
+    return { v: v || null, t: pageDlName(), d: dur > 0 && isFinite(dur) ? dur : 0, q: shown ? dlSeen(v) : q, named: !!(q && go.named), w: px ? w : 0, h: px ? hh : 0 };
   }
   // Standbild des laufenden Videos, nur zur Anzeige gezeichnet (nie ausgelesen); ohne Bild bleibt der Titel allein
   function dlPic(v) {
@@ -52,7 +55,7 @@
     const a = dlArrange(items), box = h('div', { class: 'dls' }), main = h('div', { class: 'dsm' });
     // name: vorgelesen wird der volle Name statt der kurzen Beschriftung
     const entry = (it, cls, name, ...kids) => { const b = h('button', Object.assign({ class: o.cls + ' dsb ' + cls, role: 'menuitem' }, name ? { 'aria-label': it.label } : {}), ...kids); o.hit(b, it); return b; };
-    const facts = [head.q ? head.q + 'p' + (head.named ? ' (' + tr('laut Dateiname') + ')' : '') : '', head.d ? fmtTime(head.d) : ''].filter(Boolean).join(' · ');
+    const facts = [head.w && head.h ? head.w + ' × ' + head.h : head.q ? head.q + 'p' + (head.named ? ' (' + tr('laut Dateiname') + ')' : '') : '', head.d ? fmtTime(head.d) : ''].filter(Boolean).join(' · ');
     main.append(h('div', { class: 'dhd' }, dlPic(head.v), h('div', { class: 'dht' }, h('b', { dir: 'auto' }, document.createTextNode(head.t)), facts ? h('span', null, facts) : null)));
     a.notes.forEach((it) => main.append(h('div', { class: o.cls + ' info dnote', role: 'note' }, h('span', null, it.label), it.sub ? h('small', null, it.sub) : null)));
     if (a.go && a.go.slot === 'wait') main.append(h('button', { class: o.cls + ' dsb dgo', disabled: '' }, icon(DLS_ICON.go), h('span', null, 'Herunterladen')), h('div', { class: 'dhow', role: 'status' }, a.go.label));

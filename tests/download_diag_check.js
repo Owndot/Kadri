@@ -49,7 +49,7 @@ function setup(kind = 'mp4', env = {}) {
   // echter Eintrag „Im Browser“ aus src/095 (dlWebItem); Laden und Übergeben sind hier Attrappen
   const save = read('src/095-browser-speichern.js'), web = save.slice(save.indexOf('  const dlWebItem = '), save.indexOf('  // Kennung des abgewiesenen Helfer-Auftrags')) + '\n';
   vm.runInContext(own + '\n' + read('src/045-media-source.js') + '\n' + read('src/080-helper-app.js').split('  // Einen früher gespeicherten')[0] + '\n' + web + read('src/096-speichern-blatt.js') + '\n' + read('src/105-download-knopf.js') + '\n' + linkContext +
-    '\nglobalThis.api={pageDlStartMp4,pageDlPlan,onPageDownload,hdlDiagUpdate,hdlDiagText,diags:hdlDiags};globalThis.arrange=dlArrange;globalThis.seen=dlSeen;', ctx);
+    '\nglobalThis.api={pageDlStartMp4,pageDlPlan,onPageDownload,hdlDiagUpdate,hdlDiagText,diags:hdlDiags};globalThis.arrange=dlArrange;globalThis.seen=dlSeen;globalThis.head=dlHead;', ctx);
   const anon = read('src/280-diagnose.js');
   vm.runInContext(anon.slice(anon.indexOf('  function anonScrub'), anon.indexOf('  function diagAnon')) + '\nglobalThis.scrub=anonScrub;', ctx);
   return { ctx, api: ctx.api, opt, url, timers, requests, probes, source };
@@ -383,6 +383,12 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
     ['- stop web share open', ' / stop / web,share,open /  /  / hinweis'], ['here open share', 'here /  / share,open /  /  / '], ['-', ' /  /  /  /  / hinweis'], ['open share', ' /  / share,open /  /  / ']])
     check('sheet places: ' + slots, plan(slots) === want, plan(slots));
   check('quality shown by an element: usual names, landscape, portrait and cinema formats', [[1920, 1080, 1080], [1080, 1920, 1080], [1920, 800, 1080], [1280, 720, 720], [640, 480, 480], [0, 0, 0]].every(([w, h, q]) => t.ctx.seen({ videoWidth: w, videoHeight: h }) === q));
+  // Kopf des Blatts: übliche Größe als „1080p“, sonst die Pixel des gezeigten Bilds; Angaben der Seite oder des Dateinamens bleiben, was sie sind
+  const head = (w, h, it) => { const x = t.ctx.head({ videoWidth: w, videoHeight: h, duration: 60 }, [Object.assign({ slot: 'go', label: 'x' }, it)]); return [x.q, x.named, x.w, x.h].join(); };
+  for (const [name, got, want] of [['1440×810, das eine Seite „1440p“ nennt', head(1440, 810, { q: 810 }), '810,false,1440,810'], ['dasselbe hochkant', head(810, 1440, { q: 810 }), '810,false,810,1440'],
+    ['Kinoformat 1920×800', head(1920, 800, { q: 800 }), '1080,false,0,0'], ['1920×1080', head(1920, 1080, { q: 1080 }), '1080,false,0,0'], ['Angabe der Seite passt nicht zum Bild', head(640, 360, { q: 1080 }), '1080,false,0,0'],
+    ['Angabe aus dem Dateinamen', head(1440, 810, { q: 810, named: true }), '810,true,0,0'], ['ohne Angabe', head(1440, 810, {}), '0,false,0,0'], ['ohne Bild', head(0, 0, { q: 720 }), '720,false,0,0']])
+    check('sheet head: ' + name, got === want, got);
   // Alternativen am Seitenknopf: nur die nachweislich abgespielte Videodatei, nur auf ausdrücklichen Tipp
   const ext = (patch, env) => {
     const u = setup('mp4'), opened = [], saved = [];

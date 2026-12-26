@@ -2,10 +2,10 @@
 # „Mehr“ ist eine eigene Ansicht mit den Gruppen „Andere Dateien dieser Seite“ und „Andere Wege für dieses Video“. Geprüft wird, was
 # man wirklich SIEHT (Höhe > 0), am Knopf auf der Seite, in einem eingebetteten Fenster (Blatt erscheint im Hauptfenster), im Player
 # und auf Englisch; dass genau die gewählte Datei lädt; und dass „Im Browser“ den Weg nimmt, der klappt.
-#   test_menu_tidy_ext.py            alle    ·   test_menu_tidy_ext.py ohne | seite | rahmen | laeuft | eine | player | englisch | weg
-import http.server, threading, time, urllib.parse, sys, re
+#   test_menu_tidy_ext.py            alle    ·   test_menu_tidy_ext.py ohne | seite | rahmen | laeuft | eine | player | englisch | weg | pixel
+import http.server, threading, time, urllib.parse, sys, re, subprocess, tempfile
 from common import *
-MP4 = open(WEB + '/clip.mp4', 'rb').read(); HITS = []; NAV = []
+MP4 = open(WEB + '/clip.mp4', 'rb').read(); HITS = []; NAV = []; CLIPS = {}
 PAGE = ('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Abend am See</title><body style="margin:0">'
         '<video id=v muted autoplay playsinline loop style="width:100%;display:block">')
 def video(k):   # laufende Datei + drei andere: Qualität laut title, laut Dateiname, gar keine
@@ -27,8 +27,8 @@ class M(http.server.BaseHTTPRequestHandler):
             for i in range(0, len(MP4), 4000): self.wfile.write(MP4[i:i + 4000]); time.sleep(.5)
         except Exception: pass
     def do_GET(self):
-        u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
-        if u.path == '/p/rahmen': return self.out(200, b'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rahmen</title><body style="margin:0"><iframe src="http://localhost:8792/p/v?k=rahmen" style="width:100%;height:300px;border:0" allow="autoplay; fullscreen"></iframe>', 'text/html')
+        u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query)); data = CLIPS.get(q.get('k'), MP4)
+        if u.path == '/p/rahmen': return self.out(200, ('<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rahmen</title><body style="margin:0"><iframe src="http://localhost:8792/p/v?k=%s" style="width:100%%;height:300px;border:0" allow="autoplay; fullscreen"></iframe>' % q.get('v', 'rahmen')).encode(), 'text/html')
         if u.path == '/p/v': return self.out(200, video(q['k']).encode(), 'text/html')
         if not u.path.startswith('/f/'): return self.out(404, b'', 'text/plain')
         if not self.headers.get('Sec-Fetch-Mode'): HITS.append((q.get('k'), u.path[3:]))
@@ -36,10 +36,10 @@ class M(http.server.BaseHTTPRequestHandler):
         if q.get('k') == 'wegzu' and self.headers.get('Sec-Fetch-Dest') == 'document': NAV.append(1); return self.out(403, b'nein', 'text/html')
         if self.headers.get('Sec-Fetch-Dest') == 'document': NAV.append(2)
         if q.get('k') == 'einelang' and not self.headers.get('Sec-Fetch-Mode'): return self.slow()
-        hd = {'Accept-Ranges': 'bytes', 'ETag': '"m%d"' % len(MP4)}; m = re.match(r'^bytes=(\d+)-(\d*)$', self.headers.get('Range', ''))
-        if not m: return self.out(200, MP4, 'video/mp4', hd)
-        a = int(m.group(1)); z = min(int(m.group(2)) if m.group(2) else len(MP4) - 1, len(MP4) - 1)
-        self.out(206, MP4[a:z + 1], 'video/mp4', dict(hd, **{'Content-Range': 'bytes %d-%d/%d' % (a, z, len(MP4))}))
+        hd = {'Accept-Ranges': 'bytes', 'ETag': '"m%d"' % len(data)}; m = re.match(r'^bytes=(\d+)-(\d*)$', self.headers.get('Range', ''))
+        if not m: return self.out(200, data, 'video/mp4', hd)
+        a = int(m.group(1)); z = min(int(m.group(2)) if m.group(2) else len(data) - 1, len(data) - 1)
+        self.out(206, data[a:z + 1], 'video/mp4', dict(hd, **{'Content-Range': 'bytes %d-%d/%d' % (a, z, len(data))}))
 for port in (8791, 8792):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), M); srv.daemon_threads = True; srv.handle_error = lambda *a: None
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -58,7 +58,7 @@ LOOK = """(css) => { const h = document.querySelector("[data-kadri-test]"), d = 
     hinweise: txt(".dnote"), knopf: txt(".dgo")[0] || "", wie: txt(".dhow")[0] || "", ziele: txt(".dti"), gruppen: txt(".dgr"), zeilen: txt(".dro"), stopp: txt(".dstop"),
     namen: Array.from(d.querySelectorAll("button")).filter(on).map(b => b.getAttribute("aria-label") || b.innerText) }; }"""
 SHEET, MENU = '.dlm', '.vmenu.on'
-part = sys.argv[1:] or ['ohne', 'seite', 'rahmen', 'laeuft', 'eine', 'player', 'englisch', 'weg']
+part = sys.argv[1:] or ['ohne', 'seite', 'rahmen', 'laeuft', 'eine', 'player', 'englisch', 'weg', 'pixel']
 helper = ChannelHelper(); helper.cmd('downloads 8791')
 got = lambda k: [f for x, f in list(HITS) if x == k]
 with sync_playwright() as p:
@@ -118,17 +118,30 @@ with sync_playwright() as p:
         x = sheet()
         if x.get('stopp'): check('eine: läuft sie noch, steht dort „Abbrechen“ statt eines zweiten Starts', x['stopp'] == ['Abbrechen'] and not x['knopf'], x)
     if 'laeuft' in part:
-        go('/p/v?k=einelang', 'einelang'); sheet(); press(SHEET, 'Mit Helper herunterladen'); until(lambda: got('einelang')); time.sleep(1.5); x = sheet()
+        before = helper.cmd('dl-files'); go('/p/v?k=einelang', 'einelang'); sheet(); press(SHEET, 'Mit Helper herunterladen'); until(lambda: got('einelang') and pg.evaluate('() => !!%s.querySelector(".toast.on")' % R)); x = sheet()
         run = lambda x: x.get('stopp') == ['Abbrechen'] and not x.get('knopf') and x.get('ziele', [''])[0] == 'Im Browser' and len(x.get('hinweise', [])) == 1 and re.match(r'Helfer-App: Lädt … \| \d+ % · ', x['hinweise'][0])
+        check('läuft: kein Hinweis von eben schimmert hinter dem Blatt durch', not pg.evaluate('() => !!%s.querySelector(".toast.on")' % R))
         check('läuft: Stand mit Prozent und „Abbrechen“ statt eines zweiten Starts', run(x), x)
         press(SHEET, 'Schließen'); y = player('einelang', 'Abbrechen') or {}; y = until(lambda: run(look(MENU) or {}) and look(MENU)) or look(MENU)
         left = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .dnote > *")).map(e => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(r.getBoundingClientRect().left); })' % R)
         check('läuft: im Player ebenso, die Prozente stehen linksbündig unter dem Text', run(y) and len(left) == 2 and left[0] == left[1], [y, left])
         press(MENU, 'Download abbrechen'); n = until(lambda: helper.cmd('dl-parts') == 'PARTS 0', 8)
-        check('läuft: „Abbrechen“ beendet den Auftrag, keine Datei bleibt', n and helper.cmd('dl-files') == 'FILES', [helper.cmd('dl-parts'), helper.cmd('dl-files')])
+        check('läuft: „Abbrechen“ beendet den Auftrag, keine neue Datei bleibt', n and helper.cmd('dl-files') == before, [before, helper.cmd('dl-parts'), helper.cmd('dl-files')])
+    if 'pixel' in part:   # Seiten nennen gern die lange Kante („1440p“ für 1440×810): ungewöhnliche Größen stehen in Pixeln da, übliche wie gewohnt
+        tmp = tempfile.mkdtemp()
+        for k, size in (('einequer', '1440x810'), ('einehoch', '810x1440'), ('einekino', '1920x800')):
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc=s=%s:r=10:d=6' % size, '-f', 'lavfi', '-i', 'sine=d=6', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p',
+                            '-c:a', 'aac', '-movflags', '+faststart', '%s/%s.mp4' % (tmp, k)], check=True)
+            CLIPS[k] = open('%s/%s.mp4' % (tmp, k), 'rb').read()
+        for k, want in (('einequer', '1440 × 810'), ('einehoch', '810 × 1440'), ('einekino', '1080p')):
+            go('/p/v?k=' + k, k); x = sheet(); check('pixel: Seite zeigt ' + want, x.get('fakten') == want + ' · 0:06', x.get('fakten')); press(SHEET, 'Schließen')
+        go('/p/rahmen?v=einequer', 'einequer'); x = sheet(); check('pixel: eingebettetes Fenster ebenso', x.get('fakten') == '1440 × 810 · 0:06', x.get('fakten'))
+        x = player('einequer'); check('pixel: im Player ebenso', x.get('fakten') == '1440 × 810 · 0:06', x.get('fakten'))
     if 'player' in part:
         x = player('player'); first('player', x, [])
         lines = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .dls button")).filter(b => b.getBoundingClientRect().height > 0).map(b => { const r = document.createRange(); r.selectNodeContents(b.querySelector("span")); return new Set(Array.from(r.getClientRects()).map(q => Math.round(q.top))).size; })' % R)
+        box = pg.evaluate('() => { const d = %s.querySelector(".vmenu.on .dls"), b = d.querySelector(".dgo").getBoundingClientRect(), w = d.getBoundingClientRect(); return [Math.round(b.width / w.width * 100), Math.round(b.height), Math.round(Math.abs(b.left + b.right - w.left - w.right))]; }' % R)
+        check('player: Knopf kompakt (höchstens zwei Drittel der Breite, Tippfläche 48 px hoch) und mittig', box[0] < 67 and 48 <= box[1] <= 50 and box[2] <= 2, box)
         check('player: jede Beschriftung in einer Zeile', lines == [1, 1, 1, 1], lines)
         pg.evaluate('() => %s.querySelector(".vmenu.on .dgo").focus()' % R); keys = []
         for _ in range(4): pg.keyboard.press('ArrowDown'); keys.append(pg.evaluate('() => %s.activeElement.getAttribute("aria-label")' % R))

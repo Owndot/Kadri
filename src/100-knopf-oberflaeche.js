@@ -66,13 +66,14 @@
 .dls .dht span{font-size:13.5px;color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
 .dls .dnote{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;margin:0 0 14px;font:500 14px/1.35 var(--font);color:#fff}
 .dls .dnote small{margin:0;font:400 13px/1.35 var(--font);color:rgba(255,255,255,.76);font-variant-numeric:tabular-nums}
-.dls .dgo,.dls .dstop{width:100%;justify-content:center;gap:10px;min-height:54px;padding:8px 20px;border-radius:27px;font:600 17px/1.2 var(--font)}
-.dls .dsb.dgo{background:#fff;color:#1b1d22;text-shadow:none}
-.dls .dsb.dgo:active,.dls .dsb.dgo:focus-visible{background:#dfe2e8}
+.dls .dgo,.dls .dstop{width:fit-content;min-width:190px;max-width:100%;margin:0 auto;justify-content:center;gap:8px;min-height:48px;padding:4px 26px 4px 22px;border:2px solid transparent;border-radius:24px;background-clip:padding-box;font:600 15px/1.2 var(--font)}   /* sichtbar 44 px, Tippfläche 48 px */
+.dls .dgo svg{width:20px;height:20px}
+.dls .dsb.dgo{background-color:#fff;color:#1b1d22;text-shadow:none}
+.dls .dsb.dgo:active,.dls .dsb.dgo:focus-visible{background-color:#dfe2e8}
 .dls .dsb.dgo:disabled{opacity:.5;cursor:default}
-.dls .dsb.dstop{background:rgba(255,255,255,.16)}
-.dls .dsb.dstop:active{background:rgba(255,255,255,.28)}
-.dls .dhow{margin:8px 0 0;text-align:center;font-size:13px;color:rgba(255,255,255,.76)}
+.dls .dsb.dstop{padding:4px 24px;background-color:rgba(255,255,255,.16)}
+.dls .dsb.dstop:active{background-color:rgba(255,255,255,.28)}
+.dls .dhow{margin:4px 0 0;text-align:center;font-size:12.5px;color:rgba(255,255,255,.76)}
 .dls .dhow.dlw{padding:0;color:#fff;font:500 13.5px/1.35 var(--font)}
 .dls .dts{display:flex;justify-content:space-evenly;gap:8px;margin-top:18px}
 .dls .dti{flex:0 1 104px;min-width:0;flex-direction:column;justify-content:flex-start;gap:7px;font:400 13px/1.25 var(--font);text-align:center;border-radius:14px}

@@ -948,10 +948,10 @@ function inject(sender, files) {
 //    (Herkunft für die Helfer-App wie bisher aus dessen sender.url).
 const FUI_N = /^[0-9a-f]{32}$/;
 const fuiStr = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
-// Speichern-Blatt (src/096): Platz eines Eintrags nur aus dieser Liste, Kopf nur Name, Länge (s) und Höhe
+// Speichern-Blatt (src/096): Platz eines Eintrags nur aus dieser Liste, Kopf nur Name, Länge (s) und Bildgröße
 const FUI_SLOTS = ['go', 'wait', 'stop', 'web', 'share', 'open', 'try', 'here', 'ytdl', 'file'];
 const fuiNum = (x, max) => (typeof x === 'number' && x > 0 && x <= max ? x : 0);
-const fuiHead = (x) => (x && typeof x === 'object' ? { head: { t: fuiStr(x.t, 120), d: fuiNum(x.d, 864000), q: Math.round(fuiNum(x.q, 20000)), named: x.named === true } } : {});
+const fuiHead = (x) => (x && typeof x === 'object' ? { head: { t: fuiStr(x.t, 120), d: fuiNum(x.d, 864000), q: Math.round(fuiNum(x.q, 20000)), named: x.named === true, w: Math.round(fuiNum(x.w, 20000)), h: Math.round(fuiNum(x.h, 20000)) } } : {});
 // S4b-3: Kennung der Relay-Spur (nur Diagnose): genau 8 Hex-Zeichen, sonst weggelassen
 const fuiRid = (m) => (typeof m.rid === 'string' && /^[0-9a-f]{8}$/.test(m.rid) ? { rid: m.rid } : {});
 function fuiUp(m) {
