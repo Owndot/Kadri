@@ -181,7 +181,10 @@
                   + (e.p.dashFp.gate.track ? ' · ' + e.p.dashFp.gate.track + ': ' + (e.p.dashFp.gate.detail || []).filter((x) => /^[a-z-]{1,30}$/.test(x)).join(',') : '') + ')' : '')));
           // Nur Anzeige (src/062 dashProofView): Länge und Pufferkanten ganz ohne Abrufe betrachtet – dafür gibt es kein Angebot
           const pv = !(r.proof && r.proof.ok) && dashProofView(v, e.p);
-          if (pv) L.push('DASH-Puffer ' + (i + 1) + '/' + b.list.length + ' (nur Anzeige, entscheidet nichts): Länge weicht ' + Math.abs(pv.dur).toFixed(2) + ' s ab · Pufferkanten ' + pv.edges +
+          // Bildvergleich (src/129): fester Grund und Zählungen
+          if (r.pics && r.pics.reason !== 'laenge') { const pr = dashPicRec.get(v); L.push('DASH-Bildvergleich ' + (i + 1) + '/' + b.list.length + ': ' + (r.pics.ok ? 'passt' : 'nicht belegt: ' + r.pics.reason) + ' · gleiche Bilder ' + (r.pics.hits || 0) +
+            ' · andere ' + (r.pics.bad || 0) + ' · ohne Aussage ' + (r.pics.calm || 0) + (pr ? ' · gemerkt ' + pr.notes.length + ' · gelesene Stücke ' + pr.segs + ' (' + Math.round(pr.read / 1024) + ' KB)' : '') + ' · Pufferkanten passend ' + r.pics.n + ' daneben ' + r.pics.off); }
+          if (pv) L.push('DASH-Puffer ' + (i + 1) + '/' + b.list.length + ' (nur Anzeige): Länge weicht ' + Math.abs(pv.dur).toFixed(2) + ' s ab · Pufferkanten ' + pv.edges +
             ' · auf Enden von Bildstücken ' + pv.video + ' · von Tonstücken ' + pv.audio + ' · zufällig wären ' + pv.chance + ' %');
         });
         // Stufe-1-Diagnose: jeder vom Beobachter seit dem Videostart gemeldete Abruf stufenweise gegen dieses MPD
@@ -281,7 +284,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.45');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.46');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -517,7 +520,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.45',
+      'Video-Assistent 19.46',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),
@@ -541,7 +544,7 @@
         ' | Helfer-Download: ' + (hdlDiags.length ? hdlDiags.map(hdlDiagText).join(' || ') : '-') +
         ' | Vorschau (' + (CONFIG.seekPreview === 'thumb' ? 'kleines Bild' : 'im Bild') + '): ' + (vp ? (vp.prevWhy || (vp.mode === 'own' ? 'noch nicht gespult' : vp.fbPrev && (vp.fbBad || []).indexOf(vp.fbPrev) < 0 ? 'Bilder aus der MP4 (gespiegelt)' : 'nur Zeit (gespiegelt)')) : '-') +
         (vp && vp.prevFirst ? ' · erstes Bild nach ' + (vp.prevFirst / 1000).toFixed(1) + ' s' : '') + (vp && vp.prevMiss ? ' · ' + vp.prevMiss + '× ohne Bild' : '') +
-        (vp && vp.prevStat ? ' · ' + vp.prevStat.n + ' Bilder gelesen, je ' + Math.round(vp.prevStat.ms / vp.prevStat.n) + ' ms und ' + Math.round(vp.prevStat.b / vp.prevStat.n / 1024) + ' KB, gezeigt direkt ' + vp.prevStat.code + ' · über Element ' + vp.prevStat.el : '') +
+        (vp && vp.prevStat ? ' · ' + vp.prevStat.n + ' Bilder gelesen, je ' + Math.round(vp.prevStat.ms / vp.prevStat.n) + ' ms und ' + Math.round(vp.prevStat.b / vp.prevStat.n / 1024) + ' KB, gezeigt direkt ' + vp.prevStat.code + ' · über Element ' + vp.prevStat.el : '') + (vp && vp.prevFine ? ' · Zwischenbilder der Lupe ' + vp.prevFine : '') +
         // H2 (b): natives Laden eigener Quellen (nur Zustand und Grund – keine Adressen)
         ' | Natives Laden: ' + (NATIVE_NET_START ? 'erlaubt (Userscript)' : 'gesperrt (H2)' + (vp && vp.nativeWhy ? ' · ' + vp.nativeWhy : '') +
           (vp && vp.viewOnly ? ' · gespiegelt ohne Steuerung' : '')) +

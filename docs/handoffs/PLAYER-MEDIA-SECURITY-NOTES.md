@@ -207,3 +207,19 @@ Offen und **nicht freigegeben** bleibt die H2-Abschwächung (Abschnitte 5 bis 7)
 - **Diagnosezeile „DASH-Puffer“:** nur Zahlen, wird allein von der Diagnose aufgerufen (`dash_proof_check.js` prüft das). Die Zulassung für
   DASH-Downloads ist unverändert.
 - Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung. Die H2-Abschwächung bleibt **nicht freigegeben**.
+
+## 15. Bildvergleich als DASH-Beleg und Zwischenbilder (1.12.34)
+
+- **Geänderte Zulassung, vom Nutzer entschieden:** Schreibt eine Seite ihre Stückadressen um, darf statt der Adressfolge der Vergleich der Bilder belegen, dass
+  das Manifest zu diesem Video gehört. Länge, Pufferkanten, ein Video, ein Manifest, kein Schutz und die Rückfrage gelten weiter. Fehlt eines, bleibt es gesperrt.
+- **Neue Abrufe:** wenige Stücke der kleinsten Stufe (höchstens 10 Stücke und 16 MB) und danach einzelne Stücke für die Vorschau. Immer ohne Cookies und
+  `Authorization`, mit derselben Zielprüfung wie jede Medienadresse. Ziele stammen nur aus dem gelesenen Manifest, nie aus Ähnlichkeit mit Abrufen der Seite.
+  Lehnt der Server ab, folgen höchstens wenige Versuche. Umgeschriebene Adressen der Seite benutzt Kadri nie.
+- **Bilder bleiben im Fenster:** Gemerkt werden bis zu 48 Graubilder mit 64×36 Punkten, im Speicher des Inhaltsskripts. Die Seite, die App und die Diagnose
+  bekommen sie nicht; die Diagnose nennt nur Zahlen.
+- **DRM:** Mit `mediaKeys` am Element oder `ContentProtection` im Manifest wird nichts gemerkt und nichts gelesen. Schwarze Bilder zählen nie als Treffer.
+- **Das Restrisiko aus Abschnitt 13 sinkt auf diesem Weg:** Gleiche Länge und gleiches Raster genügen dort nicht mehr. Es bleibt: zwei Fassungen desselben Films, die nur an
+  ungesehenen Stellen verschieden sind, etwa eine gekürzte Szene mit gleich langem Ersatz. Dagegen steht nur die Rückfrage.
+- **Dekodierer:** Er bekommt jetzt auch Zwischenbilder, höchstens acht zugleich in der Warteschlange, mit Zeitgrenze. Die Stücke prüft vorher der eigene Leser
+  (Lage, Größe bis 4 MB, Codec, keine verschlüsselten Blöcke).
+- Unverändert: keine neuen Berechtigungen, keine Codeeinspeisung, keine Cookies an die App. Die H2-Abschwächung bleibt **nicht freigegeben**.

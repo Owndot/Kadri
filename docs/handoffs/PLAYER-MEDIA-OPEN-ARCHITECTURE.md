@@ -542,3 +542,67 @@ ist für beides unbekannt.
   `test_frame_ui` 61/61, `test_fbown` 23/23, `test_fb_download` 10/10, `test_position_ext` 12/12, `test_player_menu_access` 18/18 und die Node-Prüfungen. Kein Gesamtlauf.
 - **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, der Dekodierer des S26 Ultra, die gemeldete Seite.
+
+## Sechzehnte Rückmeldung: DASH mit umgeschriebenen Adressen, Lupe mit Zwischenbildern (1.12.34)
+
+**Auftrag des Nutzers.** Dieselbe Seite (eingebettetes Fenster, VP9/Opus in WebM, jede Stückadresse umgeschrieben) bot weiter keinen Download. Und die
+Vorschau soll in der Lupe sehr detailliert sein. Zwei Entscheidungen wurden vorher eingeholt: (1) Statt der Adressprüfung gilt dort ein **Bildvergleich**,
+gelesen ohne Cookies und Anmeldung, weiter mit Rückfrage; antwortet der Server nicht, bleibt der Download gesperrt. (2) Vorschaubilder dürfen dort aus der
+kleinsten Stufe desselben Streams kommen, nur nach bestandenem Vergleich.
+
+### Bildvergleich (`src/129-dash-bildvergleich.js`, neu)
+
+- **Mitsehen:** Während das Video der Seite läuft, merkt sich Kadri bis zu 48 winzige Graubilder (64×36) mit ihrer Filmzeit. Nur wenn ein passendes Manifest
+  da ist (Vorprüfung bestanden, Länge ± 0,5 s, kein Schutz), nur im Speicher des Fensters, gebunden an diese eine Medienepoche.
+- **Lesen:** Beim Tipp auf ⬇ oder für die Vorschau liest Kadri wenige Stücke der kleinsten Stufe, meist zwei. Obergrenzen: 10 Stücke, 3 MB je Stück, 16 MB zusammen.
+  Immer anonym, über denselben geprüften Leser wie die übrigen Medien. Benutzt werden nur Adressen, die das Manifest selbst nennt; jede wird zurückgerechnet
+  und muss genau dieses Stück ergeben.
+- **Entscheiden:** Verglichen wird das Bild im Ganzen und zusätzlich nur das, was sich gegenüber dem Durchschnitt aller Stellen ändert. So zählen gleiche
+  Kulisse, schwarze oder stehende Bilder nicht. Nötig sind mindestens sechs gleiche Stellen aus zwei Stücken über 10 s, drei davon außerhalb von Anfang und Ende
+  (gemeinsamer Vor- oder Abspann genügt nicht). Mehr als eine Abweichung auf sechs Treffer sperrt.
+- **Dazu weiter:** Länge, mindestens drei Pufferkanten auf Stückgrenzen und höchstens jede fünfte daneben (bei sehr feinem Raster mehr, damit Zufall ausscheidet),
+  ein laufendes Video, ein passendes Manifest, kein DRM, dann Titel, Länge und Qualität zur Bestätigung.
+- **Der bisherige Weg** über wiedererkannte Adressen ist unverändert und hat Vorrang. Auch Fälle, in denen nur Server oder Zusatzparameter abweichen, können
+  jetzt über die Bilder belegt werden.
+- **Meldungen:** Das Menü sagt, woran es hängt: noch zu wenig gesehen, wird verglichen, Bild zu ruhig, gehört nicht zu diesem Video, Server gibt ihn nicht heraus.
+  Im Player erscheint das Angebot nach dem Vergleich von selbst.
+
+### Vorschau auf solchen Seiten (`src/230-player-vorschau.js`)
+
+Nach bestandenem Vergleich kommen die Bilder über die ganze Länge aus einer kleinen Stufe des Manifests. Ohne Beleg bleibt es bei schon gesehenen Stellen oder
+der Zeit. Damit entfällt die Grenze aus 1.12.33 für DASH-Seiten, deren Server die Adressen des Manifests beantwortet.
+
+### Lupe: Zwischenbilder
+
+Bisher gab es nur Schlüsselbilder, oft alle 2 bis 10 s eines. In der Lupe liest Kadri jetzt die ganze Bildgruppe unter dem Finger, dekodiert sie der Reihe nach und
+behält alle 0,15 bis 0,4 s ein Bild; danach ringsum im Ausschnitt. Das Schlüsselbild steht weiter sofort da. Eigener Vorrat bis 40 MB (Geräte mit wenig
+Speicher 16 MB), 45 s nach dem Loslassen frei. Ringsum lädt Kadri nicht bei Datensparen oder langsamer Leitung, und nur bis 24 MB je Video (im WLAN 60 MB).
+Der Kasten bleibt 164 Punkte breit.
+
+Messung: Film mit einem Schlüsselbild alle 5 s, Finger 15 s Film hin und zurück. Jedes Filmbild trägt seine Nummer, so ist das gezeigte Bild eindeutig.
+
+| Fall | verschiedene Bilder | näher als 0,45 s am Finger |
+|---|---|---|
+| bis 1.12.33, MP4, gute Leitung | 4 | 16 % |
+| MP4 und HLS, gute Leitung und 8 Mbit/s | 72 | 100 % |
+| DASH über den Bildvergleich, auch 2,5 Mbit/s | 73 | 100 % |
+| MP4, 2,5 Mbit/s | 24 | 28 % |
+| HLS, 2,5 Mbit/s | 27 | 51 % |
+| MP4, fünffach gebremster Prozessor | 72 | 100 % |
+
+### Nachweis
+
+- **Bildvergleich:** `dash_pictures_check` 47 Prüfungen mit wirklich kodierten Filmen (56 Paare verschiedener Videos, auch gleiches Studio mit anderer Person),
+  15 von 15 Rückbauten erkannt. `dash_proof_check` 62/62.
+- **Zwischenbilder:** `peek_group_check` 28 Prüfungen gegen ffmpeg für MP4, fMP4, TS und WebM, 13 von 13 Rückbauten erkannt.
+- **Im Browser:** S4a-Matrix, alle 49 Fälle. Neu m1 bis m6: umgeschriebene Adressen im eingebetteten Fenster bis zur fertigen Datei, anderes Video mit gleicher Länge und
+  gleichem Raster, verweigernder Server, fMP4, früher Tipp, ganzer Weg im Player. d2, d4 und u5 werden jetzt über die Bilder belegt; ihre früheren Erwartungen
+  („gesperrt wegen Adresse“) sind dadurch ersetzt. `test_preview_zoom_ext` alle Fälle und Netze; ohne den Vergleich fällt „falsch“ auf.
+- **Regression:** `test_player_touch_ext` 241/241, `test_media_compat_ext` 217/217, `test_media_return_ext` 55/55, `test_media_identity_ext` 48/48 (unter hoher Last des
+  Testrechners einmal 46/48 wegen einer festen Wartezeit, einzeln in 1.12.33 und 1.12.34 vollständig), `test_media_direct_ext` 27/27, `test_h2c_mp4_ext` 39/39,
+  `test_h2c_hls_session_ext` 26/26, `test_h2c_webm_ext` 13/13, `test_h2c_mp4_privacy_ext` 7/7, `test_diag_privacy` 49/49, `test_mp4` 151/151, `test_hls` 24/24,
+  `test_frame_ui`, `test_fbown` 23/23, `test_fb_download` 10/10, `test_fb_preview` 10/10, `test_position_ext` 12/12, `test_player_menu_access` 18/18, `test_browser_save_ext` alle elf Gruppen,
+  `test_dl_sheet`, `test_download_forms`, `test_direct_dl`, `test_menu`, `test_hls_identity_download_ext`, die fünf `test_dash_*`, alle Vorschauprüfungen und die Node-Prüfungen.
+  Kein Gesamtlauf.
+- **P4-Paket:** nur die Erweiterung ist neu. Die Helfer-App bleibt 1.0.23.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17, die gemeldete Seite. Ob ihr Server die Adressen des Manifests beantwortet, zeigt erst der Test dort.
