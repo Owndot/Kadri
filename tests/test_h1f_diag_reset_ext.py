@@ -54,7 +54,7 @@ class M(http.server.BaseHTTPRequestHandler):
 msrv = http.server.ThreadingHTTPServer(('127.0.0.1', 8791), M); msrv.daemon_threads = True
 threading.Thread(target=msrv.serve_forever, daemon=True).start()
 page = lambda src: B + 'mp4.html?src=' + urllib.parse.quote(src)
-ITEM = 'Mit Helper herunterladen'
+ITEM = 'Mit Kadri Helper herunterladen'
 
 # Genau EIN Rücksetzaufruf scheitert: reine Entfernung temporärer Regeln (≥ 1000) ohne hinzugefügte Regeln
 INJECT = '''(n) => { const dnr = chrome.declarativeNetRequest; if (!self.__origUpd) self.__origUpd = dnr.updateSessionRules.bind(dnr);

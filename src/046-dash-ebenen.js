@@ -185,14 +185,14 @@
       'E3/unchecked': ['DASH-Stream zugeordnet – Manifest nicht prüfbar', 'Aufbau nicht eindeutig (z. B. mehrere Server-Alternativen)'],
       'E3/urlparam': ['DASH-Stream – nicht speicherbar', 'Manifest verlangt Adressparameter (UrlQueryInfo) in einer nicht unterstützten Form'],
       'E3/n/a': ['DASH-Stream – nicht speicherbar', 'Geschützt (DRM)'],
-      'E4/unpaired': ['DASH-Stream zugeordnet – Helfer-App nicht gekoppelt', 'In den Kadri-Einstellungen „Helfer koppeln“'],
-      'E4/rejected': ['DASH-Stream zugeordnet – Helfer-App erkennt die Kopplung nicht mehr', 'Neu koppeln'],
-      'E4/unreachable': ['DASH-Stream zugeordnet – Helfer-App nicht erreichbar', 'App öffnen und erneut tippen'],
-      'E4/no-downloads': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kann keine direkten Downloads'],
-      'E4/no-alt': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kennt keine Server-Alternativen (mehrere BaseURL)'],
-      'E4/no-urlq': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version kennt keine Adressparameter aus dem Manifest (UrlQueryInfo)'],
-      'E4/no-webm': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version speichert dieses Format noch nicht – App aktualisieren'],
-      'E4/no-dash': ['DASH-Stream zugeordnet – Helfer-App kann ihn nicht speichern', 'Diese Helfer-App-Version speichert kein DASH'],
+      'E4/unpaired': ['DASH-Stream zugeordnet – Kadri Helper nicht gekoppelt', 'In den Kadri-Einstellungen „Kadri Helper koppeln“'],
+      'E4/rejected': ['DASH-Stream zugeordnet – Kadri Helper erkennt die Kopplung nicht mehr', 'Neu koppeln'],
+      'E4/unreachable': ['DASH-Stream zugeordnet – Kadri Helper nicht erreichbar', 'App öffnen und erneut tippen'],
+      'E4/no-downloads': ['DASH-Stream zugeordnet – Kadri Helper kann ihn nicht speichern', 'Diese Version von Kadri Helper kann keine direkten Downloads'],
+      'E4/no-alt': ['DASH-Stream zugeordnet – Kadri Helper kann ihn nicht speichern', 'Diese Version von Kadri Helper kennt keine Server-Alternativen (mehrere BaseURL)'],
+      'E4/no-urlq': ['DASH-Stream zugeordnet – Kadri Helper kann ihn nicht speichern', 'Diese Version von Kadri Helper kennt keine Adressparameter aus dem Manifest (UrlQueryInfo)'],
+      'E4/no-webm': ['DASH-Stream zugeordnet – Kadri Helper kann ihn nicht speichern', 'Diese Version von Kadri Helper speichert dieses Format noch nicht – App aktualisieren'],
+      'E4/no-dash': ['DASH-Stream zugeordnet – Kadri Helper kann ihn nicht speichern', 'Diese Version von Kadri Helper speichert kein DASH'],
     };
     // Kein Plan (E2) heißt: der Grund steht in der Vorprüfung (E3) – ihn sagen statt nur „keine Zuordnung“
     const why = out.code === 'E2/no-plan' && !L.e3.ok && T['E3/' + L.e3.code] ? 'E3/' + L.e3.code : out.code;
@@ -265,5 +265,5 @@
     lv.offer = lv.e2.ok && !!(offer && offer.offer);
     return lv;
   }
-  // Fähigkeit der Helfer-App für dashLevels aus einer caps-Antwort ({ reachable, supported, dash, error }) bzw. null
+  // Fähigkeit von Kadri Helper für dashLevels aus einer caps-Antwort ({ reachable, supported, dash, error }) bzw. null
   const dashCapsOf = (c) => (c ? { known: true, reachable: !!c.reachable, supported: !!c.supported, dash: !!(c.supported && c.dash), alt: !!(c.supported && c.dash && c.dashAlt), urlq: !!(c.supported && c.dash && c.dashUrlq), webm: !!(c.supported && c.dash && c.dashWebm), error: c.error || '' } : { known: false });

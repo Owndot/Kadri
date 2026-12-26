@@ -118,7 +118,7 @@ def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel
 ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);'
 BLOCKED = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 BLOCKED_NOPLAN = 'DASH-Stream erkannt – nicht speicherbar'
-OFFER = 'DASH-Stream mit Helper herunterladen …'
+OFFER = 'DASH-Stream mit Kadri Helper herunterladen …'
 helper_hits = lambda: [x for x in HITS if not x['browser']]
 
 helper = ChannelHelper()

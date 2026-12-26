@@ -15,7 +15,7 @@ CA = 'http://cdn.kadri-a.test:8791/'
 CB = 'http://cdn.kadri-b.test:8791/'
 SA = 'https://cdn.kadri-a.test:8443/'
 OPEN = "button[aria-label='Im Videoplayer öffnen']"
-ITEM = 'Mit Helper herunterladen'
+ITEM = 'Mit Kadri Helper herunterladen'
 
 
 def q(sel):
@@ -135,7 +135,7 @@ def run(ctx, sw, helper):
             picked = pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, ITEM)
             end, ctrl = time.time() + 20, False
             while time.time() < end and not ctrl:
-                ctrl = any('Server lässt die Helfer-App nicht zu' in t for t in pg.evaluate('() => window.__toasts || []'))
+                ctrl = any('Server lässt Kadri Helper nicht zu' in t for t in pg.evaluate('() => window.__toasts || []'))
                 time.sleep(0.3)
             hh = S.since(hs, path='/videos/login.mp4', helper=True)
             t0 = pg.evaluate('() => %s.currentTime' % q('.vv'))

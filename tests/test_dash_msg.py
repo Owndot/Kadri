@@ -80,7 +80,7 @@ def sheet_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll
 def player_items(fr): return fr.evaluate(js('return Array.from(r.querySelectorAll(".vmenu.on .vmi")).map((b) => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent));')) or []
 # S4b: Ebenen (src/046) – Fixture VP9: gebunden → Format-Ebene; nur vermutet mit gelesenem MPD → Zuordnungs-Ebene
 DS = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
-OFFERS = ('Mit Helper herunterladen', 'Stream mit Helper herunterladen …', 'DASH-Stream mit Helper herunterladen …')
+OFFERS = ('Mit Kadri Helper herunterladen', 'Stream mit Kadri Helper herunterladen …', 'DASH-Stream mit Kadri Helper herunterladen …')
 helper_hits = lambda: [x for x in HITS if not x['browser']]
 
 helper = ChannelHelper()
@@ -127,7 +127,7 @@ with sync_playwright() as p:
         wait(lambda: pg.evaluate(js('return !!r.querySelector("button[aria-label^=Herunterladen]");')), 20); time.sleep(1.0)
         items = []
         end = time.time() + 15
-        while time.time() < end:   # (Prüfung der Helfer-App beim ersten Öffnen: Menü kurz danach erneut öffnen)
+        while time.time() < end:   # (Prüfung von Kadri Helper beim ersten Öffnen: Menü kurz danach erneut öffnen)
             pg.evaluate(js('r.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true })); return true;')); time.sleep(0.5)
             items = player_items(pg)
             if any('DASH' in x or 'keine speicherbare Quelle' in x for x in items): break
@@ -135,12 +135,12 @@ with sync_playwright() as p:
         return items
     it = player_menu('a')
     check('eigener Player, DASH nur vermutet: „%s“' % DS, DS in it, it)
-    check('… kein Angebot, kein generischer Hinweis', not any(x in it for x in OFFERS) and 'Helfer-App: keine speicherbare Quelle erkannt' not in it, it)
+    check('… kein Angebot, kein generischer Hinweis', not any(x in it for x in OFFERS) and 'Kadri Helper: keine speicherbare Quelle erkannt' not in it, it)
     it = player_menu('b')
     check('eigener Player, DASH-Netz-Kandidat: „%s“' % DS, DS in it, it)
     check('… kein Angebot', not any(x in it for x in OFFERS), it)
     it = player_menu('none')
-    check('eigener Player, Gegenprobe ohne Manifest: bisheriger Hinweis, kein DASH-Hinweis', 'Helfer-App: keine speicherbare Quelle erkannt' in it and not any('DASH' in x for x in it), it)
+    check('eigener Player, Gegenprobe ohne Manifest: bisheriger Hinweis, kein DASH-Hinweis', 'Kadri Helper: keine speicherbare Quelle erkannt' in it and not any('DASH' in x for x in it), it)
     check('nichts beim Helfer angefragt', len(helper_hits()) == n0, helper_hits()[n0:])
     # ---------- S1: Manifest eingeordnet – anonymisierte Diagnose (Kadri-Symbol → „Anonymisiert kopieren“) ----------
     ctx.grant_permissions(['clipboard-read', 'clipboard-write'])

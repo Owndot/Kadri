@@ -1,6 +1,6 @@
-# Helfer-App über den sicheren Kanal (Kopplung per Code, Noise KK; echter ChannelServer der Helper-App auf dem Desktop,
+# Kadri Helper über den sicheren Kanal (Kopplung per Code, Noise KK; echter ChannelServer der Kadri Helper auf dem Desktop,
 # nur das Gerät ist nachgebildet). Ohne Kopplung sieht man nur, was auch ohne App geht (keine Helligkeit, kein Eintrag
-# „Helper-App“). Gekoppelt sind Helligkeit und Lautstärke wieder da und kommen am Gerät an. Der Helfer läuft hier OHNE
+# „Kadri Helper“). Gekoppelt sind Helligkeit und Lautstärke wieder da und kommen am Gerät an. Der Helfer läuft hier OHNE
 # Download-Modus (wie eine App-Version ohne C2-Downloads): keine Helfer-Wege im Download-Menü; die alten Wege (Cookies
 # über /download, Laden über den Browser) gibt es nie. Direkte MP4-Downloads prüft test_mp4.py. Der alte Port 47811
 # wird nie angesprochen.
@@ -33,17 +33,17 @@ with sync_playwright() as p:
     s_r = side(pg)
     check('… rechts wischen zeigt KEINE Lautstärke', not s_r or ' on' not in s_r[0], s_r)
     names = [n for n, _ in settings(pg)]
-    check('… Einstellungen ohne „Helper-App“', 'Helper-App' not in names and 'Sprache' in names, names)
+    check('… Einstellungen ohne „Kadri Helper“', 'Kadri Helper' not in names and 'Sprache' in names, names)
     close_menu(pg)
     dl = dl_menu()
-    check('… Download-Menü ohne Helfer-Wege', dl and 'Mit dem Helper' not in dl and 'Über den Browser laden' not in dl, dl)
+    check('… Download-Menü ohne Helfer-Wege', dl and 'Mit Kadri Helper' not in dl and 'Über den Browser laden' not in dl, dl)
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.6)
-    check('… Menü: Helfer-App nicht gekoppelt', 'nicht gekoppelt' in menu_helper())
+    check('… Menü: Kadri Helper nicht gekoppelt', 'nicht gekoppelt' in menu_helper())
     check('… Gerät unberührt', helper.device()['brights'] == 0 and helper.device()['vols'] == 0)
     # ---------- koppeln (echte Einstellungsseite, Code aus der App) ----------
     msg = pair_helper(ctx, ext_id, helper)
     check('Kopplung über die Einstellungsseite', msg == 'Verbunden', msg)
-    check('Menü: Helfer-App verbunden (über den Kanal)', 'verbunden' in menu_helper())
+    check('Menü: Kadri Helper verbunden (über den Kanal)', 'verbunden' in menu_helper())
     # ---------- mit Kopplung ----------
     open_player(pg, B + 'direct.html')
     time.sleep(1.0)
@@ -59,10 +59,10 @@ with sync_playwright() as p:
     d2 = helper.device()
     check('… rechts wischen: Lautstärke sichtbar und am Gerät', s_r2 and ' on' in s_r2[0] and ' r' in s_r2[0] and d2['vols'] >= 1, [s_r2, d2])
     names2 = [n for n, _ in settings(pg)]
-    check('… Einstellungen mit „Helper-App“', 'Helper-App' in names2, names2)
+    check('… Einstellungen mit „Kadri Helper“', 'Kadri Helper' in names2, names2)
     close_menu(pg)
     dl2 = dl_menu()
-    check('… Helfer ohne Downloads: Download-Menü ohne Helfer-Wege, Browser-Wege da', dl2 and 'Mit dem Helper' not in dl2 and 'Über den Browser laden' not in dl2 and 'Mit Helper herunterladen' not in dl2 and 'Im Browser herunterladen' in dl2, dl2)
+    check('… Helfer ohne Downloads: Download-Menü ohne Helfer-Wege, Browser-Wege da', dl2 and 'Mit Kadri Helper' not in dl2 and 'Über den Browser laden' not in dl2 and 'Mit Kadri Helper herunterladen' not in dl2 and 'Im Browser herunterladen' in dl2, dl2)
     time.sleep(3.0)
     check('… Lebenszeichen erreichen das Gerät', helper.device()['beats'] > d2['beats'])
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R)

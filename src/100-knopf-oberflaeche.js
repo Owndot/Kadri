@@ -374,7 +374,7 @@
     const st = document.createElement('style');
     st.textContent = CSS;
     const btn = h('button', { class: 'pb', 'aria-label': 'Im Videoplayer öffnen' }, icon(I.player), h('span', { class: 'hdot', 'aria-hidden': 'true' }));
-    // P4c: ⬇ neben ▶ – speichert das laufende Video der Seite über die Helfer-App (src/105-download-knopf.js), ohne den
+    // P4c: ⬇ neben ▶ – speichert das laufende Video der Seite über Kadri Helper (src/105-download-knopf.js), ohne den
     // Player zu öffnen; ohne Helfer-Kanal (Firefox/Userscript) wie bisher YTDLnis/Teilen. Lange drücken: Teilen.
     const dlBtn = h('button', { class: 'pb dl', 'aria-label': 'Video speichern' }, icon(I.download));
     // (Video in einem eingebetteten Fenster: der Tipp geht an genau dieses Fenster, src/035)

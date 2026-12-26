@@ -78,7 +78,7 @@
   }
   const fuiRemote = () => !!fui.n && fui.shown && fui.mode === 'remote' && !vp;
   // Hinweise und Auswahl nach oben: solange der Knopf oben ist, und kurz nach einem Tipp von oben (Stream-Auswahl kommt
-  // erst nach der Antwort der Helfer-App; das Video darf inzwischen pausiert sein)
+  // erst nach der Antwort von Kadri Helper; das Video darf inzwischen pausiert sein)
   const fuiRelay = () => !!fui.n && !vp && !fui.local && (fuiRemote() || Date.now() < fui.relayUntil);
   function fuiGeoPost(v) {
     let r;

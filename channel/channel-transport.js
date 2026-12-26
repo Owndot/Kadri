@@ -42,8 +42,8 @@
           signal: AbortSignal.timeout(requestTimeoutMs),
         });
       } catch (e) {
-        if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new TransportError('timeout', 'Helfer antwortet nicht rechtzeitig');
-        throw new TransportError('unreachable', 'Helfer nicht erreichbar' + (e && e.cause && e.cause.code ? ' (' + e.cause.code + ')' : ''));
+        if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new TransportError('timeout', 'Kadri Helper antwortet nicht rechtzeitig');
+        throw new TransportError('unreachable', 'Kadri Helper nicht erreichbar' + (e && e.cause && e.cause.code ? ' (' + e.cause.code + ')' : ''));
       }
       if (res.status !== 200) {
         try { await res.body?.cancel(); } catch (e) {}
@@ -66,7 +66,7 @@
         }
       } catch (e) {
         if (e instanceof TransportError) throw e;
-        if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new TransportError('timeout', 'Helfer antwortet nicht rechtzeitig');
+        if (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new TransportError('timeout', 'Kadri Helper antwortet nicht rechtzeitig');
         throw new TransportError('unreachable', 'Verbindung abgebrochen');
       }
       if (at !== declared) throw new TransportError('framing', 'Antwort unvollständig');

@@ -1,5 +1,5 @@
 // S3c: „DASH speichern“ Ende-zu-Ende in Node – Kadris Kanal-Module + Download-Verwaltung + vendorter WASM-Kern gegen den
-// echten ChannelServer UND die echte DASH-Engine der Helper-App (DashEngine: MPD-Abruf über SafeHttpClient, Fingerabdruck
+// echten ChannelServer UND die echte DASH-Engine der Kadri Helper (DashEngine: MPD-Abruf über SafeHttpClient, Fingerabdruck
 // kadri-dash-fp/1, S3-Profil, Plan mit Sitzungs- und Kadri-Bindung, Fmp4Inspect, Journal, Dauerprüfung; Desktop-Harness).
 // Nur der Remux ist im Harness nachgebildet (Verkettung); das echte Umpacken prüfen die Helper-Tests (tests/java/dashdl).
 // Quelle: selbst erzeugt (tests/make_dash_source.sh, fMP4 H.264 + AAC-LC). Kadris Fingerabdruck berechnet Chromium
@@ -211,7 +211,7 @@ async function main() {
     const r5 = await s.dl.dashStart(p5.planId, p5.options.find((o) => o.height === 360).id, 'Fehlt');
     const i5 = await until(s.dl, r5.job.id, (j) => !['running', 'starting', 'unconfirmed'].includes(j.state));
     check('Stück 404: unterbrochen mit Fehlerort video_segment (Index), fester Text, keine Datei', i5.job.state === 'interrupted' && i5.job.reason === 'http_404'
-      && i5.job.loc && i5.job.loc.at === 'video_segment' && Number.isInteger(i5.job.loc.index) && /^Unterbrochen – in der Benachrichtigung der Helfer-App/.test(NS.describeDownload(i5.job).label)
+      && i5.job.loc && i5.job.loc.at === 'video_segment' && Number.isInteger(i5.job.loc.index) && /^Unterbrochen – in der Benachrichtigung von Kadri Helper/.test(NS.describeDownload(i5.job).label)
       && !(await files(h)).some((f) => f.startsWith('Fehlt')), JSON.stringify(i5.job));
     m.fault = null;
     await s.dl.cancel(r5.job.id);

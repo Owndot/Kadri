@@ -1,16 +1,16 @@
 
   // ---------- Speichern im Browser, immer ohne Anmeldung ----------
-  // Manche Server weisen die Helfer-App ab (HTTP 403) und geben dem Browser dieselbe Datei ohne Cookies. Dann lädt Kadri sie selbst:
+  // Manche Server weisen Kadri Helper ab (HTTP 403) und geben dem Browser dieselbe Datei ohne Cookies. Dann lädt Kadri sie selbst:
   // über den Hintergrundleser (chrome/background.js, Zweck media-range) – anonym, in Stücken bis 2 MiB, ohne eigenes Netz.
   // Nur nach einem Tipp: selbst gewählt oder als Fortsetzung eines gewählten Helfer-Downloads. Nie mit Cookies, auch nicht als Ausweg.
   // Fertig ist die Datei nur, wenn jedes Byte genau einmal da ist: Größe, Kennung (ETag) und Endadresse bleiben bei jedem Stück gleich.
   // Der Verweis auf die fertige Datei kommt nie in das Dokument der Seite – sie kann sie so wenig lesen wie vorher.
   const BSTORE = { min: 128 << 10, first: 512 << 10, max: 2 << 20, par: 4, tries: 5, limit: 2 ** 31, aim: 3000, idle: 600000 };
   let bsJob = null, bsLast = null, bsCard = null, bsTimer = 0;
-  // Server, die die Helfer-App abwiesen und dem Browser die Datei ohne Anmeldung gaben: beim nächsten Mal gleich im Browser, ohne
+  // Server, die Kadri Helper abwiesen und dem Browser die Datei ohne Anmeldung gaben: beim nächsten Mal gleich im Browser, ohne
   // vergeblichen Versuch und ohne Fehlermeldung der App. Gemerkt wird nur eine gesalzene Prüfsumme der Site, 14 Tage, höchstens 40,
   // im Speicher der Erweiterung; im privaten Fenster nur für dieses Dokument. Schlägt das Speichern hier fehl, wird sie vergessen.
-  // Neuere Helfer-Apps versuchen es nach einer Abweisung selbst auf weiteren Wegen (Fähigkeit „forms“ 0, 1, 2). Was eine ältere App
+  // Neuere Kadri Helpers versuchen es nach einer Abweisung selbst auf weiteren Wegen (Fähigkeit „forms“ 0, 1, 2). Was eine ältere App
   // nicht bekam, dürfen sie deshalb noch einmal versuchen; erst eine Abweisung ihrer Stufe (oder höher) zählt für sie.
   // Zweites Merkmal („Endadresse“): Der Server wies die App nur an der Startadresse ab, an der Endadresse nach der Weiterleitung nicht.
   // Dann bekommt sie beim nächsten Mal gleich diese.
@@ -181,7 +181,7 @@
     setTimeout(() => URL.revokeObjectURL(bu), 120000);
   }
   // Karte unten auf der Seite: bleibt stehen, solange gespeichert wird, mit Stand und Abbruch, danach das Ergebnis. Die Hinweise allein
-  // verschwinden nach gut zwei Sekunden – daneben meldet die Helfer-App ihren Fehlschlag, und alles sah gescheitert aus.
+  // verschwinden nach gut zwei Sekunden – daneben meldet Kadri Helper ihren Fehlschlag, und alles sah gescheitert aus.
   // Im Player und in eingebetteten Fenstern (abgeschnitten) bleibt es bei den Hinweisen; nach dem Schließen des Players erscheint sie.
   const bsCardable = () => !IN_FRAME && !!root;
   function bsPaint() {
@@ -203,10 +203,10 @@
     c.box.classList.toggle('on', on); c.box.dataset.state = j.state; hostEl.classList.toggle('saving', on);
     set(c.head, tr(run ? 'Video wird im Browser gespeichert' : done ? 'Video gespeichert' : 'Speichern im Browser fehlgeschlagen'));
     set(c.line, run ? bsProgress(j) + (bsLeft(j) ? ' · ' + bsLeft(j) : '') : done ? j.name + ' · ' + bsMb(j.total || j.got) + ' MB' : tr(j.why));
-    set(c.sub, tr(run ? (j.o.after ? 'Der Server lässt die Helfer-App nicht zu. Ihre Fehlermeldung kannst du ignorieren. Seite bitte offen lassen.' : 'Seite bitte offen lassen, bis es fertig ist.')
+    set(c.sub, tr(run ? (j.o.after ? 'Der Server lässt Kadri Helper nicht zu. Die Fehlermeldung der App kannst du ignorieren. Seite bitte offen lassen.' : 'Seite bitte offen lassen, bis es fertig ist.')
       : done ? 'Zu finden in den Downloads des Browsers (Ordner „Download“).' : 'Es wurde keine Datei gespeichert.'));
     c.bar.style.width = (done ? 100 : j.total ? Math.max(2, j.got / j.total * 100) : 2) + '%';
-    c.go.style.display = done ? 'none' : ''; set(c.go, tr(run ? 'Abbrechen' : j.back ? 'Mit Helper herunterladen' : 'Erneut versuchen'));
+    c.go.style.display = done ? 'none' : ''; set(c.go, tr(run ? 'Abbrechen' : j.back ? 'Mit Kadri Helper herunterladen' : 'Erneut versuchen'));
     c.file.style.display = done || !bfCan(j.url) ? 'none' : ''; set(c.file, tr('Vom Browser laden lassen'));
     c.x.style.display = run ? 'none' : '';
     if (!run && !on && (j.hide || j.state === 'cut')) { clearInterval(bsTimer); bsTimer = 0; }
@@ -219,10 +219,10 @@
     if (!j) return '-';
     return ({ run: 'läuft', done: 'fertig', fail: 'fehlgeschlagen (' + j.why + ')', cut: 'abgebrochen' })[j.state] + ' · ' + bsProgress(j) + ' · seit Start ' + Math.round(((j.t1 || Date.now()) - j.t0) / 1000) + ' s' +
       ' · Weg ' + j.way + ' · Abrufe ' + j.asks + ' · Wiederholungen ' + j.again + (j.err ? ' (zuletzt ' + j.err + ')' : '') + (j.noref ? ' · ohne Referer' : '') +
-      ' · Auslöser ' + (j.o.after ? 'Helfer-App abgewiesen' : j.o.known ? 'Server bekannt' : 'gewählt');
+      ' · Auslöser ' + (j.o.after ? 'Kadri Helper abgewiesen' : j.o.known ? 'Server bekannt' : 'gewählt');
   }
   // Wo liegt die Datei wirklich? Anonym die ersten Bytes lesen: Es muss eine Videodatei sein. Die Endadresse nach Weiterleitungen wird
-  // einmal unmittelbar geprüft – nur wenn sie auch allein und ohne Anmeldung gilt, bekommt sie der Download-Manager oder die Helfer-App.
+  // einmal unmittelbar geprüft – nur wenn sie auch allein und ohne Anmeldung gilt, bekommt sie der Download-Manager oder Kadri Helper.
   // → { at Endadresse, kind, noref ohne Referer }, sonst Fehler mit .bs
   async function bsLocate(u) {
     const ask = async (url, pin) => {
@@ -321,7 +321,7 @@
       } };
     ui();
     if (vp || !bsCardable()) toast(o.say || 'Wird im Browser gespeichert – diese Seite bitte offen lassen');
-    else if (toastEl) toastEl.classList.remove('on');   // („Helfer-App lädt …“ gilt nicht mehr)
+    else if (toastEl) toastEl.classList.remove('on');   // („Kadri Helper lädt …“ gilt nicht mehr)
     if (o.on) o.on('läuft');
     clearInterval(bsTimer); bsTimer = setInterval(bsPaint, 400); bsPaint();
     if (!IN_FRAME) addEventListener('beforeunload', bsLeave);
@@ -336,7 +336,7 @@
     } catch (e) {
       j.why = (e && e.bs) || 'Fehler'; j.state = j.why === 'abgebrochen' ? 'cut' : 'fail';
       j.ac.abort();
-      if (e && (e.code === 'http' || e.code === 'format')) { bsRemember(u, false); j.back = o.back || null; }   // auch hier nicht zu haben: wieder die Helfer-App (Knopf der Karte)
+      if (e && (e.code === 'http' || e.code === 'format')) { bsRemember(u, false); j.back = o.back || null; }   // auch hier nicht zu haben: wieder Kadri Helper (Knopf der Karte)
       if (o.on) o.on(j.moved ? 'an den Browser-Download übergeben' : j.state === 'cut' ? j.why : 'fehlgeschlagen (' + j.why + ')');
     } finally { j.t1 = Date.now(); if (bsJob === j) bsJob = null; removeEventListener('beforeunload', bsLeave); }
     if (!j.moved && (vp || !bsCardable() || j.state === 'cut')) toast(j.state === 'done' ? 'Gespeichert in den Downloads des Browsers' : j.state === 'cut' ? 'Speichern abgebrochen' : tr('Speichern im Browser fehlgeschlagen') + ': ' + tr(j.why));
@@ -349,17 +349,17 @@
     return j ? [{ label: 'Wird im Browser gespeichert', sub: bsProgress(j), info: true },
       { slot: 'stop', label: 'Speichern abbrechen', sub: 'die Teile werden verworfen', fn: () => { if (bsJob === j) j.ac.abort(); } }] : [];
   }
-  // Helfer-App vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
+  // Kadri Helper vom Server abgewiesen, der Browser bekommt die Datei ohne Anmeldung (src/080 hdlDiagProbe): hier weitermachen
   function bsAfterHelper(u, on, id) {
     if (!bsCan(u)) return false;
     bsRemember(u, true); bsEndRemember(u, false);
-    browserStore(u, { on: on, after: true, job: id || '', say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
+    browserStore(u, { on: on, after: true, job: id || '', say: 'Dieser Server lässt Kadri Helper nicht zu – Kadri speichert im Browser weiter, Seite bitte offen lassen' });
     return true;
   }
-  // Schon bekannt, dass dieser Server die Helfer-App abweist: gleich im Browser
+  // Schon bekannt, dass dieser Server Kadri Helper abweist: gleich im Browser
   function bsInstead(u, back) {
     if (!bsKnown(u)) return false;
-    browserGet(u, null, { known: true, back: back, say: 'Dieser Server lässt die Helfer-App nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
+    browserGet(u, null, { known: true, back: back, say: 'Dieser Server lässt Kadri Helper nicht zu – Kadri speichert im Browser, Seite bitte offen lassen' });
     return true;
   }
   // Erweiterungsmenü (chrome/popup.js über prelude.js): Stand dieser Seite, Abbrechen

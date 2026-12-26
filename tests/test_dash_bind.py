@@ -141,7 +141,7 @@ UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h &
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
 # S4b: Ebenen (src/046) – nicht gebunden → Zuordnungs-Ebene (Wiedergabe VP9/Opus, MPD deklariert H.264 + AAC-LC, siehe oben)
 DS = 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
-OFFERS = ('Mit Helper herunterladen', 'Stream mit Helper herunterladen …', 'DASH-Stream mit Helper herunterladen …')
+OFFERS = ('Mit Kadri Helper herunterladen', 'Stream mit Kadri Helper herunterladen …', 'DASH-Stream mit Kadri Helper herunterladen …')
 
 helper = ChannelHelper()
 check('echter Kanal-Helfer mit MP4- und HLS-Engine', helper.ready.startswith('READY') and helper.cmd('downloads 8791') == 'DOWNLOADS on' and helper.cmd('hls on') == 'HLS on')

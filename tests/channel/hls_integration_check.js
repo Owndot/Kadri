@@ -1,5 +1,5 @@
 // P4b: „Stream speichern“ Ende-zu-Ende – Kadris Kanal-Module + Download-Verwaltung + vendorter WASM-Kern in Node gegen
-// den echten ChannelServer UND die echte HLS-Engine der Helper-App (HlsEngine mit SafeHttpClient, Plänen, Sitzungs-
+// den echten ChannelServer UND die echte HLS-Engine der Kadri Helper (HlsEngine mit SafeHttpClient, Plänen, Sitzungs-
 // bindung, Journal, Wiederaufnahme; Desktop-Harness). Nur der Remux ist im Harness nachgebildet (Verkettung); das echte
 // Umpacken prüfen die Helper-Tests (tests/java/hlsmux, Emulator). Medien: synthetische HLS-Listen von einem lokalen Server.
 //   HELPER_HOST_DIR=<Helper-Repo: tests/java/channel/build.sh OUT> node tests/channel/hls_integration_check.js

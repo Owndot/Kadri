@@ -37,7 +37,7 @@
     return el('div', { class: 'row listrow' }, el('div', { class: 'lab' }, t(label), el('small', {}, t('eine Seite pro Zeile, gilt auch für Unterdomains'))), ta);
   };
 
-  // Kopplung mit der Helfer-App (sicherer Kanal im Hintergrund). Der Code kommt aus der App; er geht nur in den
+  // Kopplung mit Kadri Helper (sicherer Kanal im Hintergrund). Der Code kommt aus der App; er geht nur in den
   // Hintergrund und nirgends sonst hin. Gespeichert werden nur Kadris eigener Schlüssel und der des Helfers.
   function pairCard() {
     const ask = (op, extra) => api.runtime.sendMessage(Object.assign({ t: 'kadri-channel', op }, extra || {})).catch(() => null);
@@ -47,7 +47,7 @@
     const show = async () => {
       const r = await ask('status');
       const v = r && r.ok ? r.value : null;
-      line.textContent = !v ? '–' : v.paired ? t('Gekoppelt mit Helfer') + ' ' + v.helper + ' · ' + v.reg : t('Nicht gekoppelt');
+      line.textContent = !v ? '–' : v.paired ? t('Gekoppelt mit Kadri Helper') + ' ' + v.helper + ' · ' + v.reg : t('Nicht gekoppelt');
       return v;
     };
     const pairBtn = el('button', { id: 'pairBtn', class: 'primary', onclick: async () => {
@@ -55,7 +55,7 @@
       pairBtn.disabled = true; msg.textContent = t('Koppelt …');
       const r = await ask('pair', { code: c });
       pairBtn.disabled = false; code.value = '';
-      msg.textContent = r && r.ok ? t('Verbunden') + (r.value.helperChanged ? ' – ' + t('Neue Helfer-Identität. Wenn du den Helper nicht selbst zurückgesetzt hast, entferne die Kopplung und überprüfe die Verbindung.') : '')
+      msg.textContent = r && r.ok ? t('Verbunden') + (r.value.helperChanged ? ' – ' + t('Neue Identität von Kadri Helper. Wenn du die App nicht selbst zurückgesetzt hast, entferne die Kopplung und überprüfe die Verbindung.') : '')
         : (r && r.error ? r.error.message : '–');
       show();
     } }, t('Koppeln'));
@@ -71,8 +71,8 @@
     } }, t('Kopplung entfernen'));
     show();
     return el('div', { class: 'card' },
-      el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Code aus der Helfer-App (8 Ziffern)'),
-        el('small', {}, t('In der Helfer-App „Code anzeigen“ tippen und den Code hier eingeben. Der Code gilt 2 Minuten und nur für einen Versuch.'))), code),
+      el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Code aus Kadri Helper (8 Ziffern)'),
+        el('small', {}, t('In Kadri Helper „Code anzeigen“ tippen und den Code hier eingeben. Der Code gilt 2 Minuten und nur für einen Versuch.'))), code),
       el('div', { class: 'btns' }, pairBtn, checkBtn, forgetBtn), line, msg);
   }
 
@@ -99,11 +99,11 @@
       pick('holdSpeed', 'Halten', [[1.5, '1,5×'], [2, '2×'], [3, '3×']]),
       pick('topGuard', 'Wischsperre oben', ZONES),
       pick('bottomGuard', 'Wischsperre unten', ZONES)),
-    el('h2', {}, t('Download & Helfer')),
+    el('h2', {}, t('Download & Kadri Helper')),
     el('div', { class: 'card' },
       pick('downloader', 'Download', [['ytdlnis', 'YTDLnis'], ['share', 'Teilen']]),
-      yes('systemHelper', 'Helper-App', 'Helligkeit und Lautstärke über die Helfer-App; MP4-Dateien im Player über ⬇ direkt aufs Handy speichern')),
-    el('h2', {}, t('Helfer koppeln')),
+      yes('systemHelper', 'Kadri Helper', 'Helligkeit und Lautstärke über Kadri Helper; MP4-Dateien im Player über ⬇ direkt aufs Handy speichern')),
+    el('h2', {}, t('Kadri Helper koppeln')),
     pairCard(),
     el('h2', {}, t('Seiten')),
     el('div', { class: 'card' },

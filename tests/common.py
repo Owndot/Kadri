@@ -180,8 +180,8 @@ class Q(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), functools.partial(Q, directory=WEB))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-# ---------- alter Klartext-Port der Helfer-App (127.0.0.1:47811) ----------
-# Die Helfer-App lauscht dort nicht mehr. Ein fremder Dienst könnte es tun – dieser hier zählt jede Anfrage und gibt
+# ---------- alter Klartext-Port von Kadri Helper (127.0.0.1:47811) ----------
+# Kadri Helper lauscht dort nicht mehr. Ein fremder Dienst könnte es tun – dieser hier zählt jede Anfrage und gibt
 # sich als Helfer aus. Kadri darf ihn nie erreichen (LEGACY_HITS bleibt leer).
 LEGACY_HITS = []
 class H(http.server.BaseHTTPRequestHandler):
@@ -195,7 +195,7 @@ class H(http.server.BaseHTTPRequestHandler):
 hsrv = http.server.ThreadingHTTPServer(('127.0.0.1', 47811), H)
 threading.Thread(target=hsrv.serve_forever, daemon=True).start()
 
-# ---------- echte Helfer-Seite des sicheren Kanals (ChannelServer der Helper-App auf dem Desktop) ----------
+# ---------- echte Helfer-Seite des sicheren Kanals (ChannelServer der Kadri Helper auf dem Desktop) ----------
 # HELPER_HOST_DIR: Ausgabe von tests/java/channel/build.sh im Helper-Repository. Gerät (Helligkeit, Lautstärke) nachgebildet.
 class ChannelHelper:
     # state: Zustand eines früheren Prozesses weiterverwenden (Neustart des Helfers, Phase C3)

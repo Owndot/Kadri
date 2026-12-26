@@ -1,4 +1,4 @@
-// P4b: Unit-Tests „Stream speichern“ (HLS über die Helfer-App) OHNE Helfer: strenge Form von hlsplan/hlsstart
+// P4b: Unit-Tests „Stream speichern“ (HLS über Kadri Helper) OHNE Helfer: strenge Form von hlsplan/hlsstart
 // (channel-session.js), die Download-Verwaltung (channel-downloads.js: Plan, Start, Fortsetzen, abgelaufener Plan,
 // Abbruchabsicht, alte Helfer) mit einem Schein-Kanal sowie Auswahl und Bindung in der Quellen-Registry (045/065).
 //   node tests/channel/hls_unit_check.js

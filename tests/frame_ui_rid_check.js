@@ -123,7 +123,7 @@ const menuUp = (w, rid, seq, src) => up(w, { op: 'menu', seq: seq || 2, rid, tit
     w.T.fuiTop.cur = g;
     const rid = w.T.fuiTopPick(g, 1, 0);
     check('fuiTopPick gibt die Kennung des Tipps zurück (für das Warteblatt)', RID.test(rid || ''), rid);
-    let r = up(w, { op: 'toast', rid, prog: true, text: 'Helfer-App prüft den Stream …' });
+    let r = up(w, { op: 'toast', rid, prog: true, text: 'Kadri Helper prüft den Stream …' });
     check('Fortschritts-Hinweis des aktuellen Tipps: gezeigt, Warteblatt bleibt offen', r.ok === true && w.toasts.length === 1 && w.waitDone.length === 0, [r, w.waitDone]);
     w.T.fuiTopCancel(rid);   // Warteblatt bewusst geschlossen (src/105)
     r = menuUp(w, rid);
@@ -133,9 +133,9 @@ const menuUp = (w, rid, seq, src) => up(w, { op: 'menu', seq: seq || 2, rid, tit
     check('Relay-Spur nennt den Abbruch', w.T.fuiTrace.some((e) => e[2] === 'top:menu-abgelehnt' && e[3] === 'abgebrochen') && w.T.fuiTrace.some((e) => e[2] === 'top:abgebrochen'));
     // neuer Tipp; ein später Hinweis des älteren Tipps überdeckt den neueren nicht
     const rid2 = w.T.fuiTopPick(g, 2, 0);
-    r = up(w, { op: 'toast', rid: rid, text: 'Helfer-App nicht erreichbar' });
+    r = up(w, { op: 'toast', rid: rid, text: 'Kadri Helper nicht erreichbar' });
     check('Hinweis eines älteren Tipps nach einem neueren: abgelehnt (veraltet)', r.ok === false && w.toasts.length === 1, r);
-    r = up(w, { op: 'toast', rid: rid2, text: 'Helfer-App lädt' });
+    r = up(w, { op: 'toast', rid: rid2, text: 'Kadri Helper lädt' });
     check('Ergebnis-Hinweis des aktuellen Tipps: gezeigt und schließt dessen Warteblatt', r.ok === true && w.toasts.length === 2 && w.waitDone.indexOf(rid2) >= 0, [r, w.waitDone]);
   }
   // ---------- Fenster ----------

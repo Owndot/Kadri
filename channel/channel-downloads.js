@@ -1,4 +1,4 @@
-// Kadri – direkte MP4-Downloads über die Helfer-App (Phase C3), im Hintergrund der Chrome-/Vivaldi-Fassung.
+// Kadri – direkte MP4-Downloads über Kadri Helper (Phase C3), im Hintergrund der Chrome-/Vivaldi-Fassung.
 //
 // Einziger Weg: der verschlüsselte Kanal (channel.download → dlstart/dlstatus/dlcancel, Noise KK). Übertragen werden
 // nur Kennung, URL und optionaler Name, dazu – nur bei Helfern mit "ctx":1 – der Anfragekontext des Auftrags: die
@@ -178,10 +178,10 @@
     }
 
     // Fehler, bei denen der Record den Helfer erreicht haben KANN (Antwort verloren) → Auftrag bleibt "unbestätigt".
-    // notSent (channel-session.js): kein Handshake bzw. Sitzung beim Helfer unbekannt – sicher nicht angekommen.
+    // notSent (channel-session.js): kein Handshake bzw. Sitzung bei Kadri Helper unbekannt – sicher nicht angekommen.
     const uncertain = (e) => !!e && !e.notSent && ['unreachable', 'timeout', 'tampered', 'record-rejected', 'protocol'].includes(e.kind);
 
-    // dlstart mit der gespeicherten Kennung. War nur die Sitzung beim Helfer abgelaufen (Neustart der App), kam der
+    // dlstart mit der gespeicherten Kennung. War nur die Sitzung bei Kadri Helper abgelaufen (Neustart der App), kam der
     // Befehl sicher nicht an: genau einmal mit neuer Sitzung und DERSELBEN Kennung wiederholen.
     async function send(j, url, ctx) {
       const args = Object.assign(j.named ? { id: j.id, url, name: j.name } : { id: j.id, url }, ctx || {});
@@ -660,15 +660,15 @@
       case 'cancelling': return { label: lost ? 'Abbruch angefordert – ' + lost : 'Wird abgebrochen …', progress };
       case 'done': return { label: 'Gespeichert in Download/Video-Assistent', progress };
       case 'cancelled': return { label: 'Abgebrochen', progress };
-      case 'interrupted': return { label: j.kind === 'dash' ? 'Unterbrochen – in der Benachrichtigung der Helfer-App fortsetzen oder erneut speichern' + (j.reason ? ' (' + reasonText(j.reason) + ')' : '')
-        : j.kind === 'hls' ? 'Unterbrochen – Helfer-App öffnen, in ihrer Benachrichtigung oder im Player fortsetzen' + (j.reason ? ' (' + reasonText(j.reason) + ')' : '')
-        : 'Unterbrochen – öffne die Helfer-App (setzt bis zu 6 h automatisch fort) oder starte erneut', progress };
+      case 'interrupted': return { label: j.kind === 'dash' ? 'Unterbrochen – in der Benachrichtigung von Kadri Helper fortsetzen oder erneut speichern' + (j.reason ? ' (' + reasonText(j.reason) + ')' : '')
+        : j.kind === 'hls' ? 'Unterbrochen – Kadri Helper öffnen, in seiner Benachrichtigung oder im Player fortsetzen' + (j.reason ? ' (' + reasonText(j.reason) + ')' : '')
+        : 'Unterbrochen – öffne Kadri Helper (setzt bis zu 6 h automatisch fort) oder starte erneut', progress };
       default: return { label: reasonText(j.reason), progress };
     }
   }
   function reasonText(r) {
     r = String(r || '');
-    if (r === 'http_403') return 'Server lässt die Helfer-App nicht zu';
+    if (r === 'http_403') return 'Server lässt Kadri Helper nicht zu';
     if (/^http_40[17]$/.test(r)) return 'Server verlangt Anmeldung – direkter Download nicht möglich';
     if (/^http_(404|410)$/.test(r)) return 'Datei nicht gefunden';
     if (/^http_\d+$/.test(r)) return 'Server-Fehler (' + r.replace('http_', 'HTTP ') + ')';
@@ -678,24 +678,24 @@
     const T = {
       no_length: 'Server nennt keine Dateigröße – direkter Download nicht möglich', too_large: 'Datei zu groß',
       type: 'Keine MP4-Datei', not_mp4: 'Keine MP4-Datei', encoding: 'Server liefert die Datei nur komprimiert',
-      no_space: 'Zu wenig Speicher auf dem Handy', storage_permission: 'Helfer-App: Speicherzugriff fehlt – in der App erlauben',
+      no_space: 'Zu wenig Speicher auf dem Handy', storage_permission: 'Kadri Helper: Speicherzugriff fehlt – in der App erlauben',
       storage: 'Speichern auf dem Handy fehlgeschlagen', network: 'Verbindung zum Server unterbrochen',
       changed: 'Datei hat sich beim Laden geändert', range_ignored: 'Fortsetzen nicht möglich', not_started: 'Start nicht bestätigt – bitte erneut starten',
-      busy: 'Helfer lädt schon zwei Dateien – später erneut', stopped: 'Helfer-App beendet', long_body: 'Fehlerhafte Antwort des Servers',
+      busy: 'Kadri Helper lädt schon zwei Dateien – später erneut', stopped: 'Kadri Helper beendet', long_body: 'Fehlerhafte Antwort des Servers',
       timeout: 'Server antwortet nicht',
       // P4b: HLS
       plan_changed: 'Stream hat sich geändert – bitte erneut auswählen', source_changed: 'Video hat sich geändert – nichts gestartet, bitte erneut auswählen', plan_stale: 'Auswahl abgelaufen – bitte erneut auswählen',
       option_unknown: 'Auswahl abgelaufen – bitte erneut auswählen', id_in_use: 'Kennung schon vergeben – bitte erneut starten',
-      restarted: 'Helfer-App neu gestartet', segment_size: 'Teil des Streams zu groß', size_limit: 'Stream zu groß (über 16 GiB)',
+      restarted: 'Kadri Helper neu gestartet', segment_size: 'Teil des Streams zu groß', size_limit: 'Stream zu groß (über 16 GiB)',
       segments_limit: 'Stream hat zu viele Teile', samples_limit: 'Stream zu lang für dieses Handy', memory: 'Zu wenig Arbeitsspeicher auf dem Handy',
       encrypted: 'Stream ist verschlüsselt (DRM/AES) – nicht speicherbar', live: 'Live-Stream – nicht speicherbar', no_audio: 'Stream ohne Ton – nicht gespeichert',
       audio_codec: 'Tonformat wird nicht unterstützt', video_codec: 'Bildformat wird nicht unterstützt', no_supported_variant: 'Kein unterstütztes Format (H.264/AAC)',
       av_duration_mismatch: 'Bild und Ton passen nicht zusammen', container_mismatch: 'Bild und Ton passen nicht zusammen',
       discontinuity: 'Stream mit Unterbrechungen – nicht unterstützt', byterange: 'Stream-Form nicht unterstützt', remux: 'Zusammensetzen fehlgeschlagen',
-      internal: 'Interner Fehler der Helfer-App', expired: 'Unterbrochener Download abgelaufen', incomplete: 'Teile fehlen – bitte erneut starten',
+      internal: 'Interner Fehler von Kadri Helper', expired: 'Unterbrochener Download abgelaufen', incomplete: 'Teile fehlen – bitte erneut starten',
       // S3c: DASH (feste Codes des Helfers, DashEngine/Fmp4Inspect)
-      manifest_app_old: 'Dieser Server liefert bei jedem Abruf ein anderes Manifest – dafür bitte die Helfer-App aktualisieren', mpd_given: 'Manifest nicht lesbar – nicht speicherbar', mpd_missing: 'Übergabe an die Helfer-App unterbrochen – bitte erneut versuchen', mpd_unsupported: 'Dafür bitte die Helfer-App aktualisieren',
-      manifest_mismatch: 'Das Manifest beim Helfer weicht vom gespielten ab – nicht gespeichert', fingerprint_missing: 'Manifest nicht geprüft – bitte erneut versuchen',
+      manifest_app_old: 'Dieser Server liefert bei jedem Abruf ein anderes Manifest – dafür bitte Kadri Helper aktualisieren', mpd_given: 'Manifest nicht lesbar – nicht speicherbar', mpd_missing: 'Übergabe an Kadri Helper unterbrochen – bitte erneut versuchen', mpd_unsupported: 'Dafür bitte Kadri Helper aktualisieren',
+      manifest_mismatch: 'Das Manifest bei Kadri Helper weicht vom gespielten ab – nicht gespeichert', fingerprint_missing: 'Manifest nicht geprüft – bitte erneut versuchen',
       dash_no_audio: 'Stream ohne Ton – nicht gespeichert', media_duration: 'Stücke passen nicht zur angegebenen Länge – nichts gespeichert',
       segment_timing: 'Stücke ohne Zeitangaben – nicht speicherbar', codec_mismatch: 'Format weicht von den Angaben ab – nicht speicherbar',
       remux_io: 'Zusammensetzen fehlgeschlagen – nichts gespeichert', init_size: 'Stream-Form nicht unterstützt', init_box: 'Stream-Form nicht unterstützt',
@@ -715,16 +715,16 @@
   // Fehler beim Start oder Abbruch (Kanal/Helfer), feste Texte.
   function errorText(kind) {
     return ({
-      unpaired: 'Helfer-App nicht gekoppelt – in den Einstellungen koppeln',
-      unreachable: 'Helfer-App nicht erreichbar', timeout: 'Helfer-App antwortet nicht',
-      rejected: 'Der Helfer erkennt diese Kopplung nicht mehr an – neu koppeln',
-      'identity-mismatch': 'Antwort nicht vom gekoppelten Helfer – nichts übertragen',
-      unsupported: 'Diese Helfer-App-Version kann keine direkten Downloads',
-      'helper-busy': 'Helfer lädt schon zwei Dateien – später erneut',
+      unpaired: 'Kadri Helper nicht gekoppelt – in den Einstellungen koppeln',
+      unreachable: 'Kadri Helper nicht erreichbar', timeout: 'Kadri Helper antwortet nicht',
+      rejected: 'Kadri Helper erkennt diese Kopplung nicht mehr an – neu koppeln',
+      'identity-mismatch': 'Antwort nicht vom gekoppelten Kadri Helper – nichts übertragen',
+      unsupported: 'Diese Version von Kadri Helper kann keine direkten Downloads',
+      'helper-busy': 'Kadri Helper lädt schon zwei Dateien – später erneut',
       input: 'Diese Adresse lässt sich nicht direkt laden',
       plan: 'Stream lässt sich nicht speichern',
       'plan-rejected': 'Auswahl abgelaufen – bitte erneut auswählen',
-    })[kind] || 'Helfer-App: Verbindung fehlgeschlagen';
+    })[kind] || 'Kadri Helper: Verbindung fehlgeschlagen';
   }
 
   NS.createDownloads = createDownloads;

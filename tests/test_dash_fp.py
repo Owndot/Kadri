@@ -53,7 +53,7 @@ with sync_playwright() as p:
         else:
             n_ok += 1
             if r.get('fp') != want: diff.append((f, u, want, r.get('fp') or r.get('error')))
-    check('Querprüfung: %d Abdrücke identisch mit dem Helper, %d vom Helper abgelehnte MPDs auch hier ohne Abdruck' % (n_ok, n_err),
+    check('Querprüfung: %d Abdrücke identisch mit Kadri Helper, %d vom Helper abgelehnte MPDs auch hier ohne Abdruck' % (n_ok, n_err),
           len(rows) == 116 and n_ok == 74 and n_err == 42 and not diff, diff[:5])
     r = fp(fx('vod-timeline-avc-aac.mpd'))
     # P0-A-Beleg: Stückzeiten für src/062 – nur Zahlen, dazu „video“/„audio“ und ja/nein

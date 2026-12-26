@@ -118,7 +118,7 @@
         let rowTop = -1;
         if (row) rowTop = yOf(row);
         subEl.style.bottom = rowTop > 0
-          ? Math.round(Math.max(H - bot + pad, H - rowTop + 4)) + 'px'
+          ? Math.round(Math.max(H - bot + pad, H - rowTop + 10)) + 'px'
           : 'max(' + Math.round(H - bot + pad) + 'px, calc(' + (ctlOn ? 150 : 26) + 'px + var(--evp-sb,env(safe-area-inset-bottom,0px))))';
       }
     }

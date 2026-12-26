@@ -1,4 +1,4 @@
-// Kadri – Menü hinter dem Puzzle-Symbol: an/aus für die Seite, Diagnose, Einstellungen, Zustand der Helfer-App.
+// Kadri – Menü hinter dem Puzzle-Symbol: an/aus für die Seite, Diagnose, Einstellungen, Zustand von Kadri Helper.
 'use strict';
 (async () => {
   const app = document.getElementById('app');
@@ -36,11 +36,11 @@
   } else {
     card.append(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Hier läuft keine Webseite'))));
   }
-  // Helfer-App
+  // Kadri Helper
   const hs = el('div', { class: 'row', id: 'helper' }, el('div', { class: 'lab' }, el('span', { class: 'dot' }), '…'));
   card.append(hs);
-  // Die Helfer-App spricht nur noch den sicheren Kanal, den die Firefox-Fassung noch nicht hat.
-  hs.firstChild.replaceChildren(el('span', { class: 'dot' }), t('Helfer-App: in Firefox vorübergehend nicht verfügbar'));
+  // Kadri Helper spricht nur noch den sicheren Kanal, den die Firefox-Fassung noch nicht hat.
+  hs.firstChild.replaceChildren(el('span', { class: 'dot' }), t('Kadri Helper: in Firefox vorübergehend nicht verfügbar'));
   // Knöpfe
   const btns = el('div', { class: 'btns' });
   if (host) {

@@ -163,7 +163,7 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const e = await rejectWith(w.dl.dashPlan(URL1, '0'.repeat(64), BIND));
     check('Abweichender Fingerabdruck beim Helfer: Fehler plan mit Grund manifest_mismatch und Phase fingerprint, kein Auftrag',
       e && e.kind === 'plan' && e.reason === 'manifest_mismatch' && JSON.stringify(e.diag) === '{"v":1,"phase":"fingerprint"}' && !w.mem.jobs, e && JSON.stringify(e));
-    check('… Text für den Nutzer fest, ohne Adresse', NS.downloadReasonText('manifest_mismatch') === 'Das Manifest beim Helfer weicht vom gespielten ab – nicht gespeichert');
+    check('… Text für den Nutzer fest, ohne Adresse', NS.downloadReasonText('manifest_mismatch') === 'Das Manifest bei Kadri Helper weicht vom gespielten ab – nicht gespeichert');
     const bad = await rejectWith(w.dl.dashPlan(URL1, 'x', BIND));
     check('Ungültiger Fingerabdruck verlässt den Browser nicht', bad && bad.kind === 'input' && ops(w, 'dashplan').length === 1);
     const ftp = await rejectWith(w.dl.dashPlan('ftp://x/m.mpd', FP, BIND));
@@ -205,7 +205,7 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const w2 = world({ dashstart: () => err('stale-session', true) });
     const q = await w2.dl.dashPlan(URL1, FP, BIND);
     const e2 = await rejectWith(w2.dl.dashStart(q.planId, q.options[1].id, 'x'));
-    check('Sitzung beim Helfer weg: ebenso zurück zur Auswahl (plan_stale), nichts wiederholt', e2 && e2.reason === 'plan_stale' && ops(w2, 'dashplan').length === 1
+    check('Sitzung bei Kadri Helper weg: ebenso zurück zur Auswahl (plan_stale), nichts wiederholt', e2 && e2.reason === 'plan_stale' && ops(w2, 'dashplan').length === 1
       && ops(w2, 'dashstart').length === 1 && (!w2.mem.jobs || !w2.mem.jobs.length), JSON.stringify(e2));
     const w3 = world();
     const z = await w3.dl.dashPlan(URL1, FP, BIND);
@@ -261,8 +261,8 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const r = await w.dl.dashStart(p.planId, p.options[0].id, 'x');
     Object.assign(w.helper.jobs.get(r.job.id), { state: 'interrupted', reason: 'http_404', at: 'video_segment', at_index: 3, done: 4, of: 13 });
     const s = await w.dl.status(r.job.id);
-    check('Unterbrochen mit Fehlerort video_segment/3: übernommen, Text nennt Fortsetzen in der Helfer-App', s.job.kind === 'dash' && JSON.stringify(s.job.loc) === '{"at":"video_segment","index":3}'
-      && /^Unterbrochen – in der Benachrichtigung der Helfer-App fortsetzen/.test(NS.describeDownload(s.job).label), JSON.stringify(s.job));
+    check('Unterbrochen mit Fehlerort video_segment/3: übernommen, Text nennt Fortsetzen in Kadri Helper', s.job.kind === 'dash' && JSON.stringify(s.job.loc) === '{"at":"video_segment","index":3}'
+      && /^Unterbrochen – in der Benachrichtigung von Kadri Helper fortsetzen/.test(NS.describeDownload(s.job).label), JSON.stringify(s.job));
     Object.assign(w.helper.jobs.get(r.job.id), { state: 'running', at: 'master', at_index: 0, phase: 'mux', done: 13, of: 13 });
     const s2 = await w.dl.status(r.job.id);
     check('Fremder Fehlerort (HLS-Code) bei DASH: verworfen; Fortschritt wie bei Streams', s2.job.loc === undefined && NS.describeDownload(s2.job).progress === 'Wird zusammengesetzt …', JSON.stringify(s2.job));
@@ -351,7 +351,7 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     }
     t = await run({ mpd: false, rotates: true }, { proof: 'bild' });
     check('Älterer Helfer: nie Text, eine Anfrage wie bisher; der Grund nennt die nötige App-Aktualisierung', t.e && t.e.reason === 'manifest_app_old' && t.order === 'dashplan' && !('mpd' in t.sent[0].a) && t.e.via === 'eigen-alt'
-      && /Helfer-App aktualisieren/.test(NS.downloadReasonText('manifest_app_old')), t.e && t.e.reason);
+      && /Kadri Helper aktualisieren/.test(NS.downloadReasonText('manifest_app_old')), t.e && t.e.reason);
     t = await run({ mpd: false }, { proof: 'bild' });
     check('… liefert der Server ihm dasselbe Manifest: Plan wie bisher', t.r && t.order === 'dashplan' && t.r.via === 'eigen-alt');
     t = await run({ rotates: true }, { proof: 'bild', mpd: '<MPD>' + crypto.randomBytes(181000).toString('base64') + '</MPD>' });

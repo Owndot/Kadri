@@ -128,6 +128,10 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 .vchip .vrepn:empty{display:none}
 .vchip[hidden]{display:none}
 .vtime{font:600 12px var(--font);font-variant-numeric:tabular-nums;color:var(--sub);min-width:40px;text-align:center}
+/* wie viel ab hier schon geladen ist: klein über dem rechten Ende der Leiste; beim Ziehen gehört der Platz der Vorschau */
+.vload{position:absolute;right:48px;top:-7px;font:600 10.5px/12px var(--font);font-variant-numeric:tabular-nums;color:var(--sub);text-shadow:0 1px 2px rgba(0,0,0,.55);white-space:nowrap;pointer-events:none;transition:opacity .12s ease}
+.vload:empty{display:none}
+.vp.thick .vload{opacity:0}
 .vbar{flex:1;-webkit-appearance:none;appearance:none;height:38px;background:transparent;margin:0;cursor:pointer;filter:invert(1);--trk:rgba(0,0,0,.25);pointer-events:none;transition:opacity .15s ease}
 .vbar::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--trk);transition:height .18s ease,border-radius .18s ease}
 .vbar::-moz-range-track{height:6px;border-radius:3px;background:var(--trk);transition:height .18s ease}
@@ -212,7 +216,8 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 /* Ganz unten: hauchdünne Linie, wie weit das Video ist – nur sichtbar, wenn die Leisten ausgeblendet sind */
 /* Abstand zu abgerundeten Display-Ecken: seitlich eingerückt (links und rechts GLEICH – auch wenn die Kamera nur auf einer Seite ist), etwas über dem Rand, runde Enden */
 .vmini{position:absolute;left:calc(22px + max(var(--evp-sl,env(safe-area-inset-left,0px)),var(--evp-sr,env(safe-area-inset-right,0px))));right:calc(22px + max(var(--evp-sl,env(safe-area-inset-left,0px)),var(--evp-sr,env(safe-area-inset-right,0px))));bottom:calc(6px + var(--evp-sb,env(safe-area-inset-bottom,0px)));height:2.5px;border-radius:2px;overflow:hidden;background:rgba(0,0,0,.12);filter:invert(1);pointer-events:none;opacity:1;transition:opacity .3s ease;z-index:2}
-.vmini i{display:block;width:100%;height:100%;border-radius:2px;background:rgba(0,0,0,.46);transform-origin:0 50%;transform:scaleX(0)}
+.vmini i{position:absolute;inset:0;border-radius:2px;background:rgba(0,0,0,.5);transform-origin:0 50%;transform:scaleX(0)}
+.vmini i.ld{background:rgba(0,0,0,.2)}
 .vp.ctl .vmini,.vp.seeking .vmini,.vp.nolen .vmini,.vp.nomini .vmini{opacity:0}
 .vmid .vb{transition:opacity .18s ease,transform .32s cubic-bezier(.34,1.56,.64,1)}
 

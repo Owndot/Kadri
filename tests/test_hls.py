@@ -1,5 +1,5 @@
-# P4b: „Stream speichern …“ (HLS über die Helfer-App) im echten Chromium mit Kadri (dist/test) gegen den echten
-# ChannelServer UND die echte HLS-Engine der Helper-App (Desktop-Harness; nur der Remux ist dort eine Nachbildung, das
+# P4b: „Stream speichern …“ (HLS über Kadri Helper) im echten Chromium mit Kadri (dist/test) gegen den echten
+# ChannelServer UND die echte HLS-Engine der Kadri Helper (Desktop-Harness; nur der Remux ist dort eine Nachbildung, das
 # echte Umpacken prüfen die Helper-Tests). Medien: eigenes HLS-Testmaterial aus tests/web/hls (fMP4) von 127.0.0.1:8791.
 # Geprüft: alter Helfer bietet nichts an (ehrlicher Hinweis); mit HLS: Eintrag nur nach Kopplung, nichts startet von
 # selbst, Plan nur nach Tipp, Auswahl Qualität/Ton, Start, Fortschritt, fertige Datei; Stream mit nicht unterstütztem
@@ -50,7 +50,7 @@ class M(http.server.BaseHTTPRequestHandler):
 msrv = http.server.ThreadingHTTPServer(('127.0.0.1', 8791), M); msrv.daemon_threads = True
 threading.Thread(target=msrv.serve_forever, daemon=True).start()
 PAGE = 'http://127.0.0.1:8791/s/plain.html'
-ITEM = 'Stream mit Helper herunterladen …'
+ITEM = 'Stream mit Kadri Helper herunterladen …'
 
 def dl_menu(pg):
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true }))' % R); time.sleep(0.4)
@@ -109,10 +109,10 @@ with sync_playwright() as p:
 
     # ---------- alter Helfer ohne HLS: kein „Stream speichern“, ehrlicher Hinweis ----------
     open_player(pg, PAGE); watch_toasts(pg)
-    items = wait_menu(pg, lambda it: any(l.startswith('Helfer-App: Stream') for l, _ in it))
+    items = wait_menu(pg, lambda it: any(l.startswith('Kadri Helper: Stream') for l, _ in it))
     close_menu(pg)
     check('Helfer ohne HLS: kein Eintrag „%s“' % ITEM, not any(l == ITEM for l, _ in items), items)
-    check('… Hinweis „Diese Helfer-App-Version speichert keine Streams“', any('speichert keine Streams' in sub for _, sub in items), items)
+    check('… Hinweis „Diese Version von Kadri Helper speichert keine Streams“', any('speichert keine Streams' in sub for _, sub in items), items)
     check('… nichts beim Helfer angefragt', not helper_hits())
     pg.evaluate('() => %s.querySelector("button[aria-label=Schließen]").click()' % R); time.sleep(0.6)
 
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     open_player(pg, PAGE); watch_toasts(pg)
     items = wait_menu(pg, lambda it: any(l == ITEM for l, _ in it), 20)
     check('Eintrag „%s“ im Download-Menü (gespielter Stream)' % ITEM, any(l == ITEM for l, _ in items), items)
-    check('… Zeile darunter: Qualität wählbar, nicht als bloße Angabe der Seite gekennzeichnet', any(l == ITEM and s == 'mit der Helfer-App · Qualität wählbar' for l, s in items), items)
+    check('… Zeile darunter: Qualität wählbar, nicht als bloße Angabe der Seite gekennzeichnet', any(l == ITEM and s == 'mit Kadri Helper · Qualität wählbar' for l, s in items), items)
     check('Menü öffnen fragt den Helfer noch nicht nach einem Plan', not helper_hits(), helper_hits())
     ok = pick(pg, ITEM)
     check('Tipp auf „%s“ ausgeführt' % ITEM, ok)
@@ -134,7 +134,7 @@ with sync_playwright() as p:
     check('Plan: der Helfer hat nur die Listen geladen (keine Segmente)', planned and all(x.endswith('.m3u8') for x in planned), planned)
     opt = next((l for l, _ in sub if '360p' in l), None)
     check('Tipp auf die Option startet', opt is not None and pick(pg, opt))
-    check('Hinweis „Helfer-App lädt den Stream“', wait_toast(pg, 'Helfer-App lädt den Stream', 15), toasts(pg))
+    check('Hinweis „Kadri Helper lädt den Stream“', wait_toast(pg, 'Kadri Helper lädt den Stream', 15), toasts(pg))
     check('Fertig: „Gespeichert in Download/Video-Assistent“', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 60), toasts(pg))
     fl = files(helper)
     check('… Datei beim Helfer (Name = Seitentitel)', any(f.startswith('HLS_Stream_Test.mp4:') for f in fl), fl)

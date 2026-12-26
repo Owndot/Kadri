@@ -78,7 +78,7 @@ function verify(modelText, regText) {
   const unk = reg.observe(ctx, obs('https://cdn.example/media?id=1'));
   eq(reg.resolveSelection(ctx, unk.sourceId, unk.revision).reason, 'type-unknown', 'unknown type stays unknown');
   // Eigene Wiedergabe des Kadri-Players: Typ an der Adresse unbekannt, aber nachweislich abgespielt → auswählbar (Typ prüft
-  // die Helfer-App). Nur mit Herkunft player + Beleg own-player-loaded + geladen; Seiten-/Element-/Adapterangaben nie.
+  // Kadri Helper). Nur mit Herkunft player + Beleg own-player-loaded + geladen; Seiten-/Element-/Adapterangaben nie.
   const ownObs = (u, x) => obs(u, Object.assign({ provenance: { kind: 'player', origin: 'own-player' }, association: { state: 'bound', evidence: ['own-player-loaded'] }, browser: 'loaded' }, x || {}));
   const ownU = reg.observe(ctx, ownObs('https://cdn.example/stream?id=7'));
   eq(reg.resolveSelection(ctx, ownU.sourceId, ownU.revision), { ok: true, url: 'https://cdn.example/stream?id=7' }, 'own player played file without extension: attemptable');

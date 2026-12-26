@@ -1,12 +1,12 @@
 # P4c: Download-Knopf ⬇ direkt am Video (neben ▶), Downloads unabhängig vom Player und automatische Wiederaufnahme –
 # im echten Chromium mit Kadri (dist/test) gegen den echten ChannelServer UND die echten Download-Engines (MP4, HLS) der
-# Helper-App (Desktop-Harness; nur das Umpacken von HLS ist dort eine Nachbildung). Eigene Medien von 127.0.0.1:8791.
+# Kadri Helper (Desktop-Harness; nur das Umpacken von HLS ist dort eine Nachbildung). Eigene Medien von 127.0.0.1:8791.
 # Geprüft:
 #  - ⬇ erscheint neben ▶; ohne Kopplung verständliche Erklärung statt eines funktionslosen Knopfs
 #  - HLS (Seite spielt mit hls.js/MSE): ⬇ erkennt den gerade laufenden Stream (Stücke geladen = gebunden), ohne den
 #    Kadri-Player zu öffnen; ein Tipp zeigt immer zuerst die Auswahl (auch bei einer Option), gestartet wird erst per
 #    Eintrag; Datei fertig; das Video der Seite läuft weiter
-#  - MP4 (<video src>): ein Tipp zeigt die Auswahl (der Knopf nimmt die Helfer-App; „Im Browser“, „Teilen“, „Öffnen“ als
+#  - MP4 (<video src>): ein Tipp zeigt die Auswahl (der Knopf nimmt Kadri Helper; „Im Browser“, „Teilen“, „Öffnen“ als
 #    Alternativen), keine Navigation, kein neuer Tab; Start per Eintrag; während des Laufs zeigt ⬇ Stand und „Abbrechen“
 #  - kein sicher zugeordnetes Format (WebM): klarer Grund, keine Anfrage beim Helfer
 #  - Seite sofort nach dem Tipp verlassen (0 ms), Tab-Wechsel: der Download läuft weiter und wird fertig
@@ -139,7 +139,7 @@ def tap_save(pg, kind):
     # ⬇ → Auswahl → Helfer-Eintrag; bei HLS danach Qualität/Ton → erste Option. Liefert die gezeigte erste Auswahl.
     tap_dl(pg)
     it = menu(pg)
-    want = 'Stream mit Helper herunterladen …' if kind == 'hls' else next((l for l, _ in it if l == 'Mit Helper herunterladen'), '')
+    want = 'Stream mit Kadri Helper herunterladen …' if kind == 'hls' else next((l for l, _ in it if l == 'Mit Kadri Helper herunterladen'), '')
     t0 = len(toasts(pg))
     if not want or not menu_pick(pg, want): return it
     if kind == 'hls':
@@ -194,18 +194,18 @@ with sync_playwright() as p:
     n0 = len(helper_hits()); pages0 = len(ctx.pages); url0 = pg.url
     tap_dl(pg)
     it = menu(pg)
-    check('HLS: Tipp zeigt zuerst die Auswahl („Stream mit Helper herunterladen …“ oben), keine Anfrage beim Helfer',
-          it and it[0][0] == 'Stream mit Helper herunterladen …' and len(helper_hits()) == n0, it)
+    check('HLS: Tipp zeigt zuerst die Auswahl („Stream mit Kadri Helper herunterladen …“ oben), keine Anfrage beim Helfer',
+          it and it[0][0] == 'Stream mit Kadri Helper herunterladen …' and len(helper_hits()) == n0, it)
     check('… keine Navigation, kein neuer Tab, kein Browser-Angebot für den Stream (MSE)',
           pg.url == url0 and len(ctx.pages) == pages0 and not any(l.startswith('Im Browser') for l, _ in it), (pg.url, len(ctx.pages), it))
-    menu_pick(pg, 'Stream mit Helper herunterladen …')
+    menu_pick(pg, 'Stream mit Kadri Helper herunterladen …')
     end = time.time() + 15; head = ''
     while time.time() < end and not head.startswith('Stream'):
         head = pg.evaluate('() => { const h = %s.querySelector(".dlm .dlh"); return h ? h.textContent : ""; }' % R); time.sleep(0.2)
     sub = menu(pg)
     check('HLS: auch bei einer Qualität erst die Auswahl (Qualität und Ton), noch kein Segment', head.startswith('Stream') and sub and SEGS() == 0, (head, sub))
     menu_first(pg)
-    check('HLS: Start erst nach Tipp auf die Option', wait_toast(pg, 'Helfer-App lädt', 20), toasts(pg))
+    check('HLS: Start erst nach Tipp auf die Option', wait_toast(pg, 'Kadri Helper lädt', 20), toasts(pg))
     check('HLS: Datei fertig beim Helfer', wait_files(helper, 1), files(helper))
     check('HLS: Kadri-Player nie geöffnet, Video der Seite läuft weiter', not player_open(pg) and page_playing(pg))
     hh = helper_hits()
@@ -220,14 +220,14 @@ with sync_playwright() as p:
     tap_dl(pg)
     it = menu(pg)
     labels = [l for l, _ in it]
-    check('MP4: Tipp zeigt die Auswahl, „Mit Helper herunterladen“ zuerst, Browser (gleiche Herkunft)/Öffnen/Teilen als Alternativen, nichts gestartet',
-          labels and labels[0] == 'Mit Helper herunterladen' and it[0][1] == 'mit der Helfer-App' and 'Im Browser herunterladen' in labels and 'In neuem Tab öffnen' in labels
+    check('MP4: Tipp zeigt die Auswahl, „Mit Kadri Helper herunterladen“ zuerst, Browser (gleiche Herkunft)/Öffnen/Teilen als Alternativen, nichts gestartet',
+          labels and labels[0] == 'Mit Kadri Helper herunterladen' and it[0][1] == 'mit Kadri Helper' and 'Im Browser herunterladen' in labels and 'In neuem Tab öffnen' in labels
           and 'Teilen …' in labels and len(helper_hits()) == n0, it)
     check('MP4: Einträge unterscheiden Herunterladen und bloßes Öffnen', pg.evaluate('() => Array.from(%s.querySelectorAll(".dlm .dti")).map((b) => b.textContent)' % R) == ['Im Browser', 'Teilen', 'Öffnen'], it)
     pg.wait_for_timeout(1500)
     check('MP4: keine Navigation zur Videodatei, kein neuer Tab', pg.url == url0 and len(ctx.pages) == pages0, (pg.url, len(ctx.pages)))
     menu_pick(pg, labels[0])
-    check('MP4: Start erst nach Tipp auf den Helfer-Eintrag', wait_toast(pg, 'Helfer-App lädt', 20), toasts(pg))
+    check('MP4: Start erst nach Tipp auf den Helfer-Eintrag', wait_toast(pg, 'Kadri Helper lädt', 20), toasts(pg))
     check('MP4: Datei fertig', wait_files(helper, before + 1), files(helper))
     mp4hits = [x for x in helper_hits()[n0:] if x['path'] == '/d/clip.mp4']
     check('MP4: genau ein Abruf der Datei durch den Helfer, ohne Cookie, Referer nur die Seitenherkunft', len(mp4hits) == 1 and not mp4hits[0]['cookie'] and ref_ok(mp4hits[0]), mp4hits)
@@ -308,7 +308,7 @@ with sync_playwright() as p:
     before = len(files(helper))
     goto_playing(pg, BASE + '/d/hls.html?n=verlassen')
     tap_save(pg, 'hls')
-    wait_toast(pg, 'Helfer-App prüft den Stream', 10)
+    wait_toast(pg, 'Kadri Helper prüft den Stream', 10)
     pg.wait_for_timeout(0)
     t0 = time.time()
     while time.time() - t0 < 10 and not any(x['path'].endswith('.m4s') for x in helper_hits()[-3:]): time.sleep(0.05)
@@ -325,7 +325,7 @@ with sync_playwright() as p:
     before = len(files(helper)); s0 = SEGS()
     goto_playing(pg, BASE + '/d/hls.html?n=flugmodus')
     tap_save(pg, 'hls')
-    wait_toast(pg, 'Helfer-App lädt', 20)
+    wait_toast(pg, 'Kadri Helper lädt', 20)
     t0 = time.time()
     while time.time() - t0 < 15 and SEGS() - s0 < 4: time.sleep(0.05)
     STATE['down'] = True; helper.cmd('dl-net off')
@@ -348,7 +348,7 @@ with sync_playwright() as p:
     before = len(files(helper)); s0 = SEGS()
     goto_playing(pg, BASE + '/d/hls.html?n=abbruch')
     tap_save(pg, 'hls')
-    wait_toast(pg, 'Helfer-App lädt', 20)
+    wait_toast(pg, 'Kadri Helper lädt', 20)
     t0 = time.time()
     while time.time() - t0 < 15 and SEGS() - s0 < 3: time.sleep(0.05)
     STATE['down'] = True; helper.cmd('dl-net off')
@@ -374,7 +374,7 @@ with sync_playwright() as p:
     before = len(files(helper))
     goto_playing(pg, BASE + '/d/hls.html?n=worker')
     tap_save(pg, 'hls')
-    wait_toast(pg, 'Helfer-App lädt', 20)
+    wait_toast(pg, 'Kadri Helper lädt', 20)
     check('Service Worker mitten im Download beendet', stop_worker(ctx, pg, sw))
     check('… Download läuft im Helfer weiter und wird fertig', wait_files(helper, before + 1), files(helper))
     l = jobs_via_popup(ctx, ext_id)

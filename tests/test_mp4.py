@@ -1,5 +1,5 @@
-# Direkte MP4-Downloads über die Helfer-App (Phase C3) im echten Chromium mit Kadri (dist/test) gegen den echten
-# ChannelServer UND die echte Download-Engine der Helper-App (Desktop-Harness, Download-Modus; nur die Android-Ablage
+# Direkte MP4-Downloads über Kadri Helper (Phase C3) im echten Chromium mit Kadri (dist/test) gegen den echten
+# ChannelServer UND die echte Download-Engine der Kadri Helper (Desktop-Harness, Download-Modus; nur die Android-Ablage
 # ist ein Ordner). Medien von einem eigenen Testserver (127.0.0.1:8791, tests/web/clip.mp4 = VP9 in MP4).
 # Geprüft: kein Eintrag ohne Kopplung; Start nur nach Tipp; öffentliche MP4; Fortschritt (Player-Menü, Kadri-Menü);
 # Doppeltipp; Neustart des Service Workers; Abbruch; Verbindungsabbruch; Neustart des Helfers; Neustart des Browsers;
@@ -108,7 +108,7 @@ threading.Thread(target=msrv.serve_forever, daemon=True).start()
 helper_hits = lambda p: [x for x in MHITS if x['path'] == p and not x['browser']]
 page = lambda src, login=False: B + 'mp4.html?' + ('login=1&' if login else '') + 'src=' + urllib.parse.quote(src)
 
-ITEM = 'Mit Helper herunterladen'
+ITEM = 'Mit Kadri Helper herunterladen'
 QUAL = re.compile(r'^(\d{3,4}p|Datei \d+)( \(\d+\))?$')   # weitere Dateien stehen unter „Mehr“ mit Qualität oder Nummer
 OFFER = lambda l: l == ITEM or bool(QUAL.match(l))
 OFFERS = lambda items: [l + ' · ' + sub for l, sub in items if OFFER(l)]
@@ -125,7 +125,7 @@ def wait_item(pg, pred, secs=12):
 def start_item(pg, path, what):
     """Harte Startvoraussetzung vor jedem gestarteten Download: Eintrag vorhanden und Tipp tatsächlich ausgeführt.
     Fehlt etwas, wird das sofort als eigener Fehler mit redigierter Diagnose gemeldet (Zustand des Players, Menü,
-    Prüfstand der Helfer-App) – statt erst als Folgefehler der nachgelagerten Prüfungen. Keine Adressen im Protokoll."""
+    Prüfstand von Kadri Helper) – statt erst als Folgefehler der nachgelagerten Prüfungen. Keine Adressen im Protokoll."""
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it))
     shown = any(l == ITEM for l, _ in items)
     diag = '' if shown else player_diag(pg, path)   # Menü des letzten Versuchs ist noch offen
@@ -219,7 +219,7 @@ with sync_playwright() as p:
           ITEM not in items and 'In neuem Tab öffnen' in items and items.count('Im Browser herunterladen') == 1, items)
     check('ohne Kopplung: Grund im Menü statt stillem Weglassen („nicht gekoppelt“)', any('nicht gekoppelt' in l for l in items), items)
     check('… nichts beim Helfer angefragt', not [x for x in MHITS if not x['browser']] and files(helper) == [])
-    # Kopplung bei offenem Player: beim nächsten Öffnen des Menüs wird die Helfer-App erneut gefragt (kein Neuöffnen nötig)
+    # Kopplung bei offenem Player: beim nächsten Öffnen des Menüs wird Kadri Helper erneut gefragt (kein Neuöffnen nötig)
     check('Kopplung über die Einstellungsseite', pair_helper(ctx, ext_id, helper) == 'Verbunden')
     pg.bring_to_front()
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
@@ -230,13 +230,13 @@ with sync_playwright() as p:
     player(pg, page('/videos/pub.mp4?sig=SECRET-A'))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
     check('gekoppelt: Eintrag „%s“ im Download-Menü' % ITEM, any(l == ITEM for l, _ in items), items)
-    check('… nicht als bloße Angabe der Seite gekennzeichnet (genau diese Datei hat der Browser im Player geladen)', any(l == ITEM and sub == 'mit der Helfer-App' for l, sub in items), items)
+    check('… nicht als bloße Angabe der Seite gekennzeichnet (genau diese Datei hat der Browser im Player geladen)', any(l == ITEM and sub == 'mit Kadri Helper' for l, sub in items), items)
     pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").click()' % R); time.sleep(0.5)
     menu_items = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmenu.on .vmi")).map(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent))' % R)
     check('Tipp auf ⬇ öffnet nur die Auswahl – kein automatischer Download', ITEM in menu_items and not helper_hits('/videos/pub.mp4'), menu_items)
     ok = pick(pg, ITEM)
     check('öffentliche MP4: Startvoraussetzung – Tipp auf den Eintrag ausgeführt', ok, '' if ok else player_diag(pg, '/videos/pub.mp4'))
-    check('Tipp auf den Eintrag startet (Hinweis)', wait_toast(pg, 'Helfer-App', 5), toasts(pg))
+    check('Tipp auf den Eintrag startet (Hinweis)', wait_toast(pg, 'Kadri Helper', 5), toasts(pg))
     check('Fertig: Hinweis „Gespeichert in Download/Video-Assistent“', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     check('… Datei beim Helfer, volle Größe, Name = Seitentitel', 'Testclip_MP4.mp4:%d' % len(CLIP) in files(helper), files(helper))
     hh = helper_hits('/videos/pub.mp4')
@@ -310,15 +310,15 @@ with sync_playwright() as p:
     pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".vmenu.on .vmi")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); b.click(); b.click(); b.click(); }' % R, ITEM)
     time.sleep(3)
     check('Dreifachtipp: genau ein Download beim Helfer', len(helper_hits('/videos/slow.mp4')) == 1, len(helper_hits('/videos/slow.mp4')))
-    it = wait_item(pg, lambda it: any(l.startswith('Helfer-App: Lädt') and '%' in s for l, s in it))
-    check('Fortschritt im Player-Menü (Prozent, MB) und Abbrechen angeboten', any(l.startswith('Helfer-App: Lädt') and re.search(r'\d+ % · ', s) for l, s in it) and any(l == 'Download abbrechen' for l, _ in it), it)
+    it = wait_item(pg, lambda it: any(l.startswith('Kadri Helper: Lädt') and '%' in s for l, s in it))
+    check('Fortschritt im Player-Menü (Prozent, MB) und Abbrechen angeboten', any(l.startswith('Kadri Helper: Lädt') and re.search(r'\d+ % · ', s) for l, s in it) and any(l == 'Download abbrechen' for l, _ in it), it)
     check('… statt „%s“ (kein zweiter Start möglich)' % ITEM, not any(l == ITEM for l, _ in it))
     close_menu(pg)
     pm = ctx.new_page(); pm.goto('chrome-extension://%s/popup.html' % ext_id)
     try: pm.wait_for_function('() => /Lädt/.test((document.getElementById("downloads") || {}).textContent || "") && /%/.test(document.getElementById("downloads").textContent)', timeout=10000)
     except Exception: pass
     ptxt = pm.text_content('#downloads') or ''
-    check('Kadri-Menü: „Downloads über die Helfer-App“ mit Name und Fortschritt', 'Downloads über die Helfer-App' in ptxt and 'Testclip MP4' in ptxt and '%' in ptxt, ptxt)
+    check('Kadri-Menü: „Downloads über Kadri Helper“ mit Name und Fortschritt', 'Downloads über Kadri Helper' in ptxt and 'Testclip MP4' in ptxt and '%' in ptxt, ptxt)
     check('… ohne Adresse', not re.search(r'http|127\.0\.0\.1|8791|slow\.mp4|SECRET', ptxt), ptxt)
     check('Popup zeigt keine früheren Erfolge', pm.locator('#downloads .dl[data-state=done]').count() == 0)
     refused = pm.evaluate('''async (u) => {
@@ -333,8 +333,8 @@ with sync_playwright() as p:
     b0 = helper.cmd('dl-journal')
     check('Service Worker beendet (MV3) während des Downloads', stop_worker(ctx, pg, sw))
     time.sleep(2.5)
-    it2 = wait_item(pg, lambda it: any(l.startswith('Helfer-App: Lädt') for l, _ in it)); close_menu(pg)
-    check('… danach weiter mit echtem Stand (neuer Service Worker fragt dlstatus)', any(l.startswith('Helfer-App: Lädt') for l, _ in it2) and len(helper_hits('/videos/slow.mp4')) == 1, it2)
+    it2 = wait_item(pg, lambda it: any(l.startswith('Kadri Helper: Lädt') for l, _ in it)); close_menu(pg)
+    check('… danach weiter mit echtem Stand (neuer Service Worker fragt dlstatus)', any(l.startswith('Kadri Helper: Lädt') for l, _ in it2) and len(helper_hits('/videos/slow.mp4')) == 1, it2)
     dl_menu(pg); ok = pick(pg, 'Download abbrechen')
     check('Abbruch: Startvoraussetzung – Tipp auf „Download abbrechen“ ausgeführt', ok, '' if ok else player_diag(pg, '/videos/slow.mp4'))
     check('Abbruch: Hinweis „Abgebrochen“', wait_toast(pg, 'Abgebrochen', 15), toasts(pg))
@@ -359,7 +359,7 @@ with sync_playwright() as p:
     time.sleep(2.0)
     helper = ChannelHelper(state)
     check('Helfer-Prozess neu gestartet (Kopplung, Journal und Download-Modus aus dem Zustand)', helper.ready.startswith('READY'))
-    check('… Hinweis „Unterbrochen (Helfer neu gestartet)“', wait_toast(pg, 'Unterbrochen', 20), toasts(pg))
+    check('… Hinweis „Unterbrochen (Kadri Helper neu gestartet)“', wait_toast(pg, 'Unterbrochen', 20), toasts(pg))
     check('… keine Teil-Datei, nicht automatisch neu gestartet', helper.cmd('dl-parts') == 'PARTS 0' and len(helper_hits('/videos/crash.mp4')) == 1)
     close_player(pg)
 
@@ -374,11 +374,11 @@ with sync_playwright() as p:
     pg = ctx.pages[0] if ctx.pages else ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
     player(pg, page('/videos/browser.mp4?rate=25000'))
-    it4 = wait_item(pg, lambda it: any(l.startswith('Helfer-App: ') for l, _ in it)); close_menu(pg)
+    it4 = wait_item(pg, lambda it: any(l.startswith('Kadri Helper: ') for l, _ in it)); close_menu(pg)
     check('Browser-Neustart: Server überträgt noch beim Ablesen',
           restart_streaming.is_set() and not restart_finished.is_set())
     restart_observed.set()
-    check('Browser neu gestartet: Player zeigt den laufenden Auftrag (aus dem Speicher, Stand vom Helfer)', any(l.startswith('Helfer-App: Lädt') for l, _ in it4), it4)
+    check('Browser neu gestartet: Player zeigt den laufenden Auftrag (aus dem Speicher, Stand vom Helfer)', any(l.startswith('Kadri Helper: Lädt') for l, _ in it4), it4)
     check('… fertig gemeldet', wait_toast(pg, 'Gespeichert in Download/Video-Assistent', 30), toasts(pg))
     check('… kein zweiter Start (ein Abruf)', len(helper_hits('/videos/browser.mp4')) == 1)
     close_player(pg)
@@ -396,10 +396,10 @@ with sync_playwright() as p:
     # liegt dafür auf der Medien-Origin. Keine Ausnahme für fremde Origins.
     player(pg, page('/videos/login.mp4?auth=1&token=SECRET-C', login=True).replace(B, 'http://127.0.0.1:8791/', 1))
     start_item(pg, '/videos/login.mp4', 'Anmeldung')
-    check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server lässt die Helfer-App nicht zu', 15), toasts(pg))
+    check('Anmeldung verlangt: Hinweis, direkter Download nicht möglich', wait_toast(pg, 'Server lässt Kadri Helper nicht zu', 15), toasts(pg))
     lb = [x for x in MHITS if x['path'] == '/videos/login.mp4']
     check('… Browser spielte MIT Sitzungs-Cookie, der Helfer bekam KEINEN', any(x['browser'] and 'sess=' in x['cookie'] for x in lb) and helper_hits('/videos/login.mp4') and all(not x['cookie'] for x in helper_hits('/videos/login.mp4')), len(lb))
-    # (ab Helfer-App 1.0.21: nach 403 höchstens drei weitere Formen derselben Anfrage – dieselbe Adresse, weiter ohne Cookies)
+    # (ab Kadri Helper 1.0.21: nach 403 höchstens drei weitere Formen derselben Anfrage – dieselbe Adresse, weiter ohne Cookies)
     lh = helper_hits('/videos/login.mp4')
     check('… kein Wechsel auf einen anderen Weg (nur dieselbe Anfrage ohne Anmeldung, höchstens viermal; kein Browser-Download)', 1 <= len(lh) <= 4 and not any(x['cookie'] or x.get('auth') for x in lh) and not pg.evaluate('() => !!document.querySelector("a[download]")'))
     check('… Wiedergabe unverändert', playing(pg))
@@ -530,7 +530,7 @@ with sync_playwright() as p:
     check('Eigener Player spielt die direkte MP4',
           actual.startswith('blob:') and frame.evaluate('() => %s.querySelector(".vv").videoWidth > 0' % R)
           and any(x['path'] == '/videos/frame.mp4' and x['range'] and x['dest'] == 'empty' for x in MHITS)
-          and any(l == ITEM and sub == 'mit der Helfer-App' for l, sub in items))
+          and any(l == ITEM and sub == 'mit Kadri Helper' for l, sub in items))
     check('C3-Angebot auch im iframe; noch kein Download gestartet', any(l == ITEM for l, _ in items) and not helper_hits('/videos/frame.mp4'), items)
     dl_menu(frame); ok = pick(frame, ITEM)
     check('iframe: Startvoraussetzung – Tipp auf den Eintrag ausgeführt', ok, '' if ok else player_diag(frame, '/videos/frame.mp4'))
@@ -643,7 +643,7 @@ with sync_playwright() as p:
     player(pg, page('/videos/noext?id=42')); t0 = len(toasts(pg))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
     check('Ohne Dateiendung: „%s“ aus der eigenen Wiedergabe ' % ITEM,
-          any(l == ITEM and s == 'mit der Helfer-App' for l, s in items), items)
+          any(l == ITEM and s == 'mit Kadri Helper' for l, s in items), items)
     check('… Browser-Download auch für eine Datei eines anderen Servers angeboten', any(l == 'Im Browser herunterladen' for l, s in items), items)
     url0 = pg.url
     dl_menu(pg); ok = pick(pg, ITEM)
@@ -662,7 +662,7 @@ with sync_playwright() as p:
     # …/123.mp4/ (Schrägstrich am Ende, übliche Form von Video-Seiten): als MP4 erkannt
     player(pg, page('/videos/kvs/123.mp4/?rnd=1'))
     items = wait_item(pg, lambda it: any(l == ITEM for l, _ in it)); close_menu(pg)
-    check('Pfad …/123.mp4/: „%s“ angeboten, belegt durch die Wiedergabe' % ITEM, any(l == ITEM and s == 'mit der Helfer-App' for l, s in items), items)
+    check('Pfad …/123.mp4/: „%s“ angeboten, belegt durch die Wiedergabe' % ITEM, any(l == ITEM and s == 'mit Kadri Helper' for l, s in items), items)
     close_player(pg)
     # ---------- nichts Sensibles gespeichert oder angezeigt ----------
     stored = json.dumps(sw.evaluate('async () => await chrome.storage.local.get(null)'))

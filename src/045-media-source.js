@@ -175,7 +175,7 @@
   // Downloadstatus einer Quelle (nur Beurteilung – startet nichts). attemptable = nach bekannten Kriterien bewusst
   // auswählbar; der Helfer prüft beim Abruf selbst (Netzgrenzen, Status, Länge, Typ, Signatur). Kein Erfolgsversprechen.
   // Vom Kadri-Player selbst nachweislich abgespielte Datei (Herkunft player, Beleg own-player-loaded, Bilddaten geladen):
-  // ihr Typ ist oft nicht an der Adresse erkennbar (ohne Endung). Dann trotzdem auswählbar – die Helfer-App prüft
+  // ihr Typ ist oft nicht an der Adresse erkennbar (ohne Endung). Dann trotzdem auswählbar – Kadri Helper prüft
   // Content-Type und MP4-Signatur selbst und lehnt anderes ab. Nie für Angaben der Seite, Adapter oder Netzbeobachtungen.
   // Ebenso, was das Videoelement der Seite selbst nachweislich als EINE Datei abspielt (element-file: Laufzeitbeleg
   // elemLoadsOneFile, src/040 – auch hinter einer Weiterleitung); ein natives HLS ohne Endung hat diesen Beleg nie.
@@ -219,7 +219,7 @@
     out.forEach((x) => { delete x.i; });
     return out;
   }
-  // ---------- P4b: HLS-Streams über die Helfer-App ----------
+  // ---------- P4b: HLS-Streams über Kadri Helper ----------
   // Speicherbar (Versuch) ist eine HLS-Liste (Haupt- oder Medienliste), die an genau dieses Video gebunden und nicht als
   // verschlüsselt bekannt ist. Ob sie wirklich ein unterstütztes VOD-Profil ist (H.264/AAC, TS/fMP4, ohne AES/DRM, nicht
   // live), prüft erst der Helfer streng beim Plan (hlsplan) – hier kein Abruf. DASH hat eine eigene, strengere Auswahl

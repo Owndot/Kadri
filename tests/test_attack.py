@@ -4,7 +4,7 @@
 #     mit geratenen Schlüsseln. Und fragt nach Titel/Adresse der Seite.
 #  2. Programmcode im Titel der Seite oder des Videos (XSS) – darf im Player nur als Text erscheinen.
 #  3. Gefälschte Mitlese-Meldungen: riesig (Speicher/Rechenzeit), unsinnig, mit javascript:-Adressen.
-#  4. Falsche Koppel-Seite der Helfer-App auf einer anderen Adresse.
+#  4. Falsche Koppel-Seite von Kadri Helper auf einer anderen Adresse.
 import time, json
 from common import *
 

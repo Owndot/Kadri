@@ -1,4 +1,4 @@
-// Kadri – Menü hinter dem Puzzle-Symbol: an/aus für die Seite, Diagnose, Einstellungen, Zustand der Helfer-App.
+// Kadri – Menü hinter dem Puzzle-Symbol: an/aus für die Seite, Diagnose, Einstellungen, Zustand von Kadri Helper.
 'use strict';
 (async () => {
   const app = document.getElementById('app');
@@ -36,23 +36,23 @@
   } else {
     card.append(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Hier läuft keine Webseite'))));
   }
-  // Helfer-App
+  // Kadri Helper
   const hs = el('div', { class: 'row', id: 'helper' }, el('div', { class: 'lab' }, el('span', { class: 'dot' }), '…'));
   card.append(hs);
   // Über den sicheren Kanal im Hintergrund (nur wenn gekoppelt; der Hintergrund fragt den gekoppelten Helfer).
   (async () => {
-    let ok = false, text = 'Helfer-App: nicht gekoppelt';
+    let ok = false, text = 'Kadri Helper: nicht gekoppelt';
     try {
       const st = await api.runtime.sendMessage({ t: 'kadri-channel', op: 'status' });
       if (st && st.ok && st.value && st.value.paired) {
         const r = await api.runtime.sendMessage({ t: 'kadri-channel', op: 'check' });
         ok = !!(r && r.ok && r.value && r.value.ok === true);
-        text = ok ? 'Helfer-App: verbunden' : 'Helfer-App: gekoppelt, nicht erreichbar';
+        text = ok ? 'Kadri Helper: verbunden' : 'Kadri Helper: gekoppelt, nicht erreichbar';
       }
     } catch (e) { ok = false; }
     hs.firstChild.replaceChildren(el('span', { class: 'dot ' + (ok ? 'ok' : '') }), t(text));
   })();
-  // Downloads über die Helfer-App (Phase C3): Liste aus dem Hintergrund (ohne URL), Stand und Abbrechen. Abgefragt wird
+  // Downloads über Kadri Helper (Phase C3): Liste aus dem Hintergrund (ohne URL), Stand und Abbrechen. Abgefragt wird
   // nur, solange das Menü offen ist; laufende Aufträge fragen den Helfer (dlstatus).
   const dls = el('div', { class: 'card', id: 'downloads', style: 'display:none' });
   // „Im Browser speichern“ auf dieser Seite (src/095): Stand und Abbrechen. Helfer-Aufträge, die dort weitergingen, sind keine Fehler mehr.
@@ -109,7 +109,7 @@
     for (const key of dismissed) if (!jobs.some((j) => failed(j) && noticeKey(j) === key)) dismissed.delete(key);
     const visible = jobs.filter((j) => ACTIVE.includes(j.state) || (j.state === 'done' && notices.has(j.id)) || (failed(j) && !settled.includes(j.id) && !dismissed.has(noticeKey(j))));
     dls.style.display = visible.length ? '' : 'none';
-    dls.replaceChildren(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Downloads über die Helfer-App'))),
+    dls.replaceChildren(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Downloads über Kadri Helper'))),
       ...visible.map((j) => el('div', { class: 'row dl', 'data-state': j.state },
         el('div', { class: 'lab' }, j.name, el('small', {}, (j.state === 'failed' ? t('Fehlgeschlagen') + ': ' : '') + t(j.label) + (j.progress ? ' · ' + j.progress : ''))),
         ACTIVE.includes(j.state) && j.state !== 'cancelling'

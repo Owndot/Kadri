@@ -1,4 +1,4 @@
-# Der Server weist die Helfer-App ab, gibt dem Browser dieselbe Datei aber ohne Anmeldung (Praxisfall HTTP 403): Kadri speichert
+# Der Server weist Kadri Helper ab, gibt dem Browser dieselbe Datei aber ohne Anmeldung (Praxisfall HTTP 403): Kadri speichert
 # sie dann selbst im Browser – anonym, in Stücken, vollständig oder gar nicht, ohne Rückfrage nach Cookies.
 # Echter Helfer-Kern, echte Kopplung, lokaler Medienserver.   test_browser_save_ext.py [abweisung] [netz] [fehler] [bedienung] [karte] [merken] [wechsel] [formen] [ziel] [datei] [uebernahme]
 import http.server, threading, time, urllib.parse, sys, re, os, struct, random
@@ -61,7 +61,7 @@ class M(http.server.BaseHTTPRequestHandler):
         self.out(206, b[a:z + 1], ct, {'Content-Range': 'bytes %d-%d/%d' % (a, z, len(b)), 'ETag': tag, 'Accept-Ranges': 'bytes'})
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8791), M); srv.daemon_threads = True; srv.handle_error = lambda *a: None; threading.Thread(target=srv.serve_forever, daemon=True).start()
 DLB = "button[aria-label='Video speichern']"
-HELP, SAVE = 'Mit Helper herunterladen', 'Im Browser herunterladen'
+HELP, SAVE = 'Mit Kadri Helper herunterladen', 'Im Browser herunterladen'
 # Karte „Video wird im Browser gespeichert“ (Text und Zustand), sonst der letzte Hinweis
 CARD = '() => { const h = document.querySelector("[data-kadri-test]"), c = h && h.shadowRoot && h.shadowRoot.querySelector(".bsc"); return c && c.classList.contains("on") && c.getBoundingClientRect().height > 40 ? c.innerText.replace(/\\n+/g, " | ") : ""; }'
 TOASTS = '() => { const h = document.querySelector("[data-kadri-test]"), t = h && h.shadowRoot && h.shadowRoot.querySelector(".toast"); return (%s)() || (t ? t.textContent : ""); }' % CARD
@@ -117,7 +117,7 @@ with sync_playwright() as p:
         check(name + ': kein Abruf mit Cookies oder Anmeldung, Stücke höchstens 2 MiB', k and not any(x['cookie'] or x['auth'] for x in k) and all(s <= 2 << 20 for s in size), [len(k), max(size or [0])])
 
     if 'abweisung' in part or 'netz' in part:
-        for name, q, src in [c for g, c in [('abweisung', ('Helfer-App abgewiesen', 'x=1', BIG)), ('abweisung', ('… Medienserver derselben Seite (Cookies vorhanden)', 'eigen=1', BIG)), ('abweisung', ('… nur mit Referer der Seite', 'ref=1', BIG)), ('abweisung', ('… nur ohne Referer', 'ohneref=1', BIG)), ('netz', ('… mit Weiterleitung', 'umleitung=1', BIG)),
+        for name, q, src in [c for g, c in [('abweisung', ('Kadri Helper abgewiesen', 'x=1', BIG)), ('abweisung', ('… Medienserver derselben Seite (Cookies vorhanden)', 'eigen=1', BIG)), ('abweisung', ('… nur mit Referer der Seite', 'ref=1', BIG)), ('abweisung', ('… nur ohne Referer', 'ohneref=1', BIG)), ('netz', ('… mit Weiterleitung', 'umleitung=1', BIG)),
                              ('netz', ('… Server ohne Teilbereiche', 'nurganz=1', BIG)), ('netz', ('… Server antwortet zwischendurch mit 503', 'wackel=1', BIG)), ('netz', ('… Verbindung reißt ab', 'abriss=1', BIG))] if g in part]:
             go('clip.mp4', q); it, ok = start(); s = watch(fin, 40); b = got()
             check(name + ': Datei bitgleich gespeichert', ok and b == src, [len(b), s[-2:], [i[0] for i in it]])
@@ -126,10 +126,10 @@ with sync_playwright() as p:
             anon(name)
             check(name + ': die Seite sieht weder Verweis noch Klick', pg.evaluate('() => seen.length') == 0, pg.evaluate('() => seen'))
     if 'abweisung' in part:
-        # derselbe Server im selben Dokument: kein zweiter vergeblicher Umweg über die Helfer-App
+        # derselbe Server im selben Dokument: kein zweiter vergeblicher Umweg über Kadri Helper
         go('clip.mp4', 'x=1'); start(); watch(fin, 40); got(); n = len(hits('helfer')); del files[:]; pg.wait_for_timeout(2600)
         start(SAVE); s = watch(fin, 40)
-        check('Zweites Mal auf derselben Seite: gleich im Browser, die Helfer-App wird nicht mehr gefragt', got() == BIG and len(hits('helfer')) == n, [n, len(hits('helfer')), s[-1:]])
+        check('Zweites Mal auf derselben Seite: gleich im Browser, Kadri Helper wird nicht mehr gefragt', got() == BIG and len(hits('helfer')) == n, [n, len(hits('helfer')), s[-1:]])
         go('clip.mp4', 'rahmen=1'); start(); s = watch(fin, 40)
         check('Video in einem eingebetteten Fenster: ebenso gespeichert, Hinweis im Hauptfenster', got() == BIG and any('Gespeichert' in x for x in s), s)
     if 'fehler' in part:
@@ -141,12 +141,12 @@ with sync_playwright() as p:
         go('clip.mp4', 'login=1'); start(); s = watch(lambda s: bool(dialogs), 20); pg.wait_for_timeout(1500)
         check('Anmeldung nötig: nichts wird gespeichert, Cookies nur nach ausdrücklicher Bestätigung (hier abgelehnt)', len(dialogs) == 1 and not files and not any(x['cookie'] for x in hits('kadri')), [dialogs, len(files)])
         n = len(files); go('clip.mp4', 'offen=1'); start(); pg.wait_for_timeout(5000)
-        check('Helfer-App darf: sie lädt wie bisher, Kadri ruft selbst nichts ab', len(hits('helfer')) >= 1 and not files and not [x for x in hits('kadri') if x['range'].startswith('bytes=0-524287')] and len(helper.cmd('dl-files').split(' ')) == 2, helper.cmd('dl-files'))
+        check('Kadri Helper darf: sie lädt wie bisher, Kadri ruft selbst nichts ab', len(hits('helfer')) >= 1 and not files and not [x for x in hits('kadri') if x['range'].startswith('bytes=0-524287')] and len(helper.cmd('dl-files').split(' ')) == 2, helper.cmd('dl-files'))
     if 'bedienung' in part:
         go('clip.mp4', 'x=1'); it, ok = start(SAVE); s = watch(fin, 40)
-        check('Eintrag „Im Browser“: lädt ohne Helfer-App', ok and got() == BIG and not hits('helfer'), [len(files), s[-1:]]); anon('Eintrag')
+        check('Eintrag „Im Browser“: lädt ohne Kadri Helper', ok and got() == BIG and not hits('helfer'), [len(files), s[-1:]]); anon('Eintrag')
         go('clip.webm', 'x=1'); it, ok = start(SAVE); s = watch(fin, 40)
-        check('WebM (die Helfer-App kann es nicht): im Browser gespeichert, richtige Endung', ok and got() == WEBM and files[0].suggested_filename == 'Mein Video.webm', [len(files), s[-1:], [i[0] for i in it]])
+        check('WebM (Kadri Helper kann es nicht): im Browser gespeichert, richtige Endung', ok and got() == WEBM and files[0].suggested_filename == 'Mein Video.webm', [len(files), s[-1:], [i[0] for i in it]])
         go('clip.mp4', 'langsam=1'); start(); watch(lambda s: any('%' in x for x in s), 15); it = menu()
         check('Während des Speicherns: Stand und Abbruch im Menü', it and it[0][0] == 'Wird im Browser gespeichert' and '%' in it[0][1] and any(i[0] == 'Speichern abbrechen' for i in it) and not any(i[0] == SAVE for i in it), it)
         pick_(pg, 'Speichern abbrechen'); s = watch(fin, 8); pg.wait_for_timeout(1500); n = len(hits('kadri')); pg.wait_for_timeout(2500)
@@ -163,7 +163,7 @@ with sync_playwright() as p:
         s = watch(fin, 40)
         check('Aus dem Player: im Browser gespeichert, Player bleibt offen, keine Rückfrage', ok and got() == BIG and not dialogs and pg.evaluate('() => !!%s.querySelector(".vp .vv")' % R), [ok, len(files), s[-2:]])
         d = pg.evaluate('() => %s.querySelector("button[aria-label^=Herunterladen]").dataset.hdlDiag || ""' % R)
-        check('Diagnose nennt beides: Abweisung der Helfer-App und das Speichern im Browser', 'http_403' in d and 'nicht nötig (ohne Anmeldung erreichbar)' in d and 'danach im Browser gespeichert: fertig' in d, d[-420:])
+        check('Diagnose nennt beides: Abweisung von Kadri Helper und das Speichern im Browser', 'http_403' in d and 'nicht nötig (ohne Anmeldung erreichbar)' in d and 'danach im Browser gespeichert: fertig' in d, d[-420:])
     card = lambda: pg.evaluate(CARD)
     press = lambda sel: pg.evaluate('(s) => { const b = %s.querySelector(".bsc " + s); if (b && b.offsetParent !== null) b.click(); return !!b; }' % R, sel)
     def until(f, secs=15):
@@ -177,7 +177,7 @@ with sync_playwright() as p:
     if 'karte' in part:
         def refused():   # als gescheitert gelistete Aufträge im Erweiterungsmenü (Teile davor hinterlassen eigene)
             po = ctx.new_page(); po.goto('chrome-extension://%s/popup.html' % sw.url.split('/')[2]); po.wait_for_timeout(900)
-            n = po.evaluate('() => document.getElementById("app").innerText').count('Fehlgeschlagen: Server lässt die Helfer-App nicht zu'); po.close(); pg.bring_to_front(); return n
+            n = po.evaluate('() => document.getElementById("app").innerText').count('Fehlgeschlagen: Server lässt Kadri Helper nicht zu'); po.close(); pg.bring_to_front(); return n
         fails0 = refused()
         go('clip.mp4', 'langsam=1'); start(); first = until(card) or ''; seen = [first]; gap = 0; end = time.time() + 40
         while time.time() < end and 'Video gespeichert' not in seen[-1]:
@@ -186,7 +186,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(50)
         pct = [int(m.group(1)) for m in (re.search(r'(\d+) %', x) for x in seen) if m]
         check('Karte steht ohne Lücke von der Abweisung bis zum Ergebnis, Prozent steigen', 'Video wird im Browser gespeichert' in first and not gap and 'Video gespeichert' in seen[-1] and pct == sorted(pct) and len(set(pct)) >= 3, [gap, pct, seen[-1]])
-        check('Karte erklärt die Meldung der Helfer-App, nennt MB und danach Name und Ort', 'Fehlermeldung kannst du ignorieren' in first and any(' MB' in x for x in seen) and 'Mein Video.mp4' in seen[-1] and 'Downloads des Browsers' in seen[-1], [first, seen[-1]])
+        check('Karte erklärt die Meldung von Kadri Helper, nennt MB und danach Name und Ort', 'Fehlermeldung kannst du ignorieren' in first and any(' MB' in x for x in seen) and 'Mein Video.mp4' in seen[-1] and 'Downloads des Browsers' in seen[-1], [first, seen[-1]])
         rgb = pg.evaluate('() => { const s = getComputedStyle(%s.querySelector(".bsc")); return [s.backgroundColor, s.color]; }' % R)
         check('Karte ist auf weißer Seite lesbar (fester dunkler Grund, weiße Schrift)', '30, 32, 42, 0.96' in rgb[0] and rgb[1] == 'rgb(255, 255, 255)', rgb)
         press('.bsx'); check('Karte lässt sich schließen', until(lambda: not card(), 3))
@@ -204,26 +204,26 @@ with sync_playwright() as p:
         po = ctx.new_page(); po.goto('chrome-extension://%s/popup.html?tab=%d' % (sw.url.split('/')[2], tab)); po.wait_for_selector('#saving .dl', timeout=5000); po.wait_for_timeout(600)
         t = po.evaluate('() => document.getElementById("app").innerText')
         # vorher: einmal gespeichert (Fehler der App erledigt), einmal abgebrochen, einmal gescheitert (beide bleiben ehrlich stehen)
-        check('Erweiterungsmenü: Speichern mit Stand; nur wirklich gescheiterte Aufträge gelten als Fehler', 'Speichern im Browser' in t and 'Seite offen lassen' in t and t.count('Fehlgeschlagen: Server lässt die Helfer-App nicht zu') == fails0 + 2 and 'http' not in t, t)
+        check('Erweiterungsmenü: Speichern mit Stand; nur wirklich gescheiterte Aufträge gelten als Fehler', 'Speichern im Browser' in t and 'Seite offen lassen' in t and t.count('Fehlgeschlagen: Server lässt Kadri Helper nicht zu') == fails0 + 2 and 'http' not in t, t)
         po.evaluate('() => document.querySelector("#saving button").click()'); po.wait_for_timeout(500); po.close(); pg.bring_to_front(); pg.wait_for_timeout(1500)
         check('… Abbrechen von dort wirkt', not files and not card(), [len(files), card()])
     if 'merken' in part:
         go('clip.mp4', 'x=1'); start(); watch(fin, 40); got(); b = book() or {}
         check('Gemerkt: genau ein Eintrag, weder Server noch Seite im Klartext', len(b.get('m', {})) == 1 and not re.search('kadri|test|http', str(b)), b)
         go('clip.mp4', 'merk=1'); it, ok = start(SAVE); watch(fin, 40)
-        check('Nach dem Neuladen: der Knopf lädt über den Browser statt über die Helfer-App, kein vergeblicher Versuch', got() == BIG and ok and not any(i[0] == HELP for i in it) and [i[0] for i in it].count(SAVE) == 1 and not hits('helfer'), [it, len(hits('helfer'))])
+        check('Nach dem Neuladen: der Knopf lädt über den Browser statt über Kadri Helper, kein vergeblicher Versuch', got() == BIG and ok and not any(i[0] == HELP for i in it) and [i[0] for i in it].count(SAVE) == 1 and not hits('helfer'), [it, len(hits('helfer'))])
         go('clip.mp4', 'merk=2&zu=1'); start(SAVE); t = until(lambda: 'fehlgeschlagen' in card() and card()) or ''
-        check('Gibt der Server auch dem Browser nichts mehr: Grund, vergessen, Rückweg zur Helfer-App', 'HTTP 403' in t and HELP in t and not (book() or {}).get('m') and not hits('helfer'), [t, book()])
-        press('.bsb'); check('… der Knopf fragt wieder die Helfer-App', until(lambda: hits('helfer'), 8) is not None, len(hits('helfer'))); pg.wait_for_timeout(1500)
+        check('Gibt der Server auch dem Browser nichts mehr: Grund, vergessen, Rückweg zur Kadri Helper', 'HTTP 403' in t and HELP in t and not (book() or {}).get('m') and not hits('helfer'), [t, book()])
+        press('.bsb'); check('… der Knopf fragt wieder Kadri Helper', until(lambda: hits('helfer'), 8) is not None, len(hits('helfer'))); pg.wait_for_timeout(1500)
         old = dict(b, m={k: v - 15 * 86400000 for k, v in b['m'].items()}); sw.evaluate('(o) => chrome.storage.local.set({ "gm:saveSites": o })', old)
         go('clip.mp4', 'merk=3'); it = menu()
-        check('Nach 14 Tagen: wieder zuerst die Helfer-App', any(i[0] == HELP for i in it), it)
+        check('Nach 14 Tagen: wieder zuerst Kadri Helper', any(i[0] == HELP for i in it), it)
         sw.evaluate('() => chrome.storage.local.set({ "gm:saveSites": "quatsch" })'); go('clip.mp4', 'merk=4'); it, ok = start(); watch(fin, 40)
         check('Beschädigter Merkzettel: verhält sich wie unbekannt, wird ersetzt', ok and got() == BIG and len((book() or {}).get('m', {})) == 1, [it, book()])
-    APP = 'Trotzdem mit Helper versuchen'
+    APP = 'Trotzdem mit Kadri Helper versuchen'
     MORE = lambda sel: pg.evaluate('(s) => Array.from(%s.querySelectorAll(s + " .dsr .dro")).map((b) => b.querySelector("span > span").textContent)' % R, sel)   # Zeilen unter „Mehr“
     if 'formen' in part:
-        # Weist der Server die App ab, versucht sie es selbst in weiteren Formen (neue Helfer-App); erst dann speichert der Browser
+        # Weist der Server die App ab, versucht sie es selbst in weiteren Formen (neue Kadri Helper); erst dann speichert der Browser
         saved = lambda: helper.cmd('dl-files')
         for name, q, n in (('nur wie ein Videoplayer', 'nurbereich=1', 2), ('nur unter ihrem eigenen Namen', 'nureigen=1', 4)):
             go('clip.mp4', q); before = saved(); it, ok = start(); until(lambda: saved() != before, 20); pg.wait_for_timeout(1500); k = hits('helfer')
@@ -234,7 +234,7 @@ with sync_playwright() as p:
         go('clip.mp4', 'merk=1'); it = menu(); l = [i[0] for i in it]
         check('Danach: der Knopf lädt über den Browser (nur ein solcher Eintrag, mit Grund), der Versuch mit der App steht unter „Mehr“', l[0] == SAVE and 'die App lässt dieser Server nicht zu' in it[0][1] and l.count(SAVE) == 1 and HELP not in l and APP in MORE('.dlm'), [it, MORE('.dlm')])
         pick_(pg, APP); s = watch(fin, 40)
-        check('„Trotzdem mit Helper versuchen“ fragt die App wirklich; abgewiesen: weiter im Browser', len(hits('helfer')) == 4 and got() == BIG, [len(hits('helfer')), len(files), s[-1:]])
+        check('„Trotzdem mit Kadri Helper versuchen“ fragt die App wirklich; abgewiesen: weiter im Browser', len(hits('helfer')) == 4 and got() == BIG, [len(hits('helfer')), len(files), s[-1:]])
         go('clip.mp4', 'merk=2&offen=1'); before = saved(); start(APP); until(lambda: saved() != before, 20); pg.wait_for_timeout(800)
         check('… lässt der Server sie jetzt zu: die App lädt, nichts im Browser', saved() != before and not files and len(hits('helfer')) == 1, [len(files), len(hits('helfer'))])
         # aus dem Player: dieselben zwei Einträge

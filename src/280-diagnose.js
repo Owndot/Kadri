@@ -133,7 +133,7 @@
         ' · gepuffert ' + Math.round(buf) + ' s · DRM ' + (v.mediaKeys ? 'ja' : 'nein') + (shadowVids.indexOf(v) >= 0 ? ' · im Shadow-DOM' : '') +
         (v.ownerDocument !== document ? ' · in leerem Unterfenster' : ''));
       // dieselbe Auswertung wie beim Tipp auf ⬇ (ohne Abruf). S3g: mit den zuletzt tatsächlich gemeldeten Fähigkeiten der
-      // Helfer-App (hdlCapsSeen, src/080); noch nie abgefragt: MP4/HLS wie bisher angenommen, DASH ausdrücklich „unbekannt“
+      // Kadri Helper (hdlCapsSeen, src/080); noch nie abgefragt: MP4/HLS wie bisher angenommen, DASH ausdrücklich „unbekannt“
       const hc = typeof hdlCapsSeen !== 'undefined' ? hdlCapsSeen : null;
       const caps = hc && hc.reachable && hc.supported ? { reachable: true, supported: true, hls: hc.hls, dash: hc.dash, dashAlt: hc.dashAlt, dashUrlq: hc.dashUrlq, dashWebm: hc.dashWebm } : { supported: true, hls: true };
       const yn = (b) => (b ? 'ja' : 'nein');
@@ -178,7 +178,7 @@
               : e.p.dashFp.gate && e.p.dashFp.gate.ok ? 'bestanden' : dashGateCode(e.p.dashFp.gate && e.p.dashFp.gate.reason)
                 // S4b-5: derselbe Grund, den dashplan des Helfers melden würde (fester Code), und die blockierende Spur
                 + (e.p.dashFp.gate && /^[a-z0-9-]{1,40}$/.test(e.p.dashFp.gate.code || '') ? ' (Helfer ' + e.p.dashFp.gate.code.replace(/-/g, '_')
-                  + (e.p.dashFp.gate.needs ? ' · nur mit neuer Helfer-App: ' + (e.p.dashFp.gate.needs === 'webm' ? 'WebM VP9/Opus' : 'Rundungsfugen') : '')
+                  + (e.p.dashFp.gate.needs ? ' · nur mit neuem Kadri Helper: ' + (e.p.dashFp.gate.needs === 'webm' ? 'WebM VP9/Opus' : 'Rundungsfugen') : '')
                   + (e.p.dashFp.gate.track ? ' · ' + e.p.dashFp.gate.track + ': ' + (e.p.dashFp.gate.detail || []).filter((x) => /^[a-z-]{1,30}$/.test(x)).join(',') : '') + ')' : '')));
           // Nur Anzeige (src/062 dashProofView): Länge und Pufferkanten ganz ohne Abrufe betrachtet – dafür gibt es kein Angebot
           const pv = !(r.proof && r.proof.ok) && dashProofView(v, e.p);
@@ -286,7 +286,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.53');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.54');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -522,7 +522,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.53',
+      'Video-Assistent 19.54',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

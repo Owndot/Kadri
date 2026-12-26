@@ -1,5 +1,5 @@
 // Integrationstests des Helfer-Kanals: Kanal-Module + vendorter WASM-Kern in Node gegen den echten ChannelServer der
-// Helper-App (Desktop, ChannelHarness; nur das Gerät ist nachgebildet). Keine Gerätetests, keine Medien.
+// Kadri Helper (Desktop, ChannelHarness; nur das Gerät ist nachgebildet). Keine Gerätetests, keine Medien.
 //   HELPER_HOST_DIR=<Helper-Repo: tests/java/channel/build.sh OUT> node tests/channel/channel_integration_check.js
 'use strict';
 const http = require('http');

@@ -126,10 +126,10 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const w2 = world({ dlstatus: () => err('unreachable') });
     const a = await w2.dl.start(URL1);
     const b = await w2.dl.start(URL1);
-    check('P4c: Helfer nicht erreichbar → lieber kein zweiter Start', b.existing && b.job.id === a.job.id && starts(w2).length === 1);
+    check('P4c: Kadri Helper nicht erreichbar → lieber kein zweiter Start', b.existing && b.job.id === a.job.id && starts(w2).length === 1);
     const shown = NS.describeDownload(b.job);
     check('P4c-3: unerreichbar → Auftrag mit Grund statt eines endlosen „Lädt …“', b.job.check === 'unreachable' && w2.mem.jobs[0].check === 'unreachable'
-      && shown.label === 'Helfer-App nicht erreichbar – letzter bekannter Stand', JSON.stringify([b.job, shown]));
+      && shown.label === 'Kadri Helper nicht erreichbar – letzter bekannter Stand', JSON.stringify([b.job, shown]));
     const fa = await w2.dl.find(URL1);
     check('P4c-3: find bei unerreichbarem Helfer: gespeicherter Stand mit Grund (kein Fehler)', fa && fa.id === a.job.id && fa.check === 'unreachable', JSON.stringify(fa));
     w.helper.jobs.get(again.job.id).state = 'done';
@@ -166,7 +166,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
       && w.mem.jobs.find((x) => x.id === r.job.id).state === 'unconfirmed', JSON.stringify(seen));
     const uj = w.mem.jobs.find((x) => x.id === r.job.id);
     check('P4c-3: nach den Nachprüfungen kein endloses „Stand wird geprüft“, sondern der Grund', NS.describeDownload(uj).label
-      === 'Start nicht bestätigt – Helfer-App nicht erreichbar (wird beim nächsten Öffnen geprüft)', NS.describeDownload(uj).label);
+      === 'Start nicht bestätigt – Kadri Helper nicht erreichbar (wird beim nächsten Öffnen geprüft)', NS.describeDownload(uj).label);
   }
   {
     // P4c: Helfer wartet selbst auf Netz bzw. den nächsten Versuch → sichtbar, ohne Nutzeraktion
@@ -242,7 +242,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const w = world({ dlstart: () => err('unreachable', true) });
     let e = null;
     try { await w.dl.start(URL1); } catch (x) { e = x; }
-    check('Helfer nicht erreichbar (kein Handshake): Fehler, kein Auftrag gespeichert', e && e.kind === 'unreachable' && w.mem.jobs.length === 0);
+    check('Kadri Helper nicht erreichbar (kein Handshake): Fehler, kein Auftrag gespeichert', e && e.kind === 'unreachable' && w.mem.jobs.length === 0);
   }
   {
     const w = world({ dlstart: () => err('unpaired', true) });
@@ -256,7 +256,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const w = world({ dlstart: () => { if (stale) { stale = false; return err('stale-session', true); } } });
     const r = await w.dl.start(URL1);
     const ids = starts(w).map((x) => x.a.id);
-    check('Sitzung beim Helfer abgelaufen (Neustart der App): genau einmal neu, dieselbe Kennung', r.job.state === 'running' && ids.length === 2 && ids[0] === ids[1]);
+    check('Sitzung bei Kadri Helper abgelaufen (Neustart der App): genau einmal neu, dieselbe Kennung', r.job.state === 'running' && ids.length === 2 && ids[0] === ids[1]);
   }
   {
     const w = world({ dlstart: () => ({ ok: false, state: 'busy' }) });
@@ -301,7 +301,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const r = await w.dl.start(URL1);
     w.helper.mode = { dlcancel: () => err('unreachable') };
     const c = await w.dl.cancel(r.job.id);
-    check('Abbruch, Helfer nicht erreichbar: Absicht dauerhaft gespeichert', !c.reachable && c.job.state === 'cancelling' && w.mem.jobs[0].state === 'cancelling');
+    check('Abbruch, Kadri Helper nicht erreichbar: Absicht dauerhaft gespeichert', !c.reachable && c.job.state === 'cancelling' && w.mem.jobs[0].state === 'cancelling');
     check('Abbruchabsicht VOR dem Netzwerkaufruf gespeichert', JSON.parse(w.sent.find((x) => x.op === 'dlcancel').stored)[0].state === 'cancelling');
     // Neuer Manager = Worker-/Browser-Neustart: nur persistierter Speicher, keine pending-URL.
     const restarted = w.make();
@@ -391,7 +391,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     check('Fähigkeit: nicht gekoppelt → nicht erreichbar, nicht unterstützt', c3.supported === false && c3.reachable === false && c3.error === 'unpaired');
   }
   // Texte: fest, ohne URL; Anmeldung verlangt
-  check('Text: 401/407 → Anmeldung verlangt; 403 → Server lässt die Helfer-App nicht zu', NS.downloadReasonText('http_401').includes('Anmeldung') && NS.downloadReasonText('http_407').includes('Anmeldung') && NS.downloadReasonText('http_403') === 'Server lässt die Helfer-App nicht zu');
+  check('Text: 401/407 → Anmeldung verlangt; 403 → Server lässt Kadri Helper nicht zu', NS.downloadReasonText('http_401').includes('Anmeldung') && NS.downloadReasonText('http_407').includes('Anmeldung') && NS.downloadReasonText('http_403') === 'Server lässt Kadri Helper nicht zu');
   check('Text: private Adresse', NS.downloadReasonText('blocked_address').includes('privates Netz'));
   check('Text: Speicherberechtigung (Android 8–9)', NS.downloadReasonText('storage_permission').includes('Speicherzugriff'));
   check('Text: unbekannter Grund → allgemein', NS.downloadReasonText('xyz') === 'Download fehlgeschlagen');
@@ -433,7 +433,7 @@ const starts = (w) => w.sent.filter((s) => s.op === 'dlstart');
     const dn = d({ state: 'done', kind: 'hls', bytes: 472404, total: 472404, done: 0, of: 11 });
     check('P4c-3: fertig mit exakter Größe der gespeicherten Datei', dn.label === 'Gespeichert in Download/Video-Assistent' && dn.progress === '0,4 MB', JSON.stringify(dn));
     check('P4c-3: abgerundet (nie mehr als vorhanden)', d({ state: 'done', total: 99.99 * MB }).progress === '99,9 MB' && d({ state: 'done', total: 250 * MB + 1 }).progress === '250 MB');
-    check('P4c-3: Startet mit gescheiterter Abfrage → Grund statt „Startet …“', d({ state: 'starting', check: 'timeout' }).label === 'Start nicht bestätigt – Helfer-App antwortet nicht');
+    check('P4c-3: Startet mit gescheiterter Abfrage → Grund statt „Startet …“', d({ state: 'starting', check: 'timeout' }).label === 'Start nicht bestätigt – Kadri Helper antwortet nicht');
     check('P4c-3: ohne Grund bleibt „Startet …“ (Antwort steht noch aus)', d({ state: 'starting' }).label === 'Startet …');
   }
   // ---------- Anfragekontext (Referer der Seitenherkunft, Browser-UA): Form, Ableitung, Weitergabe nur an "ctx":1-Helfer ----------

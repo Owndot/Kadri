@@ -1,6 +1,6 @@
 # Kadri-Menü (Puzzle-Symbol) und Einstellungsseite:
 #  - Kadri auf einer Seite aus- und wieder einschalten (nach dem Neuladen)
-#  - Zustand der Helfer-App
+#  - Zustand von Kadri Helper
 #  - Einstellungsseite: Wert ändern → gilt im Player; Seitenliste ändern → gespeichert
 import time, json
 from common import *
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # 1) Menü: Seite, Schalter an, Helfer nicht gekoppelt (verbunden: tests/test_helper.py mit dem echten Kanal-Helfer)
     m = popup()
     st = m.evaluate('() => [document.body.innerText, document.getElementById("siteOn") && document.getElementById("siteOn").checked]')
-    check('Menü: zeigt die Seite, Kadri hier an, Helfer-App nicht gekoppelt', '127.0.0.1' in st[0] and st[1] is True and 'nicht gekoppelt' in st[0], st)
+    check('Menü: zeigt die Seite, Kadri hier an, Kadri Helper nicht gekoppelt', '127.0.0.1' in st[0] and st[1] is True and 'nicht gekoppelt' in st[0], st)
     # 2) ausschalten → nach dem Neuladen kein Kadri
     m.evaluate('() => document.querySelector(".sw span").click()'); time.sleep(0.6)
     lst = sw.evaluate('async () => ((await chrome.storage.local.get("gm:settings"))["gm:settings"] || {}).disabledSites')

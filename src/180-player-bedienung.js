@@ -130,7 +130,7 @@
     // Läuft eine echte Videodatei (MP4/WebM, kein Stream)? Dann lässt sie sich direkt speichern.
     const directUrl = () => (st.mode === 'own' && !st.hls && st.cur && /^https?:/i.test(st.cur) && !PLAYLIST_RE.test(st.cur) && !mediaIsDashManifest(st.cur)) ? st.cur : '';
     // Download und Teilen nur zeigen, wenn sie für DIESES Video auch funktionieren:
-    // Download = Datei zum Speichern oder ein Link genau dieses Videos für YTDLnis (dazu ggf. die Helfer-App, hdlProbe)
+    // Download = Datei zum Speichern oder ein Link genau dieses Videos für YTDLnis (dazu ggf. Kadri Helper, hdlProbe)
     // Teilen   = eine Adresse, die eine andere App abspielen kann
     st.refreshDl = () => {
       let link = '';
@@ -139,9 +139,9 @@
       hdlProbe();
       hdlRefreshMenu();
     };
-    // ---------- Helfer-App: direkte MP4-Downloads (Phase C3) ----------
+    // ---------- Kadri Helper: direkte MP4-Downloads (Phase C3) ----------
     // Nur MP4-Dateien, die der Player selbst direkt abspielt (directUrl, kein Stream, kein blob:). Erst ein Tipp auf
-    // „Mit der Helfer-App speichern“ startet; der Helfer lädt die Datei ohne Cookies, Referer oder Sitzung des Browsers
+    // „Mit Kadri Helper speichern“ startet; der Helfer lädt die Datei ohne Cookies, Referer oder Sitzung des Browsers
     // über den verschlüsselten Kanal. Verlangt der Server eine Anmeldung, scheitert es mit Hinweis – kein anderer Weg.
     // Der Auftrag liegt im Hintergrund (überdauert Browser- und Helfer-Neustart); der Player fragt nur nach dem Stand,
     // solange er offen und sichtbar ist.
@@ -206,7 +206,7 @@
       return out;
     }
     const hdlAttemptable = (refresh) => hdlOptions(refresh).filter((o) => o.state === 'attemptable');
-    // ---------- P4b: HLS-Streams über die Helfer-App ----------
+    // ---------- P4b: HLS-Streams über Kadri Helper ----------
     // Angeboten werden an dieses Video gebundene HLS-Listen: die vom eigenen Player tatsächlich gespielte (hls.js hat
     // Bilder daraus gezeigt) und vom Originalvideo belegte. Erst der Tipp auf „Stream speichern …“ fragt den Helfer nach
     // einem Plan (hlsplan: er lädt und prüft die Listen selbst); erst der Tipp auf eine Option startet (hlsstart).
@@ -232,7 +232,7 @@
       return out;
     }
     const hlsAttemptable = (assume) => hlsOptions({ hls: assume || st.hdl.hls }).filter((o) => o.state === 'attemptable');
-    // ---------- S3c: DASH-Streams über die Helfer-App ----------
+    // ---------- S3c: DASH-Streams über Kadri Helper ----------
     // MPDs aus der Netzbeobachtung: Diagnose; angeboten nur mit dem Beleg am Originalvideo (src/062, src/105).
     function dashList() {
       if (!st.media || !st.media.orig) return [];
@@ -254,7 +254,7 @@
         const r = mediaRegistry.resolveStream(h.ctx, h.sourceId, h.revision);
         return r.ok ? r.url : '';
       }
-      // sonst ein am Originalvideo belegter DASH-Stream (src/062): sonst würde die Helfer-App dafür nie gefragt
+      // sonst ein am Originalvideo belegter DASH-Stream (src/062): sonst würde Kadri Helper dafür nie gefragt
       return dashProvenUrl();
     }
     function dashProvenUrl() {
@@ -333,7 +333,7 @@
       if (s !== 'pending' && s !== 'find' && s !== 'stale' && st.hdl.menuList && menuOpen() && menu.querySelector('.vmlist') === st.hdl.menuList) dlMenu(false, true);
     };
     function hdlProbe() {
-      if (typeof KADRI_DOWNLOAD !== 'function') return;   // (Firefox/Userscript: kein Kanal zur Helfer-App)
+      if (typeof KADRI_DOWNLOAD !== 'function') return;   // (Firefox/Userscript: kein Kanal zur Kadri Helper)
       const u = hdlPrimary();
       if (!u || st.hdl.checked === u || (st.hdl.pending && st.hdl.pending.u === u)) return;
       const gen = ++st.hdl.gen;
@@ -368,7 +368,7 @@
       });
     }
     // Start nach Tipp. Doppelte Tipps: solange ein Start läuft, nichts; dieselbe Datei im Hintergrund → derselbe Auftrag.
-    function hdlStart(o, app) {   // app: ausdrücklich mit der Helfer-App, auch wenn der Server sie zuletzt abwies
+    function hdlStart(o, app) {   // app: ausdrücklich mit Kadri Helper, auch wenn der Server sie zuletzt abwies
       if (!o || st.hdl.busy) return;
       // Nur die aktuell gebundene, unveränderte Quelle dieses Players (Revision/Epoche/Dokument geprüft)
       const sel = mediaRegistry.resolveSelection(o.ctx, o.sourceId, o.revision);
@@ -380,7 +380,7 @@
       if (hdlActive(st.hdl.job) && st.hdl.url === u) { toast(hdlText(st.hdl.job)); return; }
       if (!app && bsInstead(u, () => hdlStart(o, true))) return;
       st.hdl.busy = true;
-      toast('Helfer-App startet den Download …');
+      toast('Kadri Helper startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stage: 'start' });
       // Nur für die eigene Wiedergabe: nach einem Fehler einmal nachsehen, ob der Browser dieselbe Adresse weiter lädt
       const local = info.play ? () => (st.sourceRevision === o.step ? hdlPlaySample(u) : null) : null;
@@ -390,12 +390,12 @@
         if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing, name: r.name }), u, r.value.job, local);
         else hdlDiagFailure(info, r);
         if (vp !== st) return;
-        if (!r) { toast('Helfer-App nicht erreichbar'); return; }
-        if (!r.ok) { toast((r.error && r.error.message) || 'Helfer-App: Verbindung fehlgeschlagen'); return; }
+        if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
+        if (!r.ok) { toast((r.error && r.error.message) || 'Kadri Helper: Verbindung fehlgeschlagen'); return; }
         st.hdl.url = u;
         hdlSet(r.value.job, true);
         toast(r.value.existing ? tr('Läuft schon') + ': ' + hdlText(r.value.job) : (r.value.job.state === 'unconfirmed'
-          ? 'Verbindung unterbrochen – Stand wird geprüft' : 'Helfer-App lädt – Fortschritt hier im Menü und in der Benachrichtigung'));
+          ? 'Verbindung unterbrochen – Stand wird geprüft' : 'Kadri Helper lädt – Fortschritt hier im Menü und in der Benachrichtigung'));
       });
     }
     // P4b: Plan holen (Tipp auf „Stream speichern …“) und die Optionen zeigen; nichts startet von selbst.
@@ -406,13 +406,13 @@
       const sel = mediaRegistry.resolveStream(o.ctx, o.sourceId, o.revision);
       if (!o.current() || !sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut auswählen'); return; }
       st.hdl.busy = true;
-      toast('Helfer-App prüft den Stream …');
+      toast('Kadri Helper prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(o, sel.url), { stream: true, stage: 'hlsplan' });
       helperDl('hlsplan', { url: sel.url, bind: sel.bind }).then((r) => {
         st.hdl.busy = false;
         if (!r || !r.ok || !r.value || !Array.isArray(r.value.options)) hdlDiagFailure(info, r, sel.url);
         if (vp !== st || !o.current()) return;
-        if (!r) { toast('Helfer-App nicht erreichbar'); return; }
+        if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
         const p = r.value;
         if (p.job && hdlActive(p.job)) { st.hdl.url = sel.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
@@ -429,7 +429,7 @@
     function hlsGo(u, planId, x, resume, o) {
       if (st.hdl.busy || !o.current() || mediaRegistry.resolveStream(o.ctx, o.sourceId, o.revision).url !== u) return;
       st.hdl.busy = true;
-      toast(resume ? 'Helfer-App setzt den Download fort …' : 'Helfer-App startet den Download …');
+      toast(resume ? 'Kadri Helper setzt den Download fort …' : 'Kadri Helper startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stream: true, planned: true, stage: resume ? 'hlsresume' : 'hlsstart' });
       const op = resume ? 'hlsresume' : 'hlsstart';
       const args = resume ? { id: resume.id, planId, option: x.id } : { planId, option: x.id, name: (pageTitle() || 'Video').slice(0, 100) };
@@ -438,12 +438,12 @@
         if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, null);
         else hdlDiagFailure(info, r);
         if (vp !== st) return;
-        if (!r) { toast('Helfer-App nicht erreichbar'); return; }
-        if (!r.ok) { toast((r.error && r.error.message) || 'Helfer-App: Verbindung fehlgeschlagen'); return; }
+        if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
+        if (!r.ok) { toast((r.error && r.error.message) || 'Kadri Helper: Verbindung fehlgeschlagen'); return; }
         st.hdl.url = u;
         hdlSet(r.value.job, true);
         toast(r.value.job.state === 'unconfirmed' ? 'Verbindung unterbrochen – Stand wird geprüft'
-          : 'Helfer-App lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung');
+          : 'Kadri Helper lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung');
       });
     }
     // S3c: Plan für DASH (der Helfer lädt das MPD, vergleicht Kadris Fingerabdruck, prüft das Profil) und eindeutig
@@ -456,13 +456,13 @@
       const scope = () => vp === st && st.orig === d.v;
       if (!dashOfferStill(d, sel.bind, scope)) { toast(DASH_CHANGED); return; }
       st.hdl.busy = true;
-      toast('Helfer-App prüft den Stream …');
+      toast('Kadri Helper prüft den Stream …');
       const info = Object.assign(hdlDiagInfo(d.x, d.offer.url), { stream: true, dash: true, stage: 'dashplan' });
       helperDl('dashplan', dashPlanArgs(d, sel.bind, scope)).then((r) => {
         st.hdl.busy = false;
         if (!r || !r.ok || !r.value || !Array.isArray(r.value.options)) hdlDiagFailure(info, r);
         if (vp !== st) return;
-        if (!r) { toast('Helfer-App nicht erreichbar'); return; }
+        if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
         if (!r.ok || !r.value || !Array.isArray(r.value.options)) { toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
         const p = r.value;
         d.via = hdlVia(r);   // (nur Diagnose)
@@ -481,19 +481,19 @@
       // unmittelbar vor dashstart erneut (P0-B B2: derselbe Player mit demselben Original): sonst nichts senden
       if (!dashOfferStill(d, bind, () => vp === st && st.orig === d.v)) { toast(DASH_CHANGED); return; }
       st.hdl.busy = true;
-      toast('Helfer-App startet den Download …');
+      toast('Kadri Helper startet den Download …');
       const info = Object.assign(hdlDiagInfo(o, u), { stream: true, dash: true, planned: true, stage: 'dashstart', via: d.via });
       helperDl('dashstart', { planId, option: x.id, name: (pageTitle() || 'Video').slice(0, 100), guard: dashGuard(d, bind, () => vp === st && st.orig === d.v) }).then((r) => {
         st.hdl.busy = false;
         if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing }), u, r.value.job, null);
         else hdlDiagFailure(info, r);
         if (vp !== st) return;
-        if (!r) { toast('Helfer-App nicht erreichbar'); return; }
-        if (!r.ok) { toast((r.error && r.error.message) || 'Helfer-App: Verbindung fehlgeschlagen'); return; }
+        if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
+        if (!r.ok) { toast((r.error && r.error.message) || 'Kadri Helper: Verbindung fehlgeschlagen'); return; }
         st.hdl.url = u;
         hdlSet(r.value.job, true);
         toast(r.value.job.state === 'unconfirmed' ? 'Verbindung unterbrochen – Stand wird geprüft'
-          : 'Helfer-App lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung');
+          : 'Kadri Helper lädt den Stream – Fortschritt hier im Menü und in der Benachrichtigung');
       });
     }
     function hdlCancel() {
@@ -501,9 +501,9 @@
       if (!hdlActive(j)) return;
       helperDl('cancel', { id: j.id }).then((r) => {
         if (vp !== st) return;
-        if (!r || !r.ok) { toast((r && r.error && r.error.message) || 'Helfer-App nicht erreichbar'); return; }
+        if (!r || !r.ok) { toast((r && r.error && r.error.message) || 'Kadri Helper nicht erreichbar'); return; }
         hdlSet(r.value.job, true);
-        toast(r.value.reachable ? hdlText(r.value.job) : 'Helfer-App nicht erreichbar – Abbruch wird nachgeholt');
+        toast(r.value.reachable ? hdlText(r.value.job) : 'Kadri Helper nicht erreichbar – Abbruch wird nachgeholt');
       });
     }
     function playerOutputContext(current = () => vp === st) {
@@ -576,8 +576,8 @@
       if (j || can.length || streams.length || dashOk) {
         st.hdl.menu = true;
         if (j) {
-          items.push({ label: 'Helfer-App: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', stay: true, fn: () => {} });
-          if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: hdlCancel });
+          items.push({ label: 'Kadri Helper: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', stay: true, fn: () => {} });
+          if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Kadri Helper hört sofort auf und löscht die Teil-Datei', fn: hdlCancel });
         } else {
           // Knopf: die laufende Datei bzw. der belegte Stream, jede andere eine Zeile unter „Mehr“ (src/080 dlOffers). Nachweislich
           // das gesehene Video oder nur von der Seite zugeordnet? (siehe selectDownloads)
@@ -588,28 +588,28 @@
         }
         if (dashMatch) items.push(dashItem);
       } else if (st.hdl.ok) {
-        // erkannt, aber nicht über die Helfer-App: verständlich sagen warum – ohne Adresse
+        // erkannt, aber nicht über Kadri Helper: verständlich sagen warum – ohne Adresse
         if (dashItem && dashRead) items.push(dashItem);
-        else if ((st.hls || PLAYLIST_RE.test(st.cur || '')) && !st.hdl.hls) items.push({ label: 'Helfer-App: Stream erkannt', sub: 'Diese Helfer-App-Version speichert keine Streams', stay: true, fn: () => {} });
-        else if (sOpts.some((o) => o.reason === 'ambiguous' || o.reason === 'not-bound')) items.push({ label: 'Helfer-App: Stream nicht sicher zugeordnet', sub: 'gehört nicht nachweislich zu diesem Video – nicht angeboten', stay: true, fn: () => {} });
-        else if (sOpts.some((o) => o.reason === 'protected')) items.push({ label: 'Helfer-App: Stream geschützt', sub: 'verschlüsselt (DRM/AES) – nicht speicherbar', stay: true, fn: () => {} });
-        else if (opts.some((o) => o.reason === 'ambiguous' || o.reason === 'not-bound')) items.push({ label: 'Helfer-App: MP4 nicht sicher zugeordnet', sub: 'gehört nicht nachweislich zu diesem Video – nicht angeboten', stay: true, fn: () => {} });
-        else if (opts.some((o) => o.reason === 'browser-failed') || (st.mode === 'own' && (() => { const el = vid; return !!el.error; })())) items.push({ label: 'Helfer-App: Video lässt sich nicht abspielen', sub: 'nur nachweislich abspielbare Dateien werden angeboten', stay: true, fn: () => {} });
-        else if (d && /\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(d)) items.push({ label: 'Helfer-App: Format nicht unterstützt', sub: 'die Helfer-App speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
+        else if ((st.hls || PLAYLIST_RE.test(st.cur || '')) && !st.hdl.hls) items.push({ label: 'Kadri Helper: Stream erkannt', sub: 'Diese Version von Kadri Helper speichert keine Streams', stay: true, fn: () => {} });
+        else if (sOpts.some((o) => o.reason === 'ambiguous' || o.reason === 'not-bound')) items.push({ label: 'Kadri Helper: Stream nicht sicher zugeordnet', sub: 'gehört nicht nachweislich zu diesem Video – nicht angeboten', stay: true, fn: () => {} });
+        else if (sOpts.some((o) => o.reason === 'protected')) items.push({ label: 'Kadri Helper: Stream geschützt', sub: 'verschlüsselt (DRM/AES) – nicht speicherbar', stay: true, fn: () => {} });
+        else if (opts.some((o) => o.reason === 'ambiguous' || o.reason === 'not-bound')) items.push({ label: 'Kadri Helper: MP4 nicht sicher zugeordnet', sub: 'gehört nicht nachweislich zu diesem Video – nicht angeboten', stay: true, fn: () => {} });
+        else if (opts.some((o) => o.reason === 'browser-failed') || (st.mode === 'own' && (() => { const el = vid; return !!el.error; })())) items.push({ label: 'Kadri Helper: Video lässt sich nicht abspielen', sub: 'nur nachweislich abspielbare Dateien werden angeboten', stay: true, fn: () => {} });
+        else if (d && /\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(d)) items.push({ label: 'Kadri Helper: Format nicht unterstützt', sub: 'Kadri Helper speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
         else if (dashItem) items.push(dashItem);
-        else items.push({ label: 'Helfer-App: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
+        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
       } else if (dashItem && dashRead) {
         items.push(dashItem);
       } else if (channel) {
         // Helfer-Kanal vorhanden, Fähigkeit (noch) nicht bestätigt: Stand nennen statt den Helfer-Weg stillschweigend wegzulassen
         const s = st.hdl.state;
-        if (s === 'pending' || s === 'find') items.push({ slot: 'wait', label: 'Helfer-App wird geprüft …', stay: true, fn: () => {} });
+        if (s === 'pending' || s === 'find') items.push({ slot: 'wait', label: 'Kadri Helper wird geprüft …', stay: true, fn: () => {} });
         else if (s === 'unreachable') items.push(st.hdl.err === 'unpaired' || st.hdl.err === 'rejected' ? { label: pageDlHelperText(st.hdl.err), stay: true, fn: () => {} }
-          : { label: 'Helfer-App nicht erreichbar', sub: 'App öffnen und ⬇ erneut tippen', stay: true, fn: () => {} });
-        else if (s === 'unsupported') items.push({ label: 'Helfer-App: diese Version kann keine direkten Downloads', sub: 'Helfer-App aktualisieren', stay: true, fn: () => {} });
-        else if (d && HDL_FORMAT.test(d)) items.push({ label: 'Helfer-App: Format nicht unterstützt', sub: 'die Helfer-App speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
+          : { label: 'Kadri Helper nicht erreichbar', sub: 'App öffnen und ⬇ erneut tippen', stay: true, fn: () => {} });
+        else if (s === 'unsupported') items.push({ label: 'Kadri Helper: diese Version kann keine direkten Downloads', sub: 'Kadri Helper aktualisieren', stay: true, fn: () => {} });
+        else if (d && HDL_FORMAT.test(d)) items.push({ label: 'Kadri Helper: Format nicht unterstützt', sub: 'Kadri Helper speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
         else if (dashItem) items.push(dashItem);
-        else items.push({ label: 'Helfer-App: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
+        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
       }
       const current = (link || d) && playerOutputContext();
       const linkAllowed = link && mediaOutputFor(link, current, orig);
@@ -634,7 +634,7 @@
       openMenu('', items, keep);
       st.hdl.menuList = menu.querySelector('.vmlist');
     }
-    // Tipp: immer die Auswahl (Helfer-App zuerst, dann YTDLnis, Browser, Teilen) – nie von selbst zur Videodatei
+    // Tipp: immer die Auswahl (Kadri Helper zuerst, dann YTDLnis, Browser, Teilen) – nie von selbst zur Videodatei
     // navigieren, keinen Browser-Download und keine andere App starten; gehandelt wird erst auf einen Eintrag.
     on(bDl, () => dlMenu());
     bDl.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); dlMenu(); });

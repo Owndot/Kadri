@@ -1,7 +1,7 @@
 // Kadri – Hintergrund der Erweiterung.
 // Ersetzt, was im Userscript der Manager (Violentmonkey) erledigt hat:
 //  1. Anfragen an andere Server (GM_xmlhttpRequest) – ohne die Sperre der Seite (CORS): Untertitel, Weiterleitungen,
-//     die Helfer-App auf 127.0.0.1, Laden über den Browser.
+//     Kadri Helper auf 127.0.0.1, Laden über den Browser.
 //  2. Den Menüeintrag „Diagnose anzeigen“ (Tipp auf das Kadri-Symbol bei den Erweiterungen).
 'use strict';
 const api = globalThis.browser || globalThis.chrome;
@@ -51,7 +51,7 @@ function dropRule(id) {
 // ---------- Schutz: welche Anfragen Kadri überhaupt stellt ----------
 // Die Adressen kommen oft aus den Daten der Webseite. Eine böse Seite soll Kadri damit nichts tun lassen, was sie selbst
 // nicht dürfte:
-//  - nur http(s); keine Adressen im eigenen Netz (Router, NAS …) – auch nicht 127.0.0.1 (die Helfer-App ist in der
+//  - nur http(s); keine Adressen im eigenen Netz (Router, NAS …) – auch nicht 127.0.0.1 (Kadri Helper ist in der
 //    Firefox-Fassung vorübergehend aus: sie spricht nur noch den sicheren Kanal, den es hier noch nicht gibt)
 //  - nur GET/HEAD
 //  - Anmeldung (Cookies) nur an die Seite selbst (gleiche Domain wie das Fenster, aus dem die Anfrage kommt) –
@@ -73,11 +73,11 @@ function privateHost(h) {
 // Die Prüfung oben sieht nur die erste Adresse. Leitet ein Server weiter (öffentliche Adresse → Router), hätte die
 // Anfrage das Ziel schon erreicht, bevor Kadri es merkt. Darum wird JEDE Anfrage von Kadri selbst (auch nach jeder
 // Weiterleitung) vor dem Absenden geprüft – in Firefox zusätzlich, wohin der Name wirklich zeigt (eine öffentliche
-// Adresse, die auf ein Gerät zu Hause zeigt, fällt so auch auf). Ausnahmen: die Helfer-App, und für die Dauer einer
+// Adresse, die auf ein Gerät zu Hause zeigt, fällt so auch auf). Ausnahmen: Kadri Helper, und für die Dauer einer
 // Anfrage die Adresse einer Seite, die selbst im eigenen Netz liegt.
 // Firefox kann jede einzelne Anfrage über alle Weiterleitungen verfolgen (gleiche requestId). So gilt jede Ausnahme nur
 // für die Anfrage, für die sie gedacht ist:
-//  - Helfer-App: nur als ERSTE Adresse einer Anfrage (eine fremde Anfrage, die dorthin weiterleitet, wird gesperrt)
+//  - Kadri Helper: nur als ERSTE Adresse einer Anfrage (eine fremde Anfrage, die dorthin weiterleitet, wird gesperrt)
 //  - Seite im eigenen Netz (Medienserver zu Hause): nur GENAU die angefragte Adresse als erste Adresse – gleichzeitige
 //    fremde Anfragen, die dorthin weiterleiten, bleiben gesperrt; Weiterleitungen des Medienservers selbst ebenso
 //  - Cookies/Authorization: nur an die Seite der ersten Adresse; ein Schritt zu einer anderen Seite verliert sie,
@@ -323,5 +323,5 @@ if (action && action.onClicked) {
     } catch (e) {}
   });
 }
-// Ein früher gespeicherter Schlüssel des alten Klartext-Ports der Helfer-App wird gelöscht.
+// Ein früher gespeicherter Schlüssel des alten Klartext-Ports von Kadri Helper wird gelöscht.
 try { const p = api.storage.local.remove('gm:helperKey'); if (p && p.catch) p.catch(() => {}); } catch (e) {}

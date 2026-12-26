@@ -1,4 +1,4 @@
-  // ---------- Helfer-App: echte Helligkeit und Lautstärke des Handys ----------
+  // ---------- Kadri Helper: echte Helligkeit und Lautstärke des Handys ----------
   // Nur noch über den gekoppelten, verschlüsselten Kanal (127.0.0.1:47899, SPAKE2 + Noise KK). Den hat nur die
   // Erweiterung Kadri für Chrome/Vivaldi: ihr Hintergrund führt die Steuerbefehle aus (KADRI_HELPER, nur Pfad, keine
   // Daten). Userscript und Firefox haben ihn noch nicht – dort sendet helper() nichts und meldet „kein Helfer“, der
@@ -18,7 +18,7 @@
     if (op === 'find' && r && r.ok && !r.value && hdlEnds.has(args.url)) { try { r = await KADRI_DOWNLOAD(op, { url: hdlEnds.get(args.url) }); } catch (e) {} }
     return r;
   }
-  // MP4 über die Helfer-App starten. Weiß Kadri schon, dass dieser Server die App nur an der Startadresse abweist, bekommt sie gleich
+  // MP4 über Kadri Helper starten. Weiß Kadri schon, dass dieser Server die App nur an der Startadresse abweist, bekommt sie gleich
   // die Endadresse (anonym ermittelt, siehe hdlSecond). Gelingt das Ermitteln nicht, bleibt es beim normalen Weg.
   const hdlEnds = new Map();   // Adresse des Videos → zuletzt übergebene Endadresse (nur Arbeitsspeicher, höchstens 16)
   const hdlEndNote = (u, at) => { hdlEnds.delete(u); hdlEnds.set(u, at); if (hdlEnds.size > 16) hdlEnds.delete(hdlEnds.keys().next().value); };
@@ -85,7 +85,7 @@
       loaded: !!(e && e.browser === 'loaded'), current: !!(e && e.revision === o.revision) };
   }
   const hdlDiagCode = (s) => typeof s === 'string' && /^[a-z0-9_-]{1,40}$/.test(s) ? s : '';
-  // ---------- Angebote der Helfer-App im Speichern-Blatt (Ansicht: src/096) ----------
+  // ---------- Angebote von Kadri Helper im Speichern-Blatt (Ansicht: src/096) ----------
   // Oben steht nur die laufende Datei (bzw. der belegte Stream), jede andere wird eine Zeile unter „Mehr“ – mit Qualität oder Nummer.
   // Höhe aus dem Dateinamen (nur Anzeige, nie Beleg oder Reihenfolge): „720.mp4“, „film_720p.mp4“; bei mehreren Angaben keine
   function dlNameRes(u) {
@@ -98,7 +98,7 @@
   }
   const dlProven = (x) => !!x && (x.identity === 'played' || x.identity === 'asset' || !!x.loaded);
   // Zeile unter dem Knopf. Nur von der Seite behauptet: das steht dabei, denn der Kopf zeigt das laufende Video
-  const dlWith = (x, more) => [tr('mit der Helfer-App'), more ? tr(more) : '', dlProven(x) ? '' : tr('laut Seite, nicht geprüft')].filter(Boolean).join(' · ');
+  const dlWith = (x, more) => [tr('mit Kadri Helper'), more ? tr(more) : '', dlProven(x) ? '' : tr('laut Seite, nicht geprüft')].filter(Boolean).join(' · ');
   // andere Datei: ohne Beleg kein Zusatz (die Gruppe sagt „Kann ein anderes Video sein“)
   const dlRow = (x, label, fn) => ({ slot: 'file', label: label, sub: x.loaded ? 'läuft gerade' : dlProven(x) ? 'dasselbe Video' : '', fn: fn });
   // Eintrag einer MP4-Datei. top: der große Knopf, v: das Video der Seite, start(x, app) startet (app: trotz bekannter Abweisung)
@@ -106,11 +106,11 @@
     const r = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision), u = r.ok ? r.url : '';
     const seen = x.height || (top && x.loaded ? dlSeen(v) : 0), named = seen ? 0 : dlNameRes(u), q = seen || named;
     if (!top) return dlRow(x, q ? q + 'p' : '', () => start(x));
-    if (!u || typeof bsKnown !== 'function' || !bsKnown(u)) return { slot: 'go', label: 'Mit Helper herunterladen', sub: dlWith(x), q: q, named: !!named, fn: () => start(x) };
+    if (!u || typeof bsKnown !== 'function' || !bsKnown(u)) return { slot: 'go', label: 'Mit Kadri Helper herunterladen', sub: dlWith(x), q: q, named: !!named, fn: () => start(x) };
     return [{ slot: 'go', label: 'Im Browser herunterladen', sub: 'über den Browser · die App lässt dieser Server nicht zu', q: q, named: !!named, fn: () => start(x) },
-      { slot: 'try', label: 'Trotzdem mit Helper versuchen', sub: 'Wird sie wieder abgewiesen, speichert Kadri im Browser', fn: () => start(x, true) }];
+      { slot: 'try', label: 'Trotzdem mit Kadri Helper versuchen', sub: 'Wird sie wieder abgewiesen, speichert Kadri im Browser', fn: () => start(x, true) }];
   }
-  const dlHlsItem = (x, top, fn) => (top ? { slot: 'go', label: 'Stream mit Helper herunterladen …', sub: dlWith(x, 'Qualität wählbar'), fn: fn } : dlRow(x, 'Stream', fn));
+  const dlHlsItem = (x, top, fn) => (top ? { slot: 'go', label: 'Stream mit Kadri Helper herunterladen …', sub: dlWith(x, 'Qualität wählbar'), fn: fn } : dlRow(x, 'Stream', fn));
   // Angebote ordnen: tatsächlich Geladenes zuerst, sonst bisherige Reihenfolge (stabil). Das erste bekommt den Knopf, der Rest wird
   // unter „Mehr“ gezählt, wo Qualität oder Art nicht reichen. list: [{ loaded, item(top) }]
   function dlOffers(list) {
@@ -181,7 +181,7 @@
     const previous = d.state + ':' + d.reason;
     d.state = ['starting', 'unconfirmed', 'running', 'cancelling', 'interrupted', 'done', 'failed', 'cancelled'].indexOf(job.state) >= 0 ? job.state : 'unknown';
     d.reason = hdlDiagCode(job.reason);
-    d.tries = typeof job.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,5}$/.test(job.tries) ? job.tries : d.tries || '';   // Antworten je Form (Helfer-App nach 403)
+    d.tries = typeof job.tries === 'string' && /^\d{1,3}(,\d{1,3}){1,5}$/.test(job.tries) ? job.tries : d.tries || '';   // Antworten je Form (Kadri Helper nach 403)
     d.check = hdlDiagCode(job.check);
     d.phase = ['fetch', 'mux', 'verify', 'save'].indexOf(job.phase) >= 0 ? job.phase : '';
     if (d.type === 'hls' || d.type === 'dash') {
@@ -378,7 +378,7 @@
     };
     (async () => {
       const a = await run('none', true);
-      // Nur die Helfer-App wird abgewiesen, der Browser bekommt die Datei ohne Anmeldung: Kadri speichert sie selbst (src/095, anonym)
+      // Nur Kadri Helper wird abgewiesen, der Browser bekommt die Datei ohne Anmeldung: Kadri speichert sie selbst (src/095, anonym)
       const free = (r) => /^HTTP 20[06]$/.test(r.text);
       let going = false;
       const go = (r) => { if (!going && free(r) && d.type === 'mp4' && !d.existing && HDL_REFUSED.test(d.reason) && typeof bsAfterHelper === 'function' && bsCan(u)) { going = true; hdlRefused(d, u); } };
@@ -402,7 +402,7 @@
     });
   }
   // ---------- Vom Server abgewiesen, dem Browser gibt er die Datei ohne Anmeldung ----------
-  // Zuerst genau ein zweiter Auftrag an die Helfer-App: mit der Endadresse nach den Weiterleitungen, wie sie der Browser anonym bekommt
+  // Zuerst genau ein zweiter Auftrag an Kadri Helper: mit der Endadresse nach den Weiterleitungen, wie sie der Browser anonym bekommt
   // (src/095 bsLocate). Oft prüft nur der erste Server so streng, der Medienserver dahinter nicht. Ohne Weiterleitung oder wieder
   // abgewiesen: Kadri speichert im Browser (bsAfterHelper). Die App bekommt nie Cookies; sie prüft die Adresse wie jede andere selbst.
   const HDL_REFUSED = /^(range_)?http_40[13]$/;
@@ -429,7 +429,7 @@
     // Player und ⬇ auf der Seite folgen dem neuen Auftrag
     if (typeof pageDl !== 'undefined' && pageDl.job && pageDl.job.id === d.id) pageDl.job = job;
     if (typeof vp !== 'undefined' && vp && vp.hdlSwap) vp.hdlSwap(d.id, job);
-    toast('Der Server ließ die Helfer-App nicht zu – zweiter Versuch läuft …');
+    toast('Der Server ließ Kadri Helper nicht zu – zweiter Versuch läuft …');
     return !!n;
   }
   // Auch der zweite Auftrag abgewiesen: weiter im Browser. → true, wenn damit alles Nötige veranlasst ist
@@ -444,7 +444,7 @@
     if (!d.first || d.first.ok || !(d.state === 'done' || d.state === 'running' && job.progress)) return;
     d.first.ok = true; d.first.d.second = 'angenommen';
     if (typeof bsEndRemember === 'function') { bsEndRemember(d.first.u, true); bsSettle([d.first.d.id]); }
-    if (d.state !== 'done') toast('Helfer-App lädt – Fortschritt in der Benachrichtigung');
+    if (d.state !== 'done') toast('Kadri Helper lädt – Fortschritt in der Benachrichtigung');
   }
   // Nach einem Fehler: Lädt der Browser im eigenen Player DIESELBE Adresse ohne Fehler weiter? Kein zusätzlicher Abruf –
   // nur gepufferte Sekunden und Fehlercode des Videoelements, jetzt und 20 s später. Hinweis, kein Beweis (der Browser

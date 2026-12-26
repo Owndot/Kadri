@@ -1,7 +1,7 @@
 // Kadri – Hintergrund der Erweiterung.
 // Ersetzt, was im Userscript der Manager (Violentmonkey) erledigt hat:
 //  1. Anfragen an andere Server (GM_xmlhttpRequest) – ohne die Sperre der Seite (CORS): Untertitel, Weiterleitungen,
-//     Laden über den Browser. (Die Helfer-App erreicht Kadri nur über den sicheren Kanal, channel/channel-service.js.)
+//     Laden über den Browser. (Kadri Helper erreicht Kadri nur über den sicheren Kanal, channel/channel-service.js.)
 //  2. Den Menüeintrag „Diagnose anzeigen“ (Tipp auf das Kadri-Symbol bei den Erweiterungen).
 //  3. hls.js und Kadri in eingebetteten Fenstern erst bei Bedarf nachladen.
 'use strict';
@@ -97,7 +97,7 @@ async function refererRule(url, ref) {
 // ---------- Schutz: welche Anfragen Kadri überhaupt stellt ----------
 // Die Adressen kommen oft aus den Daten der Webseite. Eine böse Seite soll Kadri damit nichts tun lassen, was sie selbst
 // nicht dürfte:
-//  - nur http(s); keine Adressen im eigenen Netz (Router, NAS …) – auch nicht 127.0.0.1 (die Helfer-App spricht nur
+//  - nur http(s); keine Adressen im eigenen Netz (Router, NAS …) – auch nicht 127.0.0.1 (Kadri Helper spricht nur
 //    den sicheren Kanal, nie über diesen Weg)
 //  - nur GET/HEAD
 //  - Anmeldung (Cookies) nur an die Seite selbst (gleiche Domain wie das Fenster, aus dem die Anfrage kommt) –
@@ -132,7 +132,7 @@ function privateHost(h) {
 // ohne Tab UND von dieser Erweiterung) dürfen keine Adresse im eigenen Netz erreichen – auch nicht nach einer
 // Weiterleitung (der Initiator bleibt über alle Schritte derselbe). Anfragen von Webseiten, auch die ihrer Service
 // Worker, bleiben unberührt.
-// Ausnahmen: der sichere Kanal zur Helfer-App (Regel 40: nur POST an seine vier Pfade auf 127.0.0.1:47899; der alte
+// Ausnahmen: der sichere Kanal zur Kadri Helper (Regel 40: nur POST an seine vier Pfade auf 127.0.0.1:47899; der alte
 // Port 47811 bleibt gesperrt), und für die Dauer einer Anfrage GENAU deren Adresse, wenn die Seite selbst im eigenen Netz liegt (Medienserver zu Hause). Eine Freigabe für
 // den ganzen Server oder Port gälte auch für gleichzeitige fremde Anfragen, die eine böse Seite dorthin umleitet –
 // Chrome kann eine Regel nicht an eine einzelne Anfrage binden. Darum nur die genaue Adresse: Leitet der Medienserver
@@ -211,7 +211,7 @@ const stripUpdate = () => (stripChain = stripChain.catch(() => {}).then(async ()
   if (!good) throw new Error('Schutzregeln nicht bestätigt');
 }));
 // Schutzregeln setzen und prüfen, ob sie wirklich stehen. Klappt das nicht, gehen KEINE Anfragen hinaus (auch nicht
-// der Kanal zur Helfer-App) – lieber kein Untertitel als ein ungeschützter Zugriff.
+// der Kanal zur Kadri Helper) – lieber kein Untertitel als ein ungeschützter Zugriff.
 let netReady = null;
 function netGuard() {
   const dnr = api.declarativeNetRequest;
@@ -944,8 +944,8 @@ function inject(sender, files) {
 //  - nach unten (vom Hauptfenster) nur an genau das Dokument, das sich gemeldet hat (frameId + documentId), mit festen
 //    Befehlen: ack, act (dl/player/diag/share), pick (Nummer des Eintrags).
 //  - Antwort des Fensters auf einen Tipp: ok/Hinweis, und nur für Aktionen, die den Tipp im Hauptfenster brauchen, ein
-//    Link (http/https) bzw. der Diagnosetext. Download-Aufträge an die Helfer-App startet weiterhin nur das Fenster selbst
-//    (Herkunft für die Helfer-App wie bisher aus dessen sender.url).
+//    Link (http/https) bzw. der Diagnosetext. Download-Aufträge an Kadri Helper startet weiterhin nur das Fenster selbst
+//    (Herkunft für Kadri Helper wie bisher aus dessen sender.url).
 const FUI_N = /^[0-9a-f]{32}$/;
 const fuiStr = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
 // Speichern-Blatt (src/096): Platz eines Eintrags nur aus dieser Liste, Kopf nur Name, Länge (s) und Bildgröße
@@ -1102,7 +1102,7 @@ if (action && action.onClicked) {
   });
 }
 
-// ---------- Helfer-App: nur über den sicheren Kanal (SPAKE2-Kopplung, Noise KK; channel/) ----------
+// ---------- Kadri Helper: nur über den sicheren Kanal (SPAKE2-Kopplung, Noise KK; channel/) ----------
 // Netzwerk nur, wenn Kadris Schutzregeln stehen (darunter Regel 40 für den Kanal). Ein früher gespeicherter Schlüssel
 // des alten Klartext-Ports wird gelöscht.
 try { const p = api.storage.local.remove('gm:helperKey'); if (p && p.catch) p.catch(() => {}); } catch (e) {}

@@ -1,6 +1,6 @@
 // Gemeinsame Hilfen der Kanal-Tests (nur Tests).
 //  - loadChannel(): lädt den vendorten WASM-Kern und die Kanal-Module in Node – dieselben Dateien wie im Test-Build.
-//  - startHelper(): startet den echten ChannelServer der Helper-App auf dem Desktop (ChannelHarness aus dem
+//  - startHelper(): startet den echten ChannelServer der Kadri Helper auf dem Desktop (ChannelHarness aus dem
 //    Helper-Repository, tests/java/channel/build.sh; Ausgabe-Pfad in HELPER_HOST_DIR) und steuert ihn über stdin:
 //    open | list | revoke <id> | revoke-all | restart | reset-identity | device | rogue-on | rogue-off | fail-persist on|off
 'use strict';

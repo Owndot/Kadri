@@ -11,7 +11,7 @@
 #  Kadris eigene Anfragen bleiben geschützt (gleicher Lauf):
 #   O1 Weiterleitung ins eigene Netz (127.0.0.1) gesperrt   O2 Weiterleitung zu localhost gesperrt
 #   O3 Regeln stehen mit Initiator = Kadri (Prüfung im Hintergrund)
-# (Cookies bei Weiterleitung zu fremden Seiten, Helfer-App, Medienserver zu Hause: test_redirect.py, gleicher Bau)
+# (Cookies bei Weiterleitung zu fremden Seiten, Kadri Helper, Medienserver zu Hause: test_redirect.py, gleicher Bau)
 import time
 from common import *
 

@@ -3,10 +3,10 @@
 # TATSÄCHLICH ankommt:
 #  1. Cookies und ein ausdrücklich gesetzter Authorization-Header gehen an die eigene Seite (auch cdn.a.test), aber nie
 #     an eine andere Seite, auf die weitergeleitet wird – Gegenprobe: ohne Kadris Regel käme der Cookie dort an.
-#  2. Während Kadri die Helfer-App fragt, kann eine gleichzeitige fremde Anfrage nicht ins eigene Netz weiterleiten.
+#  2. Während Kadri Kadri Helper fragt, kann eine gleichzeitige fremde Anfrage nicht ins eigene Netz weiterleiten.
 #  3. Liegt die Seite im eigenen Netz (Medienserver), ist nur GENAU die angefragte Adresse frei – eine gleichzeitige
 #     fremde Weiterleitung auf denselben Server erreicht ihn nicht; Weiterleitungen des Servers selbst werden gesperrt.
-#  4. Lassen sich die Schutzregeln nicht setzen, geht keine Anfrage hinaus (außer an die Helfer-App).
+#  4. Lassen sich die Schutzregeln nicht setzen, geht keine Anfrage hinaus (außer an Kadri Helper).
 import time, ssl, subprocess
 from common import *
 # zweiter Server mit HTTPS für b.test: nur dort darf ein Cookie „SameSite=None; Secure“ sein – so einen schickt der

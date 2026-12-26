@@ -73,7 +73,7 @@ def wait(pred, secs=10):
     return False
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
-OFFER, E2 = 'DASH-Stream mit Helper herunterladen …', 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
+OFFER, E2 = 'DASH-Stream mit Kadri Helper herunterladen …', 'DASH-Stream erkannt – Zuordnung zum Video nicht nachgewiesen'
 SEEN = 'Passende Stücke im Netzwerk gesehen – '
 helper = ChannelHelper()
 check('Kanal-Helfer mit DASH-Engine (WebM)', helper.ready.startswith('READY') and helper.cmd('downloads %d' % PORT) == 'DOWNLOADS on' and helper.cmd('hls on') == 'HLS on' and helper.cmd('dash on') == 'DASH on')
@@ -129,7 +129,7 @@ with sync_playwright() as p:
         V = '.vmenu.on .vmi'
         def menu(): pg.evaluate(js('r.querySelector("button[aria-label^=Herunterladen]").dispatchEvent(new MouseEvent("contextmenu", {bubbles: true})); return true;'))
         menu(); wait(lambda: OFFER in [x[0] for x in rows(V)], 10)
-        check('gut: Angebot im Menü des Kadri-Players', truth and [x[1] for x in rows(V) if x[0] == OFFER] == ['mit der Helfer-App · Qualität wählbar'], rows(V))
+        check('gut: Angebot im Menü des Kadri-Players', truth and [x[1] for x in rows(V) if x[0] == OFFER] == ['mit Kadri Helper · Qualität wählbar'], rows(V))
         n, j, f = len(app()), journal(), helper.cmd('dl-files')
         tap(OFFER, V); wait(lambda: any(x[0] == '320 × 180' for x in rows(V)), 15)
         opts = rows(V); tap('320 × 180', V); wait(lambda: 'Ja, speichern' in [x[0] for x in rows(V)], 5); ask = rows(V)

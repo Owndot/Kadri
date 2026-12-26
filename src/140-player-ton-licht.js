@@ -9,7 +9,7 @@
       const m = VOL();
       let lv = clamp(level, 0, 1);   // höchstens 100 %
       if (st.sys && st.sys.vol) {
-        // Helfer-App: echte Medienlautstärke des Handys. Android kennt nur ~15 Stufen – die Zwischenwerte (1 %-genau)
+        // Kadri Helper: echte Medienlautstärke des Handys. Android kennt nur ~15 Stufen – die Zwischenwerte (1 %-genau)
         // entstehen, indem das Video INNERHALB einer Stufe etwas leiser spielt (nach Androids Lautstärkekurve in dB).
         const mx = st.sys.max || 15;
         const pos = lv * mx, k = Math.ceil(pos - 1e-6);
@@ -70,7 +70,7 @@
     }
     function applyBright(b) {
       if (st.sys && st.sys.bright) {
-        // Helfer-App: echte Bildschirmhelligkeit (gilt nur, solange der Player offen ist). Der Wert ist – wie
+        // Kadri Helper: echte Bildschirmhelligkeit (gilt nur, solange der Player offen ist). Der Wert ist – wie
         // Androids eigener Regler – "gefühlt gleichmäßig"; ans Handy geht die passende lineare Helligkeit.
         st.bright = clamp(b, 0, 1);
         dimEl.style.opacity = '0';
@@ -86,7 +86,7 @@
       vid.style.filter = st.bright > 1 ? 'brightness(' + st.bright.toFixed(2) + ')' : '';
       st.dim = parseFloat(dimEl.style.opacity) || 0;
     }
-    // Läuft die Helfer-App? Dann gelten die Gesten fürs Handy selbst – Startwerte sind die aktuellen des Handys.
+    // Läuft Kadri Helper? Dann gelten die Gesten fürs Handy selbst – Startwerte sind die aktuellen des Handys.
     st.sys = null;
     helper('/ping').then((d) => {
       if (!d || !d.ok || vp !== st) return;

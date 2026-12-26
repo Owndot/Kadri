@@ -15,7 +15,7 @@
       cache['gm:' + k] = v;
       try { const p = api.storage.local.set({ ['gm:' + k]: v }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     };
-    // ---------- Helfer-App: nur Steuerbefehle über den sicheren Kanal im Hintergrund ----------
+    // ---------- Kadri Helper: nur Steuerbefehle über den sicheren Kanal im Hintergrund ----------
     // helper() im Skript gibt nur den Pfad weiter. Erlaubt sind /ping (= status), /status, /beat, /end, /bright?v=…,
     // /vol?v=…; alles andere (alte /download-Pfade, Laden über den Browser) gibt es über den Kanal nicht → null.
     // Der Hintergrund prüft die Befehle noch einmal streng; keine URLs, Cookies oder Medien gehen dorthin.
@@ -27,7 +27,7 @@
       const r = await api.runtime.sendMessage(msg);
       return r && r.ok && r.value && typeof r.value === 'object' ? r.value : null;
     };
-    // ---------- Helfer-App: direkte MP4-Downloads über denselben Kanal (Phase C3) ----------
+    // ---------- Kadri Helper: direkte MP4-Downloads über denselben Kanal (Phase C3) ----------
     // Nur nach einem Tipp des Nutzers im Player (start); dazu Abfragen (find/status/caps) und Abbruch. Übergeben werden
     // nur URL der Datei und Name bzw. die Kennung – keine Cookies, Header oder Referer. Der Hintergrund prüft streng.
     // P4b: hlsplan/hlsstart/hlsresume (Stream speichern) – dieselben Grenzen, dazu Plan-/Optionskennung und die

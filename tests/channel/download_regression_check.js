@@ -12,7 +12,7 @@ try {
     env: { ...process.env, CHANNEL_SRC_DIR: dir }, encoding: 'utf8', timeout: 120000,
   });
   const failures = [
-    'FAIL Abbruch, Helfer nicht erreichbar: Absicht dauerhaft gespeichert',
+    'FAIL Abbruch, Kadri Helper nicht erreichbar: Absicht dauerhaft gespeichert',
     'FAIL Abbruchabsicht VOR dem Netzwerkaufruf gespeichert',
     'FAIL Nach Neustart zuerst Status, dann erforderlichen Abbruch zustellen',
     'FAIL Unbekannte Kennung ist keine Abbruchbestätigung',

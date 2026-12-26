@@ -1,5 +1,5 @@
 'use strict';
-// Merkzettel „Server lässt die Helfer-App nicht zu“ (src/095): echte Funktionen, künstlicher Speicher.
+// Merkzettel „Server lässt Kadri Helper nicht zu“ (src/095): echte Funktionen, künstlicher Speicher.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 const src = read('src/095-browser-speichern.js'), part = src.slice(src.indexOf('  let bsJob = null'), src.indexOf('  const bsNo ='));
@@ -16,7 +16,7 @@ function doc(priv, now, forms) {
 }
 const u = (s) => 'https://cdn7.' + s + '/a/video.mp4?token=GEHEIM', book = () => JSON.parse(store.saveSites || '{"m":{}}');
 let d = doc(false);
-check('unbekannt: Helfer-App bleibt der erste Weg', !d.bsKnown(u('eins.test')));
+check('unbekannt: Kadri Helper bleibt der erste Weg', !d.bsKnown(u('eins.test')));
 d.bsRemember(u('eins.test'), true);
 check('gemerkt: andere Unterdomain und andere Datei desselben Servers, neues Dokument', doc(false).bsKnown('https://cdn9.eins.test/b.mp4') && !doc(false).bsKnown(u('zwei.test')));
 check('Speicher: keine Adresse, keine Domain, nur Prüfsumme und Zeit', !/eins|cdn|http|GEHEIM/.test(store.saveSites) && Object.keys(book().m).every((k) => /^[0-9a-f]{24}$/.test(k)), store.saveSites);
@@ -32,7 +32,7 @@ d = doc(false, Date.now() + 99); d.bsRemember(u('n59.test'), false);
 check('vergessen gilt sofort und dauerhaft', !d.bsKnown(u('n59.test')) && !doc(false, Date.now() + 99).bsKnown(u('n59.test')));
 for (const bad of ['"x"', '{"s":"kurz","m":{}}', '{"s":1}', 'null', '{"s":"' + 'a'.repeat(32) + '","m":{"__proto__":5,"zz":1}}']) { store.saveSites = bad; doc(false).bsRemember(u('neu.test'), true); if (!doc(false).bsKnown(u('neu.test')) || Object.keys(book().m).length !== 1) { check('beschädigter Speicher: ' + bad, false, store.saveSites); } }
 check('beschädigter Speicher wird ersetzt, ohne Fehler', doc(false).bsKnown(u('neu.test')));
-// Neue Helfer-App (weitere Anfrageformen): darf einmal versuchen, was die alte nicht bekam; ihre eigene Abweisung gilt für beide
+// Neue Kadri Helper (weitere Anfrageformen): darf einmal versuchen, was die alte nicht bekam; ihre eigene Abweisung gilt für beide
 delete store.saveSites; doc(false, 0, 0).bsRemember(u('alt.test'), true);
 check('von einer älteren App gemerkt: die ältere fragt nicht mehr, die neue versucht es', doc(false, 0, 0).bsKnown(u('alt.test')) && !doc(false, 0, 1).bsKnown(u('alt.test')));
 doc(false, 0, 1).bsRemember(u('alt.test'), true);

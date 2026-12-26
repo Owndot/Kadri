@@ -1,5 +1,5 @@
 'use strict';
-// Weg des Players zur Helfer-App in Kadri: helper() (src/080, geteilt mit dem Userscript) → KADRI_HELPER (nur in
+// Weg des Players zur Kadri Helper in Kadri: helper() (src/080, geteilt mit dem Userscript) → KADRI_HELPER (nur in
 // chrome/prelude.js) → Nachricht an den Hintergrund (sicherer Kanal). Geprüft am echten Quelltext:
 //  - nur /ping (= status), /status, /beat, /end, /bright?v=…, /vol?v=… werden zu {t:'kadri-helper', op, v};
 //  - alles andere (Downloads, Laden über den Browser, Cookies, URLs) verlässt das Inhaltsskript nicht;
@@ -11,7 +11,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const shared = fs.readFileSync(path.join(root, 'src/080-helper-app.js'), 'utf8');
-const a = shared.indexOf('  // ---------- Helfer-App'), b = shared.indexOf('  // ---------- Laden über den Browser', a);
+const a = shared.indexOf('  // ---------- Kadri Helper'), b = shared.indexOf('  // ---------- Laden über den Browser', a);
 assert(a >= 0 && b > a, 'helper section not found');
 const prelude = (t) => fs.readFileSync(path.join(root, t, 'prelude.js'), 'utf8');
 const k1 = prelude('chrome').indexOf('    const KADRI_HELPER = async'), k2 = prelude('chrome').indexOf('\n    };\n', k1);
@@ -41,7 +41,7 @@ assert(!prelude('firefox').includes('KADRI_HELPER'), 'firefox/prelude.js must no
   assert.deepEqual(sent, [], 'a non-control path left the content script');
   ctx.CONFIG.systemHelper = false;
   assert.equal(await ctx.helper('/ping'), null);
-  assert.deepEqual(sent, [], 'routed although the "Helper app" setting is off');
+  assert.deepEqual(sent, [], 'routed although the "Kadri Helper" setting is off');
   // Firefox und Userscript: kein KADRI_HELPER → nichts.
   const ff = { CONFIG: { systemHelper: true }, GM_getValue: () => '', GM_setValue: () => {} };
   vm.runInNewContext(shared.slice(a, b) + '\nglobalThis.helper = helper;', ff);
@@ -64,7 +64,7 @@ assert(!prelude('firefox').includes('KADRI_HELPER'), 'firefox/prelude.js must no
   assert.deepEqual(sent, [], 'an unknown download operation left the content script');
   dl.CONFIG.systemHelper = false;
   assert.equal(await dl.helperDl('start', { url: 'https://media.invalid/a.mp4' }), null);
-  assert.deepEqual(sent, [], 'download routed although the "Helper app" setting is off');
+  assert.deepEqual(sent, [], 'download routed although the "Kadri Helper" setting is off');
   const ffd = { CONFIG: { systemHelper: true }, GM_getValue: () => '', GM_setValue: () => {} };
   vm.runInNewContext(shared.slice(a, b) + '\nglobalThis.helperDl = helperDl;', ffd);
   assert.equal(await ffd.helperDl('start', { url: 'https://media.invalid/a.mp4' }), null);

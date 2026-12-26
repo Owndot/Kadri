@@ -1,5 +1,5 @@
 # Schutzregeln für Anfragen im Hintergrund (beide Fassungen): Anmeldung nur an die Seite selbst, nichts im eigenen Netz
-# (außer der Helfer-App), nur GET (POST nur an die Helfer-App), nur http(s).
+# (außer von Kadri Helper), nur GET (POST nur an Kadri Helper), nur http(s).
 import subprocess, os
 from common import check, done, shutdown, HERE
 for br in ('chrome', 'firefox'):

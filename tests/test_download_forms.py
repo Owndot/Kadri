@@ -1,4 +1,4 @@
-# Downloads über die Helfer-App je Seitenform: Was bieten ⬇ am Video und ⬇ im Player an, und kommt die Datei wirklich an?
+# Downloads über Kadri Helper je Seitenform: Was bieten ⬇ am Video und ⬇ im Player an, und kommt die Datei wirklich an?
 # Echter Helfer-Kern, echte Kopplung, lokaler Medienserver. Teile einzeln startbar (parallel im eigenen Netz):
 #   test_download_forms.py            alle    ·   test_download_forms.py mp4 | sonder | strom
 import http.server, threading, time, urllib.parse, sys, json, re, os
@@ -83,7 +83,7 @@ def menu(pg, secs=6):
 pick = lambda pg, l: pg.evaluate('(l) => { const b = Array.from(%s.querySelectorAll(".dlm .dli")).find(b => (b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent) === l); if (b) b.click(); return !!b; }' % R, l)
 
 # Zeile unter dem Knopf. „laut Seite, nicht geprüft“ stünde nur ohne Beleg am laufenden Video dabei
-MP4_TEXT, HLS = 'mit der Helfer-App', 'mit der Helfer-App · Qualität wählbar'
+MP4_TEXT, HLS = 'mit Kadri Helper', 'mit Kadri Helper · Qualität wählbar'
 FILES = {  # Seite: (Teil, erwarteter Zusatztext am Knopf, im Player prüfen)
  'mp4': ('mp4', MP4_TEXT), 'mp4-ohne-endung': ('mp4', MP4_TEXT), 'mp4-ohne-typ': ('mp4', MP4_TEXT), 'mp4-octet': ('mp4', MP4_TEXT), 'mp4-umleitung': ('mp4', MP4_TEXT), 'mp4-source': ('mp4', MP4_TEXT),
  'mp4-ohne-etag': ('sonder', MP4_TEXT), 'mp4-referer': ('sonder', MP4_TEXT), 'mp4-hinter-klick': ('sonder', MP4_TEXT), 'zwei-mp4': ('sonder', MP4_TEXT),
@@ -109,7 +109,7 @@ with sync_playwright() as p:
             if want is None:
                 check(name + ': kein Angebot, Grund genannt', it and not lab and (name != 'webm' or it[0][0].startswith('Format nicht unterstützt')), it)
             else:
-                check(name + ': ⬇ am Video bietet die Helfer-App an', lab and dict(it)[lab] == want, it)
+                check(name + ': ⬇ am Video bietet Kadri Helper an', lab and dict(it)[lab] == want, it)
                 if lab:
                     pick(pg, lab)
                     if want == HLS:
@@ -119,7 +119,7 @@ with sync_playwright() as p:
                         pg.evaluate('() => { const b = %s.querySelector(".dlm .dli:not(.info):not(.dlx)"); if (b) b.click(); }' % R)
                     t1 = time.time()
                     while time.time() - t1 < 12 and files() <= n0: time.sleep(0.1)
-                    check(name + ': Datei vollständig bei der Helfer-App', files() == n0 + 1, helper.cmd('dl-journal').split('|')[-1][:160])
+                    check(name + ': Datei vollständig bei Kadri Helper', files() == n0 + 1, helper.cmd('dl-journal').split('|')[-1][:160])
             pg.evaluate('() => { const b = %s.querySelector(".dlm .dlx"); if (b) b.click(); }' % R)
             if name.startswith('rahmen'): continue
             pg.evaluate('() => %s.querySelector("button[aria-label=\'Im Videoplayer öffnen\']").click()' % R)
@@ -130,7 +130,7 @@ with sync_playwright() as p:
                 got = pg.evaluate('() => Array.from(%s.querySelectorAll(".vmlist .vmi")).map(b => (b.getAttribute("aria-label") || b.textContent).slice(0, 160))' % R)
                 if any('Helper herunterladen' in x for x in got) or (want is None and _ > 6): break
             off = any('Helper herunterladen' in x for x in got)
-            check(name + (': ⬇ im Player ebenso' if want else ': ⬇ im Player nennt ebenfalls den Grund'), off if want else (got and not off and got[0].startswith('Helfer-App: ')), got)
+            check(name + (': ⬇ im Player ebenso' if want else ': ⬇ im Player nennt ebenfalls den Grund'), off if want else (got and not off and got[0].startswith('Kadri Helper: ')), got)
         except Exception as e: check(name + ': Ablauf', False, str(e).split('\n')[0])
     ctx.close()
 helper.stop(); done()

@@ -5,7 +5,7 @@
 # mode:'closed'; Elemente werden über das DevTools-Protokoll gefunden (DOM.getDocument mit pierce sieht auch
 # geschlossene Shadow Roots), getippt wird mit echten Touch-Ereignissen auf Bildschirmkoordinaten.
 # Geprüft: Blatt unten, Einträge ≥ 48 px; Tipp ins Blatt und Wischen im Blatt schließen nicht; Außentipp, Zurück und
-# „Schließen“ schließen; Tipp auf „Mit Helper herunterladen“ startet genau einen Helfer-Auftrag (eine Anfrage, eine
+# „Schließen“ schließen; Tipp auf „Mit Kadri Helper herunterladen“ startet genau einen Helfer-Auftrag (eine Anfrage, eine
 # Datei), ohne neuen Tab und ohne Navigation; kleines Display: Blatt vollständig sichtbar.
 #   HELPER_HOST_DIR=<Helper-Repository: tests/java/channel/build.sh OUT>   (vorher: node tools/build.js --test)
 import os, re, shutil, tempfile, time, threading, http.server, urllib.parse
@@ -174,7 +174,7 @@ with sync_playwright() as p:
 
     # ---------- Blatt öffnen: unten, große Einträge ----------
     tap_dl()
-    check('Tipp auf ⬇ öffnet das Blatt', wait(lambda: bool(find(cdp, 'dli', 'Mit Helper herunterladen')), 15), [label(n) for n in find(cdp, 'dli')])
+    check('Tipp auf ⬇ öffnet das Blatt', wait(lambda: bool(find(cdp, 'dli', 'Mit Kadri Helper herunterladen')), 15), [label(n) for n in find(cdp, 'dli')])
     sx0, sy0, sx1, sy1 = box(cdp, find(cdp, 'dlm')[0])
     check('Blatt am unteren Bildschirmrand, ganz sichtbar', abs(sy1 - vh) <= 2 and sy0 >= 0 and sx0 >= 0 and sx1 <= vw + 1, (sx0, sy0, sx1, sy1, vw, vh))
     def shown():   # sichtbare Einträge: (Text, Höhe); eingeklappte haben keinen Kasten
@@ -186,7 +186,7 @@ with sync_playwright() as p:
     hs = shown()
     check('alle sichtbaren Einträge mindestens 48 px hoch', hs and min(h for _, h in hs) >= 48, hs)
     check('aufgeräumt: ein Knopf, darunter Browser, Teilen, Öffnen, dazu „Schließen“ – mehr nicht',
-          sorted(l for l, _ in hs) == sorted(['Mit Helper herunterladen', 'Im Browser herunterladen', 'Teilen …', 'In neuem Tab öffnen', 'Schließen']) and not find(cdp, 'dlmore'), hs)
+          sorted(l for l, _ in hs) == sorted(['Mit Kadri Helper herunterladen', 'Im Browser herunterladen', 'Teilen …', 'In neuem Tab öffnen', 'Schließen']) and not find(cdp, 'dlmore'), hs)
     ov = find(cdp, 'dlo')
     ob = box(cdp, ov[0]) if ov else None
     check('abgedunkelter Hintergrund über dem ganzen sichtbaren Bereich', bool(ob) and ob[0] <= 0 and ob[1] <= 0 and ob[2] >= vw - 1 and ob[3] >= vh - 1, ob)
@@ -209,7 +209,7 @@ with sync_playwright() as p:
     check('„Mehr“ zeigt nur noch die andere Datei und „In neuem Tab öffnen“, alle mindestens 48 px, Blatt ganz sichtbar',
           sorted(l for l, _ in hs) == sorted(['Zurück', '720p', 'In neuem Tab öffnen', 'Schließen']) and min(h for _, h in hs) >= 48 and bb[1] >= 0 and abs(bb[3] - vh) <= 2, (hs, bb))
     tap(pg, center_of(cdp, 'dbk')); time.sleep(0.4); hs = shown()
-    check('… der Pfeil führt zurück zum ersten Blatt', sheet_open(cdp) and any(l == 'Mit Helper herunterladen' for l, _ in hs) and not any(l == '720p' for l, _ in hs), hs)
+    check('… der Pfeil führt zurück zum ersten Blatt', sheet_open(cdp) and any(l == 'Mit Kadri Helper herunterladen' for l, _ in hs) and not any(l == '720p' for l, _ in hs), hs)
     check('… startet nichts, kein weiterer Verlaufseintrag', not helper_clip() and len(ctx.pages) == pages0 and nav()[0] == base[0] + 1, (nav(), base))
 
     # ---------- Außentipp, Zurück, „Schließen“ ----------
@@ -271,10 +271,10 @@ with sync_playwright() as p:
     time.sleep(0.8)
     check('… Seite unverändert', pg.url == url0 and not helper_clip())
 
-    # ---------- „Mit Helper herunterladen“: genau ein Auftrag, kein Tab, keine Navigation ----------
+    # ---------- „Mit Kadri Helper herunterladen“: genau ein Auftrag, kein Tab, keine Navigation ----------
     tap_dl()
-    wait(lambda: bool(find(cdp, 'dli', 'Mit Helper herunterladen')), 15)
-    xy = center_of(cdp, 'dli', 'Mit Helper herunterladen')
+    wait(lambda: bool(find(cdp, 'dli', 'Mit Kadri Helper herunterladen')), 15)
+    xy = center_of(cdp, 'dli', 'Mit Kadri Helper herunterladen')
     check('Helfer-Eintrag im Blatt', bool(xy), [label(n) for n in find(cdp, 'dli')])
     if xy:
         tap(pg, xy)
@@ -291,7 +291,7 @@ with sync_playwright() as p:
     hbase, hurl = nav(), pg.url
     seg0 = len([x for x in HITS if not x['browser'] and x['path'].endswith('.m4s')])
     tap_dl()
-    sxy = center_of(cdp, 'dli', 'Stream mit Helper herunterladen …', 15)
+    sxy = center_of(cdp, 'dli', 'Stream mit Kadri Helper herunterladen …', 15)
     check('HLS: Stream-Eintrag im Blatt', bool(sxy), [label(n) for n in find(cdp, 'dli')])
     if not sxy:   # S3g: nur Diagnose bei Fehlschlag (CI-only): Zustand von Knopf und Video, keine Änderung am Ablauf
         print('DIAG HLS-Blatt: pill_on=%s video=%s' % (pill_on(), pg.evaluate('() => { const v = document.getElementById("v"); '

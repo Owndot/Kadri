@@ -1,6 +1,6 @@
 # Video in eingebetteten Fenstern (iframe, fremde Herkunft, auch verschachtelt): Knopf ▶/⬇ und Download-Auswahl stehen im
 # HAUPTFENSTER am echten Bildschirm – nicht abgeschnitten im Kasten des Fensters. Video, Quellen und Download-Aufträge
-# bleiben im Ursprungsfenster (die Helfer-App bekommt dessen Herkunft als Referer). Drei Herkünfte im echten Chromium:
+# bleiben im Ursprungsfenster (Kadri Helper bekommt dessen Herkunft als Referer). Drei Herkünfte im echten Chromium:
 #   Hauptseite  http://localhost:8793   ·  Zwischenebene  http://127.0.0.2:8794   ·  Video  http://127.0.0.1:8791
 # Geprüft: Knopf und Auswahl ganz im sichtbaren Bereich der Hauptseite; im Fenster selbst keine eigene Oberfläche;
 # alle HLS-Qualitäten per Scrollen erreichbar; ein Tipp startet genau einen Helfer-Auftrag aus dem richtigen Fenster;
@@ -169,7 +169,7 @@ with sync_playwright() as p:
     vr = pg.evaluate('() => { const b = document.getElementById("v").getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }')
     check('… Knopf am Video wie bisher (Standard: direkt darunter, rechts)', beside(ui_rect(pg, '.pill.on'), vr), (ui_rect(pg, '.pill.on'), vr))
     tap_dl()
-    check('… ⬇ öffnet die Auswahl unten im Bildschirm', wait(lambda: any(l == 'Mit Helper herunterladen' for l, _, _ in items(pg)), 15) and abs(ui_rect(pg, '.dlm')[3] - vh) <= 2, items(pg))
+    check('… ⬇ öffnet die Auswahl unten im Bildschirm', wait(lambda: any(l == 'Mit Kadri Helper herunterladen' for l, _, _ in items(pg)), 15) and abs(ui_rect(pg, '.dlm')[3] - vh) <= 2, items(pg))
     tap(pg, (vw / 2, 20))
     check('… Außentipp schließt', wait(lambda: not sheet_open(pg), 5))
 
@@ -185,7 +185,7 @@ with sync_playwright() as p:
     time.sleep(0.8)
     check('… im Fenster selbst kein eigener Knopf (keine doppelte Oberfläche)', not frame_ui_shown(vf))
     tap_dl()
-    check('⬇ im Hauptfenster öffnet die Auswahl des Fensters', wait(lambda: any(l == 'Mit Helper herunterladen' for l, _, _ in items(pg)), 15), items(pg))
+    check('⬇ im Hauptfenster öffnet die Auswahl des Fensters', wait(lambda: any(l == 'Mit Kadri Helper herunterladen' for l, _, _ in items(pg)), 15), items(pg))
     sr = ui_rect(pg, '.dlm')
     check('… Auswahl im Hauptfenster: ganz sichtbar, unten am Bildschirm, höher als der Kasten des Fensters möglich wäre',
           inside(sr, VIEW) and abs(sr[3] - vh) <= 2 and (sr[3] - sr[1]) > 0 and not inside(sr, fr), (sr, fr, vh))
@@ -205,20 +205,20 @@ with sync_playwright() as p:
     check('„Schließen“ schließt', wait(lambda: not sheet_open(pg), 5))
     time.sleep(0.8)
     tap_dl()
-    wait(lambda: item_rect(pg, 'Mit Helper herunterladen'), 15)
+    wait(lambda: item_rect(pg, 'Mit Kadri Helper herunterladen'), 15)
     n0 = len(files(helper))
-    tap(pg, center(item_rect(pg, 'Mit Helper herunterladen')))
-    check('Tipp auf „Mit Helper herunterladen“: Auswahl zu, Helfer-Auftrag gestartet', wait(lambda: not sheet_open(pg), 5) and wait(lambda: len(files(helper)) > n0, 30), files(helper))
+    tap(pg, center(item_rect(pg, 'Mit Kadri Helper herunterladen')))
+    check('Tipp auf „Mit Kadri Helper herunterladen“: Auswahl zu, Helfer-Auftrag gestartet', wait(lambda: not sheet_open(pg), 5) and wait(lambda: len(files(helper)) > n0, 30), files(helper))
     time.sleep(1.5)
     hh = helper_hits(lambda x: x['path'] == '/d/clip.mp4' and x['q'] == 'c=one')
-    check('… genau ein Auftrag (eine Anfrage der Helfer-App, eine Datei)', len(hh) == 1 and len(files(helper)) == n0 + 1, (len(hh), files(helper)))
+    check('… genau ein Auftrag (eine Anfrage von Kadri Helper, eine Datei)', len(hh) == 1 and len(files(helper)) == n0 + 1, (len(hh), files(helper)))
     check('… aus dem Ursprungsfenster: Herkunft des Fensters als Referer (nicht die Hauptseite)', hh and hh[0]['ref'].startswith(VID + '/') and 'localhost' not in hh[0]['ref'], [x['ref'][:40] for x in hh])
     check('… kein neuer Tab, keine Navigation', len(ctx.pages) == pages0 and pg.url == url0 and nav()[:2] == base[:2], (len(ctx.pages), pg.url, nav()))
     seen = [m for f in [pg.main_frame] + frames_of(pg, '/f/vid.html') for m in (f.evaluate('() => window.__seen || []') or [])]
     check('Seitenskripte sehen nur Kennung und Zahlen (keine Adresse, kein Dateiname, kein Text der Auswahl)',
           any('__kadriFg1' in m for m in seen) and not [m for m in seen if '__kadriFg1' in m and re.search(r'://|mp4|clip|Helper|Speichern', m)],
           [m[:80] for m in seen if '__kadriFg1' in m][:2])
-    check('… Hinweis der Helfer-App im Hauptfenster', wait(lambda: pg.evaluate(js('const t = r.querySelector(".toast.on"); return t ? t.textContent : "";')) != '', 4))
+    check('… Hinweis von Kadri Helper im Hauptfenster', wait(lambda: pg.evaluate(js('const t = r.querySelector(".toast.on"); return t ? t.textContent : "";')) != '', 4))
 
     # ---------- 2b. ▶ im Hauptfenster: Kadri-Player öffnet im Fenster, das Fenster füllt den Bildschirm (bestehender Weg) ----------
     vf.evaluate('() => { document.getElementById("v").currentTime = 0; }')
@@ -253,9 +253,9 @@ with sync_playwright() as p:
     check('… am Video der inneren Ebene (Lage über beide Ebenen umgerechnet), ganz sichtbar', beside(pr, exp) and inside(pr, VIEW), (pr, exp))
     check('… in keiner Ebene eine eigene Oberfläche', not frame_ui_shown(vf) and not frame_ui_shown(mf))
     tap_dl()
-    check('… ⬇ öffnet die Auswahl im Hauptfenster', wait(lambda: item_rect(pg, 'Mit Helper herunterladen'), 15) and inside(ui_rect(pg, '.dlm'), VIEW), items(pg))
+    check('… ⬇ öffnet die Auswahl im Hauptfenster', wait(lambda: item_rect(pg, 'Mit Kadri Helper herunterladen'), 15) and inside(ui_rect(pg, '.dlm'), VIEW), items(pg))
     n0 = len(files(helper))
-    tap(pg, center(item_rect(pg, 'Mit Helper herunterladen')))
+    tap(pg, center(item_rect(pg, 'Mit Kadri Helper herunterladen')))
     check('… Tipp startet genau einen Auftrag aus dem inneren Fenster', wait(lambda: len(files(helper)) > n0, 30) and
           len(helper_hits(lambda x: x['path'] == '/d/clip.mp4' and x['q'] == 'c=nested')) == 1 and
           helper_hits(lambda x: x['q'] == 'c=nested')[0]['ref'].startswith(VID + '/'), [x['ref'][:30] for x in helper_hits(lambda x: x['q'] == 'c=nested')])
@@ -352,8 +352,8 @@ with sync_playwright() as p:
     vf = wait(lambda: frames_of(pg, '/f/hlsvid.html'), 10) and frames_of(pg, '/f/hlsvid.html')[0]
     unmute(vf)
     tap_dl()
-    check('HLS im Fenster: Stream-Eintrag in der Auswahl des Hauptfensters', wait(lambda: item_rect(pg, 'Stream mit Helper herunterladen …'), 20), items(pg))
-    tap(pg, center(item_rect(pg, 'Stream mit Helper herunterladen …')))
+    check('HLS im Fenster: Stream-Eintrag in der Auswahl des Hauptfensters', wait(lambda: item_rect(pg, 'Stream mit Kadri Helper herunterladen …'), 20), items(pg))
+    tap(pg, center(item_rect(pg, 'Stream mit Kadri Helper herunterladen …')))
     check('… Qualitätsauswahl erscheint im Hauptfenster', wait(lambda: len([i for i in items(pg) if re.match(r'^\d+p$', i[0])]) == len(QUAL), 25), items(pg))
     q = [i for i in items(pg) if re.match(r'^\d+p$', i[0])]
     check('… Hauptzeile nur die Qualität, Ton/Laufzeit/Datenrate gedämpft darunter', q and all('Ton' in s and 'kbit/s' in s for _, s, _ in q), q[:3])

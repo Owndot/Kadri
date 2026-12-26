@@ -21,7 +21,7 @@ class M(http.server.BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body))); self.end_headers()
         try: self.wfile.write(body)
         except Exception: pass
-    def slow(self):   # Helfer-App: die Datei tröpfelt, damit der laufende Auftrag zu sehen ist
+    def slow(self):   # Kadri Helper: die Datei tröpfelt, damit der laufende Auftrag zu sehen ist
         self.send_response(200); self.send_header('Content-Type', 'video/mp4'); self.send_header('ETag', '"m%d"' % len(MP4)); self.send_header('Content-Length', str(len(MP4))); self.end_headers()
         try:
             for i in range(0, len(MP4), 4000): self.wfile.write(MP4[i:i + 4000]); time.sleep(.5)
@@ -81,22 +81,22 @@ with sync_playwright() as p:
         pg.wait_for_function('() => { const v = %s.querySelector(".vv"); return v && v.readyState >= 2; }' % R, timeout=15000)
         def opened():
             if not look(MENU): pg.evaluate('() => { const b = %s.querySelector(".vp button[aria-label^=Herunterladen]"); if (b) b.click(); }' % R); pg.wait_for_timeout(300)
-            x = look(MENU); return x and (stop in x['stopp'] if stop else x['wie'] == 'mit der Helfer-App') and x
+            x = look(MENU); return x and (stop in x['stopp'] if stop else x['wie'] == 'mit Kadri Helper') and x
         return until(opened) or look(MENU) or {}
     def first(n, x, end, title='Abend am See'):   # erste Ansicht bei vier Dateien
         check(n + ': Titel und gemessene Qualität des laufenden Videos (360p, nicht die behaupteten 1080p) mit Länge', x.get('titel') == title and re.fullmatch(r'360p · 0:\d\d', x.get('fakten', '')), x)
-        check(n + ': ein Knopf „Herunterladen“ mit der Helfer-App, darunter Im Browser, Teilen, Mehr', [x.get('knopf'), x.get('wie'), x.get('ziele'), x.get('zeilen'), x.get('hinweise')] == ['Herunterladen', 'mit der Helfer-App', ['Im Browser', 'Teilen', 'Mehr'], [], []], x)
-        check(n + ': … vorgelesen wird der volle Name', x.get('namen') == ['Mit Helper herunterladen', 'Im Browser herunterladen', 'Teilen …', 'Mehr'] + end, x.get('namen'))
+        check(n + ': ein Knopf „Herunterladen“ mit Kadri Helper, darunter Im Browser, Teilen, Mehr', [x.get('knopf'), x.get('wie'), x.get('ziele'), x.get('zeilen'), x.get('hinweise')] == ['Herunterladen', 'mit Kadri Helper', ['Im Browser', 'Teilen', 'Mehr'], [], []], x)
+        check(n + ': … vorgelesen wird der volle Name', x.get('namen') == ['Mit Kadri Helper herunterladen', 'Im Browser herunterladen', 'Teilen …', 'Mehr'] + end, x.get('namen'))
     def second(n, x, ways):
         check(n + ': „Mehr“ zeigt zwei Gruppen, die Dateien mit Qualität oder Nummer', [x.get('mehr'), x.get('gruppen'), x.get('zeilen'), x.get('knopf'), x.get('ziele')] ==
               [True, ['Andere Dateien dieser Seite | Kann ein anderes Video sein', 'Andere Wege für dieses Video'], ['720p', '480p', 'Datei 4'] + ways, '', []], x)
     OPEN = 'In neuem Tab öffnen | nur ansehen, kein Download'
     if 'ohne' in part:
         go('/p/v?k=eineohne', 'eineohne'); x = sheet()
-        check('ohne Helfer-App: der Knopf lädt über den Browser, der Grund steht dabei', [x.get('knopf'), x.get('wie'), x.get('ziele'), x.get('namen', [''])[0]] == ['Herunterladen', 'über den Browser', ['Teilen', 'Öffnen'], 'Im Browser herunterladen']
+        check('ohne Kadri Helper: der Knopf lädt über den Browser, der Grund steht dabei', [x.get('knopf'), x.get('wie'), x.get('ziele'), x.get('namen', [''])[0]] == ['Herunterladen', 'über den Browser', ['Teilen', 'Öffnen'], 'Im Browser herunterladen']
               and len(x['hinweise']) == 1 and 'nicht gekoppelt' in x['hinweise'][0], x)
         with pg.expect_download(timeout=30000) as d: press(SHEET, 'Im Browser')
-        check('ohne Helfer-App: Datei vollständig', open(d.value.path(), 'rb').read() == MP4 and not got('eineohne'))
+        check('ohne Kadri Helper: Datei vollständig', open(d.value.path(), 'rb').read() == MP4 and not got('eineohne'))
     check('Helfer gekoppelt', pair_helper(ctx, sw.url.split('/')[2], helper) == 'Verbunden')
     for name, path in (('seite', '/p/v?k=seite'), ('rahmen', '/p/rahmen')):
         if name not in part: continue
@@ -113,13 +113,13 @@ with sync_playwright() as p:
     if 'eine' in part:
         go('/p/v?k=eine', 'eine'); x = sheet()
         check('eine: nur eine Datei → „Öffnen“ statt „Mehr“', x.get('ziele') == ['Im Browser', 'Teilen', 'Öffnen'], x)
-        press(SHEET, 'Mit Helper herunterladen'); until(lambda: got('eine')); time.sleep(0.8)
-        check('eine: der Knopf lädt die laufende Datei in der Helfer-App', set(got('eine')) == {'eine.mp4'} and not look(SHEET), got('eine'))
+        press(SHEET, 'Mit Kadri Helper herunterladen'); until(lambda: got('eine')); time.sleep(0.8)
+        check('eine: der Knopf lädt die laufende Datei in Kadri Helper', set(got('eine')) == {'eine.mp4'} and not look(SHEET), got('eine'))
         x = sheet()
         if x.get('stopp'): check('eine: läuft sie noch, steht dort „Abbrechen“ statt eines zweiten Starts', x['stopp'] == ['Abbrechen'] and not x['knopf'], x)
     if 'laeuft' in part:
-        before = helper.cmd('dl-files'); go('/p/v?k=einelang', 'einelang'); sheet(); press(SHEET, 'Mit Helper herunterladen'); until(lambda: got('einelang') and pg.evaluate('() => !!%s.querySelector(".toast.on")' % R)); x = sheet()
-        run = lambda x: x.get('stopp') == ['Abbrechen'] and not x.get('knopf') and x.get('ziele', [''])[0] == 'Im Browser' and len(x.get('hinweise', [])) == 1 and re.match(r'Helfer-App: Lädt … \| \d+ % · ', x['hinweise'][0])
+        before = helper.cmd('dl-files'); go('/p/v?k=einelang', 'einelang'); sheet(); press(SHEET, 'Mit Kadri Helper herunterladen'); until(lambda: got('einelang') and pg.evaluate('() => !!%s.querySelector(".toast.on")' % R)); x = sheet()
+        run = lambda x: x.get('stopp') == ['Abbrechen'] and not x.get('knopf') and x.get('ziele', [''])[0] == 'Im Browser' and len(x.get('hinweise', [])) == 1 and re.match(r'Kadri Helper: Lädt … \| \d+ % · ', x['hinweise'][0])
         check('läuft: kein Hinweis von eben schimmert hinter dem Blatt durch', not pg.evaluate('() => !!%s.querySelector(".toast.on")' % R))
         check('läuft: Stand mit Prozent und „Abbrechen“ statt eines zweiten Starts', run(x), x)
         press(SHEET, 'Schließen'); y = player('einelang', 'Abbrechen') or {}; y = until(lambda: run(look(MENU) or {}) and look(MENU)) or look(MENU)
@@ -145,7 +145,7 @@ with sync_playwright() as p:
         check('player: jede Beschriftung in einer Zeile', lines == [1, 1, 1, 1], lines)
         pg.evaluate('() => %s.querySelector(".vmenu.on .dgo").focus()' % R); keys = []
         for _ in range(4): pg.keyboard.press('ArrowDown'); keys.append(pg.evaluate('() => %s.activeElement.getAttribute("aria-label")' % R))
-        check('player: Pfeiltasten gehen nur über Sichtbares', keys == ['Im Browser herunterladen', 'Teilen …', 'Mehr', 'Mit Helper herunterladen'], keys)
+        check('player: Pfeiltasten gehen nur über Sichtbares', keys == ['Im Browser herunterladen', 'Teilen …', 'Mehr', 'Mit Kadri Helper herunterladen'], keys)
         press(MENU, 'Mehr'); second('player', look(MENU) or {}, [OPEN, 'Mit deiner Anmeldung speichern | Player bis zum Ende offen lassen'])
         pg.wait_for_timeout(2500); check('player: „Mehr“ bleibt offen, wenn das Menü seinen Stand auffrischt', (look(MENU) or {}).get('mehr') is True, look(MENU))
         # (Android: „Zurück“ beendet zuerst das Vollbild; ohne Vollbild verlässt es den Verlaufseintrag des Players)
@@ -164,7 +164,7 @@ with sync_playwright() as p:
         check('weg: … beim nächsten Mal gleich, ohne den Umweg', open(d.value.path(), 'rb').read() == MP4 and NAV == [1] and not got(k), NAV)
     if 'englisch' in part:
         sw.evaluate('() => chrome.storage.local.set({ "gm:settings": { language: "en" } })'); go('/p/v?k=englisch', 'englisch'); x = sheet()
-        check('englisch: gleiche Aufteilung', [x.get('knopf'), x.get('wie'), x.get('ziele')] == ['Download', 'with the helper app', ['In browser', 'Share', 'More']], x)
+        check('englisch: gleiche Aufteilung', [x.get('knopf'), x.get('wie'), x.get('ziele')] == ['Download', 'with Kadri Helper', ['In browser', 'Share', 'More']], x)
         press(SHEET, 'More'); y = look(SHEET) or {}
         check('englisch: „More“ übersetzt', [y.get('gruppen'), y.get('zeilen')] == [['Other files on this page | May be a different video', 'Other ways for this video'], ['720p', '480p', 'File 4', 'Open in new tab | just to watch, no download']], y)
     check('keine Seitenfehler', not errs, errs); ctx.close()

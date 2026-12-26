@@ -49,7 +49,7 @@ def measure(pg, srv, helper):
     C.check('A sichtbar, B einschließlich Ton vorgeladen', U.color(frame.get('rgb')) == 'rot'
             and '/b/audio00.ts' in srv.hits and '/b/hi00.ts' in srv.hits and srv.session)
     U.click(pg, 'Herunterladen (z. B. mit YTDLnis)')
-    item = wait_item(pg, 'Stream mit Helper herunterladen')
+    item = wait_item(pg, 'Stream mit Kadri Helper herunterladen')
     C.check('Kein Auftrag vor der Wahl', not srv.orders)
     if not item or not pick(pg, item):
         return C.check('Streamangebot', False)

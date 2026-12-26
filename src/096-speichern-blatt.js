@@ -2,7 +2,7 @@
   // Oben, WELCHES Video gespeichert wird (Bild, Titel, Qualität, Länge), darunter ein Knopf „Herunterladen“ mit dem besten Weg und
   // höchstens drei kleine Ziele. „Mehr“ ist eine eigene Ansicht mit zwei Gruppen: andere Dateien der Seite, andere Wege für dieses Video.
   // Jeder Eintrag nennt seinen Platz (slot); was er tut und wann er gilt, entscheiden weiter die Menüs (src/105, src/180):
-  //   go Helfer-App · wait sie wird noch geprüft · stop laufenden Auftrag abbrechen · web über den Browser · share · open neuer Tab ·
+  //   go Kadri Helper · wait sie wird noch geprüft · stop laufenden Auftrag abbrechen · web über den Browser · share · open neuer Tab ·
   //   try trotz Abweisung mit der App · here mit Anmeldung hier speichern · ytdl YTDLnis · file andere Datei der Seite
   // label ist der volle Name (Vorlesen, Fenster-Relay), sichtbar steht bei Knopf und Zielen die kurze Fassung.
   const DLS_ICON = {

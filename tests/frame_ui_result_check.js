@@ -26,7 +26,7 @@ function world(inFrame, answer) {
     '\nglobalThis.T = { fui, fuiTop, fuiFrameMenu, fuiTopAct, fuiTopPick };', ctx);
   return { T: ctx.T, sent, toasts, local, ext };
 }
-const items = [{ label: 'Mit Helper herunterladen', sub: 'MP4', fn() {} }, { label: 'Teilen …', fn() {}, ext: { k: 'share', u: 'https://cdn.example/v.mp4' } }];
+const items = [{ label: 'Mit Kadri Helper herunterladen', sub: 'MP4', fn() {} }, { label: 'Teilen …', fn() {}, ext: { k: 'share', u: 'https://cdn.example/v.mp4' } }];
 
 (async () => {
   // ---------- 1. Auswahl des Fensters im Hauptfenster ----------

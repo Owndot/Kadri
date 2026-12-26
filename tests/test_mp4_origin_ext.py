@@ -68,7 +68,7 @@ class Server(http.server.BaseHTTPRequestHandler):
             pass
 
 
-def menu(pg, label="Mit Helper herunterladen"):
+def menu(pg, label="Mit Kadri Helper herunterladen"):
     cdp = C._cdp(pg)
     doc = cdp.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
     texts, point = [], None
@@ -113,9 +113,9 @@ def run(ctx, sw, helper):
         return C.invalid('Downloadknopf')
     pg.wait_for_timeout(1300)
     items, point = menu(pg)
-    entries = [t for t in items if t.startswith('Mit Helper herunterladen')]
+    entries = [t for t in items if t.startswith('Mit Kadri Helper herunterladen')]
     C.check('Genau ein Angebot, eigene MSE-Wiedergabe, Typprüfung bleibt beim Helper',
-            len(entries) == 1 and how(pg) == 'mit der Helfer-App', [entries, how(pg)])   # (ohne Beleg stünde „laut Seite, nicht geprüft“ dabei)
+            len(entries) == 1 and how(pg) == 'mit Kadri Helper', [entries, how(pg)])   # (ohne Beleg stünde „laut Seite, nicht geprüft“ dabei)
     C.check('Angebot einer endungslosen MP4, kein automatischer Helper-Abruf', bool(point) and all(h[0] for h in HITS))
     if not point:
         return C.invalid('kein Eintrag')
@@ -142,13 +142,13 @@ def run(ctx, sw, helper):
 
     pg.mouse.click(*point)
     # Nach 403 fragt die App dieselbe Datei je nach Angaben der Seite ein- bis dreimal in anderer Form an (seit App 1.0.21), nie mit Cookie oder Anmeldung
-    refused = wait_text('Server lässt die Helfer-App nicht zu')
+    refused = wait_text('Server lässt Kadri Helper nicht zu')
     k = [h for h in HITS if not h[0]]
     C.check('403 bleibt sichtbar, nur die vorgesehenen Anfragen (hier zwei Formen) an genau diese Datei, ohne Cookie und Anmeldung, keine Datei',
             refused and len(k) == 2 and all(h[1] and not h[2] and not h[3] for h in k) and helper.cmd('dl-files') == 'FILES', k)
     HITS[:] = [h for h in HITS if h[0]]
     PHASE[0] = 'langsam'
-    if not choose('Mit Helper herunterladen'):
+    if not choose('Mit Kadri Helper herunterladen'):
         return C.invalid('Auswahl nach 403')
     pg.wait_for_timeout(1700)
     C.check('Zweite bewusste Auswahl erzeugt eine Teil-Datei', exact(1) and helper.cmd('dl-parts') == 'PARTS 1')
@@ -160,7 +160,7 @@ def run(ctx, sw, helper):
     finally:
         RELEASE.set()
     PHASE[0] = 'frei'
-    if not choose('Mit Helper herunterladen'):
+    if not choose('Mit Kadri Helper herunterladen'):
         return C.invalid('Auswahl nach Abbruch')
     for _ in range(50):
         pg.wait_for_timeout(200)

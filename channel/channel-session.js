@@ -178,12 +178,12 @@
 
   const MESSAGES = {
     unpaired: 'Nicht gekoppelt',
-    rejected: 'Der Helfer erkennt diese Kopplung nicht (mehr) an – widerrufen oder Helfer zurückgesetzt. Neu koppeln.',
-    'identity-mismatch': 'Antwort stammt nicht vom gekoppelten Helfer (fremder Dienst auf dem Port oder neue Helfer-Identität). Nichts übertragen; Kopplung unverändert.',
-    unreachable: 'Helfer nicht erreichbar',
-    timeout: 'Helfer antwortet nicht rechtzeitig',
+    rejected: 'Kadri Helper erkennt diese Kopplung nicht (mehr) an – widerrufen oder Kadri Helper zurückgesetzt. Neu koppeln.',
+    'identity-mismatch': 'Antwort stammt nicht vom gekoppelten Kadri Helper (fremder Dienst auf dem Port oder neue Identität von Kadri Helper). Nichts übertragen; Kopplung unverändert.',
+    unreachable: 'Kadri Helper nicht erreichbar',
+    timeout: 'Kadri Helper antwortet nicht rechtzeitig',
     tampered: 'Antwort manipuliert oder ungültig – Sitzung beendet',
-    'record-rejected': 'Helfer hat die Anfrage abgelehnt – Sitzung beendet',
+    'record-rejected': 'Kadri Helper hat die Anfrage abgelehnt – Sitzung beendet',
     protocol: 'Unerwartete Antwort – Sitzung beendet',
     busy: 'Zu viele offene Anfragen',
   };
@@ -250,7 +250,7 @@
       catch (e) {
         if (session === s) drop();
         if (e instanceof ChannelError) throw e;
-        if (e.kind === 'http' && e.status === 404) throw new ChannelError('stale-session', 'Sitzung beim Helfer unbekannt');
+        if (e.kind === 'http' && e.status === 404) throw new ChannelError('stale-session', 'Sitzung bei Kadri Helper unbekannt');
         if (e.kind === 'http') { state = 'paired'; throw fail('record-rejected'); }
         if (transportKind(e)) { state = 'unreachable'; throw fail(transportKind(e)); }
         state = 'paired'; throw fail('protocol', e.message);
@@ -283,7 +283,7 @@
         try { return await exchange(obj); }
         catch (e) {
           if (e.kind !== 'stale-session') throw e;
-          if (!retryableAfterStaleSession(obj.op)) { const e2 = fail('stale-session', 'Sitzung beim Helfer unbekannt – Befehl nicht automatisch wiederholt'); e2.notSent = true; throw e2; }
+          if (!retryableAfterStaleSession(obj.op)) { const e2 = fail('stale-session', 'Sitzung bei Kadri Helper unbekannt – Befehl nicht automatisch wiederholt'); e2.notSent = true; throw e2; }
           await connect(pin, await store.identity());   // genau einmal
           await gate(before);
           try { return await exchange(obj); }
@@ -310,7 +310,7 @@
         } catch (e) {
           if (e.kind === 'http') throw fail('pair-rejected', 'Kopplung abgelehnt (falscher Code, Fenster abgelaufen oder schon benutzt)');
           if (transportKind(e)) throw fail(transportKind(e));
-          throw fail('pair-failed', 'Kopplung fehlgeschlagen (' + coreError(e) + ') – falscher Code oder nicht der Helfer');
+          throw fail('pair-failed', 'Kopplung fehlgeschlagen (' + coreError(e) + ') – falscher Code oder nicht Kadri Helper');
         } finally {
           flow.free();
         }

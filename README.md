@@ -38,24 +38,24 @@ oder den alten Ordner ersetzen. Kadri aktualisiert sich nie von selbst.
 - **Manuell kopieren** kannst du einen Link oder die anonyme Diagnose, wenn der Browser die Zwischenablage
   sperrt und Kadri den Text markiert anzeigt. Die Markierung lange drücken und „Kopieren“ wählen
   oder Strg+C drücken. Ein Link kann persönliche Angaben enthalten.
-- **Menü im Puzzle-Symbol:** Kadri für die Seite an- oder ausschalten, Zustand der Helfer-App, Diagnose.
+- **Menü im Puzzle-Symbol:** Kadri für die Seite an- oder ausschalten, Zustand von Kadri Helper, Diagnose.
 - **Einstellungsseite:** alle Einstellungen des Players an einem Ort, dazu die Seitenlisten: wo Kadri aus ist, wo nur
   der Download erscheint, welche Seiten YTDLnis kennt.
 
-## Mit und ohne Helfer-App
+## Mit und ohne Kadri Helper
 
-Kadri funktioniert ohne die Helfer-App. Was nur mit ihr geht, ist dann ausgeblendet:
+Kadri funktioniert ohne die App Kadri Helper (früher „Video-Assistent Helper“). Was nur mit ihr geht, ist dann ausgeblendet:
 
 | | ohne Helfer | mit Helfer |
 |---|---|---|
 | Lautstärke (rechts wischen) | – (ausgeblendet) | echte Lautstärke des Handys, fein abgestuft |
 | Helligkeit (links wischen) | – (ausgeblendet) | echte Bildschirmhelligkeit, ganz unten „Auto“ |
 | Download-Menü | YTDLnis, Teilen, Browser | wie ohne Helfer (Downloads über die App sind auf dem Integrationszweig vorübergehend aus) |
-| Einstellung „Helper-App“ | – | an/aus |
+| Einstellung „Kadri Helper“ | – | an/aus |
 
-**Integrationszweig `feature/helper-channel-control` (nicht freigegeben):** Kadri spricht die Helfer-App nur noch über einen
+**Integrationszweig `feature/helper-channel-control` (nicht freigegeben):** Kadri spricht mit Kadri Helper nur noch über einen
 gekoppelten, verschlüsselten Kanal (SPAKE2 + Noise KK, `127.0.0.1:47899`) und nur mit Steuerbefehlen für Helligkeit und
-Lautstärke. Koppeln: in der Helfer-App „Code anzeigen“, in Kadris Einstellungen unter „Helfer koppeln“ den 8-stelligen
+Lautstärke. Koppeln: in Kadri Helper „Code anzeigen“, in Kadris Einstellungen unter „Kadri Helper koppeln“ den 8-stelligen
 Code eingeben. Der alte Port 47811 und der alte Schlüssel entfallen; die Firefox-Fassung hat den Kanal noch nicht.
 Siehe [HELPER-CHANNEL-INTEGRATION.md](HELPER-CHANNEL-INTEGRATION.md).
 

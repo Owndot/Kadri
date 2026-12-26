@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Video-Assistent (externer Player)
 // @namespace    externer-player
-// @version      19.53
+// @version      19.54
 // @description  Wie der Video-Assistent von Samsung Internet: Button am laufenden Video öffnet einen eingebauten Vollbild-Player mit Wischgesten (oder die externe App wie VLC/Just Player). Mit Download über YTDLnis und eigener Erkennung für Facebook, Instagram u. a.
 // @match        *://*/*
 // @run-at       document-start
@@ -28,7 +28,7 @@
     if (de) { if (de.hasAttribute('data-evp-on')) return; de.setAttribute('data-evp-on', ''); }
   } catch (e) {}
   // In der Erweiterung „Kadri“ gebaut? (Die Erweiterung setzt __KADRI__ vor dem Skript.) Dort sieht man ohne
-  // laufende Helfer-App nur, was auch ohne sie geht (keine Helligkeit usw.).
+  // laufende Kadri Helper nur, was auch ohne sie geht (keine Helligkeit usw.).
   const IS_KADRI = typeof __KADRI__ !== 'undefined' && !!__KADRI__;
   const HIDE_NO_HELPER = IS_KADRI;
   // H2 (Produktentscheidung b): In der Erweiterung lädt Kadri eine Netzadresse nie nativ in ein eigenes Videoelement

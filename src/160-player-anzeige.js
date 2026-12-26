@@ -9,25 +9,57 @@
     function showControls() { const was = wrap.classList.contains('ctl'); wrap.classList.add('ctl'); scheduleHide(); if (!was) updateUI(); }
     function toggleControls() { if (wrap.classList.contains('ctl')) { wrap.classList.remove('ctl'); clearTimeout(st.hideTimer); } else showControls(); }
 
-    // Fortschritt (weiß) + schon geladener Bereich (halbhell) + Rest (dunkel)
-    function paintBar(p) {
-      const m = M();
-      let b = p;
+    // ----- Zeitleiste: gespielt (weiß), schon geladen (deutlich heller als der Rest), Rest (dunkel) -----
+    // Wessen Puffer? In der Aufnahme-Spiegelung läuft das Video der Seite, sonst das gesteuerte.
+    const barMedia = () => (st.mode === 'capture' ? orig : M());
+    // Geladene Bereiche [von, bis] in Sekunden; kleine Lücken zählen nicht
+    function loaded(m) {
+      const out = [];
       try {
-        const br = m.buffered, c = m.currentTime, d = m.duration;
-        for (let i = 0; i < br.length; i++) {
-          if (br.start(i) <= c + 0.5 && br.end(i) >= c) { b = isFinite(d) && d > 0 ? br.end(i) / d : p; break; }
+        const br = m.buffered;
+        for (let i = 0; i < br.length && out.length < 24; i++) {
+          const a = br.start(i), b = br.end(i), l = out[out.length - 1];
+          if (l && a - l[1] < 0.5) l[1] = b; else out.push([a, b]);
         }
       } catch (e) {}
-      if (p >= 0.999) b = 1;
-      const P1 = (p * 100).toFixed(2), B1 = (Math.max(p, b) * 100).toFixed(2);
-      bar.style.setProperty('--trk', 'linear-gradient(to right,#000 ' + P1 + '%,rgba(0,0,0,.42) ' + P1 + '%,rgba(0,0,0,.42) ' + B1 + '%,rgba(0,0,0,.18) ' + B1 + '%)'   /* umgedreht: wird per invert(1) weiß */);
+      return out;
+    }
+    // Bis wohin ist es ab der Stelle t am Stück geladen? (t selbst, wenn dort nichts liegt)
+    const loadedTo = (list, t) => { const x = list.find((q) => q[0] <= t + 0.5 && q[1] >= t); return x ? Math.max(t, x[1]) : t; };
+    // p: Anteil gespielt; r: gezeigter Bereich der Leiste { a, len } in Sekunden (ohne Angabe die ganze Länge, sonst der Ausschnitt der Lupe)
+    function paintBar(p, r) {
+      const m = barMedia(), P = clamp(p, 0, 1) * 100;
+      // Der Punkt (18 px) läuft von 9 px bis 9 px vor dem Ende – Farben genauso, sonst verschwindet am Anfang Geladenes unter ihm
+      const at = (x) => (x > 99.9 ? '100%' : 'calc(' + x.toFixed(2) + '% + ' + (9 - x * 0.18).toFixed(1) + 'px)');
+      const LOAD = 'rgba(0,0,0,.56)', REST = 'rgba(0,0,0,.2)';   // umgedreht: wird per invert(1) weiß
+      let g = '#000 ' + at(P), pos = P;
+      r = r || seekRange(m);
+      if (r && r.len > 0 && P < 99.9) {
+        for (const q of loaded(m)) {
+          const a = Math.max(pos, clamp((q[0] - r.a) / r.len, 0, 1) * 100), b = clamp((q[1] - r.a) / r.len, 0, 1) * 100;
+          if (b - a < 0.05) continue;
+          if (a > pos) g += ',' + REST + ' ' + at(pos) + ',' + REST + ' ' + at(a);
+          g += ',' + LOAD + ' ' + at(a) + ',' + LOAD + ' ' + at(b);
+          pos = b;
+        }
+      }
+      if (pos < 100) g += ',' + REST + ' ' + at(pos) + ',' + REST + ' 100%';
+      if (g !== uiLast.trk) { uiLast.trk = g; bar.style.setProperty('--trk', 'linear-gradient(to right,' + g + ')'); }
+    }
+    // Dazu in Zahlen („1:39 geladen“): Bei langen Filmen ist der Abschnitt schmaler als der Punkt auf der Leiste
+    function paintLoaded(m, L, list, c) {
+      let s = '';
+      if (L.len && !m.ended) {
+        const to = loadedTo(list, c), n = Math.floor(to - c);
+        s = to >= L.len - 0.6 ? (c < L.len - 3 ? tr('Ganz geladen') : '') : n >= 1 ? fmtTime(n) + ' ' + tr('geladen') : '';
+      }
+      if (s !== uiLast.load) { uiLast.load = s; tLoad.textContent = s; }
     }
 
     // ----- Anzeige aktualisieren -----
     // Nur schreiben, was sich geändert hat – und Zeitleiste/Zeiten nur, solange sie zu sehen sind (beim Einblenden
     // aktualisiert showControls sofort). Spart beim normalen Schauen ständige Stil-Neuberechnungen.
-    const uiLast = { play: null, len: null, mini: '' };
+    const uiLast = { play: null, len: null, mini: '', miniLoad: '', trk: '', load: '' };
     // Am Ende angehalten (Reels: kurz VOR dem Ende, damit die Seite nicht zum nächsten springt) – aber nur, solange es
     // noch dort steht (nicht nach Zurückspulen)
     function heldAtEnd(m) {
@@ -86,15 +118,17 @@
     function updateUI() {
       // captureStream ist ein Live-Strom, seine Uhr startet bei null.
       // Nur für die Anzeige das Original lesen. M() bleibt die Steuergrenze.
-      const m = st.mode === 'capture' ? orig : M();
+      const m = barMedia();
       const held = heldAtEnd(m);
       const L = lenOf(m), d = L.len, hasLen = d > 0;
       // angehalten am Ende: als fertig zeigen (volle Leiste, Endzeit)
-      const c = held ? m.duration : m.currentTime;
+      const c = held ? m.duration : m.currentTime, list = hasLen ? loaded(m) : [];
       if (uiLast.len !== hasLen) { uiLast.len = hasLen; wrap.classList.toggle('nolen', !hasLen); }   // Live-Stream: keine Linie
       if (hasLen) {
         const mf = 'scaleX(' + Math.min(1, Math.max(0, c / d)).toFixed(3) + ')';
         if (mf !== uiLast.mini) { uiLast.mini = mf; miniFill.style.transform = mf; }
+        const ml = 'scaleX(' + Math.min(1, loadedTo(list, c) / d).toFixed(3) + ')';
+        if (ml !== uiLast.miniLoad) { uiLast.miniLoad = ml; miniLoad.style.transform = ml; }
       }
       const pk = !m.paused ? 'pause' : (held || m.ended) ? 'replay' : 'play';   // am Ende: „noch einmal“ statt Play
       if (uiLast.play !== pk) { uiLast.play = pk; setIcon(bPlay, P[pk]); }
@@ -107,8 +141,12 @@
         const p = hasLen ? Math.min(1, c / d) : dvr ? clamp((c - dvr.a) / dvr.len, 0, 1) : 0;
         bar.value = String(Math.round(p * 1000));
         paintBar(p);
+        paintLoaded(m, L, list, c);
       }
     }
+    // Angehalten kommt kein timeupdate, und „progress“ meldet der Browser vor dem letzten Stück: zweimal je Sekunde nachsehen
+    const loadTick = setInterval(() => { if (vp === st && wrap.classList.contains('ctl') && !document.hidden && barMedia().paused) updateUI(); }, 500);
+    st.cleanup.push(() => clearInterval(loadTick));
     const onMediaEv = (e) => {
       const fromOrig = e.currentTarget === orig;
       if (onOrig() !== fromOrig) { if (fromOrig && st.mode === 'own' && vid.readyState < 1) updateUI(); return; }   // eigener Player lädt: Zeit des Seitenbilds zeigen
@@ -117,7 +155,7 @@
       if (e.type === 'pause' && !st.swipeHold) showControls();   // (kurze Pause beim Wischen übers Video: Leisten nicht zeigen)
       updateUI();
     };
-    ['timeupdate', 'durationchange', 'play', 'pause', 'waiting', 'playing', 'canplay', 'seeked'].forEach((t) => {
+    ['timeupdate', 'durationchange', 'progress', 'play', 'pause', 'waiting', 'playing', 'canplay', 'seeked'].forEach((t) => {
       vid.addEventListener(t, onMediaEv);
       orig.addEventListener(t, onMediaEv);
       st.cleanup.push(() => orig.removeEventListener(t, onMediaEv));

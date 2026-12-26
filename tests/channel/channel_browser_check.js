@@ -1,5 +1,5 @@
 // Browser-Test des Helfer-Kanals in der normalen Kadri-Fassung für Chrome/Vivaldi (dist/test = dist/chrome mit den
-// Test-Öffnungen) in Chromium (Playwright) gegen den echten ChannelServer der Helper-App (Desktop, ChannelHarness).
+// Test-Öffnungen) in Chromium (Playwright) gegen den echten ChannelServer der Kadri Helper (Desktop, ChannelHarness).
 // Das ist KEIN Vivaldi-Android- oder Gerätetest.
 //   node tools/build.js --test
 //   HELPER_HOST_DIR=<Helper-Repo: tests/java/channel/build.sh OUT> node tests/channel/channel_browser_check.js
@@ -116,7 +116,7 @@ async function main() {
     await options.click('#pairBtn');
     await options.waitForFunction(() => /Verbunden|Connected|Kopplung|abgelehnt|fehl/i.test(document.getElementById('pairMsg').textContent), null, { timeout: 30000 });
     check('Kopplung über die Einstellungsseite', /^(Verbunden|Connected)$/.test(await options.textContent('#pairMsg')), await options.textContent('#pairMsg'));
-    check('Einstellungsseite zeigt die Kopplung', /Gekoppelt mit Helfer|Paired with helper/.test(await options.textContent('#pairState')));
+    check('Einstellungsseite zeigt die Kopplung', /Gekoppelt mit Kadri Helper|Paired with Kadri Helper/.test(await options.textContent('#pairState')));
     check('Code-Feld nach dem Koppeln geleert', (await options.inputValue('#pairCode')) === '');
 
     // Steuerbefehle wie aus dem Player
@@ -130,7 +130,7 @@ async function main() {
     const popup = await context.newPage();
     await popup.goto('chrome-extension://' + id + '/popup.html');
     await popup.waitForFunction(() => /verbunden|connected|nicht|not/i.test(document.getElementById('helper').textContent), null, { timeout: 20000 });
-    check('Menü zeigt „verbunden“ (über den Kanal)', /Helfer-App: verbunden|Helper app: connected/.test(await popup.textContent('#helper')), await popup.textContent('#helper'));
+    check('Menü zeigt „verbunden“ (über den Kanal)', /Kadri Helper: verbunden|Kadri Helper: connected/.test(await popup.textContent('#helper')), await popup.textContent('#helper'));
     const popupPair = await popup.evaluate(() => chrome.runtime.sendMessage({ t: 'kadri-channel', op: 'pair', code: '12345678' }));
     const popupForget = await popup.evaluate(() => chrome.runtime.sendMessage({ t: 'kadri-channel', op: 'forget' }));
     check('Menü darf nicht koppeln oder entkoppeln', !popupPair.ok && popupPair.error.kind === 'refused' && !popupForget.ok && popupForget.error.kind === 'refused');

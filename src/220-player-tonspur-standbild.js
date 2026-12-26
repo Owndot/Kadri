@@ -159,8 +159,7 @@
       let p = clamp((t - r.a) / r.len, 0, 1);
       if (scr.z) {   // Lupe: die Leiste zeigt den Ausschnitt [ws, ws + z]
         p = clamp((t - scr.ws) / scr.z, 0, 1);
-        const P1 = (p * 100).toFixed(2);
-        bar.style.setProperty('--trk', 'linear-gradient(to right,#000 ' + P1 + '%,rgba(0,0,0,.3) ' + P1 + '%)');   // (umgedreht per invert)
+        paintBar(p, { a: scr.ws, len: scr.z });
         tCur.textContent = r.live ? behind(r, scr.ws) : fmtTime(scr.ws);
         tDur.textContent = r.live ? behind(r, scr.ws + scr.z) : fmtTime(scr.ws + scr.z);
       } else {

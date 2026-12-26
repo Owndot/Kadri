@@ -342,40 +342,40 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
   let t = btn([mp4d], []);
   await t.api.onPageDownload();
   check('single claimed adapter MP4: no immediate start, says "laut Seite, nicht geprüft"', !t.requests.some((r) => r.op === 'start') && t.menus.length === 1 &&
-    t.menus[0].length === 1 && t.menus[0][0].sub === 'mit der Helfer-App · laut Seite, nicht geprüft');
+    t.menus[0].length === 1 && t.menus[0][0].sub === 'mit Kadri Helper · laut Seite, nicht geprüft');
   t = btn([mp4p], []);
   await t.api.onPageDownload();
   check('single actually loaded MP4: selection first, no immediate start', !t.requests.some((r) => r.op === 'start') && t.menus.length === 1 &&
-    t.menus[0].length === 1 && t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Mit Helper herunterladen' && t.menus[0][0].sub === 'mit der Helfer-App' && t.menus[0][0].q === 360 && !t.menus[0][0].named);
+    t.menus[0].length === 1 && t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Mit Kadri Helper herunterladen' && t.menus[0][0].sub === 'mit Kadri Helper' && t.menus[0][0].q === 360 && !t.menus[0][0].named);
   await t.menus[0][0].fn();
   check('… helper download starts only after tapping the entry', t.requests.filter((r) => r.op === 'start').length === 1);
   t = btn([], [hlsL]);
   await t.api.onPageDownload();
   check('single stream: selection first, no plan request by the tap alone', t.menus.length === 1 && t.menus[0].length === 1 &&
-    t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Stream mit Helper herunterladen …' && t.menus[0][0].sub === 'mit der Helfer-App · Qualität wählbar' && !t.menus[0][0].q && !t.requests.some((r) => r.op === 'plan-menu' || r.op === 'hlsplan'));
+    t.menus[0][0].slot === 'go' && t.menus[0][0].label === 'Stream mit Kadri Helper herunterladen …' && t.menus[0][0].sub === 'mit Kadri Helper · Qualität wählbar' && !t.menus[0][0].q && !t.requests.some((r) => r.op === 'plan-menu' || r.op === 'hlsplan'));
   t = btn([mp4d], [hlsL]);
   await t.api.onPageDownload();
   check('loaded stream gets the button, a claimed MP4 only a row among the other files, without any claim to be this video', t.menus.length === 1 && t.menus[0].length === 2 && !/laut Seite/.test(t.menus[0][0].sub) &&
-    t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Helper herunterladen …|file 1080p' && t.menus[0][1].sub === '');
+    t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Kadri Helper herunterladen …|file 1080p' && t.menus[0][1].sub === '');
   t = btn([mp4d], [hlsD]);
   await t.api.onPageDownload();
-  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file Stream' && /laut Seite/.test(t.menus[0][0].sub));
+  check('nothing loaded: previous order (MP4 before stream) unchanged', t.menus.length === 1 && t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Kadri Helper herunterladen|file Stream' && /laut Seite/.test(t.menus[0][0].sub));
   // Der Knopf nimmt die laufende Datei, alle anderen sind unterscheidbar benannte Zeilen unter „Mehr“
   const other = (id, height) => ({ ...mp4d, current: () => true, sourceId: id, height });
   t = btn([other('o1', 0), other('o2', 720), mp4p, other('o3', 720)], []);
   await t.api.onPageDownload();
-  check('running MP4 gets the button, other files are rows with quality or number, equal ones counted', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file Datei 2|file 720p|file 720p (2)', t.menus[0].map((i) => i.label));
+  check('running MP4 gets the button, other files are rows with quality or number, equal ones counted', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Kadri Helper herunterladen|file Datei 2|file 720p|file 720p (2)', t.menus[0].map((i) => i.label));
   await t.menus[0][1].fn();
   check('… tapping another file starts exactly that file', t.requests.filter((r) => r.op === 'start').length === 1);
   t = btn([], [hlsL, { ...hlsD, sourceId: 's5' }]);
   await t.api.onPageDownload();
-  check('second stream: a row among the other files', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Helper herunterladen …|file Stream', t.menus[0].map((i) => i.label));
+  check('second stream: a row among the other files', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Stream mit Kadri Helper herunterladen …|file Stream', t.menus[0].map((i) => i.label));
   check('quality from the file name: only one unambiguous value counts, never years, IDs or parts of longer numbers',
     [['film_720p.mp4', 720], ['720.mp4', 720], ['clip-480.mp4', 480], ['Film.1080p.x264.mp4', 1080], ['1080p-und-720p.mp4', 0], ['sommer_2023.mp4', 0], ['id12345720.mp4', 0], ['a%E0%A4%A.mp4', 0], ['breite1080px.mp4', 0]]
       .every(([n, h]) => t.ctx.dlNameRes('https://cdn.example/360p/' + n + '?q=240p') === h));
   t = btn([mp4d, other('o1', 720)], []);
   await t.api.onPageDownload();
-  check('nothing proven as running: the best candidate gets the button, the rest are rows', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Helper herunterladen|file 720p');
+  check('nothing proven as running: the best candidate gets the button, the rest are rows', t.menus[0].map((i) => i.slot + ' ' + i.label).join('|') === 'go Mit Kadri Helper herunterladen|file 720p');
   // Verteilung auf die Plätze des Blatts (src/096)
   const plan = (slots) => { const a = t.ctx.arrange(slots.split(' ').map((s) => (s === '-' ? { label: s } : { slot: s, label: s }))), n = (l) => l.map((i) => i.slot || 'hinweis').join(','); return [a.go ? a.go.slot : '', a.stop ? 'stop' : '', n(a.tiles), n(a.files), n(a.ways), n(a.notes)].join(' / '); };
   for (const [slots, want] of [['go web share open', 'go /  / web,share,open /  /  / '], ['go web share ytdl', 'go /  / web,share,ytdl /  /  / '], ['go share here', 'go /  / share /  / here / '], ['go file web share open here ytdl', 'go /  / web,share / file / open,here,ytdl / '],

@@ -1,6 +1,6 @@
   // ---------- P4c: Download-Knopf direkt am Video, neben „▶ Player“ ----------
   // Ein Tipp auf ⬇ öffnet immer zuerst die Auswahl (auch bei nur einer Option); erst ein Tipp auf einen Eintrag handelt.
-  // Die Helfer-App steht oben; Browser, YTDLnis, Öffnen und Teilen bleiben ausdrücklich wählbare
+  // Kadri Helper steht oben; Browser, YTDLnis, Öffnen und Teilen bleiben ausdrücklich wählbare
   // Alternativen. Nie navigiert ein einfacher Tipp zur Videodatei oder startet einen Browser-Download. Der Kadri-Player
   // öffnet sich dabei nicht; das Video der Seite läuft unverändert weiter. Derselbe Weg wie im Player:
   //  - Quellen aus der gemeinsamen Registry (mediaRegistry) mit denselben Belegen: Adresse am Element, Stücke GENAU dieses
@@ -27,7 +27,7 @@
     const isHls = /\.m3u8(\?|#|$)/i.test(u);
     const h = Math.min(v.videoWidth || 0, v.videoHeight || 0);
     // Adresse ohne Endung (oder mit Weiterleitung): nur mit dem Laufzeitbeleg, dass das Element genau eine Datei lädt –
-    // dann wie im Player auswählbar (mediaOwnPlayed, src/045); Typ und Signatur prüft die Helfer-App.
+    // dann wie im Player auswählbar (mediaOwnPlayed, src/045); Typ und Signatur prüft Kadri Helper.
     const file = !isHls && ['hls', 'dash'].indexOf(mediaTypeOf(u)) < 0 && elemLoadsOneFile(v);
     mediaRegistry.observe(ctx, Object.assign({ url: u, provenance: { kind: 'element', origin: 'element-playing' },
       association: { state: 'bound', evidence: ['element-src', 'element-playing'].concat(file ? ['element-file'] : []) }, browser: 'loaded' }, isHls ? { kind: 'hls' } : {},
@@ -52,7 +52,7 @@
     const bound = (list || []).filter((x) => x.state === 'attemptable' || x.reason === 'helper-unavailable');
     if (!bound.length) return (list || []).some((x) => x.reason === 'protected') ? { reason: 'geschützt (DRM) – nicht speicherbar', code: 'protected' } : null;
     const x = bound[0];
-    if (x.reason === 'helper-unavailable') return { reason: 'diese Helfer-App-Version speichert kein DASH', code: 'helper-no-dash' };
+    if (x.reason === 'helper-unavailable') return { reason: 'diese Version von Kadri Helper speichert kein DASH', code: 'helper-no-dash' };
     const sel = mediaRegistry.resolveDash(x.ctx, x.sourceId, x.revision);
     if (!sel.ok) return { reason: 'Quelle hat sich geändert – erneut tippen', code: 'source-changed' };
     const pr = dashProvenNow(v, sel.url);
@@ -64,13 +64,13 @@
     if (/^urlparam-/.test(offer.error || '')) return { reason: 'Adressparameter des Manifests (UrlQueryInfo) in dieser Form nicht unterstützt', code: 'urlparam' };
     // S4b-6: mehrere BaseURL – nur mit eindeutig aus der Bindung bestimmter Alternative und einem Helfer, der sie prüft (alt)
     if (offer.multi && !offer.alt) return { reason: 'Server-Alternative nicht eindeutig bestimmbar', code: offer.altError === 'alt-mixed' || offer.altError === 'alt-competing' ? offer.altError : 'baseurl-undetermined' };
-    if (offer.multi && caps && caps.reachable && caps.dash && !caps.dashAlt) return { reason: 'diese Helfer-App-Version kennt keine Server-Alternativen', code: 'helper-no-alt' };
+    if (offer.multi && caps && caps.reachable && caps.dash && !caps.dashAlt) return { reason: 'diese Version von Kadri Helper kennt keine Server-Alternativen', code: 'helper-no-alt' };
     // S4b-8: Annex I wirkt – nur ein Helfer, der dieselbe Adressbildung meldet (dashdl.urlq); ein älterer würde die Query weglassen
-    if (offer.urlq && caps && caps.reachable && caps.dash && !caps.dashUrlq) return { reason: 'diese Helfer-App-Version kennt keine Adressparameter aus dem Manifest', code: 'helper-no-urlq' };
+    if (offer.urlq && caps && caps.reachable && caps.dash && !caps.dashUrlq) return { reason: 'diese Version von Kadri Helper kennt keine Adressparameter aus dem Manifest', code: 'helper-no-urlq' };
     if (offer.error || !offer.fp) return { reason: 'Manifest nicht prüfbar', code: 'manifest-unchecked' };
     if (!offer.gate || !offer.gate.ok) return { reason: dashGateText(offer.gate && offer.gate.reason), code: dashGateCode(offer.gate && offer.gate.reason) };
     // WebM (VP9/Opus) oder nur mit geglätteten Rundungsfugen speicherbar: ein älterer Helfer würde den Plan ablehnen
-    if (offer.gate.needs && caps && caps.reachable && caps.dash && !caps.dashWebm) return { reason: 'diese Helfer-App-Version speichert dieses Format noch nicht – App aktualisieren', code: 'helper-no-webm' };
+    if (offer.gate.needs && caps && caps.reachable && caps.dash && !caps.dashWebm) return { reason: 'diese Version von Kadri Helper speichert dieses Format noch nicht – App aktualisieren', code: 'helper-no-webm' };
     return { x: x, sel: sel, offer: offer };
   }
   const DASH_GATE_CODES = ['dash-live', 'dash-protected', 'dash-multiperiod', 'dash-codec', 'dash-audio-codec', 'dash-no-audio', 'dash-no-video',
@@ -184,19 +184,19 @@
   const dashByPics = (d) => { try { const b = dashBindingFor(d.v), p = dashInfo.get(dashUrlKey(new URL(d.offer.url).href)); return b.list.some((e) => e.p === p && (b.res[e.key] || {}).reason === 'bildvergleich'); } catch (e) { return false; } };
   const dashFormat = (o) => (o.container === 'webm' ? 'VP9 + Opus (WebM)' : 'H.264 + AAC (MP4)');
   // (womit er belegt ist, steht in der Rückfrage dashAsk)
-  const dashOfferItem = (d, top, fn) => (top ? { slot: 'go', label: 'DASH-Stream mit Helper herunterladen …', sub: dlWith({ loaded: true }, 'Qualität wählbar'), fn: fn }
+  const dashOfferItem = (d, top, fn) => (top ? { slot: 'go', label: 'DASH-Stream mit Kadri Helper herunterladen …', sub: dlWith({ loaded: true }, 'Qualität wählbar'), fn: fn }
     : dlRow({ loaded: true }, 'DASH-Stream', fn));
   // Rückfrage vor dem Speichern: Titel, Länge, Qualität. Gestartet wird nur mit dem ausdrücklichen Ja.
   const dashAsk = (d, it, go) => [
     { label: pageDlName(), sub: [d.v && d.v.duration > 0 ? tr('Länge') + ' ' + fmtTime(d.v.duration) : '', it.label, dashFormat(it.o)].filter(Boolean).join(' · '), info: true, stay: true, fn: () => {} },
     { label: 'Ist das dein Video?', sub: dashByPics(d) ? 'Bilder an mehreren Stellen, Länge und Stückgrenzen passen. Ganz ausschließen lässt sich eine Verwechslung nicht.' : 'Länge und geladene Stücke passen. Ganz ausschließen lässt sich eine Verwechslung nicht.', info: true, stay: true, fn: () => {} },
-    { label: 'Ja, speichern', sub: 'Helfer-App lädt das Video direkt · ohne deine Anmeldung', fn: go },
+    { label: 'Ja, speichern', sub: 'Kadri Helper lädt das Video direkt · ohne deine Anmeldung', fn: go },
   ].map((x) => Object.assign(x, { stack: true }));
   // played-Hinweis für den Helfer: Nummern der Darstellungen mit beobachteten Stücken (nur Zahlen, ≤ 8)
   const dashPlayedArg = (offer) => (offer.played.length ? offer.played.join(',') : undefined);
 
   // Angaben für dashplan. mpd: der Text des Manifests, das am Video belegt ist – viele Server liefern bei jedem Abruf ein anderes, dann
-  // passt das selbst geladene der Helfer-App nicht. proof: „bild“ (die Stücke dieses Textes wurden ohne Anmeldung gelesen und mit dem
+  // passt das selbst geladene von Kadri Helper nicht. proof: „bild“ (die Stücke dieses Textes wurden ohne Anmeldung gelesen und mit dem
   // Video verglichen) – die App nimmt ihn gleich; „abruf“ – sie lädt erst selbst und nimmt ihn nur, wenn ihres anders ist (channel-downloads.js).
   function dashPlanArgs(d, bind, scopeOk) {
     const a = { url: d.offer.url, fp: d.offer.fp, bind: bind, guard: dashGuard(d, bind, scopeOk) }, played = dashPlayedArg(d.offer);
@@ -279,7 +279,7 @@
     }
     return !!res || !end;
   }
-  const HDL_FORMAT = /\.(webm|ogv|ogg|mkv|avi)(\?|#|$)/i;   // spielt der Browser, die Helfer-App nimmt nur MP4 und HLS an
+  const HDL_FORMAT = /\.(webm|ogv|ogg|mkv|avi)(\?|#|$)/i;   // spielt der Browser, Kadri Helper nimmt nur MP4 und HLS an
   // Warum nichts angeboten wird (feste Texte, ohne Adresse)
   function pageDlReason(o, caps, v) {
     const rs = o.all.map((x) => x.reason).concat(o.allS.map((x) => x.reason));
@@ -287,11 +287,11 @@
     const lv = o.dashLv && o.dashLv.first ? o.dashLv : null;
     o.dashWhy = false;
     if (lv && lv.e1.ok) { o.dashWhy = true; return lv.main; }   // (Grund in der Unterzeile, pageDlReasonSub)
-    if (o.allS.some((x) => x.reason === 'helper-unavailable') || (!(caps && caps.hls) && o.allS.length)) return 'Stream erkannt – diese Helfer-App-Version speichert keine Streams';
+    if (o.allS.some((x) => x.reason === 'helper-unavailable') || (!(caps && caps.hls) && o.allS.length)) return 'Stream erkannt – diese Version von Kadri Helper speichert keine Streams';
     if (rs.indexOf('protected') >= 0) return 'Video geschützt (DRM/verschlüsselt) – nicht speicherbar';
     if (rs.indexOf('ambiguous') >= 0 || rs.indexOf('not-bound') >= 0) return 'Quelle nicht sicher diesem Video zugeordnet – Video kurz abspielen und erneut tippen';
     if (rs.indexOf('not-standalone') >= 0 || rs.indexOf('stream-not-supported') >= 0) return 'Nur Teilstücke eines Streams erkannt – Video abspielen und erneut tippen';
-    if (v && !v.srcObject && HDL_FORMAT.test(v.currentSrc || '')) return 'Format nicht unterstützt – die Helfer-App speichert MP4 und HLS';
+    if (v && !v.srcObject && HDL_FORMAT.test(v.currentSrc || '')) return 'Format nicht unterstützt – Kadri Helper speichert MP4 und HLS';
     if (META && v) {
       const p = playingAsset(v);
       if (p) return p.strong ? 'Für dieses Video gibt es keine fertige Datei mit Ton – mit YTDLnis versuchen' : 'Quelle nicht sicher diesem Video zugeordnet – Video kurz abspielen und erneut tippen';
@@ -303,9 +303,9 @@
   // S3c: Unterzeile zum Hinweis „DASH-Stream erkannt …“: warum nicht angeboten (fester Text, ohne Adresse)
   const pageDlReasonSub = (o) => (o.dashWhy && o.dashLv ? o.dashLv.sub : '');
   const pageDlHelperText = (kind) => kind === 'unpaired'
-    ? 'Helfer-App nicht gekoppelt – in den Kadri-Einstellungen „Helfer koppeln“'
-    : kind === 'rejected' ? 'Die Helfer-App erkennt diese Kopplung nicht mehr – neu koppeln'
-      : 'Helfer-App nicht erreichbar – App öffnen und erneut tippen';
+    ? 'Kadri Helper nicht gekoppelt – in den Kadri-Einstellungen „Kadri Helper koppeln“'
+    : kind === 'rejected' ? 'Kadri Helper erkennt diese Kopplung nicht mehr – neu koppeln'
+      : 'Kadri Helper nicht erreichbar – App öffnen und erneut tippen';
 
   // Videodatei, die das Element nachweislich gerade abspielt (wie directUrl im Player): http(s), kein MSE/Blob, Bild
   // vorhanden, kein Stream (HLS/DASH). Nur sie wird dem Browser angeboten – keine behauptete oder geratene Quelle.
@@ -364,7 +364,7 @@
     if (!IN_FRAME) fuiTopCancel(id);
   }
   // Folge-Auswahl bzw. Hinweis eines Ablaufs: nur, solange er gilt; ein Ergebnis-Hinweis schließt sein Warteblatt
-  const PAGE_DL_PROGRESS = ['Video wird erkannt …', 'Video wird verglichen …', 'Helfer-App prüft den Stream …', 'Helfer-App startet den Download …', 'Helfer-App setzt den Download fort …'];
+  const PAGE_DL_PROGRESS = ['Video wird erkannt …', 'Video wird verglichen …', 'Kadri Helper prüft den Stream …', 'Kadri Helper startet den Download …', 'Kadri Helper setzt den Download fort …'];
   function pageDlToastR(msg, rid) {
     const prog = PAGE_DL_PROGRESS.indexOf(msg) >= 0;
     if (pageDlRelayed() && fuiRelay()) { toast(msg, { rid: rid, prog: prog }); return; }   // das Hauptfenster entscheidet
@@ -397,7 +397,7 @@
       const c = await helperDl('caps');
       const caps = c && c.ok && c.value;
       if (!caps || !caps.reachable) { pageDlMenu('Speichern', pageDlExternal(v, [{ label: pageDlHelperText(caps && caps.error), info: true }])); return; }
-      if (!caps.supported) { pageDlMenu('Speichern', pageDlExternal(v, [{ label: 'Diese Helfer-App-Version kann keine direkten Downloads', info: true }])); return; }
+      if (!caps.supported) { pageDlMenu('Speichern', pageDlExternal(v, [{ label: 'Diese Version von Kadri Helper kann keine direkten Downloads', info: true }])); return; }
       let o = pageDlOptions(v, caps);
       if (META && !o.mp4.length && !o.hls.length) {
         if (await pageDlAwaitAsset(v, toast)) o = pageDlOptions(v, caps);
@@ -426,7 +426,7 @@
       if (!n) fuiLog(pageDl.rid, 'dl:nichts', 'bereit=' + v.readyState + ' t=' + Math.round(v.currentTime || 0) + ' quellen=' + (o.all.length + o.allS.length) + (v.srcObject ? ' strom' : ''));
       if (!n) { pageDlMenu('Speichern', pageDlExternal(v, [Object.assign({ label: pageDlReason(o, caps, v), info: true }, pageDlReasonSub(o) ? { sub: pageDlReasonSub(o) } : {})])); return; }
       // Immer zuerst die Auswahl, auch bei nur einer Option (kein Sofortstart). Tatsächlich Geladenes zuerst (MP4 oder Stream); sonst bisherige Reihenfolge (stabile Sortierung)
-      // Direkter Download über die Helfer-App: der Knopf nimmt die laufende Datei bzw. den belegten Stream, jede andere MP4 wird eine
+      // Direkter Download über Kadri Helper: der Knopf nimmt die laufende Datei bzw. den belegten Stream, jede andere MP4 wird eine
       // Zeile unter „Mehr“ (src/080 dlOffers). Streams mit Qualitäts-/Tonauswahl; kein neuer Tab, keine Navigation
       const items = dlOffers(o.mp4.slice(0, 4).map((x) => ({ loaded: x.loaded, item: (top) => dlMp4Item(x, top, v, pageDlStartMp4) }))
         .concat(o.hls.slice(0, 2).map((x) => ({ loaded: x.loaded, item: (top) => Object.assign(dlHlsItem(x, top, () => pageDlPlan(x)), { wait: true }) })))
@@ -450,20 +450,20 @@
     const toast = (m) => pageDlToastR(m, rid);
     if (r && r.ok && r.value && r.value.job) hdlDiagNew(Object.assign(info, { existing: !!r.value.existing, name: r.name }), u, r.value.job, local);
     else hdlDiagFailure(info, r);
-    if (!r) { toast('Helfer-App nicht erreichbar'); return; }
-    if (!r.ok) { toast((r.error && r.error.message) || 'Helfer-App: Verbindung fehlgeschlagen'); return; }
+    if (!r) { toast('Kadri Helper nicht erreichbar'); return; }
+    if (!r.ok) { toast((r.error && r.error.message) || 'Kadri Helper: Verbindung fehlgeschlagen'); return; }
     pageDl.job = r.value.job; pageDl.url = u;
     toast(r.value.existing ? tr('Läuft schon') + ': ' + pageDlText(r.value.job) : r.value.job.state === 'unconfirmed'
-      ? 'Verbindung unterbrochen – Stand wird geprüft' : 'Helfer-App lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung');
+      ? 'Verbindung unterbrochen – Stand wird geprüft' : 'Kadri Helper lädt – du kannst die Seite verlassen; Fortschritt in der Benachrichtigung');
   }
-  async function pageDlStartMp4(x, app) {   // app: ausdrücklich mit der Helfer-App, auch wenn der Server sie zuletzt abwies
+  async function pageDlStartMp4(x, app) {   // app: ausdrücklich mit Kadri Helper, auch wenn der Server sie zuletzt abwies
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveSelection(x.ctx, x.sourceId, x.revision);
     if (!sel.ok || !x.current()) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
     if (!app && typeof bsInstead === 'function' && bsInstead(sel.url, () => pageDlStartMp4(x, true))) return;
     const v = active;
     const info = Object.assign(hdlSourceInfo(x, pageDlPlaySample(v, sel.url)), { stage: 'start' });
-    toast('Helfer-App startet den Download …');
+    toast('Kadri Helper startet den Download …');
     pageDlStarted(await hdlStartMp4(sel.url, pageDlName()), sel.url, info,
       info.play ? () => pageDlPlaySample(v, sel.url) : null, rid);
   }
@@ -472,10 +472,10 @@
     const sel = mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision);
     if (!x.current() || !sel.ok) { toast('Die Quelle hat sich geändert – bitte erneut tippen'); return; }
     const info = Object.assign(hdlSourceInfo(x), { stream: true, stage: 'hlsplan' });
-    toast('Helfer-App prüft den Stream …');
+    toast('Kadri Helper prüft den Stream …');
     const r = await helperDl('hlsplan', { url: sel.url, bind: sel.bind });
     if (!x.current() || !pageDlFlowOk(rid)) return;
-    if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
+    if (!r) { hdlDiagFailure(info, r); toast('Kadri Helper nicht erreichbar'); return; }
     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r, sel.url); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
     const p = r.value;
     if (p.job && pageDlActive(p.job)) { hdlDiagNew(Object.assign(info, { existing: true }), null, p.job); pageDl.job = p.job; pageDl.url = sel.url; toast(tr('Läuft schon') + ': ' + pageDlText(p.job)); return; }
@@ -502,11 +502,11 @@
     const scope = () => pageDlFlowOk(rid), flow = { rid: rid };   // flow: Kennung über Qualität und Rückfrage hinweg (aus einem Fenster neu je Tipp, src/035)
     if (!dashOfferStill(d, sel.bind, scope)) { fuiLog(rid, 'plan:ende', 'nicht-mehr-aktuell'); toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(d.x), { stream: true, dash: true, stage: 'dashplan' });
-    toast('Helfer-App prüft den Stream …');
+    toast('Kadri Helper prüft den Stream …');
     fuiLog(rid, 'plan:helfer-send', '');
     const r = await helperDl('dashplan', dashPlanArgs(d, sel.bind, scope));
     fuiLog(rid, 'plan:helfer-antwort', (!r ? 'keine' : r.ok && r.value && Array.isArray(r.value.options) ? 'ok:' + r.value.options.length : 'fehler:' + hdlDiagCode(r.error && (r.error.reason || r.error.kind))) + hdlViaText(r) + ' ms=' + (Date.now() - t0));
-    if (!r) { hdlDiagFailure(info, r); toast('Helfer-App nicht erreichbar'); return; }
+    if (!r) { hdlDiagFailure(info, r); toast('Kadri Helper nicht erreichbar'); return; }
     if (!r.ok || !r.value || !Array.isArray(r.value.options)) { hdlDiagFailure(info, r); toast((r.error && r.error.message) || 'Stream lässt sich nicht speichern'); return; }
     const p = r.value;
     d.via = hdlVia(r);   // (nur Diagnose)
@@ -527,26 +527,26 @@
     // unmittelbar vor dashstart erneut (P0-B B2: auch dieselbe Ablaufkennung wie beim Plan): sonst nichts senden
     if (planRid === undefined || rid !== planRid || !dashOfferStill(d, bind, () => pageDlFlowOk(planRid))) { toast(DASH_CHANGED); return; }
     const info = Object.assign(hdlSourceInfo(x), { stream: true, dash: true, planned: true, stage: 'dashstart', via: d.via });
-    toast('Helfer-App startet den Download …');
+    toast('Kadri Helper startet den Download …');
     pageDlStarted(await helperDl('dashstart', { planId: planId, option: o.id, name: pageDlName(), guard: dashGuard(d, bind, () => pageDlFlowOk(planRid)) }), u, info, null, rid);
   }
   async function pageDlGo(u, planId, o, resume, x) {
     if (!x.current() || mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision).url !== u) return;
     const rid = pageDlRid(), toast = (m) => pageDlToastR(m, rid);
     const info = Object.assign(hdlSourceInfo(x), { stream: true, planned: true, stage: resume ? 'hlsresume' : 'hlsstart' });
-    toast(resume ? 'Helfer-App setzt den Download fort …' : 'Helfer-App startet den Download …');
+    toast(resume ? 'Kadri Helper setzt den Download fort …' : 'Kadri Helper startet den Download …');
     const r = await helperDl(resume ? 'hlsresume' : 'hlsstart', resume ? { id: resume.id, planId: planId, option: o.id } : { planId: planId, option: o.id, name: pageDlName() });
     pageDlStarted(r, u, info, null, rid);
   }
   function pageDlStatusMenu(v, rid) {
     const j = pageDl.job;
-    const items = [{ label: 'Helfer-App: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', info: true }];
-    if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Helfer-App hört sofort auf und löscht die Teil-Datei', fn: async () => {
+    const items = [{ label: 'Kadri Helper: ' + tr(j.label), sub: j.progress || 'Stand wird abgefragt', info: true }];
+    if (j.state !== 'cancelling') items.push({ slot: 'stop', label: 'Download abbrechen', sub: 'Kadri Helper hört sofort auf und löscht die Teil-Datei', fn: async () => {
       const crid = pageDlRid(), toast = (m) => pageDlToastR(m, crid);
       const r = await helperDl('cancel', { id: j.id });
-      if (!r || !r.ok) { toast((r && r.error && r.error.message) || 'Helfer-App nicht erreichbar'); return; }
+      if (!r || !r.ok) { toast((r && r.error && r.error.message) || 'Kadri Helper nicht erreichbar'); return; }
       pageDl.job = r.value.job;
-      toast(r.value.reachable ? pageDlText(r.value.job) : 'Helfer-App nicht erreichbar – Abbruch wird nachgeholt');
+      toast(r.value.reachable ? pageDlText(r.value.job) : 'Kadri Helper nicht erreichbar – Abbruch wird nachgeholt');
     } });
     pageDlMenuR('Speichern', pageDlExternal(v, items), rid);
   }
@@ -619,7 +619,7 @@
     if (pageDlHistTok() !== pageDlBack) { pageDlBackSettled(); return; }
     if (++pageDlBackTries < 120) pageDlBackTimer = setTimeout(pageDlBackCheck, 500);
   }
-  // S4b: Warteblatt – nach einem Eintrag mit Folge-Auswahl (Plan) bleibt das Blatt offen („Helfer-App prüft …“), bis die
+  // S4b: Warteblatt – nach einem Eintrag mit Folge-Auswahl (Plan) bleibt das Blatt offen („Kadri Helper prüft …“), bis die
   // Auswahl oder ein Ergebnis kommt. Bewusst geschlossen (Schließen, Hintergrund, Escape, Zurück) oder nach Ablauf der Frist
   // ist der Ablauf abgebrochen: spätere Auswahl und Hinweise dazu werden verworfen (oben und über das Fenster-Relay).
   const PAGE_DL_WAIT = 45000;   // = FUI_MENU_WAIT (src/035): Planung beim Helfer 25 s + Warteschlange
@@ -628,7 +628,7 @@
     ov.waitId = id;
     box.classList.add('wait');
     box.querySelectorAll('.dli:not(.dlx)').forEach((b) => { b.disabled = true; });
-    const text = tr('Helfer-App prüft … – Auswahl erscheint gleich hier'), how = box.querySelector('.dls:not(.m) .dhow');
+    const text = tr('Kadri Helper prüft … – Auswahl erscheint gleich hier'), how = box.querySelector('.dls:not(.m) .dhow');
     if (how) { how.textContent = text; how.classList.add('dlw'); how.setAttribute('role', 'status'); }   // (unter dem Knopf)
     else {
       const w = h('div', { class: 'dlw', role: 'status' }, text), list = box.querySelector('.dll');
@@ -639,7 +639,7 @@
       if (pageDlEl !== ov || ov.waitId !== id) return;
       pageDlFlowCancel(id, 'zeit');
       pageDlClose(false, 'zeit');
-      toast('Keine Antwort der Helfer-App – nichts gestartet. Bitte erneut tippen');
+      toast('Keine Antwort von Kadri Helper – nichts gestartet. Bitte erneut tippen');
     }, PAGE_DL_WAIT);
   }
   function pageDlWaitDone(id) { if (id && pageDlEl && pageDlEl.waitId === id) pageDlClose(false, 'ergebnis'); }
@@ -661,7 +661,7 @@
       pageDlBackTimer = setTimeout(pageDlBackCheck, 500);
     }
   }
-  // Escape: aus „Mehr“ zuerst zurück zur ersten Ansicht (nicht, solange die Helfer-App prüft)
+  // Escape: aus „Mehr“ zuerst zurück zur ersten Ansicht (nicht, solange Kadri Helper prüft)
   function pageDlKey(e) { if (e.key === 'Escape' && pageDlEl) { e.preventDefault(); if (pageDlEl.waitId || !pageDlEl.back || !pageDlEl.back(true)) pageDlClose(false, 'escape'); } }
   // Für die Linkauswahl bleibt genau dieses interne Zurück identifizierbar,
   // auch nachdem pageDlBackSettled die Kennung im selben Ereignis geleert hat.

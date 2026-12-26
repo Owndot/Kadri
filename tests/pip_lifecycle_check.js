@@ -38,7 +38,7 @@ function session(){
 async function brightness(){
   const text=source('140-player-ton-licht.js');
   const math=text.slice(text.indexOf('    function gammaToLin('),text.indexOf('    // Androids Standardkurve'));
-  const apply=text.slice(text.indexOf('    function applyBright('),text.indexOf('    // Läuft die Helfer-App?'));
+  const apply=text.slice(text.indexOf('    function applyBright('),text.indexOf('    // Läuft Kadri Helper?'));
   const connect=text.slice(text.indexOf('    st.sys = null;'),text.indexOf('    let indTimer = 0;'));
   assert(math&&apply&&connect,'production brightness sections moved');
   const events=new Set(),intervals=new Map(),sent=[],requests=[];let next=1,reply={ok:true,overlay:true,write:false,vol:.5,volStep:7,volMax:15,bright:.2};

@@ -1,5 +1,5 @@
 // Integration der direkten MP4-Downloads (Phase C3): Kanal-Module + Download-Verwaltung + vendorter WASM-Kern in Node
-// gegen den echten ChannelServer UND die echte Download-Engine der Helper-App (DirectDownloads mit SafeHttpClient,
+// gegen den echten ChannelServer UND die echte Download-Engine der Kadri Helper (DirectDownloads mit SafeHttpClient,
 // Desktop-Harness; nur die Android-Ablage ist ein Ordner). Medien kommen von einem lokalen Testserver.
 //   HELPER_HOST_DIR=<Helper-Repo: tests/java/channel/build.sh OUT> node tests/channel/download_integration_check.js
 'use strict';
@@ -144,7 +144,7 @@ async function main() {
     const r5 = await s.dl.start(m.url('/videos/login.mp4', 'auth=1&token=SECRET-TOKEN-2'));
     const f5 = await until(s.dl, r5.job.id, (j) => j.state === 'failed');
     check('Server verlangt Anmeldung: kontrolliert fehlgeschlagen (http_403), kein anderer Weg', f5.job.state === 'failed' && f5.job.reason === 'http_403', JSON.stringify(f5.job));
-    check('… Hinweis nennt die Abweisung', NS.describeDownload(f5.job).label === 'Server lässt die Helfer-App nicht zu');
+    check('… Hinweis nennt die Abweisung', NS.describeDownload(f5.job).label === 'Server lässt Kadri Helper nicht zu');
     check('… Anfragen an die geschützte Datei nur ohne Cookie', m.hits.filter((x) => x.path === '/videos/login.mp4').every((x) => !x.cookie));
 
     // ---------- private bzw. nicht erlaubte Adressen ----------

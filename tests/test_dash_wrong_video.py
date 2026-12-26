@@ -129,7 +129,7 @@ try:
         check('E2 in beiden Menüs, MP4 bleibt wählbar, keine DASH-Befehle oder Aktion',
               outcome['levels'] == 'E2/element-unproven' and not outcome['offer'] and
               all(item in labels and not any('DASH-Stream mit Helper' in x for x in labels) and
-                  'Mit Helper herunterladen' in labels for labels in (outcome['menu'], outcome['player']['labels'])) and
+                  'Mit Kadri Helper herunterladen' in labels for labels in (outcome['menu'], outcome['player']['labels'])) and
               outcome['player']['primary'].endswith('/clip-a.mp4') and
               not {'dashplan', 'dashstart'} & set(outcome['commands']), (outcome['menu'], outcome['player'], outcome['commands']))
         check('Alte Auswahl bleibt auch mit aktuellem Kontext gesperrt', outcome['validOldMenu'] is False)
@@ -241,7 +241,7 @@ try:
                 return {truth: !v.paused && other.paused && (kind === 'blob' ? /^blob:/.test(v.currentSrc) : v.currentSrc.endsWith('/clip-a.mp4')),
                     duration: Math.round(v.duration), decisions: Object.values(res).map(r => r.state + '/' + r.reason),
                     states: sel.map(x => x.state), offer: !!opts.dashOffer?.offer, level: opts.dashLv?.code, gate: opts.dashLv?.e3?.code,
-                    action: labels.some(x => x.includes('DASH-Stream mit Helper')), mp4: labels.includes('Mit Helper herunterladen'),
+                    action: labels.some(x => x.includes('DASH-Stream mit Helper')), mp4: labels.includes('Mit Kadri Helper herunterladen'),
                     // (Helferbefehle, die einen Plan oder Auftrag erzeugen; caps/find sind reine Abfragen)
                     commands: k.commands.filter(op => ['dashplan', 'dashstart', 'start', 'hlsplan', 'hlsstart', 'hlsresume'].includes(op)), diag: k.diag()};
             }""", [kind, texts])

@@ -50,7 +50,7 @@ def wait(pred, secs=10):
 UI = '(() => { const h = document.querySelector("[data-kadri-test]"); return h && h.shadowRoot; })()'
 def js(sel): return '() => { const r = %s; if (!r) return null; %s }' % (UI, sel)
 ITEMS = 'return Array.from(r.querySelectorAll(".dlm .dli")).map((b) => [(b.getAttribute("aria-label") || (b.querySelector("span > span") || b.firstChild).textContent), (b.classList.contains("dgo") ? b.nextElementSibling.textContent : b.querySelector("small") ? b.querySelector("small").textContent : "")]);'
-OFFER = 'DASH-Stream mit Helper herunterladen …'
+OFFER = 'DASH-Stream mit Kadri Helper herunterladen …'
 check('Gegenprobe vorbereitet: genau die beiden Auflösungen ersetzt', PAGE.count("n++), mpdBase).href") == 1 and PAGE.count("0), mpdBase).href") == 1 and OLD.count('new URL(MPD, location.href)).href') == 2 and 'mpdBase).href' not in OLD.replace("new URL('x', mpdBase).href", ''))
 helper = ChannelHelper()
 _r = [helper.ready, helper.cmd('downloads %d' % PORT), helper.cmd('hls on'), helper.cmd('dash on')]

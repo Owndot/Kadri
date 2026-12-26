@@ -96,7 +96,7 @@
       return el;
     };
     const sfxL = mkSfx(-1), sfxR = mkSfx(1);
-    const miniFill = h('i'), mini = h('div', { class: 'vmini', 'aria-hidden': 'true' }, miniFill);
+    const miniLoad = h('i', { class: 'ld' }), miniFill = h('i'), mini = h('div', { class: 'vmini', 'aria-hidden': 'true' }, miniLoad, miniFill);
     const sideMark = h('u'), sideTxt = h('b', { 'aria-hidden': 'true' }, ''), sideIco = icon(P.vol);
     const side = h('div', { class: 'vside g r', 'aria-live': 'polite' }, indFill, sideMark, sideTxt, sideIco);
     const spin = h('div', { class: 'vspin on' });
@@ -120,6 +120,7 @@
     const tCur = h('span', { class: 'vtime' }, '0:00');
     const NO_LEN = '–:––';   // Länge noch unbekannt
     const tDur = h('span', { class: 'vtime' }, NO_LEN);
+    const tLoad = h('span', { class: 'vload', 'aria-hidden': 'true' }, '');   // „1:39 geladen“ (src/160)
     const bar = h('input', { type: 'range', min: '0', max: '1000', value: '0', class: 'vbar', 'aria-label': 'Position' });
     const bQual = chip(P.hd, 'Auto', 'Qualität');
     const bFit = chip(P.fit, 'Format', 'Bildformat');
@@ -141,7 +142,7 @@
         h('div', { class: 'vscrim' }),
         h('div', { class: 'vtop' }, bClose, title, h('div', { class: 'vcluster g ia' }, bDl, bMore)),
         h('div', { class: 'vmid' }, bBack, bPlay, bFwd),
-        h('div', { class: 'vbot ia' }, h('div', { class: 'vrow' }, tCur, bar, tDur), h('div', { class: 'vhead' }, h('div', { class: 'vtools g solo' }, bLock), h('div', { class: 'vtools g' }, bSubs, bRep, bFit, bPip, bRot))), h('div', { class: 'vstash' }, bShare, bQual, bSpeed)),
+        h('div', { class: 'vbot ia' }, h('div', { class: 'vrow' }, tCur, bar, tDur, tLoad), h('div', { class: 'vhead' }, h('div', { class: 'vtools g solo' }, bLock), h('div', { class: 'vtools g' }, bSubs, bRep, bFit, bPip, bRot))), h('div', { class: 'vstash' }, bShare, bQual, bSpeed)),
       ind, side, seekBox, sfxL, sfxR, mini, menu, bUnlock);
     root.append(wrap);
     st.cleanup.push(() => closeDiag(wrap));
