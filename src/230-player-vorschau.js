@@ -7,6 +7,7 @@
     //  3) läuft der Film ruhig, kommt im Hintergrund ein Raster über die ganze Länge dazu – erst grob, dann feiner
     //  4) gibt es denselben Film in einer kleineren Fassung, kommen die Bilder von dort („zweites Video“, nur zum Nachsehen): der Film
     //     bleibt in voller Qualität, ein Vorschaubild kostet nur einen Bruchteil und ist entsprechend schneller da
+    //  5) in der Lupe (Finger unter der Leiste, Ausschnitt 20–60 s) dazu die Bilder ZWISCHEN den Schlüsselbildern: alle 0,15–0,4 s eins
     // Wo src/128 nicht passt (verschlüsselte oder andere Streams, Userscript mit nativem Laden): ein zweites, stummes Video in der
     // kleinsten Qualität springt an die Fingerstelle.
     const pv = document.createElement('video');
@@ -27,6 +28,7 @@
       if (!bucket) { const d = isFinite(M().duration) && M().duration > 0 ? M().duration : pv.duration; if (isFinite(d) && d > 0) bucket = Math.max(0.5, d / 300); }
       return bucket || 1;
     };
+    function thumbsDrop() { thumbs.clear(); bucket = 0; fineDrop(); }   // anderes Video: kein gemerktes Bild gilt mehr
     function prevReset() {
       if (pvs.hls) { try { pvs.hls.destroy(); } catch (e) {} }
       // (mitten im Ziehen bleibt die Fingerstelle gemerkt – sonst gälte danach ein Bild vom Filmanfang als das passende)
@@ -41,7 +43,7 @@
       if (key === dashUrlKey(pvs.key) || key === dashUrlKey(pvs.src)) prevReset();
     };
     st.cleanup.push(prevReset);
-    st.cleanup.push(() => { thumbs.clear(); bucket = 0; });
+    st.cleanup.push(() => { thumbsDrop(); });
     // Kleinste Qualität desselben Videos (lädt viel schneller); Streams nutzen ohnehin die kleinste Stufe
     // Natives Laden in die Vorschau: dieselbe Entscheidung wie beim Hauptplayer (src/170) – zulässige Adresse mit eigenem
     // Dateibeleg; unmittelbar vor jeder Zuweisung neu geprüft. Sonst nur Zeit bzw. die bewachte hls.js-Vorschau.
@@ -91,7 +93,7 @@
       if (pvs.key === key) return !prev.classList.contains('noimg');
       prev.classList.remove('noimg');
       // gespiegelt und ein anderes Video (Facebook spielt schon das nächste Reel)? Gemerkte Bilder gehören zum alten
-      if (st.mode !== 'own' && pvs.key && assetOf(pvs.key) !== assetOf(key)) { thumbs.clear(); bucket = 0; }
+      if (st.mode !== 'own' && pvs.key && assetOf(pvs.key) !== assetOf(key)) { thumbsDrop(); }
       prevReset();
       const u = previewSrc(key);
       if (!playbackAllowed(u)) { prev.classList.add('noimg'); return false; }
@@ -173,7 +175,7 @@
       if (!st.ctl || st.ctl.dead || !ownsMedia() || !playbackAllowed(st.cur)) return false;
       if (thumbRevision !== st.sourceRevision) {
         thumbRevision = st.sourceRevision;
-        thumbs.clear(); bucket = 0; mainSnapAt = 0;
+        thumbsDrop(); mainSnapAt = 0;
         prev.classList.remove('img', 'stale');
         prev.dataset.n = '0';
       }
@@ -182,7 +184,7 @@
     // Spielt das Element der Seite (gespiegelt, Direktmodus, beim Laden)? Seine Bilder gelten nur für genau dieses Video.
     function pageFrames() {
       const d = orig.duration, id = (orig.currentSrc || '') + '|' + (isFinite(d) ? Math.round(d) : '');
-      if (thumbFor !== id) { if (thumbFor && st.mode !== 'own') { thumbs.clear(); bucket = 0; prev.classList.remove('img', 'stale'); prev.dataset.n = '0'; peekDrop(); } thumbFor = id; }
+      if (thumbFor !== id) { if (thumbFor && st.mode !== 'own') { thumbsDrop(); prev.classList.remove('img', 'stale'); prev.dataset.n = '0'; peekDrop(); } thumbFor = id; }
       return !orig.mediaKeys;   // (geschütztes Video lässt sich nicht kopieren)
     }
     const mainSnap = () => {
@@ -228,7 +230,7 @@
       try { pvcx.drawImage(c, 0, 0); } catch (e) { return; }
       prev.dataset.t = String(Math.round(t * 10) / 10);
       prev.classList.add('img');
-      st.prevWhy = st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
+      st.prevWhy = pk.src instanceof DashPeek ? 'Bilder aus einer kleinen Stufe des Streams (gespiegelt, Bildvergleich passt)' : st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
       staleCheck();
       if (!prev.classList.contains('img')) return;
       if (pvs.t1st && !pvs.got) { pvs.got = true; st.prevFirst = Date.now() - pvs.t1st; }   // (Diagnose: wie lange bis zum ersten Bild)
@@ -350,6 +352,30 @@
         } else if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant);
       });
     }
+    // Gespiegelt, und die Seite spielt einen DASH-Stream: Bilder aus einer kleinen Stufe desselben Manifests, ohne Cookies und Anmeldung.
+    // Nur, wenn Länge, Stückgrenzen und Bildvergleich zu genau diesem Video passen (src/129) – sonst bleibt es bei schon Gesehenem.
+    const ds = { src: null, info: null, gen: 0, bad: null, at: 0, ran: 0 };
+    function dashSide() {
+      const s = ds.src, now = performance.now();
+      if (s && now - ds.at < 1000) return s.dead ? null : s;
+      if (!s && now - ds.at < 300 || !dashInfo.size || st.mode === 'own') return s && !s.dead ? s : null;
+      ds.at = now;
+      let info = null, gen = 0;
+      try { gen = dashEpochOf(orig).gen; info = dashPicCands(orig, true).find((p) => dashPicFor(orig, p).ok) || null; } catch (e) {}
+      if (s && !s.dead && ds.info === info && ds.gen === gen) return s;
+      if (s) { s.dead = true; ds.src = null; }
+      if (!info) { dashWarm(); return null; }
+      if (ds.bad === info) return null;
+      ds.info = info; ds.gen = gen;
+      const same = () => vp === st && st.mode !== 'own' && ds.src === n && dashEpochOf(orig).gen === gen, n = dashPicSource(info, (x) => same() && playbackAllowed(x), netInfo().save || netInfo().slow);
+      return ds.src = n;
+    }
+    function dashWarm() {   // Bildvergleich nebenher (nicht im Datensparmodus)
+      if (netInfo().save || CONFIG.seekPreview !== 'thumb' || performance.now() - ds.ran < 3000 || !dashInfo.size) return;
+      ds.ran = performance.now();
+      dashPicRun(orig, 60000).then((r) => { if (vp === st && r && r.ok && st.mode !== 'own') { ds.at = 0; idleStart(); if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant); } });
+    }
+    st.cleanup.push(() => { if (ds.src) ds.src.dead = true; });
     // Eigener Player: „zweites Video“ nur für die Bilder – dieselbe Aufnahme in einer kleineren Fassung. Woher? Nur, was nachweislich zu
     // genau diesem Element gehört: Kadris Qualitätsliste, die <source>-Kinder des Elements mit Größenangabe, bei Facebook/Instagram die
     // Dateien derselben Video-Kennung. Nie geraten, nie aus der Nähe auf der Seite. Gelesen wird nur ihr Inhaltsverzeichnis und danach einzelne Bilder, immer anonym, über denselben
@@ -406,7 +432,7 @@
           of = of && smallNow() || of;
         }
         else if (st.hls && !pvs.full) { of = hlsList(); if (!of || of !== (pvs.hls && (pvs.hls.levels[pvs.lv] || pvs.hls.levels[0]) || {}).details && st.hls.levels.length > 1) prevLoad(); }
-      } else if (M() !== early) { sideOpen(); of = pk.side && pk.sideSrc === srcOf(orig) && Mp4Peek.can(pk.side) ? pk.side : null; }
+      } else if (M() !== early) { sideOpen(); of = pk.side && pk.sideSrc === srcOf(orig) && Mp4Peek.can(pk.side) ? pk.side : dashSide(); }
       if (!of) { if (pk.src) peekDrop(); return null; }
       if (pk.of !== of) {
         if (pk.src instanceof HlsPeek && !pk.src.dead && pk.jobs.size && st.hls) return pk.src;   // (kleinere Liste ist da: erst das Laufende zu Ende)
@@ -414,7 +440,7 @@
         peekDrop();
         pk.of = of;
         const u = st.cur, h = st.hls;
-        pk.src = st.mode !== 'own' || st.ctl ? new Mp4Peek(of) :
+        pk.src = of instanceof DashPeek ? of : st.mode !== 'own' || st.ctl ? new Mp4Peek(of) :
           new HlsPeek({ frags: of.fragments, rate: hlsRate(of), session: openingSession(), allowed: (x) => vp === st && st.hls === h && st.cur === u && playbackAllowed(u) && playbackAllowed(x) });
       }
       return pk.src.dead ? null : pk.src;
@@ -504,7 +530,8 @@
     }
     // Einzelbilder gehen hier nicht: Streams nehmen den Ersatzweg (hls.js), sonst bleiben die gemerkten Bilder
     function peekFail() {
-      const hls = pk.src instanceof HlsPeek;
+      const hls = pk.src instanceof HlsPeek && !(pk.src instanceof DashPeek);
+      if (pk.src instanceof DashPeek) { pk.src.dead = true; ds.bad = ds.info; }
       if (pk.small && pk.of === pk.small) { smallDrop(true); if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant); return; }   // zurück zur Datei des Films
       if (hls) { pk.src.dead = true; pk.no = true; }
       const of = pk.of;
@@ -658,7 +685,110 @@
     function nearest(t) {
       let best = null;
       thumbs.forEach((x) => { if (!best || Math.abs(x.t - t) < Math.abs(best.t - t)) best = x; });
+      const f = fineAt(t);
+      if (f && (!best || Math.abs(f.t - t) <= Math.abs(best.t - t) + 0.05)) best = f;
       return best && [best.c, best.t];
+    }
+    // ----- Lupe: Zwischenbilder -----
+    // Ein Schlüsselbild kommt oft nur alle 2–10 s. In der Lupe liest Kadri darum die ganze Bildgruppe der Fingerstelle (vom Schlüsselbild
+    // bis zum nächsten; bei Streams ein Stück), dekodiert sie der Reihe nach und merkt sich alle paar Zehntel ein Bild – erst am Finger,
+    // dann ringsum im Ausschnitt. Das Schlüsselbild steht wie bisher sofort da und wird genauer, sobald die Zwischenbilder kommen.
+    // Eigener Vorrat, etwas schärfer als die übrigen Bilder; geht es hier nicht (kein Dekodierer, Gruppe zu groß für die Leitung),
+    // bleibt es bei den Schlüsselbildern.
+    const FINE = THUMB.long > 200 ? { long: 320, bytes: 40e6 } : { long: 224, bytes: 16e6 };
+    const fine = { L: [], done: new Set(), job: null, src: null, off: null, miss: 0, bps: 0, spent: 0, n: 0, tm: 0, rest: 0 };   // L: [{ t, c, g }] nach Zeit sortiert
+    function fineDrop() { fineHalt(); clearTimeout(fine.rest); fine.L = []; fine.done.clear(); }
+    function fineHalt() { const j = fine.job; fine.job = null; clearTimeout(fine.tm); if (j) { j.r.halt(); if (j.run) j.run.close(); } }
+    st.cleanup.push(fineDrop);
+    function fineAt(t) {
+      const L = fine.L;
+      if (!L.length) return null;
+      let lo = 0, hi = L.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (L[m].t < t) lo = m + 1; else hi = m; }
+      return lo && t - L[lo - 1].t < Math.abs(L[lo].t - t) ? L[lo - 1] : L[lo];
+    }
+    function fineKeep(f, t, g) {   // ein dekodiertes Bild an seinen Platz
+      const w = f.displayWidth, hh = f.displayHeight, k = Math.min(1, FINE.long / Math.max(w, hh)), c = document.createElement('canvas');
+      c.width = Math.max(16, Math.round(w * k)); c.height = Math.max(16, Math.round(hh * k));
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'medium'; x.drawImage(f, 0, 0, c.width, c.height);
+      const L = fine.L;
+      let i = L.length;
+      while (i && L[i - 1].t > t) i--;
+      L.splice(i, 0, { t: t, c: c, g: g });
+      // Zu viele: die vom Finger am weitesten entfernte Gruppe entfällt ganz (und darf später neu kommen)
+      if (L.length * c.width * c.height * 4 > FINE.bytes) {
+        const far = Math.abs(L[0].t - pvs.lastWant) > Math.abs(L[L.length - 1].t - pvs.lastWant) ? L[0].g : L[L.length - 1].g;
+        if (far !== g) { fine.L = L.filter((y) => y.g !== far); fine.done.delete(far); }
+      }
+      return c;
+    }
+    const fineStep = () => clamp(scr.z / 150, 0.15, 0.4);
+    // Wie groß darf eine Gruppe sein? Was in etwa 2,5 s ankommt; bis das Tempo bekannt ist, 1,5 MB
+    const fineCap = () => { const n = netInfo(); return n.save || n.slow ? 4e5 : clamp(fine.bps ? fine.bps * 2.5 : 1.5e6, 4e5, PEEK.group); };
+    // Nächste Gruppe: die am Finger, dann abwechselnd in Zugrichtung und dahinter, solange sie im Ausschnitt der Lupe liegen
+    function fineNext() {
+      const src = pk.src, t = pvs.lastWant, cap = fineCap(), g0 = src.group(t, cap), n = netInfo();
+      if (g0 && !fine.done.has(g0.id)) return g0;
+      if (n.save || n.slow || fine.spent > (n.wifi ? 60e6 : 24e6)) return null;
+      const d = M().duration, back = pk.vel < 0, S = [{ t: g0 ? g0.b + 0.02 : t + 2, s: 1 }, { t: g0 ? g0.a - 0.05 : t - 2, s: -1 }];
+      if (back) S.reverse();
+      for (let i = 0; i < 40; i++) {
+        const x = S[i % 2];
+        if (x.t < Math.max(0, scr.ws) || x.t > Math.min(d - 0.1, scr.ws + scr.z)) { if (S[1 - i % 2].t < scr.ws || S[1 - i % 2].t > scr.ws + scr.z) return null; continue; }
+        const g = src.group(x.t, cap);
+        if (g && !fine.done.has(g.id)) return g;
+        x.t = g ? x.s > 0 ? Math.max(g.b + 0.02, x.t + 0.1) : Math.min(g.a - 0.05, x.t - 0.1) : x.t + 2 * x.s;
+      }
+      return null;
+    }
+    function fineFeed() {
+      clearTimeout(fine.tm);
+      const src = pk.src;
+      if (vp !== st || !scr.on || !scr.z || scr.mode === 'cancel' || !src || src.dead || !src.group || fine.off === src || !PeekRun.can() || pk.codeBad >= 2 || document.hidden) return;
+      if (fine.src !== src) { fineHalt(); fine.src = src; fine.done.clear(); fine.miss = 0; }   // (Bilder derselben Aufnahme aus anderer Quelle gelten weiter)
+      const t = pvs.lastWant, j = fine.job;
+      if (j) {   // Finger ist weit weg von dem, was gerade lädt? Dann hat seine Stelle Vorrang
+        if (t >= j.g.a - 1 && t <= j.g.b + 1 || j.run || performance.now() - j.at < 250) return;
+        const g = src.group(t, fineCap());
+        if (!g || fine.done.has(g.id) || g.id === j.g.id) return;
+        fineHalt();
+      }
+      // Erst das Schlüsselbild der Fingerstelle – es ist viel kleiner und sofort da
+      const k = src.key(t);
+      if (k && !keyHave(k) && pk.tries < 2 && !fineNear(t)) { fine.tm = setTimeout(fineFeed, 40); return; }
+      const g = fineNext();
+      if (g) fineLoad(src, g);
+    }
+    const fineNear = (t) => { const f = fineAt(t); return !!f && Math.abs(f.t - t) < 1; };
+    async function fineLoad(src, g) {
+      const job = fine.job = { g: g, r: src.reader(), run: null, at: performance.now() }, step = fineStep(), live = () => vp === st && fine.job === job && pk.src === src;
+      let ok = false, kind = '';
+      try {
+        const x = await src.pics(g, job.r), ms = performance.now() - job.at;
+        if (!live()) return;
+        if (job.r.read > 3e4 || job.r.read === undefined) fine.bps = (g.hi ? g.hi - g.lo : job.r.read) / Math.max(20, ms) * 1000;
+        fine.spent += g.hi ? g.hi - g.lo : job.r.read || 0;
+        const z = sizeOf(own() ? vid : orig);
+        let next = -1, last = -1;
+        job.run = new PeekRun();
+        ok = await job.run.run(x, (f, ft) => {
+          if (!live()) return false;
+          if (z && Math.abs(f.displayWidth / f.displayHeight / (z[0] / z[1]) - 1) > 0.05) { fine.off = src; return false; }   // andere Form (gedreht, nicht quadratische Punkte)
+          if (ft < next || ft < last) return true;
+          next = ft + step * 0.98; last = ft;
+          const c = fineKeep(f, ft, g.id);
+          fine.n++;
+          if (scr.on && Math.abs(ft - pvs.lastWant) < 2) put(c, ft);
+          return true;
+        });
+      } catch (e) { kind = (e && e.kind) || 'x'; }
+      if (!live()) return;
+      fine.job = null;
+      fine.done.add(g.id);   // (auch nach einem Fehler: nicht dieselbe Stelle endlos)
+      if (ok) { fine.miss = 0; st.prevFine = fine.n; } else if (kind !== 'abort' && ++fine.miss >= 2) fine.off = src;
+      if (st.ctl && own() && !currentFrames()) return;
+      if (ok) { const f = fineAt(pvs.lastWant); if (f) put(f.c, f.t); staleCheck(); }
+      fineFeed();
     }
     // Einen Sprung des Vorschau-Videos starten (bricht einen laufenden ab – der Browser meldet nur den letzten)
     function seekTo(t, kind) {
@@ -778,7 +908,7 @@
     // Dateien nur ihr Inhaltsverzeichnis (wenige KB) – dann wartet auch das erste Ziehen nicht darauf
     st.prevWarm = () => {
       if (CONFIG.seekPreview !== 'thumb') return;   // Spulen im Bild: kein Vorschaubild nötig (spart Daten)
-      if (st.mode !== 'own') { sideOpen(); idleStart(); return; }
+      if (st.mode !== 'own') { sideOpen(); dashWarm(); idleStart(); return; }
       if (!st.cur) return;
       if (st.ctl) { idleStart(); return; }
       if (st.hls) {
@@ -938,6 +1068,7 @@
         prev.classList.toggle('noimg', !img);
         if (none && !img) st.prevWhy = st.prevWhy && /^nur /.test(st.prevWhy) ? st.prevWhy : 'nur Zeit und schon Gesehenes (' + (own ? 'an dieser Stelle keine Einzelbilder' : 'Datei für Kadri nicht lesbar') + ')';
         lineHold(true);
+        if (scr.z && scr.on) { clearTimeout(fine.rest); fineFeed(); }
       } else if (fin && thumb && own && prevLoad() && !prev.classList.contains('noimg')) {
         img = true;
         // Vorschau-Video lädt seit über 5 s nicht einmal sein Inhaltsverzeichnis? Einmal neu anstoßen
@@ -992,6 +1123,8 @@
       pvs.t1st = 0; pvs.got = false;
       prev.classList.remove('on', 'stale'); wrap.classList.remove('scrub');
       peekStop();
+      fineHalt(); clearTimeout(fine.rest);
+      if (fine.L.length) fine.rest = setTimeout(fineDrop, 45000);   // (gleich noch einmal ziehen: die Bilder sind noch da)
       lineHold(false);
     }
 
