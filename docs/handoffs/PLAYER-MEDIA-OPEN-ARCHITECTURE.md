@@ -749,3 +749,31 @@ Der Nutzer hat aus drei Entwürfen „ein Knopf“ gewählt, mit einem aufgeräu
   dass das DASH-Angebot in den ersten Sekunden noch gesperrt ist und nichts nachgeladen wird. Seit dem Bildvergleich (1.12.34) kann der Beleg früher da sein. Beide fallen auch in 1.12.37; welche
   Aussage fällt, hängt vom Zeitpunkt ab. Speichern mit Rückfrage und genau einer Datei ist dort grün.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.
+
+## Einundzwanzigste Rückmeldung: Knopf zu groß, „1440p“ auf der Seite und „810p“ im Blatt (1.12.39, App unverändert 1.0.24)
+
+Vorweg: Der DASH-Download mit 1.12.36 und App 1.0.24 ist auf dem Handy des Nutzers fertig geworden und hat Ton.
+
+### Ursache
+
+- **Knopf:** Er lief über die ganze Breite und war 54 px hoch. Als weiße Fläche erdrückte er den Rest.
+- **Qualität:** Kadri nennt die kurze Kante des gezeigten Bilds. Hier sind das 810 Pixel. Viele Seiten nennen dagegen die lange Kante, und 1440 × 810 ist genau 16:9. „1440p“ und „810p“ meinen also sehr
+  wahrscheinlich dasselbe Bild. Die Diagnose nannte nur die kurze Kante, deshalb ist das ein Schluss und kein Beleg. Andere Dateien waren auf der Seite nicht zu sehen.
+- **Nebenbei gefunden:** Ein Kinoformat wie 1920 × 800 hieß im Kopf des Blatts „800p“ statt „1080p“.
+
+### Behoben
+
+- **Knopf:** kompakt und mittig, sichtbar 44 px hoch. Die Tippfläche bleibt bei 48 px. „Abbrechen“ hat dieselbe Form.
+- **Qualität:** Übliche Größen heißen weiter „1080p“ und so fort, auch im Kinoformat und hochkant. Jede andere steht in Pixeln da, zum Beispiel „1440 × 810“. Das gilt nur, wenn die Angabe vom gezeigten Bild
+  stammt; Angaben der Seite oder des Dateinamens bleiben, was sie sind. Welche Datei geladen wird, ändert sich nicht.
+- **Eingebettete Fenster:** Der Kopf trägt dafür zwei weitere Zahlen (Breite, Höhe), geprüft wie die übrigen.
+- **Diagnose:** „Auflösung 810p (1440×810)“, damit die Frage beim nächsten Mal belegt ist.
+- **Hinweis hinter dem Blatt:** Ein Hinweis von eben schimmerte bis zu zwei Sekunden als dunkler Fleck durch. Er geht jetzt aus, wenn das Blatt aufgeht.
+
+### Nachweis
+
+- **Neu geprüft:** `test_menu_tidy_ext` 54/54, jetzt auch mit Videos in 1440 × 810, 810 × 1440 und 1920 × 800 auf der Seite, im eingebetteten Fenster und im Player, dazu die Maße des Knopfs und der Hinweis hinter
+  dem Blatt. `download_diag_check` 165/165 (Kopf des Blatts), `frame_ui_relay_check` 36/36 (die zwei neuen Zahlen).
+- **Regression:** 59 Node-Prüfungen, `test_dl_sheet` 45/45, `test_frame_ui` 61/61, `test_direct_dl` 87/87, `test_diag_privacy` 49/49, `test_diag_prod_ext` 13/13, `test_player_menu_access` 18/18, `test_hls` 24/24,
+  `test_h1n_redirect_ui_ext` 31/31, `test_browser_save_ext` (netz, fehler, bedienung, karte, merken), `test_dash_proof` (gut, wechsel). Mit der ausgelieferten Erweiterung: Kanal 74/74, Download 44/44, DASH 40/40. Kein Gesamtlauf.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.
