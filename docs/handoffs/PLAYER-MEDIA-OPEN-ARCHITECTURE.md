@@ -777,3 +777,37 @@ Vorweg: Der DASH-Download mit 1.12.36 und App 1.0.24 ist auf dem Handy des Nutze
 - **Regression:** 59 Node-Prüfungen, `test_dl_sheet` 45/45, `test_frame_ui` 61/61, `test_direct_dl` 87/87, `test_diag_privacy` 49/49, `test_diag_prod_ext` 13/13, `test_player_menu_access` 18/18, `test_hls` 24/24,
   `test_h1n_redirect_ui_ext` 31/31, `test_browser_save_ext` (netz, fehler, bedienung, karte, merken), `test_dash_proof` (gut, wechsel). Mit der ausgelieferten Erweiterung: Kanal 74/74, Download 44/44, DASH 40/40. Kein Gesamtlauf.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17.
+
+## Zweiundzwanzigste Rückmeldung: Tonspuren ohne Namen, Regler ruckeln (1.12.40, App unverändert 1.0.24)
+
+### Ursache
+
+- **Ton:** Manche Manifeste nennen ihre Tonspuren nur „xx0“ bis „xx9“ ohne Sprache oder Titel. Die echten Namen stehen allein im Tonmenü der Seite. Kadri zeigte die Kürzel.
+- **Liste:** Jede Qualität stand mit jeder Tonspur in einer Zeile. Bei 3 × 10 brach die Liste nach 12 Zeilen ab, ein Teil der Qualitäten war nicht erreichbar. „800p“ statt „1080p“ kam aus dem Kinoformat
+  1920 × 800.
+- **Regler:** Jede Fingerbewegung änderte Höhe, Text, Klasse und Vorlesetext. Das löste jedes Mal eine neue Anordnung aus, dazu kam der Lupen-Effekt am Regler. Die Füllung lief dem Finger durch einen Übergang 60 ms nach.
+  Zwischen zwei Nachrichten an die App lagen 25 ms Pause.
+
+### Behoben
+
+- **Zwei Schritte** (`src/104-dash-auswahl.js`): erst „Qualität wählen“, dann „Ton wählen“, mit Weg zurück. Was gerade läuft oder auf der Seite gewählt ist, steht oben. Ein Schritt ohne Auswahl entfällt.
+- **Namen:** zuerst aus dem Manifest (Bezeichnung, Sprache). Fehlen sie, liest Kadri das Tonmenü der Seite. Bedingungen: genau so viele Einträge wie Tonspuren, genau ein passendes Menü, keine doppelten oder leeren
+  Namen, kein Menü für Qualität, Tempo oder Folgen. Passt das nicht, bleibt „Tonspur 1“, „Tonspur 2“.
+- **Grenze:** Die Reihenfolge im Seitenmenü ist kein Beleg für die Reihenfolge im Manifest. Darum steht „laut Seite“ und die Nummer der Spur dabei, auch in der Rückfrage. Widerspricht die nachweislich laufende Spur dem
+  gewählten Eintrag der Seite, verwirft Kadri alle Namen der Seite.
+- **Qualität:** übliche Namen auch im Kinoformat (1920 × 800 ist 1080p, 1280 × 530 ist 720p), Pixel und höchstens zu erwartende Größe darunter.
+- **Unverändert:** Sperre, Beleg, Rückfrage „Video speichern?“ und das, was an die App geht. Die Namen dienen nur der Anzeige.
+- **Regler** (`src/140`, `src/240`): höchstens eine Anpassung je Bild. Die Füllung wird nur verschoben. Text, Symbol und Klasse ändern sich nur bei Bedarf, vorgelesen wird der Endwert. Beim Loslassen gilt die letzte Fingerstelle.
+  Der Regler hat mattes Glas statt des Lupen-Effekts. Die Pause zwischen zwei Nachrichten an die App ist 4 ms, weiter ist nur eine zugleich unterwegs.
+- **Verworfen:** Die Seitenlautstärke aus der bestätigten Gerätestufe zu berechnen brachte in der Simulation keinen verlässlichen Vorteil. Ein kurzes Gleiten der Füllung nach Lücken machte die Helligkeit in der Messung
+  unruhiger (Sprung je Bild 0,058 statt 0,036).
+
+### Nachweis
+
+- **Messung** (sechsfach gedrosselter Rechner, Wischen über 1,6 s, je ein Lauf vorher und nachher): neue Anordnungen bei der Lautstärke 139 → 47, bei der Helligkeit 111 → 28. Helligkeitswerte an der nachgebildeten App 30 → 65.
+  Längster Bildabstand bei der Helligkeit 33 → 17 ms.
+- **Neu:** `test_dash_names` 36/36 (Menüarten und Gegenproben), `test_slider_ext` 20/20. `s4a_dash_player_matrix` prüft jetzt beide Schritte, auch im eingebetteten Fenster mit zehn Tonspuren (alle ausgeführten Fälle grün).
+- **Regression:** 59 Node-Prüfungen, Gesten 241/241, `test_dash_*` grün, `dash_plan_helper_check` 650/650, `test_menu_tidy_ext`, `test_dl_sheet` 45/45, `test_frame_ui` 61/61, `test_direct_dl` 87/87, `test_media_direct_ext`
+  27/27, `test_helper` 18/18, `test_diag_privacy` 49/49, `test_diag_prod_ext` 13/13, Kanalprüfungen mit 53 Mutanten.
+- **Schon vorher rot, unverändert:** je zwei Aussagen in `s3d_dash_page_e2e` (11/13) und `s3d_dash_page_redirect_e2e` (17/19), die noch die alte, geschlossene DASH-Sperre erwarten oder vom Zeitpunkt abhängen.
+- **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.
