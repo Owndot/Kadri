@@ -997,3 +997,67 @@ Die vorige Fassung konnte in Firefox bei MP4 und WebM weder anhalten noch spring
 
 - Firefox auf einem Android-Gerät. Alle Läufe am Computer (Linux, ohne Fenster), die Handyfälle mit Handy-Kennung und Berührung.
 - Echte Websites, die signierte Fassung, andere Firefox-Versionen als 162.
+
+## Siebenundzwanzigste Rückmeldung: „Bau DASH-Vorschau, Lupe und Bildtest ein“ (1.12.45)
+
+Betrifft Firefox auf dem Handy. Android gibt dort Videobilder oft nicht zum Kopieren heraus (Mozilla-Bug 1526207), und WebCodecs fehlt. In 1.12.44 gab es deshalb dort kein Vorschaubild bei DASH, keine detaillierte Lupe und kein Standbild.
+
+### Was geändert ist
+
+- **Bildtest** (`src/061`, neu): prüft an jedem Video mit einem Bild von 16 × 9 Punkten, ob Firefox es herausgibt. Zwei Wege: `drawImage`, sonst WebGL. Nur ein nachweislich vorhandenes Bild schaltet frei. Leer, schwarz, gesperrt, kopiergeschützt oder verrauscht: nein. Davon hängen ab: Standbild, Merken gesehener Bilder, DASH-Bildvergleich.
+- **DASH-Vorschau** (`src/129` `dashPicProof`, `src/230`): nur Firefox auf dem Handy, nur Vorschaubild. Statt des Bildvergleichs genügt der Beleg, der beim Download für unveränderte Adressen schon gilt: Abrufe genau dieser Adressen, mehrere Stücke in Folge, Länge ± 0,5 s, Puffer wächst an den Stückgrenzen, kein zweites laufendes Video, kein zweiter passender Stream, kein Kopierschutz. Kippt ein Punkt später, verschwindet die Vorschau. Der Nutzer hat das ausdrücklich freigegeben.
+- **Lupe** (`src/128` `peekPack`, `PeekClip`, `src/230` `clipPic`): Die ganze Bildgruppe kommt neu verpackt in ein eigenes stummes Videoelement. Ein Sprung zeigt genau das Bild der Fingerstelle, ohne Kopie und ohne direkten Dekodierer. Beim Ziehen zielt Kadri etwas voraus. Höchstens 12 MB im Element, nach dem Loslassen gibt Kadri es nach 8 s frei.
+- **Bildvergleich auf dem Handy** (`src/129` `dashPicEl`): Zeigt der Bildtest, dass es geht, vergleicht Kadri auch dort. Die Regeln der Entscheidung sind unverändert.
+- **Eigene Lesezugriffe zählen nie als Beleg** (`src/040` `dashOwnRead`, `src/128`): beim Prüfen gefundener Fehler, siehe unten.
+- **Diagnose:** eine Zeile sagt, ob und auf welchem Weg Firefox Bilder herausgibt.
+
+Unverändert: Bedingungen des DASH-Downloads, Vivaldi und Chrome, keine Cookies oder Anmeldung beim Lesen, alle Freigabesperren.
+
+### Gefundener Fehler: Kadris Lesezugriffe sahen aus wie Abrufe der Seite
+
+Kadri fragt in Firefox wie die Seite (`content.fetch`). Der Browser trägt diese Abrufe in die Zeitleiste der Seite ein, und Kadri liest dort ab, welche Stücke die Seite lädt. Auf Seiten mit umgeschriebenen Adressen zählten so die von der Vorschau gelesenen Stücke als Abrufe der Seite.
+
+- **Beobachtet:** Nach dem Benutzen der Lupe stand die Bindung auf „Stückfolge“ statt „Bildvergleich“, und der Download war wieder gesperrt.
+- **Mögliche Folge in die andere Richtung:** Beim Vergleichen gelesene Stücke eines falschen Manifests hätten als Adressbeleg gelten können. Länge und Stückgrenzen hätten weiter passen müssen. Beobachtet wurde das nicht.
+- **Betroffen:** Firefox in 1.12.44, auch am Computer. In Chromium nicht: Dort erscheinen Abrufe des Inhaltsskripts nicht in der Zeitleiste der Seite (gemessen: 0 Einträge nach der Lupe).
+- **Behoben:** Kadri vermerkt jeden eigenen Lesezugriff vor dem Absenden. Ein Abruf derselben Adresse, der in dieser Zeit beginnt, zählt nicht. Fragt die Seite im selben Augenblick dasselbe Stück, zählt auch das nicht.
+
+### Nachweis
+
+**Echter Firefox 162 mit nachgestelltem Verhalten von Android** (`tests/firefox_lupe_e2e.py`, neu; Handygröße, Berührung, keine WebCodecs, Kopien leer oder nur über WebGL): 17 Fälle, 165 von 165 Prüfungen. Jedes Bild des Prüffilms trägt seine Nummer.
+
+| Fall | Ergebnis |
+|---|---|
+| Lupe bei MP4, MP4 in Teilstücken, HLS | 51 bis 56 verschiedene Bilder in 15 s (Schlüsselbilder gäbe es 4). Liegt der Finger still, steht nach 0,4 bis 0,5 s genau das Bild der Stelle |
+| DASH, Adressen unverändert, ohne Bildkopie | Vorschau und Lupe, 81 bis 86 verschiedene Bilder in 15 s, genau das Bild der Stelle nach rund 0,2 s |
+| DASH, Adressen umgeschrieben, Bilder kopierbar (direkt oder WebGL) | Vorschau und Lupe nach dem Bildvergleich, Download frei durch den Bildvergleich |
+| DASH, Adressen umgeschrieben, Bilder nicht kopierbar | keine Vorschau, Download gesperrt |
+| Manifest eines anderen Films gleicher Länge | nie ein Bild daraus, Download gesperrt |
+| Adressen und Stücke richtig, Länge im Manifest 5 s daneben | nie ein Bild daraus, Download gesperrt |
+| Standbild | Datei mit genau diesem Bild, sonst ein Hinweis statt einer leeren Datei |
+
+- Nie Cookies oder Anmeldung an den Medienserver, höchstens zwei zusätzliche Dekodierer, danach wieder frei.
+- Drei Punkte des neuen Prüfprogramms waren zuerst falsch gebaut und wurden berichtigt: Fingerstelle auf ganze Pixel gerundet, Fall „Länge daneben“ gab dem Video die falsche Länge gleich mit, Bild und Vermerk ohne Nachlauf verglichen.
+- `firefox_picture_check` (neu): 38 Prüfungen, 19 von 19 Rückbauten erkannt. `peek_group_check`: 39 Prüfungen, 19 von 19; ffmpeg liest aus den neu verpackten Gruppen dieselben Bilder an derselben Filmzeit. `dash_evidence_contract_check`: 33 von 33 mit den eigenen Lesezugriffen.
+- Übrige Firefox-Fälle (`tests/firefox_player_e2e.py`): 26 Fälle, 236 von 236 Prüfungen. `ff_net_check` 42/42, `firefox_dnr_scope` 11/11, `firefox_package_check` 15/15.
+
+**Vivaldi/Chrome** (Chromium, gleicher Stand):
+
+- Hauptliste und lange Prüfer: 1481 von 1482. Rot ist nur `test_p0a_native_hls_completeness` (29 von 30), unverändert seit früheren Fassungen.
+- Vorschau und Schutz: 355 von 357. Die zwei roten Punkte (Typprobe ohne Range, Bild beim Ziehen auf fremder Adresse) hingen an der Last, einzeln wiederholt grün.
+- Gesten: 240 von 241. Der rote Punkt (volles Bild bei langsamem Netz) einzeln wiederholt grün.
+- DASH-Matrix: 104 von 104.
+- Node: alle 61 Prüfprogramme grün.
+- Ausgelieferte Testerweiterung: Kennung bestätigt, Kanal 74/74, Downloads 44/44, DASH 40/40. Zwei Bauten sind bytegleich.
+- Der in Chromium geprüfte Baum unterscheidet sich vom Commit nur durch eine Diagnosezeile, die nur Firefox auf dem Handy schreibt. Die Diagnoseprüfer liefen danach noch einmal.
+- Während der Läufe war die Platte des Prüfrechners voll. Alle ab da betroffenen Fälle liefen nach dem Aufräumen neu.
+
+### Grenzen
+
+- Zeigt Firefox auf einem Handy keine Bilder her, bleiben dort auf Seiten mit umgeschriebenen Adressen Vorschau und Download bei DASH gesperrt, und es gibt kein Standbild.
+- Die Lupe folgt dem Finger in Firefox mit 0,2 bis 0,6 s Verzug (gemessen am Rechner mit drei Läufen zugleich).
+
+### Nicht geprüft
+
+- Firefox auf einem Android-Gerät. Dass WebGL dort Bilder liefert, ist eine Annahme; Kadri prüft es zur Laufzeit selbst.
+- Echte Websites, andere Firefox-Versionen als 162.
