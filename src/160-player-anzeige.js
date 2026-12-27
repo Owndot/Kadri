@@ -46,12 +46,13 @@
       if (pos < 100) g += ',' + REST + ' ' + at(pos) + ',' + REST + ' 100%';
       if (g !== uiLast.trk) { uiLast.trk = g; bar.style.setProperty('--trk', 'linear-gradient(to right,' + g + ')'); }
     }
-    // Dazu in Zahlen („1:39 geladen“): Bei langen Filmen ist der Abschnitt schmaler als der Punkt auf der Leiste
+    // Dazu in Zahlen („Geladen bis 2:02“): Bei langen Filmen ist der Abschnitt schmaler als der Punkt auf der Leiste.
+    // Dieselbe Uhr wie links und rechts der Leiste, nie „noch so viele Sekunden“ – das lief beim Schauen rückwärts und passte zu keiner anderen Zahl
     function paintLoaded(m, L, list, c) {
       let s = '';
       if (L.len && !m.ended) {
-        const to = loadedTo(list, c), n = Math.floor(to - c);
-        s = to >= L.len - 0.6 ? (c < L.len - 3 ? tr('Ganz geladen') : '') : n >= 1 ? fmtTime(n) + ' ' + tr('geladen') : '';
+        const to = loadedTo(list, c);
+        s = to >= L.len - 0.6 ? (c < L.len - 3 ? tr('Bis zum Ende geladen') : '') : to - c >= 1 ? tr('Geladen bis') + ' ' + fmtTime(to) : '';
       }
       if (s !== uiLast.load) { uiLast.load = s; tLoad.textContent = s; }
     }

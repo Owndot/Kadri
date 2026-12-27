@@ -6,7 +6,7 @@
   lang <mp4|frag|webm|hls>       45 s ohne Netz: Player und Stelle bleiben, danach geht es von selbst weiter
   sperre mp4                     der Server lässt Kadri nach einem Sprung dauerhaft nicht mehr heran: nach rund zehn Sekunden übernimmt das Video der Seite
   anzeige <mp4|frag|webm|hls>    die Leiste zeigt den geladenen Teil: am Bild gemessen, wächst auch angehalten, mehrere Abschnitte nach einem Sprung,
-                                 Zahl „1:39 geladen“, schmale Linie ohne Bedienung (BILDER=<ordner>: Bildschirmfotos)
+                                 Zahl „Geladen bis 2:02“, schmale Linie ohne Bedienung (BILDER=<ordner>: Bildschirmfotos)
 Film und Lage wie tests/test_preview_speed_ext.py (wird dort erzeugt, 5 Minuten)."""
 import http.server, io, os, re, socket, struct, sys, threading, time
 
@@ -161,15 +161,15 @@ def main():
             check(N + ': die Leiste zeigt genau den geladenen Teil', s['seg'] and abs(s['seg'][0][1] - end) < 2.5, dict(soll=end, s=s))
             mid, rest = at((s['seg'][0][0] + s['seg'][0][1]) / 2 + 2), at(min(98, s['seg'][-1][1] + 25))
             check(N + ': im Bild deutlich heller als der Rest', mid - rest > 45, dict(geladen=mid, rest=rest, gespielt=at(1)))
-            num = lambda s: (lambda m: bool(m) and abs(sec(m[1]) - ahead(s)) < 1.5)(re.match(r'(\d+:\d\d) ', s['txt']))
+            num = lambda s: (lambda m: bool(m) and abs(sec(m[1]) - s['t'] - ahead(s)) < 1.5)(re.match(r'(?:Geladen bis|Loaded to) (\d+:\d\d)$', s['txt']))   # dieselbe Uhr wie links und rechts der Leiste
             late, t2, seen = None, time.time(), []
             while time.time() - t2 < 4:   # über 4 s: Nach jedem neuen Stück zieht die Zahl nach, sie hinkt nie länger als eine Sekunde hinterher
                 q = pg.evaluate(SHOWN)
                 if not q['ctl']: break   # Bedienung blendet sich aus, die unsichtbare Zahl ruht
-                seen.append((q['txt'], round(ahead(q), 1))); bad = not num(q); late = (late or time.time()) if bad else None
+                seen.append((q['txt'], round(q['t'] + ahead(q), 1))); bad = not num(q); late = (late or time.time()) if bad else None
                 if late and time.time() - late > 1: break
                 time.sleep(0.1)
-            check(N + ': dazu die Zahl, auch nach jedem neuen Stück', len(seen) >= 5 and (late is None or time.time() - late <= 1), dict(anzahl=len(seen), letzte=seen[-3:]))
+            check(N + ': die Zahl nennt die Stelle, bis zu der geladen ist, und läuft nie rückwärts', len(seen) >= 5 and (late is None or time.time() - late <= 1) and [sec(x.split()[-1]) for x, _ in seen] == sorted(sec(x.split()[-1]) for x, _ in seen), dict(anzahl=len(seen), letzte=seen[-3:]))
             pg.evaluate("() => %s.querySelector('.vv').pause()" % ROOT); time.sleep(0.4); a = show(); time.sleep(5); right = lambda s: bool(s['seg']) and abs(s['seg'][0][1] - (s['t'] + ahead(s)) / s['d'] * 100) < 1; b = pg.evaluate(SHOWN)
             for _ in range(20):   # (die Leiste zieht bis zu einer halben Sekunde nach)
                 if right(b): break
@@ -178,7 +178,7 @@ def main():
             shot('pause'); jump(150); time.sleep(4); jump(-150); time.sleep(1.5); c = show()
             check(N + ': nach Hin- und Zurückspringen stehen alle geladenen Abschnitte da', KIND == 'hls' or len(c['seg']) >= 2 and len(c['seg']) == len([1 for x, y in c['real'] if y > c['t'] + .5]), c)
             shot('abschnitte'); jump(c['d'] - c['t'] - 12); time.sleep(5); e = show(); shot('ende')
-            check(N + ': kurz vor Schluss „Ganz geladen“', e['txt'] in ('Ganz geladen', 'Fully loaded') and e['seg'] and e['seg'][-1][1] > 99, e)
+            check(N + ': kurz vor Schluss „Bis zum Ende geladen“', e['txt'] in ('Bis zum Ende geladen', 'Loaded to the end') and e['seg'] and e['seg'][-1][1] > 99, e)
         elif CASE == 'lang':
             time.sleep(16); x = last(); a = now(); OFF[0] = 'weg'; time.sleep(45); mid = last(); OFF[0] = ''; time.sleep(6); w = since(a); z = w[-1]
             check(N + ': 45 s ohne Netz: gleicher Player, nie angehalten, nie zurückgesprungen', x['own'] and all(q['own'] and not q['paused'] for q in w) and all(r['t'] >= q['t'] - 0.05 for q, r in zip(w, w[1:])), dict(vorher=x, z=z))

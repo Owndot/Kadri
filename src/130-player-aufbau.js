@@ -120,7 +120,7 @@
     const tCur = h('span', { class: 'vtime' }, '0:00');
     const NO_LEN = '–:––';   // Länge noch unbekannt
     const tDur = h('span', { class: 'vtime' }, NO_LEN);
-    const tLoad = h('span', { class: 'vload', 'aria-hidden': 'true' }, '');   // „1:39 geladen“ (src/160)
+    const tLoad = h('span', { class: 'vload', 'aria-hidden': 'true' }, '');   // „Geladen bis 2:02“ (src/160)
     const bar = h('input', { type: 'range', min: '0', max: '1000', value: '0', class: 'vbar', 'aria-label': 'Position' });
     const bQual = chip(P.hd, 'Auto', 'Qualität');
     const bFit = chip(P.fit, 'Format', 'Bildformat');

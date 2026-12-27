@@ -522,7 +522,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.54',
+      'Video-Assistent 19.55',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

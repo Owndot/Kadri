@@ -294,7 +294,7 @@
     'Server liefert die Datei nur komprimiert': 'The server only sends the file compressed',
     'Die Videoquelle hat sich geändert. Bitte öffne das Video erneut.': 'The video source changed. Please reopen the video.',
     'Das Video wurde von der Seite entfernt.': 'The page removed this video.',
-    'geladen': 'loaded', 'Ganz geladen': 'Fully loaded',
+    'Geladen bis': 'Loaded to', 'Bis zum Ende geladen': 'Loaded to the end',
     'Keine Verbindung. Das Video geht von selbst weiter.': 'No connection. The video will continue by itself.',
     'Zu wenig Speicher auf dem Handy': 'Not enough storage on the phone',
     'Kadri Helper: Speicherzugriff fehlt – in der App erlauben': 'Kadri Helper: storage access missing – allow it in the app',
