@@ -1,14 +1,14 @@
   // ---------- Kadri Helper: echte Helligkeit und Lautstärke des Handys ----------
-  // Nur noch über den gekoppelten, verschlüsselten Kanal (127.0.0.1:47899, SPAKE2 + Noise KK). Den hat nur die
-  // Erweiterung Kadri für Chrome/Vivaldi: ihr Hintergrund führt die Steuerbefehle aus (KADRI_HELPER, nur Pfad, keine
-  // Daten). Userscript und Firefox haben ihn noch nicht – dort sendet helper() nichts und meldet „kein Helfer“, der
-  // Player läuft wie ohne App. Bewusst kein Rückfall auf den alten Klartext-Port.
+  // Nur noch über den gekoppelten, verschlüsselten Kanal (127.0.0.1:47899, SPAKE2 + Noise KK). Den hat die
+  // Erweiterung Kadri für Chrome/Vivaldi (und das Firefox-Testpaket, firefox-helfer/): ihr Hintergrund führt die
+  // Steuerbefehle aus (KADRI_HELPER, nur Pfad, keine Daten). Userscript und die normale Firefox-Fassung haben ihn nicht –
+  // dort sendet helper() nichts und meldet „kein Helfer“, der Player läuft wie ohne App. Bewusst kein Rückfall auf den alten Klartext-Port.
   async function helper(path) {
     if (CONFIG.systemHelper === false || typeof KADRI_HELPER !== 'function') return null;
     try { return await KADRI_HELPER(String(path)); } catch (e) { return null; }
   }
-  // Direkte MP4-Downloads über denselben Kanal (nur Kadri für Chrome/Vivaldi, KADRI_DOWNLOAD): der Helfer lädt die Datei
-  // selbst, ohne Cookies oder Sitzung des Browsers. Sonst (Userscript, Firefox, Helfer aus) gibt es diesen Weg nicht.
+  // Direkte MP4-Downloads über denselben Kanal (KADRI_DOWNLOAD, Fassungen wie oben): der Helfer lädt die Datei
+  // selbst, ohne Cookies oder Sitzung des Browsers. Sonst (Userscript, normale Firefox-Fassung, Helfer aus) gibt es diesen Weg nicht.
   async function helperDl(op, args) {
     if (CONFIG.systemHelper === false || typeof KADRI_DOWNLOAD !== 'function') return null;
     let r = null;
@@ -744,7 +744,7 @@
           method: 'GET',
           kadriPurpose: 'player-resolve',
           // H1-Vertragsabschluss: Wunsch ausdrücklich (vorher fehlte das Feld – der Prelude machte daraus false)
-          anonymous: !ownSite(u),
+          anonymous: !sessionWish(u),
           url: u,
           headers: { Range: 'bytes=0-1', Referer: mediaReferrer(u) },   // wie der Web-Player der Seite
           timeout: 4000,

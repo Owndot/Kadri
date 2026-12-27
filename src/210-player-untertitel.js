@@ -157,11 +157,15 @@
     }
     function gmText(u) {
       return new Promise((res) => {
+        // Firefox: Der Hintergrund nimmt dort keine Aufträge mit Anmeldung an. Dateien genau dieser Herkunft liest darum das Fenster
+        // selbst, wie die Seite es auch dürfte (ohne Weiterleitung, kein zweiter Weg danach); alles andere geht ohne Anmeldung.
+        const here = GECKO_OWN && (() => { try { return new URL(u).origin === location.origin; } catch (e) { return false; } })();
+        if (here && rawFetch) { rawFetch(u, { credentials: 'same-origin', redirect: 'error' }).then((r) => (r.ok ? r.text() : '')).then(res, () => res('')); return; }
         const x = /^(data|blob):/i.test(u) ? null : gmXhr();
         if (!x) { fetch(u, { credentials: 'include', referrerPolicy: 'strict-origin-when-cross-origin' }).then((r) => (r.ok ? r.text() : ''), () => '').then(res, () => res('')); return; }
         try {
           // Anmeldung (Cookies) nur an die eigene Seite – Adressen fremder Server ohne
-          const anon = !ownSite(u);
+          const anon = !sessionWish(u);
           x({ method: 'GET', url: u, timeout: 20000, headers: { Referer: mediaReferrer(u) }, anonymous: anon, kadriPurpose: 'subtitle',
             onload: (r) => res(r.status >= 200 && r.status < 300 ? String(r.responseText || '') : ''),
             onerror: () => res(''), ontimeout: () => res(''), onabort: () => res('') });

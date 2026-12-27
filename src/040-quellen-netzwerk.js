@@ -59,6 +59,9 @@
   // Firefox spiegelt mit mozCaptureStream – dabei wandert der Ton in die Spiegelung (siehe Player: VOL)
   const FF_CAP = !HTMLMediaElement.prototype.captureStream && !!HTMLMediaElement.prototype.mozCaptureStream;
   const GECKO = /\bGecko\/\d/.test(navigator.userAgent) && !/like Gecko/.test(navigator.userAgent);   // Firefox
+  // Die Firefox-Fassung von Kadri liest Mediendaten wie die Chrome-Fassung (firefox/prelude.js): eigener Player und eigene
+  // Bedienung am Original auch dort. Im Userscript bleibt es in Firefox beim Spiegeln.
+  const GECKO_OWN = GECKO && IS_KADRI && typeof KADRI_HOOKS !== 'undefined' && !!KADRI_HOOKS && typeof KADRI_HOOKS.pageFetch === 'function';
   // Firefox auf dem Handy: Android liefert Videobilder direkt an die Grafik – auf eine Zeichenfläche kopiert kommen sie
   // leer an (Mozilla-Bug 1479947). Ambient-Licht und Spul-Vorschau zeigen dort deshalb Videos selbst statt Kopien.
   // (Auch bei "Desktop-Seite", daher zusätzlich Touch; "evp-ffmobile" = 1 erzwingt es zum Testen.)
@@ -1112,6 +1115,7 @@
   } catch (e) {}
 
   const API_RE = /graphql|\/api\//i;
+  let ownFetch = null;   // Kadri für Firefox: Abruf für hls.js (window.fetch lässt sich dort nicht ersetzen und hätte Sonderrechte)
   let rawFetch = null;   // ungehaktes fetch – für eigene Abfragen, die NICHT mitgelesen werden sollen
   try {
     // Antwort mitlesen, aber höchstens max Zeichen: zu Große gar nicht erst ganz einlesen (Länge vorab, sonst Stück für
@@ -1133,13 +1137,14 @@
         return pump();
       } catch (e) { return Promise.resolve(''); }
     };
-    const of = window.fetch;
+    const of = GECKO_OWN ? KADRI_HOOKS.pageFetch : window.fetch;
     rawFetch = of ? of.bind(window) : null;
     // Firefox: Abfragen eines Erweiterungs-Skripts laufen sonst als Erweiterung (andere Herkunft) –
     // content.fetch fragt wie die Seite selbst (nötig z. B. für Instagram/TikTok)
-    try { if (typeof content !== 'undefined' && content && typeof content.fetch === 'function') rawFetch = content.fetch.bind(content); } catch (e) {}
+    // (Kadri für Firefox: firefox/prelude.js pageFetch, derselbe Weg mit eigenen Kopien der Bytes)
+    try { if (!GECKO_OWN && typeof content !== 'undefined' && content && typeof content.fetch === 'function') rawFetch = content.fetch.bind(content); } catch (e) {}
     if (of) {
-      window.fetch = function (input) {
+      const seenFetch = function (input) {
         let u = '';
         // (beim Absenden: der Anfragebeginn ist JETZT – ausdrücklich übergeben, nicht aus der Ankunft geschätzt)
         const ownHls = ownHlsRequests.has(input);
@@ -1154,6 +1159,7 @@
         }
         return p;
       };
+      if (GECKO_OWN) ownFetch = seenFetch; else window.fetch = seenFetch;
     }
     const oo = XMLHttpRequest.prototype.open;
     XMLHttpRequest.prototype.open = function (m, url) {

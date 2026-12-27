@@ -38,11 +38,17 @@
   function hlsFetchLoader() {
     if (hlsFetchCls !== null) return hlsFetchCls;
     hlsFetchCls = false;
+    // Firefox: Die Bibliothek prüft vorher mit „new self.ReadableStream({})“, ob es Datenströme gibt. Aus der abgetrennten Umgebung
+    // scheitert genau dieser Aufruf (das leere Objekt gehört nicht der Seite). Nur für diese Prüfung steht ein Platzhalter da –
+    // sichtbar allein hier, nie für die Seite; der Loader selbst braucht ihn nicht.
+    const probe = GECKO_OWN && typeof self.ReadableStream === 'function';
     try {
+      if (probe) Object.defineProperty(self, 'ReadableStream', { value: function () {}, configurable: true });
       const L = new Hls({ progressive: true, enableWorker: false, autoStartLoad: false }).config.loader;
       if (typeof L === 'function' && L !== Hls.DefaultConfig.loader && L.prototype &&
           typeof L.prototype.loadInternal === 'function' && 'fetchSetup' in new L({})) hlsFetchCls = L;
     } catch (e) { hlsFetchCls = false; }
+    if (probe) { try { delete self.ReadableStream; } catch (e) {} }
     return hlsFetchCls;
   }
   // Konfiguration jeder Kadri-Instanz: keine Netzwege außerhalb des geprüften Loaders
@@ -58,6 +64,16 @@
   // Fremde Listen und Stücke ohne CORS-Freigabe (ein natives HLS-Video der Seite braucht keine): dieselbe Adresse anonym
   // über den Hintergrund (src/040 bgMedia) – als fertige Antwort an denselben geprüften Loader. Nicht für Schlüssel
   // (bgOk false): Kadri beschafft keinen Schlüssel, den das Dokument nicht selbst lesen darf.
+  function hlsBytesAnswer(r, bytes) {
+    const status = r.status === 206 ? 206 : r.status >= 200 && r.status <= 599 ? r.status : 502;
+    let used = false;
+    const all = () => { used = true; return bytes; };
+    const reader = () => { let rest = all(); return { cancel: () => Promise.resolve(),
+      read: () => { const v = rest; rest = null; return Promise.resolve(v && v.length ? { done: false, value: v } : { done: true, value: undefined }); } }; };
+    return { status: status, ok: status < 300, statusText: '', url: r.url, redirected: false, type: 'default', headers: r.headers,
+      body: { getReader: reader, cancel: () => Promise.resolve() }, get bodyUsed() { return used; },
+      text: () => Promise.resolve(new TextDecoder().decode(all())), arrayBuffer: () => Promise.resolve(all().slice().buffer) };
+  }
   async function hlsBg(url, init) {
     const m = /^bytes=(\d+)-(\d+)$/.exec((init && init.headers && new Headers(init.headers).get('Range')) || '');
     const signal = init && init.signal, step = MP4C.range, z = m ? +m[2] : 0;
@@ -72,6 +88,8 @@
       }
       if (parts.length > 1) { bytes = m4concat(parts); r.headers.delete('content-range'); r.headers.delete('content-length'); }
     }
+    // Firefox: Response gehört dort der Seitenumgebung – hls.js erkennt deren ArrayBuffer nicht. Dieselbe Antwort von Hand
+    if (GECKO_OWN) return hlsBytesAnswer(r, bytes);
     const res = new Response(bytes, { status: r.status === 206 ? 206 : r.status >= 200 && r.status <= 599 ? r.status : 502, headers: r.headers });
     Object.defineProperty(res, 'url', { value: r.url });
     return res;
@@ -97,6 +115,12 @@
       return p.then((r) => { settle(r ? (r.url || url) : '', r || null); return r; }, (e) => { settle('', null); throw e; });
     } };
   }
+  // hls.js ruft selbst self.fetch auf. In Firefox hätte das Sonderrechte (Cookies an fremde Server, kein CORS): dort bekommt
+  // die Bibliothek statt der Anfrage immer schon deren Ergebnis über Kadris Abruf im Seitenkontext (src/040 ownFetch).
+  function hlsSend(q) {
+    if (!GECKO_OWN) return q;
+    return { then: () => Promise.resolve(typeof q.then === 'function' ? q.then(ownFetch) : ownFetch(q)) };   // (Aufruf: request.then(self.fetch))
+  }
   // follow: nur der Hauptplayer (src/170); dort folgt allein das Manifest angemeldet Weiterleitungen (s. o.)
   function guardedHlsLoader(allowed, rejected, onManifest, session, follow) {
     // Wie bisher: Zulässigkeit je Adresse und Playlist (allowed); BaseLoader ruft loadInternal auch bei Retries auf.
@@ -104,7 +128,7 @@
     return class extends hlsFetchLoader() {
       constructor(config) {
         super(config);
-        this.fetchSetup = (context, init) => hlsRequest(session, context.url, init, !!follow && context.type === 'manifest', !context.keyInfo);
+        this.fetchSetup = (context, init) => hlsSend(hlsRequest(session, context.url, init, !!follow && context.type === 'manifest', !context.keyInfo));
       }
       // Dokumentierte Loader-Schnittstelle: der empfangene Mastertext geht zusätzlich an die Masteranalyse (src/170).
       load(context, config, callbacks) {

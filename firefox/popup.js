@@ -41,6 +41,26 @@
   card.append(hs);
   // Kadri Helper spricht nur noch den sicheren Kanal, den die Firefox-Fassung noch nicht hat.
   hs.firstChild.replaceChildren(el('span', { class: 'dot' }), t('Kadri Helper: in Firefox vorübergehend nicht verfügbar'));
+  // „Im Browser speichern“ auf dieser Seite (src/095): Stand und Abbrechen, wie in chrome/popup.js
+  const svs = el('div', { class: 'card', id: 'saving', style: 'display:none' });
+  app.append(svs);
+  async function saving(op) {
+    let r = null;
+    try { if (host) r = await api.tabs.sendMessage(tab.id, { t: 'kadri-save', op: op || '' }, { frameId: 0 }); } catch (e) {}
+    const j = r && r.save, run = !!j && j.state === 'run', show = !!j && (run || ((j.state === 'done' || j.state === 'fail') && Date.now() - j.end < 600000));
+    svs.style.display = show ? '' : 'none';
+    if (show) svs.replaceChildren(el('div', { class: 'row' }, el('div', { class: 'lab' }, t('Speichern im Browser'))),
+      el('div', { class: 'row dl', 'data-state': j.state }, el('div', { class: 'lab' }, String(j.name || 'Video'), el('small', {}, run
+        ? t('Wird gespeichert – Seite offen lassen') + (j.total > 0 ? ' · ' + (+j.pct || 0) + ' % · ' + (j.got / 1e6).toFixed(1) + ' / ' + (j.total / 1e6).toFixed(1) + ' MB' : '')
+        : j.state === 'done' ? t('Gespeichert in den Downloads des Browsers') : t('Speichern fehlgeschlagen') + ': ' + t(String(j.why)))),
+      run ? el('button', { onclick: async () => { await saving('cancel'); } }, t('Abbrechen')) : null));
+    return run;
+  }
+  (async function loop() {
+    let run = false;
+    try { run = await saving(''); } catch (e) {}
+    setTimeout(loop, run ? 1500 : 5000);
+  })();
   // Knöpfe
   const btns = el('div', { class: 'btns' });
   if (host) {

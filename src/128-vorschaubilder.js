@@ -161,10 +161,13 @@
     }
     return 0;
   }
-  // Ein VP9-Bild als eigener Cluster an der Stelle 2·n (für das Anzeige-Element)
+  // Ein VP9-Bild als eigener Cluster an der Stelle 2·n (für das Anzeige-Element). Firefox zeigt ein einzelnes Bild nur mit Angabe
+  // seiner Dauer: dort als Blockgruppe mit 1 s Dauer
   const wmPicAt = (video, pic) => (n) => {
-    const ms = 2000 * n, k = 4 + pic.length, len = 6 + 5 + k, u = (x) => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255];
-    return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255, 0xe7, 0x84].concat(u(ms), [0xa3, 0x10 | k >>> 24 & 15, k >>> 16 & 255, k >>> 8 & 255, k & 255, 128 + video, 0, 0, 0x80])), pic]);
+    const u = (x) => [x >>> 24 & 255, x >>> 16 & 255, x >>> 8 & 255, x & 255], sz = (x) => [0x10 | x >>> 24 & 15].concat(u(x).slice(1)), k = 4 + pic.length;
+    const cluster = (len) => [0x1f, 0x43, 0xb6, 0x75].concat(sz(len), [0xe7, 0x84], u(2000 * n));
+    if (GECKO) return m4concat([new Uint8Array(cluster(6 + 5 + 5 + k + 4).concat([0xa0], sz(5 + k + 4), [0xa1], sz(k), [128 + video, 0, 0, 0])), pic, new Uint8Array([0x9b, 0x82, 0x03, 0xe8])]);
+    return m4concat([new Uint8Array(cluster(6 + 5 + k).concat([0xa3], sz(k), [128 + video, 0, 0, 0x80])), pic]);
   };
   // Init-Stück eines DASH-WebM: genau eine VP9-Bildspur, ohne Verschlüsselung oder Kompression → { video, init }
   function wmDashInit(d) {
@@ -284,6 +287,7 @@
           if (b.end - x < 8 || !(d[x + 3] & 128) || d[x + 3] & 6 || (d[x + 4] & 0xcc) !== 0x80 || d[x + 5] !== 0x49 || d[x + 6] !== 0x83 || d[x + 7] !== 0x42) throw m4no('WebM: VP9-Schlüsselbild fehlt');
           const raw = d.slice(b.start, b.end), rel = x - b.start, len = 6 + raw.length;
           raw[rel + 1] = 0; raw[rel + 2] = 0;   // Zeit steht im Cluster
+          if (GECKO) { const one = d.slice(x + 4, b.end); return { raw: one, pic: wmPicAt(info.video, one) }; }
           return { raw: d.slice(x + 4, b.end), pic: (n) => { const ms = 2000 * n; return m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75, 0x10 | len >>> 24 & 15, len >>> 16 & 255, len >>> 8 & 255, len & 255,
             0xe7, 0x84, ms >>> 24 & 255, ms >>> 16 & 255, ms >>> 8 & 255, ms & 255]), raw]); } };
         }

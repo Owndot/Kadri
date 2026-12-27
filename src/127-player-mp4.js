@@ -715,7 +715,7 @@
     const duration = (view.byteLength === 8 ? view.getFloat64(0) : view.byteLength === 4 ? view.getFloat32(0) : 0) / 1000;
     if (!(duration > 0 && duration <= MP4C.duration)) throw m4no('WebM: ungültige Dauer');
 
-    let video = 0, audio = 0;
+    let video = 0, audio = 0, pics = null;
     for (const track of wmKids(d, tracks, 2)) {
       if (track.id !== 0xae) throw m4no('WebM: unerwartete Spur');
       const t = wmKids(d, track), num = wmUInt(d, wmOne(t, 0xd7)), type = wmUInt(d, wmOne(t, 0x83));
@@ -728,7 +728,7 @@
           const n = wmUInt(d, wmOne(pic, id));
           if (!n || n > 8192) throw m4no('WebM: Bildgröße');
         }
-        video = num;
+        video = num; pics = d.subarray(track.start, track.end);
       } else if (type === 2 && codec === 'A_OPUS' && !audio) {
         const priv = wmOne(t, 0x63a2);
         if (priv.end - priv.body < 19 || wmText(d, { body: priv.body, end: priv.body + 8 }) !== 'OpusHead')
@@ -747,9 +747,11 @@
     }
     if (cues <= first || cues >= total || total - cues > MP4C.range) throw m4no('WebM: kein geeigneter Endindex');
     // Eigener MSE-Kopf ohne SeekHead, Tags und Dateilänge. Sprünge lassen Cluster aus.
-    const init = m4concat([d.subarray(0, ebml.end), new Uint8Array([0x18, 0x53, 0x80, 0x67, 0xff]),
-      d.subarray(meta.start, meta.end), d.subarray(tracks.start, tracks.end)]);
-    return { webm: true, sel: [], base: seg.body, video, audio, duration, first, cues, init };
+    const head = [d.subarray(0, ebml.end), new Uint8Array([0x18, 0x53, 0x80, 0x67, 0xff]), d.subarray(meta.start, meta.end)];
+    const init = m4concat(head.concat(d.subarray(tracks.start, tracks.end)));
+    // (Vorschaubilder: nur die Bildspur – ein Element, das auf Ton wartet, zeigt kein Bild)
+    const n = pics.length, picInit = m4concat(head.concat(new Uint8Array([0x16, 0x54, 0xae, 0x6b, 0x10 | n >>> 24 & 15, n >>> 16 & 255, n >>> 8 & 255, n & 255]), pics));
+    return { webm: true, sel: [], base: seg.body, video, audio, duration, first, cues, init, picInit };
   }
   function wmPlan(d, info) {
     const root = wmElement(d, 0, d.length), list = [];
@@ -819,7 +821,7 @@
 
   // ---------- Steuerung ----------
   function mp4cSupported() {
-    return IS_KADRI && !GECKO && typeof MediaSource === 'function' && typeof MediaSource.isTypeSupported === 'function' &&
+    return IS_KADRI && (!GECKO || GECKO_OWN) && typeof MediaSource === 'function' && typeof MediaSource.isTypeSupported === 'function' &&
       typeof AbortController === 'function' && typeof URL.createObjectURL === 'function';
   }
   function m4sameOrigin(u) { try { return new URL(u).origin === location.origin; } catch (e) { return false; } }
@@ -1121,7 +1123,7 @@
       this.segs = wmPlan(index, info);
       this.stats.path = 'WebM'; this.stats.index = 'Cues';
       this.init = info.init; this.duration = info.duration;
-      this.peek = { type: this.type, init: info.init };
+      this.peek = { type: 'video/webm; codecs="vp9"', init: info.picInit };
     }
     async prepareMp4(head, ep) {
       // oberste Ebene: nur Köpfe. Außerhalb des Anfangs wird in einem Fenster nachgelesen, das den nächsten Schritt möglichst

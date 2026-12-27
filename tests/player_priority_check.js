@@ -28,7 +28,7 @@ new Function('chrome','fetch','URL','AbortController','setTimeout','clearTimeout
 const context={performance,chrome:api,KADRI_VERSION:'test',URL,AbortController,setTimeout,clearTimeout,console,ArrayBuffer,Uint8Array,Blob,atob,btoa};
 // H1-Vertragsabschluss: finalUrlGM setzt anonymous: !ownSite(u); Seite page.test, Ziel media.test → fremd → anonym
 const media = fs.readFileSync(path.join(root, 'src/045-media-source.js'), 'utf8');
-const injection=media.slice(media.indexOf('  const MEDIA_LIMITS'), media.indexOf('  function mediaKindOf'))+"\nlet lastResolve='';const mediaReferrer=()=>'';const hostOf=u=>new URL(u).hostname;const ownSite=u=>new URL(u).hostname.endsWith('page.test');\n"+shared.slice(a)+"\nconst gmXhr=()=>GM_xmlhttpRequest;globalThis.testXhr=GM_xmlhttpRequest;globalThis.resolvePlayer=finalUrl;\n";
+const injection=media.slice(media.indexOf('  const MEDIA_LIMITS'), media.indexOf('  function mediaKindOf'))+"\nlet lastResolve='';const mediaReferrer=()=>'';const hostOf=u=>new URL(u).hostname;const ownSite=u=>new URL(u).hostname.endsWith('page.test');\nconst sessionWish=ownSite;\n"+shared.slice(a)+"\nconst gmXhr=()=>GM_xmlhttpRequest;globalThis.testXhr=GM_xmlhttpRequest;globalThis.resolvePlayer=finalUrl;\n";
 vm.runInNewContext(fs.readFileSync(path.join(root,'chrome/prelude.js'),'utf8')+injection+fs.readFileSync(path.join(root,'chrome/epilogue.js'),'utf8'),context);
 (async()=>{
  let resolution;

@@ -61,7 +61,7 @@ async function run() {
     const { ctx, net, sent } = model('');
     let order, alarm, now = 0, calls = 0, active = true;
     const notes = [];
-    Object.assign(ctx, { URL, lastResolve: '', ownSite: () => true, mediaReferrer: () => '',
+    Object.assign(ctx, { URL, lastResolve: '', ownSite: () => true, sessionWish: () => true, mediaReferrer: () => '',
       hostOf: u => new URL(u).hostname, performance: { now: () => now },
       setTimeout: fn => { alarm = fn; }, clearTimeout() {}, toast: t => notes.push(t),
       gmXhr: () => o => {

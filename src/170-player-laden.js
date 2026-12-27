@@ -510,7 +510,10 @@
       // Abweichende Laufzeit widerlegt die Bindung, gleiche Laufzeit beweist sie nicht.
       if (!st.lenOk) {
         const od = orig.duration, vd = vid.duration;
-        if (isFinite(od) && od > 1 && isFinite(vd) && vd > 1 && Math.abs(od - vd) > lenTol(od)) {
+        // (Firefox kennt bei MP4 aus Teilstücken ohne Längenangabe nur, was die Seite schon geladen hat: Es ist dieselbe Adresse wie im
+        // Element der Seite, nur ihre Länge steht dort zu kurz)
+        const cut = GECKO_OWN && !!st.ctl && st.ctl.stats.path === 'fragmentiert' && st.cur === orig.currentSrc && od < vd;
+        if (!cut && isFinite(od) && od > 1 && isFinite(vd) && vd > 1 && Math.abs(od - vd) > lenTol(od)) {
           (st.fbBad || (st.fbBad = [])).push(st.cur);
           if (!st.capFallback && st.idx < st.sources.length) tryNext();
           else useCapture();
@@ -549,7 +552,7 @@
       // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
       // (Facebook/Instagram: Spiegeln bleibt der erste Weg – außer die Seite spielt nachweislich eine einzelne Datei. Die ließe
       // sich gespiegelt nur ansehen, am Original dagegen voll bedienen; Reel-Ende und Countdown gelten dort genauso)
-      const netKind = !NATIVE_NET_START && !GECKO && !origPageDriven(orig), netOrig = netKind && (!META || origFullDrive());
+      const netKind = !NATIVE_NET_START && (!GECKO || GECKO_OWN) && !origPageDriven(orig), netOrig = netKind && (!META || origFullDrive());
       bridgeDrop(netOrig);
       // Die Seite lädt ihr Video selbst noch: Erst mit den ersten Daten steht fest, was sicher geht. Jetzt gespiegelt, bliebe
       // es bis zum Schließen beim Zusehen ohne Bedienung.

@@ -623,7 +623,9 @@
       if (d) {
         items.push({ slot: 'open', label: 'In neuem Tab öffnen', sub: 'nur ansehen, kein Download', fn: () => pageDlOpenTab(d, fileAllowed) });
         // Mit der Anmeldung nur Dateien der eigenen Site (src/090 directDownload); jede andere lädt der Eintrag oben ebenso ohne sie
-        if (ownSite(d) || !bsCan(d)) items.push({ slot: 'here', label: ownSite(d) ? 'Mit deiner Anmeldung speichern' : 'Hier speichern', sub: 'Player bis zum Ende offen lassen',
+        // (Firefox: Dateien genau dieser Herkunft lädt der Browser selbst, wie nach einem Tipp auf einen Link der Seite)
+        if (GECKO_OWN) { if (sameOrigin(d)) items.push({ slot: 'here', label: 'Mit deiner Anmeldung speichern', sub: 'über den Browser', fn: () => browserSave(d, fileAllowed) }); }
+        else if (ownSite(d) || !bsCan(d)) items.push({ slot: 'here', label: ownSite(d) ? 'Mit deiner Anmeldung speichern' : 'Hier speichern', sub: 'Player bis zum Ende offen lassen',
           fn: () => directDownload(d, () => toast('Die Seite sperrt den Download'), fileAllowed) });
       }
       const shareAllowed = link ? pageLinkOutputFor(link, current, orig) : fileAllowed;

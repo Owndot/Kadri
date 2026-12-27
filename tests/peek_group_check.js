@@ -32,8 +32,8 @@ function api(s128, srv) {
     return { status: m ? 206 : 200, type: 'cors', headers: { get: (k) => (m && /range/i.test(k) ? 'bytes ' + m[1] + '-' + (+m[1] + d.length - 1) + '/' + b.length : /length/i.test(k) ? String(d.length) : null) },
       body: { getReader: () => ({ read: async () => { if (i >= d.length) return { done: true }; const x = new Uint8Array(d.subarray(i, i + 50000)); i += 50000; return { done: false, value: x }; }, cancel: async () => {} }) } };
   };
-  const x = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', 'peekStub', S127 + s128 + '\nreturn { HlsPeek, Mp4Peek, PEEK, wmPics, wmDashInit, vp9Key, m4concat, PeekRun, peekConfig, wmPicAt, m4init: typeof m4init === "function" ? m4init : null, m4box, m4moov, m4kids, m4get };')(() => '', f0,
-    (session, url, init) => ({ url, init, session }), { origin: 'https://seite' }, () => null);
+  const x = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', 'peekStub', 'GECKO', S127 + s128 + '\nreturn { HlsPeek, Mp4Peek, PEEK, wmPics, wmDashInit, vp9Key, m4concat, PeekRun, peekConfig, wmPicAt, m4init: typeof m4init === "function" ? m4init : null, m4box, m4moov, m4kids, m4get };')(() => '', f0,
+    (session, url, init) => ({ url, init, session }), { origin: 'https://seite' }, () => null, null, false);
   x.log = log;
   return x;
 }

@@ -43,8 +43,28 @@
         "<all_urls>"
       ],
       "js": [
-        "hls.min.js",
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
         "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "sub.js"
       ],
       "run_at": "document_start",
       "all_frames": true

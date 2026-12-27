@@ -87,6 +87,9 @@
   function ownSite(u) {
     try { const h = new URL(u, location.href).hostname, s = baseDomain(location.hostname); return !!h && !!s && baseDomain(h) === s; } catch (e) { return false; }
   }
+  // Firefox: Der Hintergrund kann dort nicht sicher feststellen, dass ein Auftrag aus dem gerade sichtbaren Dokument kommt, und nimmt darum
+  // keinen mit Anmeldung an. Kadri stellt dort von vornherein nur Aufträge ohne Anmeldung – es gibt keinen zweiten Versuch.
+  const sessionWish = (u) => !GECKO_OWN && ownSite(u);
   function needsResolve(u) {
     if (!u || PLAYLIST_RE.test(u) || META) return false;
     const h = hostOf(u);

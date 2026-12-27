@@ -107,7 +107,7 @@
       };
       try {
         // (Anmeldung/Cookies nur an die eigene Seite – fremde Server ohne)
-        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: !ownSite(u), kadriPurpose: 'attachment-probe',
+        req = x({ method: 'GET', url: u, headers: { Range: 'bytes=0-0', Referer: mediaReferrer(u) }, anonymous: !sessionWish(u), kadriPurpose: 'attachment-probe',
           onreadystatechange: (r) => { if (r && r.readyState >= 2) look(r); },
           onload: (r) => { look(r); fin(''); }, onerror: () => fin(''), ontimeout: () => fin('') });
       } catch (e) { fin(''); }

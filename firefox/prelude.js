@@ -15,6 +15,58 @@
       cache['gm:' + k] = v;
       try { const p = api.storage.local.set({ ['gm:' + k]: v }); if (p && p.catch) p.catch(() => {}); } catch (e) {}
     };
+    // ---------- Abrufe wie die Seite selbst ----------
+    // In Firefox hat fetch eines Erweiterungsskripts Sonderrechte: Es umgeht CORS und schickt mit „same-origin“ auch Cookies an
+    // fremde Server. Kadri will das nicht. content.fetch fragt genau wie die Seite (und wie ein Inhaltsskript in Chrome): fremde
+    // Server nur mit deren Freigabe und nie mit Cookies. Darum läuft jeder Abruf des Skripts darüber – auch die von hls.js. Die Antwort gehört der Seitenumgebung; Bytes kommen als eigene Kopie an, Fehler als eigene Fehler.
+    // Gibt es content.fetch nicht, gibt es gar keinen Abruf – nie den mit Sonderrechten.
+    const KADRI_PAGE = typeof content !== 'undefined' && content && typeof content.fetch === 'function' ? content : null;
+    const ownErr = (e) => { const x = new (e && e.name === 'TypeError' ? TypeError : Error)(String((e && e.message) || e)); if (e && e.name) x.name = String(e.name); return x; };
+    const ownBytes = (b) => { const v = new Uint8Array(b), u = new Uint8Array(v.length); u.set(v); return u; };
+    const pageAnswer = (r) => {
+      const get = async (f) => { try { return await f(); } catch (e) { throw ownErr(e); } };
+      const body = r.body ? {
+        getReader() {
+          const rd = r.body.getReader();
+          return {
+            read: () => get(async () => { const x = await rd.read(); return x.done ? { done: true, value: undefined } : { done: false, value: ownBytes(x.value) }; }),
+            cancel: () => get(async () => { await rd.cancel(); }),
+          };
+        },
+        cancel: () => get(async () => { await r.body.cancel(); }),
+      } : null;
+      return {
+        status: r.status, ok: r.ok, statusText: r.statusText, url: r.url, redirected: r.redirected, type: r.type, headers: r.headers, body,
+        get bodyUsed() { return r.bodyUsed; },
+        clone: () => pageAnswer(r.clone()),
+        text: () => get(async () => String(await r.text())),
+        json: () => get(async () => JSON.parse(await r.text())),
+        blob: () => get(async () => r.blob()),
+        arrayBuffer: () => get(async () => ownBytes(await r.arrayBuffer()).buffer),
+      };
+    };
+    const pageFetch = async (input, init) => {
+      if (!KADRI_PAGE) throw new TypeError('kein Abruf im Seitenkontext');
+      try { return pageAnswer(await KADRI_PAGE.fetch(input, init)); } catch (e) { throw ownErr(e); }
+    };
+    const fetch = pageFetch;   // (window.fetch lässt sich in Firefox nicht ersetzen – hls.js bekommt den Abruf darum ausdrücklich, src/125)
+    // ---------- Oberfläche eingebetteter Videos im Hauptfenster (src/035-fenster-oberflaeche.js) ----------
+    // send: Meldung an den Hintergrund (der prüft streng und leitet nur innerhalb desselben Tabs weiter: aus einem
+    // eingebetteten Fenster nur an das Hauptfenster, vom Hauptfenster nur an genau das gemeldete Dokument).
+    // onMsg: setzt das Skript; nimmt nur Meldungen des Hintergrunds an (nie von Seiten oder anderen Fenstern direkt).
+    const KADRI_FRAMEUI = {
+      send: (m) => api.runtime.sendMessage(Object.assign({}, m, { t: 'kadri-fui' })).catch(() => null),
+      onMsg: null,
+    };
+    try {
+      api.runtime.onMessage.addListener((m, sender, reply) => {
+        if (!m || m.t !== 'kadri-fui-in' || typeof KADRI_FRAMEUI.onMsg !== 'function') return;
+        if (!sender || sender.id !== api.runtime.id || sender.tab) return;   // nur vom Hintergrund der Erweiterung
+        let r = null;
+        try { r = KADRI_FRAMEUI.onMsg(m); } catch (e) { r = null; }
+        reply(r && typeof r === 'object' ? r : null);
+      });
+    } catch (e) {}
     // ---------- Anfragen ----------
     // Binärdaten (ArrayBuffer/Uint8Array) als Base64 schicken – Nachrichten an den Hintergrund können nur Text/JSON
     // (vorher wurde daraus der Text „[object ArrayBuffer]“ – „Über den Browser laden“ kam beim Helfer kaputt an)
@@ -99,10 +151,62 @@
       };
     }
     // ---------- Meldungen des Hintergrunds an das Skript (ohne die Seite) ----------
-    const KADRI_HOOKS = { onSrc: null };
+    // hls.js erst bei Bedarf (der Hintergrund lädt es in dieses Fenster nach) – einmal, alle warten auf dasselbe
+    let hlsP = null;
+    const loadHls = () => {
+      if (typeof Hls !== 'undefined') return Promise.resolve();
+      if (!hlsP) hlsP = api.runtime.sendMessage({ t: 'kadri-hls' }).then((r) => { if (!(r && r.ok) || typeof Hls === 'undefined') throw new Error((r && r.e) || 'hls.js nicht geladen'); }).catch((e) => { hlsP = null; throw e; });
+      return hlsP;
+    };
+    // Medienleser (src/040 bgMedia): ein Bereich (a–b) oder eine kleine ganze Ressource (whole) einer Medienadresse, die das
+    // Dokument selbst nicht lesen darf (keine CORS-Freigabe). Anonym, begrenzt, fester Vertrag im Hintergrund. Ergebnis:
+    // { status, url, redirected, h: Kopfzeilen, bytes } – sonst Fehler mit .code ('timeout', 'network', 'aborted', …).
+    const mediaRange = (o, signal) => new Promise((resolve, reject) => {
+      let port = null, done = false, head = null, size = 0;
+      const chunks = [];
+      const fin = (f, x) => { if (done) return; done = true; if (signal) signal.removeEventListener('abort', cut); try { port && port.disconnect(); } catch (e) {} f(x); };
+      const bad = (code, msg) => fin(reject, Object.assign(new Error(msg || code), { code: code }));
+      const cut = () => bad('aborted', 'abgebrochen');
+      if (signal && signal.aborted) { cut(); return; }
+      if (signal) signal.addEventListener('abort', cut, { once: true });
+      try { port = api.runtime.connect({ name: 'kadri-xhr' }); } catch (e) { bad('protection', 'keine Verbindung'); return; }
+      port.onMessage.addListener((m) => {
+        if (!m || done) return;
+        if (m.t === 'range') head = m;
+        else if (m.t === 'chunk' && head) { const u8 = fromB64(m.b); chunks.push(u8); size += u8.length; }
+        else if (m.t === 'done' && head) {
+          const all = new Uint8Array(size); let at = 0;
+          chunks.forEach((c) => { all.set(c, at); at += c.length; });
+          fin(resolve, { status: head.status, url: head.finalUrl, redirected: !!head.redirected, h: head.h || {}, bytes: all });
+        } else if (m.t === 'error') bad(m.timeout ? 'timeout' : typeof m.code === 'string' ? m.code : 'network', m.msg);
+      });
+      port.onDisconnect.addListener(() => bad('protection', 'getrennt'));
+      try { port.postMessage({ t: 'req', purpose: 'media-range', url: String(o.url || ''), a: o.a, b: o.b, whole: o.whole === true, pin: o.pin === true, noref: o.noref === true }); } catch (e) { bad('protection', 'senden'); }
+    });
+    // Als Datei laden (src/095 browserFile): Der Hintergrund lässt den Browser genau diese Adresse herunterladen, statt sie zu
+    // öffnen → { ok: aufgerufen, taken: der Browser hat den Download übernommen }
+    const asFile = (o) => api.runtime.sendMessage({ t: 'kadri-file', url: String(o.url || ''), name: String(o.name || ''), noref: o.noref === true })
+      .then((r) => ({ ok: !!(r && r.ok), taken: !!(r && r.taken) }), () => ({ ok: false, taken: false }));
+    const KADRI_HOOKS = { onSrc: null, pageFetch: pageFetch, loadHls: loadHls, mediaRange: mediaRange, asFile: asFile, saveState: null,
+      privateTab: (() => { try { return !!(api.extension && api.extension.inIncognitoContext); } catch (e) { return true; } })() };
     try {
       api.runtime.onMessage.addListener((m) => {
         if (m && m.t === 'kadri-src' && typeof KADRI_HOOKS.onSrc === 'function') { try { KADRI_HOOKS.onSrc(m.u, m.k); } catch (e) {} }
+      });
+    } catch (e) {}
+    // Der Browser konnte die Datei nicht laden (src/095 browserFile) und ist zu dieser Seite zurückgekehrt
+    try {
+      api.runtime.onMessage.addListener((m, sender) => {
+        if (m && m.t === 'kadri-file-no' && window.top === window && sender && sender.id === api.runtime.id && typeof KADRI_HOOKS.fileNo === 'function') { try { KADRI_HOOKS.fileNo(typeof m.url === 'string' ? m.url : ''); } catch (e) {} }
+      });
+    } catch (e) {}
+    // Erweiterungsmenü: Stand von „Im Browser speichern“ auf dieser Seite (src/095), Abbrechen. Nachrichten kommen nur aus der Erweiterung.
+    try {
+      api.runtime.onMessage.addListener((m, sender, reply) => {
+        if (!m || m.t !== 'kadri-save' || window.top !== window || !sender || sender.id !== api.runtime.id) return;
+        let r = null;
+        try { r = typeof KADRI_HOOKS.saveState === 'function' ? KADRI_HOOKS.saveState(m.op === 'cancel' ? 'cancel' : '') : null; } catch (e) {}
+        reply(r);
       });
     } catch (e) {}
     // ---------- Menü ----------

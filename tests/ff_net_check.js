@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const file = process.argv[2];
 const src = fs.readFileSync(file, 'utf8');
 const psl = fs.readFileSync(path.join(path.dirname(file), '..', 'vendor', 'psl.js'), 'utf8');
-function load(withWebRequest) {
+function load(withWebRequest, extra) {
   const L = {};
   const on = (k) => ({ addListener: (f) => { L[k] = f; } });
   let onConnect = null;
@@ -18,11 +18,11 @@ function load(withWebRequest) {
     storage: { local: { get: async () => ({}), set: async () => {} } }, action: null, browserAction: { onClicked: { addListener() {} } },
   };
   const fetched = [];
-  const ctx = { browser: api, chrome: api, console, URL, AbortController, setTimeout, clearTimeout, btoa, atob, TextEncoder,
+  const ctx = { browser: api, chrome: api, console, URL, AbortController, crypto: globalThis.crypto, setTimeout, clearTimeout, btoa, atob, TextEncoder,
     fetch: async (u, o) => { fetched.push(u); return { status: 200, statusText: 'OK', url: u, headers: new Map(), text: async () => 'ok' }; } };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
-  vm.runInContext(psl, ctx); vm.runInContext(src, ctx);
+  vm.runInContext(psl, ctx); vm.runInContext(src, ctx); if (extra) vm.runInContext(extra, ctx);
   const ask = (from, m) => new Promise((res) => {
     const msgs = [];
     const port = { name: 'kadri-xhr', sender: { url: from }, postMessage: (x) => { msgs.push(x); if (x.t === 'done' || x.t === 'error') res(msgs); },
@@ -41,6 +41,7 @@ const own = (requestId, url) => ({ requestId, tabId: -1, originUrl: 'moz-extensi
 const H = (names) => names.map((name) => ({ name, value: 'x' }));
 (async () => {
   const { L, ask, ctx } = load(true);
+  let msgs;
   let id = 1;
   // einzelne Anfragen (jeweils erste Adresse)
   for (const [u, want] of [['https://example.com/a.vtt', false], ['http://192.168.1.1/', true], ['http://127.0.0.1:47811/x', true], ['http://127.0.0.1:47899/p1/ch/hs', true], ['https://rebind.example/x', true], ['http://user@10.0.0.1/', true]]) {
@@ -84,9 +85,45 @@ const H = (names) => names.map((name) => ({ name, value: 'x' }));
   h = L.hdr(Object.assign(own(rid, 'https://bob.eu.org/c'), { requestHeaders: H(['Cookie']) }));
   say(h.requestHeaders && h.requestHeaders.length === 0, 'eu.org: alice → bob gilt als andere Seite', h);
   L.done({ requestId: rid });
+  // Medienleser: jede Anfrage trägt ihre Kennung; der Wächter entfernt sie auf jedem Schritt und wendet den Vertrag dieser Anfrage an
+  const bind = vm.runInContext('bind', ctx), contracts = vm.runInContext('contracts', ctx);
+  const K = (k, more) => [{ name: 'X-Kadri-Bind', value: k }].concat(H(['Cookie', 'Cookie2', 'Authorization', 'Proxy-Authorization', 'Origin', 'Referer', 'Range'].concat(more || [])));
+  const kv = (x) => (x.requestHeaders || []).map((y) => y.name + (y.name === 'Referer' ? '=' + y.value : '')).join();
+  const k = bind({ origin: 'https://media.example', ref: 'https://www.site.example/', https: true });
+  say(/^[0-9a-f]{32}$/.test(k), 'Bindung: Kennung ist zufällig, 32 Hexzeichen', k);
+  rid = id++;
+  await L.req(own(rid, 'https://media.example/a.mp4'));
+  h = L.hdr(Object.assign(own(rid, 'https://media.example/a.mp4'), { requestHeaders: K(k) }));
+  say(kv(h) === 'Range,Referer=https://www.site.example/', 'Bindung, erste Adresse: keine Anmeldung, keine Herkunft, keine Kennung; Referer nur die Herkunft der Seite', h);
+  h = L.hdr(Object.assign(own(rid, 'https://edge.example/a.mp4'), { requestHeaders: K(k) }));
+  say(kv(h) === 'Range', 'Bindung, Umleitung zu einem anderen Server: auch kein Referer mehr', h);
+  h = L.hdr(Object.assign(own(rid, 'http://media.example/a.mp4'), { requestHeaders: K(k) }));
+  say(h.cancel === true, 'Bindung, Umleitung von https zu http: gesperrt', h);
+  h = L.hdr(Object.assign(own(id++, 'https://media.example/a.mp4'), { requestHeaders: K('0'.repeat(32)) }));
+  say(h.cancel === true, 'unbekannte Kennung: Anfrage geht nicht hinaus', h);
+  contracts.delete(k);
+  h = L.hdr(Object.assign(own(rid, 'https://media.example/a.mp4'), { requestHeaders: K(k) }));
+  say(h.cancel === true, 'beendeter Auftrag: seine Kennung gilt nicht mehr', h);
+  // Testpaket mit Kadri Helper (firefox-helfer/background-kanal.js): genau eine Ausnahme mehr, wie Regel 40 in Chrome
+  const kanal = load(true, fs.readFileSync(path.join(path.dirname(file), '..', 'firefox-helfer', 'background-kanal.js'), 'utf8'));
+  const post = (url, o) => Object.assign(own(id++, url), { method: 'POST', type: 'xmlhttprequest' }, o || {}), C = 'http://127.0.0.1:47899/p1/';
+  say((await kanal.ctx.KadriChannel.networkPrecondition()) === true, 'Kanal: Wächter steht');
+  for (const x of ['pair/m0', 'pair/m2', 'ch/hs', 'ch/rec']) { r = await kanal.L.req(post(C + x)); say(!(r && r.cancel), 'Kanal: POST /p1/' + x + ' erlaubt', r); }
+  for (const [n, q] of [['GET', post(C + 'ch/hs', { method: 'GET' })], ['anderer Pfad', post(C + 'x')], ['Pfad mit Zusatz', post(C + 'ch/hs?x=1')], ['pair/m1', post(C + 'pair/m1')], ['alter Port 47811', post('http://127.0.0.1:47811/p1/ch/hs')],
+    ['localhost', post('http://localhost:47899/p1/ch/hs')], ['[::1]', post('http://[::1]:47899/p1/ch/hs')], ['mit Zugangsdaten', post('http://u@127.0.0.1:47899/p1/ch/hs')], ['Router', post('http://192.168.1.1/p1/ch/hs')]]) {
+    r = await kanal.L.req(q); say(r && r.cancel === true, 'Kanal: ' + n + ' gesperrt', r);
+  }
+  rid = id++;
+  await kanal.L.req(Object.assign(own(rid, 'https://evil.example/r'), { method: 'POST', type: 'xmlhttprequest' }));
+  r = await kanal.L.req(Object.assign(own(rid, C + 'ch/hs'), { method: 'POST', type: 'xmlhttprequest' }));
+  say(r && r.cancel === true, 'Kanal: Umleitung dorthin gesperrt', r);
+  msgs = await kanal.ask('https://www.example.com/', { url: C + 'ch/hs', method: 'POST' });
+  say(!kanal.fetched.length && msgs.some((x) => x.t === 'error'), 'Kanal: über den allgemeinen Abrufweg der Seite weiter unerreichbar', msgs);
+  const zu = load(false, fs.readFileSync(path.join(path.dirname(file), '..', 'firefox-helfer', 'background-kanal.js'), 'utf8'));
+  say((await zu.ctx.KadriChannel.networkPrecondition()) === false, 'Kanal: ohne Wächter geht nichts zur App');
   // ohne webRequest (Schutz nicht aktiv): keine Anfragen hinaus, auch nicht zum alten Helfer-Port
   const off = load(false);
-  let msgs = await off.ask('https://www.example.com/', { url: 'https://www.example.com/a.vtt' });
+  msgs = await off.ask('https://www.example.com/', { url: 'https://www.example.com/a.vtt' });
   say(!off.fetched.length && msgs.some((x) => x.t === 'error' && /Schutzregeln/.test(x.msg)), 'Schutz nicht aktiv: Anfrage wird nicht gestellt', msgs);
   msgs = await off.ask('https://www.example.com/', { url: 'http://127.0.0.1:47811/version' });
   say(!off.fetched.length && msgs.some((x) => x.t === 'error'), '… alter Helfer-Port ebenfalls nicht', msgs);

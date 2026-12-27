@@ -1,4 +1,4 @@
-// Kadri – Helfer-Kanal im Hintergrund (Service Worker) der Chrome-/Vivaldi-Fassung.
+// Kadri – Helfer-Kanal im Hintergrund der Chrome-/Vivaldi-Fassung (Service Worker) und des Firefox-Testpakets (firefox-helfer/).
 //
 //  - Lädt den geprüften WASM-Kern (wasm_bindgen, no-modules) aus der Erweiterung selbst.
 //  - Netzwerk: nur über Kadris Schutzregeln (NS.networkPrecondition = netGuard in background.js). Dort gibt Regel 40
@@ -23,7 +23,7 @@
 (function (root) {
   'use strict';
   const NS = root.KadriChannel;
-  const api = root.chrome;
+  const api = root.browser || root.chrome;   // Firefox: nur browser.* antwortet mit Zusagen (Promises)
   const PORT = 47899;
 
   // Der no-modules-Glue legt `let wasm_bindgen` als globale lexikalische Bindung an – sie ist KEINE Eigenschaft von self.

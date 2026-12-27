@@ -120,7 +120,7 @@
         hp.on(Hls.Events.LEVEL_LOADED, (ev, d) => { if (activePreview() && !pvs.full) { if (!hlsPeekable(d.details)) hlsFull(); else if (prev.classList.contains('on') && pvs.lastWant >= 0) prevShow(pvs.p, pvs.lastWant); } });
         hp.on(Hls.Events.ERROR, (ev, d) => { if (activePreview() && d && d.fatal) unavailable(); });
         hp.loadSource(u);
-        if (!PeekView.can() || FF_MOBILE || pk.no) hlsFull();
+        if (!PeekView.can() || pk.no) hlsFull();
       } else {
         if (!prevDirectOk(u)) {
           prevReset(); pvs.key = key; prev.classList.add('noimg');
@@ -156,8 +156,12 @@
       try { const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; g.drawImage(v, 0, 0, d[0], d[1]); } catch (e) { return null; }
       const k = Math.round(tt / bucketFor());
       thumbs.delete(k); thumbs.set(k, { c: c, t: tt });
-      // Höchstens THUMB.bytes Bilder (je Bild Breite × Höhe × 4 Byte). Zu viele: das Bild mit den nächsten Nachbarn entfällt (die ganze Länge bleibt abgedeckt), nicht das älteste
-      thumbMost = Math.max(64, Math.min(200, Math.floor(THUMB.bytes / (d[0] * d[1] * 4))));
+      thumbsThin(k, Math.max(64, Math.min(200, Math.floor(THUMB.bytes / (d[0] * d[1] * 4)))));
+      return c;
+    }
+    // Höchstens THUMB.bytes Bilder (je Bild Breite × Höhe × 4 Byte). Zu viele: das Bild mit den nächsten Nachbarn entfällt (die ganze Länge bleibt abgedeckt), nicht das älteste
+    function thumbsThin(k, most) {
+      thumbMost = most;
       while (thumbs.size > thumbMost) {
         const L = Array.from(thumbs.keys()).sort((a, b) => a - b);
         let worst = 1, gap = Infinity;
@@ -165,7 +169,39 @@
         thumbs.delete(L[worst]);
       }
       prev.dataset.n = String(thumbs.size);   // (für Diagnose/Tests: so viele Bilder gemerkt)
-      return c;
+    }
+    // Firefox auf dem Handy kann Videobilder nicht kopieren. Dort merkt Kadri sich die geladenen Einzelbilder selbst (ihre Bytes) und
+    // zeigt sie unmittelbar im Anzeige-Element des Kastens (src/128 PeekView), immer eins nach dem anderen und nur das neueste am Finger.
+    const lp = { want: null, busy: false };
+    function keepPic(it, t) {
+      const k = Math.round(t / bucketFor());
+      thumbs.delete(k); thumbs.set(k, { c: it, t: t });
+      let n = 0;
+      thumbs.forEach((x) => { n += x.c.size || 3e4; });
+      thumbsThin(k, clamp(Math.floor(THUMB.bytes * thumbs.size / n), 24, 200));
+    }
+    async function livePic() {
+      if (lp.busy) return;
+      lp.busy = true;
+      try {
+        while (vp === st && lp.want && !pk.no && prev.classList.contains('on') && !document.hidden) {
+          const x = lp.want;
+          lp.want = null;
+          if (!better(x.t)) continue;
+          if (!pk.view || pk.view.dead) {
+            if (pk.view) { viewClose(); if (++pk.views > 3) { peekFail(); return; } }
+            viewOpen();
+          }
+          clearTimeout(pk.tm);
+          const view = pk.view, ok = await view.show(x.it);
+          if (vp !== st || pk.view !== view) continue;
+          if (!ok) { if (!x.again && !lp.want) { x.again = true; lp.want = x; } continue; }
+          const z = own() && sizeOf(vid), f = sizeOf(pk.v);
+          if (pk.small && pk.of === pk.small && z && f && Math.abs(f[0] / f[1] / (z[0] / z[1]) - 1) > 0.05) { peekFail(); return; }   // andere Form: anderes Video
+          prev.classList.remove('noimg'); prev.classList.add('live'); prev.dataset.box = '1';
+          painted(x.t, true);
+        }
+      } finally { lp.busy = false; }
     }
     // Beim Anschauen nebenbei Bilder merken (je Fach eins, höchstens jede Sekunde): Gesehenes erscheint beim Spulen sofort
     let mainSnapAt = 0, thumbRevision = -1, thumbMost = 180, thumbFor = '';
@@ -189,7 +225,8 @@
     }
     const mainSnap = () => {
       const m = st.mode === 'own' ? vid : orig, own = m === vid;
-      if (FF_MOBILE || calmFor(m) < CALM || prev.classList.contains('on') || document.hidden) return;
+      if (FF_MOBILE) { if (!own) pageFrames(); return; }   // (nichts zu kopieren, aber anderes Video = gemerkte Bilder weg)
+      if (calmFor(m) < CALM || prev.classList.contains('on') || document.hidden) return;
       if (own ? st.ctl && !currentFrames() : !pageFrames()) return;
       const revision = st.sourceRevision, mode = st.mode;
       const now = Date.now();
@@ -223,11 +260,15 @@
       return Math.abs(t - pvs.lastWant) < Math.abs(pvs.shownT - pvs.lastWant);
     }
     function paint(c, t) {
+      if (FF_MOBILE) { if (c) { lp.want = { it: c, t: t }; livePic(); } return; }
       if (!pvcx || !c) return;
-      pvs.shownT = t;
       const form = pvc.width !== c.width || pvc.height !== c.height;
       if (form) { pvc.width = c.width; pvc.height = c.height; }
       try { pvcx.drawImage(c, 0, 0); } catch (e) { return; }
+      painted(t, form);
+    }
+    function painted(t, form) {
+      pvs.shownT = t;
       prev.dataset.t = String(Math.round(t * 10) / 10);
       prev.classList.add('img');
       st.prevWhy = pk.src instanceof DashPeek ? 'Bilder aus einer kleinen Stufe des Streams (gespiegelt, Bildvergleich passt)' : st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
@@ -241,8 +282,8 @@
     // Minute 20 nicht. Dann steht das graue Ladefeld da (data-box ohne „img“, src/120), bis ein passendes Bild kommt.
     const nearSpan = () => { const d = M().duration; return Math.max(10, isFinite(d) ? d / 120 : 0); };
     function staleCheck() {
-      const c = prev.classList, off = pvs.shownT == null || pvs.lastWant < 0 || pvs.shownT === pvs.keyT ? 0 : Math.abs(pvs.shownT - pvs.lastWant);
-      if (off > nearSpan() && !c.contains('live')) c.remove('img');
+      const c = prev.classList, off = pvs.shownT == null || pvs.lastWant < 0 || pvs.keyT != null && Math.abs(pvs.shownT - pvs.lastWant) <= Math.abs(pvs.keyT - pvs.lastWant) + 0.001 ? 0 : Math.abs(pvs.shownT - pvs.lastWant);
+      if (off > nearSpan()) c.remove('img');
       // Solange der Finger zieht, bleibt ein Bild aus unmittelbarer Nähe hell (sonst flackert es bei jedem Schritt); liegt er, zeigt das
       // Abdunkeln, dass das genaue Bild noch kommt
       const moving = performance.now() - pk.moved < 90;
@@ -253,7 +294,7 @@
       if (key) return false;
       if (st.mode !== 'own') return !(pk.side && !pk.side.listed);
       const c = st.ctl;
-      return !!peek || FF_MOBILE || !PeekView.can() || !!c && (c.dead || !!(c.sb && c.final && !c.peek) || !!(pk.src && pk.src.dead) && pk.of === c);
+      return !!peek || !PeekView.can() || !!c && (c.dead || !!(c.sb && c.final && !c.peek) || !!(pk.src && pk.src.dead) && pk.of === c);
     }
     function boxOff() { if (prev.classList.contains('img')) return; prev.dataset.box = ''; prev.classList.add('noimg'); prevPlace(); }   // aufgegeben: nur die Zeit
     // ----- Einzelbilder (src/128): Fingerstelle zuerst, dann das Raster -----
@@ -270,8 +311,15 @@
       if (pk.code) pk.code.close();
       pk.code = null;
       if (pk.view) pk.view.close();
-      if (pk.v) pk.v.remove();
+      if (pk.v) { pk.v.remove(); if (FF_MOBILE) { pvs.shownT = null; prev.classList.remove('img', 'live'); } }
       pk.v = pk.view = null;
+    }
+    function viewOpen() {
+      pk.v = document.createElement('video');
+      pk.v.className = 'vpv'; pk.v.muted = true; pk.v.preload = 'auto'; pk.v.disablePictureInPicture = true;
+      pk.v.setAttribute('playsinline', '');
+      if (FF_MOBILE) pv.after(pk.v); else pvBox.prepend(pk.v);   // (dort ist es selbst zu sehen: über dem leeren Vorschau-Video)
+      pk.view = new PeekView(pk.v);
     }
     function peekDrop() {   // andere Quelle: nichts Laufendes gilt mehr (gemerkte Bilder bleiben – sie gehören zum Video)
       pk.jobs.forEach((j) => j.r.halt());
@@ -287,8 +335,8 @@
       if (pk.small) pk.small.close();
     });
     // Stream: Stückliste der kleinsten Stufe (Vorschau-Instanz) – bis sie da ist, die der laufenden Stufe des Films
-    const hlsPeekable = (d) => !pk.no && !FF_MOBILE && PeekView.can() && HlsPeek.can(d);
-    const hlsOld = () => pvs.full || FF_MOBILE || !PeekView.can() || pk.no;   // Ersatzweg: hls.js spielt die Vorschau selbst
+    const hlsPeekable = (d) => !pk.no && PeekView.can() && HlsPeek.can(d);
+    const hlsOld = () => pvs.full || !PeekView.can() || pk.no;   // Ersatzweg: hls.js spielt die Vorschau selbst
     function hlsList(low) {
       if (pk.no) return null;
       const L = (st.hls && st.hls.levels) || [], P = (pvs.hls && pvs.hls.levels) || [];
@@ -332,7 +380,7 @@
     }
     let sideAt = 0;
     function sideOpen() {
-      if (st.mode === 'own' || !mp4cSupported() || FF_MOBILE || netInfo().save || Date.now() - sideAt < 1500) return;
+      if (st.mode === 'own' || !mp4cSupported() || netInfo().save || Date.now() - sideAt < 1500) return;
       sideAt = Date.now();
       const p = playingAsset(orig), src = srcOf(orig), id = (p ? p.asset : '') + '|' + src;
       if (pk.side && !pk.side.dead && pk.sideFor === id) return;
@@ -424,7 +472,7 @@
       return s && !s.dead && s.listed && pk.smallFor === st.cur + '|' + st.sourceRevision && Mp4Peek.can(s) ? s : null;
     }
     function peekOf() {
-      if (FF_MOBILE || !PeekView.can()) return null;
+      if (!PeekView.can()) return null;
       let of = null;
       if (st.mode === 'own') {
         if (st.ctl) {
@@ -551,6 +599,13 @@
           const on = prev.classList.contains('on'), src = pk.src;
           if (on) pk.ready.sort((a, b) => Math.abs(a.k.t - pvs.lastWant) - Math.abs(b.k.t - pvs.lastWant));
           const x = pk.ready.shift();
+          if (FF_MOBILE) {
+            if (st.ctl && own() && !currentFrames()) return;
+            const t = keyTime(x.k);
+            keepPic(x.it, t); st.prevStat.el++;
+            if (on && better(t)) paint(x.it, t);
+            continue;
+          }
           // Schneller Weg: direkt dekodieren. Geht das nicht oder hat das Bild eine andere Form als der Film, nimmt dieselben Bytes das Element
           if (pk.codeBad < 2 && pk.codeOff !== src && PeekCode.can(x.it)) {
             clearTimeout(pk.tm); pk.now = x.k.id;
@@ -566,11 +621,7 @@
           }
           if (!pk.view || pk.view.dead) {
             if (pk.view) { viewClose(); if (++pk.views > 3) { peekFail(); return; } }
-            pk.v = document.createElement('video');
-            pk.v.className = 'vpv'; pk.v.muted = true; pk.v.preload = 'auto'; pk.v.disablePictureInPicture = true;
-            pk.v.setAttribute('playsinline', '');
-            pvBox.prepend(pk.v);
-            pk.view = new PeekView(pk.v);
+            viewOpen();
           }
           clearTimeout(pk.tm); pk.now = x.k.id;
           const view = pk.view, ok = await view.show(x.it);
@@ -762,7 +813,7 @@
     function fineFeed() {
       clearTimeout(fine.tm);
       const src = pk.src;
-      if (vp !== st || !scr.on || !scr.z || scr.mode === 'cancel' || !src || src.dead || !src.group || fine.off === src || !PeekRun.can() || pk.codeBad >= 2 || document.hidden) return;
+      if (vp !== st || !scr.on || !scr.z || scr.mode === 'cancel' || !src || src.dead || !src.group || fine.off === src || FF_MOBILE || !PeekRun.can() || pk.codeBad >= 2 || document.hidden) return;
       if (fine.src !== src) { fineHalt(); fine.src = src; fine.done.clear(); fine.miss = 0; }   // (Bilder derselben Aufnahme aus anderer Quelle gelten weiter)
       const t = pvs.lastWant, j = fine.job;
       if (j) {   // Finger ist weit weg von dem, was gerade lädt? Dann hat seine Stelle Vorrang
@@ -1116,7 +1167,7 @@
     function prevForm() {
       const c = prev.classList;
       if (c.contains('img') && !c.contains('live')) return [pvc.width, pvc.height];
-      return c.contains('live') && sizeOf(pv) || sizeOf(shownPic()) || sizeOf(PIC()) || sizeOf(orig) || sizeOf(pv);
+      return c.contains('live') && (sizeOf(pk.v) || sizeOf(pv)) || sizeOf(shownPic()) || sizeOf(PIC()) || sizeOf(orig) || sizeOf(pv);
     }
     // Größe und Platz der Vorschau über der Fingerstelle
     function prevPlace() {
