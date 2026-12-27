@@ -143,7 +143,7 @@
         const kind = (e && e.kind) || 'error';
         const reason = e && typeof e.reason === 'string' && /^[a-z0-9_]{1,40}$/.test(e.reason) ? e.reason : '';
         const diag = kind !== 'plan' ? null : m.op === 'hlsplan' ? NS.planDiagnostic(e.diag) : m.op === 'dashplan' ? NS.dashPlanDiagnostic(e.diag) : null;
-        reply({ ok: false, error: Object.assign({ kind, message: reason ? NS.downloadReasonText(reason) : NS.downloadErrorText(kind) }, reason ? { reason } : {}, diag ? { diag } : {}, m.op === 'dashplan' && e && DASH_VIA.includes(e.via) ? { via: e.via } : {}) });
+        reply({ ok: false, error: Object.assign({ kind, message: reason ? NS.downloadReasonText(reason, m.op === 'hlsplan' ? diag : undefined) : NS.downloadErrorText(kind) }, reason ? { reason } : {}, diag ? { diag } : {}, m.op === 'dashplan' && e && DASH_VIA.includes(e.via) ? { via: e.via } : {}) });
       });
       return true;
     }

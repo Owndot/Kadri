@@ -139,7 +139,7 @@
       const yn = (b) => (b ? 'ja' : 'nein');
       L.push('Helfer-Fähigkeiten: ' + (!hc ? 'noch nicht abgefragt (⬇ antippen fragt ab)'
         : (!hc.reachable ? 'nicht erreichbar' + (hc.error ? ' (' + hc.error + ')' : '') : !hc.supported ? 'keine direkten Downloads'
-          : 'MP4 ja · HLS ' + yn(hc.hls) + ' · DASH ' + yn(hc.dash) + (hc.dash ? ' (WebM VP9/Opus ' + yn(hc.dashWebm) + ' · Manifest von Kadri ' + yn(hc.dashMpd) + ')' : '') + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
+          : 'MP4 ja · HLS ' + yn(hc.hls) + (hc.hls && hc.hlsVideo ? ' (' + hc.hlsVideo.map((x) => ({ avc: 'H.264', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9' })[x]).filter(Boolean).join(', ') + ')' : '') + ' · DASH ' + yn(hc.dash) + (hc.dash ? ' (WebM VP9/Opus ' + yn(hc.dashWebm) + ' · Manifest von Kadri ' + yn(hc.dashMpd) + ')' : '') + ' · weitere Versuche nach Abweisung ' + yn(hc.forms) + (hc.forms > 1 ? ' (mit Android-Netzschicht)' : '')) + ' · abgefragt vor ' + Math.max(0, Math.round((Date.now() - hc.at) / 1000)) + ' s'));
       let o = null;
       try { o = pageDlOptions(v, caps); } catch (e) {}
       let snap = [];
@@ -530,7 +530,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.59',
+      'Video-Assistent 19.60',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

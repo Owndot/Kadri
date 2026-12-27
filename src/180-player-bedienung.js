@@ -419,9 +419,10 @@
         if (p.job && hdlActive(p.job)) { st.hdl.url = sel.url; hdlSet(p.job, true); toast(tr('Läuft schon') + ': ' + hdlText(p.job)); return; }
         const resume = p.job && p.job.state === 'interrupted' ? p.job : null;
         const dur = p.duration > 0 ? fmtTime(p.duration) + ' · ' : '';
-        const items = p.options.slice(0, 12).map((x) => ({
+        const fmt = hlsFormatOf(p.options);
+        const items = p.options.slice(0, 24).map((x) => ({
           label: (resume ? tr('Fortsetzen') + ': ' : '') + hlsOptLabel(x),
-          sub: dur + (x.bandwidth ? Math.round(x.bandwidth / 1000) + ' kbit/s · ' : '') +
+          sub: dur + (fmt(x) ? fmt(x) + ' · ' : '') + (x.bandwidth ? Math.round(x.bandwidth / 1000) + ' kbit/s · ' : '') +
             tr(o.identity === 'played' ? 'diese Wiedergabe' : 'laut Seite, Länge/Inhalt ungeprüft') + (x.codecs === 'ok' ? '' : ' · ' + tr('Format wird beim Laden geprüft')),
           fn: () => hlsGo(sel.url, p.planId, x, resume, o) }));
         openMenu(resume ? 'Stream fortsetzen' : 'Stream speichern', items);

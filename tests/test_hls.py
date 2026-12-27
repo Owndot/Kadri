@@ -153,7 +153,7 @@ with sync_playwright() as p:
     items = wait_menu(pg, lambda it: any(l == ITEM for l, _ in it), 20)
     check('VP9-Stream: Eintrag angeboten (Format prüft erst der Helfer)', any(l == ITEM for l, _ in items), items)
     pick(pg, ITEM)
-    check('… Helfer lehnt beim Plan ab: „Kein unterstütztes Format (H.264/AAC)“', wait_toast(pg, 'Kein unterstütztes Format', 15), toasts(pg))
+    check('… Helfer lehnt beim Plan ab: klarer Grund mit dem Format', wait_toast(pg, 'Dieses Handy spielt VP9 und Opus-Ton nicht ab', 15), toasts(pg))
     check('… keine Datei, keine Segmente geladen', len(files(helper)) == before and not any(x['path'].endswith('.m4s') for x in helper_hits()[len(hh):]))
     check('keine Seitenfehler', not errs, errs)
     ctx.close()

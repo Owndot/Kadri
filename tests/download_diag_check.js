@@ -125,6 +125,30 @@ const flush = async () => { for (let i = 0; i < 6; i++) await new Promise((r) =>
       /A ohne Cookies\/Referer HTTP 403/.test(text) && /C mit Browsersitzung nicht ausgeführt \(nicht bestätigt\)/.test(text));
     else check('HLS ' + phase + ': failed resource unknown, no substitute probe', h.probes.length === 0 && !/Browser-Vergleich/.test(text));
   }
+  // Kein übernehmbares Format: die Formate der Liste stehen in der anonymen Diagnose, sonst nichts
+  for (const [formats, shown] of [['hevc+ec3,dolby_vision+ac3,none', 'Formate der Liste: hevc+ec3, dolby_vision+ac3, none'], ['av1+mp4a_x,other+aac+text', 'Formate der Liste: av1+mp4a_x, other+aac+text'],
+    ['https://private.invalid/SECRET', ''], ['hevc,PRIVATE', ''], ['hevc PRIVATE', ''], [['hevc'], ''], [undefined, '']]) {
+    const h = setup('hls');
+    h.ctx.reply = () => ({ ok: false, error: { kind: 'plan', reason: 'no_supported_variant', diag: { v: 1, phase: 'source_options', playlists: 1, formats } } });
+    await h.api.pageDlPlan(h.opt);
+    const text = h.ctx.scrub(h.api.hdlDiagText(h.api.diags[0]));
+    check('Formate in der anonymen Diagnose: ' + JSON.stringify(formats), (shown ? text.includes(shown) : !text.includes('Formate der Liste')) && text.includes('Planungsschritt source_options') && !/private|PRIVATE|SECRET/.test(text));
+  }
+  // Auswahl: das Bildformat steht dabei, sobald eine Qualität nicht H.264 ist; auch lange Listen bleiben vollständig
+  {
+    const h = setup('hls'), menus = [], q = [2160, 1440, 1080, 720, 480, 360, 240, 144];
+    h.ctx.pageDlMenu = (title, items) => menus.push(items);
+    const list = (f) => f.flatMap((video) => q.map((height, i) => ({ id: video + i, height, bandwidth: 1000000, audio: 'muxed', codecs: 'ok', video })));
+    h.ctx.reply = () => ({ ok: true, value: { planId: 'p', options: list(['avc', 'hevc']) } });
+    await h.api.pageDlPlan(h.opt);
+    check('HLS-Auswahl: 16 Einträge vollständig, mit H.264 und HEVC', menus[0].length === 16 && /2160p/.test(menus[0][8].label) && /HEVC/.test(menus[0][8].sub) && /H\.264/.test(menus[0][0].sub));
+    h.ctx.reply = () => ({ ok: true, value: { planId: 'p', options: list(['avc']) } });
+    await h.api.pageDlPlan(h.opt);
+    check('HLS-Auswahl: nur H.264 → ohne Formatangabe wie bisher', menus[1].length === 8 && !/H\.264|HEVC/.test(menus[1][0].sub));
+    h.ctx.reply = () => ({ ok: true, value: { planId: 'p', options: [{ id: 'x', height: 0, bandwidth: 0, audio: 'muxed', codecs: 'unknown', video: '' }] } });
+    await h.api.pageDlPlan(h.opt);
+    check('HLS-Auswahl: ohne Angabe wie bisher', /Format wird beim Laden geprüft/.test(menus[2][0].sub) && !/HEVC|H\.264/.test(menus[2][0].sub));
+  }
   for (const diag of [{ v: 1, phase: 'https://private.invalid/SECRET', playlists: 0 },
     { v: 1, phase: 'source_fetch', playlists: 4 }, { v: 1, phase: 'source_fetch', playlists: '0' },
     { v: 2, phase: 'source_fetch', playlists: 0 }]) {

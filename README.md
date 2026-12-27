@@ -35,6 +35,7 @@ oder den alten Ordner ersetzen. Kadri aktualisiert sich nie von selbst.
 - **Mehr Seiten:** Kadri erkennt Streams auch dann, wenn ihre Adresse nicht danach aussieht oder die Seite sie im
   Hintergrund lädt.
 - **Download und Teilen:** Download über YTDLnis oder das Teilen-Menü, Speichern im Browser.
+  - HLS-Streams speichert Kadri Helper ab App 1.0.26 auch in HEVC, AV1 und VP9 (oft bei 4K), wenn das Handy das Format abspielt. Streams nur mit Dolby-Ton gehen nicht.
 - **Manuell kopieren** kannst du einen Link oder die anonyme Diagnose, wenn der Browser die Zwischenablage
   sperrt und Kadri den Text markiert anzeigt. Die Markierung lange drücken und „Kopieren“ wählen
   oder Strg+C drücken. Ein Link kann persönliche Angaben enthalten.

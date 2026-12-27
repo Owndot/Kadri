@@ -84,7 +84,7 @@ function world(hooks) {
       const j = helper.jobs.get(m.id);
       return j ? Object.assign({ ok: true, id: m.id, reason: '' }, j) : { ok: true, id: m.id, state: 'unknown' };
     },
-    async status() { return helper.hlsCaps ? { ok: true, v: 3, hls: Object.assign({ v: 1, profiles: ['ts-avc-aac'], opus: false }, helper.ctxCaps ? { ctx: 1 } : {}) } : { ok: true, v: 3 }; },
+    async status() { return helper.hlsCaps ? { ok: true, v: 3, hls: Object.assign({ v: 1, profiles: ['ts-avc-aac'], opus: false }, helper.ctxCaps ? { ctx: 1 } : {}), ...(helper.hlsv ? { hlsv: helper.hlsv } : {}) } : { ok: true, v: 3 }; },
   };
   const storage = { get: async () => mem.jobs && JSON.parse(JSON.stringify(mem.jobs)), set: async (v) => { mem.jobs = JSON.parse(JSON.stringify(v)); mem.writes.push(JSON.stringify(v)); } };
   const digest = async (u) => crypto.createHash('sha256').update('salt\n' + u).digest('hex');
@@ -112,6 +112,22 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
       const error = await rejectWith(old.dl.hlsPlan(URL1, BIND));
       check('Old/malformed plan diagnostic omitted, existing failure retained', error?.reason === 'http_404' && !error.diag);
     }
+    // Kein übernehmbares Format (App ab 1.0.26): Formate nur aus festen Wörtern; daraus der Text für den Nutzer
+    const planDiag = async (formats, extra) => (await rejectWith(world({ hlsplan: () => ({ ok: false, reason: 'no_supported_variant',
+      diag: Object.assign({ v: 1, phase: 'source_options', playlists: 1 }, formats === undefined ? {} : { formats }, extra) }) }).dl.hlsPlan(URL1, BIND)));
+    const fine = await planDiag('hevc+ec3,none,dolby_vision+ac3', { url: URL1 });
+    check('Formate der Liste: feste Wörter kommen an, sonst nichts', JSON.stringify(fine.diag) === '{"v":1,"phase":"source_options","playlists":1,"formats":"hevc+ec3,none,dolby_vision+ac3"}', JSON.stringify(fine.diag));
+    for (const bad of [URL1, 'hevc PRIVATE', 'hevc,PRIVATE', 'hevc,', '', 'constructor', '__proto__', 'hevc+aac+aac+aac+aac', new Array(7).fill('avc').join(','), 'x'.repeat(161), 7, ['hevc'], { length: 1 }]) {
+      const e3 = await planDiag(bad);
+      check('Formate der Liste: Ungültiges weggelassen, Rest bleibt (' + JSON.stringify(bad).slice(0, 24) + ')', e3.reason === 'no_supported_variant' && JSON.stringify(e3.diag) === '{"v":1,"phase":"source_options","playlists":1}', JSON.stringify(e3.diag));
+    }
+    const says = (formats) => NS.downloadReasonText('no_supported_variant', NS.planDiagnostic({ v: 1, phase: 'source_options', playlists: 1, formats }));
+    for (const [formats, text] of [[undefined, /neuere Version von Kadri Helper – bitte die App aktualisieren/], ['hevc+aac,av1+aac', /^Dieses Handy spielt HEVC nicht ab/],
+      ['vp9+opus', /^Dieses Handy spielt VP9 und Opus-Ton nicht ab/], ['hevc+ec3,avc+ac3', /^Diesen Stream gibt es nur mit Dolby-Ton – nicht speicherbar$/],
+      ['dolby_vision+ec3', /nur mit Dolby Vision oder Dolby-Ton/], ['avc+aac', /^Kein Format dabei/]])
+      check('Text zu ' + formats, text.test(says(formats)), says(formats));
+    check('Text ohne Zusatzangabe (Auftrag statt Plan) und bei anderen Gründen unverändert', NS.downloadReasonText('no_supported_variant') === 'Kein Format dabei, das Kadri Helper speichern kann' &&
+      NS.downloadReasonText('live', NS.planDiagnostic({ v: 1, phase: 'source_parse', playlists: 1, formats: 'hevc' })) === NS.downloadReasonText('live'));
     // Actual service response boundary, with the existing download manager and a synthetic channel.
     let receive;
     const serviceNS = Object.assign({}, NS, { createDownloads: () => w.dl, createTransport: () => ({}),
@@ -211,6 +227,21 @@ const rejectWith = async (p) => { try { await p; return null; } catch (e) { retu
     const w = world({ hlsplan: () => ({ ok: false, reason: 'encrypted' }) });
     const e = await rejectWith(w.dl.hlsPlan(URL1, BIND));
     check('Plan abgelehnt: Grund weitergegeben', e && e.kind === 'plan' && e.reason === 'encrypted' && NS.downloadReasonText('encrypted').includes('verschlüsselt'));
+    // Bildformat der Optionen (App ab 1.0.26): nur bekannte Namen; gleiche Größe in anderem Format ist eine andere Auswahl
+    const opt = (id, video) => ({ id: id.repeat(24), height: 2160, width: 3840, bandwidth: 9000000, audio: 'muxed', codecs: 'ok', video });
+    let round = 0;
+    const v = world({ hlsplan: () => ({ ok: true, planId: (round++ ? 'b' : 'a').repeat(32), duration: 20, options: round > 1 ? [opt('3', 'hevc')] : [opt('1', 'avc'), opt('2', 'hevc'), opt('4', URL1), opt('5')] }),
+      hlsstart: (m) => (m.planId[0] === 'a' ? { ok: false, id: m.id, state: 'rejected', reason: 'plan_stale' } : undefined) });
+    const vp = await v.dl.hlsPlan(URL1, BIND);
+    check('Bildformat der Optionen: bekannt übernommen, sonst leer', JSON.stringify(vp.options.map((x) => x.video)) === '["avc","hevc","",""]', JSON.stringify(vp.options));
+    const ve = await rejectWith(v.dl.hlsStart(vp.planId, vp.options[0].id, 'x'));
+    check('Abgelaufener Plan: H.264 gewählt, neu nur HEVC → nichts gestartet statt anderes Format', ve && ve.reason === 'plan_changed' && ops(v, 'hlsstart').length === 1, ve && ve.reason);
+    // Fähigkeit: Bildformate der HLS-Downloads
+    for (const [hlsv, want] of [[undefined, ['avc']], [{ v: 1, video: ['avc', 'hevc', 'vp9', 'PRIVATE'] }, ['avc', 'hevc', 'vp9']], [{ v: 2, video: ['hevc'] }, ['avc']], [{ v: 1, video: 'hevc' }, ['avc']]]) {
+      const c = world({}); c.helper.hlsv = hlsv;
+      const got = (await c.dl.capabilities()).hlsVideo;
+      check('Bildformate des Handys: ' + JSON.stringify(hlsv), JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+    }
     const old = world({ hlsplan: () => ({ ok: false }) });
     old.helper.hlsCaps = false;
     const caps = await old.dl.capabilities();

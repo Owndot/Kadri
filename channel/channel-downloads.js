@@ -31,12 +31,36 @@
   // P4c-3: Gründe einer gescheiterten Abfrage, die beim Auftrag vermerkt werden (feste Codes aus channel-session.js)
   const CHECK_KINDS = new Set(['unreachable', 'timeout', 'unpaired', 'rejected', 'identity-mismatch', 'tampered', 'record-rejected', 'protocol', 'stale-session', 'busy']);   // Fähigkeitsprobe: dlstatus einer nie vergebenen Kennung
 
+  // Bild- und Tonformate eines Streams in den festen Wörtern des Helfers (HlsFormats): je Variante mit "+", Varianten mit ","
+  // getrennt, z. B. "hevc+ec3,none". Wert: Name für den Nutzer, wenn dieses Format allein der Grund sein kann; '' = nie der Grund.
+  const FORMATS = { avc: '', aac: '', text: '', none: '', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9', opus: 'Opus-Ton',
+    ac3: 'Dolby-Ton', ec3: 'Dolby-Ton', ac4: 'Dolby-Ton', dolby_vision: 'Dolby Vision', flac: 'FLAC-Ton', vp8: 'VP8',
+    avc_x: 'H.264 in einer besonderen Form', hevc_x: 'HEVC in einer besonderen Form', av1_x: 'AV1 in einer besonderen Form',
+    vp9_x: 'VP9 in einer besonderen Form', mp4a_x: 'einem besonderen Tonformat', other: 'einem unbekannten Format' };
+  const NO_FORMAT = 'Kein Format dabei, das Kadri Helper speichern kann';
+  const DEVICE_FORMATS = ['hevc', 'av1', 'vp9', 'opus'];   // speichert Kadri Helper, wenn das Handy sie abspielt
+  function planFormats(s) {
+    if (typeof s !== 'string' || !s || s.length > 160) return null;
+    const g = s.split(',').map((x) => x.split('+'));
+    return g.length <= 6 && g.every((x) => x.length <= 4 && x.every((w) => Object.prototype.hasOwnProperty.call(FORMATS, w))) ? g : null;
+  }
+  // Warum keine Qualität übrig bleibt. Ohne Angabe: ältere App, die nur H.264 mit AAC-Ton kennt.
+  function formatText(diag) {
+    const g = diag && planFormats(diag.formats);
+    if (!g) return 'Dieses Format speichert erst eine neuere Version von Kadri Helper – bitte die App aktualisieren';
+    const names = (list) => list.map((w) => FORMATS[w]).filter((n, i, a) => n && a.indexOf(n) === i);
+    const device = g.find((x) => x.every((w) => !FORMATS[w] || DEVICE_FORMATS.includes(w)));
+    if (device && names(device).length) return 'Dieses Handy spielt ' + names(device).join(' und ') + ' nicht ab – deshalb nicht gespeichert';
+    const n = names([].concat(...g).filter((w) => !DEVICE_FORMATS.includes(w))).slice(0, 2);
+    return n.length ? 'Diesen Stream gibt es nur mit ' + n.join(' oder ') + ' – nicht speicherbar' : NO_FORMAT;
+  }
+
   // Optional, additive helper diagnostic. Copy only fixed phases and a bounded count; never free text.
   function planDiagnostic(d) {
     if (!d || d.v !== 1 || !['source_fetch', 'source_parse', 'source_options', 'video_fetch', 'video_parse',
       'audio_fetch', 'audio_parse', 'plan_build'].includes(d.phase) ||
       !Number.isSafeInteger(d.playlists) || d.playlists < 0 || d.playlists > 3) return null;
-    return { v: 1, phase: d.phase, playlists: d.playlists };
+    return Object.assign({ v: 1, phase: d.phase, playlists: d.playlists }, planFormats(d.formats) ? { formats: d.formats } : {});
   }
 
   // URL für dlstart: http(s), keine Zugangsdaten, ohne Fragment (geht ohnehin nie zum Server), nur RFC-3986-Zeichen
@@ -356,13 +380,14 @@
         const n = (x) => (Number.isSafeInteger(x) && x >= 0 && x <= 1e9 ? x : 0);
         const audio = o.audio === 'muxed' ? 'muxed' : (o.audio && typeof o.audio === 'object' ? { lang: cleanText(o.audio.lang, 16), name: cleanText(o.audio.name, 32) } : null);
         if (!audio) return null;
-        opts.push({ id: o.id, height: n(o.height), width: n(o.width), bandwidth: n(o.bandwidth), audio, codecs: o.codecs === 'ok' ? 'ok' : 'unknown' });
+        opts.push({ id: o.id, height: n(o.height), width: n(o.width), bandwidth: n(o.bandwidth), audio, codecs: o.codecs === 'ok' ? 'ok' : 'unknown',
+          video: ['avc', 'hevc', 'av1', 'vp9'].includes(o.video) ? o.video : '' });   // Bildformat laut Liste (App ab 1.0.26)
       }
       const duration = typeof r.duration === 'number' && isFinite(r.duration) && r.duration >= 0 ? r.duration : 0;
       return { planId: r.planId, duration, options: opts };
     }
-    // Gleiche Auswahl in einem neuen Plan (Optionskennungen sind je Plan gesalzen): Höhe, Breite, Bandbreite, Ton.
-    const sameOption = (a, b) => a.height === b.height && a.width === b.width && a.bandwidth === b.bandwidth &&
+    // Gleiche Auswahl in einem neuen Plan (Optionskennungen sind je Plan gesalzen): Höhe, Breite, Bandbreite, Bildformat, Ton.
+    const sameOption = (a, b) => a.height === b.height && a.width === b.width && a.bandwidth === b.bandwidth && a.video === b.video &&
       JSON.stringify(a.audio) === JSON.stringify(b.audio);
     function keepPlan(p) {
       plans.set(p.planId, p);
@@ -606,6 +631,9 @@
               const st = await channel.status();
               value.hls = !!(st && st.hls && st.hls.v === 1);
               value.ctx = value.hls && st.hls.ctx === 1;
+              // Bildformate, die HLS-Downloads auf diesem Handy übernehmen (App ab 1.0.26; ältere: nur H.264)
+              value.hlsVideo = !value.hls ? [] : st.hlsv && st.hlsv.v === 1 && Array.isArray(st.hlsv.video)
+                ? ['avc', 'hevc', 'av1', 'vp9'].filter((x) => st.hlsv.video.includes(x)) : ['avc'];
               ctxCaps = { at: now(), ok: value.ctx };
               value.forms = st && st.mp4dl && st.mp4dl.v === 1 && (st.mp4dl.forms === 1 || st.mp4dl.forms === 2) ? st.mp4dl.forms : 0;   // MP4 nach 403: 1 = weitere Anfrageformen, 2 = dazu die Netzschicht von Android
               // S3c: DASH nur, wenn der Helfer genau dieses Profil und diesen Fingerabdruck meldet (alte Helfer: kein Angebot)
@@ -666,8 +694,10 @@
       default: return { label: reasonText(j.reason), progress };
     }
   }
-  function reasonText(r) {
+  // diag: geprüfte Zusatzangabe eines gescheiterten hlsplan (planDiagnostic), nur für die Formate
+  function reasonText(r, diag) {
     r = String(r || '');
+    if (r === 'no_supported_variant' && diag !== undefined) return formatText(diag);
     if (r === 'http_403') return 'Server lässt Kadri Helper nicht zu';
     if (/^http_40[17]$/.test(r)) return 'Server verlangt Anmeldung – direkter Download nicht möglich';
     if (/^http_(404|410)$/.test(r)) return 'Datei nicht gefunden';
@@ -689,7 +719,7 @@
       restarted: 'Kadri Helper neu gestartet', segment_size: 'Teil des Streams zu groß', size_limit: 'Stream zu groß (über 16 GiB)',
       segments_limit: 'Stream hat zu viele Teile', samples_limit: 'Stream zu lang für dieses Handy', memory: 'Zu wenig Arbeitsspeicher auf dem Handy',
       encrypted: 'Stream ist verschlüsselt (DRM/AES) – nicht speicherbar', live: 'Live-Stream – nicht speicherbar', no_audio: 'Stream ohne Ton – nicht gespeichert',
-      audio_codec: 'Tonformat wird nicht unterstützt', video_codec: 'Bildformat wird nicht unterstützt', no_supported_variant: 'Kein unterstütztes Format (H.264/AAC)',
+      audio_codec: 'Tonformat wird nicht unterstützt', video_codec: 'Bildformat wird nicht unterstützt', no_supported_variant: NO_FORMAT,
       av_duration_mismatch: 'Bild und Ton passen nicht zusammen', container_mismatch: 'Bild und Ton passen nicht zusammen',
       discontinuity: 'Stream mit Unterbrechungen – nicht unterstützt', byterange: 'Stream-Form nicht unterstützt', remux: 'Zusammensetzen fehlgeschlagen',
       internal: 'Interner Fehler von Kadri Helper', expired: 'Unterbrochener Download abgelaufen', incomplete: 'Teile fehlen – bitte erneut starten',

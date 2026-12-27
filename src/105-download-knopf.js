@@ -467,6 +467,11 @@
     pageDlStarted(await hdlStartMp4(sel.url, pageDlName()), sel.url, info,
       info.play ? () => pageDlPlaySample(v, sel.url) : null, rid);
   }
+  // Bildformat einer HLS-Auswahl, nur wenn es eine Rolle spielt: sobald eine der Qualitäten nicht H.264 ist
+  function hlsFormatOf(options) {
+    const N = { avc: 'H.264', hevc: 'HEVC', av1: 'AV1', vp9: 'VP9' }, other = options.some((o) => N[o.video] && o.video !== 'avc');
+    return (o) => (other && N[o.video]) || '';
+  }
   async function pageDlPlan(x) {
     const rid = pageDlRid(), pageDlMenu = (t, it) => pageDlMenuR(t, it, rid), toast = (m) => pageDlToastR(m, rid);
     const sel = mediaRegistry.resolveStream(x.ctx, x.sourceId, x.revision);
@@ -483,11 +488,12 @@
     const go = (opt) => pageDlGo(sel.url, p.planId, opt, resume, x);
     // auch bei nur einer Qualität/Tonspur erst die Auswahl (wie im Player); gestartet wird nur per Tipp
     const dur = p.duration > 0 ? fmtTime(p.duration) : '';
-    // Hauptzeile: die Qualität (1080p, 720p …); Ton, Laufzeit, Datenrate und Formathinweis gedämpft darunter
-    pageDlMenu(resume ? 'Stream fortsetzen' : 'Stream speichern', p.options.slice(0, 12).map((o) => ({
+    // Hauptzeile: die Qualität (1080p, 720p …); Ton, Laufzeit, Bildformat, Datenrate und Formathinweis gedämpft darunter
+    const fmt = hlsFormatOf(p.options);
+    pageDlMenu(resume ? 'Stream fortsetzen' : 'Stream speichern', p.options.slice(0, 24).map((o) => ({
       label: (resume ? tr('Fortsetzen') + ': ' : '') + (o.height ? o.height + 'p' : tr('Qualität unbekannt')),
       sub: [o.audio === 'muxed' ? tr('Ton im Stream') : tr('Ton') + ': ' + (o.audio.name || o.audio.lang || tr('eigene Spur')),
-        dur, o.bandwidth ? Math.round(o.bandwidth / 1000) + ' kbit/s' : '',
+        dur, fmt(o), o.bandwidth ? Math.round(o.bandwidth / 1000) + ' kbit/s' : '',
         o.codecs === 'ok' ? '' : tr('Format wird beim Laden geprüft')].filter(Boolean).join(' · '),
       fn: () => go(o) })));
   }

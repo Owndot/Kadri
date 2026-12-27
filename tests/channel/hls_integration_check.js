@@ -25,6 +25,11 @@ function hlsServer() {
       '#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=1280x720,CODECS="avc1.4d401f,mp4a.40.2",AUDIO="aud"\nv0.m3u8?t=' + st.token + '\n' +
       '#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=640x360,CODECS="avc1.4d401e,mp4a.40.2",AUDIO="aud"\nv1.m3u8?t=' + st.token + '\n' +
       (st.changed ? '#EXT-X-STREAM-INF:BANDWIDTH=100000,RESOLUTION=320x180,CODECS="avc1.4d400c,mp4a.40.2",AUDIO="aud"\nv1.m3u8?t=' + st.token + '\n' : ''),
+    // App ab 1.0.26: 4K nur in HEVC (dieses Testgerät spielt HEVC, aber weder AV1 noch VP9/Opus)
+    'uhd.m3u8': () => '#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="Deutsch",LANGUAGE="de",DEFAULT=YES,URI="a.m3u8?t=' + st.token + '"\n' +
+      [['av01.0.13M.08,mp4a.40.2', 1], ['hvc1.1.6.L153.90,mp4a.40.2', 0], ['hvc1.1.6.L153.90,ec-3', 1]].map(([c, v]) =>
+        '#EXT-X-STREAM-INF:BANDWIDTH=9000000,RESOLUTION=3840x2160,CODECS="' + c + '",AUDIO="aud"\nv' + v + '.m3u8?t=' + st.token + '\n').join(''),
+    'none.m3u8': () => '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=9000000,RESOLUTION=3840x2160,CODECS="' + st.codecs + '"\nv0.m3u8?t=' + st.token + '\n',
     'v0.m3u8': () => media('v0'), 'v1.m3u8': () => media('v1'), 'a.m3u8': () => media('a'),
   };
   function media(p) {
@@ -208,6 +213,22 @@ async function main() {
     const d10 = await until(s2.dl, r10.job.id, (j) => j.state !== 'running' && j.state !== 'starting');
     check('Geänderte Liste: fehlgeschlagen mit plan_changed, kein stilles Weiterladen', d10.job.state === 'failed' && d10.job.reason === 'plan_changed', JSON.stringify(d10.job));
     m.changed = false;
+
+    // ---------- 4K ohne H.264: angeboten, was das Handy abspielt; sonst ein klarer Grund ----------
+    check('Bildformate des Geräts gemeldet', JSON.stringify(caps.hlsVideo) === '["avc","hevc"]', JSON.stringify(caps.hlsVideo));
+    const uhd = (n, f) => m.url(n).replace('master.m3u8', f);
+    const p11 = await s2.dl.hlsPlan(uhd('uhd', 'uhd.m3u8'), BIND);
+    check('4K in AV1, HEVC und HEVC mit Dolby-Ton: nur HEVC mit AAC angeboten', p11.options.length === 1 && p11.options[0].height === 2160 && p11.options[0].video === 'hevc' && p11.options[0].codecs === 'ok', JSON.stringify(p11.options));
+    const r11 = await s2.dl.hlsStart(p11.planId, p11.options[0].id, 'UHD');
+    const d11 = await until(s2.dl, r11.job.id, (j) => j.state === 'done' || j.state === 'failed');
+    check('4K in HEVC gespeichert', d11.job.state === 'done' && (await files(h)).some((f) => f.startsWith('UHD.mp4:')), JSON.stringify(d11.job));
+    for (const [codecs, formats, text] of [['av01.0.13M.08,opus', 'av1+opus', 'Dieses Handy spielt AV1 und Opus-Ton nicht ab'], ['hvc1.1.6.L153.90,ec-3', 'hevc+ec3', 'nur mit Dolby-Ton'], ['PRIVATE.1', 'other', 'unbekannten Format']]) {
+      m.codecs = codecs;
+      let e11 = null;
+      try { await s2.dl.hlsPlan(uhd('none', 'none.m3u8'), BIND); } catch (e) { e11 = e; }
+      check('Nur ' + codecs + ': abgelehnt, Formate in festen Wörtern, klarer Text', e11 && e11.reason === 'no_supported_variant' && e11.diag && e11.diag.formats === formats &&
+        NS.downloadReasonText(e11.reason, e11.diag).includes(text) && !JSON.stringify(e11.diag).includes('PRIVATE'), e11 && JSON.stringify(e11.diag));
+    }
 
     // Device evidence now also contains http_412 during planning. Preserve that distinct origin response.
     for (const file of ['master.m3u8', 'v0.m3u8']) {
