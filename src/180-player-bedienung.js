@@ -128,7 +128,8 @@
     picOn('leavepictureinpicture', onPipLeave);
     // Herunterladen: Teilen-Menü öffnen (z. B. YTDLnis) – der Player bleibt offen
     // Läuft eine echte Videodatei (MP4/WebM, kein Stream)? Dann lässt sie sich direkt speichern.
-    const directUrl = () => (st.mode === 'own' && !st.hls && st.cur && /^https?:/i.test(st.cur) && !PLAYLIST_RE.test(st.cur) && !mediaIsDashManifest(st.cur)) ? st.cur : '';
+    // (Firefox, große Datei: Kadri zeigt das Video der Seite selbst – dann ist es genau die Datei, die dieses Element spielt, src/170 pageTake)
+    const directUrl = () => { const u = st.mode === 'own' ? !st.hls && st.cur : st.mode === 'direct' && st.pageSrc && orig.currentSrc === st.pageSrc && st.pageSrc; return u && /^https?:/i.test(u) && !PLAYLIST_RE.test(u) && !mediaIsDashManifest(u) ? u : ''; };
     // Download und Teilen nur zeigen, wenn sie für DIESES Video auch funktionieren:
     // Download = Datei zum Speichern oder ein Link genau dieses Videos für YTDLnis (dazu ggf. Kadri Helper, hdlProbe)
     // Teilen   = eine Adresse, die eine andere App abspielen kann
@@ -197,7 +198,7 @@
         // Die aktive Datei darf die Bildprüfung nicht als Seitenangabe umgehen.
         // Alternative <source>-Einträge gelten nur, solange sie am Original stehen.
         const ctx = st.media.orig, id = (u) => u && mediaRegistry.idOf(ctx, u);
-        const duplicate = id(directUrl()), final = st.ctl && id(st.ctl.final);
+        const duplicate = id(st.mode === 'own' && directUrl()), final = st.ctl && id(st.ctl.final);
         hdlElementOptions(orig, ctx, mediaRegistry.snapshot(ctx)).forEach((o) => {
           if (o.sourceId !== duplicate && o.sourceId !== final) out.push(Object.assign({ ctx }, o));
         });
@@ -597,7 +598,7 @@
         else if (opts.some((o) => o.reason === 'browser-failed') || (st.mode === 'own' && (() => { const el = vid; return !!el.error; })())) items.push({ label: 'Kadri Helper: Video lässt sich nicht abspielen', sub: 'nur nachweislich abspielbare Dateien werden angeboten', stay: true, fn: () => {} });
         else if (d && /\.(webm|ogv|ogg|mkv|mov|avi)(\?|#|$)/i.test(d)) items.push({ label: 'Kadri Helper: Format nicht unterstützt', sub: 'Kadri Helper speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
         else if (dashItem) items.push(dashItem);
-        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
+        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && st.mode === 'own' && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
       } else if (dashItem && dashRead) {
         items.push(dashItem);
       } else if (channel) {
@@ -609,7 +610,7 @@
         else if (s === 'unsupported') items.push({ label: 'Kadri Helper: diese Version kann keine direkten Downloads', sub: 'Kadri Helper aktualisieren', stay: true, fn: () => {} });
         else if (d && HDL_FORMAT.test(d)) items.push({ label: 'Kadri Helper: Format nicht unterstützt', sub: 'Kadri Helper speichert MP4 und HLS (kein WebM/MOV)', stay: true, fn: () => {} });
         else if (dashItem) items.push(dashItem);
-        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
+        else items.push({ label: 'Kadri Helper: keine speicherbare Quelle erkannt', sub: d && st.mode === 'own' && !hdlUrl() ? 'Video noch nicht geladen – kurz abspielen und ⬇ erneut tippen' : 'keine MP4-Datei oder kein Stream nachweislich zu diesem Video', stay: true, fn: () => {} });
       }
       const current = (link || d) && playerOutputContext();
       const linkAllowed = link && mediaOutputFor(link, current, orig);
@@ -676,13 +677,13 @@
     let appPending = null;
     function appMenuItem() {
       if (DOWNLOAD_ONLY) return null;
-      const url = st.mode === 'own' && st.cur;
+      const mode = st.mode, url = mode === 'own' ? st.cur : directUrl();
       const postId = () => IG ? igCodeFor(orig) : TT ? ttInfo(orig).id : '';
       const id = !url && postId();
       if (!url && !id) return null;
       let released = false;
       const selection = playerOutputContext(() => generation === playerGeneration && (vp === st || (released && !vp)));
-      const current = () => selection() && (url ? st.mode === 'own' && playbackAllowed(url) : postId() === id);
+      const current = () => selection() && (url ? st.mode === mode && (mode === 'own' || directUrl() === url) && playbackAllowed(url) : postId() === id);
       const lookup = url ? null : IG ? igVideoUrl : ttVideoUrl;
       const leave = () => {
         released = true;

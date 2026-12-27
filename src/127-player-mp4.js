@@ -383,7 +383,8 @@
       if (entry.end !== stsd.end) throw m4no('Probenbeschreibung ungültig');
       m4need(entry, 8);
       if (!selfRef(m4u16(d, entry.body + 6))) throw m4no('externer Datenverweis', 'external');
-      tracks.push({ id: id, handler: handler, scale: scale, codec: m4codec(d, entry, handler, P), tkhd: tkhd, mdhd: mdhd, hdlr: hdlr,
+      const pic = handler === 'vide' && entry.end - entry.body >= 28;
+      tracks.push({ id: id, handler: handler, w: pic ? m4u16(d, entry.body + 24) : 0, h: pic ? m4u16(d, entry.body + 26) : 0, scale: scale, codec: m4codec(d, entry, handler, P), tkhd: tkhd, mdhd: mdhd, hdlr: hdlr,
         mi: mi, stsd: stsd, sb: sb, shift: m4edit(d, edts, mscale, scale, P) });
     }
     const video = tracks.find((t) => t.handler === 'vide'), audio = tracks.find((t) => t.handler === 'soun');
@@ -875,6 +876,7 @@
   // anonOnly – nur anonym (R1); onMode(endadresse, credentials) – festgelegter Modus nach der ersten Antwort;
   // bg – gleich über den Hintergrund lesen (Dokument darf nicht, src/040 bgMedia); noteBg() – erst hier festgestellt;
   // firstRead(url, b) – schon gelesene Antwort auf den ersten Bereich 0–b oder null (src/040 mediaProbeFirst);
+  // before(ctl) – Datei ausgewertet, noch nichts angehängt: true = der Aufrufer übernimmt (und schließt);
   // startAt(stats) – Anfangsstelle in Sekunden (0: Anfang): spart das Laden des Filmanfangs, das sofort verworfen würde;
   // room() – Pufferziel { ahead, behind } in Sekunden; patience(seit, grund) – ms bis zum nächsten Versuch nach einem
   // Netzaussetzer mitten im Film, 0: aufgeben; noteType('hls'|'dash') – restriktiver Typbeleg; onStats(stats). Anlegen und Starten (open) sind getrennt: Der Aufrufer
@@ -1107,7 +1109,8 @@
     flowNext(ep) {
       if (this.wideAt && performance.now() > this.wideAt) { this.wide = MP4C.flow; this.wideAt = 0; }   // (Netzfehler: nach einer halben Minute wieder)
       const a = this.ahead(this.v.currentTime), spare = Math.min(this.wide, a < 4 ? 1 : a < MP4C.ahead / 2 ? 2 : MP4C.flow);
-      let run = this.flow.reduce((n, p) => n + (p.run ? 1 : 0), this.ac ? 1 : 0);
+      // (ein abgelehnter Teil kommt als Nächstes noch einmal dran: Bei nur einem Abruf zugleich gehört ihm der Platz schon jetzt)
+      let run = this.flow.reduce((n, p) => n + (p.run || p.done && !p.d && this.wide === 1 ? 1 : 0), this.ac ? 1 : 0);
       for (const p of this.flow) {
         if (p.run || p.done || !this.live(ep)) continue;
         if (run >= (p.lo < this.need ? this.wide : spare)) return;
@@ -1178,6 +1181,7 @@
         if (sn === 'webm') await this.prepareWebm(head, ep);
         else await this.prepareMp4(head, ep);
         if (!this.live(ep)) return;
+        if (this.h.before && this.h.before(this)) return;   // (die Datei ist geprüft, geladen ist noch nichts: jemand anderes zeigt sie)
         this.v.addEventListener('seeking', this.onSeeking);   // vor dem Anhängen: auch der erste Sprung des Players zählt
         // Anfangsstelle vor dem ersten Medienabruf festlegen (eine schon gewählte Stelle des Nutzers geht vor)
         const at = this.h.startAt ? this.h.startAt(this.stats) : 0;

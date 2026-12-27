@@ -163,6 +163,15 @@ Mozilla signiert sein (AMO, auch „nicht gelistet“ möglich).
   `srcObject = null`), behält aber Adresse, Stelle und Platz. Nur eine nachgewiesene Einzeldatei. Länge und Beleg des geparkten
   Videos kommen aus `origLen`/`origSeen`, nie direkt vom Element. Die Ereignisse des Parkens fängt `KADRI_MEDIA_GATE`
   (`firefox/prelude.js`) ab, das vor den Skripten der Seite angemeldet ist.
+- **Große Dateien über das Video der Seite (`src/170` `pageFirst`/`pageTake`, `src/165`):** Spielt die Seite nachweislich genau die Datei,
+  die Kadri sonst ein zweites Mal läse, und ist sie groß (über 3 Mio. Bildpunkte oder über 0,6 MB/s), hebt Kadri dieses Element in den
+  Player, statt eine eigene Kopie zu laden. Bedingung ist dieselbe wie für jedes Verstellen des Originals (`origProvenFile`,
+  `origFullDrive`). Dazu kommt Beleg 3 in `src/040` `elemRedirected`: Kadri hat unter derselben Adresse selbst eine Einzeldatei
+  ausgewertet, und Länge und Bildmaße stimmen mit dem Element überein. Stockt der eigene Player wiederholt, übernimmt ebenfalls das
+  Video der Seite (`pageHeal`, einmal je Öffnen). `localStorage` `evp-ffeigen` = 1 hält Kadri beim eigenen Player (Tests).
+  - Beim Anheben nimmt Kadri `autoplay` kurz weg: Firefox hält ein solches Video beim Einblenden als Popover bis zu einer Sekunde an.
+- **Umgebungslicht:** Kadris eigenes Video nie mit `captureStream` abgreifen. Seit Firefox 162 gibt es das auch ohne Präfix; jedes Bild
+  ginge dann ein zweites Mal in voller Größe durch die Grafik.
 - **Eigene Lesezugriffe:** Weil Kadri wie die Seite fragt, meldet Firefox sie wie Abrufe der Seite. `src/040` `dashOwnRead` hält
   sie auseinander; sie zählen nie als Beleg für einen DASH-Stream.
 - **Kadri Helper:** nur im Testpaket `dist/firefox-helfer`. Kanal, WASM-Kern, Menü und Einstellungen sind dieselben Dateien wie
@@ -192,6 +201,8 @@ TESTS=test_helper.py tests/run_all.sh
 | `firefox_player_e2e.py` | echter Firefox (Selenium): Player, Vorschau, Speichern, Kadri Helper und was dabei über die Leitung geht; Aufruf im Kopf der Datei |
 | `firefox_lupe_e2e.py` | echter Firefox mit nachgestelltem Verhalten von Android (keine Bildkopie, kein WebCodecs): Lupe, DASH-Vorschau, Bildtest, Standbild, Sperre des DASH-Downloads; jedes Bild trägt seine Nummer |
 | `firefox_laden_e2e.py` | echter Firefox, große Datei über eine knappe Leitung mit Laufzeit: Stocken, Vorrat, Seitenvideo geparkt und zurück, Server mit nur einem Abruf zugleich, Ablehnung mitten im Film |
+| `firefox_seite_e2e.py` | echter Firefox, große Datei über das Video der Seite: kein zweites Laden, Bedienung, Download-Menü, Schließen ohne Sprung, Stocken, Dialog-Verstärker, fehlender Beleg |
+| `elem_proof_check.js` | Belege, dass ein Videoelement der Seite genau eine Datei lädt, mit Gegenproben (Node) |
 | `firefox_picture_check.js` | Bildtest und Beleg der DASH-Vorschau auf dem Handy, mit Rückbauten (Node) |
 | `firefox_package_check.js` | normale Firefox-Fassung ohne Kanal, Testpaket mit demselben Kanal wie Chrome |
 | `test_guard.py` | Schutzregeln für Anfragen (beide Browser, ohne Browser geprüft; Firefox: Ausnahmen je Anfrage, Header bei Weiterleitung, ohne Listener nichts hinaus) |

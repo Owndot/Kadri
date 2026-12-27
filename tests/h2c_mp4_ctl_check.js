@@ -709,6 +709,14 @@ async function main() {
       check('F3 Server lehnt gleichzeitige Abrufe ab (' + code + '): Film läuft weiter, danach einzeln', !t.ev.fail && end(t) >= 38 && no >= 1 && no <= 3 && t.c.wide === 1, { fail: t.ev.fail, end: end(t), no, wide: t.c.wide });
       t.c.close(); t0 = {};
     }
+    {   // F10 Platz beim Server zwischendurch anders belegt (Vorschaubild): Der abgelehnte Teil kommt noch einmal, ohne dass zugleich schon der nächste startet
+      let no = 0, most = 0; const t = await openWith(V, { url: CDN, room, join: [['part: 256 << 10', 'part: 30000'], ['range: 2 << 20', 'range: 70000']], delay: () => 12, mutate: (q, r) => {
+        if (no > 1) most = Math.max(most, t1.S ? t1.S.inflight : 0);
+        if (q.n >= 5 && q.n % 4 === 1) { no++; r.status = 429; delete r.hd['Content-Range']; } } });
+      var t1 = t;
+      await until(() => end(t) >= 38 || t.ev.fail, 9000);
+      check('F10 einzeln und zwischendurch abgelehnt: nie zwei Filmabrufe zugleich, Film läuft', !t.ev.fail && end(t) >= 38 && no >= 3 && most <= 1, { fail: t.ev.fail, end: end(t), no, most }); t.c.close(); t1 = {};
+    }
     {   // F4 vorausliegender Teil aus einer inzwischen anderen Datei: abgelehnt, nichts davon angehängt
       let bad = 0; const t = await openWith(V, { url: CDN, room, join: small, etag: '"a"', delay: () => 20, mutate: (q, r) => { if (q.n >= 5) { bad++; r.hd.ETag = '"b"'; } } });
       await until(() => bad, 6000); const n = t.v.ms.sb.appends.length;

@@ -278,6 +278,76 @@
     const netBack = () => { if (vp !== st) return; if (st.ctl && st.ctl.wake) st.ctl.wake(); if (st.hlsGo) st.hlsGo(); };
     addEventListener('online', netBack);
     st.cleanup.push(() => { removeEventListener('online', netBack); clearTimeout(st.hlsTm); st.hlsGo = null; });
+    // ----- Firefox: große Dateien zeigt Kadri über das Video der Seite selbst (Direktmodus, src/165) -----
+    // Spielt die Seite genau die Datei, die Kadri sonst ein zweites Mal läse, dann nimmt Kadri dieses Element: ein Laden, ein Dekodierer, sofort
+    // da – und nach dem Schließen läuft es ohne Sprung an derselben Stelle weiter. Nur bei großen Bildern oder Bitraten (dort reichte es
+    // auf Handys für beides nicht) und nur unter der H2-Bedingung für volle Bedienung: nachgewiesene Einzeldatei (src/260 origProvenFile).
+    // Kleine Dateien behalten den eigenen Player; stockt er wiederholt, übernimmt ebenfalls das Video der Seite (pageHeal).
+    const PAGE = { px: 3e6, bps: 6e5 };
+    try { st.pageOff = !GECKO_OWN || localStorage.getItem('evp-ffeigen') === '1'; } catch (e) { st.pageOff = !GECKO_OWN; }   // („evp-ffeigen“ = 1: immer der eigene Player, zum Testen)
+    st.pageSrc = ''; st.pagePx = orig.videoWidth * orig.videoHeight || 0;
+    const pageSame = (u) => { const k = mediaEvidenceKey(u); return !!k && k === mediaEvidenceKey(orig.currentSrc); };
+    // bps: Bytes je Sekunde laut Datei (0: noch nicht gelesen) → true: übernommen bzw. in Arbeit
+    function pageFirst(u, bps) {
+      if (st.pageOff || CONFIG.dialogBoost || st.bridge || !pageSame(u)) return false;   // (der Dialog-Verstärker braucht den eigenen Player)
+      st.pagePx = Math.max(st.pagePx, orig.videoWidth * orig.videoHeight || 0);
+      if (!(bps > PAGE.bps || st.pagePx > PAGE.px)) return false;
+      if (parked.has(orig) && orig.readyState < 1 && !orig.error && !st.pageWait) {   // (gerade noch geparkt, src/063: erst muss es wieder Daten haben)
+        const rev = st.sourceRevision;
+        if (!pageBack(st.startTime || 0, () => { if (vp === st && st.sourceRevision === rev && st.mode === 'own' && !st.handed) { st.idx = Math.max(0, st.idx - 1); tryNext(); } })) return false;
+        st.pageWait = true; clearTimeout(st.loadTimer);
+        return true;
+      }
+      return pageTake('große Datei, Video der Seite');
+    }
+    // Geparktes Video der Seite an der Stelle t wieder laden lassen (nur dieselbe nachgewiesene Datei wie beim Parken), dann f
+    function pageBack(t, f) {
+      if (!origBackOk(orig)) return false;
+      try { orig.currentTime = t; } catch (e) {}
+      origWhenBack(orig, f);
+      return true;
+    }
+    // at: Stelle, an der es weitergeht (ohne: wo das Video der Seite gerade ist, bzw. deine beim Laden gewählte Stelle)
+    function pageTake(why, at) {
+      if (orig.readyState < 1 || !orig.videoWidth || orig.error || orig.ended || orig.mediaKeys || !origProvenFile(orig) || !origFullDrive()) return false;
+      const to = at >= 0 ? at : st.back || st.earlyMoved ? st.startTime : -1, src = orig.currentSrc, c = st.ctl;
+      if (to >= 0 && !reachable(to) || !useDirect(why)) return false;
+      clearTimeout(st.loadTimer);
+      st.ctl = null; if (c) c.close();
+      st.pageSrc = src; st.pageWait = st.back = st.earlyMoved = false;
+      if (to >= 0 && Math.abs(orig.currentTime - to) > (at >= 0 ? 3 : 1)) drive.currentTime = to;
+      refreshQual();
+      if (st.refreshDl) st.refreshDl();
+      if (st.prevWarm) setTimeout(() => { if (vp === st && st.mode === 'direct') st.prevWarm(); }, 1500);
+      return true;
+    }
+    // Stocken zählen (Diagnose): Warten mitten im Film – nicht beim Start, nicht nach einem Sprung
+    st.waits = 0; st.waitLeft = [];
+    let healed = false, waitAt = [];
+    function noteWait(m) {
+      const now = performance.now();
+      if (vp !== st || st.bridge || m.seeking || m.ended || m.paused || !(m.played.length > 0) || Date.now() - (st.userSeekAt || 0) < 3000 || performance.now() - (jumped.get(m) || 0) < 1500) return;
+      st.waits++; st.waitLeft.push(Math.round(aheadOf(m) * 10) / 10); if (st.waitLeft.length > 6) st.waitLeft.shift();
+      if (m !== vid || !st.ctl || st.ctl.dead) return;
+      waitAt = waitAt.filter((t) => now - t < 30000).concat(now);
+      if (waitAt.length >= 3 || waitAt.length === 2 && now - waitAt[0] < 8000) pageHeal();
+    }
+    vid.addEventListener('waiting', () => { if (st.mode === 'own' && ownsMedia()) noteWait(vid); });
+    const onPageWait = () => { if (st.mode === 'direct') noteWait(orig); };
+    orig.addEventListener('waiting', onPageWait);
+    st.cleanup.push(() => orig.removeEventListener('waiting', onPageWait));
+    // Der eigene Player stockt immer wieder: einmal je Öffnen an das Video der Seite übergeben, an deiner Stelle. Bis es dort Daten hat, läuft
+    // der eigene weiter. Hast du die Qualität selbst gewählt, bleibt es dabei.
+    function pageHeal() {
+      if (healed || st.pageOff || st.picked || CONFIG.dialogBoost) return;
+      healed = true;
+      clearTimeout(parkTm);
+      const c = st.ctl, rev = st.sourceRevision, go = () => {
+        if (vp !== st || st.handed || st.mode !== 'own' || st.ctl !== c || st.sourceRevision !== rev) return;
+        pageTake('eigener Player stockte', vid.currentTime);
+      };
+      if (!parked.has(orig)) go(); else pageBack(vid.currentTime, go);
+    }
     function startCtl(u) {
       if (!mp4cSupported()) { st.nativeWhy = 'kontrollierte Dateiwiedergabe hier nicht verfügbar'; tryNext(); return; }
       // die eigene Typprobe hat gerade eine vollständige Antwort statt eines Teilbereichs erhalten: kein zweiter Abruf
@@ -292,6 +362,13 @@
       st.ctlWhy = ''; st.ctlAt = 0; st.ctlDry = 0;
       ctl = new Mp4Ctl(vid, u, {
         room: () => ctlRoom(ctl),
+        // Firefox: Inhalt gelesen – dieselbe Datei wie im Element der Seite und groß? Dann zeigt Kadri dieses Element
+        before: (c) => {
+          if (!GECKO_OWN || !current()) return false;
+          const t = c.info && c.info.sel && c.info.sel.find((x) => x.w > 0);
+          if (t) noteElemFile(u, c.final, c.duration, t.w, t.h);
+          return pageFirst(u, c.duration > 0 ? c.total / c.duration : 0);
+        },
         patience: (ms, why) => ctlPatience(ctl, ms, why),
         allowed: (x) => current() && playbackAllowed(u) && playbackAllowed(x),
         // R1: Eine in diesem Öffnungsvorgang anonym erreichte Endadresse der Seiten-Origin bleibt anonym, auch wenn sie später
@@ -377,7 +454,7 @@
       clearTimeout(st.loadTimer);
       if (st.hls) { try { st.hls.destroy(); } catch (e) {} st.hls = null; }
       ctlStop();
-      if (st.mode === 'direct') { st.leaveDirect(); st.holdOrig = !orig.paused; }   // andere Quelle gewählt: Original zurück an seinen Platz
+      if (st.mode === 'direct') { st.leaveDirect(); st.pageSrc = ''; st.holdOrig = !orig.paused; }   // andere Quelle gewählt: Original zurück an seinen Platz
       st.curViaSession = false;
       while (st.idx < st.sources.length && !playbackAllowed(st.sources[st.idx])) st.idx++;
       if (st.idx >= st.sources.length) { useCapture(); return; }
@@ -500,7 +577,7 @@
       if (type !== 'file') { tryNext(); return; }   // kein eigener Dateibeleg (auch .mp4 ohne lesbare Probe): nicht nativ
       // H2 (b): Auch ein Dateibeleg erlaubt in der Erweiterung keinen nativen Netzabruf (src/010 NATIVE_NET_START).
       // H2-C: stattdessen kontrolliert über MediaSource.
-      if (!NATIVE_NET_START) { startCtl(u); return; }
+      if (!NATIVE_NET_START) { if (!pageFirst(u, 0)) startCtl(u); return; }
       const viaSession = authFileTake(st, u);   // H2 P3-4: ab hier verbraucht, auch wenn der Start scheitert
       st.curViaSession = viaSession;
       st.nativeOn = true;
@@ -686,11 +763,11 @@
       watchMirror(ms2);
     }
     // Wann kam hier zuletzt wirklich ein Bild an? (zuverlässigster Hinweis auf "Ton läuft, Bild schwarz")
-    let lastFrame = Date.now(), frameLoopId = 0, lastOrigT = -1;
+    let lastFrame = Date.now(), frameLoopId = 0, lastOrigT = -1, still = 0;
     function frameLoop() {
       if (!vid.requestVideoFrameCallback) return;
       const id = ++frameLoopId;
-      const cb = () => { if (id !== frameLoopId || vp !== st) return; lastFrame = Date.now(); if (st.holdCv) dropHold(); vid.requestVideoFrameCallback(cb); };
+      const cb = () => { if (id !== frameLoopId || vp !== st) return; lastFrame = Date.now(); still = 0; if (st.holdCv) dropHold(); vid.requestVideoFrameCallback(cb); };
       vid.requestVideoFrameCallback(cb);
     }
     function liveVideo() {
@@ -731,7 +808,7 @@
         if (!moving) { mutedSince = 0; lastFrame = Math.max(lastFrame, Date.now() - 300); return; }
         const live = liveVideo();
         if (!live.length) { recapture('kein Bild'); return; }
-        if (vid.requestVideoFrameCallback && Date.now() - lastFrame > 1000) { recapture('Bild steht'); return; }
+        if (vid.requestVideoFrameCallback && Date.now() - lastFrame > 1000 && !(GECKO && still > 2)) { still++; recapture('Bild steht'); return; }   // (Firefox: meldet der Strom nie ein Bild, hilft Neuverbinden nicht – es nähme nur jede Sekunde das Bild weg)
         if (live.every((t) => t.muted)) {
           if (!mutedSince) mutedSince = Date.now();
           else if (Date.now() - mutedSince > 1200) { mutedSince = 0; recapture('Bild stumm'); }

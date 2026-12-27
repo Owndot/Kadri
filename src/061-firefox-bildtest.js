@@ -89,6 +89,8 @@
     if (!c) throw new Error('kein Bild');
     g.drawImage(c, x, y, w, h);
   }
+  // Über 1080p kostet jede Kopie eines Videobilds auf dem Handy spürbar Zeit: dort nur, wenn es nicht anders geht
+  const bigPic = (v) => FF_MOBILE && v.videoWidth * v.videoHeight > 2.2e6;
   const ffPicDark = (v) => (ffPic.of.get(v) || {}).said === 'schwarz';
   // (Diagnose)
   const ffPicWhy = (v) => { const r = v && ffPic.of.get(v); return r ? (r.how ? 'ja (' + r.said + ')' : 'nein (' + (r.said || 'noch nicht geprüft') + ')') : 'noch nicht geprüft'; };

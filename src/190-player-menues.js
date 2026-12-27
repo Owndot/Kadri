@@ -127,9 +127,10 @@
       }
       // Einzeldateien in mehreren Qualitäten (Facebook, Seite A …)
       const files = st.sources.filter((u) => !PLAYLIST_RE.test(u) && st.srcRes[u] && playbackAllowed(u));
-      if (files.length > 1 && st.mode === 'own') {
+      const now = st.mode === 'direct' ? files.find((u) => mediaEvidenceKey(u) === mediaEvidenceKey(st.pageSrc)) : st.cur;   // (Firefox: Video der Seite, src/170)
+      if (files.length > 1 && (st.mode === 'own' || now)) {
         files.slice().sort((a, b) => st.srcRes[b] - st.srcRes[a]).forEach((u) => items.push({
-          label: st.srcRes[u] + 'p', sub: u === st.cur ? 'läuft gerade' : '', cur: u === st.cur, fn: () => switchSource(u),
+          label: st.srcRes[u] + 'p', sub: u === now ? 'läuft gerade' : '', cur: u === now, fn: () => { if (st.mode === 'direct' && u === now) return; st.picked = true; switchSource(u); },
         }));
       }
       return items;
@@ -144,7 +145,7 @@
         const hgt = hls.levels[idx] && hls.levels[idx].height;
         lab = st.qualPinned === null ? (hgt ? 'Auto ' + hgt + 'p' : 'Auto') : (hgt ? hgt + 'p' : 'Stufe');
       } else if (st.cur && st.srcRes[st.cur]) lab = st.srcRes[st.cur] + 'p';
-      else if (PIC().videoHeight) lab = PIC().videoHeight + 'p';
+      else if (PIC().videoHeight) lab = Math.min(PIC().videoWidth, PIC().videoHeight) + 'p';   // (Hochformat: die kurze Seite)
       const sp = bQual.querySelector('span');
       if (sp && sp.textContent !== lab) sp.textContent = lab;
     }
@@ -152,7 +153,7 @@
       if (vp !== st || !playbackAllowed(u)) return;
       const from = onOrig() ? orig : vid, t = from.currentTime;
       st.expectDur = isFinite(from.duration) && from.duration > 0 ? from.duration : 0;   // muss gleich lang bleiben
-      st.prevCur = st.cur;
+      st.prevCur = st.cur || st.pageSrc || '';
       st.sources = [u].concat(st.sources.filter((x) => x !== u));
       st.idx = 0;
       if (isFinite(t) && t >= 0) st.startTime = t;

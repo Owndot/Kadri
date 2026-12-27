@@ -238,12 +238,26 @@
   //      Quelle wurde dorthin weitergeleitet (gleiche Origin, gleicher Pfad; die Query trägt oft einen Zeitstempel) – auch wenn
   //      der Server ihn dort ablehnt. Bild vorhanden und insgesamt genau eine fremde Adresse: Bei einer weitergeleiteten
   //      HLS-Liste kämen die Stücke als weitere Adressen dazu.
+  //  (3) Inhalt gesehen (nur Firefox, src/170): Kadri hat unter dieser Adresse selbst eine einzelne Datei gelesen und ausgewertet, und das
+  //      Element zeigt genau deren Länge und Bildmaße. Dann ist auch jede Umleitung an denselben Ort (Origin und Pfad) dieselbe Datei – manche
+  //      Server hängen an jede neue Umleitung einen anderen Zeitstempel, und Firefox liest schon vor dem ersten Bild mehrere Stellen.
+  const elemPath = (k) => (k || '').split('?')[0];
+  const elemFiles = new Map();   // Adresse → { to, len, w, h }
+  function noteElemFile(u, fin, len, w, h) {
+    const k = dashUrlKey(u), to = elemPath(dashUrlKey(fin || u));
+    if (k && to && len > 0 && w > 0 && h > 0 && (elemFiles.has(k) || elemFiles.size < 64)) elemFiles.set(k, { to: to, len: len, w: w, h: h });
+  }
+  function elemSeen(v, cur) {
+    const f = elemFiles.get(cur), w = v.videoWidth, h = v.videoHeight;
+    return f && Math.abs(v.duration - f.len) <= 0.5 && (w === f.w && h === f.h || w === f.h && h === f.w) ? f.to : '';
+  }
   function elemRedirected(v, cur, foreign) {
-    const path = (k) => (k || '').split('?')[0];
+    const path = elemPath, seen = elemSeen(v, cur), since = elemSrcs.get(cur) || 0;
     if (v.videoWidth > 0 && foreign.length === 1 && path(elemFinals.get(cur)) === path(foreign[0][0])) return true;
     const from = Array.from(elemSrcs).filter((x) => x[1] > 0).sort((x, y) => x[1] - y[1]), goal = new Map();
     return elemMeta.has(cur) && foreign.every(([k, at]) => {
       const src = from.filter((x) => x[1] <= at[0]).pop(), meta = src && elemMeta.get(src[0]), to = path(k);
+      if (seen && since > 0 && at[0] >= since && to === seen) return true;
       if (!meta || !(at[0] >= meta) || (goal.has(src[0]) && goal.get(src[0]) !== to)) return false;
       goal.set(src[0], to);
       return true;

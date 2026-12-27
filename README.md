@@ -71,6 +71,7 @@ Beide sind nicht von Mozilla signiert. Normales Firefox nimmt sie deshalb nur vo
 Unterschiede zu Vivaldi und Chrome:
 
 - Nichts, was eine Anmeldung braucht, läuft über den Hintergrund. Dateien genau derselben Adresse wie die Seite speichert der Browser selbst mit deiner Anmeldung, Untertitel dieser Adresse liest das Fenster selbst.
+- Große Dateien (über 1080p oder über rund 5 Mbit/s) zeigt Kadri in Firefox über das Video der Seite selbst: Es wird nur einmal geladen und läuft nach dem Schließen ohne Sprung weiter. Das gilt nur, wenn die Seite nachweislich genau diese eine Datei spielt, sonst bleibt es beim eigenen Player. Der Dialog-Verstärker braucht den eigenen Player, Kadri wechselt dafür von selbst.
 - Firefox lädt ein angehaltenes Video weiter. Solange Kadris eigener Player eine Datei spielt, hält Kadri deshalb das Laden des Videos auf der Seite an und gibt es beim Schließen an deiner Stelle zurück.
 - Firefox auf dem Handy gibt Videobilder oft nicht zum Kopieren heraus. Vorschau und detaillierte Lupe zeigen dort deshalb ein kleines eigenes Video statt kopierter Bilder.
 - Ob das Kopieren doch geht, prüft Kadri bei jedem Video selbst. Nur dann gibt es dort ein Standbild, und nur dann Vorschau und Download bei DASH-Streams, deren Adressen die Seite umschreibt.

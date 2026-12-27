@@ -229,6 +229,7 @@
     }
     const mainSnap = () => {
       const m = st.mode === 'own' ? vid : orig, own = m === vid;
+      if (bigPic(m) && pk.src && !pk.src.dead) { if (!own) pageFrames(); return; }   // (die Bilder kommen aus der Datei selbst)
       if (calmFor(m) < CALM || prev.classList.contains('on') || document.hidden || !ffPicHow(m)) { if (FF_MOBILE && !own) pageFrames(); return; }   // (nichts zu kopieren, aber anderes Video = gemerkte Bilder weg)
       if (own ? st.ctl && !currentFrames() : !pageFrames()) return;
       const revision = st.sourceRevision, mode = st.mode;

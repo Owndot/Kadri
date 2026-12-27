@@ -101,6 +101,11 @@
     vid.addEventListener('playing', dlgStart);
     function toggleDialog() {
       const want = !CONFIG.dialogBoost;
+      if (want && st.mode === 'direct' && st.pageSrc && st.sources.length) {   // Firefox, Video der Seite (src/170): den Ton bearbeiten kann nur der eigene Player
+        setSetting('dialogBoost', true); toast('Dialog-Verstärker an');
+        st.pageOff = true; switchSource(st.sources.find((u) => mediaEvidenceKey(u) === mediaEvidenceKey(st.pageSrc)) || st.sources[0]);
+        return;
+      }
       if (want && !setDialog(true)) { toast('Dialog-Verstärker: hier nicht möglich (die Seite gibt den Ton nicht frei)'); return; }
       if (!want) setDialog(false);
       setSetting('dialogBoost', want);

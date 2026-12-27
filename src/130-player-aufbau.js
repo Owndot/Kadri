@@ -65,7 +65,9 @@
     if (FF_MOBILE) {
       amb.muted = true; amb.setAttribute('playsinline', ''); amb.disablePictureInPicture = true;
       amb.style.objectFit = 'fill';
-    } else { amb.width = 32; amb.height = 18; }
+    }
+    const ambPic = FF_MOBILE ? document.createElement('canvas') : amb;   // (dort das Mini-Bild daneben, für den eigenen Player)
+    ambPic.className = 'vamb'; ambPic.width = 32; ambPic.height = 18;
     const gest = h('div', { class: 'vgest' });
     // Anzeige für Gesten (Text + Füllstand) als Glaskapsel
     const indTxt = h('span', null, '');
@@ -137,6 +139,7 @@
     const bUnlock = ib(P.lock, 'Entsperren', 'vunlock g');
     const menu = h('div', { class: 'vmenu g', role: 'menu' });
     bQual.hidden = true;   // erscheint, sobald es Qualitätsstufen gibt
+    if (ambPic !== amb) wrap.append(ambPic);
     wrap.append(amb, vid, dimEl, subEl, gest, spin,
       h('div', { class: 'vchrome' },
         h('div', { class: 'vscrim' }),

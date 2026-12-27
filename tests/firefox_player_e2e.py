@@ -6,13 +6,14 @@
   speichern <gut|nein|gleich>          Download-Manager; Server weist die Navigation ab → Kadri speichert in der Seite; eigene Herkunft mit Anmeldung
   helfer <mp4|hls|dash>                Testpaket gegen den echten ChannelServer: koppeln, Helligkeit, Lautstärke, Download, Angriffe
   Zusatz „handy“: Touch und Kennung von Firefox für Android (Vorschau dort ohne Bildkopie). Das ist kein Gerätetest.
+  Zusatz „gross“ (mp4): derselbe Ablauf mit einem 1440p-Film – Kadri zeigt dann das Video der Seite selbst (src/170 pageFirst).
 
 Vorher: node tools/build.js --test --test-firefox --firefox-helfer. Läuft in einem eigenen Netz (unshare -rn, lo aktiv), weil der Test
 eigene Adressen (198.18.0.1–3) belegt. FIREFOX_BIN, HELPER_HOST_DIR (helfer), DASHJS (dist/dash.all.min.js, nur dash), BILDER=<ordner>."""
-import fcntl, http.server, os, queue, shutil, socket, struct, subprocess, sys, tempfile, threading, time
+import fcntl, http.server, io, os, queue, shutil, socket, struct, subprocess, sys, tempfile, threading, time
 
-ARGS = [a for a in sys.argv[1:] if a != 'handy']
-PHONE = 'handy' in sys.argv
+ARGS = [a for a in sys.argv[1:] if a not in ('handy', 'gross')]
+PHONE, BIG = 'handy' in sys.argv, 'gross' in sys.argv
 CASE, KIND, WHAT = (ARGS + ['spielen', 'mp4', 'fremd'][len(ARGS):])[:3]
 MEDIA = 'mp4' if CASE == 'speichern' or KIND == 'dash' else KIND
 if CASE == 'speichern':
@@ -29,7 +30,18 @@ ROOT, DIST, OUT = os.path.join(HERE, '..'), os.path.join(HERE, '..', 'dist'), os
 A, B, C, PORT = '198.18.0.1', '198.18.0.2', '198.18.0.3', film.PORT
 at = lambda host, path='': 'http://%s:%d%s' % (host, PORT, path)
 SITE = at('127.0.0.1') if CASE == 'helfer' else at(A)   # (der Prüfhelfer lädt nur von 127.0.0.1)
-FILE = film.FILES[MEDIA]
+FILE = 'gross-1440.mp4' if BIG else film.FILES[MEDIA]
+
+
+def big():   # 1440p, 40 s, kleine Bitrate
+    out = film.TMP / 'gross-1440.mp4'; p = str(out) + '.%d.mp4' % os.getpid()
+    if not out.exists():
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=2560x1440:r=25:d=40', '-f', 'lavfi', '-i', 'sine=f=300:d=40', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast', '-level', '5.1',
+                        '-g', '50', '-b:v', '3M', '-maxrate', '3M', '-bufsize', '3M', '-c:a', 'aac', '-movflags', '+faststart', p], check=True)
+        os.replace(p, out)
+    return str(out)
+
+
 CORS = CASE in ('spielen', 'helfer') or MEDIA == 'hls'
 REQ, PAGE, NO_NAV = [], [''], CASE == 'speichern' and WHAT == 'nein'
 ADDON = [None]   # (tests/firefox_lupe_e2e.py: eigene Ausgabe mit nachgestelltem Verhalten von Android)
@@ -87,7 +99,7 @@ OPEN = "(()=>{const h=document.querySelector('[data-kadri-test]'),w=h&&h.shadowR
 BUTTON = ("(()=>{const h=document.querySelector('[data-kadri-test]'),b=h&&h.shadowRoot.querySelector(\"button[aria-label='Im Videoplayer öffnen']\");if(!b)return null;"
           "const q=b.getBoundingClientRect();return q.width>5&&getComputedStyle(b).visibility!=='hidden'?[q.left+q.width/2,q.top+q.height/2]:null})()")
 STATE = ("const r=%s,w=r.querySelector('.vp'),k=r.querySelector('.vv'),m=!!k.srcObject||/direct|orig/.test(w.className);"
-         "return {klasse:w.className,ctl:w.dataset.ctl||'',src:(k.currentSrc||'').slice(0,5),t:m?v.currentTime:k.currentTime,w:k.videoWidth,zahl:r.querySelector('.vload').textContent}" % R)
+         "return {klasse:w.className,ctl:w.dataset.ctl||'',src:(k.currentSrc||'').slice(0,5),t:m?v.currentTime:k.currentTime,w:(/direct/.test(w.className)?v:k).videoWidth,zahl:r.querySelector('.vload').textContent}" % R)
 PICS = ("const r=%s,o=[];for(const e of r.querySelectorAll('canvas,img,video.vpv')){const q=e.getBoundingClientRect(),c=getComputedStyle(e);if(q.width<60||q.width>innerWidth*.95||c.visibility==='hidden'||!(+c.opacity>0))continue;"
         "try{const k=document.createElement('canvas');k.width=k.height=8;const x=k.getContext('2d');x.drawImage(e,0,0,8,8);o.push([...x.getImageData(4,4,1,1).data].slice(0,3))}catch(z){}}return o" % R)
 
@@ -140,7 +152,12 @@ class Fox:
 
     def shot(self, name):
         if OUT:
-            os.makedirs(OUT, exist_ok=True); self.d.save_screenshot(os.path.join(OUT, 'firefox-%s-%s%s.png' % ('-'.join(ARGS), name, '-handy' if PHONE else '')))
+            os.makedirs(OUT, exist_ok=True); self.d.save_screenshot(os.path.join(OUT, 'firefox-%s-%s%s.png' % ('-'.join(ARGS + ['gross'] * BIG), name, '-handy' if PHONE else '')))
+
+    def seen(self):   # Vorschaubild vom Bildschirm gelesen (fremder Film der Seite: die Zeichenfläche gibt nichts heraus)
+        from PIL import Image
+        q = self.js("const e=[...%s.querySelectorAll('canvas,img')].find(e=>{const q=e.getBoundingClientRect(),c=getComputedStyle(e);return q.width>60&&q.width<innerWidth*.5&&c.visibility!=='hidden'&&+c.opacity>0});if(!e)return null;const b=e.getBoundingClientRect();return [b.left+b.width*.4,b.top+b.height*.4]" % R)
+        return [list(Image.open(io.BytesIO(self.d.get_screenshot_as_png())).convert('RGB').getpixel(tuple(map(int, q))))] if q else []
 
     def open(self):
         self.d.get(SITE + '/seite'); self.wait('v.currentTime > 1 && !v.paused', 15)
@@ -173,9 +190,9 @@ def play(f):
     a = f.js(STATE); time.sleep(3); b = f.js(STATE); check('läuft im Player weiter', b['t'] > a['t'] + 2 and b['w'] > 0, (a['t'], b))
     f.controls(); f.shot('player'); c = f.js(STATE); check('Ladeanzeige', c['zahl'].startswith(('Geladen bis', 'Bis zum')), c['zahl'])
     f.controls(); x, y, w = f.js("const q=%s.querySelector('.vbar').getBoundingClientRect();return [q.left,q.top+q.height/2,q.width]" % R)
-    p = f.drag([(x + w * n, y) for n in (.1, .2, .3, .4, .5)], up=False, pause=.2); time.sleep(3); pics = f.js(PICS); f.shot('vorschau')
+    p = f.drag([(x + w * n, y) for n in (.1, .2, .3, .4, .5)], up=False, pause=.2); time.sleep(3); pics = f.js(PICS) or f.seen(); f.shot('vorschau')
     b = ActionBuilder(f.d, mouse=p); b.pointer_action.pointer_up(); b.perform(); time.sleep(3)
-    dur = 20 if KIND == 'dash' else 300; t = f.js(STATE)['t']; time.sleep(2)
+    dur = 20 if KIND == 'dash' else 40 if BIG else 300; t = f.js(STATE)['t']; time.sleep(2)
     check('Ziehen auf der Leiste springt und spielt weiter', dur * .4 < t < dur * .85 and f.js(STATE)['t'] > t + 1, t)
     check('Vorschaubild beim Ziehen', any(sum(c) > 60 for c in pics), pics)   # (DASH auf dem Handy: mit dem Beleg über Adressen, Länge und Stückgrenzen; ausführlich in firefox_lupe_e2e.py)
     if KIND == 'hls':    # Einen HLS-Stream speichert nur Kadri Helper (Fall „helfer hls“): ohne App kein Knopf (src/180, wie in Chrome)
@@ -194,7 +211,7 @@ def sends(f):
         f.d.get(at(h, '/keks'))
     REQ.clear(); f.open(); time.sleep(3); a = f.js(STATE)
     if WHAT != 'privat':
-        check('eigener Player läuft', a['src'] == 'blob:' and a['t'] > 2 and a['w'] > 0, a)
+        check('Kadri zeigt das Video der Seite' if BIG else 'eigener Player läuft', (' direct' in a['klasse'] if BIG else a['src'] == 'blob:') and a['t'] > 2 and a['w'] > 0, a)
     own = [r for r in REQ if r.get('sec-fetch-dest') not in ('video', 'audio', 'document') and r['path'].startswith(('/m/', '/r/'))]
     check('keine Cookies von Kadri an den Medienserver', own and not any('cookie' in r for r in own), len(own))
     check('Kennung der Bindung verlässt den Browser nie', not any('x-kadri-bind' in r for r in REQ))
@@ -287,7 +304,7 @@ def helper(f):
 
 
 def main():
-    net(); film.make(); film.RATE = 30e6; keep = online()   # noqa: F841  (offen lassen)
+    net(); film.make(); BIG and big(); film.RATE = 30e6; keep = online()   # noqa: F841  (offen lassen)
     srv = http.server.ThreadingHTTPServer(('0.0.0.0', PORT), Srv); srv.daemon_threads = True; threading.Thread(target=srv.serve_forever, daemon=True).start()
     down = tempfile.mkdtemp(); f = Fox(down)
     try:

@@ -54,6 +54,8 @@ const SITES = [
   ['230-player-vorschau.js', /pvs\.src = st\.cur; pv\.src = st\.cur; pvs\.key = k; return;/, 'prevDirectOk(st.cur)', 0, 'Vorschau folgt dem Quellwechsel'],
   // Spulen, solange die eigene Kopie lädt: das Seitenbild springt nur in derselben Grenze wie im Direktmodus
   ['170-player-laden.js', /try \{ orig\.currentTime = to; \} catch/, 'if (earlyLive(to)) {', 3, 'Sprung beim Laden'],
+  // Firefox: geparktes Original wieder laden lassen, damit es im Player übernimmt (dieselbe nachgewiesene Datei wie beim Parken)
+  ['170-player-laden.js', /try \{ orig\.currentTime = t; \} catch/, 'if (!origBackOk(orig)) return false;', 1, 'Firefox: Video der Seite übernimmt (Stelle vor dem Laden)'],
   ['170-player-laden.js', /orig\.paused && !st\.userHold && origDriveOk\(orig\)\) orig\.play\(\)/, 'origDriveOk(orig)', 0, 'Spiegeln startet Original'],
   ['170-player-laden.js', /try \{ orig\.play\(\)\.catch/, 'if (earlyLive())', 0, 'Weiter nach dem Ziehen beim Laden'],
   // H2-C: einzige Quellzuweisung des kontrollierten MP4-Wegs – blob: der eigenen MediaSource, nie eine Netzadresse

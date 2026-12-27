@@ -272,6 +272,11 @@
         (GECKO ? ' · Video der Seite ' + (origParked(p.orig) ? 'geparkt' : p.parks ? 'war geparkt' : 'nicht geparkt') : '') + (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') + (cs.gaps ? ' · ' + cs.gaps + ' Netzaussetzer überbrückt (längster ' + Math.round(cs.gapMs / 1000) + ' s)' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
     }
     if (p.mode === 'direct') L.push('Direktmodus: Original der Seite, Spulen ' + (p.directNow && p.directNow() ? 'frei' : 'nur im geladenen Teil') + ' · Beleg: ' + elemWhy + (p.directWhy ? ' · Grund: ' + anonScrub(p.directWhy) : ''));
+    if (p.waits !== undefined) {
+      let q = null; try { q = (p.mode === 'direct' ? p.orig : v).getVideoPlaybackQuality(); } catch (e) {}
+      L.push('Wiedergabe: ' + p.waits + '× gestockt' + (p.waitLeft.length ? ' (Vorrat dabei ' + p.waitLeft.join(', ') + ' s)' : '') + (q && q.totalVideoFrames ? ' · ' + q.totalVideoFrames + ' Bilder, ' + q.droppedVideoFrames + ' verworfen' : '') +
+        (p.mirrorFix ? ' · ' + p.mirrorFix + '× neu verbunden' : '') + (GECKO ? ' · Beleg am Video der Seite: ' + (origProvenFile(p.orig) ? 'eine Datei' : elemWhy || '-') : ''));
+    }
     if (p.authProbeSkipped) L.push('Angemeldete Typprobe: ausgelassen (kein verwertbarer Zweck)');
     [['Originalvideo', p.media && p.media.orig], ['eigener Player', p.media && p.media.own]].forEach((c) => {
       if (!c[1]) return;
@@ -289,7 +294,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.58');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.59');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -525,7 +530,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.58',
+      'Video-Assistent 19.59',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),

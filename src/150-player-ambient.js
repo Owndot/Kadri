@@ -20,14 +20,12 @@
     // ein CSS-Weichzeichner über den ganzen Bildschirm – der kostet auf Handys flüssige Bilder.
     // 2–3 Mal pro Sekunde ein neues Bild, sanft überblendet (in einem zweiten Mini-Bild gesammelt).
     let actx = null, accC = null, accX = null;
-    if (!FF_MOBILE) {
-      try {
-        actx = amb.getContext('2d');
-        accC = document.createElement('canvas'); accC.width = amb.width; accC.height = amb.height;
-        accX = accC.getContext('2d', { alpha: false });
-        if (!accX) actx = null;
-      } catch (e) { actx = null; }
-    }
+    try {
+      actx = ambPic.getContext('2d');
+      accC = document.createElement('canvas'); accC.width = ambPic.width; accC.height = ambPic.height;
+      accX = accC.getContext('2d', { alpha: false });
+      if (!accX) actx = null;
+    } catch (e) { actx = null; }
     // weicher, ovaler Rand (wie eine CSS-Maske): Ellipse 62 % × 58 %, voll bis 38 %, 45 % bei 66 %, weg bei 92 %
     function ambMask(w, h) {
       actx.globalCompositeOperation = 'destination-in';
@@ -40,20 +38,15 @@
       actx.setTransform(1, 0, 0, 1, 0, 0);
       actx.globalCompositeOperation = 'source-over';
     }
-    // Firefox-Handy: derselbe Bildstrom in einem zweiten, weichgezeichneten Video (kein Kopieren, kein zweites Laden).
-    // Eigene Quelle: Abgriff des Player-Videos – nur mit captureStream (lässt den Ton im Player); ältere Firefox
-    // (nur mozCaptureStream, das den Ton mitnimmt) zeigen Ambient nur beim Spiegeln.
-    let ambStream = null, ambTag = '';
+    // Firefox-Handy, gespiegelt: derselbe Bildstrom in einem zweiten, weichgezeichneten Video (kein Kopieren, kein zweites Laden).
+    // Den eigenen Player greift Kadri dafür NICHT mehr ab (captureStream): Firefox muss dann jedes Bild in voller Größe ein zweites
+    // Mal durch die Grafik schicken und groß weichzeichnen – bei 1440p riss die Wiedergabe auf dem Handy im Sekundentakt ab. Dort gibt es
+    // stattdessen das Mini-Bild wie überall, einmal je Sekunde, bei großen Bildern (über 1080p) gar keins.
+    let ambTag = '', ambAt = 0;
     function ambFeed(force) {
-      if (!ambOn || vp !== st) { if (amb.srcObject) amb.srcObject = null; ambTag = ''; return; }
-      let s = null;
-      if (st.mode === 'capture') s = vid.srcObject;
-      else if (!FF_CAP && vid.captureStream && vid.readyState >= 1) {
-        if (!ambStream) { try { ambStream = vid.captureStream(); } catch (e) { ambStream = null; } }
-        s = ambStream;
-      }
-      if (!s) { if (amb.srcObject) amb.srcObject = null; return; }
-      const tag = st.mode + ':' + (st.mirrorFix || 0) + ':' + (st.cur || '');
+      const s = ambOn && vp === st && st.mode === 'capture' ? vid.srcObject : null;
+      if (!s) { if (amb.srcObject) amb.srcObject = null; ambTag = ''; return; }
+      const tag = String(st.mirrorFix || 0);
       // neue Quelle/Spuren: Firefox zeigt neue Spuren eines Stroms erst nach erneutem Zuweisen
       if (amb.srcObject !== s || force || tag !== ambTag) { ambTag = tag; amb.srcObject = null; amb.srcObject = s; }
       if (amb.paused) amb.play().catch(() => {});
@@ -61,19 +54,25 @@
     let ambOn = CONFIG.ambient !== false;
     try { const sv = localStorage.getItem('evp-ambient'); if (sv === '0') ambOn = false; else if (sv === '1') ambOn = true; } catch (e) {}
     function ambDraw(first) {
-      if (FF_MOBILE) { ambFeed(first); return; }
+      if (FF_MOBILE) {
+        ambFeed(first);
+        if (st.mode !== 'own' || bigPic(vid)) { if (actx) actx.clearRect(0, 0, ambPic.width, ambPic.height); return; }
+        const now = performance.now();
+        if (!st.posterCv && (vid.readyState < 2 || vid.seeking || !first && now - ambAt < 1000 || ffPicHow(vid) !== '2d')) return;
+        ambAt = now;
+      }
       if (!actx || !ambOn || vp !== st || st.mode === 'direct') return;   // (Direktmodus: das Original liegt darunter)
       // Bild nehmen, das gerade zu sehen ist: beim nahtlosen Start das laufende Bild der Seite, sonst das Sofortbild –
       // bis die eigene Kopie da ist (so ist das Licht gleich beim Öffnen da, nicht erst eine Weile später)
       const br = st.bridge && st.bridge.el;
-      const src = br && br.readyState >= 2 && br.videoWidth ? br : vid.readyState >= 2 && vid.videoWidth ? vid :
-        st.posterCv ? st.posterCv : orig.readyState >= 2 && orig.videoWidth ? orig : null;
+      const src = br && br.readyState >= 2 && br.videoWidth ? br : vid.readyState >= 2 && vid.videoWidth && !(FF_MOBILE && st.posterCv) ? vid :
+        st.posterCv ? st.posterCv : !FF_MOBILE && orig.readyState >= 2 && orig.videoWidth ? orig : null;
       if (!src) return;
       const vw = src.videoWidth || src.width, vh = src.videoHeight || src.height;
       if (!vw || !vh) return;
       const ch = Math.max(8, Math.min(48, Math.round(32 * vh / vw)));
-      if (amb.height !== ch) { amb.height = ch; accC.height = ch; first = true; }
-      const w = amb.width, h = amb.height;
+      if (ambPic.height !== ch) { ambPic.height = ch; accC.height = ch; first = true; }
+      const w = ambPic.width, h = ambPic.height;
       try {
         accX.globalAlpha = first ? 1 : 0.5;   // sanft überblenden statt flackern
         accX.drawImage(src, 0, 0, w, h);
@@ -96,7 +95,7 @@
     vid.addEventListener('seeked', () => ambDraw(true));
     st.cleanup.push(() => {
       clearInterval(ambTimer);
-      if (FF_MOBILE) { amb.srcObject = null; if (ambStream) { try { ambStream.getVideoTracks().forEach((t) => t.stop()); } catch (e) {} } ambStream = null; }
+      if (FF_MOBILE) amb.srcObject = null;
     });
     setAmbient(ambOn, false);
     // Fortschrittslinie ganz unten: an/aus aus dem Format-Menü (gemerkt), Standard an

@@ -13,7 +13,9 @@ function section(name, start, end) {
   return text.slice(a, b);
 }
 
+const directUrl = section('180-player-bedienung', '    const directUrl = ', '\n');
 const output = [
+  directUrl,
   section('045-media-source', '  const MEDIA_LIMITS', '  function mediaKindOf'),
   section('080-helper-app', '  function finalUrlGM('),
   section('090-oeffnen-download', '  async function sendVideoToApp(', '  function openExternal('),
@@ -34,7 +36,7 @@ function model(site) {
     CONFIG: {}, rawFetch: null, location: { origin: 'https://page.test', hostname: 'facebook.com' },
     IG_POST_RE: /\/p\/(\w+)/, postUrlFor: () => '/p/abcde/', ttInfo: () => ({ id }),
     playerOutputContext: current => current, mediaOutputFor: (u, current) => current,
-    playbackAllowed: () => true, needsResolve: () => true, gmXhr: () => null,
+    playbackAllowed: () => true, PLAYLIST_RE: /\.m3u8(\?|#|$)/i, mediaIsDashManifest: () => false, needsResolve: () => true, gmXhr: () => null,
     toast() {}, closePlayer() { ctx.vp = null; },
     openExternal(u, v, pkg, msg, fallback, allowed) { if (allowed(u)) sent.push(u); },
     startAt: new Map(), assetFor: () => ({ asset: id, sure: true }), metaFor: (v, ids) => ids.push(id),
@@ -124,6 +126,28 @@ async function run() {
     assert.deepEqual(sent, []);
     assert.equal(ctx.vp, ctx.st);
     console.log('PASS missing bridge stops before fetch and handoff');
+  }
+  // Firefox, große Datei: Kadri zeigt das Video der Seite selbst (src/170 pageTake) – dieselbe Auflösung vor der Übergabe, gebunden an genau diese Datei
+  for (const change of ['', 'other source', 'refused']) {
+    const { ctx, net, sent } = model('');
+    let order;
+    ctx.st.mode = 'direct'; ctx.st.pageSrc = target; ctx.orig.currentSrc = target;
+    Object.assign(ctx, { URL, lastResolve: '', ownSite: () => true, sessionWish: () => true, mediaReferrer: () => '',
+      hostOf: u => new URL(u).hostname, performance: { now: () => 0 }, setTimeout: () => 0, clearTimeout() {}, gmXhr: () => o => { order = o; return { abort() {} }; } });
+    const request = ctx.appMenuItem().fn();
+    assert.equal(order.url, target);
+    if (change === 'other source') ctx.orig.currentSrc = target + '?2';
+    order.onload(change === 'refused' ? { ...ok, status: 403 } : ok);
+    await request;
+    assert.deepEqual(sent, change ? [] : [target]);
+    assert.equal(net.length, 0);
+    console.log('PASS page video', change || 'resolved and handed over');
+  }
+  for (const st of [{ pageSrc: '' }, { pageSrc: target + '?old' }]) {
+    const { ctx } = model('');
+    Object.assign(ctx.st, { mode: 'direct' }, st); ctx.orig.currentSrc = target;
+    assert.equal(ctx.appMenuItem(), null);
+    console.log('PASS page video without proof offers no app');
   }
   {
     const { ctx, net } = model('');

@@ -113,7 +113,7 @@
     function liftOriginal() {
       if (lift) return true;
       if (typeof orig.showPopover !== 'function' || typeof lay.showPopover !== 'function' || !orig.isConnected) return false;
-      const L = lift = { css: new Map(), attr: ['popover', 'controls'].map((a) => [a, orig.getAttribute(a)]), style: orig.hasAttribute('style'), text: orig.style.cssText, own: '', foreign: false, scroll: [], hold: null, mo: null };
+      const L = lift = { css: new Map(), attr: (GECKO ? ['popover', 'controls', 'autoplay'] : ['popover', 'controls']).map((a) => [a, orig.getAttribute(a)]), style: orig.hasAttribute('style'), text: orig.style.cssText, own: '', foreign: false, scroll: [], hold: null, mo: null };
       try {
         for (let el = orig.parentElement, n = 0; el && n < 40; el = el.parentElement, n++) if (el.scrollTop || el.scrollLeft) L.scroll.push([el, el.scrollLeft, el.scrollTop]);
         // Platz im Seitenfluss halten: sonst rückt der Rest der Seite nach (Feeds starten dann ein anderes Video)
@@ -127,6 +127,7 @@
           }
         }
         orig.removeAttribute('controls');
+        if (GECKO) orig.removeAttribute('autoplay');   // (Firefox hält ein Video mit „autoplay“ beim Einblenden bis zu einer Sekunde lang an)
         orig.setAttribute('popover', 'manual');
         liftStyle();
         orig.showPopover();
@@ -167,7 +168,11 @@
         void getComputedStyle(orig).opacity;
         if (!L.foreign) s.cssText = L.text; else back('transition', L.css.get('transition') || ['', '']);
         if (!L.style && !orig.getAttribute('style')) orig.removeAttribute('style');
-        L.attr.forEach(([a, v]) => { if (v === null) { if (a === 'popover') orig.removeAttribute(a); } else orig.setAttribute(a, v); });
+        L.attr.forEach(([a, v]) => {
+          if (v === null) { if (a === 'popover') orig.removeAttribute(a); return; }
+          if (a === 'autoplay' && orig.paused && orig.played.length) orig.pause();   // (angehalten bleibt angehalten; ein neu geladenes Video startet wie sonst)
+          orig.setAttribute(a, v);
+        });
         if (L.hold) {
           const [p, list, had] = L.hold;
           list.forEach(([k, v, pr]) => { if (v) p.style.setProperty(k, v, pr); else p.style.removeProperty(k); });

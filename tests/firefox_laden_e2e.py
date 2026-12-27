@@ -2,6 +2,8 @@
 
 Firefox lädt ein angehaltenes Video weiter, wenn die Leitung nicht deutlich schneller ist als der Film; das Original der Seite nahm Kadri so
 die halbe Leitung weg. Seit 1.12.46 ist es währenddessen geparkt (src/063) und Kadri liest ohne Pausen zwischen den Abrufen (src/127 flowRead).
+Seit 1.12.47 zeigt Kadri große Dateien hier über das Video der Seite selbst (tests/firefox_seite_e2e.py); „evp-ffeigen“ = 1 hält diese Fälle beim
+eigenen Player.
 Der Server hier hat eine einstellbare gemeinsame Bandbreite, eine Laufzeit je Anfrage und fährt jede Verbindung langsam an.
 
   leitung    17 Mbit/s, 80 ms, Film mit 12 Mbit/s, Umleitung auf einen fremden Server ohne Freigabe: kaum Stocken, Seitenvideo lädt nichts mehr
@@ -26,7 +28,7 @@ if not os.path.exists(FILM):   # 100 s, 12 Mbit/s mit Füllbytes (schnell erzeug
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=100', '-f', 'lavfi', '-i', 'sine=f=300:d=100', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'ultrafast',
                     '-g', '50', '-b:v', '12M', '-minrate', '12M', '-maxrate', '12M', '-bufsize', '6M', '-x264-params', 'nal-hrd=cbr:force-cfr=1:scenecut=0', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', p], check=True)
     os.replace(p, FILM)
-SIZE = os.path.getsize(FILM)
+FILES = {'/m/gross.mp4': FILM}
 MBIT, RTT = (17, .08) if CASE == 'leitung' else (45, .02)
 LOCK, FREE, LOG, CID, REFUSE = threading.Lock(), [0.0], [], itertools.count(1), [False]
 
@@ -43,15 +45,16 @@ class Srv(t.Srv):
             self.fresh = False; time.sleep(2 * RTT)   # Aufbau der Verbindung
         if p.startswith('/r/'):
             time.sleep(RTT)
-        if p != '/m/gross.mp4':
+        if p not in FILES:
             return super().do_GET()
+        SIZE = os.path.getsize(FILES[p])
         t.REQ.append(dict(at=self.connection.getsockname()[0], path=p, **{k.lower(): v for k, v in self.headers.items()}))
         r = self.headers.get('Range', ''); a, _, z = r[6:].partition('-') if r else ('0', '', '')
         own = bool(z)   # (Firefox fragt für ein Videoelement immer bis zum Ende der Datei, Kadri immer mit beiden Grenzen)
         a = int(a); z = min(int(z) if z else SIZE - 1, SIZE - 1)
         with LOCK:
             busy = sum(1 for x in LOG if x['own'] and not x['end'])
-            e = dict(t=time.time(), own=own, a=a, n=z - a + 1, got=0, end=0, marks=[], with_=busy + 1 if own else 0); LOG.append(e)
+            e = dict(t=time.time(), p=p, own=own, a=a, n=z - a + 1, got=0, end=0, marks=[], with_=busy + 1 if own else 0); LOG.append(e)
         time.sleep(RTT)
         if own and (REFUSE[0] or CASE == 'einzeln' and busy):
             e['end'] = time.time(); e['no'] = True
@@ -63,7 +66,7 @@ class Srv(t.Srv):
             for k, v in [('Content-Type', 'video/mp4'), ('Content-Length', str(z - a + 1)), ('Accept-Ranges', 'bytes'), ('ETag', '"e"')] + ([('Content-Range', 'bytes %d-%d/%d' % (a, z, SIZE))] if r else []):
                 http.server.BaseHTTPRequestHandler.send_header(self, k, v)
             self.end_headers(); self.wfile.flush()
-            with open(FILM, 'rb') as f:
+            with open(FILES[p], 'rb') as f:
                 f.seek(a); left = z - a + 1
                 while left > 0:
                     w = min(left, self.cwnd); t1 = time.time(); sent = 0
@@ -88,7 +91,7 @@ def page_bytes(since, until=1e12):
 EVENTS = "['abort','emptied','loadstart','suspend','durationchange','loadedmetadata','loadeddata','canplay','play','playing','pause','seeking','seeked','error','ended','resize']"
 SRC = t.at(t.A, '/r/%s/m/gross.mp4' % t.B)
 VIDEO = '<video id=v src="%s" autoplay playsinline preload="metadata" style="width:360px;height:202px"></video>' % SRC
-WATCH = ("<script>window.E=[];const watch=(x)=>%s.forEach(n=>{x.addEventListener(n,()=>E.push([n,x.currentTime,x.readyState]));if(x.id==='v')window.addEventListener(n,(e)=>{if(e.target===x)E.push(['w:'+n,x.currentTime,x.readyState])},true)});" % EVENTS)
+WATCH = ("<script>localStorage.setItem('evp-ffeigen','1');window.E=[];const watch=(x)=>%s.forEach(n=>{x.addEventListener(n,()=>E.push([n,x.currentTime,x.readyState]));if(x.id==='v')window.addEventListener(n,(e)=>{if(e.target===x)E.push(['w:'+n,x.currentTime,x.readyState])},true)});" % EVENTS)
 if CASE == 'schatten':
     BODY = '<div id=h></div>' + WATCH + "const s=h.attachShadow({mode:'open'});s.innerHTML='%s';window.v=s.querySelector('video');watch(v)</script>" % VIDEO
 else:
@@ -191,7 +194,8 @@ def pushed(f):
 def single(f):
     opened(f); playing(f); time.sleep(12); a = f.js(FILM_AT); no = [e for e in LOG if e.get('no')]
     check('läuft weiter, obwohl der Server nur einen Abruf zugleich erlaubt', a[0] > 9 and a[2] >= 3, a)
-    late = [e for e in no if e['n'] > 200000 and e['t'] > no[0]['t'] + 3] if no else []
+    film = [e for e in LOG if e['own'] and e['n'] > 200000]   # (ein Vorschaubild darf dem Film dazwischenkommen, ein zweiter Filmabruf nicht)
+    late = [e for e in film if no and e['t'] > no[0]['t'] + 3 and any(x is not e and x['t'] <= e['t'] and (x['end'] or 1e12) > e['t'] for x in film)]
     check('nach der Ablehnung liest der Film einzeln weiter', not late, (len(no), len(late)))
 
 
