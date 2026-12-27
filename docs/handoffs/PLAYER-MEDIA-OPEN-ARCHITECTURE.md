@@ -1221,3 +1221,60 @@ Unverändert: Netzvertrag, Sperren, keine Cookies oder Anmeldung an fremde Serve
 - Lässt sich nicht nachweisen, dass die Seite genau diese eine Datei spielt, bleibt es beim eigenen Player, dann mit der Selbsthilfe nur, wenn der Beleg inzwischen da ist.
 - Bei großen Dateien in Firefox kein Umgebungslicht.
 - Ist die Leitung langsamer als der Film, stockt er weiterhin.
+
+## Dreißigste Rückmeldung: 4K-Stream, „kein unterstütztes Format“ (1.12.48, App 1.0.26)
+
+Rückmeldung vom Handy (Vivaldi, Android) mit 1.12.45 und App 1.0.25: Ein HLS-Stream in 3840×2160 läuft im Player, der Download endet sofort mit `no_supported_variant` (Phase `hlsplan`, Planungsschritt `source_options`, eine Liste gelesen).
+
+### Ursache
+
+Die App nahm bei HLS nur H.264 mit AAC-LC an (`HlsPlaylist.codecClass`) und verwarf jede andere Variante. Nennt ein Stream nur HEVC, AV1 oder VP9, bei 4K üblich, blieb nichts übrig. Welches Format dieser Stream hat, stand nicht in der Diagnose. Dass es daran liegt, folgt aus dem Fehlercode; das genaue Format ist nicht bekannt.
+
+### Was geändert ist
+
+**App 1.0.26** (Repo der App, `DOWNLOADS-P4B.md` Abschnitt 2a):
+
+- HEVC (8 und 10 Bit), AV1 und VP9 werden ohne Umrechnen in die MP4 übernommen, aber nur, wenn das Handy einen Decoder dafür meldet. HE-AAC-Ton geht immer.
+- Die Angabe in der Liste entscheidet nur über das Angebot. Vor dem Schreiben zählt, was wirklich in den Stücken steckt, und die fertige Datei muss dasselbe Format haben wie die Quelle.
+- Weiter abgelehnt: Dolby-Ton (AC-3, E-AC-3, AC-4), Dolby Vision, FLAC, Verschlüsseltes, Live. Der MP4-Schreiber kann Dolby-Ton nicht ablegen, und ohne Ton wird nie gespeichert.
+- Bei gleicher Größe steht H.264 vorn, weil es überall läuft.
+- fMP4 mit Bild und Ton im selben Stück liest die App über zwei Lesestellen in denselben Dateien. Dort liegen oft erst alle Bilder und dann der Ton. Vorher musste das ganze Stück in den Arbeitsspeicher, höchstens 32 MiB. Bei 4K reicht das nicht.
+
+**Kadri 1.12.48:**
+
+- Die HLS-Auswahl nennt das Bildformat (H.264, HEVC, AV1, VP9), sobald eine der Qualitäten nicht H.264 ist. Sie zeigt bis zu 24 statt 12 Einträge, weil Streams mit zwei Formaten doppelt so viele haben.
+- Klare Meldung statt „Kein unterstütztes Format (H.264/AAC)“: alte App (bitte aktualisieren), Handy spielt das Format nicht ab, oder nur mit Dolby-Ton vorhanden.
+- Diagnose: „Formate der Liste: …“ in festen Wörtern und bei den Helfer-Fähigkeiten die Bildformate des Handys. `channel/channel-downloads.js` und `src/080` nehmen nur Wörter aus einer festen Liste an, nie Text des Streams.
+- Läuft ein Plan ab, startet Kadri nach dem neuen Planen nur dieselbe Auswahl im selben Bildformat.
+
+Alte App mit neuem Kadri und neue App mit altem Kadri arbeiten weiter zusammen. Unverändert: Abrufe ohne Cookies und Anmeldung, Bindung an die Quelle, Sperren, DASH-Bedingungen, Berechtigungen.
+
+### Nachweis
+
+App, mit den echten Media3-Klassen am Rechner; jede Datei wird mit ihrer Quelle verglichen (Bilderzahl, Länge, Ton zu Bild):
+
+| Quelle | Ergebnis |
+|---|---|
+| HEVC in fMP4, Ton getrennt und im selben Stück | gleich |
+| HEVC 10 Bit mit HDR-Kennzeichnung | gleich, Kennzeichnung bleibt |
+| HEVC in TS | gleich |
+| HEVC 3840×2160, 45 Mbit/s, 20 s, Stücke bis 48 MB, Bild und Ton zusammen, 48 MiB Arbeitsspeicher | gespeichert, 600 Bilder; vor der Änderung noch bei 192 MiB abgelehnt |
+| dasselbe in TS, 96 MiB Arbeitsspeicher | gespeichert, 600 Bilder |
+| AV1 in fMP4 | gleich |
+| VP9 mit Opus in fMP4 | gleich |
+| HE-AAC in TS und fMP4 | gleich |
+| HEVC, AV1, VP9 ohne Decoder auf dem Gerät | abgelehnt, keine Datei |
+| E-AC-3 | abgelehnt, keine Datei, nie stumm |
+
+App: hlsmux 64/64, hls 317/317, DASH-Laden 59/59, DASH-Zusammensetzen 18/18, einfache Downloads 14/14, Netz 45/45. Alle 9 dafür ausgesuchten Rückbauten am MP4-Schreiber schlagen an, dazu 6 an der HLS-Auswahl.
+
+Kadri mit der ausgelieferten Erweiterung: HLS 115/115 (Auswahl, 4K-HEVC bis zum fertigen Auftrag, Absagen für AV1 ohne Decoder, Dolby-Ton und Unbekanntes), Kopplung 74/74, Downloads 44/44, DASH 40/40.
+
+Regression: Chrome 1481/1482 (unverändert rot: `test_p0a_native_hls_completeness` 29/30), Vorschau und Sitzungsgrenze 357/357, Gesten 241/241, DASH-Matrix 104/104, alle 62 Node-Prüfungen. Firefox 162: Player, Speichern und Kanal 236/236, große Dateien 84/84, Eingrenzung der Abrufe 11/11, Paket 15/15.
+
+### Grenzen
+
+- Nicht auf dem Handy getestet. Der 4K-Film ist ein künstliches Testbild von 20 Sekunden, die übrigen Testfilme sind klein (320×180).
+- Hat der Stream des Anlasses nur Dolby-Ton oder Dolby Vision, bleibt es bei der Ablehnung. Die Diagnose nennt es dann.
+- HEVC und AV1 spielen nicht auf jedem anderen Gerät. Ältere Fernseher und Rechner können die Datei womöglich nicht öffnen.
+- Streams mit Teilstücken aus einer einzigen Datei (`EXT-X-BYTERANGE`) und mit Unterbrechungen (`EXT-X-DISCONTINUITY`) lehnt die App weiterhin ab.
