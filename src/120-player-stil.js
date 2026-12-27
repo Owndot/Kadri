@@ -188,6 +188,7 @@ video.vamb{filter:blur(48px) saturate(1.45) brightness(.7);
 @keyframes vpload{to{transform:translateX(100%)}}
 .vprev.live .vpv{opacity:1}
 .vprev.live .vpc{opacity:0}
+.vprev:not(.fine) .vpf{opacity:0!important}
 .vprev.live.img.stale .vpv{opacity:.55;filter:brightness(.8)}
 .vprev.noimg .vpbox,.vprev.tonly .vpbox,.vprev.timeonly .vpbox{display:none}
 .vprev b{white-space:nowrap;font:700 13px var(--font);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:5px 11px;border-radius:13px;transition:background .15s ease}

@@ -47,7 +47,7 @@ Object.assign(ctx, {
   hostOf: u => new URL(u).hostname, nextCancels: 0, hdlDiags: [], CONFIG: {}, plInfo: new Map(),
   navAt: 0, segHits: new Map(), playingStream: () => ({ u: url }), encTag: () => '', metaCount: 0,
   metaMap: new Map(), bodiesRead: 0, sources: [], recent: () => [url], lastNear: [],
-  NATIVE_NET_START: false   // H2 (b): Erweiterungsfassung (Diagnosezeile „Natives Laden: gesperrt“)
+  FF_MOBILE: false, NATIVE_NET_START: false   // H2 (b): Erweiterungsfassung (Diagnosezeile „Natives Laden: gesperrt“)
 });
 const full = ctx.t.diag({ currentSrc: url }, { best: url, ids: ['42'], list: [{ u: url, how: 'Test' }] });
 for (const line of full.split('\n')) assert.ok(!line.includes('PRIVATE'));

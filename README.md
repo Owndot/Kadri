@@ -71,7 +71,8 @@ Beide sind nicht von Mozilla signiert. Normales Firefox nimmt sie deshalb nur vo
 Unterschiede zu Vivaldi und Chrome:
 
 - Nichts, was eine Anmeldung braucht, läuft über den Hintergrund. Dateien genau derselben Adresse wie die Seite speichert der Browser selbst mit deiner Anmeldung, Untertitel dieser Adresse liest das Fenster selbst.
-- Firefox auf dem Handy kann Videobilder nicht kopieren. Die Vorschau zeigt dort geladene Einzelbilder direkt. Ohne Vorschaubild bleiben Seiten, auf denen es einen Bildvergleich braucht (DASH-Streams), und die detaillierte Lupe.
+- Firefox auf dem Handy gibt Videobilder oft nicht zum Kopieren heraus. Vorschau und detaillierte Lupe zeigen dort deshalb ein kleines eigenes Video statt kopierter Bilder.
+- Ob das Kopieren doch geht, prüft Kadri bei jedem Video selbst. Nur dann gibt es dort ein Standbild, und nur dann Vorschau und Download bei DASH-Streams, deren Adressen die Seite umschreibt.
 
 ## Für Entwickler
 

@@ -8,6 +8,8 @@
     //  4) gibt es denselben Film in einer kleineren Fassung, kommen die Bilder von dort („zweites Video“, nur zum Nachsehen): der Film
     //     bleibt in voller Qualität, ein Vorschaubild kostet nur einen Bruchteil und ist entsprechend schneller da
     //  5) in der Lupe (Finger unter der Leiste, Ausschnitt 20–60 s) dazu die Bilder ZWISCHEN den Schlüsselbildern: alle 0,15–0,4 s eins
+    // Firefox auf dem Handy: Dort lassen sich Videobilder oft nicht kopieren. Der Kasten zeigt dann das Anzeige-Element selbst (Schlüsselbild:
+    // livePic, Lupe: clipPic). Zeigt der Bildtest (src/061), dass es geht, merkt sich Kadri dazu wie überall das Gesehene.
     // Wo src/128 nicht passt (verschlüsselte oder andere Streams, Userscript mit nativem Laden): ein zweites, stummes Video in der
     // kleinsten Qualität springt an die Fingerstelle.
     const pv = document.createElement('video');
@@ -36,7 +38,7 @@
       pvs.reloaded = false; pvs.loadAt = 0; pvs.lv = 0;
       clearInterval(pvs.wd); clearTimeout(pvs.settle); pvs.target = -1; pvs.retried = -1;
       // gemerkte Bilder gehören zum Video, nicht zur Quelle der Vorschau – sie bleiben (auch bei anderer Qualität)
-      prev.classList.remove('img', 'live');
+      prev.classList.remove('img', 'live', 'fine');
       try { pv.removeAttribute('src'); pv.load(); } catch (e) {}
     }
     st.cancelDashPreview = (key) => {
@@ -153,7 +155,7 @@
       const d = thumbDims(z);
       const c = document.createElement('canvas');
       c.width = d[0]; c.height = d[1];
-      try { const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; g.drawImage(v, 0, 0, d[0], d[1]); } catch (e) { return null; }
+      try { const g = c.getContext('2d'); g.imageSmoothingQuality = 'medium'; vidDraw(g, v, 0, 0, d[0], d[1]); } catch (e) { return null; }
       const k = Math.round(tt / bucketFor());
       thumbs.delete(k); thumbs.set(k, { c: c, t: tt });
       thumbsThin(k, Math.max(64, Math.min(200, Math.floor(THUMB.bytes / (d[0] * d[1] * 4)))));
@@ -170,14 +172,14 @@
       }
       prev.dataset.n = String(thumbs.size);   // (für Diagnose/Tests: so viele Bilder gemerkt)
     }
-    // Firefox auf dem Handy kann Videobilder nicht kopieren. Dort merkt Kadri sich die geladenen Einzelbilder selbst (ihre Bytes) und
+    // Firefox auf dem Handy kann Videobilder oft nicht kopieren. Dort merkt Kadri sich die geladenen Einzelbilder selbst (ihre Bytes) und
     // zeigt sie unmittelbar im Anzeige-Element des Kastens (src/128 PeekView), immer eins nach dem anderen und nur das neueste am Finger.
     const lp = { want: null, busy: false };
     function keepPic(it, t) {
       const k = Math.round(t / bucketFor());
       thumbs.delete(k); thumbs.set(k, { c: it, t: t });
       let n = 0;
-      thumbs.forEach((x) => { n += x.c.size || 3e4; });
+      thumbs.forEach((x) => { n += x.c.size || (x.c.getContext ? x.c.width * x.c.height * 4 : 3e4); });
       thumbsThin(k, clamp(Math.floor(THUMB.bytes * thumbs.size / n), 24, 200));
     }
     async function livePic() {
@@ -197,8 +199,10 @@
           if (vp !== st || pk.view !== view) continue;
           if (!ok) { if (!x.again && !lp.want) { x.again = true; lp.want = x; } continue; }
           const z = own() && sizeOf(vid), f = sizeOf(pk.v);
-          if (pk.small && pk.of === pk.small && z && f && Math.abs(f[0] / f[1] / (z[0] / z[1]) - 1) > 0.05) { peekFail(); return; }   // andere Form: anderes Video
-          prev.classList.remove('noimg'); prev.classList.add('live'); prev.dataset.box = '1';
+          const zz = pk.src instanceof DashPeek ? sizeOf(orig) : pk.small && pk.of === pk.small ? z : null;
+          if (zz && f && Math.abs(f[0] / f[1] / (zz[0] / zz[1]) - 1) > 0.05) { peekFail(); return; }   // andere Form: anderes Video
+          if (prev.classList.contains('fine') && !better(x.t)) continue;   // (inzwischen steht ein genaueres Bild der Lupe da)
+          prev.classList.remove('noimg', 'fine'); prev.classList.add('live'); prev.dataset.box = '1';
           painted(x.t, true);
         }
       } finally { lp.busy = false; }
@@ -225,8 +229,7 @@
     }
     const mainSnap = () => {
       const m = st.mode === 'own' ? vid : orig, own = m === vid;
-      if (FF_MOBILE) { if (!own) pageFrames(); return; }   // (nichts zu kopieren, aber anderes Video = gemerkte Bilder weg)
-      if (calmFor(m) < CALM || prev.classList.contains('on') || document.hidden) return;
+      if (calmFor(m) < CALM || prev.classList.contains('on') || document.hidden || !ffPicHow(m)) { if (FF_MOBILE && !own) pageFrames(); return; }   // (nichts zu kopieren, aber anderes Video = gemerkte Bilder weg)
       if (own ? st.ctl && !currentFrames() : !pageFrames()) return;
       const revision = st.sourceRevision, mode = st.mode;
       const now = Date.now();
@@ -244,8 +247,8 @@
     const CALM = 250;
     // Finger berührt die Leiste: das gerade sichtbare Bild ist das erste Vorschaubild – ohne jeden Abruf
     function nowSnap() {
-      if (FF_MOBILE || st.ctl && st.mode === 'own' && !currentFrames()) return;
-      const ok = (m) => calmFor(m) >= CALM && m.videoWidth > 0;
+      if (st.ctl && st.mode === 'own' && !currentFrames()) return;
+      const ok = (m) => calmFor(m) >= CALM && m.videoWidth > 0 && !!ffPicHow(m);
       const own = st.mode === 'own' && M() === vid && ok(vid), m = own ? vid : orig;   // (eigene Kopie lädt noch: das Bild der Seite läuft)
       if (own || ok(orig) && pageFrames()) snap(m);
     }
@@ -260,18 +263,20 @@
       return Math.abs(t - pvs.lastWant) < Math.abs(pvs.shownT - pvs.lastWant);
     }
     function paint(c, t) {
-      if (FF_MOBILE) { if (c) { lp.want = { it: c, t: t }; livePic(); } return; }
+      if (FF_MOBILE && scr.on && scr.z && clip.c && clip.c.has(pvs.lastWant)) { clipPic(); return; }   // (die Lupe hat hier schon das genaue Bild)
+      if (FF_MOBILE && c && !c.getContext) { lp.want = { it: c, t: t }; livePic(); return; }   // (Bytes eines Bildes: das Element zeigt es)
       if (!pvcx || !c) return;
-      const form = pvc.width !== c.width || pvc.height !== c.height;
+      let form = pvc.width !== c.width || pvc.height !== c.height;
       if (form) { pvc.width = c.width; pvc.height = c.height; }
       try { pvcx.drawImage(c, 0, 0); } catch (e) { return; }
+      if (FF_MOBILE) { form = form || prev.classList.contains('live'); lp.want = null; prev.classList.remove('live', 'fine'); }
       painted(t, form);
     }
     function painted(t, form) {
       pvs.shownT = t;
       prev.dataset.t = String(Math.round(t * 10) / 10);
       prev.classList.add('img');
-      st.prevWhy = pk.src instanceof DashPeek ? 'Bilder aus einer kleinen Stufe des Streams (gespiegelt, Bildvergleich passt)' : st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
+      st.prevWhy = pk.src instanceof DashPeek ? 'Bilder aus einer kleinen Stufe des Streams (gespiegelt, ' + (ds.proof ? 'Adressen, Länge und Stückgrenzen passen)' : 'Bildvergleich passt)') : st.mode === 'own' ? 'Bilder' + (pk.small && pk.of === pk.small ? ' aus der kleinen Fassung' : '') : st.fbGuess && st.fbPrev === st.fbGuess ? 'Bilder aus der MP4 des Beitrags (gespiegelt, Länge passt)' : 'Bilder aus der MP4 (gespiegelt)';
       staleCheck();
       if (!prev.classList.contains('img')) return;
       if (pvs.t1st && !pvs.got) { pvs.got = true; st.prevFirst = Date.now() - pvs.t1st; }   // (Diagnose: wie lange bis zum ersten Bild)
@@ -311,7 +316,7 @@
       if (pk.code) pk.code.close();
       pk.code = null;
       if (pk.view) pk.view.close();
-      if (pk.v) { pk.v.remove(); if (FF_MOBILE) { pvs.shownT = null; prev.classList.remove('img', 'live'); } }
+      if (pk.v) { pk.v.remove(); if (FF_MOBILE && prev.classList.contains('live') && !prev.classList.contains('fine')) { pvs.shownT = null; prev.classList.remove('img', 'live'); } }
       pk.v = pk.view = null;
     }
     function viewOpen() {
@@ -402,19 +407,27 @@
     }
     // Gespiegelt, und die Seite spielt einen DASH-Stream: Bilder aus einer kleinen Stufe desselben Manifests, ohne Cookies und Anmeldung.
     // Nur, wenn Länge, Stückgrenzen und Bildvergleich zu genau diesem Video passen (src/129) – sonst bleibt es bei schon Gesehenem.
-    const ds = { src: null, info: null, gen: 0, bad: null, at: 0, ran: 0 };
+    // Firefox auf dem Handy: Gibt es dort keinen Bildvergleich, genügt für die Vorschau der Beleg des Downloads (src/129 dashPicProof).
+    const ds = { src: null, info: null, gen: 0, bad: null, at: 0, ran: 0, proof: null };
     function dashSide() {
       const s = ds.src, now = performance.now();
       if (s && now - ds.at < 1000) return s.dead ? null : s;
       if (!s && now - ds.at < 300 || !dashInfo.size || st.mode === 'own') return s && !s.dead ? s : null;
       ds.at = now;
-      let info = null, gen = 0, alt = '';   // (alt: bei mehreren Servern genau der verglichene)
-      try { gen = dashEpochOf(orig).gen; info = dashPicCands(orig, true).find((p) => { const x = dashPicFor(orig, p); alt = x.alt || ''; return x.ok; }) || null; } catch (e) {}
+      let info = null, gen = 0, alt = '', proof = null;   // (alt: bei mehreren Servern genau der verglichene bzw. der, von dem das Video lädt)
+      try {
+        gen = dashEpochOf(orig).gen;
+        info = dashPicCands(orig, true).find((p) => {
+          let x = dashPicFor(orig, p);
+          if (!x.ok && FF_MOBILE) { x = dashPicProof(orig, p, s && !s.dead && ds.info === p && ds.gen === gen && ds.proof); if (x.ok) proof = x; }
+          alt = x.alt || ''; return x.ok;
+        }) || null;
+      } catch (e) { info = null; }
       if (s && !s.dead && ds.info === info && ds.gen === gen) return s;
       if (s) { s.dead = true; ds.src = null; }
       if (!info) { dashWarm(); return null; }
       if (ds.bad === info) return null;
-      ds.info = info; ds.gen = gen;
+      ds.info = info; ds.gen = gen; ds.proof = proof;
       const same = () => vp === st && st.mode !== 'own' && ds.src === n && dashEpochOf(orig).gen === gen, n = dashPicSource(info, (x) => same() && playbackAllowed(x), netInfo().save || netInfo().slow, [], alt);
       return ds.src = n;
     }
@@ -766,7 +779,7 @@
     // bleibt es bei den Schlüsselbildern.
     const FINE = THUMB.long > 200 ? { long: 320, bytes: 40e6 } : { long: 224, bytes: 16e6 };
     const fine = { L: [], done: new Set(), job: null, src: null, off: null, miss: 0, bps: 0, spent: 0, n: 0, tm: 0, rest: 0 };   // L: [{ t, c, g }] nach Zeit sortiert
-    function fineDrop() { fineHalt(); clearTimeout(fine.rest); fine.L = []; fine.done.clear(); }
+    function fineDrop() { fineHalt(); clearTimeout(fine.rest); fine.L = []; fine.done.clear(); clipClose(); }
     function fineHalt() { const j = fine.job; fine.job = null; clearTimeout(fine.tm); if (j) { j.r.halt(); if (j.run) j.run.close(); } }
     st.cleanup.push(fineDrop);
     function fineAt(t) {
@@ -813,8 +826,9 @@
     function fineFeed() {
       clearTimeout(fine.tm);
       const src = pk.src;
-      if (vp !== st || !scr.on || !scr.z || scr.mode === 'cancel' || !src || src.dead || !src.group || fine.off === src || FF_MOBILE || !PeekRun.can() || pk.codeBad >= 2 || document.hidden) return;
-      if (fine.src !== src) { fineHalt(); fine.src = src; fine.done.clear(); fine.miss = 0; }   // (Bilder derselben Aufnahme aus anderer Quelle gelten weiter)
+      if (vp !== st || !scr.on || !scr.z || scr.mode === 'cancel' || !src || src.dead || !src.group || fine.off === src || !(FF_MOBILE ? PeekClip.can() : PeekRun.can() && pk.codeBad < 2) || document.hidden) return;
+      if (fine.src !== src) { fineHalt(); clipClose(); fine.src = src; fine.done.clear(); fine.miss = 0; }   // (Bilder derselben Aufnahme aus anderer Quelle gelten weiter)
+      clipPic();
       const t = pvs.lastWant, j = fine.job;
       if (j) {   // Finger ist weit weg von dem, was gerade lädt? Dann hat seine Stelle Vorrang
         if (t >= j.g.a - 1 && t <= j.g.b + 1 || j.run || performance.now() - j.at < 250) return;
@@ -828,7 +842,7 @@
       const g = fineNext();
       if (g) fineLoad(src, g);
     }
-    const fineNear = (t) => { const f = fineAt(t); return !!f && Math.abs(f.t - t) < 1; };
+    const fineNear = (t) => { if (clip.c && clip.c.has(t)) return true; const f = fineAt(t); return !!f && Math.abs(f.t - t) < 1; };
     async function fineLoad(src, g) {
       const job = fine.job = { g: g, r: src.reader(), run: null, at: performance.now() }, step = fineStep(), live = () => vp === st && fine.job === job && pk.src === src;
       let ok = false, kind = '';
@@ -839,6 +853,13 @@
         fine.spent += g.hi ? g.hi - g.lo : job.r.read || 0;
         const z = sizeOf(own() ? vid : orig);
         let next = -1, last = -1;
+        if (FF_MOBILE) {
+          job.run = { close: () => {} };   // (ein begonnenes Einlegen läuft zu Ende)
+          if (!clip.c || clip.c.dead) clipOpen();
+          const c = clip.c;
+          ok = await c.add(g, x, pvs.lastWant, CLIP, (id) => fine.done.delete(id));
+          if (ok) fine.done.add(g.id); else if (clip.c === c) clipClose();
+        } else {
         job.run = new PeekRun();
         ok = await job.run.run(x, (f, ft) => {
           if (!live()) return false;
@@ -850,6 +871,7 @@
           if (scr.on && Math.abs(ft - pvs.lastWant) < 2) put(c, ft);
           return true;
         });
+        }
       } catch (e) { kind = (e && e.kind) || 'x'; }
       if (!live()) return;
       fine.job = null;
@@ -858,6 +880,52 @@
       if (st.ctl && own() && !currentFrames()) return;
       if (ok) { const f = fineAt(pvs.lastWant); if (f) put(f.c, f.t); staleCheck(); }
       fineFeed();
+    }
+    // Firefox auf dem Handy: Die Lupe zeigt das Zwischenbild im Element selbst (src/128 PeekClip) – kein Dekodierer, keine Kopie. Sobald es zu
+    // sehen ist, gibt das Element der Schlüsselbilder seinen Dekodierer frei (Handys haben wenige).
+    // Beim Ziehen zielt sie auf die Stelle, an der der Finger sein wird, wenn das Bild da ist (Tempo × bisherige Dauer); liegt er, auf die genaue.
+    const CLIP = 12e6, clip = { c: null, v: null, busy: false, bad: 0, took: 0.12 };
+    function clipOpen() {
+      clipClose();
+      const v = clip.v = document.createElement('video');
+      v.className = 'vpv vpf'; v.muted = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('playsinline', '');
+      (pk.v || pv).after(v);
+      clip.c = new PeekClip(v); clip.bad = 0;
+    }
+    function clipClose() {
+      if (!clip.c) return;
+      clip.c.close(); clip.v.remove(); clip.c = clip.v = null;
+      if (prev.classList.contains('fine')) { pvs.shownT = null; prev.classList.remove('fine', 'img', 'live'); }
+    }
+    async function clipPic() {
+      if (clip.busy || !clip.c) return;
+      clip.busy = true;
+      try {
+        for (let c; vp === st && (c = clip.c) && scr.on && scr.z && prev.classList.contains('on') && !document.hidden && c.has(pvs.lastWant);) {
+          const t = pvs.lastWant, t0 = performance.now(), ahead = t0 - pk.moved < 90 ? t + pk.vel * Math.min(0.4, clip.took) : t, goal = c.has(ahead) ? ahead : t, was = c.at;
+          const at = await c.go(goal), z = sizeOf(own() ? vid : orig), f = sizeOf(clip.v);
+          if (vp !== st || clip.c !== c || !prev.classList.contains('on')) return;
+          if (at < 0 || z && f && Math.abs(f[0] / f[1] / (z[0] / z[1]) - 1) > 0.05) {   // geht nicht oder hat eine andere Form: bei den Schlüsselbildern bleiben
+            if (at < 0 && !c.dead && ++clip.bad < 3) continue;
+            fine.off = fine.src; clipClose();
+            const n = nearest(pvs.lastWant);
+            if (n) paint(n[0], n[1]);
+            return;
+          }
+          clip.bad = 0;
+          if (at !== was) clip.took = clip.took * 0.6 + (performance.now() - t0) / 2500;
+          if (prev.classList.contains('fine') && pvs.shownT === at) {   // schon zu sehen
+            if (goal === t && pvs.lastWant === t) return;   // der Finger ist nicht weiter
+            await new Promise((x) => setTimeout(x, 25)); continue;
+          }
+          if (st.ctl && own() && !currentFrames()) return;
+          const form = !prev.classList.contains('live');
+          if (pk.v) { const v = pk.v; pk.view.close(); v.remove(); pk.v = pk.view = null; }
+          lp.want = null; st.prevFine = ++fine.n;
+          prev.classList.remove('noimg'); prev.classList.add('live', 'fine'); prev.dataset.box = '1';
+          painted(at, form);
+        }
+      } finally { clip.busy = false; }
     }
     // Einen Sprung des Vorschau-Videos starten (bricht einen laufenden ab – der Browser meldet nur den letzten)
     function seekTo(t, kind) {
@@ -1167,7 +1235,7 @@
     function prevForm() {
       const c = prev.classList;
       if (c.contains('img') && !c.contains('live')) return [pvc.width, pvc.height];
-      return c.contains('live') && (sizeOf(pk.v) || sizeOf(pv)) || sizeOf(shownPic()) || sizeOf(PIC()) || sizeOf(orig) || sizeOf(pv);
+      return c.contains('live') && (c.contains('fine') && sizeOf(clip.v) || sizeOf(pk.v) || sizeOf(pv)) || sizeOf(shownPic()) || sizeOf(PIC()) || sizeOf(orig) || sizeOf(pv);
     }
     // Größe und Platz der Vorschau über der Fingerstelle
     function prevPlace() {
@@ -1193,7 +1261,7 @@
       prev.classList.remove('on', 'stale'); wrap.classList.remove('scrub');
       peekStop();
       fineHalt(); clearTimeout(fine.rest);
-      if (fine.L.length) fine.rest = setTimeout(fineDrop, 45000);   // (gleich noch einmal ziehen: die Bilder sind noch da)
+      if (fine.L.length || clip.c) fine.rest = setTimeout(fineDrop, clip.c ? 8000 : 45000);   // (gleich noch einmal ziehen: die Bilder sind noch da)
       lineHold(false);
     }
 

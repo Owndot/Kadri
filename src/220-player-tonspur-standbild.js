@@ -25,14 +25,15 @@
       const c = document.createElement('canvas');
       c.width = v.videoWidth; c.height = v.videoHeight;
       const g2 = c.getContext('2d');
-      try { g2.drawImage(v, 0, 0); } catch (e) { toast('Diese Seite erlaubt kein Standbild'); return; }
+      ffPicHow(v, true);   // (Firefox auf dem Handy: jetzt prüfen, ob und auf welchem Weg es Bilder herausgibt)
+      try { vidDraw(g2, v, 0, 0, c.width, c.height); } catch (e) { toast('Diese Seite erlaubt kein Standbild'); return; }
       // gesperrt (fremder Server ohne Freigabe) oder leer (Firefox auf dem Handy)?
       try {
         const t = document.createElement('canvas'); t.width = 8; t.height = 8;
         const tx = t.getContext('2d'); tx.drawImage(c, 0, 0, 8, 8);
         const d = tx.getImageData(0, 0, 8, 8).data;
         let any = false; for (let i = 3; i < d.length; i += 4) if (d[i]) { any = true; break; }
-        if (!any) { toast(FF_MOBILE ? 'In Firefox auf dem Handy leider nicht möglich' : 'Kein Bild bekommen'); return; }
+        if (!any) { toast(FF_MOBILE ? 'Firefox gibt das Bild dieses Videos auf dem Handy nicht heraus' : 'Kein Bild bekommen'); return; }
       } catch (e) { toast('Diese Seite erlaubt kein Standbild (Videoserver sperrt es)'); return; }
       const name = ((pageTitle() || pageHost()).replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'Video') + ' ' + fmtTime(M().currentTime).replace(/:/g, '-') + '.jpg';
       const go = (href, rev) => {

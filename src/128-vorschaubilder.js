@@ -248,15 +248,16 @@
     // Bytes der Gruppe lesen → { cfg, list: [{ t, key, d }] in Dekodierreihenfolge }
     async pics(g, r) {
       const c = this.c, ep = r.epoch, T = c.peek.track, cfg = peekConfig({ type: c.peek.type, init: c.peek.init }), parts = [];
+      const as = (list) => ({ cfg: cfg, list: list, type: c.peek.type, init: c.peek.init, pack: c.info.webm ? { video: c.info.video } : { id: T.id, scale: T.scale } });
       if (!cfg) throw m4no('Codec nicht direkt dekodierbar', 'codec');
       for (let o = g.lo; o < g.hi; o += MP4C.range) parts.push(await r.range(o, Math.min(g.hi, o + MP4C.range), ep));
       const d = parts.length === 1 ? parts[0] : m4concat(parts);
       if (d.length !== g.hi - g.lo) throw m4no('Gruppe abgeschnitten');
-      if (c.info.webm) { const list = []; wmPics(d, c.info.video, (x) => { list.push({ t: x.t, key: !list.length, d: x.d }); }); if (!list.length || !vp9Key(list[0].d)) throw m4no('WebM: VP9-Schlüsselbild fehlt'); return { cfg: cfg, list: list }; }
-      if (g.i0 === undefined) return { cfg: cfg, list: peekAlign(m4groupPics(d, c.tracks, T), g.a) };
+      if (c.info.webm) { const list = []; wmPics(d, c.info.video, (x) => { list.push({ t: x.t, key: !list.length, d: x.d }); }); if (!list.length || !vp9Key(list[0].d)) throw m4no('WebM: VP9-Schlüsselbild fehlt'); return as(list); }
+      if (g.i0 === undefined) return as(peekAlign(m4groupPics(d, c.tracks, T), g.a));
       const S = T.s, list = [];
       for (let i = g.i0; i < g.i1; i++) if (S.size[i]) list.push({ t: (S.dts[i] + S.cto[i] + T.shift) / T.scale, key: i === g.i0, d: d.subarray(S.off[i] - g.lo, S.off[i] - g.lo + S.size[i]) });
-      return { cfg: cfg, list: list };
+      return as(list);
     }
     // Eigener Abrufzustand über demselben Controller: Endadresse, Prüfwerte und Betriebsart stehen fest und werden nur gelesen
     reader() {
@@ -443,7 +444,7 @@
         if (!f || !this.o.allowed(u)) throw m4no('Quelle nicht mehr zulässig', 'stale');
         const ac = r.ac = new AbortController();
         let late = false;
-        const tm = setTimeout(() => { late = true; ac.abort(); }, PEEK.timeout);
+        const tm = setTimeout(() => { late = true; ac.abort(); }, PEEK.timeout), over = dashOwnRead(u);   // (zählt nie als Abruf der Seite)
         try {
           const all = lo === 0 && hi >= 2 ** 40;   // das ganze Stück: wie der Player der Seite, ohne Teilbereich
           const init = { method: 'GET', mode: 'cors', signal: ac.signal, headers: this.whole || all ? {} : { Range: 'bytes=' + lo + '-' + (hi - 1) } };
@@ -467,7 +468,7 @@
           if (r.dead || this.dead) throw m4abort();
           if (e instanceof Mp4Reject && e.kind !== 'transient' || k >= 1) throw e instanceof Mp4Reject ? e : m4no(late ? 'Zeitüberschreitung' : 'Netzfehler', 'transient');
           await new Promise((x) => setTimeout(x, 300));
-        } finally { clearTimeout(tm); if (r.ac === ac) r.ac = null; }
+        } finally { clearTimeout(tm); over(); if (r.ac === ac) r.ac = null; }
       }
     }
     span(f) { const b = f.byteRange || []; return b.length === 2 ? [f.byteRangeStartOffset, f.byteRangeEndOffset] : [0, 2 ** 40]; }
@@ -531,12 +532,12 @@
         for (const y of list) y.t += f.start;
         const it = h264Init(S), cfg = peekConfig(it);
         if (!cfg) throw m4no('Codec nicht direkt dekodierbar', 'codec');
-        return { cfg: cfg, list: list };
+        return { cfg: cfg, list: list, type: it.type, init: it.init, pack: { id: 1, scale: 1000 } };
       }
       const cfg = peekConfig({ type: I.type, init: I.init });
       if (!cfg || !list.length) throw m4no('Codec nicht direkt dekodierbar', 'codec');
       if (f.shift === undefined) peekAlign(list, f.start); else for (const y of list) y.t += f.shift;   // (DASH: genaue Zeitachse aus dem Manifest)
-      return { cfg: cfg, list: list };
+      return { cfg: cfg, list: list, type: I.type, init: I.init, pack: f.webm ? { video: I.video } : { id: I.T.id, scale: I.T.scale } };
     }
     async fmp4(f, b, r) {
       const I = await this.initOf(f, r);
@@ -729,5 +730,93 @@
       this.dead = true;
       try { if (this.blob) { URL.revokeObjectURL(this.blob); this.v.removeAttribute('src'); this.v.load(); } } catch (e) {}
       this.sb = null; this.ms = null; this.init = null;
+    }
+  }
+
+  // ---------- Eine ganze Bildgruppe im Element (Firefox auf dem Handy: dort gibt es keinen direkten Dekodierer) ----------
+  // Die Gruppe aus pics() kommt, neu verpackt und an ihrer Filmzeit, in ein eigenes stummes Element. Ein Sprung dorthin zeigt genau das
+  // Bild der gesuchten Stelle – ohne es zu kopieren.
+  function peekPack(x) {   // → { d: Medienfragment, T: Zeiten der Bilder, aufsteigend }
+    const L = x.list, n = L.length;
+    if (x.pack.video) {   // WebM: ein Cluster, das letzte Bild mit eigener Dauer
+      const u = (v) => [v >>> 24 & 255, v >>> 16 & 255, v >>> 8 & 255, v & 255], sz = (v) => [0x10 | v >>> 24 & 15].concat(u(v).slice(1)), at = L.map((y) => Math.max(0, Math.round(y.t * 1000))), t0 = at[0], parts = [];
+      L.forEach((y, i) => {
+        const r = at[i] - t0, k = 4 + y.d.length;
+        if (r < 0 || r > 32767) throw m4no('WebM: Gruppe zu lang', 'limit');
+        const head = [128 + x.pack.video, r >> 8 & 255, r & 255];
+        if (i < n - 1) { parts.push(new Uint8Array([0xa3].concat(sz(k), head, [y.key ? 0x80 : 0])), y.d); return; }
+        const tail = [0x9b, 0x82, 0, 40].concat(y.key ? [] : [0xfb, 0x81, 0xff]);
+        parts.push(new Uint8Array([0xa0].concat(sz(5 + k + tail.length), [0xa1], sz(k), head, [0])), y.d, new Uint8Array(tail));
+      });
+      const len = 6 + parts.reduce((a, p) => a + p.length, 0);
+      return { d: m4concat([new Uint8Array([0x1f, 0x43, 0xb6, 0x75].concat(sz(len), [0xe7, 0x84], u(t0)))].concat(parts)), T: at.map((v) => v / 1000) };
+    }
+    const scale = x.pack.scale, pts = L.map((y) => Math.max(0, Math.round(y.t * scale))), s = { dur: [], size: [], sync: [], cto: [], dts: [], off: [] };
+    pts.slice().sort((a, b) => a - b).forEach((v, i) => { s.dts.push(i ? Math.max(v, s.dts[i - 1] + 1) : v); });
+    let off = 0;
+    L.forEach((y, i) => {
+      s.dur.push(i + 1 < n ? s.dts[i + 1] - s.dts[i] : i ? s.dur[i - 1] : Math.max(1, Math.round(scale / 25)));
+      s.size.push(y.d.length); s.sync.push(y.key ? 1 : 0); s.cto.push(pts[i] - s.dts[i]); s.off.push(off); off += y.d.length;
+    });
+    return { d: m4frag(1, { parts: [{ t: { id: x.pack.id, dshift: 0, s: s }, a: 0, b: n }] }, [{ lo: 0, hi: off, d: m4concat(L.map((y) => y.d)) }]), T: pts.map((v) => v / scale).sort((a, b) => a - b) };
+  }
+  class PeekClip extends PeekView {
+    constructor(v) { super(v); this.G = []; this.at = -1; this.q = Promise.resolve(true); }   // G: [{ id, a, b, n, T }] – was im Element liegt
+    has(t) { return !this.dead && this.G.find((g) => t >= g.a - 0.05 && t < g.b) || null; }
+    // Nächstes Bild bis t (das, das der Film dort zeigt) mit seinem Abstand zum folgenden
+    static frame(T, t) {
+      let lo = 0, hi = T.length - 1;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[m] <= t + 0.002) lo = m; else hi = m - 1; }
+      return { t: T[lo], gap: lo + 1 < T.length ? T[lo + 1] - T[lo] : lo ? T[lo] - T[lo - 1] : 0.04 };
+    }
+    // Gruppe g mit dem Inhalt x (pics()) einlegen; mehr als most Bytes: die von t am weitesten entfernten zuerst heraus (gone(id)).
+    // Der Reihe nach, auch wenn mehrere warten. → true
+    add(g, x, t, most, gone) { return this.q = this.q.then(() => this.lay(g, x, t, most, gone)); }
+    async lay(g, x, t, most, gone) {
+      if (this.dead) return false;
+      if (this.G.some((y) => y.id === g.id)) return true;
+      try {
+        const p = peekPack(x);
+        if (!this.sb) await this.attach(x);
+        while (this.G.length && this.G.reduce((a, y) => a + y.n, p.d.length) > most) {
+          const far = this.G.reduce((a, y) => (Math.abs(y.a - t) > Math.abs(a.a - t) ? y : a));
+          this.G.splice(this.G.indexOf(far), 1);
+          await this.wait(this.sb, 'updateend', () => this.sb.remove(far.a, far.b));
+          gone(far.id);
+        }
+        if (this.init !== x.init) {
+          if (this.type !== x.type) { this.sb.changeType(x.type); this.type = x.type; }
+          await this.wait(this.sb, 'updateend', () => this.sb.appendBuffer(x.init)); this.init = x.init;
+        }
+        await this.wait(this.sb, 'updateend', () => this.sb.appendBuffer(p.d));
+        if (this.dead) return false;
+        this.ms.endOfStream();   // (sonst wartet der Dekodierer auf weitere Bilder)
+        this.G.push({ id: g.id, a: g.a, b: g.b, n: p.d.length, T: p.T });
+        return true;
+      } catch (e) { this.close(); return false; }
+    }
+    // Bild der Stelle t zeigen → seine Zeit oder -1. see(Element, Zeit): solange genau dieses Bild da ist. Nie zwei zugleich
+    async go(t, see) {
+      const g = this.has(t);
+      if (!g) return -1;
+      const f = PeekClip.frame(g.T, t), tol = Math.min(0.02, f.gap / 2);
+      if (this.at === f.t && !see) return f.t;
+      this.at = -1;
+      let over = false;
+      const shown = new Promise((res) => {
+        const tm = setTimeout(() => { over = true; res(false); }, 2500);
+        const cb = (now, m) => {
+          if (over || this.dead) return;
+          if (Math.abs(m.mediaTime - f.t) > tol) { this.v.requestVideoFrameCallback(cb); return; }   // (noch das vorige Bild)
+          clearTimeout(tm); over = true;
+          if (see) { try { see(this.v, m.mediaTime); } catch (e) {} }
+          res(true);
+        };
+        this.v.requestVideoFrameCallback(cb);
+      });
+      try { await this.wait(this.v, 'seeked', () => { this.v.currentTime = f.t + Math.min(0.004, f.gap / 4); }); } catch (e) { over = true; return -1; }
+      if (!(await shown) || this.dead) return -1;
+      this.at = f.t;
+      return f.t;
     }
   }

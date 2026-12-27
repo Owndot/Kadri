@@ -32,6 +32,7 @@ SITE = at('127.0.0.1') if CASE == 'helfer' else at(A)   # (der Prüfhelfer lädt
 FILE = film.FILES[MEDIA]
 CORS = CASE in ('spielen', 'helfer') or MEDIA == 'hls'
 REQ, PAGE, NO_NAV = [], [''], CASE == 'speichern' and WHAT == 'nein'
+ADDON = [None]   # (tests/firefox_lupe_e2e.py: eigene Ausgabe mit nachgestelltem Verhalten von Android)
 
 
 class Srv(film.Srv):
@@ -108,7 +109,7 @@ class Fox:
         if CASE == 'helfer':
             os.environ['MOZ_REMOTE_ALLOW_SYSTEM_ACCESS'] = '1'   # (nur so darf Selenium die Seiten der Erweiterung öffnen)
         self.d = webdriver.Firefox(options=o); self.d.set_script_timeout(20); self.d.set_window_size(500, 950)
-        self.d.install_addon(os.path.abspath(os.path.join(DIST, 'test-firefox-helfer' if CASE == 'helfer' else 'test-firefox')), temporary=True)
+        self.d.install_addon(os.path.abspath(ADDON[0] or os.path.join(DIST, 'test-firefox-helfer' if CASE == 'helfer' else 'test-firefox')), temporary=True)
 
     def js(self, code, *a):
         return self.d.execute_script(code, *a)
@@ -176,10 +177,7 @@ def play(f):
     b = ActionBuilder(f.d, mouse=p); b.pointer_action.pointer_up(); b.perform(); time.sleep(3)
     dur = 20 if KIND == 'dash' else 300; t = f.js(STATE)['t']; time.sleep(2)
     check('Ziehen auf der Leiste springt und spielt weiter', dur * .4 < t < dur * .85 and f.js(STATE)['t'] > t + 1, t)
-    if KIND == 'dash' and PHONE:   # Bilder eines DASH-Streams zeigt Kadri nur nach dem Bildvergleich – ohne Bildkopie gibt es ihn nicht
-        check('Vorschau: ohne Bildvergleich kein Bild', not pics, pics)
-    else:
-        check('Vorschaubild beim Ziehen', any(sum(c) > 60 for c in pics), pics)
+    check('Vorschaubild beim Ziehen', any(sum(c) > 60 for c in pics), pics)   # (DASH auf dem Handy: mit dem Beleg über Adressen, Länge und Stückgrenzen; ausführlich in firefox_lupe_e2e.py)
     if KIND == 'hls':    # Einen HLS-Stream speichert nur Kadri Helper (Fall „helfer hls“): ohne App kein Knopf (src/180, wie in Chrome)
         f.controls(); check('Speichern ohne App: kein Knopf', not f.button('^Herunterladen', True, 2) and f.button('^Mehr', True)); return
     f.save_menu()

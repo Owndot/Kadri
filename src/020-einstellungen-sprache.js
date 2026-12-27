@@ -249,7 +249,7 @@
     'Keine Untertitel in dieser Datei gefunden': 'No subtitles found in this file', 'Noch kein Bild da': 'No picture yet',
     'Diese Seite erlaubt kein Standbild': 'This site doesn’t allow snapshots',
     'Diese Seite erlaubt kein Standbild (Videoserver sperrt es)': 'This site doesn’t allow snapshots (video server blocks it)',
-    'In Firefox auf dem Handy leider nicht möglich': 'Not possible in Firefox on mobile, sorry', 'Kein Bild bekommen': 'Couldn’t get a picture',
+    'Firefox gibt das Bild dieses Videos auf dem Handy nicht heraus': 'Firefox on mobile doesn’t hand out this video’s picture', 'Kein Bild bekommen': 'Couldn’t get a picture',
     'Standbild gespeichert (Downloads)': 'Snapshot saved (Downloads)', 'Bild-in-Bild ist hier nicht möglich': 'Picture-in-picture isn’t possible here',
     'Drehen ist hier nicht möglich – dreh das Handy mit aktivierter Auto-Drehung': 'Rotating isn’t possible here – turn your phone with auto-rotate on',
     'Diese Qualität gehörte zu einem anderen Video': 'This quality belonged to another video',

@@ -28,7 +28,7 @@ function make(code, srv) {
     const a = +m[1], z = Math.min(+m[2], b.length - 1);
     return a >= b.length ? resp(416, b.subarray(0, 0), {}) : resp(206, b.subarray(a, z + 1), { 'content-range': 'bytes ' + a + '-' + z + '/' + b.length });
   };
-  const api = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', SRC + code + '\nreturn { HlsPeek, Mp4Peek, PEEK, h264Size, peekConfig, PeekCode };')(() => '', fetch0,
+  const api = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', 'const dashOwnRead = () => () => {};' + SRC + code + '\nreturn { HlsPeek, Mp4Peek, PEEK, h264Size, peekConfig, PeekCode };')(() => '', fetch0,
     (session, url, init, follow, bgOk) => { if (follow !== false || bgOk !== true) throw new Error('falscher Versand'); return { url, init, session }; }, { origin: 'https://seite' }, () => null);
   return { api, log, done };
 }

@@ -152,8 +152,14 @@ Mozilla signiert sein (AMO, auch „nicht gelistet“ möglich).
   zur Startadresse, nie von https zu http). Unbekannte Kennung: keine Anfrage.
 - **Anmeldung:** Firefox nennt den Zustand des Dokuments (`documentLifecycle`) nicht. Jeder Auftrag mit Anmeldung bleibt darum
   abgelehnt, und `sessionWish` (`src/070`) stellt dort gar keinen.
-- **Handy:** Videobilder lassen sich dort nicht kopieren (`FF_MOBILE`). Die Vorschau zeigt geladene Einzelbilder unmittelbar in
-  einem Videoelement (`src/230` `livePic`), kein Bildvergleich (`src/129`).
+- **Handy (`FF_MOBILE`):** Kopierte Videobilder kommen dort oft leer an (Mozilla-Bug 1526207), direktes Dekodieren (WebCodecs) fehlt.
+  - `src/061` prüft an jedem Video mit einem winzigen Bild, ob es geht: `drawImage`, sonst WebGL. Nur ein nachweislich
+    vorhandenes Bild schaltet frei. Alles, was ein Videobild braucht, geht über `ffPicHow`/`vidDraw`.
+  - Vorschau und Lupe zeigen Videoelemente statt Kopien (`src/230` `livePic`, `clipPic`). Für die Lupe legt `PeekClip`
+    (`src/128`) die ganze Bildgruppe neu verpackt in ein Element und springt darin auf das genaue Bild.
+  - DASH-Vorschau: ohne Bildvergleich genügt dort der Beleg des Downloads für unveränderte Adressen (`src/129` `dashPicProof`).
+- **Eigene Lesezugriffe:** Weil Kadri wie die Seite fragt, meldet Firefox sie wie Abrufe der Seite. `src/040` `dashOwnRead` hält
+  sie auseinander; sie zählen nie als Beleg für einen DASH-Stream.
 - **Kadri Helper:** nur im Testpaket `dist/firefox-helfer`. Kanal, WASM-Kern, Menü und Einstellungen sind dieselben Dateien wie
   in Chrome; die Wege im Inhaltsskript schneidet der Bau wörtlich aus `chrome/prelude.js`. `firefox-helfer/background-kanal.js`
   erlaubt genau das, was in Chrome Regel 40 erlaubt. `dist/firefox` hat davon nichts (`tests/firefox_package_check.js`, CI).
@@ -179,6 +185,8 @@ TESTS=test_helper.py tests/run_all.sh
 | `test_pipall.py` | Seite verbietet Bild-in-Bild (Permissions-Policy wie Facebook) → mit Kadri erlaubt, Knopf öffnet das kleine Fenster; andere Verbote bleiben |
 | `test_lazy.py` | hls.js nicht auf jeder Seite, kein webRequest; eingebettete Fenster: ohne Video kein Kadri, mit Video sofort, später auftauchendes Video → dann; Player im Fenster füllt den Bildschirm |
 | `firefox_player_e2e.py` | echter Firefox (Selenium): Player, Vorschau, Speichern, Kadri Helper und was dabei über die Leitung geht; Aufruf im Kopf der Datei |
+| `firefox_lupe_e2e.py` | echter Firefox mit nachgestelltem Verhalten von Android (keine Bildkopie, kein WebCodecs): Lupe, DASH-Vorschau, Bildtest, Standbild, Sperre des DASH-Downloads; jedes Bild trägt seine Nummer |
+| `firefox_picture_check.js` | Bildtest und Beleg der DASH-Vorschau auf dem Handy, mit Rückbauten (Node) |
 | `firefox_package_check.js` | normale Firefox-Fassung ohne Kanal, Testpaket mit demselben Kanal wie Chrome |
 | `test_guard.py` | Schutzregeln für Anfragen (beide Browser, ohne Browser geprüft; Firefox: Ausnahmen je Anfrage, Header bei Weiterleitung, ohne Listener nichts hinaus) |
 | `test_attack.py` | Angriffe einer bösen Seite: Werbung will sich als Player groß machen, Programmcode im Titel, gefälschte Mitlese-Meldungen (30 MB …), falsche Koppel-Seite |

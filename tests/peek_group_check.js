@@ -24,17 +24,18 @@ const truth = (f) => { const k = tb(f); return frames(f).map((x) => ({ t: x[2] *
 const F = truth(T + '/s.mp4'), W = truth(T + '/v.webm');
 
 function api(s128, srv) {
-  const log = [];
+  const log = [], own = { open: 0, u: [] };   // (own: was Kadri vor dem Abruf als eigenen Lesezugriff vermerkt, src/040 dashOwnRead)
   const f0 = async (q) => {
+    if (!own.open) own.u.push('NICHT VERMERKT');
     const m = /bytes=(\d+)-(\d+)/.exec((q.init.headers || {}).Range || ''), b = srv && srv(q.url) || fs.readFileSync(path.join(T, q.url.split('/').pop()));
     log.push({ url: q.url.split('/').pop(), range: m ? m[0] : '', cred: q.init.credentials, session: q.session });
     const d = m ? b.subarray(+m[1], Math.min(+m[2] + 1, b.length)) : b; let i = 0;
     return { status: m ? 206 : 200, type: 'cors', headers: { get: (k) => (m && /range/i.test(k) ? 'bytes ' + m[1] + '-' + (+m[1] + d.length - 1) + '/' + b.length : /length/i.test(k) ? String(d.length) : null) },
       body: { getReader: () => ({ read: async () => { if (i >= d.length) return { done: true }; const x = new Uint8Array(d.subarray(i, i + 50000)); i += 50000; return { done: false, value: x }; }, cancel: async () => {} }) } };
   };
-  const x = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', 'peekStub', 'GECKO', S127 + s128 + '\nreturn { HlsPeek, Mp4Peek, PEEK, wmPics, wmDashInit, vp9Key, m4concat, PeekRun, peekConfig, wmPicAt, m4init: typeof m4init === "function" ? m4init : null, m4box, m4moov, m4kids, m4get };')(() => '', f0,
-    (session, url, init) => ({ url, init, session }), { origin: 'https://seite' }, () => null, null, false);
-  x.log = log;
+  const x = new Function('mediaProbeType', 'rawFetch', 'hlsRequest', 'location', 'bgMediaHook', 'peekStub', 'GECKO', 'dashOwnRead', S127 + s128 + '\nreturn { HlsPeek, Mp4Peek, PEEK, peekPack: typeof peekPack === "function" ? peekPack : null, clipFrame: typeof PeekClip === "function" ? PeekClip.frame : null, wmPics, wmDashInit, vp9Key, m4concat, PeekRun, peekConfig, wmPicAt, m4init: typeof m4init === "function" ? m4init : null, m4box, m4moov, m4kids, m4get, m4scale: (h) => { const b = Buffer.from(h), i = b.indexOf("mdhd"); return b.readUInt32BE(i + 4 + (b[i + 4] ? 20 : 12)); } };')(() => '', f0,
+    (session, url, init) => ({ url, init, session }), { origin: 'https://seite' }, () => null, null, false, (u) => { own.open++; own.u.push(u.split('/').pop()); return () => { own.open--; }; });
+  x.log = log; x.own = own;
   return x;
 }
 const near = (a, b, e) => Math.abs(a - b) <= (e || 0.0015);
@@ -67,6 +68,7 @@ async function run(s128) {
   p = new A.HlsPeek({ frags: TS, rate: 3e5, allowed: () => true, session: 'S' }); r = await get(p, 5);
   { const L = F.filter((x) => x.t >= 3.99 && x.t < 7.99).map((x) => x.t), have = r.x ? r.x.list.map((x) => x.t) : [];
     ok('HLS/TS: alle Bilder des Stücks, Zeiten wie im Film', have.length === L.length && have.every((t, i) => near(t, L[i], 0.05)) && r.x.list[0].key && !r.x.list[1].key, [r.err, have.length, L.length, have.slice(0, 4), L.slice(0, 4)]);
+    ok('… jeder Abruf vorher als eigener vermerkt und danach abgemeldet (zählt nie als Abruf der Seite)', A.own.open === 0 && A.own.u.join() === A.log.map((x) => x.url).join(), [A.own, A.log]);
     ok('… ganzes Stück ohne Teilbereich gelesen, einmal', A.log.length === 1 && !A.log[0].range && A.log[0].session === 'S', A.log); }
   { const raw = r.x && Buffer.concat(r.x.list.map((x) => { const o = []; for (let i = 0; i + 4 <= x.d.length;) { const k = x.d[i] * 16777216 + x.d[i + 1] * 65536 + x.d[i + 2] * 256 + x.d[i + 3]; o.push(Buffer.from([0, 0, 0, 1]), Buffer.from(x.d.subarray(i + 4, i + 4 + k))); i += 4 + k; } return Buffer.concat(o); }));
     const sps = cp.spawnSync('ffmpeg', ['-v', 'error', '-i', T + '/ts1.ts', '-map', '0:v', '-c', 'copy', '-bsf:v', 'filter_units=pass_types=7-8', '-frames:v', '1', '-f', 'h264', '-'], { maxBuffer: 1 << 26 }).stdout;
@@ -86,6 +88,22 @@ async function run(s128) {
     ok('… Einzelbild (Vorschau): Schlüsselbild vom Anfang des Stücks, Stück nur angelesen', k.i === 2 && md5(Buffer.from(it.raw)) === W[i0].md5 && A.log.filter((x) => x.url === 'w2.chk').some((x) => /^bytes=0-/.test(x.range)), [k, A.log]);
     fs.writeFileSync(f, Buffer.concat([it.init, it.pic(3)])); const g = ff('-copyts', '-i', f, '-map', '0:v', '-c', 'copy', '-f', 'framemd5', '-').toString();
     ok('… als eigener Cluster lesbar, an der gewünschten Stelle der Zeitachse', new RegExp(', *6000, .*' + W[i0].md5).test(g), g.split('\n').pop()); }
+  // Neu verpackt für das eigene Element (Firefox auf dem Handy, peekPack): ffmpeg liest daraus dieselben Bilder an derselben Filmzeit
+  { const dec = (f) => md5(ff('-i', f, '-map', '0:v', '-fps_mode', 'passthrough', '-pix_fmt', 'gray', '-f', 'rawvideo', '-')), mp4 = (type, name) => { const b = fs.readFileSync(path.join(T, name)); return new Uint8Array(b); };
+    const cases = [['MP4', new A.Mp4Peek(m4('s.mp4')), 5, 'mp4'], ['HLS/fMP4', new A.HlsPeek({ frags: M4, rate: 3e5, allowed: () => true, session: null }), 9, 'mp4'], ['HLS/TS', new A.HlsPeek({ frags: TS, rate: 3e5, allowed: () => true, session: null }), 5, 'mp4'], ['DASH-WebM', new A.HlsPeek({ frags: D(), rate: 2e5, allowed: () => true, session: null }), 4.7, 'webm']];
+    for (const [n, q, t, ext] of cases) {
+      const y = await get(q, t); if (!y.x) { ok(n + ' neu verpackt', false, y.err); continue; }
+      // (die Attrappe des MP4-Controllers trägt keinen Kopf: den aus der fragmentierten Fassung derselben Spur nehmen)
+      const k = A.peekPack(y.x), head = n === 'MP4' ? mp4('', 'm4i.mp4') : y.x.init, f = T + '/pack-' + n.replace(/\W/g, '') + '.' + ext, want = y.x.list.map((z) => z.t).sort((a, b) => a - b);
+      if (n === 'MP4') { y.x.pack.scale = A.m4scale(head); Object.assign(k, A.peekPack(y.x)); }
+      fs.writeFileSync(f, Buffer.concat([Buffer.from(head), Buffer.from(k.d)]));
+      // (ffmpeg schiebt bei negativem Zeitversatz alles um den größten davon nach hinten; Browser rechnen in MSE ohne das)
+      const late = ext === 'mp4' ? Math.max(0, ...y.x.list.map((z, i) => want[i] - z.t)) : 0, have = truth(f).map((z) => Object.assign(z, { t: z.t - late })), at = have.map((z) => z.t).sort((a, b) => a - b), one = have.length === want.length && at.every((v, i) => near(v, want[i], 0.0021)) && k.T.length === want.length && k.T.every((v, i) => near(v, want[i], 0.0011));
+      ok(n + ' neu verpackt: ffmpeg liest dieselben Bilder an derselben Filmzeit, in derselben Reihenfolge, unverändert', one && y.x.list.every((z, i) => near(have[i].t, z.t, 0.0021) && (n === 'HLS/TS' || md5(z.d) === have[i].md5)), [have.length, want.length, at.slice(0, 4), want.slice(0, 4), k.T.slice(0, 4)]);
+      ok('… und fehlerfrei bis zum letzten Bild', dec(f).length === 32 && cp.spawnSync('ffmpeg', ['-v', 'error', '-xerror', '-i', f, '-map', '0:v', '-f', 'null', '-']).status === 0 && String(cp.spawnSync('ffmpeg', ['-v', 'error', '-i', f, '-map', '0:v', '-f', 'null', '-']).stderr) === '');
+    }
+    { const y = await get(cases[3][1], 4.7), z = Object.assign({}, y.x, { list: y.x.list.map((v, i) => Object.assign({}, v, { t: v.t + i })) }); let e = ''; try { A.peekPack(z); } catch (x) { e = x.kind; } ok('WebM-Gruppe über 32 s: geordnet abgelehnt', e === 'limit', e); }
+    const Z = [0, 0.04, 0.08, 0.2], fr = (t) => A.clipFrame(Z, t); ok('Bild einer Stelle: das, das der Film dort zeigt (letztes Bild bis dahin)', fr(0.05).t === 0.04 && fr(0.039).t === 0.04 && fr(0.03).t === 0 && fr(0.19).t === 0.08 && near(fr(0.19).gap, 0.12) && fr(9).t === 0.2 && fr(-1).t === 0 && A.clipFrame([3], 5).t === 3, [fr(0.05), fr(0.19), fr(9)]); }
   // unbekannte Clustergröße (Live-Verpacker) und BlockGroup
   { const h = fs.readFileSync(T + '/w.hdr'), c = fs.readFileSync(T + '/w1.chk'), at = c.indexOf(Buffer.from([0x1f, 0x43, 0xb6, 0x75])), first = c[at + 4], len = Math.clz32(first) - 23, u = Buffer.concat([c.subarray(0, at + 4), Buffer.from([0xff]), c.subarray(at + 4 + len)]);
     const V = A.wmDashInit(new Uint8Array(h)).video, L = [], N = []; A.wmPics(new Uint8Array(c), V, (x) => { L.push(x.t + md5(x.d)); }); const rest = A.wmPics(new Uint8Array(u), V, (x) => { N.push(x.t + md5(x.d)); });
@@ -139,6 +157,12 @@ const MUT = [
   ['Codec im WebM', "|| wmText(d, wmOne(t, 0x86)) !== 'V_VP9'", ''],
   ['Schlange des Dekodierers', 'this.d.decodeQueueSize > 8', 'this.d.decodeQueueSize > 800'],
   ['Bild freigeben', '} finally { f.close(); } }, error', '} finally { } }, error'],
+  ['Zeitversatz beim Verpacken', 's.cto.push(pts[i] - s.dts[i]);', 's.cto.push(0);'],
+  ['Filmzeit beim Verpacken (WebM)', "sz(len), [0xe7, 0x84], u(t0)", "sz(len), [0xe7, 0x84], u(0)"],
+  ['Verpacken über der Grenze', "if (r < 0 || r > 32767) throw m4no('WebM: Gruppe zu lang', 'limit');", ''],
+  ['Bild vor der Stelle', 'if (T[m] <= t + 0.002) lo = m; else hi = m - 1;', 'if (T[m] <= t + 0.03) lo = m; else hi = m - 1;'],
+  ['eigener Lesezugriff vermerkt', 'over = dashOwnRead(u);', 'over = () => {};'],
+  ['… und abgemeldet', 'clearTimeout(tm); over();', 'clearTimeout(tm);'],
   ['Zwischenbilder im TS', 'if (!intra && !all) return false;', 'if (!intra) return false;'],
 ];
 (async () => {

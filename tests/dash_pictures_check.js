@@ -11,7 +11,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), vm = requi
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..')), T = fs.mkdtempSync(path.join(os.tmpdir(), 'kadri-pics-'));
 const ff = (...a) => { const r = cp.spawnSync('ffmpeg', ['-nostdin', '-v', 'error', '-y', ...a], { maxBuffer: 1 << 28 }); if (r.status) throw new Error(String(r.stderr)); return r.stdout; };
 const src = (f) => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8') + '\n';
-const S129 = src('129-dash-bildvergleich.js'), S062 = src('062-dash-beleg.js');
+const S129 = src('129-dash-bildvergleich.js'), S062 = src('062-dash-beleg.js'), S061 = src('061-firefox-bildtest.js');
 const D = 40, N = 64 * 36;
 // Filme (40 s, 320x180): zwei bewegte, Testbild, Studio 1/2 (gleiche Kulisse, andere Person; k: kleine Person), stehendes Bild
 const fa = (...a) => new Promise((res, rej) => { const p = cp.spawn('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-threads', '1', ...a], { stdio: ['ignore', 'pipe', 'pipe'] }), L = [], E = []; p.stdout.on('data', (x) => L.push(x)); p.stderr.on('data', (x) => E.push(x)); p.on('close', (c) => (c ? rej(new Error(String(Buffer.concat(E)))) : res(Buffer.concat(L)))); });
@@ -48,7 +48,7 @@ function world(code) {
     document: { hidden: false, createElement: () => ({ getContext: () => ({ drawImage(s) { this.y = (s.film === undefined ? HQ : LQ)[s.film === undefined ? W.film : s.film](s.film === undefined ? s.currentTime : s.t); }, getImageData() { const d = new Uint8Array(N * 4); this.y.forEach((v, i) => { d[4 * i] = d[4 * i + 1] = d[4 * i + 2] = v; }); return { data: d }; } }) }) } };
   vm.createContext(ctx);
   const M = src('038-dash-manifest.js'), fn = (n) => { const a = M.indexOf('  function ' + n + '('), b = M.indexOf('\n  }\n', a); return M.slice(a, b + 4); };
-  vm.runInContext(S062 + fn('dashMatchOne') + code + '\nglobalThis.P = { dashPicDecide, dashPicFrags, dashPicFor, dashPicRun, dashPicNote, dashPicRec, dashPicCands, dashPicSource, dashProofSample, dashProofEdges, dashPicNorm, dashPicDot, DASH_PIC };', ctx);
+  vm.runInContext(S061 + S062 + fn('dashMatchOne') + code + '\nglobalThis.P = { dashPicDecide, dashPicFrags, dashPicFor, dashPicRun, dashPicNote, dashPicRec, dashPicCands, dashPicSource, dashProofSample, dashProofEdges, dashPicNorm, dashPicDot, DASH_PIC };', ctx);
   W.P = ctx.P;
   return W;
 }

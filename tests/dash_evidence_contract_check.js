@@ -86,6 +86,33 @@ function offerOf(hits, from, multi) {
   ok('040 Auswahl (mehrere BaseURL): Kontrolle mit gültiger Grenze ergibt die Alternative', m2 && m2.alt === 'm:1', m2);
 }
 
+// ---------- src/040 dashSee: Kadris eigene Lesezugriffe (Vorschau, Bildvergleich) sind nie ein Beleg ----------
+// Firefox fragt dabei wie die Seite, also meldet der Browser sie wie Abrufe der Seite.
+function own(run) {
+  const W = { p: 90000, hits: [], recentRes: [] }, i = s040.indexOf('  const dashOwn = new Map()'), j = s040.indexOf('  function dashSee(');
+  const ctx = { console, Math, Number, Array, Object, String, Set, Map, JSON, isFinite, URL, Infinity, Date, performance: { timeOrigin: ORIGIN, now: () => W.p }, location: { href: 'https://site/' },
+    dashUrlKey: (u) => u, dashInfo: new Map([['m', { dashIdx: { reps: [1] } }]]), recentRes: W.recentRes, dashHit: (p, k, t, x) => W.hits.push([k, x]) };
+  vm.createContext(ctx);
+  vm.runInContext(CONTRACT + '\n' + s040.slice(i, j) + run(body(s040, 'dashSee')) + '\nglobalThis.P = { dashSee, dashOwnRead, dashOwn };', ctx);
+  W.see = (u, s, t) => ctx.P.dashSee(u, t === undefined ? 0 : ORIGIN + t, 'fetch', s === null ? undefined : ORIGIN + s); W.read = ctx.P.dashOwnRead; W.map = ctx.P.dashOwn;
+  return W;
+}
+const ownRun = (run) => {
+  const out = [], q = (n, v, i) => out.push([n, !!v, i]), A = 'https://c/1.webm', B = 'https://c/2.webm';
+  { const W = own(run), end = W.read(A); W.p += 400; end(); W.p += 5; W.see(A, 90000.4, 90399); q('040 eigener Lesezugriff: kein Beleg, auch nicht für ein später gelesenes Manifest', !W.hits.length && !W.recentRes.length, W.hits); 
+    W.see(B, 90001, 90300); q('… ein anderes Stück der Seite zur selben Zeit zählt', W.hits.length === 1, W.hits);
+    W.p += 5000; W.see(A, 95200, 95300); q('… dasselbe Stück, später von der Seite geladen, zählt', W.hits.length === 2, W.hits);
+    W.see(A, 80000, 80300); q('… ebenso, wenn die Seite es vorher geladen hat', W.hits.length === 3, W.hits); }
+  { const W = own(run); W.read(A); W.p += 30000; W.see(A, 119990, 119999); q('040 noch laufender Lesezugriff: kein Beleg', !W.hits.length, W.hits); }
+  { const W = own(run), end = W.read(A); W.p += 100; end(); W.p += 10; W.see(A, null, 90100); q('040 Anfragebeginn unbekannt: im Zweifel kein Beleg', !W.hits.length, W.hits); }
+  { const W = own(run); for (let i = 0; i < 6; i++) { const e = W.read(A); W.p += 50; e(); W.p += 1000; } for (let i = 0; i < 6; i++) W.see(A, 90000 + i * 1050, 90050 + i * 1050); q('040 mehrmals gelesen: keiner davon zählt', !W.hits.length, W.hits); }
+  { const W = own(run); for (let i = 0; i < 1500; i++) { W.read('https://c/x' + i)(); W.p += 100; } const n = W.map.size, last = (W.see('https://c/x1499', W.p - 100, W.p - 50), W.hits.length); q('040 Merkliste bleibt begrenzt, das Neueste bleibt drin', n < 1100 && last === 0, [n, last]); }
+  return out;
+};
+ownRun((x) => x).forEach(([n, v, i]) => ok(n, v, i));
+ok('Rückbau: ohne die Prüfung in dashSee fällt es auf', ownRun((x) => x.replace('if (dashIsOwn(k, s, t)) return;', '')).filter((x) => !x[1]).length >= 4);
+ok('Rückbau: Adresse ohne Zeit gesperrt fällt auf', ownRun((x) => x.replace('dashIsOwn(k, s, t)', 'dashOwn.has(k)')).some((x) => !x[1]));
+
 // ---------- statisch: keine direkten Zeitvergleiche mit der Grenze, keine Wanduhr in der Evidenz ----------
 const RAW = /(?:<=?|>=?)\s*\(?\s*from\b|\bfrom\s*\|\|\s*0|\bfrom\s*(?:<=?|>=?)/;
 const dashBlock280 = (() => { const i = s280.indexOf("const b = dashBindingFor(v), ep = dashEpochOf(v);"), j = s280.indexOf('function anonSnapLines', 0);

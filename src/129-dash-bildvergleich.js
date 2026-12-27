@@ -15,8 +15,11 @@
   // Gelesen wird ohne Cookies und Anmeldung, jede Adresse muss zulässig sein wie beim Abspielen, höchstens zehn Stücke/16 MB je
   // Medium. Antwortet der Server nicht oder geht das Dekodieren nicht, bleibt der Download gesperrt. Die Bilder verlassen das
   // Fenster nie und werden mit der Medienepoche vergessen.
+  // Firefox auf dem Handy: Verglichen wird nur, wenn der Bildtest (src/061) zeigt, dass Firefox die Bilder dieses Videos herausgibt; die
+  // Bilder des Streams kommen dort aus einem eigenen stummen Element (src/128 PeekClip). Für die VORSCHAU genügt dort außerdem der Beleg, der
+  // beim Download für unveränderte Adressen gilt (dashPicProof); für den Download ändert sich dadurch nichts.
   const DASH_PIC = Object.freeze({ W: 64, H: 36, GAP: 1, WIDE: 4, FIRST: 20, KEEP: 48, EDGE: 10, SPAN: 10, HITS: 6, CORE: 3, SEGS: 2, LOOK: 7, MOVE: 0.12, NCC: 0.88, REST: 0.7,
-    WIN: 0.12, SEGB: 3 << 20, BYTES: 16e6, READS: 10, ALTS: 4 });
+    WIN: 0.12, CLEAR: 0.97, SEGB: 3 << 20, BYTES: 16e6, READS: 10, ALTS: 4 });
   // Vorschau und Bildvergleich lesen die Stücke des Manifests mit demselben Leser wie die HLS-Stufen (src/128)
   class DashPeek extends HlsPeek {}
 
@@ -79,7 +82,7 @@
   let dashPicCtx = null;
   function dashPicGray(src) {   // Bild → Helligkeit 64 × 36
     if (!dashPicCtx) { const c = document.createElement('canvas'); c.width = DASH_PIC.W; c.height = DASH_PIC.H; dashPicCtx = c.getContext('2d', { willReadFrequently: true }); dashPicCtx.imageSmoothingQuality = 'medium'; }
-    dashPicCtx.drawImage(src, 0, 0, DASH_PIC.W, DASH_PIC.H);
+    vidDraw(dashPicCtx, src, 0, 0, DASH_PIC.W, DASH_PIC.H);
     const d = dashPicCtx.getImageData(0, 0, DASH_PIC.W, DASH_PIC.H).data, y = new Uint8Array(DASH_PIC.W * DASH_PIC.H);
     for (let i = 0, j = 0; j < y.length; i += 4, j++) y[j] = (d[i] * 77 + d[i + 1] * 150 + d[i + 2] * 29) >> 8;
     return y;
@@ -93,11 +96,11 @@
   }
   function dashPicNote(v) {
     try {
-      if (FF_MOBILE || !dashInfo.size || dashPicWait.has(v) || document.hidden || v.mediaKeys || v.readyState < 2 || v.seeking || !v.videoWidth || !/^blob:/i.test(v.currentSrc || '') && !v.srcObject) return;
+      if (!dashInfo.size || dashPicWait.has(v) || document.hidden || v.mediaKeys || v.readyState < 2 || v.seeking || !v.videoWidth || !/^blob:/i.test(v.currentSrc || '') && !v.srcObject) return;
       const r = dashPicOf(v);
       if (!r || r.notes.length >= DASH_PIC.KEEP) return;
       const gap = r.notes.length < DASH_PIC.FIRST || r.job ? DASH_PIC.GAP : DASH_PIC.WIDE, far = (t) => !r.notes.some((n) => Math.abs(n.t - t) < gap * 0.95);
-      if (!far(v.currentTime) || !dashPicCands(v, true).length) return;
+      if (!far(v.currentTime) || !dashPicCands(v, true).length || !ffPicHow(v)) return;
       const take = (t) => { if (dashPicRec.get(v) !== r || v.seeking || !far(t)) return; try { r.notes.push({ t: t, y: dashPicGray(v) }); r.on.forEach((f) => f()); } catch (e) {} };
       if (typeof v.requestVideoFrameCallback === 'function' && !v.paused) {   // genau das Bild, das gerade gezeigt wird, mit seiner Filmzeit
         dashPicWait.add(v);
@@ -168,13 +171,54 @@
     } catch (e) { return no('unbekannt'); }
   }
 
+  // Firefox auf dem Handy, nur für die Vorschau: genau der Beleg, der beim Download für unveränderte Adressen gilt (src/060
+  // dashBindingFor: Abrufe genau dieser Adressen, mehrere Stücke in Folge, Länge ± 0,5 s, Pufferkanten auf den Stückenden, kein anderes
+  // laufendes Video, kein zweiter passender Stream, kein DRM). had: war schon belegt – dann genügt es, dass seither nichts dagegen
+  // spricht (nach einem Sprung liegt kurz keine belegte Kante im Puffer)
+  const DASH_PIC_SOFT = ['zu-wenig', 'alles-geladen', 'zu-wenig-folge', 'nicht-aktiv', 'keine-treffer'];
+  function dashPicProof(v, info, had) {
+    const no = { ok: false, alt: '', proof: true };
+    try {
+      if (!v || v.mediaKeys || !dashPicCands(v, true).includes(info)) return no;
+      const b = dashBindingFor(v), e = b.list.find((x) => x.p === info), r = e && b.res[e.key];
+      if (!r || r.reason === 'bildvergleich') return no;
+      const p = r.proof || { ok: false, reason: 'zu-wenig' };
+      if (r.state === 'bound' && p.ok === true) return { ok: true, alt: r.alt || '', proof: true };
+      const calm = r.state === 'bound' || DASH_PIC_SOFT.includes(r.reason);
+      return had && calm && (p.ok || DASH_PIC_SOFT.includes(p.reason)) && !dashProofOthers(v) ? { ok: true, alt: had.alt, proof: true } : no;
+    } catch (e) { return no; }
+  }
+
   // ----- Vergleichen -----
+  const dashPicCan = (v) => (FF_MOBILE ? !!ffPicHow(v) && (PeekRun.can() || PeekClip.can()) : PeekRun.can());
+  // Ohne direkten Dekodierer: das Stück in ein eigenes stummes Element legen und dort zu jeder gemerkten Zeit das Bild ansehen.
+  // Ein gemerktes Bild kann um eins daneben liegen: passt das erste nicht deutlich (fit), auch seine beiden Nachbarn. (Mit direktem
+  // Dekodierer werden alle Bilder in ± WIN angesehen.)
+  // see(n, bild, zeit) · job.run: abbrechbar → true, wenn wenigstens ein Bild kam; false: dieses Element gibt keine Bilder heraus
+  async function dashPicEl(p, g, notes, job, see, fit) {
+    const v = document.createElement('video'), c = job.run = new PeekClip(v);
+    v.muted = true; v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    v.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:36px;opacity:.01;pointer-events:none;z-index:-1';
+    (root || document.documentElement).append(v);
+    let n = 0, dark = 0;
+    try {
+      if (!(await c.add(g, p, g.a, Infinity, () => {}))) return false;
+      for (const x of notes.slice().sort((a, b) => a.t - b.t)) {
+        const f = PeekClip.frame(c.G[0].T, x.t);
+        for (const t of [f.t, f.t + f.gap, f.t - f.gap]) {
+          if (c.dead || job.dead || t !== f.t && fit(x)) break;
+          await c.go(t, (el, at) => { if (ffPicHow(el, !n)) { see(x, el, at); n++; } else if (ffPicDark(el)) dark++; });
+        }
+      }
+      return n + dark > 0;   // (nur Schwarz sagt nichts über das Video, spricht aber auch nicht gegen das Element)
+    } finally { c.close(); v.remove(); }
+  }
   // Läuft, bis es feststeht oder die Zeit (ms) um ist: liest Stücke, zu denen schon Bilder gemerkt sind, die weit auseinander liegen zuerst.
   // Immer nur ein Lauf je Video; ein zweiter Aufruf verlängert ihn. → Versprechen mit dem Stand (dashPicFor) oder null (nichts zu vergleichen)
   function dashPicRun(v, ms) {
     let r = null, info = null;
     try { r = dashPicOf(v); const C = dashPicCands(v, true); info = C.length === 1 ? C[0] : C.find((p) => dashProofEdges(v, p).ok) || null; } catch (e) {}
-    if (!r || !info || v.mediaKeys || FF_MOBILE || !PeekRun.can()) return Promise.resolve(null);
+    if (!r || !info || v.mediaKeys || !dashPicCan(v)) return Promise.resolve(null);
     const old = r.res.get(info), until = performance.now() + ms;
     if (old && (old.ok || old.reason === 'bild-anders')) return Promise.resolve(dashPicFor(v, info));
     if (r.job) { r.job.until = Math.max(r.job.until, until); return r.job.done; }
@@ -210,8 +254,10 @@
       let ok = false, kind = '';
       try {
         const p = await src.pics(x.g, rd);
-        const run = job.run = new PeekRun();
-        ok = await run.run(p, (f, ft) => { x.n.forEach((n) => { if (Math.abs(ft - n.t) <= DASH_PIC.WIN) { const a = got.get(n); if (!a.length || a.at !== ft) { a.push(dashPicGray(f)); a.at = ft; } } }); });
+        const see = (n, f, ft) => { if (Math.abs(ft - n.t) <= DASH_PIC.WIN) { const a = got.get(n); if (!a.length || a.at !== ft) { a.push(dashPicGray(f)); a.at = ft; } } };
+        const fit = (n) => { const a = dashPicNorm(n.y).o; return got.get(n).some((y) => dashPicDot(a, dashPicNorm(y).o) >= DASH_PIC.CLEAR); };
+        if (FF_MOBILE && !PeekRun.can()) ok = await dashPicEl(p, x.g, x.n, job, see, fit);
+        else { const run = job.run = new PeekRun(); ok = await run.run(p, (f, ft) => { x.n.forEach((n) => see(n, f, ft)); }); }
       } catch (e) { kind = (e && e.kind) || 'x'; }
       r.read += rd.read; job.rd = job.run = null;
       if (!live() || kind === 'abort') return;

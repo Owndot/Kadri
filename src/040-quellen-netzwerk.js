@@ -63,7 +63,8 @@
   // Bedienung am Original auch dort. Im Userscript bleibt es in Firefox beim Spiegeln.
   const GECKO_OWN = GECKO && IS_KADRI && typeof KADRI_HOOKS !== 'undefined' && !!KADRI_HOOKS && typeof KADRI_HOOKS.pageFetch === 'function';
   // Firefox auf dem Handy: Android liefert Videobilder direkt an die Grafik – auf eine Zeichenfläche kopiert kommen sie
-  // leer an (Mozilla-Bug 1479947). Ambient-Licht und Spul-Vorschau zeigen dort deshalb Videos selbst statt Kopien.
+  // meist leer an (Mozilla-Bugs 1479947, 1526207). Ambient-Licht und Spul-Vorschau zeigen dort deshalb Videos selbst statt Kopien.
+  // Ob es bei einem Video doch geht, prüft src/061 (ffPicHow) – erst dann gibt es Standbild, Gesehenes und den DASH-Bildvergleich.
   // (Auch bei "Desktop-Seite", daher zusätzlich Touch; "evp-ffmobile" = 1 erzwingt es zum Testen.)
   const FF_MOBILE = GECKO && (/Android|Mobile/.test(navigator.userAgent) || navigator.maxTouchPoints > 0 ||
     (() => { try { return localStorage.getItem('evp-ffmobile') === '1'; } catch (e) { return false; } })());
@@ -994,6 +995,23 @@
     info.dashHits.push({ rep: m.rep, idx: m.idx, t: t, s: typeof s === 'number' && isFinite(s) && s > 0 ? s : null, alt: m.alt || '' });
     if (info.dashHits.length > 3000) info.dashHits.shift();
   }
+  // Kadris eigene Lesezugriffe auf Stücke (Vorschau, Bildvergleich: src/128 HlsPeek). Firefox fragt dabei wie die Seite, darum stehen sie
+  // in der Zeitleiste der Seite. Sie sagen nichts darüber, was die Seite abspielt: nie ein Beleg. Im Zweifel (die Seite fragt dieselbe
+  // Adresse im selben Augenblick) zählt auch der andere nicht.
+  const dashOwn = new Map(), DASH_OWN = Object.freeze({ SLACK: 150, KEEP: 60000, MAX: 1000 });   // Adresse → [{ s, e }] Beginn und Ende, Millisekunden
+  function dashOwnRead(u) {   // vor dem Abruf rufen → Funktion für danach
+    let k = '';
+    try { k = dashUrlKey(new URL(u, location.href).href); } catch (e) {}
+    if (!k) return () => {};
+    const x = { s: dashNow(), e: Infinity }, L = dashOwn.get(k) || [];
+    if (dashOwn.size > DASH_OWN.MAX) dashOwn.forEach((y, j) => { if (y.every((z) => z.e < x.s - DASH_OWN.KEEP)) dashOwn.delete(j); });
+    dashOwn.set(k, L.filter((z) => z.e >= x.s - DASH_OWN.KEEP).concat(x));
+    return () => { x.e = dashNow() || Infinity; };
+  }
+  function dashIsOwn(k, s, t) {
+    const L = dashOwn.get(k), q = DASH_OWN.SLACK;
+    return !!L && L.some((x) => (s === null ? t >= x.s - q : s >= x.s - q && s <= x.e + q));
+  }
   function dashSee(u, arrived, it, started) {
     let k = '';
     try { k = dashUrlKey(new URL(u, location.href).href); } catch (e) { return; }
@@ -1002,6 +1020,7 @@
     // P0-B NO-GO B3: beide auf der Dokumentachse (Resource Timing bzw. dashNow, src/038) – nie Date.now
     const t = arrived > 0 ? arrived : dashNow();
     const s = typeof started === 'number' && isFinite(started) && started > 0 && started <= t ? started : null;
+    if (dashIsOwn(k, s, t)) return;
     recentRes.push({ k: k, t: t, s: s, it: typeof it === 'string' ? it : '' });
     if (recentRes.length > 800) recentRes.shift();
     new Set(dashInfo.values()).forEach((p) => { if (p.dashIdx && p.dashIdx.reps.length) dashHit(p, k, t, s); });
