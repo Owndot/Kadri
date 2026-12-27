@@ -947,3 +947,53 @@ Erster Praxislauf der Firefox-Fassung, mit Firefox 162 am Computer (Linux, ohne 
 - **Verteilung:** Normales Firefox nimmt nur von Mozilla signierte Erweiterungen dauerhaft an. Das Einreichen ist eine eigene Entscheidung und hier nicht erfolgt.
 - **Nötig für eine brauchbare Fassung:** Bereichsabrufe im Firefox-Hintergrund mit denselben Schutzregeln, danach eigener MP4/WebM-Player und Vorschau, dann der Kanal zu Kadri Helper, zuletzt die Signatur.
 - **Nicht geprüft:** Firefox auf einem Android-Handy, DASH, Untertitel, Seiten mit eigener Bedienung. Nichts an der Firefox-Fassung wurde geändert. Der Prüflauf liegt nicht im Repository.
+
+## Sechsundzwanzigste Rückmeldung: „Mach Firefox“ (1.12.44)
+
+Die vorige Fassung konnte in Firefox bei MP4 und WebM weder anhalten noch springen, es fehlten Vorschau, Speichern und Kadri Helper. Jetzt geht das alles. Die Schutzregeln sind dieselben wie in Chrome, keine Sperre ist gelockert.
+
+### Was geändert ist
+
+- **Abrufe im Inhaltsskript** (`firefox/prelude.js`, `src/040`, `src/125`): `fetch` eines Erweiterungsskripts hat in Firefox Sonderrechte: kein CORS, Cookies auch an fremde Server. Kadri fragt darum nur über `content.fetch`, also wie die Seite selbst. hls.js bekommt fertige Antworten und ruft nie selbst ab.
+- **Medienleser** (`firefox/background.js`): gleicher Vertrag wie in Chrome (nur GET, begrenzter Bereich, immer ohne Cookies, eigenes Netz gesperrt, nie von https zu http). Chrome bindet ihn mit kurzlebigen Regeln, Firefox mit einer Zufallskennung je Anfrage. Der Wächter entfernt sie auf jedem Schritt; eine unbekannte Kennung geht nicht hinaus.
+- **Player** (`src/127`, `src/170`): eigener MP4/WebM-Player auch in Firefox. Bei MP4 in Teilstücken ohne Längenangabe kennt Firefox nur den geladenen Teil; dieselbe Adresse mit kürzerer Länge gilt dort nicht mehr als anderes Video.
+- **Vorschau** (`src/127`, `src/128`, `src/230`): Firefox am Handy lässt Videobilder nicht kopieren. Dort stehen die Einzelbilder unmittelbar in einem Videoelement. Für WebM enthält der Kopf der Vorschau nur noch die Bildspur, sonst wartet das Element auf Ton (gilt für alle Browser).
+- **Alle Browser:** Ein passendes Vorschaubild wird nicht mehr kurz abgedunkelt (`src/230` `staleCheck`).
+- **Speichern** (`firefox/background.js`, `popup.js`): Browser-Download wie in Chrome, ohne Cookies, mit Stand und Abbruch im Menü. „Mit deiner Anmeldung speichern“ nur für genau dieselbe Herkunft und nur nach eigenem Tipp.
+- **Eingebettete Fenster, `page.js`, `sub.js`:** jetzt auch in Firefox.
+- **Kadri Helper:** nur im gesonderten Testpaket `dist/firefox-helfer` (`node tools/build.js --firefox-helfer`). Kanal, WASM-Kern, Menü und Einstellungen sind dieselben Dateien. Die Ausnahme vom gesperrten eigenen Netz entspricht Regel 40 in Chrome: nur `POST`, nur die vier Pfade auf `127.0.0.1:47899`, nur als erste Adresse. Die normale `dist/firefox` bleibt ohne Kanal, die CI prüft das unverändert.
+
+### Nachweis
+
+**Echter Firefox 162** (`tests/firefox_player_e2e.py`, eigene Testseiten): 26 von 26 Fällen grün.
+
+| Fälle | Geprüft |
+|---|---|
+| Spielen: MP4, MP4 in Teilstücken, WebM, HLS, DASH, je Computer und Handy-Kennung | Player öffnet, läuft an der Stelle weiter, Ladeanzeige, Ziehen auf der Leiste, Vorschaubild (DASH am Handy: wie erwartet keins), Speichern |
+| Was die Leitung verlässt: MP4, WebM, HLS von fremden Servern, mit Umleitung und ins eigene Netz | keine Cookies, keine Kennung, keine Erweiterungsadresse, Referer höchstens die Herkunft der Seite, eigenes Netz nie erreicht |
+| Speichern im Browser (MP4, nur ohne Handy-Kennung): fremder Server, Server lehnt den ersten Weg ab, gleiche Herkunft | Datei vollständig, Player bleibt offen, Cookies nur bei gleicher Herkunft |
+| Kadri Helper mit dem echten Kanal der App (Desktop-Prüfstand): MP4, HLS, DASH, je Computer und Handy-Kennung | falscher und richtiger Code, Menü, Wischen für Helligkeit und Lautstärke (nur mit Handy-Kennung), Download, keine Cookies an die App, Angriffe der Webseite abgewiesen |
+
+- Während der ersten Runde waren acht Fälle rot, alle wegen Fehlern im Prüfprogramm (falsches Suchmuster, falsche Erwartung zum Speichern-Knopf bei Streams ohne App). Danach wiederholt und grün.
+- `ff_net_check` 42/42. Neun absichtliche Schwächungen des Wächters (Ausnahme nach Umleitung, für jede Methode, jeden Pfad oder jeden Port, Kennung oder Cookies nicht entfernt, Referer nach Umleitung, https zu http, unbekannte Kennung) werden alle erkannt.
+- `firefox_dnr_scope` 11/11 im echten Firefox, `firefox_package_check` 15/15.
+
+- **Lieferpaket selbst** (nicht der Testbau) im echten Firefox: vorübergehend angenommen, Player öffnet und läuft. Dauerhafte Installation lehnt Firefox ab (`ERROR_SIGNEDSTATE_REQUIRED`).
+
+**Vivaldi/Chrome** (Chromium, gleicher Stand):
+
+- Hauptlauf mit 59 Prüfläufen: alles grün außer `test_p0a_native_hls_completeness` 29/30 (bekannt, unverändert). Vier lange Prüfer mit mehr Zeit wiederholt: `test_h2c_session_ext` 94/94, `test_media_compat_ext` 217/217, `test_address_playback_ext` 15/15, `test_mp4` 151/151 (davor einmal 150/151: Startbedingung der Testseite, die auch bei älteren Ständen vereinzelt rot war).
+- Vorschau und Schutz des Players (28 Läufe): drei Punkte waren unter Last rot (E4b, webm/schlecht, fremd/gut), einzeln wiederholt grün.
+- Gesten 241/241. DASH-Matrix 104/104.
+- 60 Prüfprogramme ohne Browser grün. Gepackte Vivaldi-Erweiterung zweimal gebaut, bytegleich; Kennung, Kanal 74/74, Downloads 44/44, DASH 40/40.
+
+### Grenzen in Firefox
+
+- **Anmeldung:** Firefox nennt den Zustand des Dokuments nicht. Aufträge mit Anmeldung über den Hintergrund bleiben abgelehnt.
+- **Handy:** kein Bildvergleich. Darum dort kein Vorschaubild bei DASH, keine detaillierte Lupe, und DASH-Downloads auf Seiten mit umgeschriebenen Adressen bleiben gesperrt.
+- **Verteilung:** nicht signiert, nirgends eingereicht. Normales Firefox nimmt das Paket nur vorübergehend an. Ob es bei Mozilla eingereicht wird, ist eine eigene Entscheidung.
+
+### Nicht geprüft
+
+- Firefox auf einem Android-Gerät. Alle Läufe am Computer (Linux, ohne Fenster), die Handyfälle mit Handy-Kennung und Berührung.
+- Echte Websites, die signierte Fassung, andere Firefox-Versionen als 162.

@@ -15,7 +15,7 @@ Gegenstück im Helper-Repository: Branch `feature/helper-channel-control` (`HELP
 | Menü fragt `47811/ping` direkt | Menü fragt den Hintergrund (`status`, `check`) |
 | Downloads, „Über den Browser laden“, DASH über den Helfer | vorübergehend aus (Status `dl/proxy/dash = false`); Browser-Downloads, YTDLnis, Teilen unverändert |
 | Gespeicherter Schlüssel `gm:helperKey` | wird beim Start gelöscht |
-| Firefox-Fassung, Userscript | kein Helfer (kein `KADRI_HELPER`), alter Port gesperrt |
+| Firefox-Fassung, Userscript | kein Helfer (kein `KADRI_HELPER`), alter Port gesperrt. Ausnahme seit 1.12.44: gesondertes Firefox-Testpaket `dist/firefox-helfer` (nur mit `--firefox-helfer`) |
 
 Getrennte Test-Builds (`dist/channel-poc`, `dist/channel-only`) und ihr Gerätepaket-Workflow entfallen: Der Kanal ist
 Teil von `dist/chrome`. Ein Gerätepaket der integrierten Fassung wird erst nach dem unabhängigen Review und mit
@@ -58,5 +58,5 @@ Klartext-Fallback, kein statischer Schlüssel.
   weiterhin GET-Anfragen über Kadri an denselben Rechner (jeder Port). Ein Kanal-Befehl ist so nicht möglich (nur POST
   über Regel 40, nur aus dem Hintergrund), und der alte Port hat keinen Dienst mehr.
 - R1/R2 aus dem PoC (Verfügbarkeit) bestehen weiter.
-- Firefox (Desktop/Android) und Userscript ohne Helfer, bis es dort eine geprüfte Lösung gibt.
+- Userscript und normale Firefox-Fassung ohne Helfer. Das Firefox-Testpaket hat denselben Kanal; der Wächter (`webRequest`) erlaubt dort genau `POST` an die vier Pfade aus Regel 40, nur als erste Adresse einer Anfrage. Geprüft am Computer, nicht auf einem Handy.
 - Downloads über den Helfer: erst mit einer Lösung, bei der DNS-Auflösung, Zielprüfung und Verbindung nicht auseinanderfallen.

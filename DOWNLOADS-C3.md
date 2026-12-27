@@ -154,7 +154,7 @@ Samsung-Abnahme, bekannte Einschränkung R3 (MP4 nur in der Browsersitzung abruf
 - Der gesalzene Hash erkennt dieselbe Datei nur in diesem Browserprofil; wer Zugriff auf das Profil hat, kann eine
   bekannte URL gegen den Hash prüfen (nicht umkehren).
 - Die Fähigkeitsprobe kostet je Player-Öffnung höchstens eine Kanal-Anfrage pro Minute.
-- Firefox und das Userscript haben keinen Kanal und damit auch diesen Weg nicht (unverändert).
+- Die normale Firefox-Fassung und das Userscript haben keinen Kanal und damit auch diesen Weg nicht. Das Firefox-Testpaket (`--firefox-helfer`, ab 1.12.44) hat ihn wie Chrome.
 
 ## Unabhängige C3-Korrektur: dauerhafte Abbruchabsicht
 

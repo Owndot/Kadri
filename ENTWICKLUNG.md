@@ -27,11 +27,13 @@ chrome/           Chrome/Vivaldi/Edge (Manifest V3)
                   mit `kadri-pong` (so weiß Kadri, dass page.js läuft – ohne sichtbares Merkmal an der Seite)
   sub.js          winziger Wächter in eingebetteten Fenstern: Kadri erst laden, wenn dort ein Video auftaucht
   popup.*, options.*, common-ui.js, ui.css, rules.json, icons/
-firefox/          Firefox (Manifest V2): wie chrome/, aber ohne page.js/sub.js; hls.js gleich mit dabei, Streams am
-                  Content-Type erkennt der Hintergrund (webRequest)
+firefox/          Firefox (Manifest V2): eigener Hintergrund und eigenes prelude.js; page.js und sub.js kommen beim Bau aus
+                  chrome/. Streams am Content-Type erkennt zusätzlich der Hintergrund (webRequest)
+firefox-helfer/   nur für das Firefox-Testpaket mit Kadri Helper: Netzausnahme für den sicheren Kanal
 defaults.js       (beim Bau erzeugt) Standardwerte aus src/020-einstellungen-sprache.js
 vendor/           hls.js 1.7.3
-tools/build.js    baut dist/chrome, dist/firefox und die ZIPs; --test zusätzlich dist/test (aus chrome/)
+tools/build.js    baut dist/chrome, dist/firefox und die ZIPs; --test zusätzlich dist/test (aus chrome/),
+                  --firefox-helfer zusätzlich das Firefox-Testpaket dist/firefox-helfer
 tools/sync-src.sh vergleicht src/*.js mit dem Userscript-Repository (nur lesend)
 tests/            Chromium mit geladener Erweiterung (Playwright), Testseiten in tests/web, nachgebaute Helfer-App
 ```
@@ -131,7 +133,7 @@ zum Hintergrund, der sie mit `fetch` ausführt.
 **Schild (Bild-in-Bild beim Spiegeln):** Kadri schaltet es nur ein, solange es ein Video der Seite spiegelt (Ereignis
 `kadri-ctl`). page.js gibt der Seite dann auf „verdeckt?“ immer „sichtbar“ zurück und hält die Meldung
 `visibilitychange` an, bevor die Seite sie bekommt. Kadri selbst erhält sie als `kadri-vis`. Nach dem Schließen
-gilt wieder alles wie gewohnt. In Firefox fehlt page.js, dort gibt es beim Spiegeln kein Bild-in-Bild.
+gilt wieder alles wie gewohnt.
 
 **Streams erkennen (nur Firefox, Hintergrund):** `webRequest.onHeadersReceived` (nur xmlhttprequest/media/other) meldet jede
 Antwort mit dem Content-Type einer HLS- oder DASH-Liste an Kadri im selben Tab/Fenster. In Chrome/Vivaldi macht das page.js. Das erfasst auch Anfragen
@@ -139,9 +141,22 @@ aus Workern und Adressen ohne Endung. Ohne Endung bekommt die Adresse ein Kennze
 `#kadri.m3u8`. Dieser Teil geht nicht an den Server.
 
 **Firefox:** Die Firefox-Fassung nutzt Manifest V2, weil die Rechte für alle Seiten dort gleich bei der Installation
-gelten. Bei Manifest V3 müsste man sie erst von Hand freigeben. `page.js` fehlt dort, weil Firefox keine „MAIN world“
-im Manifest kennt. Zum Installieren muss die Firefox-Fassung von Mozilla signiert sein (AMO, auch „nicht gelistet“
-möglich). Die Tests laufen derzeit nur in Chromium.
+gelten. Bei Manifest V3 müsste man sie erst von Hand freigeben. Zum dauerhaften Installieren muss die Firefox-Fassung von
+Mozilla signiert sein (AMO, auch „nicht gelistet“ möglich).
+
+- **Abrufe des Skripts:** `fetch` eines Erweiterungsskripts hat in Firefox Sonderrechte (umgeht CORS, schickt Cookies an fremde
+  Server). Kadri benutzt es nie, sondern `content.fetch` (`firefox/prelude.js` `pageFetch`): fragt wie die Seite. Auch hls.js
+  bekommt nur diesen Weg (`src/125` `hlsSend`).
+- **Medienleser (Hintergrund):** Jede Anfrage trägt eine Zufallskennung in einer eigenen Kopfzeile. Der `webRequest`-Wächter
+  entfernt sie auf jedem Schritt und wendet den Vertrag genau dieser Anfrage an (keine Cookies, keine Herkunft, Referer nur
+  zur Startadresse, nie von https zu http). Unbekannte Kennung: keine Anfrage.
+- **Anmeldung:** Firefox nennt den Zustand des Dokuments (`documentLifecycle`) nicht. Jeder Auftrag mit Anmeldung bleibt darum
+  abgelehnt, und `sessionWish` (`src/070`) stellt dort gar keinen.
+- **Handy:** Videobilder lassen sich dort nicht kopieren (`FF_MOBILE`). Die Vorschau zeigt geladene Einzelbilder unmittelbar in
+  einem Videoelement (`src/230` `livePic`), kein Bildvergleich (`src/129`).
+- **Kadri Helper:** nur im Testpaket `dist/firefox-helfer`. Kanal, WASM-Kern, Menü und Einstellungen sind dieselben Dateien wie
+  in Chrome; die Wege im Inhaltsskript schneidet der Bau wörtlich aus `chrome/prelude.js`. `firefox-helfer/background-kanal.js`
+  erlaubt genau das, was in Chrome Regel 40 erlaubt. `dist/firefox` hat davon nichts (`tests/firefox_package_check.js`, CI).
 
 ## Bauen und testen
 
@@ -163,6 +178,8 @@ TESTS=test_helper.py tests/run_all.sh
 | `test_detect.py` | Stream ohne .m3u8 im Namen (nur Content-Type) → vom Hintergrund gemeldet → eigener Player (ohne: nur Spiegeln) |
 | `test_pipall.py` | Seite verbietet Bild-in-Bild (Permissions-Policy wie Facebook) → mit Kadri erlaubt, Knopf öffnet das kleine Fenster; andere Verbote bleiben |
 | `test_lazy.py` | hls.js nicht auf jeder Seite, kein webRequest; eingebettete Fenster: ohne Video kein Kadri, mit Video sofort, später auftauchendes Video → dann; Player im Fenster füllt den Bildschirm |
+| `firefox_player_e2e.py` | echter Firefox (Selenium): Player, Vorschau, Speichern, Kadri Helper und was dabei über die Leitung geht; Aufruf im Kopf der Datei |
+| `firefox_package_check.js` | normale Firefox-Fassung ohne Kanal, Testpaket mit demselben Kanal wie Chrome |
 | `test_guard.py` | Schutzregeln für Anfragen (beide Browser, ohne Browser geprüft; Firefox: Ausnahmen je Anfrage, Header bei Weiterleitung, ohne Listener nichts hinaus) |
 | `test_attack.py` | Angriffe einer bösen Seite: Werbung will sich als Player groß machen, Programmcode im Titel, gefälschte Mitlese-Meldungen (30 MB …), falsche Koppel-Seite |
 | `test_redirect.py` | echte Anfragen über Kadri mit zwei Test-Seiten (a.test, HTTPS-b.test): Cookie und Authorization nur an die eigene Seite, nie nach Weiterleitung an eine andere (mit Gegenprobe ohne Regel); Helfer-Abfrage + gleichzeitige Weiterleitung ins eigene Netz; Medienserver + gleichzeitige fremde Weiterleitung; Schutzregeln fehlen → nichts hinaus |

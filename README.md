@@ -2,7 +2,7 @@
 
 **Kadri** ist ein schlanker Vollbild-Video-Player als Browser-Erweiterung: Ein Knopf am laufenden Video öffnet es
 in einem eigenen Player mit Wischgesten, Spul-Vorschau, Untertiteln, Ambient-Licht, Sleep-Timer und Download über
-YTDLnis. Für Vivaldi und Chrome auf Android (und am Computer), eine Firefox-Fassung ist vorbereitet, aber noch nicht alltagstauglich.
+YTDLnis. Für Vivaldi und Chrome auf Android (und am Computer), dazu eine Firefox-Fassung, bisher nur als Testpaket (siehe [Firefox](#firefox-testpaket)).
 
 Kadri ist die Erweiterungs-Fassung des Userscripts „Video-Assistent“. Beide teilen Skriptteile. Kadri enthält zusätzlich eigene Funktionen.
 
@@ -56,8 +56,22 @@ Kadri funktioniert ohne die App Kadri Helper (früher „Video-Assistent Helper�
 **Integrationszweig `feature/helper-channel-control` (nicht freigegeben):** Kadri spricht mit Kadri Helper nur noch über einen
 gekoppelten, verschlüsselten Kanal (SPAKE2 + Noise KK, `127.0.0.1:47899`) und nur mit Steuerbefehlen für Helligkeit und
 Lautstärke. Koppeln: in Kadri Helper „Code anzeigen“, in Kadris Einstellungen unter „Kadri Helper koppeln“ den 8-stelligen
-Code eingeben. Der alte Port 47811 und der alte Schlüssel entfallen; die Firefox-Fassung hat den Kanal noch nicht.
+Code eingeben. Der alte Port 47811 und der alte Schlüssel entfallen; in Firefox gibt es den Kanal nur im gesonderten Testpaket.
 Siehe [HELPER-CHANNEL-INTEGRATION.md](HELPER-CHANNEL-INTEGRATION.md).
+
+## Firefox (Testpaket)
+
+Player (MP4, WebM, HLS), Ladeanzeige, Spulen, Vorschaubild und Speichern im Browser arbeiten in Firefox wie in Vivaldi. Zwei Pakete:
+
+- `dist/firefox`: die normale Fassung, ohne Kadri Helper.
+- `dist/firefox-helfer` (`node tools/build.js --firefox-helfer`): **Testpaket „Kadri Firefox-Test“**, dazu Kadri Helper (koppeln, Helligkeit, Lautstärke, Downloads). Eigene Kennung, eigene Kopplung.
+
+Beide sind nicht von Mozilla signiert. Normales Firefox nimmt sie deshalb nur vorübergehend an: am Computer `about:debugging` → „Dieser Firefox“ → „Temporäres Add-on laden“ → `manifest.json` wählen (gilt bis zum Schließen von Firefox).
+
+Unterschiede zu Vivaldi und Chrome:
+
+- Nichts, was eine Anmeldung braucht, läuft über den Hintergrund. Dateien genau derselben Adresse wie die Seite speichert der Browser selbst mit deiner Anmeldung, Untertitel dieser Adresse liest das Fenster selbst.
+- Firefox auf dem Handy kann Videobilder nicht kopieren. Die Vorschau zeigt dort geladene Einzelbilder direkt. Ohne Vorschaubild bleiben Seiten, auf denen es einen Bildvergleich braucht (DASH-Streams), und die detaillierte Lupe.
 
 ## Für Entwickler
 
