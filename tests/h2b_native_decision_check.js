@@ -65,6 +65,8 @@ const SITES = [
   ['165-player-original.js', /if \(loadedRange\(t\)\) \{ orig\.currentTime = t; return; \}/, 'if (loadedRange(t))', 0, 'Direktmodus: Sprung im geladenen Teil'],
   ['165-player-original.js', /if \(Math\.abs\(to - c\) > 0\.5\) orig\.currentTime = to;/, 'const to = clamp(t, r[0], Math.max(r[0], r[1] - 0.3));', 1, 'Direktmodus: bis an den Rand des geladenen Teils'],
   ['165-player-original.js', /return orig\.play\(\);/, 'if (origFullDrive() || (started && (!orig.ended || loadedRange(0))))', 0, 'Direktmodus: Fortsetzen'],
+  // Firefox: geparktes Original (src/063) – Stelle merken, während „preload = none“ jeden Abruf anhält
+  ['063-firefox-original-parken.js', /try \{ o\.currentTime = p\.at; \} catch/, "o.preload = 'none';\n    o.srcObject = null;", 2, 'Parken: Stelle merken ohne Abruf'],
   ['260-player-schliessen.js', /o\.currentTime = c \+ 0\.05;/, '!may()', 7, 'Hängerhilfe: Sprung (vorher may())'],
   ['260-player-schliessen.js', /const pr = o\.play\(\); if \(pr && pr\.catch\) pr\.catch\(\(\) => \{\}\);$/m, 'if (!may())', 1, 'Hängerhilfe: Start'],
   ['260-player-schliessen.js', /try \{ o\.currentTime = target; \} catch/, 'may()', 2, 'Übergabe: Positionsabgleich'],
@@ -88,8 +90,14 @@ const unknown = found.filter((x) => !known.has(x));
 check('B Bestand vollständig: keine unbekannte Quellzuweisung bzw. kein unbekannter Start/Sprung am Seitenelement', unknown.length === 0, unknown);
 check('B Wachen verknüpft: prevDirectOk enthält die Sperre, origStartGuard enthält origDriveOk bzw. den Dateibeleg, M() steuert nur ein steuerbares Original',
   /const prevDirectOk = \(u\) => NATIVE_NET_START && prevTypeOk\(u\);/.test(src('230-player-vorschau.js')) &&
-  /if \(!origDriveOk\(o\) && !origProvenFile\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
+  /if \(!origDriveOk\(o\) && !origProvenFile\(o\) && !origBackOk\(o\)\) return false;/.test(s260.slice(s260.indexOf('function origStartGuard'), s260.indexOf('function handBack'))) &&
   /const M = \(\) => \(st\.mode === 'direct' \? drive : st\.mode === 'capture' && origDriveOk\(orig\) \? orig : isEarly\(\) \? early : vid\);/.test(src('130-player-aufbau.js')));
+check('B Parken (Firefox): nur eine nachgewiesene Einzeldatei mit Netzadresse, ungeschützt und angehalten; zurück nur dieselbe Adresse, nie gestartet, nie eine andere Quelle',
+  /if \(!GECKO \|\| typeof o\.getAttribute !== 'function'\) return false;/.test(src('063-firefox-original-parken.js')) &&
+  /if \(!o\.paused \|\| o\.ended \|\| o\.error \|\| o\.mediaKeys \|\| !\/\^https\?:\/i\.test\(o\.currentSrc \|\| ''\) \|\| !origProvenFile\(o\)\) return false;/.test(src('063-firefox-original-parken.js')) &&
+  /function origBackOk\(o\) \{ const p = parked\.get\(o\); return !!p && parkSame\(p\) && mediaTypeOf\(p\.src\) === 'file'; \}/.test(src('063-firefox-original-parken.js')) &&
+  /if \(!parkSame\(p\)\) \{ parkEnd\(p\); return false; \}/.test(src('063-firefox-original-parken.js')) &&
+  !/\.(play|load|fastSeek)\(|\.src\s*=[^=]|setAttribute\(\s*['"]src|srcObject = [^n]/.test(src('063-firefox-original-parken.js').split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n')));
 check('B Bedienung beim Laden: Sprung am Seitenbild nur bei laufendem, belegtem Original und erreichbarer Stelle; der Griff early startet und verstellt es nie selbst',
   /function earlyLive\(t\) \{ return !!st\.bridge && \(!orig\.paused \|\| !!st\.bridge\.hold\) && !orig\.ended && origFullDrive\(\) && \(t === undefined \|\| reachable\(t\)\); \}/.test(src('170-player-laden.js')) &&
   /const early = \{/.test(src('130-player-aufbau.js')) && !/orig\.(play\(|pause\(|load\(|currentTime\s*=[^=])/.test(src('130-player-aufbau.js').split('const early = {')[1].split('const isEarly')[0]));

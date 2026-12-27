@@ -7,6 +7,13 @@
   'use strict';
   const api = globalThis.browser || globalThis.chrome;
   if (!api || !api.runtime || !api.runtime.id) return;
+  // Das Skript startet erst, wenn der Speicher gelesen ist – dann laufen die ersten Skripte der Seite schon. Wer Medienmeldungen vor der Seite
+  // sehen muss (src/063), bekommt seinen Platz darum hier und sofort. Ohne Abnehmer (on) geschieht nichts.
+  const KADRI_MEDIA_GATE = { on: null };
+  try {
+    ['abort', 'emptied', 'timeupdate', 'loadstart', 'suspend', 'durationchange', 'ratechange', 'resize', 'loadedmetadata', 'loadeddata', 'play', 'error']
+      .forEach((t) => window.addEventListener(t, (e) => { if (KADRI_MEDIA_GATE.on) KADRI_MEDIA_GATE.on(e); }, true));
+  } catch (e) {}
 
   function start(cache) {
     // ---------- Speicher ----------
@@ -173,7 +180,7 @@
       port.onMessage.addListener((m) => {
         if (!m || done) return;
         if (m.t === 'range') head = m;
-        else if (m.t === 'chunk' && head) { const u8 = fromB64(m.b); chunks.push(u8); size += u8.length; }
+        else if (m.t === 'chunk' && head) { const u8 = m.d; chunks.push(u8); size += u8.length; }
         else if (m.t === 'done' && head) {
           const all = new Uint8Array(size); let at = 0;
           chunks.forEach((c) => { all.set(c, at); at += c.length; });

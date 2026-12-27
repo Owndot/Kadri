@@ -667,6 +667,9 @@
         const type = mediaProbeType(b.bytes.subarray(0, 4096));
         if (!type) return '';
         entry.bg = true;
+        // Dieser Vorgang ist jetzt anonym (lower): der Controller sucht den Befund dort. Sonst läse er denselben Anfang noch zweimal –
+        // etwa wenn eine Adresse der Seite selbst zu einem fremden Medienserver weiterleitet
+        mediaProbes.set(probeKey(ukey, 'omit'), entry);
         if (type === 'file' && b.status === 206) entry.first = { r: b, session: session, at: Date.now() };
         entry.noRange = b.status === 200;
         noteMediaType(u, type); noteMediaType(b.url, type);

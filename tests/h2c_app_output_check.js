@@ -38,6 +38,7 @@ function model(site) {
     toast() {}, closePlayer() { ctx.vp = null; },
     openExternal(u, v, pkg, msg, fallback, allowed) { if (allowed(u)) sent.push(u); },
     startAt: new Map(), assetFor: () => ({ asset: id, sure: true }), metaFor: (v, ids) => ids.push(id),
+    origLen: o => o.duration,
     fetch(url, init) {
       net.push({ url, init });
       return new Promise(resolve => { ctx.reply = resolve; });

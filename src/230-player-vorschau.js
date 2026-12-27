@@ -223,7 +223,7 @@
     }
     // Spielt das Element der Seite (gespiegelt, Direktmodus, beim Laden)? Seine Bilder gelten nur für genau dieses Video.
     function pageFrames() {
-      const d = orig.duration, id = (orig.currentSrc || '') + '|' + (isFinite(d) ? Math.round(d) : '');
+      const d = origLen(orig), id = (orig.currentSrc || '') + '|' + (isFinite(d) ? Math.round(d) : '');
       if (thumbFor !== id) { if (thumbFor && st.mode !== 'own') { thumbsDrop(); prev.classList.remove('img', 'stale'); prev.dataset.n = '0'; peekDrop(); } thumbFor = id; }
       return !orig.mediaKeys;   // (geschütztes Video lässt sich nicht kopieren)
     }
@@ -392,7 +392,7 @@
       const f = sideFile();
       if (!f) return;
       if (pk.side) { pk.side.close(); pk.side = null; }
-      const u = f.u, want = orig.duration;
+      const u = f.u, want = origLen(orig);
       pk.sideFor = id; pk.sideSrc = src;
       const same = () => vp === st && st.mode !== 'own' && pk.side === c && srcOf(orig) === src;
       const c = new Mp4Ctl(document.createElement('video'), u, { allowed: (x) => same() && playbackAllowed(u) && playbackAllowed(x), anonOnly: true, picsOnly: true, bg: bgFirst(u), noteBg: () => noteBgOrigin(u) });
@@ -690,6 +690,7 @@
     function easeOn() {
       const w = st.mode === 'own' ? st.ctl || st.hls : null;
       if (ease.on || !w || ease.left < 300 || pk.got >= FIRST || netInfo().save) return;
+      if (w === st.ctl && w.tight()) return;   // (großer Film, knappe Leitung: der Film lädt weiter vor, die Bilder kommen daneben)
       ease.on = w; ease.at = performance.now(); ease.tm = setTimeout(easeOff, ease.left);
       if (w === st.ctl) w.ease(true);
       else { ease.old = { maxBufferLength: w.config.maxBufferLength, maxMaxBufferLength: w.config.maxMaxBufferLength }; w.config.maxBufferLength = w.config.maxMaxBufferLength = MP4C.ease; }

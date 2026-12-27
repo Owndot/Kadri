@@ -170,7 +170,7 @@
   const assetSeen = new WeakMap();   // Video-Element -> { src, dur, asset, strong }
   function playingAsset(v) {
     if (!META || !v || v.srcObject || v.error || !v.currentSrc) return null;
-    const dur = isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const len = origLen(v), dur = isFinite(len) && len > 0 ? len : 0;
     if (/^https?:/i.test(v.currentSrc)) {
       const a = isSplitTrack(v.currentSrc) ? '' : assetOf(v.currentSrc);
       return a ? { asset: a, strong: true, dur: dur } : null;   // die gespielte Datei nennt sich selbst

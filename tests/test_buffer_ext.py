@@ -132,7 +132,9 @@ def main():
             check(N + ': 20 s zurück geht sofort (unter 0,6 s)', hit is not None and hit < 600, hit)
             if KIND != 'hls':
                 span = [e for e in LOG if e['own'] and e['got'] > 60000]
-                check(N + ': der eigene Player hat keine Filmstelle doppelt geladen', len({e['range'] for e in span}) == len([e for e in span if not e['off']]) or len(span) - len({e['range'] for e in span}) <= 1, [e['range'] for e in span])
+                size = lambda e: (lambda a, b: int(b) - int(a) + 1)(*e['range'].split('=')[1].split('-'))
+                whole = [e['range'] for e in span if e['got'] >= size(e)]; cut = len(span) - len(whole)   # (cut: der Netzausfall hat höchstens die drei laufenden Abrufe zerrissen)
+                check(N + ': der eigene Player hat keine Filmstelle doppelt geladen', len(whole) > 10 and len(set(whole)) == len(whole) and cut <= 3, (cut, [r for r in whole if whole.count(r) > 1], [e['range'] for e in span]))
         elif CASE == 'leer':
             time.sleep(8); x = last(); a = now(); OFF[0] = 'weg'; time.sleep(x['a'] + 9); mid = last(); OFF[0] = ''
             back = None; t1 = time.time()

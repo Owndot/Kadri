@@ -32,8 +32,8 @@
   //    Datenverweise (dref, esds-URL), Verschlüsselung und Codecs werden geprüft, bevor etwas genutzt wird. HLS-Listen,
   //    MPDs werden erkannt und nie übergeben. WebM erhält einen eigenen begrenzten Struktur- und Sprungmarkenprüfer.
   //  - Vorrat: ohne weitere Angaben MP4C.ahead Sekunden voraus und MP4C.behind zurück. Der Player nennt über room() mehr, je nach Netz,
-  //    Bitrate und Speicher (src/170); nimmt der Browser weniger an, sinkt das Ziel. Liegt genug voraus, holt ein Abruf gleich mehrere
-  //    aufeinanderfolgende Abschnitte (höchstens MP4C.join, höchstens etwa zwei Sekunden Leitung) – weiter einer nach dem anderen.
+  //    Bitrate und Speicher (src/170); nimmt der Browser weniger an, sinkt das Ziel. Der
+  //    nächste Bereich ist schon unterwegs, während der vorige geprüft und angehängt wird (flowRead) – nur anonym, höchstens MP4C.flow zugleich.
   //  - Netzaussetzer: Nach den schnellen Wiederholungen entscheidet patience() des Players, ob derselbe Bereich später erneut
   //    versucht wird – gleiche Adresse, gleiche Prüfungen, gleicher Sitzungsmodus. Ohne patience() bleibt es bei der Ablehnung.
   //  - Grenzen (MP4C): Bereichsgröße, Kopf-, moov-, Fragment- und Abschnittsgröße, Probenzahl, Boxanzahl, Byte-Läufe,
@@ -46,7 +46,7 @@
     head: 64 << 10, range: 2 << 20, moov: 16 << 20, samples: 1000000, sample: 4 << 20, frag: 16 << 20, seg: 8 << 20,
     tail: 256 << 10, tops: 12, kids: 4096, boxes: 50000, tracks: 16, runs: 64, gap: 32 << 10, total: 2 ** 40, duration: 864000,
     ahead: 24, ease: 6, behind: 12, timeout: 15000, retries: 2, retryBudget: 8, scanStep: 32, segSec: 2, edit: 60,
-    join: 1 << 20, whole: 60000,
+    join: 1 << 20, whole: 60000, flow: 3, part: 256 << 10,
   });
   const M4_TOP = ['ftyp', 'moov', 'mdat', 'free', 'skip', 'wide', 'uuid', 'moof', 'sidx', 'mfra', 'styp', 'emsg', 'prft', 'meta', 'pdin'];
   const M4_FRAG_TOP = ['styp', 'sidx', 'emsg', 'prft', 'free', 'skip', 'moof', 'mdat'];
@@ -54,6 +54,7 @@
   class Mp4Reject extends Error { constructor(why, kind) { super(why); this.why = why; this.kind = kind || 'format'; } }
   const m4no = (why, kind) => new Mp4Reject(why, kind);
   const m4abort = () => new Mp4Reject('abgebrochen', 'abort');
+  const m4late = () => Object.assign(m4no('Zeitüberschreitung', 'transient'), { late: true });
 
   // ---------- Bytes und Boxen (jeder Zugriff vorher gegen die Boxgrenze geprüft: m4need) ----------
   const m4u16 = (d, o) => (d[o] << 8) | d[o + 1];
@@ -502,6 +503,8 @@
     if (runs.length > MP4C.runs || sum > MP4C.seg + MP4C.runs * MP4C.gap) throw m4no('Datei zu stark verteilt', 'limit');
     return runs;
   }
+  // letztes Byte der Proben eines Abschnitts (exklusiv)
+  function m4end(seg) { let z = 0; for (const p of seg.parts) for (let i = p.a; i < p.b; i++) z = Math.max(z, p.t.s.off[i] + p.t.s.size[i]); return z; }
   function m4frag(seq, seg, runs) {
     const find = (o) => {   // Lauf, der die Stelle enthält (binäre Suche)
       let lo = 0, hi = runs.length - 1;
@@ -896,6 +899,7 @@
       this.behind = MP4C.behind; this.t0 = performance.now(); this.tick = 0; this.blob = ''; this.P = { boxes: 0, samples: 0 };
       this.startedAt = 0; this.ownSeek = null; this.stuck = 0; this.hold = false; this.soft = false; this.listed = false;
       this.most = 1e9; this.full = false; this.near = null; this.speed = 0; this.wake = null; this.began = false;
+      this.flow = []; this.wide = MP4C.flow; this.wideAt = 0; this.need = 0; this.dataEnd = 0;
       this.onSeeking = () => this.seeking();
     }
     live(ep) { return !this.dead && ep === this.epoch; }
@@ -915,6 +919,8 @@
             k--; continue;
           }
           if (!(e instanceof Mp4Reject) || e.kind !== 'transient' || !this.live(ep)) { back(); throw e; }
+          // Zu viel für diese Leitung in der erlaubten Zeit: denselben Bereich in zwei Hälften (sonst liefe jede Wiederholung in dieselbe Grenze)
+          if (e.late && hi - lo > MP4C.part) { this.stats.retries++; const d = await this.halves(lo, hi, ep); back(); return d; }
           let ms = 400 * (k + 1) * (k + 1);
           if (k >= MP4C.retries || this.retryLeft <= 0) {
             // Der Film läuft aus dem Vorrat weiter: später erneut versuchen, solange der Player das will (nie vor dem ersten Stück Film
@@ -929,6 +935,11 @@
         }
       }
     }
+    async halves(lo, hi, ep) {
+      this.speed = Math.min(this.speed || 1e9, (hi - lo) / MP4C.timeout * 500);
+      const m = lo + ((hi - lo) >> 1), one = await this.range(lo, m, ep);
+      return m4concat([one, await this.range(m, hi, ep)]);
+    }
     // Pause bis zum nächsten Versuch – endet sofort, wenn das Netz wieder da ist, gespult oder geschlossen wird
     rest(ms) {
       return new Promise((r) => {
@@ -937,7 +948,8 @@
         this.wake = w;
       });
     }
-    async range1(lo, hi, ep) {
+    // part: ein vorausliegendes Stück (flowNext) – eigener Abbruch, sonst dieselben Prüfungen
+    async range1(lo, hi, ep, part) {
       const f = rawFetch || (typeof fetch === 'function' ? fetch : null), first = !this.final, target = this.final || this.url;
       if (!f) throw m4no('kein Abruf möglich', 'access');
       if (!this.live(ep)) throw m4abort();
@@ -957,7 +969,8 @@
       // Zeitgrenze: so lange ohne ein einziges neues Byte; ein langsamer, aber laufender Abruf darf insgesamt MP4C.whole dauern
       const late = () => { timedOut = true; try { ac.abort(); } catch (e) {} }, began = performance.now();
       let tm = setTimeout(late, MP4C.timeout);
-      this.ac = ac; this.inflight++; this.stats.requests++;
+      if (part) part.ac = ac; else this.ac = ac;
+      this.inflight++; this.stats.requests++;
       this.stats.maxInflight = Math.max(this.stats.maxInflight, this.inflight);
       const drop = () => { try { if (r && r.body && !r.bodyUsed) r.body.cancel(); } catch (e) {} };
       try {
@@ -971,9 +984,10 @@
           // ohne Antwort (CORS-Fehler, Netzfehler, Abbruch, Zeitüberschreitung): Verlauf unklar – nie wieder Sitzung
           settle('', null);
           if (first) this.cred = 'omit';
-          if (timedOut) throw m4no('Zeitüberschreitung', 'transient');
+          if (timedOut) throw m4late();
           if (ac.signal.aborted || !this.live(ep)) throw m4abort();
-          if (e && (e.code === 'timeout' || e.code === 'network' && !first)) throw m4no(e.code === 'timeout' ? 'Zeitüberschreitung' : 'Netzfehler', 'transient');
+          if (e && e.code === 'timeout') throw m4late();
+          if (e && e.code === 'network' && !first) throw m4no('Netzfehler', 'transient');
           throw first ? bgMay(m4no('kein lesbarer Zugriff (fremde Quelle ohne CORS-Freigabe?)', 'access'), 'kein CORS') : m4no('Netzfehler', 'transient');
         }
         // R1: erreichte Endadresse und ihr Modus – vor jeder Statusprüfung festhalten: gemeinsame Entscheidung (settle),
@@ -1027,7 +1041,7 @@
           let x;
           // Abbruch mitten im Körper (Verbindung weg): vorübergehend – begrenzt wiederholt, nie als Dateifehler gewertet
           try { x = await rd.read(); } catch (e) {
-            if (timedOut) throw m4no('Zeitüberschreitung', 'transient');
+            if (timedOut) throw m4late();
             if (ac.signal.aborted || !this.live(ep)) throw m4abort();
             throw m4no('Verbindung abgebrochen', 'transient');
           }
@@ -1039,10 +1053,10 @@
           if (!this.live(ep)) { try { rd.cancel(); } catch (e) {} throw m4abort(); }
         }
         if (got !== n) throw m4no('Antwort unvollständig', 'transient');
-        if (n >= 65536) { const v = n / Math.max(1, performance.now() - began) * 1000; this.speed = this.speed ? this.speed * 0.6 + v * 0.4 : v; }   // Bytes je Sekunde
+        if (n >= 65536) { const v = n * this.inflight / Math.max(1, performance.now() - began) * 1000; this.speed = this.speed ? this.speed * 0.6 + v * 0.4 : v; }   // Bytes je Sekunde
         return out;
       } catch (e) {
-        if (e && e.name === 'AbortError') throw timedOut ? m4no('Zeitüberschreitung', 'transient') : m4abort();
+        if (e && e.name === 'AbortError') throw timedOut ? m4late() : m4abort();
         throw e;
       } finally {
         settle('', null);   // falls noch offen (unerwarteter Ausgang): unklar → Absenken; sonst ohne Wirkung
@@ -1060,8 +1074,9 @@
     // Filmdaten [lo, hi): aus dem schon Mitgelesenen, sonst abrufen – bei gutem Vorrat gleich etwas weiter (alone: nur wenn der
     // Abschnitt am Stück liegt; bei weit auseinander liegendem Bild und Ton würde sonst doppelt gelesen)
     held(lo, hi) { const n = this.near; return n && lo >= n.lo && hi <= n.hi ? n.d.slice(lo - n.lo, hi - n.lo) : null; }
-    async media(lo, hi, ep, cap, alone) {
+    async media(lo, hi, ep, cap, alone, until) {
       if (hi - lo > cap) throw m4no('Bereich zu groß', 'limit');
+      if (alone && this.flowOn()) return this.flowRead(lo, hi, ep, until);
       const got = this.held(lo, hi), n = this.near;
       if (got) return got;
       const part = n && lo >= n.lo && lo < n.hi ? n.d.subarray(lo - n.lo) : null, from = part ? n.hi : lo;
@@ -1071,6 +1086,88 @@
       if (!more) return all;
       this.near = { lo: lo, hi: far, d: all };
       return all.slice(0, hi - lo);
+    }
+    // ----- Leitung füllen: der nächste Bereich ist schon unterwegs -----
+    // Einer nach dem anderen heißt: Nach jedem Stück steht die Leitung eine Netzlaufzeit lang still, dazu kommen Prüfen und Anhängen. Bei
+    // einem kleinen Film fällt das nicht auf, bei 1440p oder 4K über Mobilfunk oder VPN reicht es dann nicht. Darum liest der Player
+    // die Datei als Folge aneinander liegender Teile. Was für das nächste Bild fehlt, kommt gleich nebeneinander (höchstens MP4C.flow Abrufe).
+    // Voraus gelesen wird unter 4 s Vorrat nur das nächste Stück, sobald das laufende da ist, danach mit zwei und ab 12 s mit drei Abrufen – jeder
+    // höchstens etwa zwei Sekunden Leitung und nie über das Pufferziel hinaus.
+    //  - Nur anonym an der schon festgelegten Endadresse; mit Sitzung bleibt es bei einem Abruf nach dem anderen.
+    //  - Jeder Teil durchläuft dieselben Prüfungen (range1). Ein vorausliegender Teil wird nie selbst wiederholt: Schlägt er fehl, liest ihn der
+    //    gewöhnliche Weg (range) mit seinen Regeln noch einmal, sobald er an der Reihe ist. Mag der Server keine Abrufe nebeneinander, bleibt es
+    //    ab da bei weniger bzw. einem.
+    flowOn() { return !!this.h.room && !!this.final && this.cred === 'omit' && !(this.h.session && this.h.session.cred !== 'omit'); }
+    flowCut(all) {
+      const F = this.flow;
+      let n = all ? 0 : F.findIndex((p) => !p.d);
+      if (n < 0) n = F.length;
+      for (const p of F.splice(n)) { p.off = true; try { if (p.ac) p.ac.abort(); } catch (e) {} if (p.end) p.end(); }
+    }
+    flowNext(ep) {
+      if (this.wideAt && performance.now() > this.wideAt) { this.wide = MP4C.flow; this.wideAt = 0; }   // (Netzfehler: nach einer halben Minute wieder)
+      const a = this.ahead(this.v.currentTime), spare = Math.min(this.wide, a < 4 ? 1 : a < MP4C.ahead / 2 ? 2 : MP4C.flow);
+      let run = this.flow.reduce((n, p) => n + (p.run ? 1 : 0), this.ac ? 1 : 0);
+      for (const p of this.flow) {
+        if (p.run || p.done || !this.live(ep)) continue;
+        if (run >= (p.lo < this.need ? this.wide : spare)) return;
+        p.run = true; run++;
+        this.range1(p.lo, p.hi, ep, p).then((d) => { p.d = d; }, (e) => {
+          if (e && e.kind === 'abort' || p.off) return;
+          if (e && e.late) p.late = p.hi - p.lo > MP4C.part;
+          const no = !!e && (e.kind === 'access' || /HTTP/.test(e.why));   // der Server lehnt ab: für diesen Film bei einem bleiben
+          this.wideAt = no || this.wide === 1 && !this.wideAt ? 0 : performance.now() + 30000; this.wide = 1;
+        }).then(() => { p.run = false; p.done = true; p.end(); if (!p.off && this.live(ep)) this.flowNext(ep); });
+      }
+    }
+    flowPut(lo, hi, ep) {
+      const F = this.flow;
+      for (let a = lo; a < hi; a += MP4C.range) {
+        const p = { lo: a, hi: Math.min(hi, a + MP4C.range), d: null, ac: null, run: false, done: false, off: false, late: false, end: null };
+        p.wait = new Promise((r) => { p.end = r; });
+        F.push(p);
+      }
+    }
+    // Ende der Filmdaten (ein Verzeichnis dahinter wird nicht mitgelesen)
+    lastByte() {
+      if (this.info.fragmented) return this.fragEnd;
+      if (!this.dataEnd) { const s = this.segs[this.segs.length - 1]; this.dataEnd = Math.min(this.total, this.info.webm ? s.hi : m4end(s)); }
+      return this.dataEnd;
+    }
+    async flowRead(lo, hi, ep, until) {
+      const F = this.flow;
+      while (F.length && F[0].hi <= lo && F[0].done) F.shift();
+      if (F.length && (lo < F[0].lo || lo > F[F.length - 1].hi)) this.flowCut(true);
+      const tail = () => (F.length ? F[F.length - 1].hi : lo);
+      if (tail() < hi) this.flowPut(tail(), hi, ep);
+      // was danach kommt
+      const a = this.ahead(this.v.currentTime), bps = this.duration > 0 ? this.total / this.duration : 0, z = this.goal();
+      if (a < 4) { if (until > tail() && until - tail() <= MP4C.seg) this.flowPut(tail(), until, ep); }
+      else if (bps && !this.soft) {
+        const size = Math.max(MP4C.part, Math.min(MP4C.range, Math.round(this.speed * 2)));
+        const end = Math.min(this.lastByte(), hi + Math.min(MP4C.flow * size, Math.max(0, Math.round((z.ahead - a) * bps))));
+        while (end - tail() >= MP4C.part || end === this.lastByte() && tail() < end) this.flowPut(tail(), Math.min(end, tail() + size), ep);
+      }
+      this.need = hi;
+      this.flowNext(ep);
+      const out = [];
+      for (const p of F.slice()) {
+        if (p.hi <= lo) continue;
+        if (p.lo >= hi) break;
+        await p.wait;
+        let d = p.d;
+        if (!this.live(ep)) throw m4abort();
+        if (!d) { d = p.d = await (p.late ? this.halves(p.lo, p.hi, ep) : this.range(p.lo, p.hi, ep)); this.flowNext(ep); }
+        out.push(p.lo >= lo && p.hi <= hi ? d : d.subarray(Math.max(0, lo - p.lo), Math.min(d.length, hi - p.lo)));
+      }
+      const all = out.length === 1 ? out[0].slice() : m4concat(out);
+      if (all.length !== hi - lo) throw m4no('Antwort unvollständig', 'range');
+      return all;
+    }
+    // schon gelesene oder gerade unterwegs befindliche Bytes [lo, hi) – sonst null, ohne Abruf
+    async flowHeld(lo, hi, ep) {
+      const F = this.flow;
+      return F.length && lo >= F[0].lo && hi <= F[F.length - 1].hi ? this.flowRead(lo, hi, ep) : null;
     }
     async open() {
       const ep = this.epoch;
@@ -1151,7 +1248,8 @@
       }
       if (!moov) throw m4no('Filmkopf (moov) fehlt');
       const md = moov.end <= head.length ? head.slice(moov.start, moov.end) :
-        seen(moov.start, moov.end) ? win.slice(moov.start - winAt, moov.end - winAt) : await this.big(moov.start, moov.end, ep, MP4C.moov);
+        seen(moov.start, moov.end) ? win.slice(moov.start - winAt, moov.end - winAt) :
+        moov.end - moov.start <= MP4C.moov && this.flowOn() ? await this.flowRead(moov.start, moov.end, ep, 0) : await this.big(moov.start, moov.end, ep, MP4C.moov);
       const mv = m4box(md, 0, md.length);
       if (mv.type !== 'moov' || mv.end !== md.length) throw m4no('Filmkopf geändert', 'changed');
       const info = this.info = m4moov(md, mv, this.P, this.total, moov, this.h.picsOnly === true);
@@ -1221,13 +1319,13 @@
     // nächstes Fragment ohne Index: Kopf (und meist der ganze moof) mit einem Abruf
     async scan(ep) {
       for (let k = 0; k < 8 && this.scanAt < this.fragEnd; k++) {
-        const o = this.scanAt, z = Math.min(o + 8192, this.fragEnd), d = this.held(o, z) || await this.range(o, z, ep);
+        const o = this.scanAt, z = Math.min(o + 8192, this.fragEnd), d = this.held(o, z) || await this.flowHeld(o, z, ep) || await this.range(o, z, ep);
         const h = m4top(d, 0, o, this.fragEnd);
         if (h.type === 'mfra') { this.fragEnd = this.scanAt = o; return null; }
         if (M4_FRAG_TOP.indexOf(h.type) < 0 || h.type === 'mdat') throw m4no('unerwartete Box im Fragmentteil');
         if (h.type !== 'moof') { this.scanAt = h.end; continue; }
         if (h.end - h.start > MP4C.range - 16) throw m4no('Fragmentkopf zu groß', 'limit');
-        const mb = h.end + 16 <= o + d.length ? d : this.held(o, Math.min(h.end + 16, this.fragEnd)) || await this.range(o, Math.min(h.end + 16, this.fragEnd), ep);
+        const mb = h.end + 16 <= o + d.length ? d : this.held(o, Math.min(h.end + 16, this.fragEnd)) || await this.flowHeld(o, Math.min(h.end + 16, this.fragEnd), ep) || await this.range(o, Math.min(h.end + 16, this.fragEnd), ep);
         const moof = m4box(mb, 0, mb.length), mdat = m4top(mb, moof.end, o, this.fragEnd);
         if (mdat.type !== 'mdat') throw m4no('mdat folgt nicht auf moof');
         if (mdat.end - h.start > MP4C.frag) throw m4no('Fragment zu groß', 'limit');
@@ -1340,14 +1438,14 @@
         if (k >= this.segs.length) { this.cursor = k; return null; }
         const seg = this.segs[k];
         if (this.info.webm) {
-          const d = await this.media(seg.lo, seg.hi, ep, MP4C.seg, true);
+          const sn = this.segs[k + 1], d = await this.media(seg.lo, seg.hi, ep, MP4C.seg, true, sn ? sn.hi : 0);
           if (!this.live(ep)) throw m4abort();
           const clusters = wmClusters(d, seg, this.info);
           this.cursor = k + 1;
           return clusters;
         }
-        const runs = m4runs(seg);
-        for (const r of runs) r.d = await this.media(r.lo, r.hi, ep, MP4C.seg + MP4C.gap, runs.length === 1);
+        const runs = m4runs(seg), sn = this.segs[k + 1];
+        for (const r of runs) r.d = await this.media(r.lo, r.hi, ep, MP4C.seg + MP4C.gap, runs.length === 1, sn && runs.length === 1 ? m4end(sn) : 0);
         if (!this.live(ep)) throw m4abort();
         const out = m4frag(this.seq++, seg, runs);
         this.cursor = k + 1;
@@ -1357,7 +1455,7 @@
       if (!f) { f = await this.scan(ep); if (!f || !this.live(ep)) return null; }
       const nx = this.frags[k0 + 1];
       if (nx && this.covered(f.t, nx.t)) { this.cursor = k0 + 1; return this.next(ep); }
-      const d = await this.media(f.off, f.end, ep, MP4C.frag, true);
+      const d = await this.media(f.off, f.end, ep, MP4C.frag, true, nx ? nx.end : 0);
       if (!this.live(ep)) throw m4abort();
       const c = m4chunk(d, this.tracks, this.P);
       if (Math.abs(c.t - f.t) > 0.5) throw m4no('Fragment passt nicht zum Index', 'changed');
@@ -1369,8 +1467,10 @@
     pause(on) {
       if (this.dead || !this.sb || on === this.hold) return;
       this.hold = on;
-      if (on) { this.epoch++; try { if (this.ac) this.ac.abort(); } catch (e) {} if (this.wake) this.wake(); } else this.pump();
+      if (on) { this.epoch++; this.flowCut(); try { if (this.ac) this.ac.abort(); } catch (e) {} if (this.wake) this.wake(); } else this.pump();
     }
+    // Reicht die Leitung nur knapp für diesen Film (weniger als das Dreifache seiner Bitrate)?
+    tight() { return this.duration > 0 && this.speed > 0 && this.speed < 3 * this.total / this.duration; }
     // Erster Vorrat an Vorschaubildern (src/230): kurz nicht so weit vorausladen. Nichts wird abgebrochen, und unter MP4C.ease
     // Sekunden Vorrat lädt der Film immer weiter.
     ease(on) { if (this.dead || this.soft === !!on) return; this.soft = !!on; if (!on) this.pump(); }
@@ -1432,7 +1532,7 @@
       if (own !== null && Math.abs(t - own) < 0.01) return;   // Sprung an die Anfangsstelle: wird schon geladen
       if (!this.sb) { this.seekTo = t; return; }   // noch beim Öffnen: gilt ab dem ersten Pumpen
       if (this.ahead(t) > 0.5) return;
-      this.epoch++; this.stats.seeks++; this.full = false;
+      this.epoch++; this.stats.seeks++; this.full = false; this.flowCut();
       try { if (this.ac) this.ac.abort(); } catch (e) {}
       if (this.wake) this.wake();
       this.seekTo = t;
@@ -1462,7 +1562,7 @@
     // Alles beenden: Abrufe, Takt, Ereignisse; Element nur zurücksetzen, wenn es noch diese MediaSource trägt
     close() {
       if (this.dead) return;
-      this.dead = true; this.epoch++;
+      this.dead = true; this.epoch++; this.flowCut(true);
       clearInterval(this.tick);
       try { if (this.ac) this.ac.abort(); } catch (e) {}
       if (this.wake) this.wake();

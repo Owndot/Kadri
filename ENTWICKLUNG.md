@@ -158,6 +158,11 @@ Mozilla signiert sein (AMO, auch „nicht gelistet“ möglich).
   - Vorschau und Lupe zeigen Videoelemente statt Kopien (`src/230` `livePic`, `clipPic`). Für die Lupe legt `PeekClip`
     (`src/128`) die ganze Bildgruppe neu verpackt in ein Element und springt darin auf das genaue Bild.
   - DASH-Vorschau: ohne Bildvergleich genügt dort der Beleg des Downloads für unveränderte Adressen (`src/129` `dashPicProof`).
+- **Original der Seite parken (`src/063`):** Firefox lädt ein angehaltenes Video weiter und nahm Kadris eigenem Dateiplayer bei großen
+  Dateien die halbe Leitung weg. Solange der läuft, hat das Original keine Verbindung und keinen Dekodierer (`preload = none`,
+  `srcObject = null`), behält aber Adresse, Stelle und Platz. Nur eine nachgewiesene Einzeldatei. Länge und Beleg des geparkten
+  Videos kommen aus `origLen`/`origSeen`, nie direkt vom Element. Die Ereignisse des Parkens fängt `KADRI_MEDIA_GATE`
+  (`firefox/prelude.js`) ab, das vor den Skripten der Seite angemeldet ist.
 - **Eigene Lesezugriffe:** Weil Kadri wie die Seite fragt, meldet Firefox sie wie Abrufe der Seite. `src/040` `dashOwnRead` hält
   sie auseinander; sie zählen nie als Beleg für einen DASH-Stream.
 - **Kadri Helper:** nur im Testpaket `dist/firefox-helfer`. Kanal, WASM-Kern, Menü und Einstellungen sind dieselben Dateien wie
@@ -186,6 +191,7 @@ TESTS=test_helper.py tests/run_all.sh
 | `test_lazy.py` | hls.js nicht auf jeder Seite, kein webRequest; eingebettete Fenster: ohne Video kein Kadri, mit Video sofort, später auftauchendes Video → dann; Player im Fenster füllt den Bildschirm |
 | `firefox_player_e2e.py` | echter Firefox (Selenium): Player, Vorschau, Speichern, Kadri Helper und was dabei über die Leitung geht; Aufruf im Kopf der Datei |
 | `firefox_lupe_e2e.py` | echter Firefox mit nachgestelltem Verhalten von Android (keine Bildkopie, kein WebCodecs): Lupe, DASH-Vorschau, Bildtest, Standbild, Sperre des DASH-Downloads; jedes Bild trägt seine Nummer |
+| `firefox_laden_e2e.py` | echter Firefox, große Datei über eine knappe Leitung mit Laufzeit: Stocken, Vorrat, Seitenvideo geparkt und zurück, Server mit nur einem Abruf zugleich, Ablehnung mitten im Film |
 | `firefox_picture_check.js` | Bildtest und Beleg der DASH-Vorschau auf dem Handy, mit Rückbauten (Node) |
 | `firefox_package_check.js` | normale Firefox-Fassung ohne Kanal, Testpaket mit demselben Kanal wie Chrome |
 | `test_guard.py` | Schutzregeln für Anfragen (beide Browser, ohne Browser geprüft; Firefox: Ausnahmen je Anfrage, Header bei Weiterleitung, ohne Listener nichts hinaus) |

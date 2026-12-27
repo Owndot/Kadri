@@ -64,7 +64,7 @@
   async function ttVideoUrl(v, current) {
     const t = TT ? ttInfo(v) : { id: '' };
     if (!t.id) { ttLog = 'keine Video-ID am Player'; return ''; }
-    const dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const len = v ? origLen(v) : 0, dur = isFinite(len) && len > 0 ? len : 0;
     try {
       if (!current()) return '';
       const r = await (rawFetch || fetch)(location.origin + '/@' + (t.user || 'i') + '/video/' + t.id, { credentials: 'same-origin', redirect: 'error' });
@@ -179,7 +179,7 @@
     if (!IG) return '';
     const code = igCodeFor(v);
     if (!code) { igLog = 'kein Beitragslink'; return ''; }
-    const dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+    const len = v ? origLen(v) : 0, dur = isFinite(len) && len > 0 ? len : 0;
     const log = [];
     const id = igMediaId(code);
     const paths = (id ? ['/api/v1/media/' + id + '/info/'] : []).concat(['/p/' + code + '/?__a=1&__d=dis']);

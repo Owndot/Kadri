@@ -196,6 +196,23 @@
       st.holdOrig = false;
       try { st.quietOriginal(); } catch (e) {}
     }
+    // Firefox (src/063): Das angehaltene Video der Seite lädt nicht nebenher weiter, solange der eigene Dateiplayer läuft. Große Dateien
+    // gleich, sobald er bereit ist; kleine nur, wenn der Vorrat nach ein paar Sekunden noch knapp ist (sonst ist das Original ohnehin fertig).
+    let parkTm = 0;
+    function parkSoon() {
+      clearTimeout(parkTm);
+      if (!GECKO) return;
+      const look = () => {
+        const c = st.ctl;
+        if (vp !== st || st.mode !== 'own' || !c || c.dead || !c.sb || st.handed || st.bridge || origParked(orig)) return;
+        const big = c.duration > 0 && c.total / c.duration > 6e5, t = performance.now() - st.ctlAt;
+        if (st.playbackCurrent() && (big || t > 3000 && c.ahead(vid.currentTime) < 10 && !vid.ended) && origPark(orig)) { st.parks = (st.parks || 0) + 1; wrap.dataset.park = 'an'; return; }
+        if (t < 60000) parkTm = setTimeout(look, 700);
+      };
+      parkTm = setTimeout(look, 60);   // (das Neuwählen der Quelle verwirft noch nicht zugestellte Meldungen – die Seite soll das Anhalten erfahren)
+    }
+    st.parkSoon = parkSoon;
+    function parkOff() { clearTimeout(parkTm); if (origParked(orig)) { parkBack(orig); wrap.dataset.park = 'aus'; } }
     // ----- H2 (Produktentscheidung b): kein nativer Netzabruf eines eigenen Elements in der Erweiterung -----
     // Ein Typbeleg (eigene oder angemeldete Probe) ist eine Momentaufnahme; der spätere Abruf des Elements ist ein neuer
     // Abruf, dessen Antwort der Server frei wählt. Chromium mit eingebautem HLS spielt eine HLS-Liste auch unter Endung
@@ -208,7 +225,7 @@
     // H2-C: Eine als Datei belegte Quelle spielt Kadri in der Erweiterung kontrolliert über MediaSource (src/127): geprüfte
     // Teilbereiche, eigene Fragmente, blob: am Element. Scheitert das, folgt die nächste Quelle bzw. die Spiegelung – nie
     // ein nativer Abruf. Der Controller gehört genau einem Ladeschritt (Revision, Quelle, eigener Modus).
-    function ctlStop() { if (st.ctl) { const c = st.ctl; st.ctl = null; c.close(); } }
+    function ctlStop() { if (st.ctl) { const c = st.ctl; st.ctl = null; c.close(); } parkOff(); }
     // R1-Lebenszyklus: die eine Sitzungsentscheidung dieses Öffnungsvorgangs (src/127 m4session, angelegt in src/130).
     // Typprobe und jeder Controller fragen sie unmittelbar vor jedem Abruf; sie sinkt nur. Neuer Öffnungsvorgang = neue
     // Entscheidung (ausdrückliche Auswahl); automatischer Quellenwechsel, Wiederholung und Qualitätswahl gehören dazu.
@@ -298,7 +315,7 @@
           if (!b) return st.startTime;
           return (b.to = orig.currentTime + (0.6 + Math.min(1.8, 1.5 * (performance.now() - ctl.t0) / 1000 / Math.max(1, s.requests))) * (orig.playbackRate || 1));
         },
-        onReady: () => { if (current()) { st.ctlAt = performance.now(); commitOwnLoad(); } },   // erst jetzt das Original anhalten (vorher läuft es weiter)
+        onReady: () => { if (current()) { st.ctlAt = performance.now(); commitOwnLoad(); parkSoon(); } },   // erst jetzt das Original anhalten (vorher läuft es weiter)
         noteType: (kind) => noteMediaType(u, kind),   // erkannte Liste/Manifest: dokumentweit einschränkend
         onStats: (s) => { if (vp === st) wrap.dataset.ctl = [s.state, s.path, s.requests, s.read, s.appended, s.seeks, s.firstMs, s.why, s.via].join('|'); },
         onFail: (why) => {
@@ -509,7 +526,7 @@
       st.expectDur = 0;
       // Abweichende Laufzeit widerlegt die Bindung, gleiche Laufzeit beweist sie nicht.
       if (!st.lenOk) {
-        const od = orig.duration, vd = vid.duration;
+        const od = origLen(orig), vd = vid.duration;
         // (Firefox kennt bei MP4 aus Teilstücken ohne Längenangabe nur, was die Seite schon geladen hat: Es ist dieselbe Adresse wie im
         // Element der Seite, nur ihre Länge steht dort zu kurz)
         const cut = GECKO_OWN && !!st.ctl && st.ctl.stats.path === 'fragmentiert' && st.cur === orig.currentSrc && od < vd;
@@ -548,6 +565,11 @@
     }
     function useCapture() {
       clearTimeout(st.loadTimer);
+      if (parked.has(orig) && orig.readyState < 1 && !orig.error) {   // geparkt (src/063): erst muss es wieder Daten haben
+        spin.classList.add('on');
+        origWhenBack(orig, () => { if (vp === st && st.mode === 'own' && !st.handed && !st.ctl) useCapture(); });
+        return;
+      }
       // Original mit Netzadresse: Spiegeln hieße nur zusehen (H2 b) oder scheitert ganz (fremde Daten ohne Freigabe). Dann
       // Kadris Bedienung direkt am laufenden Original (src/165) – mit allen Funktionen, die sicher möglich sind.
       // (Facebook/Instagram: Spiegeln bleibt der erste Weg – außer die Seite spielt nachweislich eine einzelne Datei. Die ließe

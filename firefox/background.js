@@ -287,7 +287,7 @@ async function mediaRangeRead(res, m, ac, post) {
         if (m.whole || res.status === 206) { post({ t: 'error', timeout: false, msg: 'Antwort zu groß', code: 'limit' }); ac.abort(); return; }
       }
       const part = value.subarray(0, max - n);
-      for (let i = 0; i < part.length; i += 524288) post({ t: 'chunk', b: b64(part.subarray(i, i + 524288)) });
+      post({ t: 'chunk', d: part.slice() });   // (Firefox reicht Bytes unverändert weiter – kein Umweg über Text)
       n += part.length;
       if (n >= max && !m.whole) break;   // (ganze Ressource: weiterlesen, ob noch etwas kommt – nie unbemerkt abschneiden)
     }

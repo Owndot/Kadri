@@ -88,7 +88,7 @@
       if ((m === vid || m === early) && st.mode === 'own') {
         const dt = hlsDetails();
         if (dt && dt.live) return { len: 0, live: true };
-        return { len: (m === vid && good(d)) || (dt && good(dt.totalduration)) || good(st.expectDur) || (vid.readyState < 1 ? good(orig.duration) : 0), live: false };
+        return { len: (m === vid && good(d)) || (dt && good(dt.totalduration)) || good(st.expectDur) || (vid.readyState < 1 ? good(origLen(orig)) : 0), live: false };
       }
       if (d !== Infinity) { inf.m = null; return { len: good(d), live: false }; }
       if (m.srcObject) return { len: 0, live: true };

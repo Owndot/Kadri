@@ -42,7 +42,7 @@ function load(env, join) {   // join: Prüfdateien sind klein – kürzere Stüc
     URL: FakeURL, TextEncoder, AbortController, performance, setTimeout, clearTimeout, setInterval, clearInterval, console, Uint8Array, DataView,
     Promise, Map, Set, Math, JSON, Error, Object, Array, String, Number, isFinite }, env || {});
   vm.createContext(ctx);
-  vm.runInContext(helpers + (join ? MOD.replace('join: 1 << 20', 'join: ' + join) : MOD) + '\nthis.__x = {' + EXPORTS.join(',') + '};', ctx);
+  vm.runInContext(helpers + (typeof join === 'object' ? join.reduce((m, [a, b]) => { if (!m.includes(a)) throw Error('fehlt: ' + a); return m.replace(a, b); }, MOD) : join ? MOD.replace('join: 1 << 20', 'join: ' + join) : MOD) + '\nthis.__x = {' + EXPORTS.join(',') + '};', ctx);
   return Object.assign(ctx.__x, { ctx });
 }
 
@@ -677,6 +677,73 @@ async function main() {
       c.close();
     }
     function span2(r) { const m = /=(\d+)-(\d+)/.exec(r); return m[2] - m[1] + 1; }
+  }
+  // ---------- F: Leitung füllen (Abrufe nebeneinander, nur anonym) ----------
+  {
+    const span = (r) => /=(\d+)-(\d+)/.exec(r).slice(1).map(Number), end = (t) => { const b = t.v.buffered; return b.length ? b.end(b.length - 1) : 0; };
+    const CDN = 'https://cdn.other.test/v.mp4', room = () => ({ ahead: 38, behind: 30 }), small = [['part: 256 << 10', 'part: 40000']];
+    const twice = (R) => { const S = R.map((r) => span(r.range)).sort((a, b) => a[0] - b[0]); let n = 0, z = 0; for (const [a, b] of S) { n += Math.max(0, Math.min(z, b + 1) - a); z = Math.max(z, b + 1); } return n; };
+    for (const [k, f] of Object.entries(files)) {
+      const t = await openWith(f, { url: CDN, room, join: small, delay: () => 25 }), ref = await openWith(f);
+      await until(() => (end(t) >= 38 && end(ref) >= 22) || t.ev.fail, 8000);
+      const A = t.v.ms.sb.appends, B = ref.v.ms.sb.appends;
+      check('F1 ' + k + ': zwei bis drei Abrufe nebeneinander, alle anonym an derselben Endadresse ohne Weiterleitung, keiner über 2 MiB', !t.ev.fail && end(t) >= 38 && t.S.maxInflight >= 2 && t.S.maxInflight <= 3 &&
+        t.S.log.every((r, i) => r.cred === 'omit' && r.url === CDN && r.redirect === (i ? 'error' : 'follow') && span(r.range)[1] - span(r.range)[0] < 2 << 20), { end: end(t), fail: t.ev.fail, max: t.S.maxInflight });
+      check('F1 ' + k + ': angehängte Daten bytegleich mit dem Weg eines nach dem anderen, höchstens der Kopf doppelt gelesen', B.length > 5 && B.every((x, i) => A[i] && Buffer.compare(Buffer.from(x), Buffer.from(A[i])) === 0) && twice(t.S.log) <= 65536 + 8192 * 4, { a: A.length, b: B.length, twice: twice(t.S.log) });
+      t.c.close(); ref.c.close();
+      const s = await openWith(f, { room, join: small, delay: () => 5 });
+      await until(() => end(s) >= 38 || s.ev.fail, 8000);
+      check('F2 ' + k + ': mit Sitzung weiter ein Abruf nach dem anderen', !s.ev.fail && end(s) >= 38 && s.S.maxInflight === 1 && s.S.log.every((r) => r.cred === 'same-origin'), { end: end(s), max: s.S.maxInflight });
+      s.c.close();
+    }
+    {   // viele kleine Teile: genau drei zugleich, nie mehr
+      const t = await openWith(V, { url: CDN, room, join: [['part: 256 << 10', 'part: 30000'], ['range: 2 << 20', 'range: 70000']], delay: () => 25 });
+      await until(() => end(t) >= 38 || t.ev.fail, 8000);
+      check('F2 viele Teile stehen an: drei zugleich, nie mehr, nichts doppelt', !t.ev.fail && end(t) >= 38 && t.S.maxInflight === 3 && twice(t.S.log) <= 65536 + 8192 * 4, { end: end(t), max: t.S.maxInflight, twice: twice(t.S.log) }); t.c.close();
+    }
+    for (const code of [429, 403, 503]) {   // F3 Server duldet nur einen Abruf zugleich
+      let live = 0, no = 0, after = 0;
+      const t = await openWith(V, { url: CDN, room, join: small, delay: () => 20, mutate: (q, r) => { if (t0.S && t0.S.inflight > 1) { no++; r.status = code; delete r.hd['Content-Range']; live = performance.now(); } else if (live && t0.S && t0.S.inflight > 1) after++; } }, null);
+      var t0 = t;   // (die Attrappe zählt mit)
+      await until(() => end(t) >= 38 || t.ev.fail, 9000);
+      check('F3 Server lehnt gleichzeitige Abrufe ab (' + code + '): Film läuft weiter, danach einzeln', !t.ev.fail && end(t) >= 38 && no >= 1 && no <= 3 && t.c.wide === 1, { fail: t.ev.fail, end: end(t), no, wide: t.c.wide });
+      t.c.close(); t0 = {};
+    }
+    {   // F4 vorausliegender Teil aus einer inzwischen anderen Datei: abgelehnt, nichts davon angehängt
+      let bad = 0; const t = await openWith(V, { url: CDN, room, join: small, etag: '"a"', delay: () => 20, mutate: (q, r) => { if (q.n >= 5) { bad++; r.hd.ETag = '"b"'; } } });
+      await until(() => bad, 6000); const n = t.v.ms.sb.appends.length;
+      await until(() => t.ev.fail, 6000);
+      check('F4 Datei ändert sich, während voraus gelesen wird: abgelehnt (geändert), kein Ersatzweg', t.ev.fail && t.ev.fail.kind === 'changed' && t.c.flow.length === 0 && bad === 2 && t.v.ms === null, { fail: t.ev.fail, bad, n, log: t.S.log.length });
+    }
+    {   // F5 Sprung, während voraus gelesen wird: alles Alte abgebrochen, Ziel geladen; F6 Schließen: alles abgebrochen, nichts Neues
+      const t = await openWith(V, { url: CDN, room, join: small, delay: () => 40 });
+      await until(() => t.S.inflight >= 2, 6000); const old = t.c.flow.slice(); t.v.seek(33); await sleep(5);
+      const cut = old.filter((p) => p.ac && !p.d).every((p) => p.ac.signal.aborted) && old.length > 1;
+      const ok = await until(() => { const b = t.v.buffered; for (let i = 0; i < b.length; i++) if (b.start(i) <= 33 && b.end(i) > 36) return true; return false; }, 6000);
+      check('F5 Sprung während des Vorauslesens: alte Abrufe abgebrochen, Ziel geladen, nie mehr als drei zugleich', cut && ok && !t.ev.fail && t.S.maxInflight <= 3, { cut, ok, fail: t.ev.fail, max: t.S.maxInflight });
+      t.v.seek(12); await until(() => t.S.inflight >= 1, 3000); const run = t.c.flow.filter((p) => p.ac && !p.d), one = t.c.ac; t.c.close(); await sleep(5); const n = t.S.log.length; await sleep(150);
+      check('F6 Schließen: laufende Abrufe abgebrochen, kein weiterer', run.every((p) => p.ac.signal.aborted) && (!one || one.signal.aborted) && t.S.log.length === n && t.c.flow.length === 0 && !t.ev.fail, { run: run.length });
+    }
+    {   // F7 Finger auf der Leiste (pause) und los: fertige Teile werden weiter benutzt
+      const t = await openWith(V, { url: CDN, room, join: small, delay: () => 25 });
+      await until(() => t.c.flow.filter((p) => p.d).length >= 1 && t.c.flow.length >= 2, 6000); t.c.pause(true); await sleep(60); const n = t.S.log.length; await sleep(120);
+      check('F7 Pause fürs Vorschaubild: kein weiterer Filmabruf', t.S.log.length === n && t.S.inflight === 0, t.S.log.length - n);
+      t.c.pause(false); await until(() => end(t) >= 38 || t.ev.fail, 6000);
+      check('F7 danach weiter bis zum Ziel', !t.ev.fail && end(t) >= 38, { end: end(t), fail: t.ev.fail }); t.c.close();
+    }
+    {   // F8 nie weiter voraus als das Pufferziel (plus höchstens der gerade laufende Abschnitt)
+      const t = await openWith(V, { url: CDN, room: () => ({ ahead: 0, behind: 0 }), join: small, delay: () => 10 });
+      await until(() => end(t) >= 24, 6000); await sleep(150);
+      const z = Math.max(...t.S.log.map((r) => span(r.range)[1])), most = V.length * (24 + 5) / t.c.duration + 65536 * 2;
+      check('F8 Vorauslesen endet am Pufferziel', !t.ev.fail && end(t) < 28 && z <= most, { end: end(t), z, most }); t.c.close();
+    }
+    {   // F9 Bereich schafft die Leitung nicht in der Zeitgrenze: in Hälften, nie derselbe große noch einmal
+      const T = 15000, S0 = server({ data: V, mutate: (q, r) => { const [a, b] = span(q.range); if (S0.log.length > 2 && b - a > 60000) r.drip = () => sleep(100000); } });
+      const M = load({ rawFetch: S0.fetch, MediaSource: FakeMS, setTimeout: (f, ms, ...x) => setTimeout(f, ms > 14000 && ms <= T ? 60 : ms, ...x) }, small);
+      const v = new FakeVideo(); let fl = null; const c = new M.Mp4Ctl(v, CDN, { allowed: () => true, room, onFail: (w, k) => { fl = { w, k }; } });
+      c.open(); await until(() => (v.buffered.length && v.buffered.end(0) > 14) || fl, 9000);
+      const R = S0.log.map((r) => r.range); check('F9 zu großer Bereich für die Leitung: halbiert statt wiederholt, Film läuft', !fl && v.buffered.length && v.buffered.end(0) > 14 && new Set(R).size === R.length, { fl, n: R.length, twice: R.filter((x, i) => R.indexOf(x) !== i), end: v.buffered.length && v.buffered.end(0) }); c.close();
+    }
   }
   // ---------- S: Sitzungsmodus (R1) ----------
   {

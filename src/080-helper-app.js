@@ -62,7 +62,7 @@
       if (mediaUrlOk(u) && mediaRoleHint(u) === 'unknown' && !['dash', 'hls'].includes(mediaTypeOf(u)))
         ids.add(mediaRegistry.idOf(ctx, u));
     }
-    if (!v.srcObject && !v.error && v.readyState >= 2 && v.videoWidth && v.videoHeight) {
+    if (!v.srcObject && !v.error && (v.readyState >= 2 && v.videoWidth && v.videoHeight || origSeen(v))) {
       include(v.currentSrc);
       Array.from(v.querySelectorAll('source[src]')).slice(0, 16).forEach((child) => {
         if (child.parentElement === v && /^video\/mp4(?:\s*;|$)/i.test(child.type.trim())) include(child.src);

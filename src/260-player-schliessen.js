@@ -142,7 +142,7 @@
       if (!valid) return false;
       try {
         if (!(same() && srcOf(o) === url)) { valid = false; return false; }
-        if (!origDriveOk(o) && !origProvenFile(o)) return false;   // H2 (b): unbelegte Netzadresse oder nicht geladen – Kadri startet/verstellt nicht
+        if (!origDriveOk(o) && !origProvenFile(o) && !origBackOk(o)) return false;   // H2 (b): unbelegte Netzadresse oder nicht geladen – Kadri startet/verstellt nicht
         return origSourceAllowed(st, url, (u) => mediaRegistry.playbackAllowed(mediaRegistry.contextFor(o), u));
       } catch (e) { valid = false; return false; }
     };
@@ -169,7 +169,7 @@
     // Deine Stelle ZUERST merken – wird hls.js beendet, springt das eigene Video auf 0 zurück.
     // Gleiche Länge prüfen, damit nicht z. B. eine Werbung oder ein anderes Video verstellt wird.
     try {
-      const t = st.earlyMoved && st.vid.readyState < 1 ? st.startTime : st.vid.currentTime, vd = st.vid.duration, od = o.duration;
+      const t = st.earlyMoved && st.vid.readyState < 1 ? st.startTime : st.vid.currentTime, vd = st.vid.duration, od = origLen(o);
       const sameLen = !isFinite(od) || !isFinite(vd) || Math.abs(od - vd) < 3;
       if (st.mode === 'own' && !st.bridge && !st.bridgeMuted && t > 0 && sameLen) {   // (nahtloser Start noch nicht fertig: die Seite steht schon richtig)
         target = t;
@@ -180,7 +180,7 @@
     // Positionsabgleich ist ein Eingriff am Original wie Play: nur mit aktuell gültiger Übergabeentscheidung. Ohne sie
     // bleibt das Original unverändert (kein Overlay, kein Seek); Ton und Pause folgen wie bisher.
     const off = () => target >= 0 && Math.abs((o.currentTime || 0) - target) > 0.4;
-    const inReach = () => { try { const s = o.seekable; for (let i = 0; i < s.length; i++) if (target >= s.start(i) - 0.05 && target <= s.end(i) + 0.05) return true; } catch (e) {} return false; };
+    const inReach = () => { if (origBackReach(o, target)) return true; try { const s = o.seekable; for (let i = 0; i < s.length; i++) if (target >= s.start(i) - 0.05 && target <= s.end(i) + 0.05) return true; } catch (e) {} return false; };
     const place = () => {
       if (!off()) return true;
       if (!may() || !(origDriveOk(o) || inReach())) return false;
@@ -196,6 +196,7 @@
       if (vp !== st) { toast(st.backNote); st.backNote = ''; }
     };
     const placed = place();
+    parkBack(o);   // Firefox (src/063): lädt jetzt wieder selbst, gleich an dieser Stelle
     const start = () => {
       try { const pr = o.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
       watchStall(o, may);
@@ -232,6 +233,7 @@
     removeCover();
     if (st.mode !== 'own') return;
     try { st.quietOriginal(); } catch (e) {}
+    if (st.parkSoon) st.parkSoon();
     // (der nahtlose Start war beim Übergeben noch nicht fertig: die eigene Kopie war stumm – jetzt hat sie den Ton)
     if (st.bridgeMuted) { st.bridgeMuted = false; try { st.vid.muted = false; st.vid.play().catch(() => {}); } catch (e) {} }
   }

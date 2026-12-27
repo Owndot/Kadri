@@ -15,7 +15,7 @@ function world(text) {
   const W = { af: { asset: '', sure: false, via: '-' }, page: [], scans: 0 };
   const ctx = { URL, atob, JSON, Map, Set, WeakMap, Math, isFinite, String, Number, RegExp, Date, META: true, location: { href: 'https://www.facebook.com/reel/1' },
     SEGMENT_RE: /\.(m4s|ts)(\?|$)/i, SPLIT_CDN_RE: /fbcdn\.net$/i, hostOf: (u) => { try { return new URL(u).hostname; } catch (e) { return ''; } }, encTag: () => '',
-    metaMap: new Map(), hdCache: new Map(), assetFor: () => W.af, scanWholePage: (out) => { W.scans++; W.page.forEach((u) => out.push(ctx.classify(u))); } };
+    origLen: (o) => o.duration, metaMap: new Map(), hdCache: new Map(), assetFor: () => W.af, scanWholePage: (out) => { W.scans++; W.page.forEach((u) => out.push(ctx.classify(u))); } };
   vm.createContext(ctx);
   vm.runInContext(s45 + '\n' + ['efgInfo', 'isSplitTrack', 'assetOf'].map((n) => fn(s40, n)).join('\n') + '\n' + fn(s60, 'classify') + '\n' +
     s60.match(/^ {2}const byQuality = [^\n]+/m)[0] + '\n' + cut(s50, '  const assetIndex = ', '\n  }\n') + '\n  }\n' +

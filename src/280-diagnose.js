@@ -267,7 +267,9 @@
       const cs = p.ctl && p.ctl.stats;
       L.push('MP4 kontrolliert: ' + (cs ? cs.state + ' · ' + (cs.path || '-') + (cs.index ? ' (' + cs.index + ')' : '') + ' · ' + anonScrub(cs.codecs || '-') +
         (cs.cred ? ' · ' + cs.cred : '') + ' · ' + cs.requests + ' Abrufe · ' + Math.round(cs.read / 1024) + ' KiB gelesen · Puffer max ' + cs.maxBuffered + ' s' +
-        (cs.via ? ' · Leseweg ' + cs.via : '') + (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') + (cs.gaps ? ' · ' + cs.gaps + ' Netzaussetzer überbrückt (längster ' + Math.round(cs.gapMs / 1000) + ' s)' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
+        (cs.via ? ' · Leseweg ' + cs.via : '') + (cs.maxInflight > 1 ? ' · bis ' + cs.maxInflight + ' zugleich' : '') +
+        (p.ctl.speed > 0 && p.ctl.duration > 0 ? ' · Leitung etwa ' + (p.ctl.speed * 8e-6).toFixed(1) + ', Film ' + (p.ctl.total / p.ctl.duration * 8e-6).toFixed(1) + ' Mbit/s' : '') +
+        (GECKO ? ' · Video der Seite ' + (origParked(p.orig) ? 'geparkt' : p.parks ? 'war geparkt' : 'nicht geparkt') : '') + (cs.retries ? ' · ' + cs.retries + ' Wiederholungen' : '') + (cs.gaps ? ' · ' + cs.gaps + ' Netzaussetzer überbrückt (längster ' + Math.round(cs.gapMs / 1000) + ' s)' : '') : 'abgelehnt · ' + anonScrub(p.ctlWhy)));
     }
     if (p.mode === 'direct') L.push('Direktmodus: Original der Seite, Spulen ' + (p.directNow && p.directNow() ? 'frei' : 'nur im geladenen Teil') + ' · Beleg: ' + elemWhy + (p.directWhy ? ' · Grund: ' + anonScrub(p.directWhy) : ''));
     if (p.authProbeSkipped) L.push('Angemeldete Typprobe: ausgelassen (kein verwertbarer Zweck)');
@@ -287,7 +289,7 @@
   function keepLastPlayer(p) { try { const L = []; anonPlayer(L, p); lastPlayer = { at: Date.now(), L: L }; } catch (e) {} }
   function buildAnonReport() {
     const L = [];
-    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.57');
+    L.push('Kadri – anonymisierte Diagnose · ' + (typeof KADRI_VERSION !== 'undefined' ? 'Kadri ' + KADRI_VERSION + ' · ' : '') + 'Skript 19.58');
     L.push('Browser: ' + diagBrowser() + ' · Fenster: ' + (IN_FRAME ? 'eingebettet' : 'Hauptseite') +
       ' · Videos auf der Seite: ' + allVideos().length);
     try { diagFrameSources(L); } catch (e) { L.push('Fenster/Quellen: Fehler'); }
@@ -523,7 +525,7 @@
   }
   function diag(v, r) {
     return maskUrls([
-      'Video-Assistent 19.57',
+      'Video-Assistent 19.58',
       'Seite: ' + diagUrl(location.href),
       'Video-src: ' + (v ? diagUrl(v.currentSrc || v.src).slice(0, 90) : 'kein Video'),
       'Ergebnis: ' + (r.how || 'nichts') + (r.best ? ' – ' + diagUrl(r.best).slice(0, 110) : ''),
