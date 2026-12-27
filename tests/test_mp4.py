@@ -520,7 +520,7 @@ with sync_playwright() as p:
         time.sleep(0.5)
         xy = pg.evaluate('() => { const r = %s.querySelector(".pill.on button[aria-label=\'Im Videoplayer öffnen\']").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }' % R)
         pg.touchscreen.tap(xy[0], xy[1])
-        frame.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"); const v = h && h.shadowRoot && h.shadowRoot.querySelector(".vv"); return v && v.currentTime > 0.3; }', timeout=25000)   # (Oberfläche im Fenster entsteht erst mit dem Player)
+        frame.wait_for_function('() => { const h = document.querySelector("[data-kadri-test]"); const v = h && h.shadowRoot && h.shadowRoot.querySelector(".vv"); return v && v.currentTime > 0.3 && v.readyState > 2; }', timeout=25000)   # (Oberfläche im Fenster entsteht erst mit dem Player)
         watch_toasts(frame)
         return frame
     frame = framed_player(page('/videos/frame.mp4?rate=30000'))

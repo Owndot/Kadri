@@ -1138,3 +1138,86 @@ Das Video der Seite lud nach dem Öffnen 0 MB, vorher 70 bis 100 MB.
 
 - 1.12.46 auf einem Android-Gerät. Ursache und Wirkung sind am Rechner gemessen.
 - Echte Websites, andere Firefox-Versionen als 162.
+
+## Neunundzwanzigste Rückmeldung: „1 Sekunde Video, 1 Sekunde schwarz mit Kreis“ (1.12.47)
+
+Rückmeldung vom Handy (Firefox 164, Android) mit 1.12.46: Dasselbe 1440p-MP4 läuft weiter nicht. Eine Sekunde Bild, eine Sekunde ganz schwarz mit Ladekreis, immer wieder. Dazu die Frage, ob sich „Seite steht nach dem Schließen an derselben Stelle“ besser lösen lässt, als das Video der Seite mitlaufen zu lassen.
+
+### Ursache
+
+**Nicht bewiesen, sondern wahrscheinlich.** Ein Firefox für Android stand hier nicht zur Verfügung, am Rechner tritt der Fehler nicht auf.
+
+1. **Umgebungslicht (Hauptverdacht).** Seit Firefox 162 gibt es `captureStream` ohne Präfix. Seitdem griff Kadri auf dem Handy das eigene Video ab und zeigte es ein zweites Mal in voller Größe, groß weichgezeichnet. Im Aufbau mit Handy-Kennung gemessen: zweites Video mit 2560 Punkten Breite, ständig aktiv. Bei 720p ist das billig, bei 1440p nicht. Das passt zu „720p läuft, 1440p nicht“.
+2. **Zweites Laden und zweiter Dekodierer.** Auch mit 1.12.46 las Kadri die ganze Datei neben dem Video der Seite noch einmal (63,7 MB im Messfall).
+3. **Wächter beim Spiegeln.** Meldet Firefox nie ein Bild, verband Kadri die Spiegelung jede Sekunde neu. Das ergäbe genau diesen Takt, laut Diagnose lief aber der eigene Player.
+
+### Was geändert ist
+
+- **Große Dateien zeigt Kadri in Firefox über das Video der Seite selbst** (`src/170` `pageFirst`, `pageTake`; Direktmodus `src/165`). Ein Laden, ein Dekodierer, keine Kopie. Nach dem Schließen läuft es weiter, wo du warst, ohne Sprung und ohne neues Laden.
+  - Ab 3 Mio. Bildpunkten sofort, sonst ab 0,6 MB/s nach dem Lesen des Inhaltsverzeichnisses.
+  - Nur bei nachgewiesener Einzeldatei (`origProvenFile`, `origFullDrive`), sonst eigener Player wie bisher.
+- **Beleg für weitergeleitete Dateien** (`src/040` `elemRedirected`, Beleg 3). Server hängen an jede Umleitung einen neuen Zeitstempel, und Firefox liest schon vor dem ersten Bild mehrere Stellen. Das galt bisher als fremde Adressen. Jetzt zählt es als dieselbe Datei, wenn alles zutrifft:
+  - Kadri hat unter genau dieser Adresse selbst eine Einzeldatei gelesen und ausgewertet.
+  - Länge (±0,5 s) und Bildmaße stimmen mit dem Element der Seite überein.
+  - Jeder Abruf ging an denselben Server und Pfad, an dem auch Kadri landete, und keiner lag vor dem Beginn dieser Quelle.
+- **Eigenes Video wird nicht mehr abgegriffen** (`src/150`). Bis 1080p gibt es auf dem Handy stattdessen ein Mini-Bild (32 Punkte breit) einmal je Sekunde, darüber kein Umgebungslicht.
+- **Selbsthilfe** (`pageHeal`): Stockt der eigene Player dreimal in 30 s oder zweimal in 8 s, übernimmt einmal das Video der Seite an deiner Stelle. Nicht, wenn du die Qualität selbst gewählt hast.
+- **Wächter beim Spiegeln** gibt in Firefox nach drei Versuchen ohne jede Bildmeldung auf.
+- **Download, „In App öffnen“, Qualität und Dialog-Verstärker** arbeiten auch auf diesem Weg. Der Dialog-Verstärker wechselt in den eigenen Player.
+- **Diagnose:** neue Zeile „Wiedergabe: … gestockt“ mit dem Vorrat in diesem Moment, verworfenen Bildern und dem Beleg am Video der Seite.
+
+Beim Bauen gefunden und behoben: Firefox hält ein Video mit `autoplay` beim Einblenden als Popover an und startet es 0,2 bis 1 s später wieder. Kadri nimmt das Attribut für die Dauer weg.
+
+Ebenfalls behoben (`src/127` `flowNext`), betrifft auch Vivaldi und Chrome: Erlaubt ein Server nur einen Abruf zugleich und lehnt er mittendrin einen ab, startete der nächste Teil, während der abgelehnte noch einmal geholt wurde. Das brachte sofort die nächste Ablehnung. Jetzt gehört dem abgelehnten Teil der freie Platz.
+
+Unverändert: Netzvertrag, Sperren, keine Cookies oder Anmeldung an fremde Server, Auflösung vor jeder Übergabe an eine App, Bedingungen des DASH-Downloads. In Vivaldi und Chrome ändert sich der Weg nicht.
+
+### Nachweis
+
+**Echter Firefox 162 mit Handy-Kennung**, 1440p-Film mit 14 Mbit/s, jede Umleitung mit neuer Kennung, Leitung 40 Mbit/s und 60 ms:
+
+| | 1.12.46 | 1.12.47 |
+|---|---|---|
+| Kadri lädt zusätzlich | 63,7 MB | 2,6 bis 4,5 MB (Inhaltsverzeichnis, Vorschaubilder) |
+| Unterbrechung beim Öffnen | erstes Bild nach rund 1,1 s | keine |
+| zweites Video fürs Umgebungslicht | ja, 2560 Punkte breit | nein |
+| Bilder verworfen | – | 0 von 281 |
+| nach dem Schließen (Player bei 9,41 s) | lädt neu | 9,65 s, 9,93 s, 10,18 s … ohne Pause |
+
+`tests/firefox_seite_e2e.py` (neu): 10 Läufe, 84 von 84 Prüfungen.
+
+| Fall | Ergebnis |
+|---|---|
+| Pause, Springen, Ziehen, Tempo, Vollbild, Menü, Schließen (Handy und Rechner) | alles wie gewohnt, die Seite läuft danach an derselben Stelle weiter |
+| 1440p mit kleiner Bitrate | sofort über das Video der Seite |
+| kleine Datei (Handy und Rechner) | eigener Player wie vorher, eigenes Video wird nicht abgegriffen |
+| eigener Player stockt mehrmals | das Video der Seite übernimmt einmal an derselben Stelle |
+| Dialog-Verstärker | Wechsel in den eigenen Player |
+| während des Ladens schon gespult | beginnt an dieser Stelle |
+| Seite wechselt das Video | Kadri schließt, das neue Video startet wie von der Seite vorgesehen |
+| ein Videoelement der Seite holt auch etwas von einer ganz anderen Adresse | kein Beleg, eigener Player |
+
+`tests/elem_proof_check.js` (neu): 24 von 24. Er prüft jede Bedingung des neuen Belegs einzeln, auch dass sie allein nicht genügt.
+
+`h2c_mp4_ctl_check` mit neuem Fall F10: alle 10 absichtlich eingebauten Fehler werden erkannt.
+
+Übrige Firefox-Fälle: `firefox_player_e2e` 26 Grundfälle, 236 von 236, dazu 7 Fälle mit dem 1440p-Film, 59 von 59. `firefox_lupe_e2e` 17 Fälle, 165 von 165. `firefox_laden_e2e` 8 Fälle, 99 von 99. `firefox_dnr_scope` 11/11, `firefox_package_check` 15/15.
+
+- In `firefox_laden_e2e` war „nur ein Abruf zugleich“ zuerst rot, auch mit 1.12.46. Ein Teil war der oben genannte Fehler und ist behoben. Der andere Teil lag am Prüfer: Er zählte es als Fehler, wenn ein Vorschaubild dem Film dazwischenkommt. Jetzt verlangt er, dass nie zwei Filmabrufe zugleich laufen. Ohne die Korrektur bleibt er rot.
+
+**Vivaldi/Chrome** (Chromium):
+
+- Hauptliste und lange Prüfer: 1480 von 1482 im ersten Durchgang. Rot waren `test_p0a_native_hls_completeness` (29 von 30, unverändert seit früheren Fassungen) und einmal `test_buffer_ext vorrat frag` (vier statt höchstens drei gerissene Abrufe nach dem Netzausfall), mit dem Endstand grün. Vier Prüfer brachen unter Last an der Zeitgrenze ab und liefen danach einzeln durch.
+- Vorschau und Schutz: 357 von 357.
+- Gesten: 240 von 241. Rot war einmal das große Bild beim Wischen bei sehr langsamem Server, unter Last. Dreimal einzeln wiederholt, dreimal grün.
+- DASH-Matrix: 104 von 104.
+- Node: alle 62 Prüfprogramme grün. `h2b_native_decision_check` kennt die neue Stelle: Kadri setzt am Video der Seite nur die Stelle zurück, und nur mit dem Beleg `origBackOk`.
+- Ausgelieferte Testerweiterung: Kennung bestätigt, Kanal 74/74, Downloads 44/44, DASH 40/40. Zwei Bauten sind bytegleich. Mozillas Prüfprogramm (nur lokal): 0 Fehler, 2 Hinweise zur Mindestversion.
+- Die Korrektur in `src/127` kam nach dem ersten Durchgang. Danach liefen alle MP4-, Vorrats- und Schutzprüfer noch einmal: 712 Prüfungen, alle grün bis auf einen Punkt in `test_mp4` (Video im eingebetteten Fenster). Der Prüfer maß die Laufzeit genau beim Start und kam auf 0,49 statt 0,5 s, mit 1.12.46 ebenso. Er wartet jetzt, bis das Bild läuft: zweimal vollständig, je 151 von 151.
+
+### Grenzen
+
+- Auf dem Handy nicht getestet. Ob das Umgebungslicht wirklich die Ursache war, zeigt erst dein Test.
+- Lässt sich nicht nachweisen, dass die Seite genau diese eine Datei spielt, bleibt es beim eigenen Player, dann mit der Selbsthilfe nur, wenn der Beleg inzwischen da ist.
+- Bei großen Dateien in Firefox kein Umgebungslicht.
+- Ist die Leitung langsamer als der Film, stockt er weiterhin.
