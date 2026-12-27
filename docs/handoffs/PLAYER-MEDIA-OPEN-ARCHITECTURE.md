@@ -915,3 +915,35 @@ Die Leiste zeigte ihn schon, aber mit 42 % gegen 18 % Deckkraft, nur einen Absch
   Ein Teil der Browser-Läufe lief vor der letzten kleinen Änderung (Untertitel 6 px höher); sie betrifft nur deren Lage im Querformat.
 - **Schon vorher rot, unverändert:** eine Aussage in `test_p0a_native_hls_completeness` (29/30) und je zwei in `s3d_dash_page_e2e` und `s3d_dash_page_redirect_e2e` (hier nicht erneut gelaufen). In der App `run_download_lifecycle.sh` und `check_lifecycle_android_api.sh`: veraltete Dateilisten, auf dem Stand davor mit denselben Fehlern.
 - **Nicht geprüft:** ein echtes Handy, Vivaldi, Android 17. Kein Gesamtlauf.
+
+## Fünfundzwanzigste Rückmeldung: Ladeanzeige verständlich; läuft Kadri in Firefox? (1.12.43)
+
+### Ladeanzeige
+
+„0:32 geladen“ hieß: 32 s ab der jetzigen Stelle. Zwischen zwei Filmzeiten (links die Stelle, rechts die Länge) las es sich wie eine dritte Filmzeit, die nicht zur Leiste passt.
+
+- Jetzt **„Geladen bis 0:55“** (Loaded to 0:55): die Stelle im Film, dieselbe Uhr wie links und rechts und das Ende des hellen Abschnitts. Bis zum Schluss: **„Bis zum Ende geladen“** (Loaded to the end).
+- Lage, Farben, Abschnitte und die Regel „bei Live keine Zahl“ bleiben. Kein zusätzlicher Abruf.
+- **Nachweis:** `test_buffer_ext anzeige` je 8/8 für MP4, fragmentiert, WebM und HLS (Zahl gegen `buffered`, läuft nie rückwärts). `test_menu_tidy_ext` 52/52, `test_slider_ext` 20/20, `test_hls` 24/24, `test_frame_ui` 61/61, `test_buffer_ext leer mp4` 4/4, `test_diag_privacy` 49/49, `test_diag_prod_ext` 13/13, 60 Einzelprüfungen ohne Browser.
+  Gepackte Erweiterung zweimal gebaut, bytegleich; Kennung, Kanal 74/74, Downloads 44/44, DASH 40/40.
+- **Nicht erneut gelaufen:** die großen Player-, Vorschau- und Gestenläufe von 1.12.42, weil nur Text und Rechnung der Zahl geändert sind.
+
+### Firefox: ausprobiert, noch nicht für den Alltag geeignet
+
+Erster Praxislauf der Firefox-Fassung, mit Firefox 162 am Computer (Linux, ohne Fenster), auch mit Handy-Kennung und Berührung, auf eigenen Testseiten. Vorübergehend installiert, nicht signiert.
+
+| Geprüft | MP4 und WebM | HLS (Seite spielt mit hls.js) |
+|---|---|---|
+| Installieren, Knopf am Video, Player öffnen | geht | geht |
+| Bild und Lauf im Player | geht, gespiegelt | geht, gespiegelt |
+| Ladeanzeige | geht | geht |
+| Pause, 10 s vor und zurück, Ziehen auf der Leiste | **ohne Wirkung**, Knöpfe sind trotzdem da | geht |
+| Vorschaubild beim Ziehen | fehlt | fehlt, nur Zeit und Abstand |
+| Speichern-Knopf | nicht angeboten | nicht angeboten |
+| Schließen, Seite spielt weiter | geht | geht |
+
+- **Ursache bei MP4 und WebM:** Der eigene Player (`src/127`) ist für Firefox abgeschaltet (`mp4cSupported`), und der Ersatz „Bedienung am Original“ (`src/165`) ebenso. Übrig bleibt Spiegeln, und dort steuert Kadri ein Seitenvideo mit Netzadresse nicht (H2 b). Beim Öffnen steht das einmal kurz als Hinweis da.
+- **Fehlt ganz (Code, nicht im Lauf):** `channel/`, also Kopplung mit Kadri Helper, Helligkeit und Lautstärke über die App, Downloads und DASH über die App; `page.js` und `sub.js`; `mediaRange` und `typeProbe` in `firefox/prelude.js`. Angemeldete Abrufe lehnt der Hintergrund dort immer ab.
+- **Verteilung:** Normales Firefox nimmt nur von Mozilla signierte Erweiterungen dauerhaft an. Das Einreichen ist eine eigene Entscheidung und hier nicht erfolgt.
+- **Nötig für eine brauchbare Fassung:** Bereichsabrufe im Firefox-Hintergrund mit denselben Schutzregeln, danach eigener MP4/WebM-Player und Vorschau, dann der Kanal zu Kadri Helper, zuletzt die Signatur.
+- **Nicht geprüft:** Firefox auf einem Android-Handy, DASH, Untertitel, Seiten mit eigener Bedienung. Nichts an der Firefox-Fassung wurde geändert. Der Prüflauf liegt nicht im Repository.

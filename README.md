@@ -2,7 +2,7 @@
 
 **Kadri** ist ein schlanker Vollbild-Video-Player als Browser-Erweiterung: Ein Knopf am laufenden Video öffnet es
 in einem eigenen Player mit Wischgesten, Spul-Vorschau, Untertiteln, Ambient-Licht, Sleep-Timer und Download über
-YTDLnis. Für Vivaldi und Chrome auf Android (und am Computer), eine Firefox-Fassung ist vorbereitet.
+YTDLnis. Für Vivaldi und Chrome auf Android (und am Computer), eine Firefox-Fassung ist vorbereitet, aber noch nicht alltagstauglich.
 
 Kadri ist die Erweiterungs-Fassung des Userscripts „Video-Assistent“. Beide teilen Skriptteile. Kadri enthält zusätzlich eigene Funktionen.
 
