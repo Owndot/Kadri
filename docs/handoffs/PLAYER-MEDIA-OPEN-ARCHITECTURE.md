@@ -1061,3 +1061,80 @@ Kadri fragt in Firefox wie die Seite (`content.fetch`). Der Browser trägt diese
 
 - Firefox auf einem Android-Gerät. Dass WebGL dort Bilder liefert, ist eine Annahme; Kadri prüft es zur Laufzeit selbst.
 - Echte Websites, andere Firefox-Versionen als 162.
+
+## Achtundzwanzigste Rückmeldung: „Große Dateien laden im Kadri-Player schlecht“ (1.12.46)
+
+Rückmeldung vom Handy (Firefox 164, Android) mit 1.12.45: ein MP4 in 1440p lädt in Kadris Player schlecht, 720p läuft. Diagnose: eigener Dateiplayer, 17 Abrufe, 18 MiB gelesen, Vorrat nie mehr als 7 s.
+
+### Ursache (am Rechner mit gedrosselter Leitung nachgestellt)
+
+1. **Firefox lädt das angehaltene Video der Seite weiter.** Chromium hört nach ein paar Sekunden Vorrat auf. In Firefox nahm das verdeckte Original Kadri die halbe Leitung weg, solange es nicht fertig war. Bei kleinen Dateien ist es das schnell.
+2. **Kadri las einen Abschnitt nach dem anderen.** Nach jedem Abruf stand die Leitung für eine Laufzeit still, und jede Verbindung fuhr neu an.
+3. **Bei weitergeleiteten Adressen** las Kadri den Dateianfang dreimal.
+
+### Was geändert ist
+
+- **Original parken** (`src/063`, neu, nur Firefox): Solange Kadris eigener Dateiplayer läuft, gibt das Original Verbindung und Dekodierer frei (`preload = none`, `srcObject = null`). Adresse, Stelle und Platz auf der Seite bleiben. Beim Schließen lädt es an der Stelle weiter, an der du warst.
+  - Nur eine nachgewiesene Einzeldatei mit Netzadresse, angehalten, ohne Kopierschutz (`origProvenFile`). Das ist dieselbe Bedingung, unter der Kadri das Original schon bisher verstellen darf.
+  - Die Meldungen des Parkens erreichen die Seite nicht. Der Abfang sitzt in `firefox/prelude.js` vor den Skripten der Seite.
+  - Lädt die Seite selbst etwas anderes, gilt sofort wieder alles wie ohne Parken. Startet sie ihr Video mehrfach von selbst, gibt Kadri das Parken auf.
+- **Leitung füllen** (`src/127` `flowRead`, alle Browser): Der nächste Abschnitt ist schon unterwegs, während der jetzige ankommt. Höchstens drei Abrufe zugleich, jeder höchstens 2 MiB, nie weiter voraus als das Pufferziel. Bei wenig Vorrat geht nur der nächste Abschnitt voraus.
+  - Nur anonym, nur an der schon geprüften Endadresse. Mit Anmeldung liest Kadri weiter einzeln.
+  - Jeder Teil wird geprüft wie bisher (Bereich, Größe, Kennung der Datei). Lehnt der Server gleichzeitige Abrufe ab, bleibt es für diesen Film bei einem.
+  - Schafft die Leitung einen Abschnitt nicht in der Zeitgrenze, liest Kadri ihn in Hälften, statt denselben noch einmal anzufordern.
+- **Dateianfang nur einmal** (`src/040` `viaBg`).
+- **Bytes statt Text** zwischen Hintergrund und Seite in Firefox (`firefox/background.js`).
+- **Vorschau** tritt bei knapper Leitung zurück (`src/230` `easeOn`).
+- **Diagnose:** Leitung und Film in Mbit/s, Abrufe zugleich, ob das Video der Seite geparkt ist.
+
+Unverändert: Netzvertrag, Sperren, keine Cookies oder Anmeldung an fremde Server, Bedingungen des DASH-Downloads.
+
+### Nachweis
+
+**Echter Firefox 162, Film mit 12 Mbit/s, Weiterleitung auf einen fremden Server** (Leitung am Prüfserver gedrosselt, Messung am Rechner):
+
+| Leitung, Laufzeit | 1.12.45 | 1.12.46 |
+|---|---|---|
+| 17 Mbit/s, 80 ms | erstes Bild nach 5,9 s, danach 8,0 s Stocken in 25 s, 7,8 Mbit/s genutzt | erstes Bild nach 2,7 bis 3,3 s, 0,7 bis 0,9 s Stocken, 15,5 bis 16,2 Mbit/s |
+| 30 Mbit/s, 50 ms | erstes Bild nach 3,6 s, nach 28 s rund 3 s Vorrat | erstes Bild nach 2,0 s, kein Stocken, nach 20 s 23 s Vorrat |
+| 60 Mbit/s, 120 ms | erstes Bild nach 3,8 bis 4,1 s | erstes Bild nach 3,1 s, 35,6 Mbit/s |
+
+Das Video der Seite lud nach dem Öffnen 0 MB, vorher 70 bis 100 MB.
+
+`tests/firefox_laden_e2e.py` (neu): 8 Fälle, 99 von 99 Prüfungen. Der Fall „leitung“ mit der alten Fassung als Gegenprobe: 6 von 12, rot sind Stocken, Vorrat, Parken, Nebenabrufe, Ausnutzung und mehrfacher Dateianfang.
+
+| Fall | Ergebnis |
+|---|---|
+| Schließen, noch einmal öffnen | Die Seite spielt an deiner Stelle weiter, mit Ton, eigene Einstellungen unverändert, kein Ereignis vom Neuladen |
+| Video in einem Schattenbaum der Seite | ebenso |
+| Video ohne feste Höhe | Platz und Seitenlänge bleiben gleich, danach stehen nur die Maße der Seite da |
+| Seite wechselt das Video | Kadri schließt, das neue Video gehört ganz der Seite |
+| Seite startet ihr Video immer wieder | bleibt still, Kadris Film läuft weiter |
+| Server erlaubt nur einen Abruf zugleich (429) | läuft, danach einzeln |
+| Server lehnt mitten im Film ab (403) | das Video der Seite übernimmt im Player an derselben Stelle |
+
+`h2c_mp4_ctl_check`: 177 von 177. Die neuen Prüfungen (F1 bis F9) erkennen alle 9 absichtlich eingebauten Fehler. Sie fanden drei Fehler der neuen Fassung vor der Auslieferung: eine krumme Bytezahl am Pufferziel, einen zu großen Abschnitt, der nach der Zeitgrenze noch einmal gleich groß angefordert wurde, und halbierte Abschnitte, die doppelt gelesen wurden.
+
+Übrige Firefox-Fälle: `firefox_player_e2e` 26 Fälle, 236 von 236. `firefox_lupe_e2e` 17 Fälle, 165 von 165. `ff_net_check` 42/42, `firefox_dnr_scope` 11/11, `firefox_package_check` 15/15.
+
+**Vivaldi/Chrome** (Chromium, gleicher Stand):
+
+- Hauptliste und lange Prüfer: 1481 von 1482. Rot ist nur `test_p0a_native_hls_completeness` (29 von 30), unverändert seit früheren Fassungen.
+  - `test_mp4_origin_ext` war im ersten Lauf unter Last rot, einzeln wiederholt grün (9 von 9).
+  - `test_buffer_ext vorrat mp4` war rot, weil der Prüfer nach einem Netzausfall nur einen wiederholten Abruf erlaubte. Jetzt können drei gerissen sein. Der Prüfer verlangt nun: kein vollständig gelieferter Abschnitt doppelt, höchstens drei gerissene. Damit grün (5 von 5).
+- Vorschau und Schutz: 350 von 352. Die zwei roten Punkte (Fehler des Prüfwerkzeugs beim Klick, Bild beim Ziehen auf fremder Adresse) je zweimal einzeln wiederholt, jedes Mal grün.
+- Gesten: 241 von 241. DASH-Matrix: 104 von 104.
+- Node: alle 61 Prüfprogramme grün. `h2b_native_decision_check` kennt die neue Stelle (93 von 93): Kadri stellt am geparkten Video nur die Stelle ein, startet es nie und gibt ihm nie eine andere Quelle.
+- Ausgelieferte Testerweiterung: Kennung bestätigt, Kanal 74/74, Downloads 44/44, DASH 40/40. Zwei Bauten sind bytegleich. Mozillas Prüfprogramm (nur lokal): 0 Fehler, 2 Hinweise zur Mindestversion.
+
+### Grenzen
+
+- Braucht der Film mehr, als die Leitung liefert, stockt er weiterhin.
+- Beim Schließen lädt das Video der Seite neu. Das dauert etwa eine Sekunde. Es ist ein gewöhnlicher Abruf derselben Adresse durch das Element der Seite, angestoßen von Kadri. Antwortet der Server dabei anders als vorher, sieht Kadri das erst danach.
+- Fragt eine Seite den Zustand ihres Videos laufend ab, sieht sie während des Parkens „keine Daten geladen“. Zuhörer der Seite, die in der Fangphase an derselben Schattenwurzel vor Kadri sitzen, sehen die Meldungen des Parkens.
+- Jeder zusätzliche Download, der gleichzeitig läuft, nimmt dem Film weiterhin seinen Teil der Leitung.
+
+### Nicht geprüft
+
+- 1.12.46 auf einem Android-Gerät. Ursache und Wirkung sind am Rechner gemessen.
+- Echte Websites, andere Firefox-Versionen als 162.
